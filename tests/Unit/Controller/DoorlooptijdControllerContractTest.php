@@ -48,8 +48,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Wire-contract tests for DoorlooptijdController::metrics().
  */
-#[CoversClass(\OCA\Dossiq\Controller\DoorlooptijdController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Csv\CsvWriter::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DoorlooptijdController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\QueryRefusal::class)]
 class DoorlooptijdControllerContractTest extends TestCase {
 

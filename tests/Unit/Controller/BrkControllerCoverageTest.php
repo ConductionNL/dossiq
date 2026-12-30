@@ -34,9 +34,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-#[CoversClass(\OCA\Dossiq\Controller\BrkController::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\Brk\BrkLookupResult::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SignedIn::class)]
+#[CoversClass(\OCA\Dossiq\Controller\BrkController::class)]
 class BrkControllerCoverageTest extends TestCase {
 
 	/**

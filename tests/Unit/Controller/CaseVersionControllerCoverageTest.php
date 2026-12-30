@@ -40,11 +40,10 @@ use RuntimeException;
 /**
  * Every failure is logged and answered as a 500; a refusal keeps its own rule.
  *
- *
  * @spec openspec/specs/zaaktype-versioning/spec.md
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseVersionController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseVersionController::class)]
 class CaseVersionControllerCoverageTest extends TestCase {
 
 	/**

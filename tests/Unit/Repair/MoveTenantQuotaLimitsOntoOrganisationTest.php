@@ -22,13 +22,12 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TenantQuotaService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Dossiq\Repair\MoveTenantQuotaLimitsOntoOrganisation
- */
+#[CoversClass(\OCA\Dossiq\Repair\MoveTenantQuotaLimitsOntoOrganisation::class)]
 class MoveTenantQuotaLimitsOntoOrganisationTest extends TestCase {
 
 	/** @var list<array<string, mixed>> */

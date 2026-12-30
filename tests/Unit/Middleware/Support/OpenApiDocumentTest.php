@@ -18,18 +18,19 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Middleware\Support;
 
 use OCA\Dossiq\Middleware\Support\StandardProtocolPaths;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The OpenAPI document describes the `/api/v1/` paths, and exactly the ones
  * the app routes: no documented path without a route, no versioned route
  * left out.
- *
- * @covers \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
- * @uses   \OCA\Dossiq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
- * @uses \OCA\Dossiq\Middleware\Support\RouteOrder
  */
+#[CoversClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class OpenApiDocumentTest extends TestCase {
 
 	/**

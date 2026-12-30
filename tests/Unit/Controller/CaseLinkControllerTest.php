@@ -40,9 +40,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Controller\CaseLinkController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseAccessRefusal::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseLinkController::class)]
 class CaseLinkControllerTest extends TestCase {
 
 	/**

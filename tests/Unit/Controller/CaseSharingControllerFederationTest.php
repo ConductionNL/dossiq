@@ -45,9 +45,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[UsesClass(\OCA\Dossiq\Controller\Support\FederatedTokenCalls::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseSharingController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseFederationController::class)]
-#[UsesClass(\OCA\Dossiq\Controller\Support\FederatedTokenCalls::class)]
 class CaseSharingControllerFederationTest extends TestCase {
 	private IRequest $request;
 

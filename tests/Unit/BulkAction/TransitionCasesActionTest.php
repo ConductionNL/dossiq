@@ -24,17 +24,18 @@ use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The transition action's outcomes beyond the guard paths: missing case ids,
  * the uuid fallback, automatic actions that did not run, and engine failures.
- *
- * @covers \OCA\Dossiq\BulkAction\TransitionCasesAction
- * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
- * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
+#[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
+#[CoversClass(\OCA\Dossiq\BulkAction\TransitionCasesAction::class)]
 class TransitionCasesActionTest extends TestCase {
 
 	/**

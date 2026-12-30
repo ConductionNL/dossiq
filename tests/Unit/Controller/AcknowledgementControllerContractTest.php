@@ -52,8 +52,8 @@ use RuntimeException;
 /**
  * The duty read and the manual confirmation, behind their guards.
  */
-#[CoversClass(\OCA\Dossiq\Controller\AcknowledgementController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AcknowledgementController::class)]
 class AcknowledgementControllerContractTest extends TestCase {
 
 	/**

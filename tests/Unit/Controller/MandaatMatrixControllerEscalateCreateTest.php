@@ -50,8 +50,8 @@ use RuntimeException;
 /**
  * Unit tests for MandaatMatrixController::escalateCreate().
  */
-#[CoversClass(\OCA\Dossiq\Controller\MandaatMatrixController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\MandaatMatrixController::class)]
 final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 
 	/**

@@ -25,8 +25,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * A case's consultations read from their tasks, each as the consultation row it stands for.

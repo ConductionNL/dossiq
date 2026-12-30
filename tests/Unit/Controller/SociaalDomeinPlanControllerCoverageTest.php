@@ -46,9 +46,9 @@ use RuntimeException;
 /**
  * The failure and lookup paths of the plan controller.
  */
-#[CoversClass(\OCA\Dossiq\Controller\SociaalDomeinPlanController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SociaalDomeinPlanController::class)]
 final class SociaalDomeinPlanControllerCoverageTest extends TestCase {
 
 	/**

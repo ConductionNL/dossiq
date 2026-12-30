@@ -36,9 +36,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-#[CoversClass(\OCA\Dossiq\Controller\PortalWooAnswerController::class)]
 #[UsesClass(\OCA\Dossiq\Portal\WooAnswerSubmission::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\PortalAnswerRead::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PortalWooAnswerController::class)]
 class PortalWooAnswerControllerTest extends TestCase {
 
 	/** @var PortalAssertionVerifier&MockObject */

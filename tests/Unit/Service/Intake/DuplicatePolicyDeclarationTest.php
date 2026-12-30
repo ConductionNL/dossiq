@@ -33,10 +33,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Service\Intake\DuplicatePolicy;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The duplicate declaration and the candidate sent to the check.

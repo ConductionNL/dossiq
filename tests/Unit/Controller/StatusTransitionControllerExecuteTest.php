@@ -50,10 +50,10 @@ use RuntimeException;
 /**
  * The guarded transition endpoint, allowed and refused.
  */
-#[CoversClass(\OCA\Dossiq\Controller\StatusTransitionController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusMoves::class)]
+#[CoversClass(\OCA\Dossiq\Controller\StatusTransitionController::class)]
 class StatusTransitionControllerExecuteTest extends TestCase {
 
 	/**

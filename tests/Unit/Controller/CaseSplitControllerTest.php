@@ -41,9 +41,9 @@ use Psr\Log\LoggerInterface;
 /**
  * A split needs mutation access on the case; the chosen parts reach the executor as given.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseSplitController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseSplitController::class)]
 class CaseSplitControllerTest extends TestCase {
 
 	/**

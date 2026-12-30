@@ -43,8 +43,8 @@ use Throwable;
 /**
  * Golden test for CaseTaskCancelController::cancel.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseTaskCancelController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Notice\CaseActNotices::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseTaskCancelController::class)]
 class CaseTaskCancelGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

@@ -154,7 +154,6 @@ final class BrcStore {
 /**
  * Characterisation tests for the Besluiten API controller.
  *
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 #[CoversClass(\OCA\Dossiq\Controller\BrcController::class)]

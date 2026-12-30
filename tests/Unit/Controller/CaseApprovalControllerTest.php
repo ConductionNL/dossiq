@@ -44,8 +44,8 @@ use RuntimeException;
 /**
  * Unit tests for CaseApprovalController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseApprovalController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseApprovalController::class)]
 class CaseApprovalControllerTest extends TestCase {
 
 	/**

@@ -44,9 +44,9 @@ use RuntimeException;
 /**
  * A case that is gone answers 404; a failing read answers 500 and is logged.
  */
-#[CoversClass(\OCA\Dossiq\Controller\RetentionClocksController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseAccessRefusal::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\LiveCaseRetentionClocks::class)]
+#[CoversClass(\OCA\Dossiq\Controller\RetentionClocksController::class)]
 class RetentionClocksControllerCoverageTest extends TestCase {
 
 	/**

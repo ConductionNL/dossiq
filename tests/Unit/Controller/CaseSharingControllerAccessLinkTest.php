@@ -49,8 +49,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Wire-contract tests for the access-link endpoints.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseAccessLinkController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\CaseSharingController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseAccessLinkController::class)]
 class CaseSharingControllerAccessLinkTest extends TestCase {
 
 	/**

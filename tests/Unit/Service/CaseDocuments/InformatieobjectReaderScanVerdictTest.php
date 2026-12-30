@@ -24,8 +24,8 @@ use OCA\Dossiq\Service\Documents\ScanVerdictReader;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ZgwDocumentService;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The listing's rows carry the scanner's verdict for their own file.

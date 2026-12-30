@@ -39,8 +39,8 @@ use PHPUnit\Framework\TestCase;
  * The agent is the signed-in user, an administrator reads everyone's moments,
  * request bookkeeping never reaches the service, and a refusal keeps its message.
  */
-#[CoversClass(\OCA\Dossiq\Controller\KccContactController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Kcc\KccCaller::class)]
+#[CoversClass(\OCA\Dossiq\Controller\KccContactController::class)]
 class KccContactMomentCrudTest extends TestCase {
 
 	/**

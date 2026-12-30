@@ -41,12 +41,11 @@ use RuntimeException;
 /**
  * The household card's empty answers and its error branches.
  *
- *
  * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
-#[CoversClass(\OCA\Dossiq\Controller\HouseholdCasesController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\HouseholdReaderGate::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\HouseholdCasesController::class)]
 class HouseholdCasesControllerCoverageTest extends TestCase {
 
 	/**

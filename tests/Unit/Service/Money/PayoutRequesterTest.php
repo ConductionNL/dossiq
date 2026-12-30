@@ -30,10 +30,10 @@ use OCA\Dossiq\Service\Money\PayoutService;
 use OCA\Shillinq\Event\PayableCancelRequestedEvent;
 use OCA\Shillinq\Event\PayableRaisedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Money\PayoutReader::class)]
 #[CoversClass(\OCA\Dossiq\Service\Money\PayoutRequester::class)]

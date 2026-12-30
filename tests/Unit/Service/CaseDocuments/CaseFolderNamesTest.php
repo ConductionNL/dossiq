@@ -24,8 +24,8 @@ use OCA\Dossiq\Service\CaseDocuments\CaseFolderNames;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Files\File;
 use OCP\Files\Folder;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The names a new file in a case's folder could land on.

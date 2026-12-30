@@ -41,8 +41,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Unit tests for NotesController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\NotesController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Notes\MentionedNote::class)]
+#[CoversClass(\OCA\Dossiq\Controller\NotesController::class)]
 class NotesControllerTest extends TestCase {
 
 	/**

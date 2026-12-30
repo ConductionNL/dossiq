@@ -48,17 +48,17 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-#[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
-#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
-#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
-#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
-#[CoversClass(\OCA\Dossiq\Controller\WooSourcesController::class)]
-#[CoversClass(\OCA\Dossiq\Controller\WooSourceSearch::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureSources::class)]
 #[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureSearchPlans::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[CoversClass(\OCA\Dossiq\Controller\WooSourcesController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\WooSourceSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
 class DisclosureSourcesControllerTest extends TestCase {
 
 	use MakesCaseReviewerAccess;

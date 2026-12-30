@@ -47,12 +47,12 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * Allowed and refused outcomes of every applicatie endpoint.
  */
-#[CoversClass(\OCA\Dossiq\Controller\AcController::class)]
-#[CoversClass(\OCA\Dossiq\Controller\Support\ApplicatieRules::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\AutorisatieScopeFields::class)]
-#[CoversClass(\OCA\Dossiq\Controller\Support\ApplicatieRepresentation::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ApplicatieDirectory::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\AutorisatieHandler::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\ApplicatieRules::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\ApplicatieRepresentation::class)]
 class AcControllerCharacterisationTest extends TestCase {
 
 	use StubsZgwServiceParts;

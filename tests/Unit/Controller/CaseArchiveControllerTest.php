@@ -35,11 +35,11 @@ use ReflectionMethod;
 /**
  * Every case-act route reaches a public method of its controller, and every public method is routed.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseArchiveController::class)]
-#[CoversClass(\OCA\Dossiq\Controller\CaseActsController::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseArchiveController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseActsController::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class CaseArchiveControllerTest extends TestCase {
 

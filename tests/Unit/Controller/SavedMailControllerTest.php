@@ -60,12 +60,11 @@ use RuntimeException;
 /**
  * Covers the authorization, the node lookup and the size cap on read.
  *
- *
  * @spec openspec/specs/case-email-integration/spec.md
  */
-#[CoversClass(\OCA\Dossiq\Controller\SavedMailController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\SavedMailImport::class)]
 #[UsesClass(\OCA\Dossiq\Controller\SavedMailFiles::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SavedMailController::class)]
 final class SavedMailControllerTest extends TestCase {
 
 	/**

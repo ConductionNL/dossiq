@@ -45,8 +45,8 @@ use RuntimeException;
 /**
  * A signed-in caller with read and change access; each service in turn refuses or breaks.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseTermsController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseTermsController::class)]
 class CaseTermsControllerFailuresTest extends TestCase {
 
 	/**

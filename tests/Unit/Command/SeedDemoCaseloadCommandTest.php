@@ -28,15 +28,14 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\Dossiq\Command\SeedDemoCaseloadCommand
- */
+#[CoversClass(\OCA\Dossiq\Command\SeedDemoCaseloadCommand::class)]
 class SeedDemoCaseloadCommandTest extends TestCase {
 
 	/**

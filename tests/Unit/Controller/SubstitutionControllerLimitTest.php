@@ -41,8 +41,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Pagination-hardening test for the substitution surface.
  */
-#[CoversClass(\OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[CoversClass(\OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard::class)]
 class SubstitutionControllerLimitTest extends TestCase {
 	/**
 	 * `allSubstitutions()` (private) MUST pass a `_limit` filter through to

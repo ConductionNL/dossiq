@@ -45,19 +45,25 @@ once:
 occ dossiq:package:install conduction-issues
 ```
 
-Each case knows its issue by its external key, for example
-`github:example-org/example-repo#42`. The case also shows these fields:
+Each case knows its issue through integriq's synchronisation contract for the
+case, which holds the issue's key (for example
+`github:example-org/example-repo#42`) and its link. The case page shows that
+link in its Linked card. The case also shows these fields:
 
 | Field | What it holds |
 |---|---|
-| `externeSleutel` | The issue's key, `github:owner/name#number` |
-| `repository` | The repository, `owner/name` |
-| `issueNummer` | The issue number |
-| `issueUrl` | The link to the issue on GitHub |
+| `externeSleutel` | Deprecated: the key is on the contract now |
+| `repository` | Deprecated: the repository is in the contract's key |
+| `issueNummer` | Deprecated: the number is in the contract's key |
+| `issueUrl` | Deprecated: the link is on the contract now |
 | `trackerStatus` | `open` or `gesloten` (closed) |
 | `labels` | The issue's labels |
 | `toegewezen` | Who the issue is assigned to |
 | `mijlpaal` | The issue's milestone |
+
+The four deprecated fields stay on the case type, so a case written before the
+move keeps its values until `occ integriq:contracts:adopt-external-refs` has
+moved them onto the contract.
 
 Which case type a new issue gets depends on its labels. The administrator links
 labels to case types, for example `bug` to a case type for bugs, and chooses a

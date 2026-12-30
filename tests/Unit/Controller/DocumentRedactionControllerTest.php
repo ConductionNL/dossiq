@@ -30,9 +30,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Controller\DocumentRedactionController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DocumentRedactionController::class)]
 class DocumentRedactionControllerTest extends TestCase {
 
 	/**

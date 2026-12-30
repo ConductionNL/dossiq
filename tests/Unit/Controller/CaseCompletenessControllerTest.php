@@ -39,9 +39,9 @@ use Psr\Log\LoggerInterface;
 /**
  * The read guard runs before anything about the case is read.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseCompletenessController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CaseCompleteness::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CompletenessItems::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseCompletenessController::class)]
 class CaseCompletenessControllerTest extends TestCase {
 
 	/**

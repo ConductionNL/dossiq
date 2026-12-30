@@ -41,8 +41,8 @@ use Psr\Container\ContainerInterface;
 /**
  * With OpenRegister installed the object service comes from the container.
  */
-#[CoversClass(\OCA\Dossiq\Controller\SettingsController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SettingsController::class)]
 class SettingsControllerCoverageTest extends TestCase {
 
 	/**

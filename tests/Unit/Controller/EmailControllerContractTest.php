@@ -49,8 +49,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Wire-contract tests for EmailController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\EmailController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\EmailController::class)]
 class EmailControllerContractTest extends TestCase {
 
 	/**

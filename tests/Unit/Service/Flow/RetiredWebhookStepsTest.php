@@ -24,8 +24,8 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\Dossiq\Service\Flow\RetiredWebhookSteps::class)]
 #[CoversClass(\OCA\Dossiq\Service\Flow\RetiredTemplateSyntax::class)]

@@ -46,8 +46,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Edge cases of the recall controller.
  */
-#[CoversClass(\OCA\Dossiq\Controller\RecallController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\RecallController::class)]
 class RecallControllerEdgesTest extends TestCase {
 
 	/** @var IRequest&MockObject */

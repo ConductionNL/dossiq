@@ -39,6 +39,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\AdviceDelegationServiceInterface;
+use OCA\Dossiq\Service\Advice\AdviceRowTask;
 use Override;
 
 /**
@@ -47,13 +48,23 @@ use Override;
  * @spec openspec/specs/remaining-decision-delegation/spec.md
  */
 class AdviceDelegationService implements AdviceDelegationServiceInterface {
+
+	/**
+	 * The subject schema of an advice that lives on an OpenRegister task.
+	 *
+	 * @var string
+	 */
+	public const SUBJECT_TASK = 'task';
+
 	/**
 	 * Constructor.
 	 *
-	 * @param ContractDecisionDelegationService $core Shared event-dispatch raiseDecision core.
+	 * @param ContractDecisionDelegationService $core     Shared event-dispatch raiseDecision core.
+	 * @param AdviceRowTask|null                $rowTasks Finds the task a schema row was moved onto, while `advice_store` is `task`.
 	 */
 	public function __construct(
 		private readonly ContractDecisionDelegationService $core,
+		private readonly ?AdviceRowTask $rowTasks = null,
 	) {
 	}//end __construct()
 
@@ -79,8 +90,40 @@ class AdviceDelegationService implements AdviceDelegationServiceInterface {
 	 */
 	#[Override]
 	public function raiseAdviceDecision(string $subjectSchema, string $subjectId, array $payload = []): string {
+		// While `advice_store` is `task`, a row that was moved onto a task is named through the task.
+		$taskId = '';
+		if ($this->rowTasks !== null && in_array($subjectSchema, ['adviesAanvraag', 'consultation'], true) === true) {
+			$taskId = $this->rowTasks->idOf(slug: $subjectSchema, rowId: $subjectId);
+		}
+
+		if ($taskId !== '') {
+			return $this->raiseTaskAdviceDecision(taskId: $taskId, payload: $payload);
+		}
+
 		return $this->raiseFor(subject: ['subjectSchema' => $subjectSchema, 'subjectId' => $subjectId], payload: $payload);
 	}//end raiseAdviceDecision()
+
+	/**
+	 * Raise a decidesk `advice` Decision whose subject is the advice task.
+	 *
+	 * Used while `advice_store` is `task`: the task is the only record of the
+	 * advice, so the Decision links back to it and not to a schema row that
+	 * is going away. FAILS CLOSED when the decidesk leaf is unavailable.
+	 *
+	 * @param string              $taskId  The advice task UUID.
+	 * @param array<string,mixed> $payload Advice context + provenance, as for raiseAdviceDecision().
+	 *
+	 * @return string The decidesk decisionRef (UUID) to persist on the task.
+	 *
+	 * @throws \RuntimeException When the decidesk leaf is unavailable or the Decision could not be created.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
+	 */
+	#[Override]
+	public function raiseTaskAdviceDecision(string $taskId, array $payload = []): string {
+		return $this->raiseFor(subject: ['subjectSchema' => self::SUBJECT_TASK, 'subjectId' => $taskId], payload: $payload);
+	}//end raiseTaskAdviceDecision()
 
 	/**
 	 * Raise the advice Decision on the subject, with the payload's provenance and question.

@@ -38,10 +38,10 @@ use Psr\Log\LoggerInterface;
 /**
  * Drives the controller with a real verifier and a mocked intake.
  */
-#[CoversClass(\OCA\Dossiq\Controller\PortalRequestController::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalAssertionVerifier::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SubmissionMadeOnce::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PortalRequestController::class)]
 class PortalRequestControllerTest extends TestCase {
 
 	/**

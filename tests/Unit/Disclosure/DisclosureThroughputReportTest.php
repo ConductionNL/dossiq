@@ -26,20 +26,22 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Disclosure\DisclosureThroughputReport;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Assessments are counted per reviewer per day, by verdict, in the instance time zone.
  *
- * @covers \OCA\Dossiq\Disclosure\DisclosureThroughputReport
- * @covers \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Csv\CsvWriter
- * @uses \OCA\Dossiq\Disclosure\ReportPeriod
  *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureThroughputReport::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Csv\CsvWriter::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\ReportPeriod::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DisclosureThroughputReportTest extends TestCase {
 
 	use MakesCaseDateNormaliser;

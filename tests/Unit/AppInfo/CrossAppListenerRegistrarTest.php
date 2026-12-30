@@ -32,12 +32,11 @@ use OCA\Dossiq\Listener\Registrar\ListenerRegistrar;
 use OCA\Dossiq\Tests\Support\InMemoryEventDispatcher;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\Registrar\CrossAppListenerRegistrar
- */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CrossAppListenerRegistrar::class)]
 class CrossAppListenerRegistrarTest extends TestCase {
 
 	/**

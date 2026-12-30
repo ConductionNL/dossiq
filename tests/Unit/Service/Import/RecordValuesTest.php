@@ -14,8 +14,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Import;
 
 use OCA\Dossiq\Service\Import\RecordValues;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\Dossiq\Service\Import\RecordValues::class)]
 class RecordValuesTest extends TestCase {

@@ -60,7 +60,6 @@ use RuntimeException;
 /**
  * The bounce, the move and the edges of the intake surface.
  *
- *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Controller\MailIntakeController::class)]

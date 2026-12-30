@@ -49,11 +49,11 @@ use PHPUnit\Framework\TestCase;
  * endpoints that publish a consultation to an advisory body outside the
  * organisation.
  */
-#[CoversClass(\OCA\Dossiq\Controller\ConsultationController::class)]
-#[CoversClass(\OCA\Dossiq\Controller\ConsultationLinkController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationAccessGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationAccess::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ConsultationController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ConsultationLinkController::class)]
 class ConsultationControllerContractTest extends TestCase {
 
 	/**

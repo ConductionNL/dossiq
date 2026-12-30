@@ -24,8 +24,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Mandate;
 
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\Mandate\MandateConditions;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\Dossiq\Service\Mandate\MandateConditions::class)]
 class MandateConditionsTest extends TestCase {

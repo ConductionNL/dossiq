@@ -42,9 +42,9 @@ use RuntimeException;
 /**
  * Refusal and breakage on every data-subject-request endpoint.
  */
-#[CoversClass(\OCA\Dossiq\Controller\DataSubjectRequestController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DataSubjectRequestController::class)]
 class DataSubjectRequestControllerCoverageTest extends TestCase {
 
 	/**

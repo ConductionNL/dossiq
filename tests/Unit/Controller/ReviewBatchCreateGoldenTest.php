@@ -44,9 +44,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * Golden test for DocumentReviewController::createBatch.
  */
-#[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ReviewCaseCaller::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
 class ReviewBatchCreateGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

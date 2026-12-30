@@ -32,19 +32,19 @@ use OCP\IL10N;
 use OCA\Dossiq\Service\Dashboard\WidgetAudience;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each widget's id, title, order, icon and link, as the dashboard reads them.
- *
- * @covers \OCA\Dossiq\Dashboard\CasesOverviewWidget
- * @covers \OCA\Dossiq\Dashboard\DeadlineAlertsWidget
- * @covers \OCA\Dossiq\Dashboard\StalledCasesWidget
- * @covers \OCA\Dossiq\Dashboard\StartCaseWidget
- * @covers \OCA\Dossiq\Dashboard\TaskRemindersWidget
- * @covers \OCA\Dossiq\Dashboard\DashboardPageWidget
  */
+#[CoversClass(\OCA\Dossiq\Dashboard\CasesOverviewWidget::class)]
+#[CoversClass(\OCA\Dossiq\Dashboard\DeadlineAlertsWidget::class)]
+#[CoversClass(\OCA\Dossiq\Dashboard\StalledCasesWidget::class)]
+#[CoversClass(\OCA\Dossiq\Dashboard\StartCaseWidget::class)]
+#[CoversClass(\OCA\Dossiq\Dashboard\TaskRemindersWidget::class)]
+#[CoversClass(\OCA\Dossiq\Dashboard\DashboardPageWidget::class)]
 class DashboardPageWidgetsGoldenTest extends TestCase {
 
 	/**

@@ -26,17 +26,17 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\RegisterStorageDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * OpenRegister names an object only when its schema is declared magic-mapped
  * on the register; an undeclared schema's objects show up as uuids wherever a
  * facet or a reference is labelled.
- *
- * @covers \OCA\Dossiq\Service\Settings\RegisterStorageDeclaration
- *
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Service\Settings\RegisterStorageDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class RegisterStorageDeclarationTest extends TestCase {
 
 

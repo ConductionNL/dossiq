@@ -43,10 +43,10 @@ use RuntimeException;
 /**
  * Unit tests for the three procest#794 admin controllers.
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\RegistryObjectWrite::class)]
 #[CoversClass(\OCA\Dossiq\Controller\MandaatRegistryController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\OrganisatieRolController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\TermijnDefinitieController::class)]
-#[UsesClass(\OCA\Dossiq\Controller\Support\RegistryObjectWrite::class)]
 class MandateRegistryControllersTest extends TestCase {
 
 	/**

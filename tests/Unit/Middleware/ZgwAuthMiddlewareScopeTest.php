@@ -28,7 +28,9 @@ use OCA\Dossiq\Middleware\ZgwAuthMiddleware;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,13 +39,13 @@ use Psr\Log\LoggerInterface;
  * Which method needs which scope, which resource prefix a component accepts,
  * and that the caller is authenticated even when its consumer is a superuser.
  *
- * @covers \OCA\Dossiq\Middleware\ZgwAuthMiddleware
- * @covers \OCA\Dossiq\Middleware\ZgwAuthException
- * @uses   \OCA\Dossiq\Service\Zgw\ApiCredentialResolver
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
- * @uses \OCA\Dossiq\Service\Zgw\CredentialRefusal
  */
+#[CoversClass(\OCA\Dossiq\Middleware\ZgwAuthMiddleware::class)]
+#[CoversClass(\OCA\Dossiq\Middleware\ZgwAuthException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ApiCredentialResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\CredentialRefusal::class)]
 class ZgwAuthMiddlewareScopeTest extends TestCase {
 
 	/**

@@ -32,8 +32,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Controller\LocationBagCheckController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SignedIn::class)]
+#[CoversClass(\OCA\Dossiq\Controller\LocationBagCheckController::class)]
 class LocationBagCheckControllerTest extends TestCase {
 
 	/**

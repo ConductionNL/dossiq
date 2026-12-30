@@ -35,8 +35,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * The optional password on an external consultation link.
  */
-#[CoversClass(\OCA\Dossiq\Controller\ConsultationLinkController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationAccess::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ConsultationLinkController::class)]
 class ConsultationLinkControllerCoverageTest extends TestCase {
 
 	/**

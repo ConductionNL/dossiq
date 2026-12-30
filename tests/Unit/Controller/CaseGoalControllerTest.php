@@ -47,8 +47,8 @@ use Psr\Log\NullLogger;
 /**
  * Unit tests for CaseGoalController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseGoalController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseGoalController::class)]
 class CaseGoalControllerTest extends TestCase {
 
 	/**

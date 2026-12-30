@@ -36,8 +36,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * The team endpoint behind the `@myTeam` filter token.
  */
-#[CoversClass(\OCA\Dossiq\Controller\MyTeamController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Team\TeamQueueGroupIds::class)]
+#[CoversClass(\OCA\Dossiq\Controller\MyTeamController::class)]
 class MyTeamControllerTest extends TestCase {
 
 	/**

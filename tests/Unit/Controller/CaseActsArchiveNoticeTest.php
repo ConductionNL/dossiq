@@ -41,10 +41,10 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-#[CoversClass(\OCA\Dossiq\Controller\CaseArchiveController::class)]
-#[CoversClass(\OCA\Dossiq\Controller\Support\CaseActCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseActs::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseArchiveController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\CaseActCalls::class)]
 class CaseActsArchiveNoticeTest extends TestCase {
 
 	/**
