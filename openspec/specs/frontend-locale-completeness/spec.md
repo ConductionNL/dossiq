@@ -164,3 +164,5 @@ browser catalogue `l10n/<lang>.js` SHALL keep every entry it carried before.
 - **GIVEN** `l10n/source/nl.json` changed and `l10n/nl.json` was not regenerated
 - **WHEN** `npm run check:l10n-js` runs
 - **THEN** it exits 1 naming `l10n/nl.json`
+
+@e2e exclude a build gate with no screen of its own; covered by tests/vitest/l10nStaleServerFileGate.spec.js (vitest)
