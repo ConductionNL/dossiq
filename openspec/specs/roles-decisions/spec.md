@@ -398,6 +398,7 @@ Admin users MUST be able to configure result types per case type, including arch
 - AND it MUST no longer appear as an option during case closure
 
 #### Scenario: Attempt to delete a result type that is in use
+@e2e exclude covered by tests/Unit/Listener/CaseTypePartDeleteGuardTest.php::testAResultThatACaseHasIsNotDeleted and ::testAResultIsCountedThroughItsResultsNotTheCaseField (phpunit: deleting a result type that closed cases reference is refused with a message naming the count; the scenario's alternative of marking the type inactive is not built)
 
 - GIVEN result type "Vergunning verleend" is referenced by 5 existing case results
 - WHEN the admin attempts to delete it
