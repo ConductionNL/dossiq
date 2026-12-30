@@ -79,6 +79,13 @@ final class ConsultationControllerActionsTest extends TestCase {
 	private string $body = '';
 
 	/**
+	 * Whether the signed-in caller may act on the case.
+	 *
+	 * @var bool
+	 */
+	private bool $handlesCase = true;
+
+	/**
 	 * The consultation every test reads.
 	 *
 	 * @var array<string,mixed>
@@ -108,6 +115,8 @@ final class ConsultationControllerActionsTest extends TestCase {
 	private function controller(): ConsultationController {
 		$request = $this->createMock(RequestWithBody::class);
 		$request->method('getContent')->willReturnCallback(fn (): string => $this->body);
+		$caseAccess = $this->createMock(CaseAccessQuestion::class);
+		$caseAccess->method('allowsHandle')->willReturnCallback(fn (): bool => $this->handlesCase);
 
 		return new ConsultationController(
 			appName: 'dossiq',
@@ -118,7 +127,7 @@ final class ConsultationControllerActionsTest extends TestCase {
 				consultationService: $this->consultationService,
 				userSession: $this->userSession,
 				groupManager: $this->groupManager,
-				caseAccess: $this->createMock(CaseAccessQuestion::class),
+				caseAccess: $caseAccess,
 				serviceAccount: $this->createMock(BackgroundServiceAccount::class),
 			),
 		);
@@ -252,6 +261,23 @@ final class ConsultationControllerActionsTest extends TestCase {
 		$this->expectException(\LogicException::class);
 		$this->controller()->create();
 	}//end testCreateLetsAnOtherFailureThrough()
+
+	/**
+	 * A caller who may not act on the case is refused before anything is stored.
+	 *
+	 * @return void
+	 */
+	public function testCreateRefusesACallerWhoMayNotHandleTheCase(): void {
+		$this->signIn('mallory');
+		$this->handlesCase = false;
+		$this->body = (string)json_encode(['parentCase' => 'case-1', 'questionFormulation' => 'q']);
+		$this->consultationService->expects(self::never())->method('createConsultation');
+
+		$response = $this->controller()->create();
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		self::assertSame(['error' => 'You may not ask for advice on this case'], $response->getData());
+	}//end testCreateRefusesACallerWhoMayNotHandleTheCase()
 
 	/**
 	 * updateStatus passes the requested status on; a missing one is passed as empty.

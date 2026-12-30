@@ -7,7 +7,7 @@
  * field-inspection leaf now reads `inspectionChecklistTemplate` instead of
  * `inspectionChecklist`, and finds a planned item's template by the id in its
  * `checklistTemplateRef`. A `fieldInspection` planned before the fold still
- * names an `inspectieChecklist` or `inspectionChecklist` uuid, which the leaf
+ * names an `inspectionChecklistForm` or `inspectionChecklist` uuid, which the leaf
  * would no longer find. This step rewrites that reference to the uuid of the
  * template the fold made from it (matched on the template's `legacyRef`).
  *

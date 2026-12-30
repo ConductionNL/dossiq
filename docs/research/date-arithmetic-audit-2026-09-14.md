@@ -115,6 +115,7 @@ consults for the day a date lands on, after this change.
 | `lib/Listener/ReportGroupingOnCreateListener.php` | 88 | neither | | queues the report grouping of a created case through `IJobList::add()`, the same unanchored match. No date is computed here |
 | `lib/BackgroundJob/RoleHandoverJob.php` | 86 | neither | | requeues the handover of a role's open mandate escalations through `IJobList::add()` when no service account is set, the same unanchored match. No date is computed here |
 | `lib/Listener/RoleHandoverListener.php` | 84 | neither | | queues the handover of a role's open mandate escalations through `IJobList::add()`, the same unanchored match. No date is computed here |
+| `lib/BackgroundJob/EndedRoleAssignmentJob.php` | 108 | neither | | queues the handover of each role whose assignment ended since the last sweep through `IJobList::add()`, the same unanchored match. The swept days are a read window, not a date anyone is held to |
 | `lib/Listener/MessageTemplateMomentListener.php` | 120 | neither | | queues the message templates of a reached moment through `IJobList::add()`, the same unanchored match. No date is computed here |
 | `lib/Listener/Support/InheritedCaseDeadline.php` | 118 | statutory | engine calendar | a deelzaak inherits the parent case type's term, so it inherits the term's end date |
 | `lib/Service/Actions/ScheduleReminderHandler.php` | 162, 167 | neither | | when a reminder background job runs |

@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Http;
 
 use OCA\Dossiq\Http\RangeStreamResponse;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -79,9 +80,8 @@ class RangeStreamResponseEdgeCasesTest extends TestCase {
 	 * @param string $range The Range header.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider fullBodyRanges
 	 */
+	#[DataProvider('fullBodyRanges')]
 	public function testAnUnusableRangeServesTheWholeBody(string $range): void {
 		$response = self::respond(range: $range);
 
@@ -114,9 +114,8 @@ class RangeStreamResponseEdgeCasesTest extends TestCase {
 	 * @param string $contentRange The expected Content-Range.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider partialRanges
 	 */
+	#[DataProvider('partialRanges')]
 	public function testASatisfiableRangeServesTheSlice(string $range, string $slice, string $contentRange): void {
 		$response = self::respond(range: $range);
 

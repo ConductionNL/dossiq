@@ -31,6 +31,7 @@ use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -124,10 +125,9 @@ final class PublicationActsEdgesTest extends TestCase {
 	 * @param int         $status  The status expected.
 	 * @param string      $message The sentence expected, untranslated.
 	 *
-	 * @dataProvider refusalProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusalProvider')]
 	public function testARefusalAnswersWithItsStatusAndSentence(?string $reason, int $status, string $message): void {
 		$answer = ['available' => false, 'extra' => 'kept'];
 		if ($reason !== null) {

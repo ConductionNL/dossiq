@@ -56,7 +56,7 @@ const { default: RecordStepsDialog } =
 
 const props = {
 	dialogTitle: 'Start',
-	schema: 'handhavingsactie',
+	schema: 'enforcementAction',
 	steps: [
 		{
 			id: 'a',
@@ -117,7 +117,7 @@ describe('RecordStepsDialog', () => {
 		const w = await open()
 		await w.vm.save()
 		expect(http.post).toHaveBeenCalledWith(
-			'/apps/openregister/api/objects/dossiq/handhavingsactie',
+			'/apps/openregister/api/objects/dossiq/enforcementAction',
 			{ case: 'c-1', severity: 'ernstig' },
 		)
 		expect(create.mock.calls[0][0]).toMatchObject({

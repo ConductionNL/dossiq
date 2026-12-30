@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\AppInfo\Application;
 use OCP\AppFramework\Controller;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -95,10 +96,9 @@ class ControllersNameTheirAppTest extends TestCase {
 	 *
 	 * @param class-string<Controller> $class The controller.
 	 *
-	 * @dataProvider controllers
-	 *
 	 * @return void
 	 */
+	#[DataProvider('controllers')]
 	public function testTheControllerHoldsTheAppId(string $class): void {
 		$reflection = new ReflectionClass(objectOrClass: $class);
 		$arguments = [];

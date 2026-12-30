@@ -17,10 +17,9 @@ use OCA\Dossiq\Service\CaseDefinition\ComponentRows;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDefinition\ComponentRows
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ComponentRows::class)]
 class ComponentRowsTest extends TestCase {
 
 	/**

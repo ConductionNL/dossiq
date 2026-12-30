@@ -14,6 +14,7 @@ use OCA\Dossiq\Listener\CaseRequesterProjectionListener;
 use OCA\Dossiq\Listener\CaseMailConnectedListener;
 use OCA\Dossiq\Listener\ForfeitInvoiceListener;
 use OCA\Dossiq\Listener\LinkMarkerListener;
+use OCA\Dossiq\Listener\RegisterContractLinksLeafListener;
 use OCA\Dossiq\Listener\PagesSeenGuard;
 use OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar;
@@ -29,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Event\RegisterLeafProvidersEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use PHPUnit\Framework\TestCase;
@@ -66,6 +68,7 @@ class ObjectEventRegistrarsTest extends TestCase {
 				[ObjectCreatedEvent::class, LinkMarkerListener::class, 0],
 				[ObjectUpdatedEvent::class, LinkMarkerListener::class, 0],
 				[ObjectUpdatedEvent::class, CaseMailConnectedListener::class, 0],
+				[RegisterLeafProvidersEvent::class, RegisterContractLinksLeafListener::class, 0],
 			],
 			actual: $this->listeners
 		);

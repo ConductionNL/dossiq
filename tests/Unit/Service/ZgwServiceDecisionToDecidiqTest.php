@@ -33,31 +33,32 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The create of a besluit goes to decidiq, fails closed, or stays local without decidiq.
  *
- * @covers \OCA\Dossiq\Service\ZgwService
- *
  * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @uses \OCA\Dossiq\Service\Zgw\ResourceWrite
- * @uses \OCA\Dossiq\Service\Zgw\RuleFlags
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwNotifications
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperations
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceParts
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceWrite
- * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
- * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteStore
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\RuleFlags::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwNotifications::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteStore::class)]
 final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 
 	/**

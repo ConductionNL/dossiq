@@ -27,15 +27,17 @@ use OCA\Dossiq\Service\Queue\QueueSourceCatalogue;
 use OCA\Dossiq\Service\Queue\QueueViewPreferences;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Grouped by priority, an item without one is "normal"; grouped by term, an item
  * without a deadline tier is "normal"; groups keep the order items arrive in.
  *
- * @covers \OCA\Dossiq\Service\Queue\PersonalQueueService
- * @uses   \OCA\Dossiq\Service\Queue\PersonalQueueRun
- * @uses   \OCA\Dossiq\Service\Queue\QueueItemLifecycle
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\PersonalQueueService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\PersonalQueueRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItemLifecycle::class)]
 class PersonalQueueGroupingTest extends TestCase {
 
 	/**

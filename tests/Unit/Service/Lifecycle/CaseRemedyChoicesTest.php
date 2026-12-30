@@ -24,12 +24,13 @@ use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\Lifecycle\CaseRemedyChoices;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The remedy menu entries follow the case type's declaration and the decision being made known.
  *
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseRemedyChoices
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseRemedyChoices::class)]
 class CaseRemedyChoicesTest extends TestCase {
 
 	/**

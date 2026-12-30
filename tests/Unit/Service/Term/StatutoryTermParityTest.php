@@ -76,44 +76,46 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-WTO-003: the term behaves as opencatalogi's did.
  *
- * @covers \OCA\Dossiq\Service\DeadlineReportingService
- * @uses \OCA\Dossiq\Service\Term\TermCaseTypeResolver
- * @uses \OCA\Dossiq\Service\Term\TermOutcome
- * @uses \OCA\Dossiq\Controller\DeadlineReportingController
- * @uses \OCA\Dossiq\Controller\AssessedCaseController
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\DeadlineExtensionService
- * @uses \OCA\Dossiq\Service\DeadlinePauseService
- * @uses \OCA\Dossiq\Service\InformationRequestService
- * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\Term\CaseDeadlineMirror
- * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses \OCA\Dossiq\Service\Term\CaseTypeTerm
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Reporting\PerTypeRows
- * @uses \OCA\Dossiq\Service\Term\TermDashboardFigures
- * @uses \OCA\Dossiq\Service\Reporting\AnnualPayoutStatement
- * @uses \OCA\Dossiq\Service\InformationRequestRun
- * @uses \OCA\Dossiq\Service\PauseRegistrationRun
- * @uses \OCA\Dossiq\Service\Term\TermLookups
- * @uses \OCA\Dossiq\Service\ExtensionRun
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
- * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
- * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
- * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
- * @uses \OCA\Dossiq\Controller\Support\PublicationActs
- * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
- * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
- * @uses \OCA\Dossiq\Service\ExtensionLimits
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
- * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
+#[CoversClass(\OCA\Dossiq\Service\DeadlineReportingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Controller\DeadlineReportingController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\AssessedCaseController::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\DeadlineExtensionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
+#[UsesClass(\OCA\Dossiq\Service\InformationRequestService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CaseTypeTerm::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\PerTypeRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDashboardFigures::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\AnnualPayoutStatement::class)]
+#[UsesClass(\OCA\Dossiq\Service\InformationRequestRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\PauseRegistrationRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\ExtensionRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AssessmentActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseChangeGate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DecisionAssembly::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\PublicationActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\RedactionAssistActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\TermExtensionActs::class)]
+#[UsesClass(\OCA\Dossiq\Service\ExtensionLimits::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
 class StatutoryTermParityTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

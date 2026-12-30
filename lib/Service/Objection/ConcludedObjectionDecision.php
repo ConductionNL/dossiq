@@ -118,7 +118,7 @@ class ConcludedObjectionDecision {
 		$target = [
 			'objectService' => $this->settingsService->getObjectService(),
 			'register' => $this->settingsService->getConfigValue(key: 'register'),
-			'schema' => $this->settingsService->getConfigValue(key: 'bezwaar_decision_schema'),
+			'schema' => $this->settingsService->getConfigValue(key: 'objection_decision_schema'),
 		];
 		if ($target['objectService'] === null || in_array('', [$target['register'], $target['schema']], true) === true) {
 			return null;

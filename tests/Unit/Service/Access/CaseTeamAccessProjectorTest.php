@@ -36,24 +36,28 @@ use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
 use OCA\Dossiq\Tests\Support\SiblingOpenRegister;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Access\CaseTeamAccessProjector
- * @uses \OCA\Dossiq\Service\Access\CaseTeamAccessRules
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\Access\CaseAuthorizationMerge
- * @uses \OCA\Dossiq\Service\Access\CaseAuthorizationEntries
  *
  * @spec openspec/specs/case-access-control/spec.md
- * @uses \OCA\Dossiq\Service\Access\CaseTeamOnlyClassification
- * @uses \OCA\Dossiq\Service\Access\CaseTeamOnlyScale
- * @uses \OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseTeamAccessProjector::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamAccessRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAuthorizationMerge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAuthorizationEntries::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamOnlyClassification::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamOnlyScale::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline::class)]
 class CaseTeamAccessProjectorTest extends TestCase {
 
 	/**
@@ -729,11 +733,10 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	 * Runs OpenRegister's own merge from the checkout beside this app, in a
 	 * process of its own.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAShippedChangeAfterARewriteMergesWithoutAConflict(): void {
 		SiblingOpenRegister::loadNamespace(namespace: 'Service\\ShippedBaseline');
 		$merge = 'OCA\\OpenRegister\\Service\\ShippedBaseline\\GuardedDescriptorMerge';

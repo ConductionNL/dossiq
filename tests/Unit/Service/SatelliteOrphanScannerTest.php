@@ -27,12 +27,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\SatelliteOrphanScanner
- * @uses \OCA\Dossiq\Service\OrganisationLookup
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\SatelliteOrphanScanner::class)]
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SatelliteOrphanScannerTest extends TestCase {
 	/**
 	 * A fake ObjectService answering per satellite schema.

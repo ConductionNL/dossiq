@@ -377,7 +377,7 @@
 			{
 				"@self": {
 					"register": "dossiq",
-					"schema": "adviesAanvraag",
+					"schema": "adviceRequestRecord",
 					"slug": "advies-welstand-2026-0042"
 				},
 				"case": "@ref:case:case-bp-dormer-lindenlaan",
@@ -392,7 +392,7 @@
 			{
 				"@self": {
 					"register": "dossiq",
-					"schema": "adviesAanvraag",
+					"schema": "adviceRequestRecord",
 					"slug": "advies-veiligheidsregio-2026-0038"
 				},
 				"case": "@ref:case:case-grant-festival-oranjewijk",
@@ -407,7 +407,7 @@
 			{
 				"@self": {
 					"register": "dossiq",
-					"schema": "adviesAanvraag",
+					"schema": "adviceRequestRecord",
 					"slug": "advies-rud-2026-0031"
 				},
 				"case": "@ref:case:case-complaint-noise-marktplein",
@@ -422,7 +422,7 @@
 			{
 				"@self": {
 					"register": "dossiq",
-					"schema": "adviesAanvraag",
+					"schema": "adviceRequestRecord",
 					"slug": "advies-juridisch-2026-0055"
 				},
 				"case": "@ref:case:case-complaint-slow-permit",
@@ -438,7 +438,7 @@
 			{
 				"@self": {
 					"register": "dossiq",
-					"schema": "adviesAanvraag",
+					"schema": "adviceRequestRecord",
 					"slug": "advies-brandweer-2026-0047"
 				},
 				"case": "@ref:case:case-bp-extension-2025",

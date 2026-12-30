@@ -63,7 +63,7 @@ For `audience: 'citizen'`, `getContribution()` MUST return `mijnZaken` (`case`) 
 ### Requirement: REQ-PORTAL-003 — The inspector audience MUST expose an external field inspector's assigned inspections, scoped by a non-NC-account reference
 
 For `audience: 'inspector'`, `getContribution()` MUST return the read collections
-`inspectieRapporten` (`inspectieRapport`) and `checklistRuns`
+`inspectieRapporten` (`inspectionReport`) and `checklistRuns`
 (`inspectionChecklistRun`), both scoped by `assignedInspectorRef` — the external
 inspector's pseudonymous portal reference, distinct from the internal `inspector`
 NC-user-UID column — and both field-projected to the inspector's own result-level

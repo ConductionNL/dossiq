@@ -28,10 +28,9 @@ use OCA\Dossiq\Service\People\CompanyNumberLookup;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\People\CompanyNumberLookup
- */
+#[CoversClass(\OCA\Dossiq\Service\People\CompanyNumberLookup::class)]
 class CompanyNumberLookupCoverageTest extends TestCase {
 
 	/**

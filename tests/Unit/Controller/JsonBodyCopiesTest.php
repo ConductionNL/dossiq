@@ -24,6 +24,7 @@ use OCA\Dossiq\Controller\CaseTermsController;
 use OCA\Dossiq\Controller\MandaatMatrixController;
 use OCA\Dossiq\Controller\TermijnController;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -153,9 +154,8 @@ class JsonBodyCopiesTest extends TestCase {
 	 * @param class-string $class The controller.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider readers
 	 */
+	#[DataProvider('readers')]
 	public function testTheBodyIsTheArrayItHolds(string $class): void {
 		$bodies = [
 			'{"zaakId":"c-1","dagen":5}' => ['zaakId' => 'c-1', 'dagen' => 5],

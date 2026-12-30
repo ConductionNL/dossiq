@@ -59,9 +59,7 @@ export function personResult(person) {
 		type: 'person',
 		sourceId: bsn,
 		displayName: person.displayName || personDisplayName(person.name),
-		detail: [person.birth?.date, bsn && `BSN ${bsn}`]
-			.filter(Boolean)
-			.join(' · '),
+		detail: person.birth?.date || '',
 		objectId: registerObjectId(person),
 		protected: person.indicatieGeheim === true,
 	}

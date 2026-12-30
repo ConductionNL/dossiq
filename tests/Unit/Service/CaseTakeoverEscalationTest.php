@@ -38,33 +38,35 @@ use OCA\Dossiq\Service\Custody\TakeoverStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Escalating an unanswered request to the holding unit.
  *
- * @covers \OCA\Dossiq\Service\Custody\CaseTakeoverRequest
- * @uses \OCA\Dossiq\Service\Custody\CaseCustodyChain
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Task\EngineTaskGateway
- * @uses \OCA\Dossiq\Service\Task\EngineTaskPayload
- * @uses \OCA\Dossiq\Service\Task\EngineTaskRow
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Custody\TakeoverStore
- * @uses \OCA\Dossiq\Service\Custody\CustodyRows
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Custody\StoredInstant
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Custody\TakeoverAsk
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CaseTakeoverRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CaseCustodyChain::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskRow::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\TakeoverStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CustodyRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\StoredInstant::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\TakeoverAsk::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseTakeoverEscalationTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -298,10 +300,9 @@ class CaseTakeoverEscalationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider noDeclaredPeriod
-	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
 	 */
+	#[DataProvider('noDeclaredPeriod')]
 	public function testWithoutAUsablePeriodTheDefaultApplies(string $situation): void {
 		$takeovers = $this->takeovers();
 		$takeovers->request(caseId: 'case-1', requestedBy: 'sofie', reason: 'Mijn wijk');

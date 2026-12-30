@@ -1,7 +1,7 @@
 <?php
 
 /**
- * AdviceTaskRow: one advice task read as the adviesAanvraag row it stands for.
+ * AdviceTaskRow: one advice task read as the adviceRequestRecord row it stands for.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Advice;
 
 /**
- * Maps a task row of kind `advice` onto the fields a reader of `adviesAanvraag` knows (advice-onto-task 4.3).
+ * Maps a task row of kind `advice` onto the fields a reader of `adviceRequestRecord` knows (advice-onto-task 4.3).
  *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-case-advice-card-reads-the-store-the-setting-names-req-adv-task-04
  */
 final class AdviceTaskRow {
 
 	/**
-	 * One advice task as the advice request a reader of `adviesAanvraag` knows.
+	 * One advice task as the advice request a reader of `adviceRequestRecord` knows.
 	 *
 	 * The id is the row the task stands for (its `legacyRef`), so a reminder or
 	 * transition posted on it still reaches the row while both stores are
@@ -106,7 +106,7 @@ final class AdviceTaskRow {
 	}//end filledOrNull()
 
 	/**
-	 * The `adviesAanvraag` status an advice task stands for.
+	 * The `adviceRequestRecord` status an advice task stands for.
 	 *
 	 * @param array<string, mixed> $task The task row.
 	 *

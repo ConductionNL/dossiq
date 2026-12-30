@@ -25,16 +25,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\Zgw\ZtcConceptRules;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Concept defaults and the protection of published types, asked of the class itself.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZtcConceptRules
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses \OCA\Dossiq\Service\Zgw\ZtcChange
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcConceptRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcChange::class)]
 class ZtcConceptRulesTest extends TestCase {
 	/**
 	 * The rules, which read nothing from the store and so need no context.

@@ -26,10 +26,9 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Intake\BoundFormsCheck
- */
+#[CoversClass(\OCA\Dossiq\Service\Intake\BoundFormsCheck::class)]
 class BoundFormsCheckApplyTest extends TestCase {
 
 	/**

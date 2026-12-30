@@ -38,6 +38,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -217,10 +218,9 @@ class RecallControllerEdgesTest extends TestCase {
 	 * @param string $rule     The rule.
 	 * @param string $sentence The expected sentence.
 	 *
-	 * @dataProvider refusalSentences
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusalSentences')]
 	public function testRefusalAnswersItsSentence(string $rule, string $sentence): void {
 		$this->signIn();
 		$this->request->method('getParam')->willReturnMap([

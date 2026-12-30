@@ -40,6 +40,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -110,10 +111,9 @@ class DocumentReviewGateGoldenTest extends TestCase {
 	 *
 	 * @param string $endpoint The endpoint.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutAUserTheCallIsUnauthenticated(string $endpoint): void {
 		$this->session->method('getUser')->willReturn(null);
 		$this->guard->expects(self::never())->method(self::anything());
@@ -128,10 +128,9 @@ class DocumentReviewGateGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 * @param string $access   The access it needs.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutTheNeededAccessTheCallIsForbidden(string $endpoint, string $access): void {
 		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
@@ -152,10 +151,9 @@ class DocumentReviewGateGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 * @param string $access   The access it needs.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithTheNeededAccessTheCallIsServed(string $endpoint, string $access): void {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('sanne');

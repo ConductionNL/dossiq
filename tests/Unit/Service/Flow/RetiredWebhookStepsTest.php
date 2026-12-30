@@ -25,11 +25,10 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Flow\RetiredWebhookSteps
- * @covers \OCA\Dossiq\Service\Flow\RetiredTemplateSyntax
- */
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredWebhookSteps::class)]
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredTemplateSyntax::class)]
 class RetiredWebhookStepsTest extends TestCase {
 
 	/**

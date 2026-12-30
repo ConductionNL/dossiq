@@ -25,12 +25,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Map;
 use OCA\Dossiq\Service\Map\MapLayerHosts;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Which URLs give an origin, and how the list is read and grown.
  *
- * @covers \OCA\Dossiq\Service\Map\MapLayerHosts
  */
+#[CoversClass(\OCA\Dossiq\Service\Map\MapLayerHosts::class)]
 class MapLayerHostsTest extends TestCase {
 
 	/**

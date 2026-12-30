@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Portal\PortalPages;
 use OCA\Dossiq\Service\Intake\IntakeCaseTypes;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -66,12 +67,11 @@ class ResidentStartPointsTest extends TestCase {
 	 * action is the tile's page. The action must declare the label and
 	 * summary the tile reads.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @param string $audience The resident audience.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testAPageOffersTheRequestThatStartsFromNothing(string $audience): void {
 		$contribution = $this->provider()->getContribution(['audience' => $audience]);
 
@@ -90,12 +90,11 @@ class ResidentStartPointsTest extends TestCase {
 	/**
 	 * The overview carries a tile to that page right after what the resident still has to do.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @param string $audience The resident audience.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testTheOverviewHasATileToTheStartPage(string $audience): void {
 		$overview = $this->page(contribution: $this->provider()->getContribution(['audience' => $audience]), id: 'overzicht');
 		$types = array_column($overview['blocks'], 'type');

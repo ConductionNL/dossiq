@@ -88,36 +88,27 @@ Signing of a beschikking SHALL occur via an eIDAS-qualified Trust Service Provid
 - **AND** the error SHALL be logged with a warning to the handler
 - **AND** the handler SHALL be prompted to retry
 
-### Requirement: Berichtenbox-aanlevering met kanaalkeuze burger/bedrijf (REQ-BES-004)
+### Requirement: A sent beschikking records what the delivery transport answered (REQ-BES-004)
 
-Delivery of a signed beschikking to the addressee SHALL occur via the correct Berichtenbox channel: MijnOverheid for burgers (BSN), eHerkenning OIN for businesses, or print-post as fallback.
+Dossiq holds no delivery code. When the handler sends a signed beschikking, the delivery transport (Integriq) chooses the channel, takes the beschikking and answers with the channel, a message id and the time it sent. Dossiq SHALL store that answer on the decision and SHALL NOT pick MijnOverheid, eHerkenning or print-post itself. When no transport can deliver the beschikking, the send SHALL be refused and the decision SHALL stay signed.
 
 **Feature tier**: V1
 
-#### Scenario: Burger with MijnOverheid is delivered via MijnOverheid
+#### Scenario: A sent decision records what the transport answered
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentSendingTest.php::testASentBeschikkingIsStoredWithItsTermAndStartsTheClock (phpunit): a service rule with no rendered surface; the test asserts the decision is stored as `sent` with the channel, message id and time sent that the transport answered
 
-- **GIVEN** the addressee is a burger with BSN and MijnOverheid Berichtenbox activated
-- **WHEN** the handler initiates delivery via PATCH `/api/beschikkingen/{id}/verzend`
-- **THEN** OpenConnector SHALL submit the beschikking to the MijnOverheid API
-- **AND** `verzending.berichtId` SHALL be recorded from the MijnOverheid response
-- **AND** `verzending.verzondenOp` SHALL be set to the current timestamp
-- **AND** the state SHALL transition to `verzonden`
+- **GIVEN** a signed beschikking and a delivery transport that takes it
+- **WHEN** the handler sends it
+- **THEN** the decision SHALL be stored as `sent` with the channel, the message id and the time sent that the transport answered
+- **AND** the objection term and its reminder SHALL be set from the day of sending
 
-#### Scenario: Bedrijf with OIN is delivered via eHerkenning
+#### Scenario: A decision no transport takes asks for an address
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentSendingTest.php::testABeschikkingNoTransportTookIsNotSavedAndStartsNoClock and tests/Unit/Service/DecisionDocument/DecisionDocumentSendRecorderTest.php::testNoChannelAsksForAnAddress (phpunit): a service rule with no rendered surface; the tests assert nothing is saved and no term starts, and that the refusal is `beschikking-no-address` with a sentence asking for an address
 
-- **GIVEN** the addressee is a bedrijf with OIN
-- **WHEN** delivery is initiated
-- **THEN** OpenConnector SHALL submit the beschikking to the eHerkenning OIN Berichtenbox endpoint
-- **AND** `verzending.berichtId` and `verzending.verzondenOp` SHALL be recorded
-
-#### Scenario: No Berichtenbox → print-post fallback
-
-- **GIVEN** the addressee has no Berichtenbox activated
-- **WHEN** delivery is initiated
-- **THEN** the system SHALL detect the absence and mark the beschikking for print-post
-- **AND** a print-job SHALL be created for the postkamer
-- **AND** `verzending.kanaal` SHALL be set to `print-post`
-- **AND** the state SHALL transition to `verzonden`
+- **GIVEN** a signed beschikking that no transport can deliver
+- **WHEN** the handler sends it
+- **THEN** the send SHALL be refused with `beschikking-no-address`
+- **AND** the decision SHALL stay `signed`, with no objection term started
 
 ### Requirement: State-machine voor beschikkingsstatus (REQ-BES-005)
 

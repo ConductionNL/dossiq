@@ -30,6 +30,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -322,10 +323,9 @@ class DrcChunkedUploadReceiveTest extends TestCase {
 	 * @param mixed  $sequenceNumber The volgnummer sent.
 	 * @param string $detail         The expected reason.
 	 *
-	 * @dataProvider refusedChunks
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedChunks')]
 	public function testAChunkThatDoesNotFitIsRefused(mixed $fileParts, mixed $sequenceNumber, string $detail): void {
 		$this->documentWith(fileParts: $fileParts);
 		$this->sequenceIs(sequenceNumber: $sequenceNumber);

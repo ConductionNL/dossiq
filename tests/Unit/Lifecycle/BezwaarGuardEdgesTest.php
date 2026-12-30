@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Lifecycle;
 
 use OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,10 +43,9 @@ final class BezwaarGuardEdgesTest extends TestCase {
 	 *
 	 * @param mixed $flag The stored hearingWaived value.
 	 *
-	 * @dataProvider waivedProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('waivedProvider')]
 	public function testAWaiverInAnyAcceptedSpellingAllowsTheSkip(mixed $flag): void {
 		$result = (new HoorzittingAfzienGuard())->check(['hearingWaived' => $flag], 'hoorzitting_overslaan', 'alice');
 
@@ -72,10 +72,9 @@ final class BezwaarGuardEdgesTest extends TestCase {
 	 *
 	 * @param mixed $flag The stored hearingWaived value.
 	 *
-	 * @dataProvider notWaivedProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('notWaivedProvider')]
 	public function testAnythingElseRefusesTheSkipWithTheStatutorySentence(mixed $flag): void {
 		$result = (new HoorzittingAfzienGuard())->check(['hearingWaived' => $flag], 'hoorzitting_overslaan', 'alice');
 

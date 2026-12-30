@@ -31,13 +31,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Grant\TerugvorderingService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Grant\TerugvorderingService
- * @uses \OCA\Dossiq\Service\Term\DayCount
  *
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-20
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\TerugvorderingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class TerugvorderingServiceTest extends TestCase {
 
 	private TerugvorderingService $service;

@@ -66,7 +66,7 @@ describe('createRequest golden', () => {
 
 		const saved = await store.createRequest(data)
 
-		expect(saveObject).toHaveBeenCalledWith('adviesAanvraag', {
+		expect(saveObject).toHaveBeenCalledWith('adviceRequestRecord', {
 			...data,
 			status: 'requested',
 			requestedAt: '2026-03-10T09:00:00.000Z',
@@ -153,7 +153,7 @@ describe('markExpired golden', () => {
 
 		const updated = await store.markExpired('r1')
 
-		expect(saveObject).toHaveBeenCalledWith('adviesAanvraag', {
+		expect(saveObject).toHaveBeenCalledWith('adviceRequestRecord', {
 			id: 'r1',
 			case: 'c1',
 			advisor: 'ann',

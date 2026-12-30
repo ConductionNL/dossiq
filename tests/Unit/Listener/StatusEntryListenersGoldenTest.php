@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -108,10 +109,9 @@ class StatusEntryListenersGoldenTest extends TestCase {
 	 * @param string                    $slug     The configured schema slug.
 	 * @param bool                      $throws   Whether the service throws.
 	 *
-	 * @dataProvider worlds
-	 *
 	 * @return void
 	 */
+	#[DataProvider('worlds')]
 	public function testTheListenerMatchesTheRecording(string $listener, ?array $new, ?array $old, string $slug, bool $throws): void {
 		$event = $this->event(new: $new, old: $old, update: str_ends_with($this->dataName(), 'not an update') === false);
 		if (str_ends_with($this->dataName(), 'a created object') === true) {

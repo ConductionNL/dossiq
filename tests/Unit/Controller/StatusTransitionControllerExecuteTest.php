@@ -40,6 +40,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -245,10 +246,9 @@ class StatusTransitionControllerExecuteTest extends TestCase {
 	 * @param string $code   The engine's code.
 	 * @param int    $status The status answered.
 	 *
-	 * @dataProvider executeCodes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('executeCodes')]
 	public function testTheEnginesCodesMapToAStatus(string $code, int $status): void {
 		$this->engine->method('execute')->willThrowException(new RuntimeException($code));
 		$this->logger->expects($this->once())->method('info')->with('StatusTransitionController: execute rejected', ['code' => $code]);

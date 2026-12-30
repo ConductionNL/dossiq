@@ -32,13 +32,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A limit the mapper cannot save is logged and reported as not written.
  *
- * @covers \OCA\Dossiq\Service\OrganisationQuotaLimits
- * @uses   \OCA\Dossiq\Service\OrganisationLookup
  */
+#[CoversClass(\OCA\Dossiq\Service\OrganisationQuotaLimits::class)]
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
 class OrganisationQuotaLimitsCoverageTest extends TestCase {
 
 	/**

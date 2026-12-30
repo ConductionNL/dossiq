@@ -27,20 +27,21 @@ use OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness;
 use OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness
- * @uses   \OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord
- * @uses   \OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer
- * @uses   \OCA\Dossiq\Service\DecisionDocument\PublicationReadiness
- * @uses   \OCA\Dossiq\Service\Support\CaseReadAndPatch
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Assessment\DocumentSearchOutcome
- * @uses \OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PublicationReadiness::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseReadAndPatch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\DocumentSearchOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink::class)]
 class AssessedDecisionReadinessTest extends TestCase {
 
 	/**
@@ -163,10 +164,9 @@ class AssessedDecisionReadinessTest extends TestCase {
 	 * @param bool                      $withObjectService Whether OpenRegister is there.
 	 * @param array<string, mixed>|null $case              The stored case, or null for none.
 	 *
-	 * @dataProvider nothingToDecideOn
-	 *
 	 * @return void
 	 */
+	#[DataProvider('nothingToDecideOn')]
 	public function testACaseWithNothingToDecideOnIsRefused(bool $withObjectService, ?array $case): void {
 		$this->assessments->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
 		$this->assessments->method('getDocumentsUnderReview')->willReturn([]);

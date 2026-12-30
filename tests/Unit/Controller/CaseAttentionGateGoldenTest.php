@@ -36,6 +36,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -94,10 +95,9 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 *
 	 * @param string $endpoint The endpoint.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutAUserTheCallIsUnauthenticated(string $endpoint): void {
 		$this->session->method('getUser')->willReturn(null);
 		$this->guard->expects(self::never())->method('allowsHandle');
@@ -111,10 +111,9 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 *
 	 * @param string $endpoint The endpoint.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutMutationAccessTheCallIsForbidden(string $endpoint): void {
 		$user = $this->signIn();
 		$this->guard->expects(self::once())->method('allowsHandle')->with('c-1', $user)->willReturn(false);
@@ -131,10 +130,9 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 *
 	 * @param string $endpoint The endpoint.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAllowedCallChangesTheFlag(string $endpoint): void {
 		$this->signIn();
 		$this->guard->method('allowsHandle')->willReturn(true);

@@ -21,7 +21,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScopes;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * What counts as a scope OpenRegister's paginated search can actually use.
@@ -30,11 +32,10 @@ use PHPUnit\Framework\TestCase;
  * `ObjectService::buildSearchQuery()` applies". A slug and a uuid both name a
  * real register on the write side and both arrive at the mapper as `0`.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
- * @covers \OCA\Dossiq\Service\Zgw\ZgwSearchScope
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
 final class ZgwSearchScopesTest extends TestCase {
 	/**
 	 * A numeric id, as a string or an int, is the only searchable reference.
@@ -78,9 +79,8 @@ final class ZgwSearchScopesTest extends TestCase {
 	 * @param mixed $schema The stored schema reference.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unsearchableReferences
 	 */
+	#[DataProvider('unsearchableReferences')]
 	public function testUnsearchableReferencesYieldNoScope(mixed $register, mixed $schema): void {
 		$this->assertNull(
 			actual: (new ZgwSearchScopes())->ofMapping(

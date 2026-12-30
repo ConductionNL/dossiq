@@ -206,7 +206,7 @@ class RetiredNavEntriesStayGoneTest extends TestCase {
 
 		$this->assertCount(1, $advice);
 		$this->assertSame('detail', $advice[0]['type']);
-		$this->assertSame('adviesAanvraag', $advice[0]['config']['schema']);
+		$this->assertSame('adviceRequestRecord', $advice[0]['config']['schema']);
 		$this->assertArrayNotHasKey('redirect', $advice[0]);
 	}//end testTheAdviceDeepLinkStillOpensTheAdviceRequestDetail()
 

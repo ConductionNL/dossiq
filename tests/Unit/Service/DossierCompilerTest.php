@@ -28,14 +28,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for DossierCompiler.
  *
- * @covers \OCA\Dossiq\Service\DossierCompiler
- * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
- * @uses \OCA\Dossiq\Service\CaseDocumentSource
  */
+#[CoversClass(\OCA\Dossiq\Service\DossierCompiler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocumentSource::class)]
 class DossierCompilerTest extends TestCase {
 
 	/**

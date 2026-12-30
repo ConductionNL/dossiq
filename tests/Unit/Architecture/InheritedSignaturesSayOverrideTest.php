@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -68,9 +69,8 @@ final class InheritedSignaturesSayOverrideTest extends TestCase {
 	 * @param string       $method The method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider inheritedSignatures
 	 */
+	#[DataProvider('inheritedSignatures')]
 	public function testTheSignatureSaysItIsInherited(string $class, string $method): void {
 		$reflection = new ReflectionMethod(objectOrMethod: $class, method: $method);
 

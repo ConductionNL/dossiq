@@ -20,10 +20,9 @@ use OCA\Dossiq\AppInfo\Application;
 use OCA\Dossiq\Service\Email\RecipientAllowlist;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\RecipientAllowlist
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\RecipientAllowlist::class)]
 class RecipientAllowlistTest extends TestCase {
 
 	/**

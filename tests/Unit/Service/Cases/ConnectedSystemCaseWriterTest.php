@@ -38,18 +38,18 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Cases\ConnectedSystemCaseWriter
- * @covers \OCA\Dossiq\Service\Cases\ConnectedSystemDocumentFiler
- * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeReferenceResolver
- * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
- * @uses   \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\Cases\ConnectedDocumentUpload
- * @uses \OCA\Dossiq\Service\Cases\ConnectedSystemWrite
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Cases\ConnectedSystemCaseWriter::class)]
+#[CoversClass(\OCA\Dossiq\Service\Cases\ConnectedSystemDocumentFiler::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeReferenceResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\ConnectedDocumentUpload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\ConnectedSystemWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ConnectedSystemCaseWriterTest extends TestCase {
 
 	use MakesBackgroundServiceAccount;

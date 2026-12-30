@@ -31,13 +31,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CaseRecordAccess;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Writing a case whose status moves: a plain write without the edges, a refusal when the move fails.
  *
- * @covers \OCA\Dossiq\Service\Support\CaseRecordAccess
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\CaseRecordAccess::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseRecordAccessCoverageTest extends TestCase {
 
 	/**

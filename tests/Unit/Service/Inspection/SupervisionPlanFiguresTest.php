@@ -26,13 +26,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 
 use OCA\Dossiq\Service\Inspection\SupervisionPlanFigures;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 
 /**
  * The period totals, the hours and the percentage.
- *
- * @covers \OCA\Dossiq\Service\Inspection\SupervisionPlanFigures
  */
+#[CoversClass(\OCA\Dossiq\Service\Inspection\SupervisionPlanFigures::class)]
 class SupervisionPlanFiguresTest extends TestCase {
 
 	/**

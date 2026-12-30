@@ -30,13 +30,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Reading the marker, writing it, and refusing out loud when it cannot be written.
  *
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseArchiveState
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseArchiveState::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseArchiveStateTest extends TestCase {
 
 	/**

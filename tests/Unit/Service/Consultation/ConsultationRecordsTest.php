@@ -31,15 +31,16 @@ use OCA\Dossiq\Service\Consultation\ConsultationRepository;
 use OCA\Dossiq\Service\Obligations\ObligationService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A task-only consultation is written as its task alone; one that still has its row keeps that row current.
  *
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationRecords
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
- *
  * @spec openspec/changes/advice-onto-task/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
 class ConsultationRecordsTest extends TestCase {
 
 	/**
