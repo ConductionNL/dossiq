@@ -38,10 +38,10 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 /**
  * Tests for LinkCollectionToCaseJob.
  */
-#[CoversClass(\OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CollectionCaseLinks::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CollectionLink::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob::class)]
 class LinkCollectionToCaseJobTest extends TestCase {
 
 	/**

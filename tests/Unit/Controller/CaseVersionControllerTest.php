@@ -62,14 +62,12 @@ use Psr\Log\NullLogger;
 /**
  * The chain, the deprecate, the options and the move, each behind its guard.
  *
- *
- *
  * @spec openspec/specs/zaaktype-versioning/spec.md
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseVersionController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseVersionMoves::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseVersionController::class)]
 class CaseVersionControllerTest extends TestCase {
 
 	/**

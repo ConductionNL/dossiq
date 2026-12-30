@@ -45,9 +45,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * Unit tests for ConsultationController.
  */
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationAccessGuard::class)]
 #[CoversClass(\OCA\Dossiq\Controller\ConsultationController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\AdvisoryBodyController::class)]
-#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationAccessGuard::class)]
 class ConsultationControllerTest extends TestCase {
 
 	/**

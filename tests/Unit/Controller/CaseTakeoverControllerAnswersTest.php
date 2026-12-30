@@ -44,10 +44,10 @@ use Psr\Log\LoggerInterface;
 /**
  * The branches the access-focused CaseTakeoverControllerTest leaves out.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseTakeoverController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\CustodyNames::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseTakeoverController::class)]
 class CaseTakeoverControllerAnswersTest extends TestCase {
 
 	/**

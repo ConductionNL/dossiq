@@ -46,10 +46,10 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-#[CoversClass(\OCA\Dossiq\Controller\AssistantController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\CaseTypeAiFeatures::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AssistantController::class)]
 class AssistantControllerTest extends TestCase {
 	/**
 	 * Mock request.

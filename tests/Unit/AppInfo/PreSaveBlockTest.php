@@ -35,8 +35,8 @@ use Psr\Container\ContainerInterface;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  */
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class PreSaveBlockTest extends TestCase {
 	/**
 	 * The creating-event order the registrars registered at priority 0

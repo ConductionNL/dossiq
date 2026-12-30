@@ -46,11 +46,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutReader::class)]
 #[CoversClass(\OCA\Dossiq\Controller\PayoutCallbackController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\PayoutCallbackFields::class)]
 #[CoversClass(\OCA\Dossiq\Service\Money\SignedPayoutCallback::class)]
-#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
-#[UsesClass(\OCA\Dossiq\Service\Money\PayoutReader::class)]
 class PayoutCallbackControllerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

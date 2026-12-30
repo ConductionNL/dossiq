@@ -33,9 +33,9 @@ use RuntimeException;
 /**
  * A wake sweep that throws is logged as an error with its reason and does not escape the job.
  */
-#[CoversClass(\OCA\Dossiq\BackgroundJob\TriageWakeJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\TriageWakeJob::class)]
 final class TriageWakeJobFailureTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

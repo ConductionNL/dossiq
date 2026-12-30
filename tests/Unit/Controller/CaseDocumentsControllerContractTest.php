@@ -57,10 +57,10 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds;
 /**
  * Wire-contract tests for CaseDocumentsController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentsController::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\BulkDocumentActions::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentWriteGate::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentCaseWriteGuard::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentsController::class)]
 class CaseDocumentsControllerContractTest extends TestCase {
 
 	/**

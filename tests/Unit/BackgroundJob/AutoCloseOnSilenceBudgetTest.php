@@ -38,14 +38,13 @@ use ReflectionMethod;
 /**
  * Reads, batches and budget of the silence sweep.
  *
- *
  * @spec openspec/specs/case-status-machinery/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob::class)]
 #[CoversClass(\OCA\Dossiq\BackgroundJob\SilenceSweepCursor::class)]
 #[CoversClass(\OCA\Dossiq\BackgroundJob\OpenCaseSweep::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class AutoCloseOnSilenceBudgetTest extends TestCase {
 
 	/**

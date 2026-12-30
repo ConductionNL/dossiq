@@ -30,8 +30,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 /**
  * Tests for OpenCaseSweep.
  */
-#[CoversClass(\OCA\Dossiq\BackgroundJob\OpenCaseSweep::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\OpenCaseSweep::class)]
 class OpenCaseSweepTest extends TestCase {
 
 	/**

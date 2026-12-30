@@ -40,8 +40,8 @@ use RuntimeException;
 /**
  * The guard's refusal is the answer; past it, the service's result or its failure message.
  */
-#[CoversClass(\OCA\Dossiq\Controller\ConsultationController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationAccess::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ConsultationController::class)]
 class ConsultationControllerExtensionTest extends TestCase {
 
 	/**

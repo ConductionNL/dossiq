@@ -40,11 +40,10 @@ use RuntimeException;
 /**
  * The sweep matches its recording in every world.
  *
- *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  */
-#[CoversClass(\OCA\Dossiq\BackgroundJob\InboundEmailJob::class)]
 #[UsesClass(\OCA\Dossiq\BackgroundJob\MailIntakeSource::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\InboundEmailJob::class)]
 class InboundEmailJobSweepGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

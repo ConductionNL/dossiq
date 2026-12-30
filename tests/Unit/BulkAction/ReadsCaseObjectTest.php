@@ -22,8 +22,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * A step with a case id runs the work on it; one without is skipped.
  */
-#[CoversClass(\OCA\Dossiq\BulkAction\ReadsCaseObject::class)]
 #[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
+#[CoversClass(\OCA\Dossiq\BulkAction\ReadsCaseObject::class)]
 final class ReadsCaseObjectTest extends TestCase {
 
 	/**

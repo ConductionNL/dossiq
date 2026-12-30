@@ -57,8 +57,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Wire-contract tests for KccContactController::related().
  */
-#[CoversClass(\OCA\Dossiq\Controller\KccContactController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Kcc\KccCaller::class)]
+#[CoversClass(\OCA\Dossiq\Controller\KccContactController::class)]
 class KccContactRelatedContractTest extends TestCase {
 
 	/**

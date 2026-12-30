@@ -50,9 +50,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Wire-contract tests for BelplanController::route().
  */
-#[CoversClass(\OCA\Dossiq\Controller\BelplanController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SchemaObjectCalls::class)]
+#[CoversClass(\OCA\Dossiq\Controller\BelplanController::class)]
 class BelplanControllerContractTest extends TestCase {
 
 	/**

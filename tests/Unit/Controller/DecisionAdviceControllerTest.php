@@ -34,8 +34,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Controller\DecisionAdviceController::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DecisionAdviceController::class)]
 class DecisionAdviceControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;

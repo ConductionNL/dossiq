@@ -45,14 +45,14 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  */
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar::class)]
-#[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar::class)]
-#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class ObjectEventRegistrarsTest extends TestCase {
 	use RecordsRegistrations;
 

@@ -55,12 +55,11 @@ use Psr\Log\LoggerInterface;
 /**
  * Hand, accept, refuse and the outstanding list, each behind its own guard.
  *
- *
  * @spec openspec/specs/case-management/spec.md
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseHandoverController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseHandoverController::class)]
 class CaseHandoverControllerTest extends TestCase {
 
 	/**

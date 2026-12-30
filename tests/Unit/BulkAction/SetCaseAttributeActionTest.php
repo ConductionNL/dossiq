@@ -33,8 +33,8 @@ use RuntimeException;
  * The attribute write: the object OpenRegister receives, the rehearsal and
  * the configuration it needs.
  */
-#[CoversClass(\OCA\Dossiq\BulkAction\SetCaseAttributeAction::class)]
 #[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
+#[CoversClass(\OCA\Dossiq\BulkAction\SetCaseAttributeAction::class)]
 class SetCaseAttributeActionTest extends TestCase {
 
 	/**

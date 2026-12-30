@@ -30,8 +30,8 @@ use stdClass;
  * A background job reaches OpenRegister's object service only when the app is
  * installed, and reads what it returns as arrays.
  */
-#[CoversClass(\OCA\Dossiq\BackgroundJob\OpenRegisterObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\OpenRegisterObjects::class)]
 class OpenRegisterObjectsTest extends TestCase {
 
 	/**

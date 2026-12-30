@@ -36,10 +36,10 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-#[CoversClass(\OCA\Dossiq\Controller\BezwaarAdviceRequestController::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
+#[CoversClass(\OCA\Dossiq\Controller\BezwaarAdviceRequestController::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class BezwaarAdviceRequestControllerTest extends TestCase {
 

@@ -57,8 +57,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Wire-contract tests for AiController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\AiController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SuggestionActionReport::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AiController::class)]
 class AiControllerContractTest extends TestCase {
 
 	/**

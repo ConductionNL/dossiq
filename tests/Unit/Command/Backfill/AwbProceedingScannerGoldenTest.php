@@ -108,8 +108,8 @@ class AwbScanObjectService {
 /**
  * Golden test for AwbProceedingScanner::scan.
  */
-#[CoversClass(\OCA\Dossiq\Command\Backfill\AwbProceedingScanner::class)]
 #[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[CoversClass(\OCA\Dossiq\Command\Backfill\AwbProceedingScanner::class)]
 class AwbProceedingScannerGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

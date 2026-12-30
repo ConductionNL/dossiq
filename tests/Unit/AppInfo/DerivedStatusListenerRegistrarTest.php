@@ -27,9 +27,9 @@ use PHPUnit\Framework\TestCase;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  */
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
 #[UsesClass(\OCA\Dossiq\Service\Status\DerivedStatusJournal::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar::class)]
 class DerivedStatusListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

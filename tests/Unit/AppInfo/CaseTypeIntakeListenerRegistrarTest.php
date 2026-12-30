@@ -39,8 +39,8 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 /**
  * What the case-type intake registrar attaches.
  */
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar::class)]
 class CaseTypeIntakeListenerRegistrarTest extends TestCase {
 
 	/**

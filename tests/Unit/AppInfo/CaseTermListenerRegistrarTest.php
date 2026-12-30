@@ -31,11 +31,10 @@ use PHPUnit\Framework\TestCase;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar::class)]
 class CaseTermListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

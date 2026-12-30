@@ -38,9 +38,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * The shares of a case are read and revoked behind the case guard.
  */
+#[UsesClass(\OCA\Dossiq\Service\Notice\CaseActNotices::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseShareController::class)]
 #[CoversClass(\OCA\Dossiq\Service\Sharing\CaseShareList::class)]
-#[UsesClass(\OCA\Dossiq\Service\Notice\CaseActNotices::class)]
 class CaseShareControllerTest extends TestCase {
 
 	/**

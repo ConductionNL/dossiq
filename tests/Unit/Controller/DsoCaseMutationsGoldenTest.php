@@ -55,7 +55,6 @@ interface DsoGoldenJsonRequest extends IRequest {
 /**
  * Every DSO case mutation matches its recording.
  *
- *
  * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
  */
 #[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]

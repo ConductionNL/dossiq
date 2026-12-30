@@ -45,9 +45,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for the PWA asset endpoints on the dossiq dashboard controller.
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\SurfaceLoadEvents::class)]
 #[CoversClass(\OCA\Dossiq\Controller\DashboardController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\PublicAssetDownloads::class)]
-#[UsesClass(\OCA\Dossiq\Controller\Support\SurfaceLoadEvents::class)]
 class DashboardControllerServiceWorkerTest extends TestCase {
 
 	/**

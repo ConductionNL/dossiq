@@ -39,6 +39,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Every timed job is scheduled, or documented as not scheduled.
+ *
+ * This asserts a repository invariant, not one class's behaviour.
  */
 #[CoversNothing]
 class TimedJobRegistrationTest extends TestCase {

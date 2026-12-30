@@ -72,9 +72,9 @@ interface ResetMonthlyQuotasLooseObjectServiceStub {
 /**
  * Golden test for ResetMonthlyQuotasJob::work.
  */
-#[CoversClass(\OCA\Dossiq\BackgroundJob\ResetMonthlyQuotasJob::class)]
 #[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\TenantQuotaService::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\ResetMonthlyQuotasJob::class)]
 class ResetMonthlyQuotasJobGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

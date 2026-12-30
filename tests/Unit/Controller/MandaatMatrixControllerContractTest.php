@@ -74,9 +74,9 @@ use RuntimeException;
 /**
  * Wire-contract tests for MandaatMatrixController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\MandaatMatrixController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Mandate\CaseMandates::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\MandaatMatrixController::class)]
 class MandaatMatrixControllerContractTest extends TestCase {
 
 	/**

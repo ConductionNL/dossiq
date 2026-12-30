@@ -20,10 +20,10 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 
-#[CoversClass(\OCA\Dossiq\Controller\PublicCaseSurvivorController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CaseMatchSuggestion::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\PublicSurvivorView::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PublicCaseSurvivorController::class)]
 class PublicCaseSurvivorRenderTest extends TestCase {
 
 	/**

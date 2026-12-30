@@ -65,7 +65,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Covers the role guard, the log read, the release and the junk correction.
  *
- *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Controller\MailIntakeController::class)]

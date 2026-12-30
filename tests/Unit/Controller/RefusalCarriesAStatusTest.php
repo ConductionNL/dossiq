@@ -73,10 +73,10 @@ use RuntimeException;
 /**
  * Every refusal carries a status the caller can read (REQ-QG-CRN-2).
  */
+#[UsesClass(\OCA\Dossiq\Service\Mandate\CaseMandates::class)]
 #[CoversClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\StatusTransitionController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\MandaatMatrixController::class)]
-#[UsesClass(\OCA\Dossiq\Service\Mandate\CaseMandates::class)]
 #[CoversClass(\OCA\Dossiq\Controller\BeschikkingController::class)]
 #[CoversClass(\OCA\Dossiq\Middleware\MandateValidationMiddleware::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]

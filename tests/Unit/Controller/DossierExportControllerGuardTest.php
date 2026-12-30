@@ -47,9 +47,9 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests that a caller unrelated to the case gets a status and no plan.
  */
-#[CoversClass(\OCA\Dossiq\Controller\DossierExportController::class)]
 #[UsesClass(\OCA\Dossiq\Service\DossierExportPlan::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DossierExportController::class)]
 class DossierExportControllerGuardTest extends TestCase {
 	/**
 	 * @var DossierExportPlan|MockObject

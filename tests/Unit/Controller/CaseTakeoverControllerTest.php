@@ -43,9 +43,9 @@ use Psr\Log\LoggerInterface;
 /**
  * Decision 168: answering a takeover is per-case mutation access; asking is read access.
  */
+#[UsesClass(\OCA\Dossiq\Service\Custody\CustodyNames::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseTakeoverController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
-#[UsesClass(\OCA\Dossiq\Service\Custody\CustodyNames::class)]
 class CaseTakeoverControllerTest extends TestCase {
 
 	/**

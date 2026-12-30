@@ -41,8 +41,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Controller\MailPartiesReportController::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
+#[CoversClass(\OCA\Dossiq\Controller\MailPartiesReportController::class)]
 class MailPartiesReportControllerTest extends TestCase {
 
 	/**

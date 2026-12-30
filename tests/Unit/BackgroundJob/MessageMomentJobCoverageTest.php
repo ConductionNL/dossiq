@@ -42,10 +42,10 @@ use RuntimeException;
 /**
  * The run clears the session for the system scope and restores it; a send that throws is logged.
  */
-#[CoversClass(\OCA\Dossiq\BackgroundJob\MessageMomentJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Notification\MomentTemplates::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\MessageMomentJob::class)]
 class MessageMomentJobCoverageTest extends TestCase {
 
 	/**

@@ -33,9 +33,9 @@ use RuntimeException;
  * The transition action's outcomes beyond the guard paths: missing case ids,
  * the uuid fallback, automatic actions that did not run, and engine failures.
  */
-#[CoversClass(\OCA\Dossiq\BulkAction\TransitionCasesAction::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
 #[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
+#[CoversClass(\OCA\Dossiq\BulkAction\TransitionCasesAction::class)]
 class TransitionCasesActionTest extends TestCase {
 
 	/**

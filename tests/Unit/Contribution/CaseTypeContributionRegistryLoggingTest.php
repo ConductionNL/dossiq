@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Trimmingapp\Dossiq;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+
 /**
  * Declares case types with padding and a stray non-array entry.
  */

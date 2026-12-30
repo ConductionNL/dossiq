@@ -50,10 +50,10 @@ use Psr\Container\ContainerInterface;
  * checked for a 200, or only that the response was a JSONResponse, would pass
  * against a controller that silently wrote nothing.
  */
-#[CoversClass(\OCA\Dossiq\Controller\SettingsController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\SettingValueRules::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SettingsController::class)]
 class SettingsControllerWriteTest extends TestCase {
 
 	/**

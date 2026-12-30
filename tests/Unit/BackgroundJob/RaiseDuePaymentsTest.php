@@ -38,11 +38,11 @@ use Psr\Log\NullLogger;
 /**
  * REQ-SUB-CASE-02.
  */
-#[CoversClass(\OCA\Dossiq\BackgroundJob\RaiseDuePayments::class)]
-#[CoversClass(\OCA\Dossiq\Service\Money\PaymentScheduleRaiser::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\RaiseDuePayments::class)]
+#[CoversClass(\OCA\Dossiq\Service\Money\PaymentScheduleRaiser::class)]
 class RaiseDuePaymentsTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

@@ -52,8 +52,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Unit tests for the citizen-lookup guard on ContactMomentController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\ContactMomentController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Kcc\GuardedCitizenLookup::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ContactMomentController::class)]
 class ContactMomentControllerAuthorizationTest extends TestCase {
 
 	private ContactMomentService $contactMomentService;

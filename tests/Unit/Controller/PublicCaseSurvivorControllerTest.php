@@ -40,9 +40,9 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 /**
  * The public survivor lookup against doubles of the token service and the object store.
  */
-#[CoversClass(\OCA\Dossiq\Controller\PublicCaseSurvivorController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\PublicSurvivorView::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PublicCaseSurvivorController::class)]
 class PublicCaseSurvivorControllerTest extends TestCase {
 
 	/**

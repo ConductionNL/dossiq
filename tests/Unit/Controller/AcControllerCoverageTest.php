@@ -42,10 +42,10 @@ use RuntimeException;
 /**
  * The own-applicatie read and the failing lookups.
  */
-#[CoversClass(\OCA\Dossiq\Controller\AcController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ApplicatieDirectory::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ApplicatieRepresentation::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\AutorisatieHandler::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AcController::class)]
 class AcControllerCoverageTest extends TestCase {
 
 	use StubsZgwServiceParts;

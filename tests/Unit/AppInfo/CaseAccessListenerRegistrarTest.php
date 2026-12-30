@@ -30,8 +30,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar::class)]
 class CaseAccessListenerRegistrarTest extends TestCase {
 
 	/**

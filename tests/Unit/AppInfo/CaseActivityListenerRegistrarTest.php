@@ -37,8 +37,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Unit tests for the case activity listener registrar.
  */
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar::class)]
 class CaseActivityListenerRegistrarTest extends TestCase {
 
 	/**

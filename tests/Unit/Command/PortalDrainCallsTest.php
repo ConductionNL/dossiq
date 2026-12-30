@@ -39,9 +39,9 @@ use RuntimeException;
 /**
  * Unit tests for PortalDrainCalls.
  */
-#[CoversClass(\OCA\Dossiq\Command\PortalDrainCalls::class)]
 #[UsesClass(\OCA\Dossiq\Command\PortalDrainSetup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[CoversClass(\OCA\Dossiq\Command\PortalDrainCalls::class)]
 final class PortalDrainCallsTest extends TestCase {
 
 	/**

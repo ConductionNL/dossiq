@@ -48,9 +48,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * Unit tests for FieldEvidenceController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\FieldEvidenceController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\EvidenceCaptureRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[CoversClass(\OCA\Dossiq\Controller\FieldEvidenceController::class)]
 class FieldEvidenceControllerTest extends TestCase {
 
 	/**

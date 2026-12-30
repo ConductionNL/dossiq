@@ -33,8 +33,8 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
-#[CoversClass(\OCA\Dossiq\Controller\SubsidieRegisterController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SubsidieRegisterController::class)]
 class SubsidieRegisterControllerTest extends TestCase {
 
 	private const CONFIG = [

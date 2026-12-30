@@ -45,11 +45,11 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[UsesClass(\OCA\Dossiq\Controller\Support\FederatedTokenCalls::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseSharingController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseFederationController::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseTransferService::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseTransfer\TransferStore::class)]
-#[UsesClass(\OCA\Dossiq\Controller\Support\FederatedTokenCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\CustodyMove::class)]
 class CaseTransferActingUserTest extends TestCase {
 	use MakesRecordedCaseTransfers;

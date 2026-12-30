@@ -47,7 +47,6 @@ use Psr\Log\LoggerInterface;
 /**
  * The decision and notification endpoints' refusals and answers.
  *
- *
  * @spec openspec/specs/zgw-api-mapping/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Controller\BrcController::class)]

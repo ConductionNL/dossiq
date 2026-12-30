@@ -37,9 +37,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-#[CoversClass(\OCA\Dossiq\Controller\AdviceController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\AdviceWrites::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AdviceController::class)]
 class AdviceControllerCoverageTest extends TestCase {
 
 	/**

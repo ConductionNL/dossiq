@@ -57,14 +57,14 @@ use Psr\Log\LoggerInterface;
 /**
  * Nine acts, their statuses and their refusal bodies.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseActsController::class)]
-#[CoversClass(\OCA\Dossiq\Controller\CaseArchiveController::class)]
-#[CoversClass(\OCA\Dossiq\Controller\Support\CaseActCalls::class)]
-#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseActSources::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseActs::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseActsMenu::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseActsOverview::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseActsController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseArchiveController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\CaseActCalls::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseActSources::class)]
 class CaseActsControllerContractTest extends TestCase {
 
 	/**
