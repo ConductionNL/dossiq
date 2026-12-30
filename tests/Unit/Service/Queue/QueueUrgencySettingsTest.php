@@ -25,7 +25,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 use OCA\Dossiq\Service\Queue\QueueUrgencySettings;
 use OCA\Dossiq\Service\Queue\UrgencyProfile;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 

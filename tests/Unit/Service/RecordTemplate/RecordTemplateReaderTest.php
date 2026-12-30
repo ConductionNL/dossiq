@@ -30,7 +30,6 @@ use OCA\Dossiq\Service\RecordTemplate\RecordTemplateReader;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;

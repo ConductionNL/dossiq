@@ -25,7 +25,6 @@ use OCA\Dossiq\Service\Queue\QueueSource;
 use OCA\Dossiq\Service\Queue\QueueSourceCatalogue;
 use OCA\Dossiq\Service\Queue\Source\MentionSource;
 use OCA\Dossiq\Service\Queue\Source\OpenIncidentSource;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;

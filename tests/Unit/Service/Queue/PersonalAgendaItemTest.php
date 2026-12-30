@@ -38,7 +38,6 @@ use OCP\Calendar\IManager as ICalendarManager;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserManager;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;

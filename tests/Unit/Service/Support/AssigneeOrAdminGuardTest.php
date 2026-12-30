@@ -23,7 +23,6 @@ use Exception;
 use OCA\Dossiq\Service\Support\AssigneeOrAdminGuard;
 use OCP\IGroupManager;
 use OCP\IUser;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;

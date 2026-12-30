@@ -27,7 +27,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\People;
 use OCA\Dossiq\Service\People\CompanyNumberLookup;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 

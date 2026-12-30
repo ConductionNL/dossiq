@@ -24,7 +24,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 
 use OCA\Dossiq\Service\Queue\DigestDispatcher;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;

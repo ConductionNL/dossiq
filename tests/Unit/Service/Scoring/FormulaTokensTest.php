@@ -15,7 +15,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Scoring;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Scoring\FormulaTokens;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 

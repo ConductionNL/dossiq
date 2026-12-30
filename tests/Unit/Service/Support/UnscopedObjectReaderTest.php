@@ -23,7 +23,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use JsonSerializable;
 use OCA\Dossiq\Service\Support\UnscopedObjectReader;
 use OCP\AppFramework\Db\DoesNotExistException;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\Attributes\CoversClass;

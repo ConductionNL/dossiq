@@ -24,7 +24,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Pdok;
 
 use OCA\Dossiq\Service\Pdok\OutageBreaker;
 use OCP\ICache;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;

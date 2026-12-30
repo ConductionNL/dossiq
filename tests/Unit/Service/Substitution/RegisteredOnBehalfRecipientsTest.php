@@ -17,7 +17,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Substitution;
 use OCA\Dossiq\Service\Substitution\RegisteredOnBehalfRecipients;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientResolverInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 

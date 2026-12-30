@@ -31,7 +31,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Status;
 
 use OCA\Dossiq\Service\Status\StatusFieldRuleDeclaration;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 

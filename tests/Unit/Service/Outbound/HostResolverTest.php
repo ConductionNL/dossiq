@@ -24,7 +24,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Outbound;
 
 use OCA\Dossiq\Service\Outbound\HostResolver;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
