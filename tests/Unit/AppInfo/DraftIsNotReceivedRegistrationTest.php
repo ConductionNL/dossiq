@@ -92,6 +92,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Term\NewCaseTermContext::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\QuietWrite::class)]
 class DraftIsNotReceivedRegistrationTest extends TestCase {
 
 	private const CASE_ID = '6f1d0c7a-52a4-4b61-9d3e-0c2f8a7b1e10';

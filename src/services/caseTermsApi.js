@@ -1,4 +1,4 @@
-/**
+/*!
  * The four clocks on a case, as dossiq answers them.
  *
  * 🔴 EVERY NUMBER HERE IS THE SERVER'S. Nothing in this module computes a
@@ -17,6 +17,7 @@
  *
  * @spec openspec/specs/termijn-binding/spec.md
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 

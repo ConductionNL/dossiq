@@ -1,10 +1,11 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
  * DqArchive: the archive dialog's summary names the case's result in a
  * teal pill, as the board draws "Deels openbaar gemaakt".
  */
+
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'

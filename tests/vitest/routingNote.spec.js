@@ -1,9 +1,10 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/kcc-routing/spec.md#requirement-the-team-queue-says-why-a-case-stands-there
  */
+
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it, vi } from 'vitest'

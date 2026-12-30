@@ -16,8 +16,8 @@ use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
 use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * A consultation's answer and withdrawal follow onto its advice task.

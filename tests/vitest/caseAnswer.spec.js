@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec openspec/specs/dossiq-sociaal-domein-participatiewet/spec.md
  */
+
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'

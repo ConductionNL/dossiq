@@ -29,11 +29,11 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A status from integriq lands on the stored letter and, when it names a case, on its timeline.

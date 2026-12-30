@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 use OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,7 +35,6 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A recorded decision is listed on its case once, and a case that cannot be

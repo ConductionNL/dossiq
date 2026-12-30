@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * A case type's page offers every widget kind the matrix names: a widget tab
  * an administrator draws in buildiq becomes a tab of the case page, each of
  * its widgets read as one of the twelve kinds and rendered from the case's

@@ -20,8 +20,8 @@ use OCA\Dossiq\Service\Access\AssignedGroupReadRows;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  *

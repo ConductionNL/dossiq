@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Dashboard;
 
 use OCA\Dossiq\Service\Dashboard\RenamedLayoutIds;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\Dossiq\Service\Dashboard\RenamedLayoutIds::class)]
 final class RenamedLayoutIdsTest extends TestCase {

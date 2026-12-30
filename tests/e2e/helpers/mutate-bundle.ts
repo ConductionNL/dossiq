@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -37,6 +37,7 @@
  *     }])
  *     await page.goto(…)   // MUST come after the route is installed
  */
+
 import type { Page } from '@playwright/test'
 
 /** One edit to make to the served bundle. */

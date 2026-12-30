@@ -1,4 +1,4 @@
-/**
+/*!
  * Marking a case read or unread from a list row.
  *
  * Kept out of `registry.js` for the reason `caseClaim.js` gives: that file

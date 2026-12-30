@@ -1,4 +1,4 @@
-/**
+/*!
  * Per-user read state for a dossiq object, read from OpenRegister.
  *
  * OpenRegister owns the read state and everything that clears it

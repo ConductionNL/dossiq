@@ -1,4 +1,4 @@
-/**
+/*!
  * Sub-case API service for Dossiq.
  *
  * Wraps the parent-child case relation endpoints exposed by
@@ -14,6 +14,7 @@
  *
  * @spec openspec/changes/archive/2026-06-13-deelzaak-support/tasks.md#T01
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { answerOf } from './refusalAnswer.js'

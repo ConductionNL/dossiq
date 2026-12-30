@@ -28,8 +28,8 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Flow\SeriesFiringCount;
 use OCP\IAppConfig;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * One firing is one increment, kept per flow under this app's id.

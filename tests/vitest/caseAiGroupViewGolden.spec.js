@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden test for groupView: the whole view for every shape of report-group
  * answer, recorded before the function was split into steps.
  *

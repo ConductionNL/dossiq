@@ -18,8 +18,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\FrozenRecord;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Service\FrozenRecord\FreezeDefinition;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\Dossiq\Service\FrozenRecord\FreezeDefinition::class)]
 class FreezeDefinitionTest extends TestCase {

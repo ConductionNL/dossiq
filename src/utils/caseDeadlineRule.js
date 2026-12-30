@@ -1,4 +1,4 @@
-/**
+/*!
  * The deadline rule of a case, as lines a handler can read.
  *
  * The dates are the server's: CaseAnchoredDeadlineListener computed them from

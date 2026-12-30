@@ -1,4 +1,4 @@
-/**
+/*!
  * The detail page, with the layout buildiq serves for the record laid over it.
  *
  * Registered as the `detail` page type in place of the library's, and a pure

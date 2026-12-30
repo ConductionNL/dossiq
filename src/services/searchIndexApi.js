@@ -1,4 +1,4 @@
-/**
+/*!
  * OpenRegister search index client for dossiq.
  *
  * The indexes behind object search are openregister's (decision D22, the query
@@ -24,6 +24,7 @@
  *
  * @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 

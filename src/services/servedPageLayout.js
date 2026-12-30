@@ -1,4 +1,4 @@
-/**
+/*!
  * The case page layout buildiq serves, and where it puts the case's task list.
  *
  * buildiq answers the app-local leaf `buildiq-page-layout` on the case itself

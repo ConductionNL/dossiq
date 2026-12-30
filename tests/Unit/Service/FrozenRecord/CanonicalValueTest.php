@@ -17,8 +17,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\FrozenRecord;
 
 use OCA\Dossiq\Service\FrozenRecord\CanonicalValue;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\Dossiq\Service\FrozenRecord\CanonicalValue::class)]
 class CanonicalValueTest extends TestCase {
