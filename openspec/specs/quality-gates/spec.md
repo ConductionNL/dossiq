@@ -248,3 +248,5 @@ A class SHALL be named, and SHALL live in a namespace named, after what it does.
 - **WHEN** it asks for the number behind a case UUID
 - **THEN** it asks `OCA\Dossiq\Service\CaseNumberReader`, which names the job and no procedure
 - **AND** the gate-119 count of procedure-named files does not grow
+
+@e2e exclude the lookup is covered by tests/Unit/Service/TermNotificationServiceTest.php::testALetterHandedTheCaseUuidNamesTheCaseNumber and tests/Unit/Service/CaseNumberReaderTest.php::testNumberOfReadsTheIdentifierAsTheSystem (phpunit); the gate-119 count is the quality gate's own check, not a runtime behaviour.
