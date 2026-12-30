@@ -318,13 +318,13 @@ class PayoutServiceTest extends TestCase {
 			$before = count($this->objects->store['dwangsomUitbetaling'] ?? []);
 			try {
 				$this->withFinance(refusal: null, seen: $seen)->preparePayout('b-stopped', 'J. Burger', $iban);
-				self::fail('a payout with the IBAN "' . $iban . '" was prepared');
+				self::fail(message: 'a payout with the IBAN "' . $iban . '" was prepared');
 			} catch (RuntimeException $e) {
-				self::assertStringContainsString('IBAN', $e->getMessage());
+				self::assertStringContainsString(needle: 'IBAN', haystack: $e->getMessage());
 			}
 
-			self::assertSame([], $seen, 'finance was asked for the IBAN "' . $iban . '"');
-			self::assertSame($before, count($this->objects->store['dwangsomUitbetaling'] ?? []));
+			self::assertSame(expected: [], actual: $seen, message: 'finance was asked for the IBAN "' . $iban . '"');
+			self::assertSame(expected: $before, actual: count($this->objects->store['dwangsomUitbetaling'] ?? []));
 		}
 	}//end testAMissingOrMalformedIbanEmitsNoPaymentSignal()
 
