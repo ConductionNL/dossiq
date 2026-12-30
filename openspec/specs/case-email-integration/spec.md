@@ -298,6 +298,7 @@ Per ADR-001, `dossiq_register.json` MUST include realistic seed `emailTemplate` 
 
 
 #### Scenario: Seed templates load idempotently
+@e2e exclude covered in part by tests/Unit/Settings/EmailTemplateSeedsCarryAUniqueSlugTest.php (phpunit): every shipped emailTemplate seed carries a slug and no two share one, which is the key a second load matches on; that the second load then skips them is OpenRegister's load-register and is not run here
 
 - **GIVEN** `openregister:load-register` has already run once
 - **WHEN** it runs again with `force: false`
