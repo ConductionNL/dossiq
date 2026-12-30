@@ -53,9 +53,9 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentApprovalClearance;
 /**
  * Wire-contract tests for CaseDocumentsController::listDossier().
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentsController::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\BulkDocumentActions::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentWriteGate::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentsController::class)]
 class CaseDocumentsListContractTest extends TestCase {
 
 	/**

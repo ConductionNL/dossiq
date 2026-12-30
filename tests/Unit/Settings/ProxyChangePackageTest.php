@@ -18,13 +18,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the shipped JSON, so a broken reference fails here and not on the demo.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ProxyChangePackageTest extends TestCase {
 
 	/**

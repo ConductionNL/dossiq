@@ -39,10 +39,10 @@ use Psr\Log\NullLogger;
 /**
  * Which templates the job sends, and with which claim.
  */
-#[CoversClass(\OCA\Dossiq\BackgroundJob\MessageMomentJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Notification\MomentTemplates::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\MessageMomentJob::class)]
 class MessageMomentJobTest extends TestCase {
 
 	/**

@@ -43,12 +43,11 @@ use RuntimeException;
 /**
  * Every endpoint's refusal and failure branch, and the guard on accept and refuse.
  *
- *
  * @spec openspec/specs/case-management/spec.md
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseHandoverController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseHandoverController::class)]
 class CaseHandoverControllerCoverageTest extends TestCase {
 
 	/**

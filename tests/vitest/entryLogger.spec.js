@@ -1,10 +1,11 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The app logger: every level writes one prefixed console line, with the
  * context as a second argument only when one is given.
  */
+
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import logger from '../../src/logger.js'
 

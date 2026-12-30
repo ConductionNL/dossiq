@@ -25,8 +25,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Assessment;
 
 use OCA\Dossiq\Service\Assessment\PartlyPublicRows;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Only the case's own partly public rows count; those without a redacted copy are named.

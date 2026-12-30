@@ -40,8 +40,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Covers what AssistantControllerTest leaves out.
  */
-#[CoversClass(\OCA\Dossiq\Controller\AssistantController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AssistantController::class)]
 class AssistantControllerCoverageTest extends TestCase {
 
 	/**

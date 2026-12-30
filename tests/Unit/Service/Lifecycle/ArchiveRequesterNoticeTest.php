@@ -24,9 +24,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Lifecycle;
 use OCA\Dossiq\Service\Lifecycle\ArchiveRequesterNotice;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Lifecycle\ArchiveRequesterNotice::class)]
 class ArchiveRequesterNoticeTest extends TestCase {

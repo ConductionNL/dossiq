@@ -46,9 +46,9 @@ use Psr\Log\LoggerInterface;
 /**
  * Both plan reads check the case first.
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
 #[CoversClass(\OCA\Dossiq\Controller\SociaalDomeinPlanController::class)]
 #[CoversClass(\OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess::class)]
-#[UsesClass(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
 class SociaalDomeinPlanReadAccessTest extends TestCase {
 
 	/**

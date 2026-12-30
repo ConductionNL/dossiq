@@ -44,9 +44,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * Each refusal rule of a batch write is answered with its own translated sentence.
  */
-#[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ReviewCaseCaller::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
 class DocumentReviewControllerCoverageTest extends TestCase {
 
 	/**

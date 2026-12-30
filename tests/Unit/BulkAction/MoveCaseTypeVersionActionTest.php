@@ -34,9 +34,9 @@ use RuntimeException;
  * The version move's refusals and failures, the actor it records and the
  * fallback sentence of a refusal without reasons.
  */
-#[CoversClass(\OCA\Dossiq\BulkAction\MoveCaseTypeVersionAction::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
+#[CoversClass(\OCA\Dossiq\BulkAction\MoveCaseTypeVersionAction::class)]
 class MoveCaseTypeVersionActionTest extends TestCase {
 
 	/**

@@ -41,8 +41,8 @@ use RuntimeException;
 /**
  * Anonymous callers and a cascade that conflicts.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseLinkController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseAccessRefusal::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseLinkController::class)]
 class CaseLinkControllerCoverageTest extends TestCase {
 
 	/**

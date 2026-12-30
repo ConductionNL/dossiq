@@ -1,4 +1,4 @@
-/**
+/*!
  * Marking one message read or unread from a list row.
  *
  * A dossiq message is a `contactmoment` object with its own uuid, so the

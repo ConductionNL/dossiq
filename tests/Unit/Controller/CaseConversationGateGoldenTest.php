@@ -47,7 +47,6 @@ use Psr\Log\LoggerInterface;
 /**
  * The changing endpoints' refusals and answers.
  *
- *
  * @spec openspec/specs/case-management/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Controller\CaseConversationController::class)]

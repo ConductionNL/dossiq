@@ -30,9 +30,9 @@ use PHPUnit\Framework\TestCase;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  */
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar::class)]
-#[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
 class CasePriorityListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

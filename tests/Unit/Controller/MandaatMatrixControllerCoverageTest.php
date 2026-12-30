@@ -46,8 +46,8 @@ use RuntimeException;
 /**
  * Unit tests for the JSON-body endpoints of MandaatMatrixController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\MandaatMatrixController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\MandaatMatrixController::class)]
 final class MandaatMatrixControllerCoverageTest extends TestCase {
 
 	/**

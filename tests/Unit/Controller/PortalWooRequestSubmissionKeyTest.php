@@ -43,11 +43,11 @@ use Psr\Log\LoggerInterface;
 /**
  * Drives the controller with a real verifier, a real ledger and a mocked intake.
  */
-#[CoversClass(\OCA\Dossiq\Controller\PortalRequestController::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalSubmissionLedger::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalAssertionVerifier::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SubmissionMadeOnce::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PortalRequestController::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalSubmissionLedger::class)]
 class PortalWooRequestSubmissionKeyTest extends TestCase {
 
 	private const KEY = '0f8fad5b-d9cb-469f-a165-70867728950e';

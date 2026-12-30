@@ -41,8 +41,8 @@ use RuntimeException;
 /**
  * Anonymous, refused and broken paths of CaseGoalController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseGoalController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseGoalController::class)]
 class CaseGoalControllerCoverageTest extends TestCase {
 
 	/**

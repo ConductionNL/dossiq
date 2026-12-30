@@ -39,6 +39,8 @@ declare(strict_types=1);
 
 namespace OCA\Goodapp\Dossiq;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+
 /**
  * A contributing app that declares one usable case type.
  */

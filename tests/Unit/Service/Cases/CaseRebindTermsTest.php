@@ -24,8 +24,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 use OCA\Dossiq\Service\Cases\CaseRebindTerms;
 use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\Term\TermRearm;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\Dossiq\Service\Cases\CaseRebindTerms::class)]
 class CaseRebindTermsTest extends TestCase {

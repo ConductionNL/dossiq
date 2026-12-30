@@ -45,7 +45,6 @@ use Psr\Log\LoggerInterface;
 /**
  * The two retention clocks of a live case, and the absence of the recycle routes.
  *
- *
  * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/tasks.md#task-4-1
  */
 #[CoversClass(\OCA\Dossiq\Controller\RetentionClocksController::class)]

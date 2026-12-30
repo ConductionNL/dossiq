@@ -41,10 +41,10 @@ use RuntimeException;
 /**
  * Patterns that cannot be read.
  */
-#[CoversClass(\OCA\Dossiq\Controller\ComplaintPatternsController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ReportingAudienceGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Complaint\QuarterParam::class)]
 #[UsesClass(\OCA\Dossiq\Service\Complaint\QuarterPeriod::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ComplaintPatternsController::class)]
 class ComplaintPatternsControllerCoverageTest extends TestCase {
 
 	/**

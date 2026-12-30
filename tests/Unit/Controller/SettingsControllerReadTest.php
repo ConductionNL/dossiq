@@ -44,9 +44,9 @@ use RuntimeException;
 /**
  * The read side of the settings controller and the update branches the write test leaves out.
  */
-#[CoversClass(\OCA\Dossiq\Controller\SettingsController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SettingsController::class)]
 class SettingsControllerReadTest extends TestCase {
 
 	/**

@@ -34,9 +34,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-#[CoversClass(\OCA\Dossiq\Controller\BrkController::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\Brk\BrkLookupResult::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SignedIn::class)]
+#[CoversClass(\OCA\Dossiq\Controller\BrkController::class)]
 class BrkControllerTest extends TestCase {
 
 	/**

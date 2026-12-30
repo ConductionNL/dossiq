@@ -29,8 +29,8 @@ use PHPUnit\Framework\TestCase;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  */
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Service\InternalWriteMarker::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar::class)]
 class UnnarrowedListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

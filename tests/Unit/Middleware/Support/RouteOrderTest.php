@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Middleware\Support;
 
 use OCA\Dossiq\Middleware\Support\RouteOrder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,10 +26,9 @@ use PHPUnit\Framework\TestCase;
  * route that could take a `/api/v1/` request; two routes share a key only when
  * verb and path match.
  *
- * @covers \OCA\Dossiq\Middleware\Support\RouteOrder
- *
  * @spec openspec/specs/api-contract/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class RouteOrderTest extends TestCase {
 
 	/**

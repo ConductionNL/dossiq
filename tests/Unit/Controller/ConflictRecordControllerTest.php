@@ -35,8 +35,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * The resolve endpoint: the body is checked, the session user resolves.
  */
-#[CoversClass(\OCA\Dossiq\Controller\ConflictRecordController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Sync\ConflictResolutionOutcome::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ConflictRecordController::class)]
 class ConflictRecordControllerTest extends TestCase {
 
 	/**

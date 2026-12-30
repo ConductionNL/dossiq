@@ -41,10 +41,10 @@ use Psr\Log\LoggerInterface;
 /**
  * The dashboard passes a named procedure type and municipality on, and leaves unnamed ones out.
  */
-#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SignedInCaller::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
 class DsoControllerCoverageTest extends TestCase {
 
 	/**

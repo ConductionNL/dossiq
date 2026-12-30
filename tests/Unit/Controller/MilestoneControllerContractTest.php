@@ -54,8 +54,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Wire-contract tests for MilestoneController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\MilestoneController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseAccessRefusal::class)]
+#[CoversClass(\OCA\Dossiq\Controller\MilestoneController::class)]
 class MilestoneControllerContractTest extends TestCase {
 
 	/**

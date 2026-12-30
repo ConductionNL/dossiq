@@ -34,8 +34,8 @@ use RuntimeException;
  * The redistribution's write: what reaches the assignee writer, the batch id,
  * the rehearsal and the failures.
  */
-#[CoversClass(\OCA\Dossiq\BulkAction\ReassignCasesAction::class)]
 #[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
+#[CoversClass(\OCA\Dossiq\BulkAction\ReassignCasesAction::class)]
 class ReassignCasesActionTest extends TestCase {
 
 	/**

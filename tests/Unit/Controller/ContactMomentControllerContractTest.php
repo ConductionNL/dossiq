@@ -63,8 +63,8 @@ use RuntimeException;
 /**
  * Wire-contract tests for ContactMomentController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\ContactMomentController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Kcc\GuardedCitizenLookup::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ContactMomentController::class)]
 class ContactMomentControllerContractTest extends TestCase {
 
 	/**

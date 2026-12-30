@@ -20,6 +20,9 @@ use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
+/**
+ * Structural assertions over source files, not behaviour.
+ */
 #[CoversNothing]
 class RetiredSurfacesStayGoneTest extends TestCase {
 

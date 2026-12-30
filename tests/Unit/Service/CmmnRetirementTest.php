@@ -37,10 +37,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
-use PHPUnit\Framework\Attributes\CoversNothing;
 
 #[CoversNothing]
 final class CmmnRetirementTest extends TestCase {

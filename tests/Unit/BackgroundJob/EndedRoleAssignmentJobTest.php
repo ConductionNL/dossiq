@@ -36,9 +36,9 @@ use RuntimeException;
 /**
  * The daily sweep queues the handover of every role whose assignment ended yesterday.
  */
-#[CoversClass(\OCA\Dossiq\BackgroundJob\EndedRoleAssignmentJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\Mandate\EndedRoleAssignments::class)]
 #[UsesClass(\OCA\Dossiq\Service\Mandate\DayRange::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\EndedRoleAssignmentJob::class)]
 class EndedRoleAssignmentJobTest extends TestCase {
 
 	/**

@@ -44,8 +44,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Golden test for CaseFederationController::createFederatedShare.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseFederationController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\FederatedTokenCalls::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseFederationController::class)]
 class FederatedShareCreateGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

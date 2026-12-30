@@ -44,9 +44,9 @@ use Psr\Log\LoggerInterface;
 /**
  * Validation, delay and refusal paths of CaseIncidentController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseIncidentController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseIncidentController::class)]
 class CaseIncidentControllerCoverageTest extends TestCase {
 
 	/**

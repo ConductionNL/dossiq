@@ -43,9 +43,9 @@ use Psr\Log\LoggerInterface;
 /**
  * The instance availability and the refusals of start and declare-major.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseConversationController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseConversationController::class)]
 class CaseConversationControllerCoverageTest extends TestCase {
 
 	/**

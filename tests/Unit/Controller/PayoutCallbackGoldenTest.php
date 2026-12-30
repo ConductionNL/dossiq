@@ -48,10 +48,10 @@ use RuntimeException;
 /**
  * Golden test for PayoutCallbackController's callback handling.
  */
-#[CoversClass(\OCA\Dossiq\Controller\PayoutCallbackController::class)]
-#[CoversClass(\OCA\Dossiq\Controller\PayoutCallbackFields::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Money\SignedPayoutCallback::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PayoutCallbackController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PayoutCallbackFields::class)]
 class PayoutCallbackGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MatchesGoldenFiles;

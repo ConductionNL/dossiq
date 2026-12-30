@@ -69,7 +69,6 @@ use Psr\Log\NullLogger;
 /**
  * The door onto the evidence validator and the transcription queue.
  *
- *
  * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
  */
 #[CoversClass(\OCA\Dossiq\Controller\FieldEvidenceController::class)]

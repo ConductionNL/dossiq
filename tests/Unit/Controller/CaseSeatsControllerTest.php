@@ -40,8 +40,8 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
-#[CoversClass(\OCA\Dossiq\Controller\CaseSeatsController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseSeatsController::class)]
 class CaseSeatsControllerTest extends TestCase {
 
 	/** @var CaseSeats&MockObject */

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden test for the cross-domain lookup dialog's lookUp: what it asks, what it
  * keeps and what it says, for a person and for a household.
  *

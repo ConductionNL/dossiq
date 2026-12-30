@@ -1,4 +1,4 @@
-/**
+/*!
  * Following a case from a list row.
  *
  * Kept out of `registry.js` for the reason `caseUnread.js` gives: that file

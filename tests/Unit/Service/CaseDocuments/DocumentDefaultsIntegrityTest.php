@@ -26,9 +26,9 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCP\Files\File;
 use OCP\Files\NotPermittedException;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentDefaults::class)]
 class DocumentDefaultsIntegrityTest extends TestCase {

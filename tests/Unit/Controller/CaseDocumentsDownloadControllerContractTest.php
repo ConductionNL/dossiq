@@ -70,8 +70,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Wire-contract tests for the CaseDocumentsDownloadController file endpoints.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentsDownloadController::class)]
 #[UsesClass(\OCA\Dossiq\Http\RangeStreamResponse::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentsDownloadController::class)]
 class CaseDocumentsDownloadControllerContractTest extends TestCase {
 
 	/**

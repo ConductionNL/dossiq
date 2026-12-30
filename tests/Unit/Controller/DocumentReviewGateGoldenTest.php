@@ -48,11 +48,10 @@ use PHPUnit\Framework\TestCase;
 /**
  * The review endpoints' refusals.
  *
- *
  * @spec openspec/specs/case-management/spec.md
  */
-#[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ReviewCaseCaller::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
 class DocumentReviewGateGoldenTest extends TestCase {
 	/**
 	 * The access guard double.

@@ -42,7 +42,6 @@ use RuntimeException;
  * Every answer of reroute and route: the admin guard, the missing store, the
  * steps resolved against the case, the refusal and the failure.
  *
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 #[CoversClass(\OCA\Dossiq\Controller\RoutingController::class)]

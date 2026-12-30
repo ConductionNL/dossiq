@@ -19,9 +19,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Service\Registrar\AppHostRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Dossiq\Dashboard\DashboardWidgetList::class)]
+#[CoversClass(\OCA\Dossiq\Service\Registrar\AppHostRegistrar::class)]
 class AppHostRegistrarTest extends TestCase {
 
 	/**

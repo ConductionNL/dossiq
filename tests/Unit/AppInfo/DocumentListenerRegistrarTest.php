@@ -33,9 +33,9 @@ use PHPUnit\Framework\TestCase;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  */
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\DocumentListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\DocumentListenerRegistrar::class)]
 class DocumentListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

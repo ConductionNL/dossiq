@@ -44,7 +44,6 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 /**
  * Both sweeps match their recording.
  *
- *
  * @spec openspec/specs/case-status-machinery/spec.md
  */
 #[CoversClass(\OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob::class)]

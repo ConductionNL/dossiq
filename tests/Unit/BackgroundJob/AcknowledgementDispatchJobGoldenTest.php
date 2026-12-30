@@ -41,8 +41,8 @@ use RuntimeException;
 /**
  * Golden test for AcknowledgementDispatchJob::work.
  */
-#[CoversClass(\OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob::class)]
 class AcknowledgementDispatchJobGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

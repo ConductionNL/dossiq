@@ -37,8 +37,8 @@ use Psr\Log\LoggerInterface;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  */
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\FilteredSubscription::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar::class)]
 class NarrowedSubscriptionRegistrarTest extends TestCase {
 
 	private const LIFECYCLE = ['objectionProceeding', 'objection', 'hearingSession', 'advisoryReport', 'decision'];

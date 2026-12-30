@@ -54,8 +54,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Wire-contract tests for StatusTransitionController::freeform().
  */
-#[CoversClass(\OCA\Dossiq\Controller\StatusTransitionController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusMoves::class)]
+#[CoversClass(\OCA\Dossiq\Controller\StatusTransitionController::class)]
 class StatusTransitionControllerContractTest extends TestCase {
 
 	/**

@@ -38,8 +38,8 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 /**
  * Unit tests for IntakeValidationListenerRegistrar.
  */
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar::class)]
 final class IntakeValidationListenerRegistrarTest extends TestCase {
 
 	/**

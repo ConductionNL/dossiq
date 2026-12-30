@@ -17,11 +17,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 use DateInterval;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter::class)]
 class OpenRegisterArchivalAdapterTest extends TestCase {

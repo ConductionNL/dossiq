@@ -50,7 +50,6 @@ use Psr\Log\LoggerInterface;
 /**
  * The stopping rule and recall samples through the routes, on the real services.
  *
- *
  * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
  */
 #[CoversClass(\OCA\Dossiq\Controller\RecallController::class)]

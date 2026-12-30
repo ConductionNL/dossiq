@@ -28,10 +28,10 @@ use OCA\Dossiq\Service\Documents\FileVersionReader;
 use OCP\Files\File;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use stdClass;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Documents\FileVersionReader::class)]
 class FileVersionReaderCoverageTest extends TestCase {

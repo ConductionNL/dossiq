@@ -34,8 +34,8 @@ use RuntimeException;
  * The lifecycle action's refusal codes, the resume and extend writes, and
  * the failures of the lifecycle service.
  */
-#[CoversClass(\OCA\Dossiq\BulkAction\LifecycleCasesAction::class)]
 #[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
+#[CoversClass(\OCA\Dossiq\BulkAction\LifecycleCasesAction::class)]
 class LifecycleCasesActionTest extends TestCase {
 
 	/**

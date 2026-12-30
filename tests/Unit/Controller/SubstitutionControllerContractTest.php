@@ -54,9 +54,9 @@ use Psr\Log\LoggerInterface;
 /**
  * Wire-contract tests for SubstitutionController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\SubstitutionController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SubstitutionController::class)]
 class SubstitutionControllerContractTest extends TestCase {
 
 	/**

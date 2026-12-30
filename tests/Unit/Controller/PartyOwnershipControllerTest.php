@@ -34,9 +34,9 @@ use RuntimeException;
  *
  * @spec openspec/specs/party-pages/spec.md#requirement-a-party-says-which-source-owns-it-and-a-source-owned-party-offers-no-plain-delete
  */
-#[CoversClass(\OCA\Dossiq\Controller\PartyOwnershipController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Registry\PartyOwnership::class)]
 #[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PartyOwnershipController::class)]
 class PartyOwnershipControllerTest extends TestCase {
 
 	/**

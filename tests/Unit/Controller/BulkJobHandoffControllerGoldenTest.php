@@ -39,11 +39,10 @@ use Throwable;
 /**
  * Every hand-over answer matches the recording.
  *
- *
  * @spec openspec/specs/case-bulk-status-transition/spec.md
  */
-#[CoversClass(\OCA\Dossiq\Controller\BulkJobHandoffController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\BulkJobHandoffController::class)]
 class BulkJobHandoffControllerGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

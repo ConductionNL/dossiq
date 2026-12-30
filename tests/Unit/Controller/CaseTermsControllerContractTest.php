@@ -60,8 +60,8 @@ use Psr\Log\NullLogger;
 /**
  * The five term endpoints, behind their guards.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseTermsController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseTermsController::class)]
 class CaseTermsControllerContractTest extends TestCase {
 	/**
 	 * The four clocks.

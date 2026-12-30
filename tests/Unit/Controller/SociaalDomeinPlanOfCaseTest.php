@@ -44,9 +44,9 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for the family plan of a case.
  */
-#[CoversClass(\OCA\Dossiq\Controller\SociaalDomeinPlanController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SociaalDomeinPlanController::class)]
 class SociaalDomeinPlanOfCaseTest extends TestCase {
 
 	/** The case every test asks about. */

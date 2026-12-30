@@ -44,9 +44,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * Unit tests for CaseRelationController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\CaseRelationController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationDetails::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\RelationDetailsRun::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseRelationController::class)]
 class CaseRelationControllerTest extends TestCase {
 
 	/**

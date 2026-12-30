@@ -66,9 +66,9 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * with beStrictAboutCoverageMetadata="true" and failOnRisky="true", which marks
  * executed-but-unlisted code risky and fails the run.
  */
-#[CoversClass(\OCA\Dossiq\Controller\NrcController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
 #[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[CoversClass(\OCA\Dossiq\Controller\NrcController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 class NrcControllerContractTest extends TestCase {
 
