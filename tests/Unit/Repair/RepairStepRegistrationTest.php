@@ -79,6 +79,7 @@ class RepairStepRegistrationTest extends TestCase {
 		'RenameDutchValues' => 'rewrites values in existing rows',
 		'RealignLhsActorTypeVocabulary' => 'repairs rows an earlier rename touched',
 		'RealignStatutoryVocabulary' => 'repairs rows an earlier rename touched; a fresh install never acquires them',
+		'RenameAnsweredConsultationStatus' => 'moves the stored answered status of existing advice requests to its English name; a fresh install never stores the old one',
 		'MigrateArchivalToOpenRegister' => 'one-way migration of existing archival rows',
 		'MoveDocumentsIntoCaseFolders' => 'moves existing document files into their case folders; a fresh install has none',
 		'RemoveDocumentRecordTwins' => 'removes second records of a file an earlier projection made; a fresh install has none',

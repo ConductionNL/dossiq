@@ -199,6 +199,7 @@ class CaseDocumentDraftsTest extends TestCase {
 
 		self::assertSame('drafted', $this->drafts->draft(caseId: self::CASE_ID, purpose: 'inventory')['status']);
 		self::assertSame('woo-inventarislijst', ($this->request?->getRequest() ?? [])['templateSlug']);
+		self::assertSame(expected: self::CASE_ID, actual: $this->filed[0]['caseId'], message: 'the inventory is filed on the case');
 	}//end testTheInventoryIsDraftedFromItsOwnTemplate()
 
 	/**

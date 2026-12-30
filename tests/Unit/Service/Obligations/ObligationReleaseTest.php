@@ -51,6 +51,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversMethod(\OCA\Dossiq\Service\ConsultationService::class, 'consultationBlocks')]
 #[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
 #[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligationSettlement::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\ConsultationService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
@@ -124,7 +125,7 @@ class ObligationReleaseTest extends TestCase {
 		);
 		self::assertFalse(
 			condition: $this->consultations->consultationBlocks(
-				consultation: ['mandatory' => true, 'status' => 'advice_uitgebracht'],
+				consultation: ['mandatory' => true, 'status' => 'advice_given'],
 			),
 		);
 		self::assertFalse(

@@ -83,6 +83,7 @@ OpenRegister's trail SHALL be kept as written: dossiq SHALL NOT change, append t
 SHALL NOT ship a repair step that copies their entries onto OpenRegister's trail again.
 
 #### Scenario: The old arrays stay as written
+@e2e exclude covered by tests/Unit/Architecture/BezwaarAuditArraysAreNeverCopiedTest.php (phpunit)
 - **GIVEN** a `hearingSession` whose `auditTrail` array holds entries written before the move
 - **WHEN** dossiq is upgraded and its repair steps run
 - **THEN** the session's `auditTrail` array SHALL be byte-for-byte unchanged

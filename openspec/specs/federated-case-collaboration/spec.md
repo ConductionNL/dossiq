@@ -45,7 +45,7 @@ SHALL name what crosses as `["data"]`: the snapshot's fields and document refere
 Dossiq SHALL register no cloud federation provider of its own.
 
 #### Scenario: a case summary is shared
-
+@e2e exclude covered by tests/Unit/Service/Sharing/FederatedCaseShareServiceTest.php::testCreateRecordsMintsAndActivates and tests/Unit/Settings/CaseShareFederatableDeclarationTest.php::testOnlyTheSnapshotIsFederatable (phpunit)
 - **GIVEN** a handler shares a case summary with `bob@partner.example`
 - **WHEN** dossiq asks OpenRegister for the outgoing share
 - **THEN** the share points at the `caseFederatedShare` snapshot with `permissions: read` and `crosses: ["data"]`, and

@@ -317,17 +317,15 @@ class ConsultationService implements ConsultationServiceInterface {
 		// the same act that answers the advice request rather than on a sweep
 		// that would notice later. A status this service treats as still
 		// blocking leaves the obligation exactly as it is.
-		$this->settleAdviceObligation(consultationId: (string)$consultationId, newStatus: $newStatus);
+		$stored = $this->getConsultation(consultationId: $consultationId) ?? [];
+		$this->records->settlement->settle(consultationId: (string)$consultationId, row: ['status' => $newStatus] + $stored);
 
 		$this->logger->info(
 			'Consultation ' . $consultationId . ' status updated to ' . $newStatus,
 			['app' => AppIdentity::APP_ID],
 		);
 
-		return [
-			'id' => $consultationId,
-			'status' => $newStatus,
-		];
+		return ['id' => $consultationId, 'status' => $newStatus];
 	}//end updateStatus()
 
 	/**
@@ -390,7 +388,7 @@ class ConsultationService implements ConsultationServiceInterface {
 		// The answer is what the obligation waits on, as for a status move: an
 		// answered mandatory advice that left its obligation open withheld the
 		// step to the decision for ever (case-type-advice-types 4.1, live).
-		$this->settleAdviceObligation(consultationId: (string)$consultationId, newStatus: (string)$updateData['status']);
+		$this->records->settlement->settle(consultationId: (string)$consultationId, row: ['status' => $updateData['status'], 'advice' => $advies]);
 		// Advice-onto-task 4.3: the answer completes the consultation's task while both stores are written;
 		// 4.5: an answer collected from the case link is completed by dossiq.
 		$this->records->taskStore?->consultationFollower()->follow(
@@ -404,7 +402,7 @@ class ConsultationService implements ConsultationServiceInterface {
 			['app' => AppIdentity::APP_ID],
 		);
 
-		return ['id' => $consultationId, 'advice' => $advies, 'status' => 'advice_uitgebracht'];
+		return ['id' => $consultationId, 'advice' => $advies, 'status' => 'advice_given'];
 	}//end submitResponse()
 
 	/**
@@ -422,7 +420,7 @@ class ConsultationService implements ConsultationServiceInterface {
 			'advice' => $advies,
 			'notes' => $response['notes'] ?? '',
 			'adviesDatum' => $this->dates->todayAsCalendarDate(),
-			'status' => 'advice_uitgebracht',
+			'status' => 'advice_given',
 		];
 
 		if (isset($response['terms']) === true) {
@@ -485,7 +483,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * Get mandatory consultations that are blocking case progression.
 	 *
 	 * Returns consultations where mandatory=true and status is neither
-	 * advies_uitgebracht nor afgesloten.
+	 * advice_given nor afgesloten.
 	 *
 	 * @param string $caseId The parent case UUID
 	 *
@@ -543,46 +541,6 @@ class ConsultationService implements ConsultationServiceInterface {
 	public function consultationBlocks(array $consultation): bool {
 		return $this->rules->blocks(consultation: $consultation);
 	}//end consultationBlocks()
-
-	/**
-	 * Settle the obligation behind an advice request that has been answered.
-	 *
-	 * `withdrawn` is a withdrawal and everything else terminal is a
-	 * settlement, and the two are never recorded as each other: an advice
-	 * request nobody answered is not advice that was given. Six months later
-	 * that difference is the whole record.
-	 *
-	 * @param string $consultationId The consultation.
-	 * @param string $newStatus      The status it just moved to.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/consultation-management/spec.md
-	 */
-	private function settleAdviceObligation(string $consultationId, string $newStatus): void {
-		if ($this->consultationBlocks(consultation: ['mandatory' => true, 'status' => $newStatus]) === true) {
-			return;
-		}
-
-		$obligationId = $this->records->obligations->idForSource(source: $consultationId);
-		if ($obligationId === '') {
-			return;
-		}
-
-		if ($newStatus === 'withdrawn') {
-			$this->records->obligations->withdraw(
-				obligationId: $obligationId,
-				reason: 'The advice request was withdrawn.',
-			);
-
-			return;
-		}
-
-		$this->records->obligations->meet(
-			obligationId: $obligationId,
-			note: 'The advice request reached ' . $newStatus . '.',
-		);
-	}//end settleAdviceObligation()
 
 	/**
 	 * Validate that adding the given dependsOn list would not create a dependency cycle.

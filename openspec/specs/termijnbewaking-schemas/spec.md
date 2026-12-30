@@ -14,8 +14,7 @@ Declares the six OpenRegister schemas for the termijn/dwangsom engine — Termij
 The system SHALL declare six OpenRegister schemas — `TermijnDefinitie`, `TermijnInstance`, `TermijnGebeurtenis`, `Ingebrekestelling`, `DwangsomBerekening`, and `DwangsomUitbetaling` — with the documented properties, enums, and relations, registered through the dossiq register template so every consumer reads the same canonical shape.
 
 #### Scenario: Schemas materialise with documented properties
-@e2e exclude covered in part by tests/Unit/Settings/TermijnbewakingSchemasDeclaredTest.php::testTheSixSchemasDeclareTheirRequiredProperties and ::testAnInstanceStartsRunningAndItsEventsAreAnAppendOnlyLog (phpunit): the six schemas, their required properties, the instance status and the append-only event log are pinned in the register fragment; the code names the properties and the enum values in English where the scenario uses Dutch, and that OpenRegister materialises them is not driven
-
+@e2e exclude covered in part by tests/Unit/Settings/TermSchemasDeclaredTest.php::testATermInstanceRequiresItsDatesAndHasTheSixStates and ::testATermEventTypeCoversEveryDocumentedEvent (phpunit): the merged register's term instance requires its case, start date, both end dates and status, names its definition, and has the six states; the term event requires its instance, moment and type, and its type covers every documented event. Spec drift: the names are partly English now (deadlineInstance, paused, completed, exceeded, withdrawn, pause, exceeded), and the event schema declares nothing that makes it append-only. Also covered by tests/Unit/Settings/TermijnbewakingSchemasDeclaredTest.php::testTheSixSchemasDeclareTheirRequiredProperties and ::testAnInstanceStartsRunningAndItsEventsAreAnAppendOnlyLog (phpunit): all six schemas and their required properties, the instance's default status and enum, and the event log's append-only description and event types
 - **GIVEN** the dossiq register template is imported into OpenRegister
 - **WHEN** the six termijn/dwangsom schemas are materialised
 - **THEN** each schema SHALL expose its documented required properties (e.g. `TermijnInstance` SHALL expose `zaak`, `termijnDefinitie`, `startDatum`, `einddatumBerekend`, `einddatumActueel`, and a `status` enum of {lopend, gepauzeerd, verlengd, voltooid, overschreden, ingetrokken})
@@ -33,7 +32,6 @@ The system SHALL declare six OpenRegister schemas — `TermijnDefinitie`, `Termi
 The system SHALL seed three `TermijnDefinitie` rows — Omgevingsvergunning-regulier (56 days), Wmo-aanvraag (42 days), and Woo-verzoek (28 days, custom €15/day regime) — via the OpenRegister repair-step import so the engine has working configuration out of the box.
 
 #### Scenario: Seed definitions load via repair step
-@e2e exclude covered in part by tests/Unit/Settings/TermijnbewakingSchemasDeclaredTest.php::testTheSeededDefinitionsCarryTheirDurationsAndTheWooRegime (phpunit): the seed file carries the durations and the Woo penalty regime of 15 euro a day up to 500 euro; that the repair step imports them and that the rows answer over the REST API needs a running OpenRegister and is not driven
 
 - **GIVEN** the dossiq app is enabled and the register repair step runs
 - **WHEN** the seed import completes
@@ -41,7 +39,6 @@ The system SHALL seed three `TermijnDefinitie` rows — Omgevingsvergunning-regu
 - **AND** the Woo-verzoek definition SHALL carry `afwijkendDwangsomRegime` describing the €15/day, max €500 regime
 
 #### Scenario: Integration test verifies materialised fields
-@e2e exclude covered in part by tests/Unit/Settings/TermijnbewakingSchemasDeclaredTest.php::testTheSixSchemasDeclareTheirRequiredProperties and ::testTheSeededDefinitionsCarryTheirDurationsAndTheWooRegime (phpunit): they read the register fragment and the seed file, not a running OpenRegister, so the materialised rows are not queried; the seed file now holds many more definitions than the three of the scenario
 
 - **GIVEN** the schemas and seed data are imported
 - **WHEN** the integration test queries each schema and the seed rows
