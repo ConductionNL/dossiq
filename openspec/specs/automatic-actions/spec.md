@@ -149,6 +149,7 @@ This requirement named `NotificatieService::sendEmail()` until 2026-09-09. That 
 - **THEN** the rendered file SHALL be filed on the case and the returned `ActionResult.output` SHALL contain the new document's id
 
 #### Scenario: A template with an unresolvable placeholder files nothing
+@e2e exclude covered by tests/Unit/Service/CaseDocumentGenerationServiceTest.php::testAHoleInTheLetterRefusesBeforeAnythingIsAsked (phpunit): the refusal is `missing_template_field:<path>` and neither the document request nor the filing happens
 - **GIVEN** a `createDocument` action whose template names a case field the case does not hold
 - **WHEN** the handler runs outside dry-run
 - **THEN** it SHALL refuse with `missing_template_field:<path>` BEFORE the first write, and the dossier SHALL be unchanged
@@ -184,6 +185,7 @@ OpenRegister's `openregister.object-write` node on the case, with the case's ans
 as the user who made the move. An answer stored as JSON list or map text SHALL be available as that list or map.
 
 #### Scenario: Finishing a registration upserts the organisation
+@e2e exclude covered in part by tests/Unit/Service/Transitions/WriteObjectHandlerTest.php::testTheNodeGetsTheAnswersByNameAndRunsAsTheActor (phpunit): the transition's `writeObject` config reaches the write node without its `type` and with its `upsert` operation, the case's answers addressable by name and the actor as the run identity. Creating or updating the matching object is the register write node's work in OpenRegister, not asserted here
 
 - **GIVEN** a case type whose transition "Inschrijven" declares `{"type": "writeObject", "register": "dossiq", "schema": "kvkCompany", "operation": "upsert", "match": {"kvkNumber": "{{answers.kvkNummer}}"}, "fields": {"kvkNumber": "{{answers.kvkNummer}}", "tradeName": "{{answers.handelsnaam}}"}}`
 - **AND** a case whose answers are kvkNummer `99000123` and handelsnaam `Bakkerij De Gouden Korst`

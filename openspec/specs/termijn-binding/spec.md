@@ -517,7 +517,7 @@ NOT be a candidate.
 - **AND** the case page's term card SHALL name the condition that chose it
 
 #### Scenario: An open DSO case from before is re-bound once
-
+@e2e exclude covered by tests/Unit/Repair/DsoCaseReboundOnceTest.php::testAnOpenDsoCaseIsReboundOnceAndItsDsoTimerCancelled (phpunit)
 - **GIVEN** an open DSO case with a `deadlineDate` computed in working days and a running `<case>:dso` timer
 - **WHEN** the repair step runs
 - **THEN** the case SHALL have a statutory term instance and its DSO timer SHALL be cancelled

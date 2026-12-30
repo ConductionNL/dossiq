@@ -137,6 +137,7 @@ class ObjectNamingStore {
 #[CoversClass(\OCA\Dossiq\Service\Grant\TussenrapportageService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Grant\BewijsstukService::class)]
 #[CoversClass(\OCA\Dossiq\Service\SubCase\SubCaseDeriver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligationSettlement::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CallerIdentity::class)]
 #[UsesClass(\OCA\Dossiq\Service\SubCase\SubCaseLink::class)]
 #[UsesClass(\OCA\Dossiq\Service\SubCase\SubCaseStore::class)]

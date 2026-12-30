@@ -14,12 +14,15 @@ Every `t('dossiq', ...)` / `n('dossiq', ...)` call site MUST use an English stri
 translation key. Dutch text MUST NOT be used directly as a translation key.
 
 #### Scenario: Dutch-literal key is rejected
+@e2e exclude a script's verdict, no screen of its own; covered by tests/vitest/localeCompletenessCheck.spec.js ('rejects a Dutch word used as the key, with the same text on both sides', 'accepts the English source key mapped to the Dutch text') (vitest)
 
 - **GIVEN** a developer writes `t('dossiq', 'Afgesloten')` where `'Afgesloten'` is the intended
   Dutch UI text
 - **WHEN** the string is reviewed against this requirement
 - **THEN** the call MUST use an English source key instead (e.g. `t('dossiq', 'Closed')`)
 - **AND** `l10n/nl.json` MUST map that English key to the Dutch text (`"Closed": "Afgesloten"`)
+
+@e2e exclude a build gate with no screen of its own; covered by tests/vitest/l10nDutchLiteralKeyGate.spec.js (vitest)
 
 #### Scenario: English-locale users never see raw Dutch text
 
@@ -43,10 +46,13 @@ a non-empty value.
 - **AND** a Dutch-locale user MUST NOT see the raw English key literal as fallback text
 
 #### Scenario: Coverage check is automated
+@e2e exclude a script's verdict, no screen of its own; covered by tests/vitest/localeCompletenessCheck.spec.js ('fails naming a key that en.json has and nl.json lacks', 'fails on a key whose Dutch value is empty') (vitest)
 
 - **GIVEN** a new translation key is added to `l10n/source/en.json` without a corresponding `l10n/source/nl.json` entry
 - **WHEN** `npm run test:l10n` is executed
 - **THEN** the check MUST fail, reporting the specific key(s) missing from `nl.json`
+
+@e2e exclude a build gate with no screen of its own; covered by tests/vitest/l10nCoverageGate.spec.js (vitest)
 
 ### Requirement: Labels the library draws as written are translated by the app (REQ-FLC-010)
 
@@ -155,7 +161,10 @@ browser catalogue `l10n/<lang>.js` SHALL keep every entry it carried before.
 - **THEN** `l10n/nl.json` does not carry it and `l10n/nl.js` does
 
 #### Scenario: A stale server file fails the gate
+@e2e exclude covered by tests/vitest/staleServerCatalogueGate.spec.js (vitest): a throwaway copy of the build script with one locale exits 1 and names l10n/nl.json when l10n/source/nl.json changed and l10n/nl.json was not regenerated; seen red with the backend file left out of the stale list
 
 - **GIVEN** `l10n/source/nl.json` changed and `l10n/nl.json` was not regenerated
 - **WHEN** `npm run check:l10n-js` runs
 - **THEN** it exits 1 naming `l10n/nl.json`
+
+@e2e exclude a build gate with no screen of its own; covered by tests/vitest/l10nStaleServerFileGate.spec.js (vitest)
