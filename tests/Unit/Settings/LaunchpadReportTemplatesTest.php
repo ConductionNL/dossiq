@@ -81,7 +81,14 @@ final class LaunchpadReportTemplatesTest extends TestCase {
 		$this->assertSame(expected: $source, actual: $template['dataSource']);
 		$this->assertArrayNotHasKey(key: 'dateField', array: $template);
 
-		$section = ['key' => 'openCasesByHandler', 'title' => 'Open cases by handler', 'type' => 'grouped', 'groupBy' => 'assignee', 'metric' => 'count'];
+		$section = [
+			'key'        => 'openCasesByHandler',
+			'title'      => 'Open cases by handler',
+			'type'       => 'grouped',
+			'groupBy'    => 'assignee',
+			'metric'     => 'count',
+			'emptyLabel' => 'Unassigned',
+		];
 		$this->assertSame(expected: [$section], actual: $template['sections']);
 	}//end testOpenCasesByHandlerMatchesLaunchpadsDefinition()
 
@@ -105,5 +112,7 @@ final class LaunchpadReportTemplatesTest extends TestCase {
 		$this->assertSame(expected: 'grouped', actual: $sections['casesPerArea']['type']);
 		$this->assertSame(expected: 'district', actual: $sections['casesPerArea']['groupBy']);
 		$this->assertSame(expected: 'count', actual: $sections['casesPerArea']['metric']);
+		$this->assertSame(expected: 'No location', actual: $sections['casesPerArea']['emptyLabel']);
+		$this->assertTrue(condition: $sections['casesPerArea']['share']);
 	}//end testCasesPerAreaMatchesLaunchpadsDefinition()
 }//end class

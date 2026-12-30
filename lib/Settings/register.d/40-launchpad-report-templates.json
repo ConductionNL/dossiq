@@ -1,6 +1,6 @@
 {
     "x-dossiq-fragment": "launchpad-report-templates",
-    "x-notes": "The two case reports launchpad computed itself from its lib/Settings/reports.json, as report templates of OpenRegister's engine in the app that owns the cases (launchpad openspec/changes/report-definitions-to-templates, story ConductionNL/launchpad#4749). dossiq-open-cases-by-handler: the cases that have not reached a final status, counted per assignee, of any age. dossiq-cases-per-area: the cases started in the period (startDate), in total and per district; a case without a district counts in the total and in the empty group.",
+    "x-notes": "The two case reports launchpad computed itself from its lib/Settings/reports.json, as report templates of OpenRegister's engine in the app that owns the cases (launchpad openspec/changes/report-definitions-to-templates, story ConductionNL/launchpad#4749). dossiq-open-cases-by-handler: the cases that have not reached a final status, counted per assignee, of any age. dossiq-cases-per-area: the cases started in the period (startDate), in total and per district; a case without a district counts in the total and in the group 'No location', and every area carries its share of the total (emptyLabel and share, ConductionNL/openregister#22266).",
     "components": {
         "objects": [
             {
@@ -27,10 +27,17 @@
                         "title": "Open cases by handler",
                         "type": "grouped",
                         "groupBy": "assignee",
-                        "metric": "count"
+                        "metric": "count",
+                        "emptyLabel": "Unassigned"
                     }
                 ],
-                "formats": ["pdf", "xlsx", "ods", "csv", "html"]
+                "formats": [
+                    "pdf",
+                    "xlsx",
+                    "ods",
+                    "csv",
+                    "html"
+                ]
             },
             {
                 "@self": {
@@ -60,10 +67,18 @@
                         "title": "Cases per area",
                         "type": "grouped",
                         "groupBy": "district",
-                        "metric": "count"
+                        "metric": "count",
+                        "emptyLabel": "No location",
+                        "share": true
                     }
                 ],
-                "formats": ["pdf", "xlsx", "ods", "csv", "html"]
+                "formats": [
+                    "pdf",
+                    "xlsx",
+                    "ods",
+                    "csv",
+                    "html"
+                ]
             }
         ]
     }

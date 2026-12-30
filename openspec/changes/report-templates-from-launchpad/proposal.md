@@ -17,6 +17,7 @@ in OpenRegister's `report-templates` register:
   assignee, of any age.
 - `dossiq-cases-per-area`: cases started in the period (`startDate`), in total
   and per district. A case without a district counts in the total and in the
-  empty group, as launchpad's `noLocation`.
+  group "No location", as launchpad's `noLocation`, and each area carries its
+  share of the total (`emptyLabel` and `share`, ConductionNL/openregister#22266).
 
 No schema changes, so the register version stays.
