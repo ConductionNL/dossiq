@@ -22,6 +22,7 @@ The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annu
 - **AND** the report SHALL be exportable as CSV/JSON with report metadata
 
 #### Scenario: Annual dwangsom audit report
+@e2e exclude covered in part by tests/Unit/Service/DeadlineReportingServiceTest.php::testTheAnnualStatementKeepsItsWholeShape (phpunit): the report is the year's payouts as rows with reference, amount, payment date, payment reference, status, legal basis and IBAN, a summary with the count, the total and the number of warnings, and a warning for each row without a payment reference; the zaaktype, the ingebrekestelling and beschikking dates, the count by status and a CSV form are not in the code, so those lines of the scenario are not built
 
 - **GIVEN** an accountant requests the jaaroverzicht for a year
 - **WHEN** the report is generated
