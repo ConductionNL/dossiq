@@ -32,6 +32,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +42,7 @@ use RuntimeException;
 /**
  * Patterns that cannot be read.
  */
-#[UsesClass(\OCA\Dossiq\Controller\Support\ReportingAudienceGuard::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\ReportingAudienceGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Complaint\QuarterParam::class)]
 #[UsesClass(\OCA\Dossiq\Service\Complaint\QuarterPeriod::class)]
 #[CoversClass(\OCA\Dossiq\Controller\ComplaintPatternsController::class)]

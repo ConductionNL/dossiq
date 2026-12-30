@@ -13,13 +13,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\CollectsUniqueNames;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Trimming, empties, repeats and order.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\Support\CollectsUniqueNames::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\CollectsUniqueNames::class)]
 final class CollectsUniqueNamesTest extends TestCase {
 
 	/**

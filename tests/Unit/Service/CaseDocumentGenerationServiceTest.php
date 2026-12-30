@@ -372,6 +372,7 @@ class CaseDocumentGenerationServiceTest extends TestCase {
 		self::assertFalse($result->succeeded);
 		self::assertSame('missing_template_field:case.title', $result->error);
 		self::assertNull($this->request);
+		self::assertNull($this->filed);
 	}//end testAHoleInTheLetterRefusesBeforeAnythingIsAsked()
 
 	/**

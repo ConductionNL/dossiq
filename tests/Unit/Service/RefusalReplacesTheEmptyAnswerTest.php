@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -58,7 +59,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Mandate\MandateConditions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Mandate\MandateRows::class)]
 #[CoversClass(\OCA\Dossiq\Service\RoleResolverService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Support\RefusesWhenIndeterminate::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\RefusesWhenIndeterminate::class)]
 #[CoversClass(\OCA\Dossiq\Service\TenantAuthenticationService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Tenant\MandateMatrix::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]

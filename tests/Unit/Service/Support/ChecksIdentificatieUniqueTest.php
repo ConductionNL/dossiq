@@ -13,13 +13,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\ChecksIdentificatieUnique;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * No identificatie asks nothing; one is checked with its bronorganisatie.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\Support\ChecksIdentificatieUnique::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\ChecksIdentificatieUnique::class)]
 final class ChecksIdentificatieUniqueTest extends TestCase {
 
 	/**

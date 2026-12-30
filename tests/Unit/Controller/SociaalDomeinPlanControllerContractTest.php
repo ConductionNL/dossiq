@@ -60,6 +60,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -75,7 +76,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\SociaalDomein\CasePlanReview::class)]
 #[UsesClass(\OCA\Dossiq\Service\SociaalDomein\CrossDomainExistence::class)]
 #[UsesClass(\OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore::class)]
-#[UsesClass(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
 #[UsesClass(\OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess::class)]
 class SociaalDomeinPlanControllerContractTest extends TestCase {
 

@@ -55,9 +55,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Status\DerivedStatusEvaluator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionPreconditions::class)]
-#[UsesClass(\OCA\Dossiq\Service\Status\DerivedStatusEvaluator::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
-#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionPreconditions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 class ClosingChoiceTest extends TestCase {
 

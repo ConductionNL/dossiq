@@ -22,12 +22,12 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use LogicException;
 use OCA\Dossiq\Controller\Support\AnswersCaseGestures;
 use OCP\AppFramework\Http;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-#[CoversClass(\OCA\Dossiq\Controller\Support\AnswersCaseGestures::class)]
+#[CoversTrait(\OCA\Dossiq\Controller\Support\AnswersCaseGestures::class)]
 class AnswersCaseGesturesTest extends TestCase {
 
 	/**

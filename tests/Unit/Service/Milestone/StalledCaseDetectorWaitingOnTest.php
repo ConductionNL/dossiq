@@ -106,7 +106,7 @@ final class StalledCaseDetectorWaitingOnTest extends TestCase {
 		$this->assertSame(expected: 'm1', actual: $row['milestoneIdentifier']);
 		$this->assertSame(expected: 'Documents complete', actual: $row['milestoneLabel']);
 		$this->assertSame(expected: '2020-01-13', actual: $row['deadline']);
-		$this->assertGreaterThan(expected: 0, actual: $row['daysOverdue']);
+		$this->assertGreaterThan(minimum: 0, actual: $row['daysOverdue']);
 		$this->assertSame(expected: 'Permit', actual: $row['caseTitle']);
 		$this->assertSame(expected: 'ct-1', actual: $row['caseType']);
 		$this->assertSame(expected: 'alice', actual: $row['assignee']);
@@ -192,6 +192,6 @@ final class StalledCaseDetectorWaitingOnTest extends TestCase {
 
 		$row = $this->detector(definitions: $this->definitions())->waitingOn(case: $this->openCase(overrides: ['startDate' => $future]));
 		$this->assertNotNull(actual: $row);
-		$this->assertLessThan(expected: 0, actual: $row['daysOverdue']);
+		$this->assertLessThan(maximum: 0, actual: $row['daysOverdue']);
 	}//end testAMilestoneNotYetDueReadsAsNegativeDaysOverdue()
 }//end class

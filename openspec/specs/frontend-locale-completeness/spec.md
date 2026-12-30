@@ -157,6 +157,7 @@ browser catalogue `l10n/<lang>.js` SHALL keep every entry it carried before.
 - **THEN** `l10n/nl.json` does not carry it and `l10n/nl.js` does
 
 #### Scenario: A stale server file fails the gate
+@e2e exclude covered by tests/vitest/staleServerCatalogueGate.spec.js (vitest): a throwaway copy of the build script with one locale exits 1 and names l10n/nl.json when l10n/source/nl.json changed and l10n/nl.json was not regenerated; seen red with the backend file left out of the stale list
 
 - **GIVEN** `l10n/source/nl.json` changed and `l10n/nl.json` was not regenerated
 - **WHEN** `npm run check:l10n-js` runs
