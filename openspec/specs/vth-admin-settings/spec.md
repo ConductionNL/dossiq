@@ -36,6 +36,7 @@ The system SHALL provide an admin tab to configure DSO integration settings, per
 **Spec ref**: REQ-VTH-008
 
 #### Scenario: Save DSO settings
+@e2e exclude spec drift, no test can hold here: the app has no DSO enable flag, no OpenConnector endpoint, no deadline warning thresholds and no beschikking-template selection among its settings keys (`SettingsService::CONFIG_KEYS`), the DSO warning weeks were moved onto the terms by the repair step `MoveOwnDeadlineClocksOntoTerms`, and the DSO intake runs as a shipped package; saving settings is validated by `SettingValueRules` and covered with the rest of the settings saves
 
 - **WHEN** an administrator sets the enable flag, OpenConnector endpoint, deadline warning thresholds, and beschikking-template selections and saves
 - **THEN** the settings SHALL be validated (numbers ≥ 0, endpoint a valid URL) and persisted via SettingsService
