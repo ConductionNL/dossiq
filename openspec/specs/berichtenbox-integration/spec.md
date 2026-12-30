@@ -140,6 +140,7 @@ being notified without anyone noticing.
 - **AND** no message SHALL be recorded as sent
 
 #### Scenario: An unavailable seam is refused, not mocked
+@e2e exclude covered by tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testIntegriqWithoutTheSeamIsRefusedAndNothingIsDispatched (phpunit)
 
 - **GIVEN** integriq is installed and reports its digital post seam unavailable
 - **WHEN** a handler sends a message
