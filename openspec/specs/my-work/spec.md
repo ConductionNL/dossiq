@@ -344,7 +344,7 @@ NOT appear in any case report.
 - **THEN** it SHALL be in neither
 
 #### Scenario: a planned item is removed where it lives
-@e2e exclude covered in part by tests/Unit/Service/Queue/PersonalAgendaPlanTest.php::testAPlannedItemIsWrittenToTheFirstWritableCalendar (phpunit: the answer names the calendar it was written to and its CalDAV path, `calendars/els/personal/abc-123.ics`). No test asserts that Dossiq offers no second remove route
+@e2e exclude covered in part by tests/Unit/Service/Queue/PersonalAgendaPlanTest.php::testAPlannedItemIsWrittenToTheFirstWritableCalendar (phpunit: the answer names the calendar it was written to and its CalDAV path, `calendars/els/personal/abc-123.ics`) and tests/Unit/Architecture/PlannedItemHasNoRemoveRouteTest.php::testNoRouteRemovesAPlannedItem and ::testTheControllerHasNoRemoveAction (phpunit: no route and no controller action removes or changes a planned item). That the person removes it in the Calendar app is not tested here
 
 - **GIVEN** a planned item was written
 - **THEN** the answer SHALL name the calendar it was written to and its CalDAV path
