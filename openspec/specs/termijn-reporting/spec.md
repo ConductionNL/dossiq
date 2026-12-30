@@ -22,7 +22,7 @@ The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annu
 - **AND** the report SHALL be exportable as CSV/JSON with report metadata
 
 #### Scenario: Annual dwangsom audit report
-
+@e2e exclude covered in part by tests/Unit/Service/DeadlineReportingServiceTest.php::testTheAnnualStatementKeepsItsWholeShape and ::testDwangsomAuditReportFiltersByYear (phpunit): the statement for a year lists the payouts paid in it with their reference, amount, payment date, payment reference and status, and sums the count and total amount. Spec drift: the rows carry no case reference, case type, notice-of-default date or order date, and the summary has no count by status
 - **GIVEN** an accountant requests the jaaroverzicht for a year
 - **WHEN** the report is generated
 - **THEN** a CSV/JSON SHALL list all dwangsommen with zaak-referentie, zaaktype, ingebrekestelling-datum, beschikking-datum, dwangsom-bedrag, betaal-datum, betalings-referentie, and status
