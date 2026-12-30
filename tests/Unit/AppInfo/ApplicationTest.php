@@ -21,14 +21,16 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IServerContainer;
 use OCP\Security\CSP\AddContentSecurityPolicyEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use ReflectionClass;
+use ReflectionMethod;
+use ReflectionNamedType;
 use ReflectionProperty;
 
 #[CoversClass(\OCA\Dossiq\AppInfo\Application::class)]
@@ -144,6 +146,11 @@ class ApplicationTest extends TestCase {
 			$this->markTestSkipped('The server\'s own DIContainer is loadable here; it needs a live server.');
 		}
 
+		$containerType = (new ReflectionMethod(App::class, 'getContainer'))->getReturnType();
+		if ($containerType instanceof ReflectionNamedType && is_a(DIContainer::class, $containerType->getName(), true) === false) {
+			$this->markTestSkipped('This server types the app container as ' . $containerType->getName() . ', which the bare stand-in is not.');
+		}
+
 		$application = self::application();
 		(new ReflectionProperty(App::class, 'container'))->setValue($application, new DIContainer());
 
@@ -196,7 +203,7 @@ class ApplicationTest extends TestCase {
 				$events[] = $eventName;
 			}
 		);
-		$server = $this->createMock(ContainerInterface::class);
+		$server = $this->createMock(IServerContainer::class);
 		$server->method('get')->willReturnCallback(
 			static function (string $id) use ($dispatcher): object {
 				return match ($id) {
