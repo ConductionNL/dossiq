@@ -29,19 +29,20 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The failure and edge paths of a lodging.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Remedy\RemedyLodging::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Remedy\RemedyLodging::class)]
 class RemedyLodgingFailuresTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -64,7 +65,7 @@ class RemedyLodgingFailuresTest extends TestCase {
 		$remedy = $this->createMock(CaseRemedy::class);
 		$remedy->method('declarationOf')->willReturn(['kind' => 'bezwaar', 'termDays' => $termDays, 'body' => 'het college', 'enabled' => true, 'caseType' => 'bezwaar-type']);
 
-		$this->links   = $this->createMock(originalClassName: RoleLinkServiceInterface::class);
+		$this->links   = $this->createMock(RoleLinkServiceInterface::class);
 		$this->links->method('roleTo')->willReturn('contests');
 		$this->logger = $this->createMock(LoggerInterface::class);
 

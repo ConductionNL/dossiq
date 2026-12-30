@@ -29,13 +29,13 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Minimal ObjectService stub with named-parameter signatures.
@@ -71,9 +71,10 @@ interface SamenwerkObjectServiceStub {
 
 /**
  * Unit tests for SamenwerkverzoekService.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\SavedObjectArray::class)]
 #[CoversClass(\OCA\Dossiq\Service\SamenwerkverzoekService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SavedObjectArray::class)]
 class SamenwerkverzoekServiceTest extends TestCase {
 
 	/**
@@ -353,7 +354,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testOnlyAnAdministratorMayChangeACooperationRequest(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'admin');
 		$this->container->method('get')->with('OCP\IGroupManager')->willReturn($groups);
 
@@ -390,7 +391,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	 * @return IUser
 	 */
 	private function user(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;

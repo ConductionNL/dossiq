@@ -30,19 +30,20 @@ use OCA\Dossiq\Service\ChainTermSplitter;
 use OCA\Dossiq\Service\PhaseTermService;
 use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Service\TermService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edges of entering a phase, stopping phase clocks and splitting a chain term.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\PhaseTermService::class)]
 #[UsesClass(\OCA\Dossiq\Service\ChainTermSplitter::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
-#[CoversClass(\OCA\Dossiq\Service\PhaseTermService::class)]
 class PhaseTermServiceCoverageTest extends TestCase {
 
 	/**
@@ -72,8 +73,8 @@ class PhaseTermServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(originalClassName: TermService::class);
-		$this->declarations = $this->createMock(originalClassName: TermDeclarationReader::class);
+		$this->termService = $this->createMock(TermService::class);
+		$this->declarations = $this->createMock(TermDeclarationReader::class);
 		$this->declarations->method('phasesOf')->willReturn(
 			[
 				['id' => 'st1', 'termDays' => 0, 'share' => 25.0, 'order' => 1, 'name' => 'Stap 1'],
@@ -85,7 +86,7 @@ class PhaseTermServiceCoverageTest extends TestCase {
 
 		$this->phases = new PhaseTermService(
 			termService: $this->termService,
-			terms: $this->createMock(originalClassName: CaseTermsService::class),
+			terms: $this->createMock(CaseTermsService::class),
 			declarations: $this->declarations,
 			splitter: new ChainTermSplitter(),
 			logger: new NullLogger(),

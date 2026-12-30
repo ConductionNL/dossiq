@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Reporting;
 use OCA\Dossiq\Service\Reporting\PerTypeRows;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Reporting\PerTypeRows::class)]
 class PerTypeRowsTest extends TestCase {

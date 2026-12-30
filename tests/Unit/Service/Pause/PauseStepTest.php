@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Pause;
 use OCA\Dossiq\Service\Pause\PauseStep;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * What a reminder and an escalation read as, and the basis they are recorded under.

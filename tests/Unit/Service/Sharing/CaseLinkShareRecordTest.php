@@ -26,17 +26,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Sharing;
 
 use OCA\Dossiq\Service\Sharing\CaseLinkShareRecord;
 use OCA\Dossiq\Service\Sharing\MintedShare;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The record written for a minted link, the link ids a record holds and the anchor of a link address.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Sharing\MintedShare::class)]
 #[CoversClass(\OCA\Dossiq\Service\Sharing\CaseLinkShareRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\MintedShare::class)]
 final class CaseLinkShareRecordTest extends TestCase {
 
 	/**
@@ -47,13 +47,15 @@ final class CaseLinkShareRecordTest extends TestCase {
 	public function testTheRecordOfAMintedLink(): void {
 		$record = (new CaseLinkShareRecord())->forMinted(
 			share: new MintedShare(
-				caseId: 'case-1',
-				label: 'Aanvrager',
-				createdBy: 'ann',
-				link: ['id' => '7', 'uuid' => 'link-7', 'url' => 'https://nc.example/l/A', 'expiresAt' => '2026-12-31'],
-				capabilities: ['read', 'comment'],
-				documents: [['fileId' => 3, 'linkId' => 8]],
-				extra: ['recipientEmail' => 'a@example.org', 'status' => 'overridden', 'caseId' => 'other'],
+				fields: [
+					'caseId' => 'case-1',
+					'label' => 'Aanvrager',
+					'createdBy' => 'ann',
+					'link' => ['id' => '7', 'uuid' => 'link-7', 'url' => 'https://nc.example/l/A', 'expiresAt' => '2026-12-31'],
+					'capabilities' => ['read', 'comment'],
+					'documents' => [['fileId' => 3, 'linkId' => 8]],
+					'extra' => ['recipientEmail' => 'a@example.org', 'status' => 'overridden', 'caseId' => 'other'],
+				]
 			)
 		);
 
@@ -84,7 +86,7 @@ final class CaseLinkShareRecordTest extends TestCase {
 	 */
 	public function testAReadOnlyLinkIsViewOnly(): void {
 		$record = (new CaseLinkShareRecord())->forMinted(
-			share: new MintedShare(caseId: 'case-1', label: '', createdBy: 'ann', link: [], capabilities: ['read'], documents: [], extra: [])
+			share: new MintedShare(fields: ['caseId' => 'case-1', 'label' => '', 'createdBy' => 'ann', 'link' => [], 'capabilities' => ['read'], 'documents' => [], 'extra' => []])
 		);
 
 		$this->assertSame(expected: 'bekijken', actual: $record['permissionLevel']);

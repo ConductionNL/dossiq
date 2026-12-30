@@ -36,24 +36,28 @@ use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
 use OCA\Dossiq\Tests\Support\SiblingOpenRegister;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Access\CaseTeamAccessProjector
- * @uses \OCA\Dossiq\Service\Access\CaseTeamAccessRules
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\Access\CaseAuthorizationMerge
- * @uses \OCA\Dossiq\Service\Access\CaseAuthorizationEntries
  *
  * @spec openspec/specs/case-access-control/spec.md
- * @uses \OCA\Dossiq\Service\Access\CaseTeamOnlyClassification
- * @uses \OCA\Dossiq\Service\Access\CaseTeamOnlyScale
- * @uses \OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseTeamAccessProjector::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamAccessRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAuthorizationMerge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAuthorizationEntries::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamOnlyClassification::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamOnlyScale::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline::class)]
 class CaseTeamAccessProjectorTest extends TestCase {
 
 	/**
@@ -171,7 +175,7 @@ class CaseTeamAccessProjectorTest extends TestCase {
 			$getOnly['OCA\\OpenRegister\\Kernel\\Contracts\\RuntimeGroupRightsInterface'] = $this->runtime;
 		}
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(fn (): string => (string)json_encode($this->managedTeams));
 		$config->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value): bool {
@@ -205,7 +209,7 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	 * @return LoggerInterface The logger.
 	 */
 	private function warningLog(): LoggerInterface {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string|\Stringable $message, array $context = []): void {
 				$this->warnings[] = (string)$message;
@@ -222,7 +226,8 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	 * Read from the real fragment-merged register: the roles the notification
 	 * dispatcher reads stay, the assignee and the background account read and
 	 * update, the staff group creates (and portaliq's app principal, create
-	 * only, REQ-WRI-006), administrators alone delete, and no entry grants
+	 * only, REQ-WRI-006), the sync group creates, reads and updates
+	 * (sync-identity-rights), administrators alone delete, and no entry grants
 	 * `authenticated` or `public` without a match.
 	 *
 	 * @return void
@@ -237,9 +242,9 @@ class CaseTeamAccessProjectorTest extends TestCase {
 		$memberOf = ['schema' => 'role', 'register' => 'dossiq', 'property' => 'case', 'match' => 'holderUid'];
 		$roleHolder = ['group' => 'authenticated', 'match' => ['_uuid' => ['$memberOf' => $memberOf]]];
 		$this->assertArrayHasKey('roles', $block);
-		$this->assertSame(expected: [$assignee, 'dossiq-background-service', $roleHolder], actual: $block['read']);
-		$this->assertSame([$assignee, 'dossiq-background-service'], $block['update']);
-		$this->assertSame(expected: ['dossiq-medewerkers', 'dossiq-background-service', 'app:portaliq'], actual: $block['create']);
+		$this->assertSame(expected: [$assignee, 'dossiq-background-service', $roleHolder, 'integriq-sync'], actual: $block['read']);
+		$this->assertSame([$assignee, 'dossiq-background-service', 'integriq-sync'], $block['update']);
+		$this->assertSame(expected: ['dossiq-medewerkers', 'dossiq-background-service', 'app:portaliq', 'integriq-sync'], actual: $block['create']);
 		$this->assertSame(['admin'], $block['delete']);
 
 		foreach (['read', 'create', 'update', 'delete'] as $action) {
@@ -728,11 +733,10 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	 * Runs OpenRegister's own merge from the checkout beside this app, in a
 	 * process of its own.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAShippedChangeAfterARewriteMergesWithoutAConflict(): void {
 		SiblingOpenRegister::loadNamespace(namespace: 'Service\\ShippedBaseline');
 		$merge = 'OCA\\OpenRegister\\Service\\ShippedBaseline\\GuardedDescriptorMerge';

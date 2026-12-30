@@ -414,8 +414,7 @@ class SociaalDomeinPlanController extends Controller {
 				$this->review->record(
 					planId: $planId,
 					reviewedBy: $this->planAccess->currentUid(),
-					changes: $changes,
-					nextReviewDate: (string)$this->request->getParam('nextReviewDate', ''),
+					review: ['changes' => $changes, 'nextReviewDate' => (string)$this->request->getParam('nextReviewDate', '')],
 				)
 			);
 		} catch (RefusedException $e) {

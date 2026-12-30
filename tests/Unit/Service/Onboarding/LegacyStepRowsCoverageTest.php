@@ -27,17 +27,18 @@ namespace OCA\Dossiq\Tests\Unit\Service\Onboarding;
 use OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser;
 use OCA\Dossiq\Service\Onboarding\LegacyStepRows;
 use OCA\Dossiq\Service\Task\OnboardingSteps;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Legacy onboarding rows carried with their completion fields; unknown steps and unreadable stores skipped.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Service\Onboarding\LegacyStepRows::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class LegacyStepRowsCoverageTest extends TestCase {
 
 	/**
@@ -46,10 +47,9 @@ class LegacyStepRowsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testCompletionFieldsAreCarriedAndUnknownStepsSkipped(): void {
-		$steps = $this->createMock(originalClassName: OnboardingSteps::class);
+		$steps = $this->createMock(OnboardingSteps::class);
 		$steps->expects($this->once())->method('open')->with(
 			'tenant-a',
-			'contract',
 			'contract',
 			'done',
 			'anna',
@@ -81,7 +81,7 @@ class LegacyStepRowsCoverageTest extends TestCase {
 
 		$carrier = new LegacyStepRows(
 			steps: $steps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			rowNormaliser: new OpenRegisterRowNormaliser()
 		);
 
@@ -94,9 +94,9 @@ class LegacyStepRowsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableStoreIsLoggedAndCarriesNothing(): void {
-		$steps = $this->createMock(originalClassName: OnboardingSteps::class);
+		$steps = $this->createMock(OnboardingSteps::class);
 		$steps->expects($this->never())->method('open');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: could not read the legacy onboarding rows',
 			['tenantId' => 'tenant-a', 'exception' => 'register gone']

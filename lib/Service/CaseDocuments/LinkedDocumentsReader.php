@@ -60,23 +60,13 @@ class LinkedDocumentsReader implements LinkedDocumentsReaderInterface {
 	 */
 	#[Override]
 	public function linkedDocuments(string $caseId): array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue('register');
-		$joinSchema = $this->settingsService->getConfigValue('dossier_zaakinformatieobject_schema');
-		if ($objectService === null || $register === '' || $joinSchema === '') {
+		$joins = $this->joinsOfCase(caseId: $caseId);
+		if ($joins === null) {
 			return [];
 		}
 
-		$caseFolder = $this->projection->folderOf(objectId: $caseId);
-		$joins = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
-			schema: $joinSchema,
-			filters: ['case' => $caseId, '_limit' => 200],
-		);
-
 		$items = [];
-		$case = ['id' => $caseId, 'folder' => $caseFolder];
+		$case = ['id' => $caseId, 'folder' => $this->projection->folderOf(objectId: $caseId)];
 		foreach ($joins as $join) {
 			$item = $this->itemFor(recordId: trim((string)($join['informatieobject'] ?? '')), case: $case);
 			if ($item !== null) {
@@ -86,6 +76,31 @@ class LinkedDocumentsReader implements LinkedDocumentsReaderInterface {
 
 		return $items;
 	}//end linkedDocuments()
+
+	/**
+	 * The case's document joins, at most 200, or null when the register is not configured.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array<int, array<string, mixed>>|null The join rows.
+	 *
+	 * @spec openspec/specs/document-projection/spec.md
+	 */
+	private function joinsOfCase(string $caseId): ?array {
+		$objectService = $this->settingsService->getObjectService();
+		$register = $this->settingsService->getConfigValue('register');
+		$joinSchema = $this->settingsService->getConfigValue('dossier_zaakinformatieobject_schema');
+		if ($objectService === null || $register === '' || $joinSchema === '') {
+			return null;
+		}
+
+		return $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $register,
+			schema: $joinSchema,
+			filters: ['case' => $caseId, '_limit' => 200],
+		);
+	}//end joinsOfCase()
 
 	/**
 	 * One linked row, or null when the record's file is in this case's folder or has no file.
@@ -209,12 +224,7 @@ class LinkedDocumentsReader implements LinkedDocumentsReaderInterface {
 	 * @return array<string, mixed>|null The owning case row.
 	 */
 	private function owningCase(string $recordId, string $notCaseId): ?array {
-		$joins = $this->store->joinsFor(recordId: $recordId);
-		usort(
-			$joins,
-			static fn (array $a, array $b): int => strcmp((string)($a['registrationDate'] ?? ''), (string)($b['registrationDate'] ?? ''))
-		);
-		foreach ($joins as $join) {
+		foreach (self::earliestFirst(joins: $this->store->joinsFor(recordId: $recordId)) as $join) {
 			$otherId = trim((string)($join['case'] ?? ''));
 			if ($otherId === '' || $otherId === $notCaseId) {
 				continue;
@@ -228,4 +238,20 @@ class LinkedDocumentsReader implements LinkedDocumentsReaderInterface {
 
 		return null;
 	}//end owningCase()
+
+	/**
+	 * The joins ordered by registration date, earliest first.
+	 *
+	 * @param array<int, array<string, mixed>> $joins The joins.
+	 *
+	 * @return array<int, array<string, mixed>> The joins, sorted.
+	 */
+	private static function earliestFirst(array $joins): array {
+		usort(
+			$joins,
+			static fn (array $a, array $b): int => strcmp((string)($a['registrationDate'] ?? ''), (string)($b['registrationDate'] ?? ''))
+		);
+
+		return $joins;
+	}//end earliestFirst()
 }//end class

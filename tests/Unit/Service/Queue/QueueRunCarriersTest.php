@@ -27,14 +27,14 @@ use OCA\Dossiq\Service\Queue\CaseQueueSource;
 use OCA\Dossiq\Service\Queue\QueueFoldRun;
 use OCA\Dossiq\Service\Queue\QueueScoringRun;
 use OCA\Dossiq\Service\Queue\UrgencyProfile;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Service\Queue\CaseQueueSource::class)]
-#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyProfile::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\QueueFoldRun::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\QueueScoringRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\CaseQueueSource::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyProfile::class)]
 class QueueRunCarriersTest extends TestCase {
 	/**
 	 * A fold run derives its day from the moment and starts with empty figures.

@@ -29,6 +29,7 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\ICache;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Setup\ShippedManifestCache::class)]
 class ShippedManifestCacheCoverageTest extends TestCase {
@@ -39,7 +40,7 @@ class ShippedManifestCacheCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingFileIsNeverCached(): void {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->expects($this->never())->method('get');
 		$cache->expects($this->never())->method('set');
 		$seen = [];
@@ -80,7 +81,7 @@ class ShippedManifestCacheCoverageTest extends TestCase {
 	public function testAnUnreadableModificationTimeIsNeverCached(): void {
 		$path = sys_get_temp_dir().'/dq-mtime-'.bin2hex(random_bytes(4)).'.json';
 		file_put_contents($path, '{"a":1}');
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->expects($this->never())->method('get');
 		$cache->expects($this->never())->method('set');
 		try {

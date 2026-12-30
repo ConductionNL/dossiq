@@ -16,9 +16,9 @@ use OCA\Dossiq\Service\Settings\MenuOverlay;
 use OCA\Dossiq\Service\Settings\MenuStructure;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * What the page hands the frontend is what MenuStructure and MenuOverlay decide
@@ -26,9 +26,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/nav-dedup-and-grouping/spec.md#REQ-PNDG-007
  */
+#[CoversClass(\OCA\Dossiq\Service\Settings\MenuLayout::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\MenuOverlay::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\MenuStructure::class)]
-#[CoversClass(\OCA\Dossiq\Service\Settings\MenuLayout::class)]
 final class MenuLayoutTest extends TestCase {
 
 	/**
@@ -39,11 +39,11 @@ final class MenuLayoutTest extends TestCase {
 	 * @return array<string, mixed> The provided initial state by key.
 	 */
 	private function provided(array $stored): array {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($stored[$key] ?? $default)
 		);
-		$state = $this->createMock(originalClassName: IInitialState::class);
+		$state = $this->createMock(IInitialState::class);
 		$provided = [];
 		$state->method('provideInitialState')->willReturnCallback(
 			static function (string $key, mixed $data) use (&$provided): void {

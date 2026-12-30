@@ -22,17 +22,18 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\OpenWorkloadAgeService;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TERM-069: the age of the open workload is answerable per status.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\OpenWorkloadAgeService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\OpenWorkloadAgeService::class)]
 class OpenWorkloadAgeTest extends TestCase {
 	/**
 	 * The filters the store was asked with, on the last call.

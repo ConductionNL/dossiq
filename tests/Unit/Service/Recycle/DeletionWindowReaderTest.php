@@ -23,16 +23,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Recycle;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Recycle\DeletionWindowReader;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The days a removed case has left, read off its deletion marker.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[CoversClass(\OCA\Dossiq\Service\Recycle\DeletionWindowReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class DeletionWindowReaderTest extends TestCase {
 	/**
 	 * The window of an entity whose marker ends this many days from today.
@@ -61,7 +62,7 @@ class DeletionWindowReaderTest extends TestCase {
 		};
 
 		$reader = new DeletionWindowReader(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			settingsService: $this->createMock(SettingsService::class),
 			logger: new NullLogger(),
 		);
 

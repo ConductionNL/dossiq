@@ -26,15 +26,17 @@ use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which rows become entries, what each entry carries, and where its note comes from.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Relation\CaseRelationLabels::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\RelationLabelRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationCodec::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationStore::class)]
@@ -44,7 +46,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\SchemaKeyReconciler::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugResolver::class)]
-#[CoversClass(\OCA\Dossiq\Service\Relation\CaseRelationLabels::class)]
 class CaseRelationLabelsTest extends TestCase {
 
 	private function store(FakeObjectService $objects): CaseRelationStore {

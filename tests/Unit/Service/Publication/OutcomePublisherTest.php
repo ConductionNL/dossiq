@@ -25,21 +25,22 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Publication\PublicationCategory;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCP\App\IAppManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins the publisher's stored values, its availability answers and the payload it builds.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\CatalogTransport::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublishPreconditions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\DecisionPublicationRecord::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationSources::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
-#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
 class OutcomePublisherTest extends TestCase {
 
 	/**
@@ -52,20 +53,20 @@ class OutcomePublisherTest extends TestCase {
 	 * @return OutcomePublisher
 	 */
 	private function publisher(bool $installed = true, bool $enabled = true, bool $register = true): OutcomePublisher {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$objectService = null;
 		if ($register === true) {
 			$objectService = new \stdClass();
 		}
 
 		$settings->method('getObjectService')->willReturn($objectService);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->with('opencatalogi')->willReturn($installed);
 		$apps->method('isEnabledForUser')->with('opencatalogi')->willReturn($enabled);
 
 		return new OutcomePublisher(
 			settingsService: $settings,
-			apiClient: $this->createMock(originalClassName: OpenCatalogiApiClient::class),
+			apiClient: $this->createMock(OpenCatalogiApiClient::class),
 			publicationCategory: new PublicationCategory(),
 			appManager: $apps,
 			logger: new NullLogger(),

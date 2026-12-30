@@ -11,14 +11,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use OCA\Dossiq\Service\Kcc\KccCaller;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The caller of the KCC services: an agent holds their own records, a caller who sees every agent holds them all.
  *
- * @covers \OCA\Dossiq\Service\Kcc\KccCaller
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\KccCaller::class)]
 class KccCallerTest extends TestCase {
 
 	/**

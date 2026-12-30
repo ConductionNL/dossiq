@@ -17,16 +17,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Routing;
 use OCA\Dossiq\Service\Routing\PoolMembership;
 use OCA\Dossiq\Service\Routing\Strategy\RoundRobinStrategy;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the round-robin cursor.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Routing\PoolMembership::class)]
 #[CoversClass(\OCA\Dossiq\Service\Routing\Strategy\RoundRobinStrategy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\PoolMembership::class)]
 class RoundRobinStrategyCursorTest extends TestCase {
 
 	/**

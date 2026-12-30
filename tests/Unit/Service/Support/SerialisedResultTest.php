@@ -24,6 +24,7 @@ use JsonSerializable;
 use OCA\Dossiq\Service\Support\SerialisedResult;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]

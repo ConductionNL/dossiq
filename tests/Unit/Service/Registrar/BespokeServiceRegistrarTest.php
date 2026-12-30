@@ -43,15 +43,17 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\ServerVersion;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The bespoke registrar binds its six hand-wired services, and the settings ones build.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Registrar\BespokeServiceRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Controller\DashboardController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\SettingsController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
@@ -67,7 +69,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Settings\AdminSettings::class)]
 #[UsesClass(\OCA\Dossiq\Settings\AdminSettingsReads::class)]
 #[UsesClass(\OCA\Dossiq\Settings\AdminTabState::class)]
-#[CoversClass(\OCA\Dossiq\Service\Registrar\BespokeServiceRegistrar::class)]
 class BespokeServiceRegistrarTest extends TestCase {
 
 	/**
@@ -237,8 +238,8 @@ class BespokeServiceRegistrarTest extends TestCase {
 					'OCP\\App\\IAppManager' => $this->createMock(IAppManager::class),
 					SettingsService::class => $this->createMock(SettingsService::class),
 					AdminCaller::class => new AdminCaller(
-						userSession: $this->createMock(originalClassName: IUserSession::class),
-						groupManager: $this->createMock(originalClassName: IGroupManager::class)
+						userSession: $this->createMock(IUserSession::class),
+						groupManager: $this->createMock(IGroupManager::class)
 					),
 					'OCP\\IL10N' => $this->createMock(IL10N::class),
 				],
@@ -282,12 +283,12 @@ class BespokeServiceRegistrarTest extends TestCase {
 		$settings = $this->factories[AdminSettings::class](
 			$this->container(
 				services: [
-					'OCP\\App\\IAppManager' => $this->createMock(originalClassName: IAppManager::class),
-					'OCP\\AppFramework\\Services\\IInitialState' => $this->createMock(originalClassName: IInitialState::class),
-					'OCA\\Dossiq\\Service\\SettingsService' => $this->createMock(originalClassName: SettingsService::class),
-					'OCA\\Dossiq\\Service\\Queue\\QueueUrgencySettings' => $this->createMock(originalClassName: QueueUrgencySettingsInterface::class),
+					'OCP\\App\\IAppManager' => $this->createMock(IAppManager::class),
+					'OCP\\AppFramework\\Services\\IInitialState' => $this->createMock(IInitialState::class),
+					'OCA\\Dossiq\\Service\\SettingsService' => $this->createMock(SettingsService::class),
+					'OCA\\Dossiq\\Service\\Queue\\QueueUrgencySettings' => $this->createMock(QueueUrgencySettingsInterface::class),
 					'OCP\\ServerVersion' => (new \ReflectionClass(ServerVersion::class))->newInstanceWithoutConstructor(),
-					'OCA\\Dossiq\\Kernel\\Contracts\\PackageAdminTabsInterface' => $this->createMock(originalClassName: PackageAdminTabsInterface::class),
+					'OCA\\Dossiq\\Kernel\\Contracts\\PackageAdminTabsInterface' => $this->createMock(PackageAdminTabsInterface::class),
 				]
 			)
 		);

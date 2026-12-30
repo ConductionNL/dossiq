@@ -141,7 +141,7 @@ class BeschikkingPublishTest extends TestCase {
 		return new GrantDecisionService(
 			settingsService: $settings,
 			subsidyService: new GrantService(settingsService: $settings, logger: $logger),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			logger: $logger,
 			moves: new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make())
 		);

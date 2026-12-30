@@ -33,12 +33,13 @@ use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An objection in time completes the decision's remedy term.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\CaseRemedy
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\CaseRemedy::class)]
 class CaseRemedyCoverageTest extends TestCase {
 
 	/**
@@ -50,11 +51,11 @@ class CaseRemedyCoverageTest extends TestCase {
 	 */
 	private function remedy(?RunningTermCompletion $completion): CaseRemedy {
 		return new CaseRemedy(
-			store: $this->createMock(originalClassName: CaseStatusStore::class),
-			caseTypes: $this->createMock(originalClassName: CaseTypeResolver::class),
-			declaration: $this->createMock(originalClassName: RemedyClauseDeclaration::class),
-			terms: $this->createMock(originalClassName: CaseTermsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			store: $this->createMock(CaseStatusStore::class),
+			caseTypes: $this->createMock(CaseTypeResolver::class),
+			declaration: $this->createMock(RemedyClauseDeclaration::class),
+			terms: $this->createMock(CaseTermsService::class),
+			logger: $this->createMock(LoggerInterface::class),
 			completion: $completion
 		);
 	}//end remedy()
@@ -65,7 +66,7 @@ class CaseRemedyCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testCompletesTheDecisionsRemedyTerm(): void {
-		$completion = $this->createMock(originalClassName: RunningTermCompletion::class);
+		$completion = $this->createMock(RunningTermCompletion::class);
 		$completion->expects($this->once())->method('complete')->with(
 			'case-1',
 			TermKind::REMEDY,

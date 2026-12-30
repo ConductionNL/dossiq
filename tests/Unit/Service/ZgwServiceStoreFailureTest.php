@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\NotificatieService;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
@@ -40,30 +41,31 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The generic ZGW handlers sort a store failure into 404, 403 and 503.
  *
- * @covers \OCA\Dossiq\Service\ZgwService
- * @covers \OCA\Dossiq\Service\Zgw\StoreFailureAnswer
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @uses \OCA\Dossiq\Service\Zgw\ResourceWrite
- * @uses \OCA\Dossiq\Service\Zgw\RuleFlags
- *
  * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses \OCA\Dossiq\Service\Zgw\ZgwErrorAnswers
- * @uses \OCA\Dossiq\Service\Zgw\ZgwNotifications
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceDestroy
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperations
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceParts
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceShow
- * @uses \OCA\Dossiq\Service\Zgw\ZgwStoredObject
- * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\StoreFailureAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\RuleFlags::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwErrorAnswers::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwNotifications::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceDestroy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceShow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwStoredObject::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteRules::class)]
 final class ZgwServiceStoreFailureTest extends TestCase {
 	/**
 	 * Every log line, as "level: message".
@@ -197,10 +199,7 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 	 */
 	private function destroy(object $store): array {
 		$response = $this->service(store: $store)->resources()->destroy(
-			request: $this->createMock(IRequest::class),
-			zgwApi: 'zaken',
-			resource: 'zaken',
-			uuid: 'z-1',
+			route: new ResourceRoute(request: $this->createMock(IRequest::class), api: 'zaken', resource: 'zaken', uuid: 'z-1'),
 			parentZtDraft: null,
 			caseClosed: null,
 			hasForceer: true
@@ -292,9 +291,9 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 
 		$this->assertSame(404, $absent->resources()->show(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
 		$this->assertSame(503, $down->resources()->show(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
-		$absentAnswer = $absent->resources()->update($request, 'zaken', 'zaken', 'z-1', false, null, null, true);
+		$absentAnswer = $absent->resources()->update(new ResourceRoute(request: $request, api: 'zaken', resource: 'zaken', uuid: 'z-1'), false, null, null, true);
 		$this->assertSame(expected: 404, actual: $absentAnswer->getStatus());
-		$downAnswer = $down->resources()->update($request, 'zaken', 'zaken', 'z-1', false, null, null, true);
+		$downAnswer = $down->resources()->update(new ResourceRoute(request: $request, api: 'zaken', resource: 'zaken', uuid: 'z-1'), false, null, null, true);
 		$this->assertSame(expected: 503, actual: $downAnswer->getStatus());
 	}//end testAShowAndAnUpdateSortTheirReadTheSameWay()
 }//end class

@@ -34,13 +34,13 @@ use OCA\Integriq\Event\DocumentSearchRequestedEvent;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Disclosure\DisclosureSources
- * @uses   \OCA\Dossiq\Support\FleetAppId
- */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureSources::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class DisclosureSourcesTest extends TestCase {
 
 	private InMemoryEventDispatcher $dispatcher;

@@ -39,14 +39,14 @@ use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A store that writes to the object a payload names, as OpenRegister's saveObject() does.
@@ -127,13 +127,21 @@ class ObjectNamingStore {
 /**
  * A caller who sends `id`, `uuid` or `@self` on a create gets a new object,
  * and the object those fields name is left as it was.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\AppointmentService::class)]
+#[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Objection\DecisionService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Grant\GrantDecisionService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Grant\TussenrapportageService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Grant\BewijsstukService::class)]
+#[CoversClass(\OCA\Dossiq\Service\SubCase\SubCaseDeriver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CallerIdentity::class)]
 #[UsesClass(\OCA\Dossiq\Service\SubCase\SubCaseLink::class)]
 #[UsesClass(\OCA\Dossiq\Service\SubCase\SubCaseStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\JccBackend::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
-#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
@@ -150,14 +158,7 @@ class ObjectNamingStore {
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Objection\DecisionStatusMoves::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
-#[CoversClass(\OCA\Dossiq\Service\AppointmentService::class)]
-#[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Objection\DecisionService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Grant\GrantDecisionService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Grant\TussenrapportageService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Grant\BewijsstukService::class)]
-#[CoversClass(\OCA\Dossiq\Service\SubCase\SubCaseDeriver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
 class CreatesIgnoreCallerIdentityTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -34,14 +34,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A signed-out caller cannot ask the applicant for information.
- *
- * @covers \OCA\Dossiq\Controller\CaseTermsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseTermsController::class)]
 class CaseTermsControllerCoverageTest extends TestCase {
 
 	/**
@@ -50,23 +50,23 @@ class CaseTermsControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testASignedOutRequestForInformationIsRefused(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->expects($this->never())->method('allowsHandle');
-		$aanvullingen = $this->createMock(originalClassName: AanvullingsverzoekServiceInterface::class);
+		$aanvullingen = $this->createMock(AanvullingsverzoekServiceInterface::class);
 		$aanvullingen->expects($this->never())->method('ask');
 
 		$controller = new CaseTermsController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
-			terms: $this->createMock(originalClassName: CaseTermsServiceInterface::class),
-			workload: $this->createMock(originalClassName: OpenWorkloadAgeServiceInterface::class),
+			request: $this->createMock(IRequest::class),
+			terms: $this->createMock(CaseTermsServiceInterface::class),
+			workload: $this->createMock(OpenWorkloadAgeServiceInterface::class),
 			guard: $guard,
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			aanvullingen: $aanvullingen,
-			resolution: $this->createMock(originalClassName: SupplementRequestResolutionInterface::class),
+			resolution: $this->createMock(SupplementRequestResolutionInterface::class),
 		);
 
 		$response = $controller->requestInformation(caseId: 'case-1');
@@ -81,26 +81,26 @@ class CaseTermsControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAskIsSignedBySystemWhenNoUserRemainsOnTheSession(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturnOnConsecutiveCalls($this->createMock(originalClassName: IUser::class), null);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnOnConsecutiveCalls($this->createMock(IUser::class), null);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->method('allowsHandle')->willReturn(true);
-		$aanvullingen = $this->createMock(originalClassName: AanvullingsverzoekServiceInterface::class);
+		$aanvullingen = $this->createMock(AanvullingsverzoekServiceInterface::class);
 		$aanvullingen->expects($this->once())
 			->method('ask')
-			->with($this->anything(), [], '', 14, 'system')
+			->with($this->callback(static fn (array $r): bool => $r['items'] === [] && $r['recipient'] === '' && $r['durationDays'] === 14 && $r['userId'] === 'system'), null)
 			->willReturn(['id' => 'avr-1']);
 
 		$controller = new CaseTermsController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
-			terms: $this->createMock(originalClassName: CaseTermsServiceInterface::class),
-			workload: $this->createMock(originalClassName: OpenWorkloadAgeServiceInterface::class),
+			request: $this->createMock(IRequest::class),
+			terms: $this->createMock(CaseTermsServiceInterface::class),
+			workload: $this->createMock(OpenWorkloadAgeServiceInterface::class),
 			guard: $guard,
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			aanvullingen: $aanvullingen,
-			resolution: $this->createMock(originalClassName: SupplementRequestResolutionInterface::class),
+			resolution: $this->createMock(SupplementRequestResolutionInterface::class),
 		);
 
 		$response = $controller->requestInformation(caseId: 'case-1');

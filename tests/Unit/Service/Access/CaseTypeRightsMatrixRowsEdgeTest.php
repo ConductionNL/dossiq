@@ -26,12 +26,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\CaseTypeRightsMatrixRows;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * What is skipped, what the document verbs default to, and how departments match.
  *
- * @covers \OCA\Dossiq\Service\Access\CaseTypeRightsMatrixRows
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseTypeRightsMatrixRows::class)]
 class CaseTypeRightsMatrixRowsEdgeTest extends TestCase {
 
 	/**

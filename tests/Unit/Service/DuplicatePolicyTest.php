@@ -38,13 +38,15 @@ use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the per-case-type duplicate policy.
  *
- * @covers \OCA\Dossiq\Service\Intake\DuplicatePolicy
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\DuplicatePolicy::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class DuplicatePolicyTest extends TestCase {
 
 	/**
@@ -132,14 +134,14 @@ class DuplicatePolicyTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		if ($installed === true) {
 			$container->method('get')->willReturn($detection);
 		} else {
 			$container->method('get')->willThrowException(new \RuntimeException('not installed'));
 		}
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isInGroup')->willReturn($inGroup);
 
 		return new DuplicatePolicy(
@@ -155,7 +157,7 @@ class DuplicatePolicyTest extends TestCase {
 	 * @return IUser The account.
 	 */
 	private function user(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('jan');
 
 		return $user;

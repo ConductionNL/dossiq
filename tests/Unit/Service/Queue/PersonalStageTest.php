@@ -33,14 +33,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 use OCA\Dossiq\Service\Queue\PersonalStageService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Config\IUserConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\PersonalStageService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
 class PersonalStageTest extends TestCase {
 	/**
 	 * The preferences this run holds, keyed user and key.

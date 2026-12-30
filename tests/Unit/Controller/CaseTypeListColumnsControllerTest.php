@@ -30,14 +30,14 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Service\CaseType\CaseTypeListColumns;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for CaseTypeListColumnsController.
- *
- * @covers \OCA\Dossiq\Controller\CaseTypeListColumnsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseTypeListColumnsController::class)]
 class CaseTypeListColumnsControllerTest extends TestCase {
 
 	/**

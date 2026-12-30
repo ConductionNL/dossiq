@@ -34,14 +34,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Settings;
 
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Register-scoped schema slug resolution.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Settings\SchemaSlugResolver::class)]
 final class SchemaSlugResolverTest extends TestCase {

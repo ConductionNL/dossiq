@@ -30,16 +30,17 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\BezwaarAdviceRequestController
- * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
- */
+#[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
+#[CoversClass(\OCA\Dossiq\Controller\BezwaarAdviceRequestController::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class BezwaarAdviceRequestControllerTest extends TestCase {
 
 	/**
@@ -64,7 +65,7 @@ class BezwaarAdviceRequestControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->asked = [];
-		$this->service = $this->createMock(originalClassName: AdvisoryCommitteeService::class);
+		$this->service = $this->createMock(AdvisoryCommitteeService::class);
 		$this->service->method('transitionAdviceStatus')->willReturnCallback(
 			function (string $requestId, string $newStatus, array $payload = []): array {
 				$this->asked[] = [$requestId, $newStatus, $payload];
@@ -157,7 +158,7 @@ class BezwaarAdviceRequestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusalsCarryTheirReason(): void {
-		$service = $this->createMock(originalClassName: AdvisoryCommitteeService::class);
+		$service = $this->createMock(AdvisoryCommitteeService::class);
 		$service->method('transitionAdviceStatus')->willReturnOnConsecutiveCalls(
 			$this->throwException(exception: new RuntimeException(message: 'Transition from assigned to advice-issued is not permitted')),
 			$this->throwException(exception: new RuntimeException(message: 'Advice request not found', code: AdvisoryCommitteeService::NOT_FOUND)),
@@ -222,22 +223,22 @@ class BezwaarAdviceRequestControllerTest extends TestCase {
 	 * @return BezwaarAdviceRequestController The controller.
 	 */
 	private function controller(?string $uid, array $params): BezwaarAdviceRequestController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $member, string $group): bool => $member === 'chair-1' && $group === 'bezwaarcommissie'
 		);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $member): bool => $member === 'admin-1');
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 
 		return new BezwaarAdviceRequestController(

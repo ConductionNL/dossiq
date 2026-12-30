@@ -24,11 +24,12 @@ use OCA\Dossiq\Service\DecisionDocument\ArchivalAdapterInterface;
 use OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter;
 use OCA\Dossiq\Service\Registrar\DecisionDocumentAdapterRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The beschikking registrar aliases archival and binds no signing adapter.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Registrar\DecisionDocumentAdapterRegistrar::class)]
 class DecisionDocumentAdapterRegistrarTest extends TestCase {

@@ -11,10 +11,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
- *
- * @covers \OCA\Dossiq\Service\Email\MatchRunReadiness
- * @uses \OCA\Dossiq\Service\Email\MailMatchSources
- * @uses \OCA\Dossiq\Service\CaseEmailMatchRun
  */
 
 declare(strict_types=1);
@@ -29,11 +25,16 @@ use OCA\Dossiq\Service\Email\MailMessageSource;
 use OCA\Dossiq\Service\Email\MatchRunReadiness;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Service\Email\MatchRunReadiness::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailMatchSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseEmailMatchRun::class)]
 class MatchRunReadinessTest extends TestCase {
 
 	/**
@@ -83,18 +84,18 @@ class MatchRunReadinessTest extends TestCase {
 	 * @return MatchRunReadiness
 	 */
 	private function readiness(array $state): MatchRunReadiness {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ($state['register'] ?? '')
 		);
 		$settings->method('getObjectService')->willReturn($state['objectService'] ?? null);
 
-		$messages = $this->createMock(originalClassName: MailMessageSource::class);
+		$messages = $this->createMock(MailMessageSource::class);
 		$messages->method('ownsAccount')->willReturn($state['ownsAccount'] ?? true);
-		$recognizer = $this->createMock(originalClassName: CaseNumberRecognizer::class);
+		$recognizer = $this->createMock(CaseNumberRecognizer::class);
 		$recognizer->method('loadPattern')->willReturn(array_key_exists('pattern', $state) === true ? $state['pattern'] : '/\d{4}-\d{4}/');
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		if (($state['leaf'] ?? null) === null) {
 			$container->method('get')->willThrowException(new RuntimeException('no leaf'));
 		} else {
@@ -104,12 +105,12 @@ class MatchRunReadinessTest extends TestCase {
 		return new MatchRunReadiness(
 			settingsService: $settings,
 			matching: new MailMatchSources(
-				preferences: $this->createMock(originalClassName: CaseEmailMatchPreferences::class),
+				preferences: $this->createMock(CaseEmailMatchPreferences::class),
 				recognizer: $recognizer,
 				messages: $messages,
 			),
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end readiness()
 
@@ -119,7 +120,7 @@ class MatchRunReadinessTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReadyInstanceHandsBackAFilledRun(): void {
-		$owner = $this->createMock(originalClassName: IUser::class);
+		$owner = $this->createMock(IUser::class);
 		$owner->method('getUID')->willReturn('anna');
 		$store = self::scopingStore();
 		$leaf = self::leaf();
@@ -138,7 +139,7 @@ class MatchRunReadinessTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachMissingPieceIsRefusedWithItsCode(): void {
-		$owner = $this->createMock(originalClassName: IUser::class);
+		$owner = $this->createMock(IUser::class);
 		$owner->method('getUID')->willReturn('anna');
 		$ready = ['register' => 'reg', 'objectService' => self::scopingStore(), 'leaf' => self::leaf()];
 
@@ -161,7 +162,7 @@ class MatchRunReadinessTest extends TestCase {
 	 * @return void
 	 */
 	public function testALeafThatCannotLinkIsRefused(): void {
-		$owner = $this->createMock(originalClassName: IUser::class);
+		$owner = $this->createMock(IUser::class);
 		$owner->method('getUID')->willReturn('anna');
 		$state = ['register' => 'reg', 'objectService' => self::scopingStore(), 'leaf' => new \stdClass()];
 

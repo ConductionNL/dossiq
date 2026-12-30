@@ -27,21 +27,21 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\DossierCompiler;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both copies read the same uuid from the same reference.
  *
  * @spec openspec/specs/case-management/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
 #[CoversClass(\OCA\Dossiq\Service\DossierCompiler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
 class DossierReferenceUuidCopiesTest extends TestCase {
 	/**
 	 * Both copies, crossed with every kind of reference.

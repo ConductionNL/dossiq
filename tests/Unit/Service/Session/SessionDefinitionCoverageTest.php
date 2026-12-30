@@ -25,11 +25,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Session;
 
 use OCA\Dossiq\Service\Session\SessionDefinition;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A planned session is invited before it is held, unless the definition names both steps the same.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
 class SessionDefinitionCoverageTest extends TestCase {

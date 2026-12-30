@@ -29,14 +29,14 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Flow\SeriesFiringCount;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * One firing is one increment, kept per flow under this app's id.
  *
- * @covers \OCA\Dossiq\Service\Flow\SeriesFiringCount
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\SeriesFiringCount::class)]
 final class SeriesFiringCountTest extends TestCase {
 
 	/**
@@ -52,7 +52,7 @@ final class SeriesFiringCountTest extends TestCase {
 	 * @return SeriesFiringCount The count.
 	 */
 	private function firingCount(): SeriesFiringCount {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$app.'/'.$key] ?? $default)
 		);

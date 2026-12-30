@@ -45,8 +45,6 @@ use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCP\IGroupManager;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesStatusDeclarations;
 use OCA\Dossiq\Tests\Support\MakesTransitionDeclarations;
@@ -57,6 +55,8 @@ use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The OpenRegister ObjectService shape CaseStatusStore reads through.
@@ -74,7 +74,12 @@ interface RouteSeamObjectServiceStub {
 
 /**
  * The engine resolves the workflow through the case.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\MoveOutcome::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\FreeFormMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusPanel::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionAsk::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionStep::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\CaseDeclarations::class)]
@@ -103,10 +108,6 @@ interface RouteSeamObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\Transitions\ActingUser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionLabel::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\RowOrigins::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\MoveOutcome::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\FreeFormMove::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusPanel::class)]
 class StatusTransitionServiceRouteSeamTest extends TestCase {
 
 	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
@@ -242,7 +243,7 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 			specReader: new TransitionSpecReader(),
 			userSession: $this->createMock(IUserSession::class),
 			logger: $logger,
-			processOwnedStatus: $this->createMock(originalClassName: ProcessOwnedStatusRule::class),
+			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: new CaseDeclarations(
 				statuses: $this->undeclaredStatuses(),
 				moves: $this->undeclaredTransitions(),

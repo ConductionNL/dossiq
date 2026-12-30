@@ -15,6 +15,8 @@ use OCA\Dossiq\Controller\AssistantController;
 use OCA\Dossiq\Repair\ShipAssistantPrompts;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -22,10 +24,9 @@ use RuntimeException;
 /**
  * The initial prompt library goes to hermiq once, under the scope the case
  * surface reads back, and dossiq restores nothing an administrator touched.
- *
- * @covers \OCA\Dossiq\Repair\ShipAssistantPrompts
- * @uses   \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
  */
+#[CoversClass(\OCA\Dossiq\Repair\ShipAssistantPrompts::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
 class ShipAssistantPromptsTest extends TestCase {
 
 	/**

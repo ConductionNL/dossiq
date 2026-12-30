@@ -26,15 +26,16 @@ use OCA\Dossiq\Service\Setup\FirstRunReadiness;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The cache is read, filled and keyed by the manifest file; without one the steps are judged every time.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Setup\ShippedManifestCache::class)]
 #[CoversClass(\OCA\Dossiq\Service\Setup\FirstRunReadiness::class)]
+#[UsesClass(\OCA\Dossiq\Service\Setup\ShippedManifestCache::class)]
 class FirstRunReadinessTourStepsCacheTest extends TestCase {
 
 	/**
@@ -58,13 +59,13 @@ class FirstRunReadinessTourStepsCacheTest extends TestCase {
 	private function readiness(?ICache $cache): FirstRunReadiness {
 		$factory = null;
 		if ($cache !== null) {
-			$factory = $this->createMock(originalClassName: ICacheFactory::class);
+			$factory = $this->createMock(ICacheFactory::class);
 			$factory->method('createLocal')->with('dossiq_setup')->willReturn(value: $cache);
 		}
 
 		return new FirstRunReadiness(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			settingsService: $this->createMock(SettingsService::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			cacheFactory: $factory
 		);
 	}//end readiness()
@@ -76,7 +77,7 @@ class FirstRunReadinessTourStepsCacheTest extends TestCase {
 	 */
 	public function testACachedAnswerIsReturned(): void {
 		$cached = [['tour' => 't', 'step' => 's', 'surface' => 'Gone', 'kind' => 'page', 'state' => 'missing']];
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->expects($this->once())->method('get')->with(self::key())->willReturn(value: $cached);
 		$cache->expects($this->never())->method('set');
 
@@ -90,7 +91,7 @@ class FirstRunReadinessTourStepsCacheTest extends TestCase {
 	 */
 	public function testAMissIsJudgedAndStored(): void {
 		$expected = $this->readiness(cache: null)->brokenTourSteps();
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturn(value: null);
 		$cache->expects($this->once())->method('set')->with(self::key(), $expected, 86400);
 
@@ -103,7 +104,7 @@ class FirstRunReadinessTourStepsCacheTest extends TestCase {
 	 * @return void
 	 */
 	public function testAGivenManifestBypassesTheCache(): void {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->expects($this->never())->method('get');
 		$cache->expects($this->never())->method('set');
 		$step = ['id' => 's', 'target' => ['kind' => 'page', 'ref' => 'Gone']];

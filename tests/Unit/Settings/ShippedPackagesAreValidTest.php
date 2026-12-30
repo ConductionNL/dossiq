@@ -24,6 +24,7 @@ use OCA\Dossiq\Service\CaseDefinition\PackageDirectory;
 use OCA\Dossiq\Service\CaseDefinition\PackageIds;
 use OCA\Dossiq\Service\CaseDefinition\PackageSeedRules;
 use OCA\Dossiq\Service\CaseDefinition\PackageValidator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -35,10 +36,10 @@ use Psr\Log\NullLogger;
  * directory reader and the real validator read each shipped package here, so
  * that refusal is a red test instead.
  *
- * @coversNothing
  *
  * @spec openspec/specs/case-types/spec.md
  */
+#[CoversNothing]
 class ShippedPackagesAreValidTest extends TestCase {
 
 	/**

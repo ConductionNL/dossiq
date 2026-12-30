@@ -33,6 +33,7 @@ use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -93,7 +94,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @return IL10N|\PHPUnit\Framework\MockObject\MockObject The double.
 	 */
 	private function l10n() {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return $l10n;
@@ -108,7 +109,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARehearsedTransitionThatIsNotOfferedIsSkipped(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$this->panel->method('getAvailableTransitions')->willReturn(['transitions' => [['id' => 'to-closed', 'guardsPassed' => true]]]);
 		$engine->expects($this->never())->method('execute');
 
@@ -133,7 +134,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARehearsedTransitionWhoseGuardFailsIsRefusedWithTheGuardMessage(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$this->panel->method('getAvailableTransitions')->willReturn([
 			'transitions' => [
 				[
@@ -166,7 +167,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACommittedTransitionGoesThroughTheEngine(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->expects($this->once())
 			->method('execute')
 			->with('case-1', 'to-decided', 'Handled in bulk')
@@ -193,7 +194,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACommittedTransitionRefusedByAGuardIsRefusedNotFailed(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new GuardFailedException(failedGuards: [['message' => 'The term has not expired']])
 		);
@@ -222,7 +223,7 @@ class CaseBulkActionsTest extends TestCase {
 		$this->expectException(exception: InvalidArgumentException::class);
 
 		(new TransitionCasesAction(
-			engine: $this->createMock(originalClassName: GuardedMove::class),
+			engine: $this->createMock(GuardedMove::class),
 			l10n: $this->l10n(),
 			panel: $this->panel,
 		))->validateParameters(['comment' => 'no id here']);
@@ -237,7 +238,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testALifecycleGestureTheCaseTypeForbidsIsSkipped(): void {
-		$lifecycle = $this->createMock(originalClassName: CaseLifecycleService::class);
+		$lifecycle = $this->createMock(CaseLifecycleService::class);
 		$lifecycle->method('state')->willReturn(['canSuspend' => false, 'suspended' => false, 'isFinalStatus' => false]);
 		$lifecycle->expects($this->never())->method('suspend');
 
@@ -263,7 +264,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
 	 */
 	public function testAnExtensionPastTheLimitIsSkippedWithItsOwnCode(): void {
-		$lifecycle = $this->createMock(originalClassName: CaseLifecycleService::class);
+		$lifecycle = $this->createMock(CaseLifecycleService::class);
 		$lifecycle->method('state')->willReturn(
 			['canExtend' => false, 'suspended' => false, 'isFinalStatus' => false, 'extensionCount' => 1, 'maxExtensions' => 1]
 		);
@@ -290,7 +291,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAPermittedLifecycleGestureWritesWithItsReason(): void {
-		$lifecycle = $this->createMock(originalClassName: CaseLifecycleService::class);
+		$lifecycle = $this->createMock(CaseLifecycleService::class);
 		$lifecycle->method('state')->willReturn(['canSuspend' => true, 'suspended' => false, 'isFinalStatus' => false]);
 		$lifecycle->expects($this->once())
 			->method('suspend')
@@ -318,7 +319,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARehearsedLifecycleGestureWritesNothing(): void {
-		$lifecycle = $this->createMock(originalClassName: CaseLifecycleService::class);
+		$lifecycle = $this->createMock(CaseLifecycleService::class);
 		$lifecycle->method('state')->willReturn(['canSuspend' => true, 'suspended' => false, 'isFinalStatus' => false]);
 		$lifecycle->expects($this->never())->method('suspend');
 
@@ -344,7 +345,7 @@ class CaseBulkActionsTest extends TestCase {
 	 */
 	public function testALifecycleGestureDeclaresThatItNeedsAJustification(): void {
 		$action = new LifecycleCasesAction(
-			lifecycle: $this->createMock(originalClassName: CaseLifecycleService::class),
+			lifecycle: $this->createMock(CaseLifecycleService::class),
 			l10n: $this->l10n(),
 		);
 
@@ -365,7 +366,7 @@ class CaseBulkActionsTest extends TestCase {
 	 */
 	public function testARedistributionWithoutAWrittenReasonIsRefused(): void {
 		$action = new ReassignCasesAction(
-			writer: $this->createMock(originalClassName: CaseAssigneeWriter::class),
+			writer: $this->createMock(CaseAssigneeWriter::class),
 			l10n: $this->l10n(),
 		);
 
@@ -386,7 +387,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACaseAlreadyHeldByTheReceiverIsSkipped(): void {
-		$writer = $this->createMock(originalClassName: CaseAssigneeWriter::class);
+		$writer = $this->createMock(CaseAssigneeWriter::class);
 		$writer->expects($this->never())->method('reassignOne');
 
 		$result = (new ReassignCasesAction(writer: $writer, l10n: $this->l10n()))->apply(
@@ -411,7 +412,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARedistributionWriteThatDoesNotLandIsFailed(): void {
-		$writer = $this->createMock(originalClassName: CaseAssigneeWriter::class);
+		$writer = $this->createMock(CaseAssigneeWriter::class);
 		$writer->method('newBatchId')->willReturn('batch-1');
 		$writer->method('reassignOne')->willReturn(false);
 
@@ -438,7 +439,7 @@ class CaseBulkActionsTest extends TestCase {
 	 */
 	public function testTheAttributeWriteDeclaresTheHomogeneityGuard(): void {
 		$action = new SetCaseAttributeAction(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			settingsService: $this->createMock(SettingsService::class),
 			l10n: $this->l10n(),
 		);
 
@@ -453,13 +454,12 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider reservedProperties
-	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[DataProvider('reservedProperties')]
 	public function testAFieldWithItsOwnWritePathIsNotSetInBulk(string $property): void {
 		$action = new SetCaseAttributeAction(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			settingsService: $this->createMock(SettingsService::class),
 			l10n: $this->l10n(),
 		);
 
@@ -484,7 +484,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACaseAlreadyCarryingTheValueIsSkipped(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->never())->method('getObjectService');
 
 		$result = (new SetCaseAttributeAction(settingsService: $settings, l10n: $this->l10n()))->apply(
@@ -509,7 +509,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnAttributeWriteWithoutOpenRegisterFailsThatMemberOnly(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('3');
 
@@ -566,7 +566,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	public function testARehearsedVersionMoveAsksThePreviewAndWritesNothing(): void {
-		$move = $this->createMock(originalClassName: CaseVersionMove::class);
+		$move = $this->createMock(CaseVersionMove::class);
 		$move->expects($this->once())
 			->method('preview')
 			->with(caseId: 'case-1', targetCaseTypeId: 'ct-2')
@@ -597,7 +597,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	public function testACaseWithNowhereToLandIsRefusedWithTheReason(): void {
-		$move = $this->createMock(originalClassName: CaseVersionMove::class);
+		$move = $this->createMock(CaseVersionMove::class);
 		$move->method('preview')->willReturn(
 			[
 				'canMove' => false,
@@ -626,7 +626,7 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	public function testACommittedVersionMoveGoesThroughTheService(): void {
-		$move = $this->createMock(originalClassName: CaseVersionMove::class);
+		$move = $this->createMock(CaseVersionMove::class);
 		$move->expects($this->once())
 			->method('move')
 			->with(
@@ -662,7 +662,7 @@ class CaseBulkActionsTest extends TestCase {
 	 */
 	public function testTheVersionMoveRequiresATargetAndAReason(): void {
 		$action = new MoveCaseTypeVersionAction(
-			move: $this->createMock(originalClassName: CaseVersionMove::class),
+			move: $this->createMock(CaseVersionMove::class),
 			l10n: $this->l10n(),
 		);
 

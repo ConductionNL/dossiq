@@ -25,13 +25,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Recycle;
 use OCA\Dossiq\Service\Recycle\DeletedCaseVisibility;
 use OCA\Dossiq\Service\Recycle\DeletionWindowReader;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\Recycle\DeletionWindowReader::class)]
 #[CoversClass(\OCA\Dossiq\Service\Recycle\DeletedCaseVisibility::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\DeletionWindowReader::class)]
 class DeletedCaseVisibilityTest extends TestCase {
 
 	/**
@@ -69,8 +69,8 @@ class DeletedCaseVisibilityTest extends TestCase {
 	public function testOnlyTheAdminTheDeleterAndTheAssigneeSeeIt(): void {
 		$visibility = new DeletedCaseVisibility(
 			windowReader: new DeletionWindowReader(
-				settingsService: $this->createMock(originalClassName: SettingsService::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				settingsService: $this->createMock(SettingsService::class),
+				logger: $this->createMock(LoggerInterface::class)
 			)
 		);
 

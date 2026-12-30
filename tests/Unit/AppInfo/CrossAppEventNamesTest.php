@@ -18,6 +18,7 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -64,9 +65,8 @@ class CrossAppEventNamesTest extends TestCase {
 	 * @param string $name The constant name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider crossAppEventConstants
 	 */
+	#[DataProvider('crossAppEventConstants')]
 	public function testEachCrossAppEventListsEveryKnownNamespace(string $class, string $name): void {
 		$spellings = $this->constant(class: $class, name: $name);
 
@@ -100,9 +100,8 @@ class CrossAppEventNamesTest extends TestCase {
 	 * @param string $name The constant name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider crossAppEventConstants
 	 */
+	#[DataProvider('crossAppEventConstants')]
 	public function testTheCurrentNamespaceIsPreferred(string $class, string $name): void {
 		$spellings = $this->constant(class: $class, name: $name);
 

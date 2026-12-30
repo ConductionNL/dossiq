@@ -36,6 +36,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,9 +46,8 @@ use PHPUnit\Framework\TestCase;
  * method-scoped declaration is not enough: constructing the controller runs
  * `__construct`, which is not the named method, so strict coverage metadata
  * reports every case as risky.
- *
- * @covers \OCA\Dossiq\Controller\SubCaseController
  */
+#[CoversClass(\OCA\Dossiq\Controller\SubCaseController::class)]
 class SubCaseUnlinkControllerTest extends TestCase {
 
 	/**

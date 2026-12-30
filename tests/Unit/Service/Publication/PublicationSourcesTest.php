@@ -23,15 +23,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 use OCA\Dossiq\Service\Publication\PublicationSources;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Publication\PublicationSources::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Publication\PublicationSources::class)]
 class PublicationSourcesTest extends TestCase {
 
 	/**
@@ -84,7 +84,7 @@ class PublicationSourcesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCaseAndTheDecisionAreLoaded(): void {
-		[$case, $decision] = $this->sources->caseAndDecision(objectService: $this->store, register: 'dossiq', decisionSchema: 'decision', caseId: 'case-1', decisionId: 'dec-1');
+		[$case, $decision] = $this->sources->caseAndDecision(objectService: $this->store, from: ['register' => 'dossiq', 'decisionSchema' => 'decision'], ids: ['case' => 'case-1', 'decision' => 'dec-1']);
 
 		self::assertSame('Speeltuinen', $case['title']);
 		self::assertSame('case-1', $decision['case']);
@@ -101,7 +101,7 @@ class PublicationSourcesTest extends TestCase {
 	 */
 	public function testAMissingCaseRefuses(): void {
 		$this->expectExceptionMessage('Case not found: case-missing');
-		$this->sources->caseAndDecision(objectService: $this->store, register: 'dossiq', decisionSchema: 'decision', caseId: 'case-missing', decisionId: 'dec-1');
+		$this->sources->caseAndDecision(objectService: $this->store, from: ['register' => 'dossiq', 'decisionSchema' => 'decision'], ids: ['case' => 'case-missing', 'decision' => 'dec-1']);
 	}//end testAMissingCaseRefuses()
 
 	/**

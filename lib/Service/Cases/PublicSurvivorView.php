@@ -90,18 +90,29 @@ class PublicSurvivorView {
 			return null;
 		}
 
-		try {
-			$link = $links->resolve($anchor);
-		} catch (Throwable) {
-			return null;
-		}
-
+		$link = self::resolved(links: $links, anchor: $anchor);
 		if ($this->isFollowable(link: $link) === false) {
 			return null;
 		}
 
 		return $link;
 	}//end linkTo()
+
+	/**
+	 * What the link service resolves an anchor to, null when it does not resolve.
+	 *
+	 * @param object $links  OpenRegister's link service.
+	 * @param string $anchor The link's anchor.
+	 *
+	 * @return mixed The link as resolved, null when resolving threw.
+	 */
+	private static function resolved(object $links, string $anchor): mixed {
+		try {
+			return $links->resolve($anchor);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end resolved()
 
 	/**
 	 * Whether a resolved link is a password-free link to an object.
@@ -113,16 +124,31 @@ class PublicSurvivorView {
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
 	 */
 	private function isFollowable(mixed $link): bool {
-		foreach (['getSubjectType', 'getSubjectId', 'hasPassword'] as $method) {
-			if (is_object($link) === false || method_exists($link, $method) === false) {
-				return false;
-			}
+		if ($this->isShareLink(link: $link) === false) {
+			return false;
 		}
 
 		return $link->getSubjectType() === 'object'
 			&& $link->hasPassword() === false
 			&& (string)$link->getSubjectId() !== '';
 	}//end isFollowable()
+
+	/**
+	 * Whether a link is an object that answers every share-link question asked of it.
+	 *
+	 * @param mixed $link The link.
+	 *
+	 * @return bool True when it does.
+	 */
+	private function isShareLink(mixed $link): bool {
+		foreach (['getSubjectType', 'getSubjectId', 'hasPassword'] as $method) {
+			if (is_object($link) === false || method_exists($link, $method) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end isShareLink()
 
 	/**
 	 * The survivor as the link's holder may see it, through OpenRegister's own link reader.
@@ -142,9 +168,9 @@ class PublicSurvivorView {
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
 	 */
 	public function survivorSeenThrough(object $link, string $caseId): ?array {
-		$reader = $this->settingsService->getOpenRegisterClass(class: self::READER_CLASS);
+		$reader = $this->linkReader();
 		$store = $this->caseStore();
-		if ($reader === null || method_exists($reader, 'read') === false || $store === null) {
+		if ($reader === null || $store === null) {
 			return null;
 		}
 
@@ -156,12 +182,38 @@ class PublicSurvivorView {
 			return null;
 		}
 
+		return self::subjectOf(entity: $entity, body: $body);
+	}//end survivorSeenThrough()
+
+	/**
+	 * OpenRegister's link reader, null when it is absent or cannot read.
+	 *
+	 * @return object|null The reader.
+	 */
+	private function linkReader(): ?object {
+		$reader = $this->settingsService->getOpenRegisterClass(class: self::READER_CLASS);
+		if ($reader === null || method_exists($reader, 'read') === false) {
+			return null;
+		}
+
+		return $reader;
+	}//end linkReader()
+
+	/**
+	 * The subject of the link reader's answer, null when the case or the subject is missing.
+	 *
+	 * @param mixed $entity The case as found, null when none.
+	 * @param mixed $body   What the link reader answered.
+	 *
+	 * @return array<string, mixed>|null The projected subject, or null.
+	 */
+	private static function subjectOf(mixed $entity, mixed $body): ?array {
 		if ($entity === null || is_array($body) === false || is_array($body['subject'] ?? null) === false) {
 			return null;
 		}
 
 		return $body['subject'];
-	}//end survivorSeenThrough()
+	}//end subjectOf()
 
 	/**
 	 * The survivor as the public group may read it, for the holder of a case token.

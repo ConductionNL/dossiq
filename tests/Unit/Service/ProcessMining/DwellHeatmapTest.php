@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\ProcessMining;
 use OCA\Dossiq\Service\ProcessMining\DwellHeatmap;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Process analytics shows dwell time as a heatmap: statuses against weeks,

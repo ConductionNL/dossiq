@@ -22,14 +22,14 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\TrustedRevealRead;
 use OCP\IL10N;
 use OCP\IUser;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Service\Support\TrustedRevealRead::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\People\PersonRegistryLookup::class)]
 #[CoversClass(\OCA\Dossiq\Service\People\PersonNumberLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TrustedRevealRead::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PersonRegistryLookupTest extends TestCase {
 
 	/**

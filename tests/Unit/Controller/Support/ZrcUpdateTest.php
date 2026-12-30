@@ -22,7 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcJoinAnswer;
@@ -40,13 +43,14 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * The handler call with the closed state, and the answer per resource.
  *
- * @covers \OCA\Dossiq\Controller\Support\ZrcUpdate
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
- * @uses \OCA\Dossiq\Controller\Support\ZrcJoinAnswer
- * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcUpdate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcClosedCaseState::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcJoinAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwParentStateResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 final class ZrcUpdateTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -74,9 +78,9 @@ final class ZrcUpdateTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->zgw->method('loadMappingConfig')->willReturn(null);
-		$this->related = $this->createMock(originalClassName: ZrcRelatedCases::class);
+		$this->related = $this->createMock(ZrcRelatedCases::class);
 	}//end setUp()
 
 	/**
@@ -87,7 +91,7 @@ final class ZrcUpdateTest extends TestCase {
 	public function testAPatchReachesTheHandlerWithTheClosedState(): void {
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: Http::STATUS_OK);
 		$this->resourcesOf($this->zgw)->expects($this->once())->method('update')
-			->with($this->anything(), 'zaken', 'rollen', 'r-1', true, null, null, true)
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'zaken' && $r->resource === 'rollen' && $r->uuid === 'r-1'), true, null, null, true)
 			->willReturn($answer);
 		$this->related->expects($this->never())->method('applyInboundRelevanteAndereCases');
 
@@ -151,10 +155,10 @@ final class ZrcUpdateTest extends TestCase {
 	private function update(): ZrcUpdate {
 		return new ZrcUpdate(
 			zgwService: $this->zgw,
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			relatedCases: $this->related,
-			parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(ZgwMappingServiceInterface::class), logger: $this->createMock(LoggerInterface::class)),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgw)
 		);
 	}//end update()

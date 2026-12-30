@@ -13,16 +13,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue\Source;
 
 use OCA\Dossiq\Service\Queue\QueueItem;
 use OCA\Dossiq\Service\Queue\Source\WaitingRequestItems;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Rows with an id and an open status become items; closed or id-less rows do not.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\WaitingRequestItems::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\Source\WaitingRequestRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
-#[CoversClass(\OCA\Dossiq\Service\Queue\Source\WaitingRequestItems::class)]
 final class WaitingRequestItemsTest extends TestCase {
 
 	/**
@@ -80,7 +81,7 @@ final class WaitingRequestItemsTest extends TestCase {
 		$items = $subject->waitingItems(
 			schema: 'consultation',
 			filters: ['assignee' => 'alice'],
-			itemOf: static fn (array $row, string $id): QueueItem => new QueueItem(source: 'test', subjectType: 'request', subjectId: $id, title: $id)
+			itemOf: static fn (array $row, string $id): QueueItem => new QueueItem(fields: ['source' => 'test', 'subjectType' => 'request', 'subjectId' => $id, 'title' => $id])
 		);
 
 		self::assertSame(expected: ['consultation', ['assignee' => 'alice']], actual: $subject->asked);

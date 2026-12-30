@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Obligations;
 use OCA\Dossiq\Service\Obligations\ObligationDeclaration;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  *

@@ -27,16 +27,17 @@ use OCA\Dossiq\Service\People\PersonNumberLookup;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\TrustedRevealRead;
 use OCP\IUser;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for PersonNumberLookup at its edges.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\TrustedRevealRead::class)]
 #[CoversClass(\OCA\Dossiq\Service\People\PersonNumberLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TrustedRevealRead::class)]
 class PersonNumberLookupEdgeTest extends TestCase {
 
 	/**

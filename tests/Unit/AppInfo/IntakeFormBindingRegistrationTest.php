@@ -35,6 +35,8 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Form\FormDestination;
@@ -43,17 +45,16 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * The registered listener refuses a case type whose intake form the case schema refuses.
- *
- * @covers \OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar
- * @covers \OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar
- * @covers \OCA\Dossiq\Listener\IntakeFormBindingListener
- * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBindingCheck
- * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBinding
- * @uses   \OCA\Dossiq\Service\Intake\IntakeRequirements
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\IntakeFormBindingListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeFormBindingCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeFormBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeRequirements::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class IntakeFormBindingRegistrationTest extends TestCase {
 
 	private const CASE_TYPE_SCHEMA = '7';
@@ -67,7 +68,7 @@ class IntakeFormBindingRegistrationTest extends TestCase {
 	 */
 	private function registeredFor(string $event): array {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener, int $priority = 0) use (&$registered): void {
 				$registered[$event][] = $listener;

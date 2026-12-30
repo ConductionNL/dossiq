@@ -35,17 +35,18 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Validation, delay and refusal paths of CaseIncidentController.
- *
- * @covers \OCA\Dossiq\Controller\CaseIncidentController
- * @uses   \OCA\Dossiq\Controller\Support\CaseCaller
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseIncidentController::class)]
 class CaseIncidentControllerCoverageTest extends TestCase {
 
 	/**
@@ -76,11 +77,11 @@ class CaseIncidentControllerCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->incidents = $this->createMock(originalClassName: IncidentStoreInterface::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$this->incidents = $this->createMock(IncidentStoreInterface::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$this->guard->method('allowsRead')->willReturn(true);
 		$this->guard->method('allowsHandle')->willReturn(true);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -91,10 +92,10 @@ class CaseIncidentControllerCoverageTest extends TestCase {
 	 * @return CaseIncidentController
 	 */
 	private function controller(array $params = []): CaseIncidentController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ($params[$key] ?? $default));
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
 
 		return new CaseIncidentController(
 			appName: 'dossiq',

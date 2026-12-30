@@ -72,14 +72,32 @@ class ProcessMiningService implements ProcessMiningServiceInterface {
 	private readonly CaseStatusRecords $statusRecords;
 
 	/**
+	 * A translatable title or name as one string.
+	 *
+	 * @var LanguageMapText
+	 */
+	private readonly LanguageMapText $text;
+
+	/**
+	 * The phase matrix and the stuck list the page leads with.
+	 *
+	 * @var PhaseSummary
+	 */
+	private readonly PhaseSummary $phases;
+
+	/**
+	 * Statuses against weeks, shaded by median dwell.
+	 *
+	 * @var DwellHeatmap
+	 */
+	private readonly DwellHeatmap $heatmap;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ProcessMiningDataLoader $dataLoader The OpenRegister read path + lookup indexes.
 	 * @param ProcessMiningAnalysers $analysers The dwell, transition and throughput analysers.
 	 * @param CaseDateNormaliser $dates The one date write path.
-	 * @param LanguageMapText $text A translatable title or name as one string.
-	 * @param PhaseSummary $phases The phase matrix and the stuck list the page leads with.
-	 * @param DwellHeatmap $heatmap Statuses against weeks, shaded by median dwell.
 	 *
 	 * @return void
 	 */
@@ -87,11 +105,11 @@ class ProcessMiningService implements ProcessMiningServiceInterface {
 		private readonly ProcessMiningDataLoader $dataLoader,
 		private readonly ProcessMiningAnalysers $analysers,
 		private readonly CaseDateNormaliser $dates,
-		private readonly LanguageMapText $text = new LanguageMapText(),
-		private readonly PhaseSummary $phases = new PhaseSummary(),
-		private readonly DwellHeatmap $heatmap = new DwellHeatmap(),
 	) {
 		$this->statusRecords = new CaseStatusRecords(dates: $this->dates);
+		$this->text = new LanguageMapText();
+		$this->phases = new PhaseSummary();
+		$this->heatmap = new DwellHeatmap();
 	}//end __construct()
 
 	/**
@@ -234,8 +252,7 @@ class ProcessMiningService implements ProcessMiningServiceInterface {
 			recordsByCase: $recordsForThisGroup,
 			casesById: $group['cases'],
 			now: $run['now'],
-			periodFrom: $run['from'],
-			periodTo: $run['to'],
+			period: ['from' => $run['from'], 'to' => $run['to']],
 		);
 		$transitions = $this->analysers->transitionBuilder->computeTransitionMatrix(
 			recordsByCase: $recordsForThisGroup,
@@ -297,8 +314,7 @@ class ProcessMiningService implements ProcessMiningServiceInterface {
 	 * @param array<string, array<int, array<string, mixed>>> $recordsByCase Chronologically sorted statusRecords, keyed by case id.
 	 * @param array<string, array<string, mixed>> $casesById Case rows, keyed by id.
 	 * @param DateTimeImmutable $now "Now", for open cases' current status.
-	 * @param DateTimeImmutable $periodFrom Inclusive period start.
-	 * @param DateTimeImmutable $periodTo Inclusive period end.
+	 * @param array{from: DateTimeImmutable, to: DateTimeImmutable} $period The inclusive period: its start and its end.
 	 *
 	 * @return array<int, array{caseId: string, statusId: string, hours: float}>
 	 *
@@ -308,15 +324,13 @@ class ProcessMiningService implements ProcessMiningServiceInterface {
 		array $recordsByCase,
 		array $casesById,
 		DateTimeImmutable $now,
-		DateTimeImmutable $periodFrom,
-		DateTimeImmutable $periodTo,
+		array $period,
 	): array {
 		return $this->analysers->dwellTimeAnalyzer->computeDwellIntervals(
 			recordsByCase: $recordsByCase,
 			casesById: $casesById,
 			now: $now,
-			periodFrom: $periodFrom,
-			periodTo: $periodTo,
+			period: $period,
 		);
 	}//end computeDwellIntervals()
 

@@ -21,11 +21,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\StepConfig;
 
 use OCA\Dossiq\Service\StepConfig\EscalationRuleValidator;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every allowed trigger and unit passes; every other value is refused on its own path.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\StepConfig\EscalationRuleValidator::class)]
 class EscalationRuleTriggerAndOffsetTest extends TestCase {

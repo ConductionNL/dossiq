@@ -45,18 +45,18 @@ use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Wire-contract tests for SubstitutionController.
- *
- * @covers \OCA\Dossiq\Controller\SubstitutionController
- *
- * @uses \OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard
- * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[UsesClass(\OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SubstitutionController::class)]
 class SubstitutionControllerContractTest extends TestCase {
 
 	/**
@@ -95,10 +95,10 @@ class SubstitutionControllerContractTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->substitutionService = $this->createMock(originalClassName: SubstitutionService::class);
-		$this->auditService = $this->createMock(originalClassName: SubstitutionAuditService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->substitutionService = $this->createMock(SubstitutionService::class);
+		$this->auditService = $this->createMock(SubstitutionAuditService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -114,7 +114,7 @@ class SubstitutionControllerContractTest extends TestCase {
 			substitutionService: $this->substitutionService,
 			auditService: $this->auditService,
 			accessGuard: $accessGuard,
-			reassignmentService: $this->createMock(originalClassName: CaseReassignmentService::class),
+			reassignmentService: $this->createMock(CaseReassignmentService::class),
 			logger: $this->logger,
 		);
 	}//end controller()
@@ -126,13 +126,13 @@ class SubstitutionControllerContractTest extends TestCase {
 	 * @return SubstitutionAccessGuard
 	 */
 	private function realGuardWithoutSession(): SubstitutionAccessGuard {
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
 
 		return new SubstitutionAccessGuard(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			settingsService: $this->createMock(SettingsService::class),
 			userSession: $userSession,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
 		);
 	}//end realGuardWithoutSession()
 
@@ -163,7 +163,7 @@ class SubstitutionControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testSubstitutedWorkResolvesForTheSessionUidAndNotForAnyInput(): void {
-		$accessGuard = $this->createMock(originalClassName: SubstitutionAccessGuard::class);
+		$accessGuard = $this->createMock(SubstitutionAccessGuard::class);
 		$accessGuard->method('currentUid')->willReturn('waarnemer');
 
 		$work = [['caseId' => 'zaak-1', 'onBehalfOf' => 'afwezige']];
@@ -185,7 +185,7 @@ class SubstitutionControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testActionsReturns404ForAnUnknownSubstitutionWithoutReadingTheAudit(): void {
-		$accessGuard = $this->createMock(originalClassName: SubstitutionAccessGuard::class);
+		$accessGuard = $this->createMock(SubstitutionAccessGuard::class);
 		$accessGuard->method('currentUid')->willReturn('waarnemer');
 		$accessGuard->expects($this->once())->method('find')->with('verv-weg')->willReturn(null);
 
@@ -206,7 +206,7 @@ class SubstitutionControllerContractTest extends TestCase {
 	public function testActionsRefusesAnUnrelatedCallerBeforeReadingTheAuditTrail(): void {
 		$row = ['id' => 'verv-1', 'absentee' => 'afwezige', 'substitute' => 'waarnemer'];
 
-		$accessGuard = $this->createMock(originalClassName: SubstitutionAccessGuard::class);
+		$accessGuard = $this->createMock(SubstitutionAccessGuard::class);
 		$accessGuard->method('currentUid')->willReturn('buitenstaander');
 		$accessGuard->method('find')->willReturn($row);
 		$accessGuard->expects($this->once())
@@ -235,7 +235,7 @@ class SubstitutionControllerContractTest extends TestCase {
 		$row = ['id' => 'verv-1'];
 		$actions = [['caseId' => 'zaak-1', 'capacity' => 'waarnemer', 'at' => '2026-08-01']];
 
-		$accessGuard = $this->createMock(originalClassName: SubstitutionAccessGuard::class);
+		$accessGuard = $this->createMock(SubstitutionAccessGuard::class);
 		$accessGuard->method('currentUid')->willReturn('waarnemer');
 		$accessGuard->method('find')->willReturn($row);
 		$accessGuard->method('mayView')->willReturn(true);

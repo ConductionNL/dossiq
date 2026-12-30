@@ -31,15 +31,17 @@ use OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer;
 use OCA\Dossiq\Service\ProcessMining\WorkingClock;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Two numbers per interval, and the same intervals keyed by actor.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\DwellWindow::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\CaseDwell::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\StatusVisit::class)]
@@ -48,7 +50,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\StatusLabels::class)]
-#[CoversClass(\OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer::class)]
 class DwellOnTheWorkingCalendarTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -139,8 +140,7 @@ class DwellOnTheWorkingCalendarTest extends TestCase {
 			recordsByCase: $this->fridayToMonday(),
 			casesById: ['case-1' => ['endDate' => '2026-09-14']],
 			now: $this->now,
-			periodFrom: $this->from,
-			periodTo: $this->to
+			period: ['from' => $this->from, 'to' => $this->to]
 		);
 
 		$first = $intervals[0];
@@ -166,8 +166,7 @@ class DwellOnTheWorkingCalendarTest extends TestCase {
 			recordsByCase: $this->fridayToMonday(),
 			casesById: ['case-1' => ['endDate' => '2026-09-14']],
 			now: $this->now,
-			periodFrom: $this->from,
-			periodTo: $this->to
+			period: ['from' => $this->from, 'to' => $this->to]
 		);
 
 		$stats = $analyzer->aggregateDwellStats(intervals: $intervals, statusTypeIndex: []);
@@ -196,8 +195,7 @@ class DwellOnTheWorkingCalendarTest extends TestCase {
 			recordsByCase: $this->fridayToMonday(),
 			casesById: ['case-1' => ['endDate' => '2026-09-14']],
 			now: $this->now,
-			periodFrom: $this->from,
-			periodTo: $this->to
+			period: ['from' => $this->from, 'to' => $this->to]
 		);
 
 		$byActor = $analyzer->aggregateDwellStatsByActor(intervals: $intervals);
@@ -224,8 +222,7 @@ class DwellOnTheWorkingCalendarTest extends TestCase {
 			recordsByCase: $this->fridayToMonday(actor: ''),
 			casesById: ['case-1' => ['endDate' => '2026-09-14']],
 			now: $this->now,
-			periodFrom: $this->from,
-			periodTo: $this->to
+			period: ['from' => $this->from, 'to' => $this->to]
 		);
 
 		$byActor = $analyzer->aggregateDwellStatsByActor(intervals: $intervals);

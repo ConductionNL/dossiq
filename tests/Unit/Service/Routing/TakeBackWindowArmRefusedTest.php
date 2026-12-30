@@ -15,11 +15,11 @@ use OCA\Dossiq\Service\Routing\TakeBackWindow;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Unit\Service\FlowTimerEngineFake;
 use OCA\OpenRegister\Db\FlowTimer;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An engine that cancels the old take-back timer but refuses to arm the new one.
@@ -54,8 +54,8 @@ class ArmRefusingTimerEngine extends FlowTimerEngineFake {
  *
  * @spec openspec/specs/role-based-step-routing/spec.md#requirement-work-not-taken-up-returns-to-the-pool-req-rtp-03
  */
-#[UsesClass(\OCA\Dossiq\Service\Routing\RoutedCase::class)]
 #[CoversClass(\OCA\Dossiq\Service\Routing\TakeBackWindow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoutedCase::class)]
 class TakeBackWindowArmRefusedTest extends TestCase {
 
 	/**
@@ -65,9 +65,9 @@ class TakeBackWindowArmRefusedTest extends TestCase {
 	 */
 	public function testAnEngineThatRefusesToArmIsReportedUnavailable(): void {
 		$engine = new ArmRefusingTimerEngine();
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->with(TakeBackWindow::ENGINE_CLASS)->willReturn($engine);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq routing: the engine refused the take-back timer',
 			['case' => 'case-1', 'error' => 'no calendar for businessDays'],

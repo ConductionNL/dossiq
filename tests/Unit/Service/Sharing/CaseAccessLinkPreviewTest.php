@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Sharing\CaseAccessLinkService::class)]
 class CaseAccessLinkPreviewTest extends TestCase {

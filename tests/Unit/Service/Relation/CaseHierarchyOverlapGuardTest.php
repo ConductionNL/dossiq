@@ -21,11 +21,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Relation;
 
 use OCA\Dossiq\Service\Relation\CaseHierarchyOverlapGuard;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Either direction, every parent reference shape, and unrelated cases.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Relation\CaseHierarchyOverlapGuard::class)]
 class CaseHierarchyOverlapGuardTest extends TestCase {

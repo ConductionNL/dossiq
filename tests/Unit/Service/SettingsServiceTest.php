@@ -24,15 +24,17 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the SettingsService class.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\OpenRegisterAppImport::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
@@ -44,7 +46,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterStorageDeclaration::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RenamedSettingKeys::class)]
-#[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
 class SettingsServiceTest extends TestCase {
 
 	/**

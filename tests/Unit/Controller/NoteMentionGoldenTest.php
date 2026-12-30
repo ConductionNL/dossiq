@@ -33,6 +33,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -41,12 +42,11 @@ use Psr\Log\LoggerInterface;
  *
  * The acting user is the session's. A request that names another actor, in
  * any field, changes nothing about who the notification says wrote the note.
- *
- * @covers \OCA\Dossiq\Controller\NotesController
- * @covers \OCA\Dossiq\Service\MentionNotificationService
- * @covers \OCA\Dossiq\Service\Notes\MentionedNote
- * @covers \OCA\Dossiq\Service\Notes\NoteMention
  */
+#[CoversClass(\OCA\Dossiq\Controller\NotesController::class)]
+#[CoversClass(\OCA\Dossiq\Service\MentionNotificationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Notes\MentionedNote::class)]
+#[CoversClass(\OCA\Dossiq\Service\Notes\NoteMention::class)]
 class NoteMentionGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -138,8 +138,8 @@ class NoteMentionGoldenTest extends TestCase {
 			->onlyMethods(methods: ['allowsHandle', 'allowsRead'])
 			->getMock();
 		$caseAccessGuard->method('allowsRead')->willReturn(value: true);
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
-		$userManager->method('get')->willReturnCallback(fn (string $uid): IUser => $this->createMock(originalClassName: IUser::class));
+		$userManager = $this->createMock(IUserManager::class);
+		$userManager->method('get')->willReturnCallback(fn (string $uid): IUser => $this->createMock(IUser::class));
 
 		$controller = new NotesController(
 			request: $request,

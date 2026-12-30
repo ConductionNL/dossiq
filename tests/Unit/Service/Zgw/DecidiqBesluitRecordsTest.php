@@ -28,15 +28,16 @@ use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * decidiq's besluiten are found, corrected and listed in the BRC's field names.
  *
- * @covers \OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords
- *
  * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
- * @uses \OCA\Dossiq\Service\Zgw\DecidiqDecisionStore
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\DecidiqDecisionStore::class)]
 final class DecidiqBesluitRecordsTest extends TestCase {
 
 	/**
@@ -75,20 +76,20 @@ final class DecidiqBesluitRecordsTest extends TestCase {
 	private function records(string $schemaId = '77'): DecidiqBesluitRecords {
 		$this->objects ??= new FakeDecisionObjects();
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('decidiqDecisionSchemaId')->willReturn($schemaId);
 		$settings->method('getObjectService')->willReturn($this->objects);
 
-		$dates = $this->createMock(originalClassName: CaseDateNormaliser::class);
+		$dates = $this->createMock(CaseDateNormaliser::class);
 		$dates->method('toMoment')->willReturnCallback(
 			static fn (mixed $value): string => $value.'T00:00:00+01:00'
 		);
 
 		$store = new DecidiqDecisionStore(
 			settings: $settings,
-			delegation: $this->createMock(originalClassName: ContractDecisionDelegationService::class),
+			delegation: $this->createMock(ContractDecisionDelegationService::class),
 			dates: $dates,
-			userSession: $this->createMock(originalClassName: IUserSession::class)
+			userSession: $this->createMock(IUserSession::class)
 		);
 
 		return new DecidiqBesluitRecords(settings: $settings, dates: $dates, store: $store);
@@ -227,6 +228,22 @@ final class DecidiqBesluitRecordsTest extends TestCase {
 		self::assertSame(expected: 'x', actual: $asked['title']);
 		self::assertSame(expected: 'Vergunning verleend.', actual: $page['results'][0]['description']);
 	}//end testAPageAsksDecidiqForBesluitenUnderItsOwnNames()
+
+	/**
+	 * Every decision of a page is listed, in order.
+	 *
+	 * @return void
+	 */
+	public function testAPageListsEveryDecisionItHolds(): void {
+		$records = $this->records();
+		$this->objects->rows['dec-1'] = self::DECISION;
+		$this->objects->rows['dec-2'] = array_merge(self::DECISION, ['id' => 'dec-2']);
+
+		$page = $records->page(filters: [], offset: 0, limit: 20);
+
+		self::assertCount(expectedCount: 2, haystack: $page['results']);
+		self::assertSame(expected: 'dec-2', actual: $page['results'][1]['id']);
+	}//end testAPageListsEveryDecisionItHolds()
 
 	/**
 	 * Both stores fill one window, decidiq first, and the totals add up.

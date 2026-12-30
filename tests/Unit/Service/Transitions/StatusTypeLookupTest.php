@@ -33,6 +33,8 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use stdClass;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
@@ -297,6 +299,18 @@ class StatusTypeLookupTest extends TestCase {
 		self::assertSame('s-1', $lookup->idForRole(caseTypeId: 'ct-1', role: 'in-progress'));
 		self::assertSame('', $lookup->idForRole(caseTypeId: 'ct-1', role: 'closed'));
 	}//end testTheRoleMatchIsTrimmedAndAnUnannotatedStatusNeverMatches()
+
+	/**
+	 * A status without an id is no candidate for a role, even when its order is lower.
+	 */
+	public function testAStatusWithoutAnIdNeverWinsARole(): void {
+		$lookup = $this->lookup([
+			['name' => 'Zonder id', 'role' => 'in-progress', 'order' => 1, 'caseType' => 'ct-1'],
+			['id' => 's-2', 'name' => 'Met id', 'role' => 'in-progress', 'order' => 2, 'caseType' => 'ct-1'],
+		]);
+
+		self::assertSame('s-2', $lookup->idForRole(caseTypeId: 'ct-1', role: 'in-progress'));
+	}//end testAStatusWithoutAnIdNeverWinsARole()
 	/**
 	 * A blank status-type id has no row, even when status types exist.
 	 *
@@ -307,4 +321,23 @@ class StatusTypeLookupTest extends TestCase {
 
 		self::assertSame(expected: [], actual: $lookup->rowFor(statusTypeId: ''));
 	}//end testABlankStatusTypeIdHasNoRow()
+
+	/**
+	 * A found object reads as its serialised array; anything that is not an array or such an object reads as none.
+	 *
+	 * @return void
+	 */
+	public function testAFoundObjectIsReadAsItsSerialisedArray(): void {
+		$asArray = new ReflectionMethod(StatusTypeLookup::class, 'asArray');
+		$object = new class() {
+			public function jsonSerialize(): array {
+				return ['id' => 's1'];
+			}
+		};
+
+		$this->assertSame(['id' => 's1'], $asArray->invoke(null, $object));
+		$this->assertSame(['id' => 's2'], $asArray->invoke(null, ['id' => 's2']));
+		$this->assertNull($asArray->invoke(null, 'text'));
+		$this->assertNull($asArray->invoke(null, new stdClass()));
+	}//end testAFoundObjectIsReadAsItsSerialisedArray()
 }//end class

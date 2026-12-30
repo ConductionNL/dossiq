@@ -30,17 +30,18 @@ use OCA\Dossiq\Service\Routing\RoleResolutionCache;
 use OCA\Dossiq\Service\Routing\RoutingStrategyInterface;
 use OCA\Dossiq\Service\Routing\StrategyRegistry;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * How a case-type entry becomes a rule, when the fallback role steps in, and who may execute.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\RoleResolverService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Routing\CaseRoleSource::class)]
 #[UsesClass(\OCA\Dossiq\Service\Routing\RoutingStrategyMissingException::class)]
-#[CoversClass(\OCA\Dossiq\Service\RoleResolverService::class)]
 final class RoleResolverRulesAndGuardTest extends TestCase {
 
 	/**

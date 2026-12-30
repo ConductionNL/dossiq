@@ -20,6 +20,7 @@ use OCA\Dossiq\Service\Objection\DecisionValidator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Objection\DecisionValidator::class)]
 class ProceskostenTotalTest extends TestCase {

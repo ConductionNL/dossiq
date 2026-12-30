@@ -25,15 +25,16 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Lifecycle\LifecycleCaseTypeRules;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The hand-set refusal, and the one case type that still accepts one.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class ProcessOwnedStatusTest extends TestCase {
 
 	/**
@@ -45,7 +46,7 @@ class ProcessOwnedStatusTest extends TestCase {
 	 * @return ProcessOwnedStatusRule The rule under test.
 	 */
 	private function rule(bool $owned, string $process): ProcessOwnedStatusRule {
-		$rules = $this->createMock(originalClassName: LifecycleCaseTypeRules::class);
+		$rules = $this->createMock(LifecycleCaseTypeRules::class);
 		$rules->method('processOwnsStatus')->willReturn($owned);
 		$rules->method('processOf')->willReturn($process);
 

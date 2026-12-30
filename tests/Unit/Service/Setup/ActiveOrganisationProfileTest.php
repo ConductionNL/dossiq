@@ -24,13 +24,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Setup;
 
 use OCA\Dossiq\Service\Setup\ActiveOrganisationProfile;
 use OCP\App\IAppManager;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for ActiveOrganisationProfile.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Setup\ActiveOrganisationProfile::class)]
 class ActiveOrganisationProfileTest extends TestCase {

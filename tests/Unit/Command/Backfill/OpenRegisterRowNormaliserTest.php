@@ -22,14 +22,15 @@ namespace OCA\Dossiq\Tests\Unit\Command\Backfill;
 
 use JsonSerializable;
 use OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Arrays, entities, serialisable objects and anything else, with the uuid
  * taken from the first place that holds one.
- *
- * @covers \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 final class OpenRegisterRowNormaliserTest extends TestCase {
 	private OpenRegisterRowNormaliser $normaliser;
 
@@ -58,11 +59,11 @@ final class OpenRegisterRowNormaliserTest extends TestCase {
 	}//end uuidSources()
 
 	/**
-	 * @dataProvider uuidSources
 	 *
 	 * @param array  $row      The row.
 	 * @param string $expected The uuid it yields.
 	 */
+	#[DataProvider('uuidSources')]
 	public function testTheUuidComesFromTheFirstPlaceThatHoldsOne(array $row, string $expected): void {
 		$this->assertSame($expected, $this->normaliser->normalise(row: $row)['uuid']);
 	}//end testTheUuidComesFromTheFirstPlaceThatHoldsOne()

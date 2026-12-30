@@ -25,11 +25,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Permit;
 
 use OCA\Dossiq\Service\Permit\PermitRegister;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An object service that records whether each call ran as the system.
@@ -59,10 +59,11 @@ class SystemRecordingRegister extends InMemoryRegister {
 
 /**
  * The permit register reads, searches and writes the dossiq register as the system.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Permit\PermitRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Permit\PermitRegister::class)]
 class PermitRegisterTest extends TestCase {
 
 	/**

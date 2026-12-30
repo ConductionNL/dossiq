@@ -27,16 +27,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\People;
 use OCA\Dossiq\Service\People\RoleRowPartyLink;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An empty case row, a note that is not text, and the shapes a case's schema id comes in.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[CoversClass(\OCA\Dossiq\Service\People\RoleRowPartyLink::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 class RoleRowPartyLinkCoverageTest extends TestCase {
 
 	private const CASE_ID = '11111111-1111-4111-8111-111111111111';
@@ -126,14 +127,14 @@ class RoleRowPartyLinkCoverageTest extends TestCase {
 			}//end addParty()
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getPartyRoleService')->willReturn($this->parties);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)
 		);
 
-		return new RoleRowPartyLink(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new RoleRowPartyLink(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end linker()
 
 	/**

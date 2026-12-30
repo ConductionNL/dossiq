@@ -36,6 +36,8 @@ use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -111,10 +113,9 @@ class FakePortalCaseStore {
 
 /**
  * Tests that a resident's act in the portal reaches the handler.
- *
- * @covers \OCA\Dossiq\Portal\ApplicantPortalActs
- * @uses \OCA\Dossiq\Portal\ApplicantWrite
  */
+#[CoversClass(\OCA\Dossiq\Portal\ApplicantPortalActs::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ApplicantWrite::class)]
 class ApplicantPortalActsTest extends TestCase {
 
 	/**
@@ -244,12 +245,11 @@ class ApplicantPortalActsTest extends TestCase {
 				'case-1',
 				TimelineKinds::APPLICANT_RESPONSE,
 				$this->stringContains('changed'),
-				[
+				['fields' => [
 					'act' => 'amendment',
 					'fields' => 'phone, email',
 					'occurredAt' => '2026-09-27T10:00:00+02:00',
-				],
-				CaseTimeline::INTERNAL,
+				], 'visibility' => CaseTimeline::INTERNAL],
 			)
 			->willReturn('entry-1');
 
@@ -291,7 +291,9 @@ class ApplicantPortalActsTest extends TestCase {
 	public function testAWriteForSomeoneElseIsToldToThemByTheMandatesLabel(): void {
 		$entries = [];
 		$this->timeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = '') use (&$entries): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$entries): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? '';
 				$entries[] = [$message, $visibility, ($fields['actingFor'] ?? null)];
 				return 'entry';
 			}
@@ -326,12 +328,11 @@ class ApplicantPortalActsTest extends TestCase {
 				'case-1',
 				TimelineKinds::APPLICANT_RESPONSE,
 				'The applicant answered your question in the portal: applicantAnswer',
-				[
+				['fields' => [
 					'act' => 'answer',
 					'fields' => 'applicantAnswer',
 					'occurredAt' => '2026-10-07T10:00:00+02:00',
-				],
-				CaseTimeline::INTERNAL,
+				], 'visibility' => CaseTimeline::INTERNAL],
 			)
 			->willReturn('entry-1');
 
@@ -352,13 +353,12 @@ class ApplicantPortalActsTest extends TestCase {
 				'case-1',
 				TimelineKinds::APPLICANT_RESPONSE,
 				$this->stringContains('withdrew'),
-				[
+				['fields' => [
 					'act' => ApplicantPortalActs::ACT_WITHDRAWAL,
 					'status' => 'status-withdrawn',
 					'reason' => 'Niet meer nodig.',
 					'occurredAt' => '2026-09-27T11:00:00+02:00',
-				],
-				CaseTimeline::INTERNAL,
+				], 'visibility' => CaseTimeline::INTERNAL],
 			)
 			->willReturn('entry-2');
 

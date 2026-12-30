@@ -32,15 +32,15 @@ use InvalidArgumentException;
 use LogicException;
 use OCA\Dossiq\Controller\Support\AdviceWrites;
 use OCA\Dossiq\Kernel\Contracts\AdviceServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unit tests for AdviceWrites.
- *
- * @covers \OCA\Dossiq\Controller\Support\AdviceWrites
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\AdviceWrites::class)]
 final class AdviceWritesTest extends TestCase {
 
 	/**
@@ -49,7 +49,7 @@ final class AdviceWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testATransitionAnswersItsOutcome(): void {
-		$service = $this->createMock(originalClassName: AdviceServiceInterface::class);
+		$service = $this->createMock(AdviceServiceInterface::class);
 		$service->method('transitionStatus')->willReturnCallback(
 			static function (string $id, string $to): array {
 				if ($to === 'closed') {
@@ -63,7 +63,7 @@ final class AdviceWritesTest extends TestCase {
 				return ['id' => $id, 'status' => $to];
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Dossiq: advice transition failed: boom');
 		$writes = new AdviceWrites(adviceService: $service, logger: $logger);
 
@@ -80,13 +80,13 @@ final class AdviceWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testARequestIsStampedAndCreated(): void {
-		$service = $this->createMock(originalClassName: AdviceServiceInterface::class);
+		$service = $this->createMock(AdviceServiceInterface::class);
 		$service->expects($this->once())->method('requestAdvice')->with(
 			'case-1',
 			['advisor' => 'jurist', 'caseRef' => 'case-1', 'requestedBy' => 'behandelaar', 'status' => 'open'],
 			'behandelaar'
 		)->willReturn(['id' => 'a-1']);
-		$writes = new AdviceWrites(adviceService: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$writes = new AdviceWrites(adviceService: $service, logger: $this->createMock(LoggerInterface::class));
 
 		$created = $writes->request(id: 'case-1', uid: 'behandelaar', data: ['advisor' => 'jurist', 'status' => 'given', 'caseRef' => 'other']);
 
@@ -99,7 +99,7 @@ final class AdviceWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testARequestThatFailsIsAnswered(): void {
-		$service = $this->createMock(originalClassName: AdviceServiceInterface::class);
+		$service = $this->createMock(AdviceServiceInterface::class);
 		$service->method('requestAdvice')->willReturnCallback(
 			static function (string $caseId): array {
 				if ($caseId === 'case-bad-date') {
@@ -109,7 +109,7 @@ final class AdviceWritesTest extends TestCase {
 				throw new LogicException('store down');
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Failed to create advice request for case case-2: store down', ['app' => 'dossiq']);
 		$writes = new AdviceWrites(adviceService: $service, logger: $logger);
 
@@ -125,9 +125,9 @@ final class AdviceWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testARequestWithoutAnAdvisorIsRefusedBeforeItIsStored(): void {
-		$service = $this->createMock(originalClassName: AdviceServiceInterface::class);
+		$service = $this->createMock(AdviceServiceInterface::class);
 		$service->expects($this->never())->method('requestAdvice');
-		$writes = new AdviceWrites(adviceService: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$writes = new AdviceWrites(adviceService: $service, logger: $this->createMock(LoggerInterface::class));
 
 		foreach ([[], ['advisor' => ''], ['advisor' => '   ']] as $data) {
 			$refused = $writes->request(id: 'case-1', uid: 'behandelaar', data: $data);
@@ -142,7 +142,7 @@ final class AdviceWritesTest extends TestCase {
 	 */
 	public function testAReminderAnswersItsOutcome(): void {
 		$calls = 0;
-		$service = $this->createMock(originalClassName: AdviceServiceInterface::class);
+		$service = $this->createMock(AdviceServiceInterface::class);
 		$service->method('dispatchReminderAsUser')->willReturnCallback(
 			static function () use (&$calls): void {
 				$calls++;
@@ -155,7 +155,7 @@ final class AdviceWritesTest extends TestCase {
 				}
 			}
 		);
-		$writes = new AdviceWrites(adviceService: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$writes = new AdviceWrites(adviceService: $service, logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertSame(expected: ['status' => 'reminded'], actual: $writes->remind(id: 'a-1')->getData());
 		$refused = $writes->remind(id: 'a-1');

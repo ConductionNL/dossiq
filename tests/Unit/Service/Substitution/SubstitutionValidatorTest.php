@@ -27,19 +27,19 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Substitution\SubstitutionValidator;
 use OCA\Dossiq\Service\SubstitutionRequest;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Identity, enum, period and scope-ref validation, and the full-scope overlap invariant.
  *
  * @spec openspec/specs/handler-vervanging-waarneming/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Substitution\SubstitutionValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\SubstitutionRequest::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Substitution\SubstitutionValidator::class)]
 final class SubstitutionValidatorTest extends TestCase {
 	/**
 	 * The searches made against the store, as [register, schema, filters].

@@ -24,17 +24,18 @@ namespace OCA\Dossiq\Tests\Unit\Service\People;
 
 use OCA\Dossiq\Service\People\RequesterProjection;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for RequesterProjection.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\People\RequesterProjection::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\TrustedRevealRead::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\People\RequesterProjection::class)]
 class RequesterProjectionTest extends TestCase {
 
 	/**

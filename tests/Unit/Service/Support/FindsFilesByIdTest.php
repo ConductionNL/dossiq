@@ -26,6 +26,7 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A host exposing the trait's lookup.

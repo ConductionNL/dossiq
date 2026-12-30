@@ -37,10 +37,10 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\Util;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 require_once __DIR__ . '/../../../Support/RecordingOcUtil.php';
 
@@ -48,6 +48,7 @@ require_once __DIR__ . '/../../../Support/RecordingOcUtil.php';
  * Each test defines a stand-in for the server's `OC\AppScriptDependency`, which
  * the bootstrap does not load, so each runs in its own process and leaks
  * nothing into the tests that rely on its absence.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Support\PageAssets::class)]
 #[CoversClass(\OCA\Dossiq\Dashboard\DashboardPageWidget::class)]
@@ -80,10 +81,10 @@ final class PageAssetsScriptTest extends TestCase {
 		\OC_Util::$styles = [];
 
 		$widget = new StartCaseWidget(
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			url: $this->createMock(originalClassName: IURLGenerator::class),
-			audience: $this->createMock(originalClassName: WidgetAudience::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class)
+			l10n: $this->createMock(IL10N::class),
+			url: $this->createMock(IURLGenerator::class),
+			audience: $this->createMock(WidgetAudience::class),
+			userSession: $this->createMock(IUserSession::class)
 		);
 		$widget->load();
 
@@ -104,10 +105,10 @@ final class PageAssetsScriptTest extends TestCase {
 		\OC_Util::$styles = [];
 
 		$widget = new DeadlineAlertsWidget(
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			url: $this->createMock(originalClassName: IURLGenerator::class),
-			audience: $this->createMock(originalClassName: WidgetAudience::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class)
+			l10n: $this->createMock(IL10N::class),
+			url: $this->createMock(IURLGenerator::class),
+			audience: $this->createMock(WidgetAudience::class),
+			userSession: $this->createMock(IUserSession::class)
 		);
 		$widget->load();
 
@@ -160,7 +161,7 @@ final class PageAssetsScriptTest extends TestCase {
 			}
 		};
 
-		(new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)))->forFiles();
+		(new SurfaceLoadEvents(eventDispatcher: $this->createMock(IEventDispatcher::class)))->forFiles();
 
 		$this->assertSame(expected: ['files' => ['files/l10n/nl', 'files/js/init']], actual: $this->queuedScripts());
 	}//end testTheFilesSurfaceAddsTheFilesInitScript()

@@ -127,14 +127,14 @@ describe('the task page declares the assign action', () => {
 
 describe('assignRequest', () => {
 	it('assigns a colleague through the engine assign verb', () => {
-		expect(assignRequest('t 1', 'user', 'bea')).toEqual({
+		expect(assignRequest('t 1', { kind: 'user', target: 'bea' })).toEqual({
 			url: '/apps/openregister/api/flow-tasks/t%201/assign',
 			body: { assignee: 'bea' },
 		})
 	})
 
 	it('offers a team the task as its candidate pool', () => {
-		expect(assignRequest('t1', 'group', 'vergunningen')).toEqual({
+		expect(assignRequest('t1', { kind: 'group', target: 'vergunningen' })).toEqual({
 			url: '/apps/openregister/api/flow-tasks/t1/offer',
 			body: { candidateGroups: ['vergunningen'] },
 		})

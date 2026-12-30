@@ -21,12 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\SentryConverter;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every if-part operator, the case-file on-part, and the refusals the tables leave.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\SentryConverter::class)]
 class SentryConverterCoverageTest extends TestCase {

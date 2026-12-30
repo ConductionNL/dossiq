@@ -53,6 +53,7 @@ use OCA\Dossiq\Disclosure\DisclosurePublicationSummary;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  *

@@ -31,19 +31,20 @@ use OCA\Dossiq\Service\Publication\PublicationCategory;
 use OCA\Dossiq\Service\Publication\PublicationSources;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A withdraw without OpenCatalogi or without a decision to withdraw is refused; a delivery is collected by the sources.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\CatalogTransport::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublishPreconditions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\DecisionPublicationRecord::class)]
-#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
 class OutcomePublisherCoverageTest extends TestCase {
 
 	/**
@@ -68,20 +69,20 @@ class OutcomePublisherCoverageTest extends TestCase {
 	 * @return OutcomePublisher The publisher.
 	 */
 	private function publisher(bool $installed): OutcomePublisher {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(new \stdClass());
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturn($installed);
 		$apps->method('isEnabledForUser')->willReturn($installed);
-		$this->ledger  = $this->createMock(originalClassName: CasePublicationState::class);
-		$this->sources = $this->createMock(originalClassName: PublicationSources::class);
+		$this->ledger  = $this->createMock(CasePublicationState::class);
+		$this->sources = $this->createMock(PublicationSources::class);
 
 		return new OutcomePublisher(
 			settingsService: $settings,
-			apiClient: $this->createMock(originalClassName: OpenCatalogiApiClient::class),
-			publicationCategory: $this->createMock(originalClassName: PublicationCategory::class),
+			apiClient: $this->createMock(OpenCatalogiApiClient::class),
+			publicationCategory: $this->createMock(PublicationCategory::class),
 			appManager: $apps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			caseLedger: $this->ledger,
 			sources: $this->sources,
 		);

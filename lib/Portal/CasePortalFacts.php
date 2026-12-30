@@ -133,11 +133,45 @@ final class CasePortalFacts {
 	 * @return array<string, mixed>
 	 */
 	private function factOf(array $definition, string|int|float|bool $value): array {
-		$titles = array_filter(
+		$titles = self::titlesOf(definition: $definition);
+		$fact   = [
+			'label'  => trim(self::labelOf(definition: $definition, titles: $titles)),
+			'value'  => self::valueText(definition: $definition, value: $value),
+			'render' => $this->renderOf(definition: $definition),
+		];
+		$labels = array_map('trim', $titles);
+		unset($labels['nl']);
+		if ($labels !== []) {
+			$fact['labels'] = $labels;
+		}
+
+		return $fact;
+	}//end factOf()
+
+	/**
+	 * The non-empty titles of a property by language.
+	 *
+	 * @param array<string, mixed> $definition The property's definition.
+	 *
+	 * @return array<string, mixed> The titles.
+	 */
+	private static function titlesOf(array $definition): array {
+		return array_filter(
 			self::listOf(value: ($definition['title'] ?? null)),
 			static fn (mixed $title): bool => is_string($title) === true && trim($title) !== ''
 		);
-		$label  = ($titles['nl'] ?? null);
+	}//end titlesOf()
+
+	/**
+	 * The label a fact carries: the Dutch title, else any title, else its definition, else its name.
+	 *
+	 * @param array<string, mixed> $definition The property's definition.
+	 * @param array<string, mixed> $titles     Its non-empty titles by language.
+	 *
+	 * @return string The label, untrimmed.
+	 */
+	private static function labelOf(array $definition, array $titles): string {
+		$label = ($titles['nl'] ?? null);
 		if ($label === null && $titles !== []) {
 			$label = reset($titles);
 		}
@@ -147,29 +181,34 @@ final class CasePortalFacts {
 		}
 
 		if ($label === '') {
-			$label = (string)$definition['name'];
+			$label = $definition['name'];
 		}
 
+		return (string)$label;
+	}//end labelOf()
+
+	/**
+	 * A value as text, whatever the property's type: an enum value by its label, a boolean as true or false.
+	 *
+	 * The schema stores one type, and the render says how the portal reads it.
+	 *
+	 * @param array<string, mixed>  $definition The property's definition.
+	 * @param string|int|float|bool $value      Its value on the case.
+	 *
+	 * @return string The text.
+	 */
+	private static function valueText(array $definition, string|int|float|bool $value): string {
 		$enumLabels = self::listOf(value: ($definition['enumLabels'] ?? null));
 		if (is_string($value) === true && is_string($enumLabels[$value] ?? null) === true) {
 			$value = $enumLabels[$value];
 		}
 
-		// The value as text, whatever the property's type: the schema stores
-		// one type, and the render says how the portal reads it.
 		if (is_bool($value) === true) {
-			$value = var_export($value, true);
+			return var_export($value, true);
 		}
 
-		$fact = ['label' => trim((string)$label), 'value' => (string)$value, 'render' => $this->renderOf(definition: $definition)];
-		$labels = array_map('trim', $titles);
-		unset($labels['nl']);
-		if ($labels !== []) {
-			$fact['labels'] = $labels;
-		}
-
-		return $fact;
-	}//end factOf()
+		return (string)$value;
+	}//end valueText()
 
 	/**
 	 * An array value, or an empty array for anything else.

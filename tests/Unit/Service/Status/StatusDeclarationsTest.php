@@ -42,15 +42,16 @@ use OCA\Dossiq\Service\Status\StatusDwellTimer;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  *
  * @spec openspec/specs/status-transition-engine/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Status\StatusDeclarations::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Status\DerivedStatusEvaluator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Status\DerivedStatusService::class)]
@@ -60,7 +61,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Support\FilledValue::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
-#[CoversClass(\OCA\Dossiq\Service\Status\StatusDeclarations::class)]
 class StatusDeclarationsTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -101,12 +101,12 @@ class StatusDeclarationsTest extends TestCase {
 	private function declarations(): StatusDeclarations {
 		$statusTypes = self::STATUS_TYPES;
 
-		$this->lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$this->lookup = $this->createMock(StatusTypeLookup::class);
 		$this->lookup->method('rowFor')->willReturnCallback(
 			static fn (string $statusTypeId): array => ($statusTypes[$statusTypeId] ?? []),
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('statusTypesFor')->willReturnCallback(
 			static fn (string $caseTypeId): array => match ($caseTypeId) {
 				'ct' => array_values($statusTypes),
@@ -114,7 +114,7 @@ class StatusDeclarationsTest extends TestCase {
 			},
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 
 		$declaration = new StatusDeclaration();
@@ -133,7 +133,7 @@ class StatusDeclarationsTest extends TestCase {
 			),
 			timer: new StatusDwellTimer(
 				settingsService: $settings,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 		);
 	}//end declarations()

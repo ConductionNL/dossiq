@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Relation\RoleLinkDefinition;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Relation\RoleLinkDefinition::class)]
 class RoleLinkDefinitionTest extends TestCase {

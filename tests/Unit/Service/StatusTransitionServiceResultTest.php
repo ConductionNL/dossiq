@@ -37,8 +37,6 @@ use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesStatusDeclarations;
 use OCA\Dossiq\Tests\Support\MakesTransitionDeclarations;
@@ -47,10 +45,15 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A final transition writes a result, or it does not happen.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\MoveOutcome::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionAsk::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionStep::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\CaseDeclarations::class)]
@@ -69,8 +72,6 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 #[UsesClass(\OCA\Dossiq\Service\Transitions\FreeFormMove::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionLabel::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\MoveOutcome::class)]
 class StatusTransitionServiceResultTest extends TestCase {
 
 	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
@@ -159,7 +160,7 @@ class StatusTransitionServiceResultTest extends TestCase {
 			specReader: $specReader,
 			userSession: $this->createMock(IUserSession::class),
 			logger: $this->createMock(LoggerInterface::class),
-			processOwnedStatus: $this->createMock(originalClassName: ProcessOwnedStatusRule::class),
+			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: new CaseDeclarations(
 				statuses: $this->undeclaredStatuses(),
 				moves: $this->undeclaredTransitions(),

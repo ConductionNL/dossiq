@@ -26,13 +26,13 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\ProcessMining\ReportRequest;
 use OCA\Dossiq\Service\Reporting\ReportPeriod;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\Reporting\ReportPeriod::class)]
 #[CoversClass(\OCA\Dossiq\Service\ProcessMining\ReportRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\ReportPeriod::class)]
 class ReportRequestPresetsTest extends TestCase {
 
 	/**

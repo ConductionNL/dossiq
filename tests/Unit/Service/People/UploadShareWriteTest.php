@@ -35,16 +35,17 @@ use OCP\Files\Folder;
 use OCP\IUser;
 use OCP\Share\IManager as IShareManager;
 use OCP\Share\IShare;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for UploadShareWrite.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\People\UploadRequest::class)]
 #[CoversClass(\OCA\Dossiq\Service\People\UploadShareWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\People\UploadRequest::class)]
 final class UploadShareWriteTest extends TestCase {
 
 	/**
@@ -60,7 +61,7 @@ final class UploadShareWriteTest extends TestCase {
 	 * @return IShare
 	 */
 	private function share(): IShare {
-		$share = $this->createMock(originalClassName: IShare::class);
+		$share = $this->createMock(IShare::class);
 		$setters = ['setNode', 'setShareType', 'setSharedWith', 'setSharedBy', 'setShareOwner', 'setPermissions', 'setExpirationDate', 'setNote'];
 		foreach ($setters as $setter) {
 			$share->method($setter)->willReturnCallback(
@@ -84,15 +85,15 @@ final class UploadShareWriteTest extends TestCase {
 	 * @return UploadRequest
 	 */
 	private function request(?string $folderOwner, string $note): UploadRequest {
-		$caller = $this->createMock(originalClassName: IUser::class);
+		$caller = $this->createMock(IUser::class);
 		$caller->method('getUID')->willReturn('behandelaar');
 		$owner = null;
 		if ($folderOwner !== null) {
-			$owner = $this->createMock(originalClassName: IUser::class);
+			$owner = $this->createMock(IUser::class);
 			$owner->method('getUID')->willReturn($folderOwner);
 		}
 
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('getOwner')->willReturn($owner);
 
 		$request = new UploadRequest();
@@ -111,7 +112,7 @@ final class UploadShareWriteTest extends TestCase {
 	 */
 	public function testTheShareIsACreateOnlyEmailShareAndItsTokenIsAnswered(): void {
 		$share = $this->share();
-		$shares = $this->createMock(originalClassName: IShareManager::class);
+		$shares = $this->createMock(IShareManager::class);
 		$shares->method('newShare')->willReturn($share);
 		$shares->expects($this->once())->method('createShare')->with($share)->willReturn($share);
 		$request = $this->request(folderOwner: 'admin', note: 'The lease, please');
@@ -136,7 +137,7 @@ final class UploadShareWriteTest extends TestCase {
 	 */
 	public function testAnOwnerlessFolderIsSharedAsTheCallersWithoutANote(): void {
 		$share = $this->share();
-		$shares = $this->createMock(originalClassName: IShareManager::class);
+		$shares = $this->createMock(IShareManager::class);
 		$shares->method('newShare')->willReturn($share);
 		$shares->method('createShare')->willReturn($share);
 
@@ -152,7 +153,7 @@ final class UploadShareWriteTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedShareIsReported(): void {
-		$shares = $this->createMock(originalClassName: IShareManager::class);
+		$shares = $this->createMock(IShareManager::class);
 		$shares->method('newShare')->willReturn($this->share());
 		$shares->method('createShare')->willThrowException(new RuntimeException('sharing by mail is disabled'));
 

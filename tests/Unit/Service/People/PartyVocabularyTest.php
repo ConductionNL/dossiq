@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\People\PartyVocabulary;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\People\PartyVocabulary::class)]
 class PartyVocabularyTest extends TestCase {
@@ -40,7 +41,7 @@ class PartyVocabularyTest extends TestCase {
 	 * @return PartyVocabulary
 	 */
 	private function vocabulary(): PartyVocabulary {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => '[nl] ' . $text);
 
 		return new PartyVocabulary(l10n: $l10n);

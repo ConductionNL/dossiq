@@ -27,15 +27,17 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/MailCollaboratorLog.php';
 
 /**
  * Every answer MailServices gives when Mail is absent, refuses or answers.
  *
- * @covers \OCA\Dossiq\Service\Email\MailServices
- * @uses \OCA\Dossiq\Service\Email\ThreadingLookup
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\MailServices::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\ThreadingLookup::class)]
 class MailServicesTest extends TestCase {
 
 	/**
@@ -48,14 +50,14 @@ class MailServicesTest extends TestCase {
 	 * @return MailServices
 	 */
 	private function services(array $services, bool|RuntimeException $installed, MailCollaboratorLog $log): MailServices {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		if ($installed instanceof RuntimeException) {
 			$apps->method('isInstalled')->willThrowException($installed);
 		} else {
 			$apps->method('isInstalled')->with('mail')->willReturn($installed);
 		}
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $name) use ($services): mixed {
 				$answer = ($services[$name] ?? null);

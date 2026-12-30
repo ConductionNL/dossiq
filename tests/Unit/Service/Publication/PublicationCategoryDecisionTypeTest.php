@@ -21,11 +21,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 
 use OCA\Dossiq\Service\Publication\PublicationCategory;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The seeded decision type's uuid, and decision types that are not strings.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
 class PublicationCategoryDecisionTypeTest extends TestCase {

@@ -27,17 +27,19 @@ use OCA\Dossiq\Service\Starter\ShippedFingerprint;
 use OCA\Dossiq\Service\Starter\ShippedSets;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What adopt(), adoptOverLocalChange() and refreshRows() answer, write and log, per case.
  *
  * @spec openspec/specs/case-types/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedConfigurationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedRowAdopter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\ShippedSets::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\ShippedFingerprint::class)]
@@ -48,8 +50,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\InstalledSetVersions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedConfigurationService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedRowAdopter::class)]
 class ShippedRowAdoptionGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -84,7 +84,7 @@ class ShippedRowAdoptionGoldenTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->harness = new StarterStoreHarness(test: $this);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->warnings[] = ['message' => $message, 'context' => $context];
@@ -103,20 +103,24 @@ class ShippedRowAdoptionGoldenTest extends TestCase {
 
 		foreach (['untouched', 'changed', 'same'] as $id) {
 			$this->shipped->stamp(
-				set: self::SET,
-				targetSchema: 'caseType',
-				targetObject: $id,
-				object: ['id' => $id, 'title' => 'Type ' . $id, 'processingDeadline' => 'P6W', 'note' => 'kept'],
-				version: '1.0.0'
+				row: [
+					'set' => self::SET,
+					'targetSchema' => 'caseType',
+					'targetObject' => $id,
+					'object' => ['id' => $id, 'title' => 'Type ' . $id, 'processingDeadline' => 'P6W', 'note' => 'kept'],
+					'version' => '1.0.0',
+				]
 			);
 		}
 
 		$this->shipped->stamp(
-			set: 'another-set',
-			targetSchema: 'caseType',
-			targetObject: 'foreign',
-			object: ['id' => 'foreign', 'title' => 'Type foreign', 'processingDeadline' => 'P6W', 'note' => 'kept'],
-			version: '2.0.0'
+			row: [
+				'set' => 'another-set',
+				'targetSchema' => 'caseType',
+				'targetObject' => 'foreign',
+				'object' => ['id' => 'foreign', 'title' => 'Type foreign', 'processingDeadline' => 'P6W', 'note' => 'kept'],
+				'version' => '2.0.0',
+			]
 		);
 		$this->harness->seed(schema: 'caseType', uuid: 'changed', row: ['title' => 'Type changed', 'processingDeadline' => 'P8W', 'note' => 'kept']);
 		$this->harness->seed(

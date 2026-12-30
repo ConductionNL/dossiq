@@ -27,14 +27,13 @@ use OCA\Dossiq\Service\Custody\CaseCustodyChain;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\BackfillCaseCustody
- */
+#[CoversClass(\OCA\Dossiq\Repair\BackfillCaseCustody::class)]
 class BackfillCaseCustodyRunTest extends TestCase {
 
 	/**
@@ -132,7 +131,9 @@ class BackfillCaseCustodyRunTest extends TestCase {
 	private function chain(array $answers): CaseCustodyChain&MockObject {
 		$chain = $this->createMock(CaseCustodyChain::class);
 		$chain->method('begin')->willReturnCallback(
-			function (string $caseId, string $organisationUnit, string $handler, string $from, string $reason, string $movedBy) use ($answers): ?array {
+			function (string $caseId, array $holder, array $credit) use ($answers): ?array {
+				['organisationUnit' => $organisationUnit, 'handler' => $handler] = $holder;
+				['from' => $from, 'reason' => $reason, 'movedBy' => $movedBy] = $credit;
 				$this->begun[] = compact('caseId', 'organisationUnit', 'handler', 'from', 'reason', 'movedBy');
 				$answer = (array_key_exists($caseId, $answers) === true ? $answers[$caseId] : ['id' => 'h-' . $caseId]);
 				if ($answer instanceof \Throwable) {

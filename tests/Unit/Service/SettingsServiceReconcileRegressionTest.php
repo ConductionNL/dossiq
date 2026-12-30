@@ -27,12 +27,12 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Minimal OpenRegister SchemaMapper shape used by reconcileSchemaConfig().
@@ -54,13 +54,14 @@ interface ReconcileSchemaStub {
 
 /**
  * Regression tests for SettingsService::reconcileSchemaConfig().
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\ConfigurationImport::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\SchemaKeyReconciler::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugResolver::class)]
-#[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
 class SettingsServiceReconcileRegressionTest extends TestCase {
 
 	/**

@@ -29,12 +29,13 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Covers what IntegrationStatusServiceTest leaves out.
  *
- * @covers \OCA\Dossiq\Service\IntegrationStatusService
  */
+#[CoversClass(\OCA\Dossiq\Service\IntegrationStatusService::class)]
 class IntegrationStatusServiceCoverageTest extends TestCase {
 
 	/**
@@ -50,7 +51,7 @@ class IntegrationStatusServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
 	}//end setUp()
 
 	/**
@@ -60,7 +61,7 @@ class IntegrationStatusServiceCoverageTest extends TestCase {
 	 */
 	public function testNoTemplateChoiceRecordsNothing(): void {
 		$this->dispatcher->expects($this->never())->method('dispatchTyped');
-		$service = new IntegrationStatusService(eventDispatcher: $this->dispatcher, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$service = new IntegrationStatusService(eventDispatcher: $this->dispatcher, logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertNull(actual: $service->templatesStatus());
 		$this->assertFalse(condition: $service->recordTemplates());
@@ -72,13 +73,13 @@ class IntegrationStatusServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThirdAdapterIsNamed(): void {
-		$choice = $this->createMock(originalClassName: TemplateAdapterChoice::class);
+		$choice = $this->createMock(TemplateAdapterChoice::class);
 		$choice->method('adapterFor')->with('custom')->willReturn('Acme\\DocAdapter');
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn(' custom ');
 		$service = new IntegrationStatusService(
 			eventDispatcher: $this->dispatcher,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			templateChoice: $choice,
 			appConfig: $config,
 		);
@@ -106,7 +107,7 @@ class IntegrationStatusServiceCoverageTest extends TestCase {
 			public function __construct(public string $app, public string $key, public string $status, public string $message) {
 			}
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$service = new class ($this->dispatcher, $logger, $notAnEvent::class) extends IntegrationStatusService {
 			/**
 			 * @param IEventDispatcher $dispatcher The dispatcher.

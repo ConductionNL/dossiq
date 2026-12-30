@@ -21,11 +21,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Registrar;
 
 use OCA\Dossiq\Service\Registrar\AdapterBinding;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Registrar\AdapterBinding::class)]
 class AdapterBindingTest extends TestCase {
@@ -35,8 +36,8 @@ class AdapterBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryPropertyReadsBack(): void {
-		$container = $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class);
-		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
 		$configKey = 'configKey-value';
 		$named = 'named-value';
 

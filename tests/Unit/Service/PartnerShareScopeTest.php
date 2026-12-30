@@ -47,12 +47,12 @@ use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * One saved share, in the shape OpenRegister hands back.
@@ -128,6 +128,7 @@ final class PssShareStore {
  *
  * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseSharingService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\CaseTransferConsentGate::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\ConsentRefusal::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\ConsentStanding::class)]
@@ -144,7 +145,6 @@ final class PssShareStore {
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\StoredInstant::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseSharingService::class)]
 class PartnerShareScopeTest extends TestCase {
 
 	/**
@@ -456,10 +456,10 @@ class PartnerShareScopeTest extends TestCase {
 	 * @return CaseSharingService The service.
 	 */
 	private function sharing(): CaseSharingService {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$settings = $this->settings();
 
-		$gateway = $this->createMock(originalClassName: OpenRegisterSharingGateway::class);
+		$gateway = $this->createMock(OpenRegisterSharingGateway::class);
 		$gateway->method('objectService')->willReturn($this->shares);
 
 		return new CaseSharingService(
@@ -484,7 +484,7 @@ class PartnerShareScopeTest extends TestCase {
 	 * @return SettingsService The settings service.
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$unset = $this->unset;
 		$settings->method('getConfigValue')->willReturnCallback(

@@ -33,15 +33,15 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\DashboardController
- * @uses   \OCA\Dossiq\Service\Settings\MenuStructure
- * @uses \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
- * @uses \OCA\Dossiq\Service\Settings\MenuLayout
- * @uses \OCA\Dossiq\Service\Settings\MenuOverlay
- */
+#[CoversClass(\OCA\Dossiq\Controller\DashboardController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuStructure::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SurfaceLoadEvents::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuLayout::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuOverlay::class)]
 final class DashboardControllerAppConfigTest extends TestCase {
 
 	/**
@@ -54,14 +54,14 @@ final class DashboardControllerAppConfigTest extends TestCase {
 	 */
 	private function renderWith(string $city, string $portalName=''): array {
 		$provided = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideInitialState')
 			->willReturnCallback(
 				static function (string $key, mixed $data) use (&$provided): void {
 					$provided[$key] = $data;
 				}
 			);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')
 			->willReturnCallback(
 				static function (string $app, string $key, string $default = '') use ($city, $portalName): string {
@@ -78,10 +78,10 @@ final class DashboardControllerAppConfigTest extends TestCase {
 			);
 
 		$controller = new DashboardController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			initialState: $initialState,
 			appConfig: $appConfig,
-			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(IEventDispatcher::class)),
 		);
 		$controller->page();
 

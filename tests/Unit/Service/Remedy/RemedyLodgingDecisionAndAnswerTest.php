@@ -30,19 +30,20 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The newest decision, the first date it was made known on, a disabled remedy, and the answer's fallbacks.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Remedy\RemedyLodging::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Remedy\RemedyLodging::class)]
 class RemedyLodgingDecisionAndAnswerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -72,7 +73,7 @@ class RemedyLodgingDecisionAndAnswerTest extends TestCase {
 			$remedy + ['kind' => 'bezwaar', 'termDays' => 42, 'body' => 'het college', 'enabled' => true, 'caseType' => 'bezwaar-type']
 		);
 
-		$this->links = $this->createMock(originalClassName: RoleLinkServiceInterface::class);
+		$this->links = $this->createMock(RoleLinkServiceInterface::class);
 		$this->links->method('roleTo')->willReturn('contests');
 
 		return new RemedyLodging(

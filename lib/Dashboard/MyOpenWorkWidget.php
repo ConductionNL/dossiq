@@ -238,28 +238,44 @@ class MyOpenWorkWidget implements IButtonWidget, IIconWidget, IReloadableWidget,
 			return null;
 		}
 
-		$dueAt = null;
-		if (isset($item['dueAt']) === true) {
-			$dueAt = (string)$item['dueAt'];
-		}
-
-		$coveredFor = null;
-		if (isset($item['coveredFor']) === true) {
-			$coveredFor = (string)$item['coveredFor'];
-		}
-
-		return new QueueItem(
-			source: (string)($item['source'] ?? ''),
-			subjectType: (string)$item['subjectType'],
-			subjectId: (string)$item['subjectId'],
-			title: (string)($item['title'] ?? ''),
-			priority: (string)($item['priority'] ?? ''),
-			dueAt: $dueAt,
-			coveredFor: $coveredFor,
-			route: (array)($item['route'] ?? []),
-			waiting: (array)($item['waiting'] ?? []),
-		);
+		return new QueueItem(fields: self::queueFields(row: $item));
 	}//end queueItem()
+
+	/**
+	 * The QueueItem fields of a serialized queue row.
+	 *
+	 * @param array<string, mixed> $row The row, with its subjectType and subjectId set.
+	 *
+	 * @return array<string, mixed> The fields, as QueueItem takes them.
+	 */
+	private static function queueFields(array $row): array {
+		return [
+			'source' => (string)($row['source'] ?? ''),
+			'subjectType' => (string)$row['subjectType'],
+			'subjectId' => (string)$row['subjectId'],
+			'title' => (string)($row['title'] ?? ''),
+			'priority' => (string)($row['priority'] ?? ''),
+			'dueAt' => self::optionalString(value: $row['dueAt'] ?? null),
+			'coveredFor' => self::optionalString(value: $row['coveredFor'] ?? null),
+			'route' => (array)($row['route'] ?? []),
+			'waiting' => (array)($row['waiting'] ?? []),
+		];
+	}//end queueFields()
+
+	/**
+	 * A set value as a string, or null when it is not set.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function optionalString(mixed $value): ?string {
+		if ($value === null) {
+			return null;
+		}
+
+		return (string)$value;
+	}//end optionalString()
 
 	/**
 	 * The one button: Go to My work.

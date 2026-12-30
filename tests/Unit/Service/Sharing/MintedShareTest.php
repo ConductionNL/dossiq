@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Sharing;
 use OCA\Dossiq\Service\Sharing\MintedShare;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Sharing\MintedShare::class)]
 class MintedShareTest extends TestCase {
@@ -35,13 +36,15 @@ class MintedShareTest extends TestCase {
 		$extra = ['key' => 7];
 
 		$value = new MintedShare(
-			caseId: $caseId,
-			label: $label,
-			createdBy: $createdBy,
-			link: $link,
-			capabilities: $capabilities,
-			documents: $documents,
-			extra: $extra,
+			fields: [
+				'caseId' => $caseId,
+				'label' => $label,
+				'createdBy' => $createdBy,
+				'link' => $link,
+				'capabilities' => $capabilities,
+				'documents' => $documents,
+				'extra' => $extra,
+			]
 		);
 
 		self::assertSame(expected: $caseId, actual: $value->caseId);

@@ -62,15 +62,20 @@ export const CASE_REGISTER = 'dossiq'
 /** The schema a case is an object of. */
 export const CASE_SCHEMA = 'case'
 
+/** The register and schema of a case, the object most often followed. */
+export const CASE_TYPE = Object.freeze({
+	register: CASE_REGISTER,
+	schema: CASE_SCHEMA,
+})
+
 /**
  * The base path of one object.
  *
- * @param {string} id       The object uuid.
- * @param {string} register The register slug.
- * @param {string} schema   The schema slug.
+ * @param {string} id The object uuid.
+ * @param {{register: string, schema: string}} type The register and schema slugs.
  * @return {string} The absolute url, with no sub-resource.
  */
-function objectUrl(id, register, schema) {
+function objectUrl(id, { register, schema }) {
 	return generateUrl(
 		`/apps/openregister/api/objects/${encodeURIComponent(register)}`
 			+ `/${encodeURIComponent(schema)}/${encodeURIComponent(id)}`,
@@ -80,15 +85,14 @@ function objectUrl(id, register, schema) {
 /**
  * Follow an object as the signed-in user.
  *
- * @param {string} id       The object uuid.
- * @param {string} register The register slug.
- * @param {string} schema   The schema slug.
+ * @param {string} id The object uuid.
+ * @param {{register: string, schema: string}} [type] The register and schema slugs; a case by default.
  * @return {Promise<object>} The subscription row the write answered.
  *
  * @spec openspec/specs/case-management/spec.md
  */
-export async function follow(id, register = CASE_REGISTER, schema = CASE_SCHEMA) {
-	const { data } = await axios.put(`${objectUrl(id, register, schema)}/watch`)
+export async function follow(id, type = CASE_TYPE) {
+	const { data } = await axios.put(`${objectUrl(id, type)}/watch`)
 
 	return data ?? {}
 }
@@ -99,40 +103,32 @@ export async function follow(id, register = CASE_REGISTER, schema = CASE_SCHEMA)
  * Everybody else goes on following it: the row this removes is nobody's but
  * the caller's.
  *
- * @param {string} id       The object uuid.
- * @param {string} register The register slug.
- * @param {string} schema   The schema slug.
+ * @param {string} id The object uuid.
+ * @param {{register: string, schema: string}} [type] The register and schema slugs; a case by default.
  * @return {Promise<void>}
  *
  * @spec openspec/specs/case-management/spec.md
  */
-export async function unfollow(id, register = CASE_REGISTER, schema = CASE_SCHEMA) {
-	await axios.delete(`${objectUrl(id, register, schema)}/watch`)
+export async function unfollow(id, type = CASE_TYPE) {
+	await axios.delete(`${objectUrl(id, type)}/watch`)
 }
 
 /**
- * Follow or unfollow, whichever the wanted state asks for.
+ * Follow or unfollow a case, whichever the wanted state asks for.
  *
- * @param {string}  id       The object uuid.
- * @param {boolean} wanted   TRUE to follow, FALSE to stop.
- * @param {string}  register The register slug.
- * @param {string}  schema   The schema slug.
+ * @param {string}  id     The case uuid.
+ * @param {boolean} wanted TRUE to follow, FALSE to stop.
  * @return {Promise<void>}
  *
  * @spec openspec/specs/case-management/spec.md
  */
-export async function setFollowing(
-	id,
-	wanted,
-	register = CASE_REGISTER,
-	schema = CASE_SCHEMA,
-) {
+export async function setFollowing(id, wanted) {
 	if (wanted === true) {
-		await follow(id, register, schema)
+		await follow(id)
 		return
 	}
 
-	await unfollow(id, register, schema)
+	await unfollow(id)
 }
 
 /**

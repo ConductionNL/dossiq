@@ -28,11 +28,10 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\WidgetVisibilityController
- */
+#[CoversClass(\OCA\Dossiq\Controller\WidgetVisibilityController::class)]
 class WidgetVisibilityControllerTest extends TestCase {
 
 	public function testAnonymousCallerIsRefusedWithoutAskingTheScope(): void {

@@ -29,11 +29,10 @@ use OCA\Dossiq\Portal\PortalSubmissionLedger;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Portal\PortalSubmissionLedger
- */
+#[CoversClass(\OCA\Dossiq\Portal\PortalSubmissionLedger::class)]
 class PortalSubmissionLedgerTest extends TestCase {
 	private const KEY = 'abcdefghijklmnop-1234';
 
@@ -57,7 +56,7 @@ class PortalSubmissionLedgerTest extends TestCase {
 	 * @return PortalSubmissionLedger
 	 */
 	private function plainLedger(): PortalSubmissionLedger {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturnCallback(fn ($key) => ($this->values[$key] ?? null));
 		$cache->method('set')->willReturnCallback(function ($key, $value, $ttl = 0): bool {
 			$this->values[$key] = $value;
@@ -69,7 +68,7 @@ class PortalSubmissionLedgerTest extends TestCase {
 			return true;
 		});
 
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->expects($this->once())->method('createDistributed')->with('dossiq_portal_submission')->willReturn($cache);
 
 		return new PortalSubmissionLedger(cacheFactory: $factory);
@@ -168,12 +167,12 @@ class PortalSubmissionLedgerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAClaimThatExpiredBetweenTheReadsIsClaimedAnew(): void {
-		$cache = $this->createMock(originalClassName: IMemcache::class);
-		$cache->expects($this->once())->method('add')->with($this->isType(type: 'string'), 'processing', 300)->willReturn(false);
+		$cache = $this->createMock(IMemcache::class);
+		$cache->expects($this->once())->method('add')->with($this->callback('is_string'), 'processing', 300)->willReturn(false);
 		$cache->expects($this->once())->method('get')->willReturn(null);
-		$cache->expects($this->once())->method('set')->with($this->isType(type: 'string'), 'processing', 300)->willReturn(true);
+		$cache->expects($this->once())->method('set')->with($this->callback('is_string'), 'processing', 300)->willReturn(true);
 
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
 
 		$this->assertSame(

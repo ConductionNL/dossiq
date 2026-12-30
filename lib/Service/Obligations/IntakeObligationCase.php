@@ -169,30 +169,57 @@ class IntakeObligationCase {
 	 */
 	public function writeState(array $case, string $kind, string $state, array $fields = []): bool {
 		$index = $this->indexOf(case: $case, kind: $kind);
-		[$objectService, $register, $schema] = $this->store();
-		if ($index === null || $objectService === null) {
+		$store = $this->store();
+		if ($index === null || $store[0] === null) {
 			return false;
 		}
 
+		$entries = $this->entriesWith(case: $case, change: ['index' => $index, 'state' => $state, 'fields' => $fields]);
+
+		return $this->saveEntries(case: $case, write: ['store' => $store, 'entries' => $entries]);
+	}//end writeState()
+
+	/**
+	 * The case's obligation entries with one entry settled: its fields set (null removes one), its state and settle moment.
+	 *
+	 * @param array<string, mixed>                                        $case   The case.
+	 * @param array{index: int, state: string, fields: array<string, mixed>} $change The entry's position, its new state and the fields to write.
+	 *
+	 * @return array<int, array<string, mixed>> The entries.
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 */
+	private function entriesWith(array $case, array $change): array {
 		$entries = $this->entries(case: $case);
-		foreach ($fields as $field => $value) {
+		$index   = $change['index'];
+		foreach ($change['fields'] as $field => $value) {
 			$entries[$index][$field] = $value;
 			if ($value === null) {
 				unset($entries[$index][$field]);
 			}
 		}
 
-		$entries[$index]['state']     = $state;
+		$entries[$index]['state']     = $change['state'];
 		$entries[$index]['settledAt'] = $this->dates->nowAsMoment();
 
+		return $entries;
+	}//end entriesWith()
+
+	/**
+	 * Write the entries on the case; a failed write is logged and answers false.
+	 *
+	 * @param array<string, mixed>                                    $case  The case.
+	 * @param array{store: array{0: object, 1: string, 2: string}, entries: array<int, mixed>} $write Where the case is stored, and the entries.
+	 *
+	 * @return bool Whether the entries were written.
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 */
+	private function saveEntries(array $case, array $write): bool {
+		[$objectService, $register, $schema] = $write['store'];
+		$changes = [self::FIELD => $write['entries']];
 		try {
-			$this->patchObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				id: $this->idOf(row: $case),
-				changes: [self::FIELD => $entries],
-			);
+			$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $this->idOf(row: $case), changes: $changes);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq intake obligations: the state could not be written on the case',
@@ -202,7 +229,7 @@ class IntakeObligationCase {
 		}
 
 		return true;
-	}//end writeState()
+	}//end saveEntries()
 
 	/**
 	 * Run an operation as the system.

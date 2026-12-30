@@ -52,13 +52,13 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Stand-in for OpenRegister's `ObjectEntityInterface`.
@@ -312,11 +312,11 @@ class OpenCatalogiApiClientFileServiceDouble {
 	}//end formatFile()
 }//end class
 
+#[CoversClass(\OCA\Dossiq\Service\Publication\OpenCatalogiApiClient::class)]
 #[UsesClass(\OCA\Dossiq\AppInfo\Application::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationTarget::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\FileAttachment::class)]
-#[CoversClass(\OCA\Dossiq\Service\Publication\OpenCatalogiApiClient::class)]
 class OpenCatalogiApiClientTest extends TestCase {
 
 	/**
@@ -537,12 +537,9 @@ class OpenCatalogiApiClientTest extends TestCase {
 		);
 
 		$result = $client->attachFile(
-			'publication',
-			'document',
 			'doc-001',
 			'besluit.pdf',
 			base64_encode('content'),
-			'application/pdf',
 		);
 
 		$this->assertCount(1, $this->fileService->addCalls);
@@ -621,7 +618,7 @@ class OpenCatalogiApiClientTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('opencatalogi_api_error');
-		$client->attachFile('publication', 'document', 'doc-001', 'a.pdf', base64_encode('x'), 'application/pdf');
+		$client->attachFile('doc-001', 'a.pdf', base64_encode('x'));
 	}//end testAnUnavailableFileServiceSurfacesAsTheDomainError()
 
 	/**
@@ -638,7 +635,7 @@ class OpenCatalogiApiClientTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('opencatalogi_api_error');
-		$client->attachFile('publication', 'document', 'doc-001', 'a.pdf', base64_encode('x'), 'application/pdf');
+		$client->attachFile('doc-001', 'a.pdf', base64_encode('x'));
 	}//end testAFailedFileAttachSurfacesAsTheDomainError()
 
 	/**

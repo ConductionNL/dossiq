@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\ProcessMining;
 use OCA\Dossiq\Service\ProcessMining\PhaseSummary;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The matrix and the stuck list the process analysis page leads with.

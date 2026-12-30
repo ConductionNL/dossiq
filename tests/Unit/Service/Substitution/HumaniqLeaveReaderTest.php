@@ -25,19 +25,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Substitution;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Substitution\HumaniqLeaveReader;
 use OCP\App\IAppManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * When the reader answers no leave, and what it logs.
  *
  * @spec openspec/specs/handler-vervanging-waarneming/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Substitution\HumaniqLeaveReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class HumaniqLeaveReaderTest extends TestCase {
 	/**
 	 * The log lines, as [level, message].

@@ -26,17 +26,19 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Repair\Support\ZgwMappingFiles;
 use OCA\Dossiq\Repair\Support\ZgwDefaultMappings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A remembered version that differs is a change; none remembered, an unreadable value or the same version is not.
  *
- * @covers \OCA\Dossiq\Repair\Support\ZgwDefaultMappings
- * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
- * @uses \OCA\Dossiq\Repair\Support\DefaultMappingTables
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\ZgwDefaultMappings::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\DefaultMappingTables::class)]
 class ZgwDefaultMappingsTest extends TestCase {
 
 	/**
@@ -77,7 +79,7 @@ class ZgwDefaultMappingsTest extends TestCase {
 	public function testReimportWritesTheChangedCategoryAndRemembersEveryVersion(): void {
 		$this->config[ZgwDefaultMappings::SETTING] = '{"zaak":1,"documents":1,"besluit":0,"catalogi":1}';
 		$saved = [];
-		$store = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
+		$store = $this->createMock(ZgwMappingServiceInterface::class);
 		$store->method('saveMapping')->willReturnCallback(
 			function (string $resourceKey, array $config) use (&$saved): void {
 				$saved[$resourceKey] = $config;
@@ -118,7 +120,7 @@ class ZgwDefaultMappingsTest extends TestCase {
 	 * @return ZgwDefaultMappings
 	 */
 	private function versions(): ZgwDefaultMappings {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			fn (string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);

@@ -32,27 +32,27 @@ use OCA\Dossiq\Service\People\CaseSeats;
 use OCA\Dossiq\Service\People\LeaverHandoverService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transfer\InternalHandover;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every one of these services reads the register and its schemas the same way.
  *
  * @spec openspec/specs/case-management/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 #[CoversClass(\OCA\Dossiq\Service\People\CaseRoleProjection::class)]
 #[CoversClass(\OCA\Dossiq\Service\People\CaseSeats::class)]
 #[CoversClass(\OCA\Dossiq\Service\People\LeaverHandoverService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transfer\InternalHandover::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 class RegisterContextCopiesTest extends TestCase {
 	/**
 	 * Each service with the name of its private register reading.
@@ -94,7 +94,7 @@ class RegisterContextCopiesTest extends TestCase {
 	 */
 	#[DataProvider('services')]
 	public function testContextRefusesWithoutOpenRegister(string $class, string $context): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->expects(self::never())->method('getConfigValue');
 		$subject = $this->build(class: $class, settings: $settings);
@@ -160,7 +160,7 @@ class RegisterContextCopiesTest extends TestCase {
 	 * @return SettingsService The settings double.
 	 */
 	private function settings(?object $service, array $config): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($service);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
@@ -205,7 +205,7 @@ class RegisterContextCopiesTest extends TestCase {
 			return $settings;
 		}
 
-		return $this->createMock(originalClassName: $type);
+		return $this->createMock($type);
 	}//end argument()
 
 	/**

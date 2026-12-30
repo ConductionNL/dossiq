@@ -27,6 +27,7 @@ use OCA\Dossiq\BackgroundJob\MandatoryAdviceJob;
 use OCA\Dossiq\Kernel\Contracts\MandatoryAdviceRequestsInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -34,9 +35,8 @@ use RuntimeException;
 
 /**
  * Unit tests for MandatoryAdviceJob.
- *
- * @covers \OCA\Dossiq\BackgroundJob\MandatoryAdviceJob
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\MandatoryAdviceJob::class)]
 class MandatoryAdviceJobTest extends TestCase {
 
 	/**
@@ -56,7 +56,7 @@ class MandatoryAdviceJobTest extends TestCase {
 	 * @return void
 	 */
 	private function runJob(MandatoryAdviceRequestsInterface $requests, LoggerInterface $logger, mixed $argument): void {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-12-07T10:00:00Z'));
 
 		$objectService = new class($this->ranAsSystem) {
@@ -81,7 +81,7 @@ class MandatoryAdviceJobTest extends TestCase {
 				return $operation();
 			}//end runAsSystem()
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 
 		$job = new MandatoryAdviceJob(time: $time, requests: $requests, settings: $settings, logger: $logger);
@@ -94,14 +94,14 @@ class MandatoryAdviceJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRequestsArePlacedAsTheSystem(): void {
-		$requests = $this->createMock(originalClassName: MandatoryAdviceRequestsInterface::class);
+		$requests = $this->createMock(MandatoryAdviceRequestsInterface::class);
 		$requests->expects($this->once())->method('placeFor')
 			->with('case-1', 'ct-1', new DateTimeImmutable('2026-12-07T10:00:00Z'))
 			->willReturn(['Brandveiligheid']);
 
 		$this->runJob(
 			requests: $requests,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			argument: ['caseId' => 'case-1', 'caseTypeId' => 'ct-1']
 		);
 
@@ -114,9 +114,9 @@ class MandatoryAdviceJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testABadArgumentOrAFailureIsLogged(): void {
-		$requests = $this->createMock(originalClassName: MandatoryAdviceRequestsInterface::class);
+		$requests = $this->createMock(MandatoryAdviceRequestsInterface::class);
 		$requests->expects($this->once())->method('placeFor')->willThrowException(new RuntimeException(message: 'decidesk is down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$logger->expects($this->once())->method('error')->with(self::stringContains(string: 'failed'), self::arrayHasKey(key: 'case'));
 
@@ -130,15 +130,15 @@ class MandatoryAdviceJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAnObjectServiceTheRequestsArePlacedDirectly(): void {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-12-07T10:00:00Z'));
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
-		$requests = $this->createMock(originalClassName: MandatoryAdviceRequestsInterface::class);
+		$requests = $this->createMock(MandatoryAdviceRequestsInterface::class);
 		$requests->expects($this->once())->method('placeFor')
 			->with('case-2', 'ct-2', new DateTimeImmutable('2026-12-07T10:00:00Z'))
 			->willReturn([]);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(self::stringContains(string: 'names no case'));
 		$logger->expects($this->never())->method('error');
 

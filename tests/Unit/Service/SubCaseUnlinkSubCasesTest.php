@@ -32,12 +32,12 @@ use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\SubCase\SubCaseDeriver;
 use OCA\Dossiq\Service\SubCaseService;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for SubCaseService::unlinkSubCases().
@@ -59,7 +59,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * the SearchesObjects trait, neither of which is the named method, so strict
  * coverage metadata reports every case as risky even with the collaborators
  * declared.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\SubCaseService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\SubCase\CaseObjectReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\SubCase\SubCaseDeriver::class)]
@@ -68,7 +70,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\SubCaseUnlinkTarget::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\SubCaseService::class)]
 class SubCaseUnlinkSubCasesTest extends TestCase {
 
 	/**

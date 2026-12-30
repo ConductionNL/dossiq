@@ -15,16 +15,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Pipelinq;
 
 use OCA\Dossiq\Service\Pipelinq\ContactMomentBridge;
 use OCA\Dossiq\Service\Pipelinq\PipelinqGateway;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
 #[CoversClass(\OCA\Dossiq\Service\Pipelinq\ContactMomentBridge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
 class ContactMomentFilingTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;

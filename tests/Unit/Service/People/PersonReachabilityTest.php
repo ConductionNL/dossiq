@@ -18,13 +18,13 @@ use OCA\Dossiq\Service\People\PersonReachability;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\TrustedRevealRead;
 use OCP\IL10N;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\People\PersonReachability::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\TrustedRevealRead::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\People\PersonReachability::class)]
 class PersonReachabilityTest extends TestCase {
 
 	/**

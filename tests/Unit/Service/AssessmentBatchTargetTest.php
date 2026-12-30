@@ -26,15 +26,15 @@ use OCA\Dossiq\Service\AssessmentBatchTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for AssessmentBatchTarget.
  *
- * @covers \OCA\Dossiq\Service\AssessmentBatchTarget
- *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
 class AssessmentBatchTargetTest extends TestCase {
 
 	/**

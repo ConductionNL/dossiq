@@ -33,13 +33,13 @@ use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCA\Dossiq\Kernel\Contracts\SignedPayoutCallbackInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for PayoutCallbackFields.
- *
- * @covers \OCA\Dossiq\Controller\PayoutCallbackFields
  */
+#[CoversClass(\OCA\Dossiq\Controller\PayoutCallbackFields::class)]
 final class PayoutCallbackFieldsTest extends TestCase {
 
 	/**
@@ -50,7 +50,7 @@ final class PayoutCallbackFieldsTest extends TestCase {
 	 * @return SignedPayoutCallbackInterface
 	 */
 	private function reader(string $paymentDate): SignedPayoutCallbackInterface {
-		$reader = $this->createMock(originalClassName: SignedPayoutCallbackInterface::class);
+		$reader = $this->createMock(SignedPayoutCallbackInterface::class);
 		$reader->method('read')->with('{"body":1}')->willReturn(
 			['reference' => 'REF-1', 'status' => 'betaald', 'actualPaymentDate' => $paymentDate, 'bankReference' => 'B-9', 'payableId' => '']
 		);
@@ -64,7 +64,7 @@ final class PayoutCallbackFieldsTest extends TestCase {
 	 */
 	public function testThePaymentDateIsParsedThroughTheWritePath(): void {
 		$paid = new DateTimeImmutable('2026-11-20');
-		$dates = $this->createMock(originalClassName: CaseDateNormaliserInterface::class);
+		$dates = $this->createMock(CaseDateNormaliserInterface::class);
 		$dates->expects($this->once())->method('parse')->with('2026-11-20', 'actualPaymentDate')->willReturn($paid);
 
 		$fields = (new PayoutCallbackFields(callback: $this->reader(paymentDate: '2026-11-20'), dates: $dates))->read(rawBody: '{"body":1}');
@@ -80,7 +80,7 @@ final class PayoutCallbackFieldsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoPaymentDateIsNull(): void {
-		$dates = $this->createMock(originalClassName: CaseDateNormaliserInterface::class);
+		$dates = $this->createMock(CaseDateNormaliserInterface::class);
 		$dates->expects($this->never())->method('parse');
 
 		$fields = (new PayoutCallbackFields(callback: $this->reader(paymentDate: ''), dates: $dates))->read(rawBody: '{"body":1}');
@@ -94,7 +94,7 @@ final class PayoutCallbackFieldsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMalformedDateOrBodyIsA400(): void {
-		$dates = $this->createMock(originalClassName: CaseDateNormaliserInterface::class);
+		$dates = $this->createMock(CaseDateNormaliserInterface::class);
 		$dates->method('parse')->willThrowException(new InvalidArgumentException(message: 'actualPaymentDate is not a date'));
 		$badDate = (new PayoutCallbackFields(callback: $this->reader(paymentDate: 'gisteren'), dates: $dates))->read(rawBody: '{"body":1}');
 
@@ -102,7 +102,7 @@ final class PayoutCallbackFieldsTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $badDate->getStatus());
 		$this->assertSame(expected: ['message' => 'actualPaymentDate is not a date'], actual: $badDate->getData());
 
-		$reader = $this->createMock(originalClassName: SignedPayoutCallbackInterface::class);
+		$reader = $this->createMock(SignedPayoutCallbackInterface::class);
 		$reader->method('read')->willThrowException(new InvalidArgumentException(message: 'Invalid JSON body'));
 		$badBody = (new PayoutCallbackFields(callback: $reader, dates: $dates))->read(rawBody: 'not json');
 

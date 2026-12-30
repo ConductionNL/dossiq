@@ -12,6 +12,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Planninq;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The case declares planninq's projects leaf (dossiq#3190).

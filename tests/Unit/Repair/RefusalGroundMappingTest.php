@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\RefusalGroundMapping;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Unit tests for RefusalGroundMapping.
- *
- * @covers \OCA\Dossiq\Repair\RefusalGroundMapping
  */
+#[CoversClass(\OCA\Dossiq\Repair\RefusalGroundMapping::class)]
 class RefusalGroundMappingTest extends TestCase {
 
 	/**

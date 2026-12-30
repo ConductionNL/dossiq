@@ -29,19 +29,20 @@ use OCA\Dossiq\Service\Registrar\BrkRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The Brk seam binds the API adapter in test and live mode and the log adapter otherwise.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Registrar\BrkRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\IntegrationMode::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\Brk\BrkApiAdapter::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\Brk\LogBrkAdapter::class)]
-#[CoversClass(\OCA\Dossiq\Service\Registrar\BrkRegistrar::class)]
 class BrkRegistrarTest extends TestCase {
 
 	/**

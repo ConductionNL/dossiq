@@ -37,6 +37,7 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\RetireImapCredentials;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -44,10 +45,10 @@ use RuntimeException;
 /**
  * Covers the deletion, the key it keeps, both namespaces, and the failure path.
  *
- * @covers \OCA\Dossiq\Repair\RetireImapCredentials
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Repair\RetireImapCredentials::class)]
 final class RetireImapCredentialsTest extends TestCase {
 
 	/**

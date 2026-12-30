@@ -28,20 +28,21 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\ProcessMining\WorkingClock;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The working clock, its degraded posture, and the names of both.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
 #[CoversClass(\OCA\Dossiq\Service\ProcessMining\WorkingClock::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
 class WorkingClockTest extends TestCase {
 	/**
 	 * A container that has never heard of the engine.

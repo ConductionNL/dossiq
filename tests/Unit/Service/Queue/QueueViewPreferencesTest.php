@@ -24,19 +24,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Queue\QueueViewPreferences;
 use OCP\Config\IUserConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for QueueViewPreferences.
  *
  * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\QueueViewPreferences::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
 class QueueViewPreferencesTest extends TestCase {
 
 	/**

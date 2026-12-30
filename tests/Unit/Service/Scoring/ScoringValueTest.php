@@ -25,11 +25,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Scoring;
 
 use OCA\Dossiq\Service\Scoring\ScoringValue;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The values a scoring formula reads: case answers, ids, labels and prices.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Scoring\ScoringValue::class)]
 class ScoringValueTest extends TestCase {

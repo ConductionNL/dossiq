@@ -31,24 +31,24 @@ use OCA\Dossiq\Controller\RoutingController;
 use OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator;
 use OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration;
 use OCA\Dossiq\Service\Grant\GrantService;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every copy reads the same rows from the same stored value.
  *
  * @spec openspec/specs/case-management/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[CoversClass(\OCA\Dossiq\Controller\RoutingController::class)]
 #[CoversClass(\OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration::class)]
 #[CoversClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 class RowListCopiesTest extends TestCase {
 	/**
 	 * Every copy, crossed with every kind of stored value.

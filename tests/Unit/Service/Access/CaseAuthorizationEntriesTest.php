@@ -17,14 +17,17 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\CaseAuthorizationEntries;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Access\CaseAuthorizationEntries
- * @uses \OCA\Dossiq\Service\Access\CaseTeamAccessRules
  *
  * @spec openspec/specs/case-access-control/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseAuthorizationEntries::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamAccessRules::class)]
 class CaseAuthorizationEntriesTest extends TestCase {
 
 	/**
@@ -70,9 +73,8 @@ class CaseAuthorizationEntriesTest extends TestCase {
 	 * @param bool  $expected Whether it is a team rule.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider teamShapes
 	 */
+	#[DataProvider('teamShapes')]
 	public function testIsTeamRule(mixed $entry, bool $expected): void {
 		$this->assertSame(expected: $expected, actual: $this->entries->isTeamRule(entry: $entry));
 	}//end testIsTeamRule()

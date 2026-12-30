@@ -40,21 +40,19 @@ use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCA\Dossiq\Service\Starter\StarterStore;
 use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
 use OCP\EventDispatcher\Event;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every copy answers the same row for the same result.
  *
  * @spec openspec/specs/case-management/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Workflow\DefinitionRows::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\DossierCompiler::class)]
 #[CoversClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
 #[CoversClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
@@ -63,6 +61,8 @@ use stdClass;
 #[CoversClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
 #[CoversClass(\OCA\Dossiq\Service\Relation\CaseRelationStore::class)]
 #[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefinitionRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class ResultRowCopiesTest extends TestCase {
 	/**
 	 * Every class carrying a copy, crossed with every kind of result.

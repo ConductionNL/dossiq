@@ -31,14 +31,18 @@ use OCA\Dossiq\Service\Starter\ShippedConfigurationService;
 use OCA\Dossiq\Service\Starter\ShippedFingerprint;
 use OCA\Dossiq\Service\Starter\ShippedSets;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for ShippedConfigurationService::refreshRows() on a protected schema.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedConfigurationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedRowAdopter::class)]
+#[CoversClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\ShippedFingerprint::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\ShippedSets::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\ShippedLedgerTargets::class)]
@@ -47,9 +51,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\InstalledSetVersions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedConfigurationService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedRowAdopter::class)]
-#[CoversClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
 class PackageRowRefreshAsSystemTest extends TestCase {
 
 	private const CASE_ID = 'e0b306d2-c523-5938-9b5c-3474d292dc01';
@@ -86,12 +87,14 @@ class PackageRowRefreshAsSystemTest extends TestCase {
 		$case = ['id' => self::CASE_ID, 'title' => 'Melding Jeugdwet gezin Oosthaven', 'assignee' => 'fatma.kaya'];
 		$this->harness->seed(schema: 'case', uuid: self::CASE_ID, row: $case);
 		$this->shipped->stamp(
-			set: 'jeugdwet',
-			targetSchema: 'case',
-			targetObject: self::CASE_ID,
-			object: $case,
-			version: '1.0.0',
-			shipped: ['title' => 'Melding Jeugdwet gezin Oosthaven', 'assignee' => 'fatma.kaya'],
+			row: [
+				'set' => 'jeugdwet',
+				'targetSchema' => 'case',
+				'targetObject' => self::CASE_ID,
+				'object' => $case,
+				'version' => '1.0.0',
+				'shipped' => ['title' => 'Melding Jeugdwet gezin Oosthaven', 'assignee' => 'fatma.kaya'],
+			]
 		);
 		$this->harness->register->refusedToCaller = ['case'];
 	}//end setUp()

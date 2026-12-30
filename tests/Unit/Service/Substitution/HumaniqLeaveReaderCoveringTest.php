@@ -27,18 +27,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Substitution;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Substitution\HumaniqLeaveReader;
 use OCP\App\IAppManager;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for HumaniqLeaveReader::approvedLeaveCovering() when humaniq answers.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Substitution\HumaniqLeaveReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Substitution\HumaniqLeaveReader::class)]
 final class HumaniqLeaveReaderCoveringTest extends TestCase {
 
 	/**

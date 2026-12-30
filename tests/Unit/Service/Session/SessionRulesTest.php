@@ -26,12 +26,12 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Session\SessionDefinition;
 use OCA\Dossiq\Service\Session\SessionRules;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
 #[CoversClass(\OCA\Dossiq\Service\Session\SessionRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
 class SessionRulesTest extends TestCase {
 
 	/**

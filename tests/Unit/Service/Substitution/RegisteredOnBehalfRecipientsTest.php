@@ -19,6 +19,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientResolverInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Substitution\RegisteredOnBehalfRecipients::class)]
 final class RegisteredOnBehalfRecipientsTest extends TestCase {
@@ -30,7 +31,7 @@ final class RegisteredOnBehalfRecipientsTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function substitution(array $data): ObjectEntity {
-		$object = $this->createMock(originalClassName: ObjectEntity::class);
+		$object = $this->createMock(ObjectEntity::class);
 		$object->method('getObject')->willReturn($data);
 
 		return $object;

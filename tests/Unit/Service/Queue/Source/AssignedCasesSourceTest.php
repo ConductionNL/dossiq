@@ -16,19 +16,19 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Queue\Source\AssignedCasesSource;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\DayCount;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\AssignedCasesSource::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\RegisterBackedSource::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReadsQueueCaseSchema::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Queue\Source\AssignedCasesSource::class)]
-#[CoversClass(\OCA\Dossiq\Service\Queue\Source\RegisterBackedSource::class)]
 class AssignedCasesSourceTest extends TestCase {
 	use PersonalSourcesL10n;
 
@@ -46,7 +46,7 @@ class AssignedCasesSourceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 	}//end setUp()
 
 	/**
@@ -171,7 +171,7 @@ class AssignedCasesSourceTest extends TestCase {
 		$waiting = $this->source()->itemsFor('alice')[0]->waiting;
 
 		$this->assertSame(expected: ['applicant', '2000-01-01', 1], actual: [$waiting['on'], $waiting['since'], $waiting['chases']]);
-		$this->assertGreaterThan(expected: 9000, actual: $waiting['days']);
+		$this->assertGreaterThan(9000, actual: $waiting['days']);
 	}//end testAPausedCaseCarriesItsWaitingFactsIntoTheRow()
 
 	/**

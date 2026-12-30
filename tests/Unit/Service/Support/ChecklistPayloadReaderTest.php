@@ -25,11 +25,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\ChecklistPayloadReader;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for the checklist payload shape rules.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Support\ChecklistPayloadReader::class)]
 class ChecklistPayloadReaderTest extends TestCase {

@@ -25,18 +25,19 @@ use OCA\Dossiq\Service\Queue\PersonalQueueService;
 use OCA\Dossiq\Service\Queue\QueueOrdering;
 use OCA\Dossiq\Service\Queue\QueueSourceCatalogue;
 use OCA\Dossiq\Service\Queue\QueueViewPreferences;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Grouped by priority, an item without one is "normal"; grouped by term, an item
  * without a deadline tier is "normal"; groups keep the order items arrive in.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\PersonalQueueService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\PersonalQueueRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\QueueItemLifecycle::class)]
-#[CoversClass(\OCA\Dossiq\Service\Queue\PersonalQueueService::class)]
 class PersonalQueueGroupingTest extends TestCase {
 
 	/**

@@ -25,21 +25,21 @@ use OCA\Dossiq\Service\Obligations\ObligationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  *
  * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Obligations\IntakeObligationHolder::class)]
-#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
 #[CoversClass(\OCA\Dossiq\Service\Obligations\IntakeObligations::class)]
 #[CoversClass(\OCA\Dossiq\Service\Obligations\IntakeObligationCase::class)]
 #[CoversClass(\OCA\Dossiq\Service\Obligations\IntakeObligationKinds::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\IntakeObligationHolder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
 class IntakeObligationsTest extends TestCase {
 
 	/**

@@ -33,13 +33,16 @@ use OCA\Dossiq\Service\Status\StatusDwellService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Golden test for ProcessMiningService::getReport() over seeded stores.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMiningService::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\ProcessMiningAnalysers::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\DwellWindow::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\CaseDwell::class)]
@@ -58,8 +61,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\DwellHeatmap::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\ProcessMiningService::class)]
-#[CoversClass(\OCA\Dossiq\Service\ProcessMining\ProcessMiningAnalysers::class)]
 class ProcessMiningServiceGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MatchesGoldenFiles;
@@ -80,7 +81,7 @@ class ProcessMiningServiceGoldenTest extends TestCase {
 			}
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -94,7 +95,7 @@ class ProcessMiningServiceGoldenTest extends TestCase {
 		);
 
 		$dates = $this->caseDatesFrozenAt();
-		$held = new StatusDwellService(calendar: $this->createMock(originalClassName: WorkingDayCalculator::class), dates: $dates);
+		$held = new StatusDwellService(calendar: $this->createMock(WorkingDayCalculator::class), dates: $dates);
 		$service = new ProcessMiningService(
 			dataLoader: new ProcessMiningDataLoader(settingsService: $settings),
 			analysers: new ProcessMiningAnalysers(
@@ -214,7 +215,7 @@ class ProcessMiningServiceGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutAnIdIsLeftOut(): void {
-		$loader = $this->createMock(originalClassName: ProcessMiningDataLoader::class);
+		$loader = $this->createMock(ProcessMiningDataLoader::class);
 		$loader->method('loadCases')->willReturn([
 			['id' => '', 'caseType' => 'ct-1', 'endDate' => '2026-03-20T17:00:00+00:00'],
 			['caseType' => 'ct-1'],

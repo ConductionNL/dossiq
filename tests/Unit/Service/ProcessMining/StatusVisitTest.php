@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\ProcessMining;
 use OCA\Dossiq\Service\ProcessMining\StatusVisit;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\ProcessMining\StatusVisit::class)]
 class StatusVisitTest extends TestCase {

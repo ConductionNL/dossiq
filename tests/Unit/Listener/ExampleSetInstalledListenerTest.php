@@ -115,9 +115,9 @@ namespace OCA\Dossiq\Tests\Unit\Listener {
 		 * @return void
 		 */
 		protected function setUp(): void {
-			$this->grants = $this->createMock(originalClassName: CaseRecordGrantsBackfillInterface::class);
-			$this->tenants = $this->createMock(originalClassName: TenantServiceInterface::class);
-			$lookup = $this->createMock(originalClassName: CaseRecordLookup::class);
+			$this->grants = $this->createMock(CaseRecordGrantsBackfillInterface::class);
+			$this->tenants = $this->createMock(TenantServiceInterface::class);
+			$lookup = $this->createMock(CaseRecordLookup::class);
 			$lookup->method('everyRowOf')->willReturnCallback(
 				function (string $schema): array {
 					if ($schema === 'tenantQuota') {
@@ -131,7 +131,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener {
 				grants: $this->grants,
 				tenants: $this->tenants,
 				lookup: $lookup,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			);
 		}//end setUp()
 

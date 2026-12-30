@@ -92,26 +92,54 @@ class MandaatCsvParser {
 			return [];
 		}
 
-		$header = str_getcsv($lines[0], ',', '"', '');
+		$header = $this->readHeader(line: (string)$lines[0]);
+
+		$rows = [];
+		foreach (array_slice($lines, 1) as $line) {
+			$line = trim((string)$line);
+			if ($line !== '') {
+				$rows[] = $this->readRow(line: $line, header: $header);
+			}
+		}
+
+		return $rows;
+	}//end parse()
+
+	/**
+	 * Read the header row and check it carries every required column.
+	 *
+	 * @param string $line The first CSV line.
+	 *
+	 * @return array<int, string> The column names.
+	 *
+	 * @throws RuntimeException When a required column is missing from the header.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-04-decidesk-import/tasks.md
+	 */
+	private function readHeader(string $line): array {
+		$header = str_getcsv($line, ',', '"', '');
 		$missing = array_diff(self::REQUIRED_COLUMNS, $header);
 		if (count($missing) > 0) {
 			throw new RuntimeException('Missing required CSV columns: ' . implode(', ', $missing));
 		}
 
-		$rows = [];
-		$lineCount = count($lines);
-		for ($i = 1; $i < $lineCount; $i++) {
-			$line = trim((string)$lines[$i]);
-			if ($line === '') {
-				continue;
-			}
+		return $header;
+	}//end readHeader()
 
-			$values = str_getcsv($line, ',', '"', '');
-			$rows[] = array_combine($header, array_pad($values, count($header), ''));
-		}
-
-		return $rows;
-	}//end parse()
+	/**
+	 * Read one data line into a row keyed by the header, padding short lines.
+	 *
+	 * @param string             $line   A non-empty CSV data line.
+	 * @param array<int, string> $header The column names.
+	 *
+	 * @return array<string, string> The row keyed by header name.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-04-decidesk-import/tasks.md
+	 */
+	private function readRow(string $line, array $header): array {
+		$values = str_getcsv($line, ',', '"', '');
+		return array_combine($header, array_pad($values, count($header), ''));
+	}//end readRow()
 
 	/**
 	 * Parse a boolean from CSV text.

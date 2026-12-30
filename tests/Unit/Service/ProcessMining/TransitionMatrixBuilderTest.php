@@ -30,14 +30,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\ProcessMining;
 
 use OCA\Dossiq\Service\ProcessMining\TransitionMatrixBuilder;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\TransitionMatrixBuilder::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\StatusLabels::class)]
-#[CoversClass(\OCA\Dossiq\Service\ProcessMining\TransitionMatrixBuilder::class)]
 class TransitionMatrixBuilderTest extends TestCase {
 
 	private TransitionMatrixBuilder $builder;

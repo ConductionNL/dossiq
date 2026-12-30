@@ -42,8 +42,6 @@ use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCP\IGroupManager;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesStatusDeclarations;
 use OCA\Dossiq\Tests\Support\MakesTransitionDeclarations;
@@ -51,6 +49,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Minimal OpenRegister ObjectService shape used by StatusTransitionService.
@@ -64,7 +64,9 @@ interface ReplayObjectServiceStub {
 
 /**
  * Regression tests for StatusTransitionService::replay().
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusPanel::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionAsk::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionStep::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\CaseDeclarations::class)]
@@ -87,7 +89,6 @@ interface ReplayObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\Transitions\FreeFormMove::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionLabel::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusPanel::class)]
 class StatusTransitionServiceReplayRegressionTest extends TestCase {
 
 	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
@@ -128,12 +129,12 @@ class StatusTransitionServiceReplayRegressionTest extends TestCase {
 			specReader: new TransitionSpecReader(),
 			userSession: $this->createMock(IUserSession::class),
 			logger: $this->logger,
-			processOwnedStatus: $this->createMock(originalClassName: ProcessOwnedStatusRule::class),
+			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: new CaseDeclarations(
 				statuses: $this->undeclaredStatuses(),
 				moves: $this->undeclaredTransitions(),
 				offered: $this->offeredTransitions(
-					guards: $this->createMock(originalClassName: GuardRegistry::class),
+					guards: $this->createMock(GuardRegistry::class),
 					reader: new TransitionSpecReader(),
 					statuses: $this->undeclaredStatuses(),
 				),

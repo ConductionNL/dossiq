@@ -31,14 +31,14 @@ use OCA\Dossiq\Repair\PinCaseTypesAsViews;
 use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Without case types there is nothing to carry over, and no user is visited.
- *
- * @covers \OCA\Dossiq\Repair\PinCaseTypesAsViews
  */
+#[CoversClass(\OCA\Dossiq\Repair\PinCaseTypesAsViews::class)]
 class PinCaseTypesAsViewsCoverageTest extends TestCase {
 
 	/**
@@ -47,22 +47,22 @@ class PinCaseTypesAsViewsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyRegisterCarriesNothingOver(): void {
-		$menu = $this->createMock(originalClassName: MenuCaseTypesServiceInterface::class);
+		$menu = $this->createMock(MenuCaseTypesServiceInterface::class);
 		$menu->expects($this->once())->method('visibleCaseTypes')->willReturn([]);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->expects($this->never())->method($this->anything());
-		$views = $this->createMock(originalClassName: CaseTypeViewsInterface::class);
+		$views = $this->createMock(CaseTypeViewsInterface::class);
 		$views->expects($this->never())->method($this->anything());
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('PinCaseTypesAsViews: no case types yet; nothing to carry over.');
 
 		$step = new PinCaseTypesAsViews(
-			config: $this->createMock(originalClassName: IConfig::class),
+			config: $this->createMock(IConfig::class),
 			userManager: $users,
 			menuCaseTypes: $menu,
 			caseTypeViews: $views,
-			settings: $this->createMock(originalClassName: SettingsServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			settings: $this->createMock(SettingsServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: 'Add the case types each user pinned to their menu views', actual: $step->getName());

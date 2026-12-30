@@ -14,13 +14,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Exposes the trait's protected seam to the test.
@@ -78,6 +78,7 @@ class PatchingHost {
 
 /**
  * The PATCH seam behind every partial write in lib/.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class PatchObjectAsArrayTest extends TestCase {

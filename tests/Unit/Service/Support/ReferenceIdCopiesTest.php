@@ -36,20 +36,19 @@ use OCA\Dossiq\Service\CasePriorityService;
 use OCA\Dossiq\Service\CaseType\PortalWithdrawalTarget;
 use OCA\Dossiq\Service\Relation\CaseRelationCodec;
 use OCA\Dossiq\Service\Term\TermCaseTypeResolver;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every copy reads the same id from the same reference.
  *
  * @spec openspec/specs/case-management/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[CoversClass(\OCA\Dossiq\Listener\CaseInheritedDeadlineListener::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Support\InheritedCaseDeadline::class)]
 #[CoversClass(\OCA\Dossiq\Listener\CaseTypeParentCycleListener::class)]
@@ -59,6 +58,7 @@ use stdClass;
 #[CoversClass(\OCA\Dossiq\Service\CaseType\PortalWithdrawalTarget::class)]
 #[CoversClass(\OCA\Dossiq\Service\Relation\CaseRelationCodec::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\TermCaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 class ReferenceIdCopiesTest extends TestCase {
 	/**
 	 * Every class carrying a copy, crossed with every kind of reference.

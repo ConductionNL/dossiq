@@ -18,12 +18,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\TemplateLibraryService
- * @uses \OCA\Dossiq\Service\TemplateLibrary\TemplateActivation
- * @uses \OCA\Dossiq\Service\TemplateLibrary\TemplateRows
- */
+#[CoversClass(\OCA\Dossiq\Service\TemplateLibraryService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TemplateLibrary\TemplateActivation::class)]
+#[UsesClass(\OCA\Dossiq\Service\TemplateLibrary\TemplateRows::class)]
 class TemplateActivationRollbackTest extends TestCase {
 
 	/**

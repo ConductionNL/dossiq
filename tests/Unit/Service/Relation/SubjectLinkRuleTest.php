@@ -28,15 +28,17 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IL10N;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A subject already held elsewhere, a subject cycle, and the links that pass.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Relation\SubjectLinkRule::class)]
 #[UsesClass(\OCA\Dossiq\Service\Notice\CaseActNotices::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationCodec::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationStore::class)]
@@ -49,7 +51,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
-#[CoversClass(\OCA\Dossiq\Service\Relation\SubjectLinkRule::class)]
 class SubjectLinkRuleTest extends TestCase {
 
 	private function store(FakeObjectService $objects): CaseRelationStore {

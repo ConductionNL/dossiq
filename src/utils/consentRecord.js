@@ -74,24 +74,45 @@ export function consentParties(parties) {
  */
 export function consentFormProblem(form) {
 	const value = form || {}
+	return consentPieceProblem(value) || consentPurposeProblem(value) || consentPeriodProblem(value)
+}
+
+/**
+ * The first missing piece among the grantor and the parties, or ''.
+ *
+ * @param {object} value The consent form.
+ * @return {string} The rule id of the first missing piece.
+ */
+function consentPieceProblem(value) {
 	if (!/^\d{9}$/.test(String(value.grantedByBsn ?? '').trim())) {
 		return 'bsn'
 	}
-	if (consentParties(value.parties).length === 0) {
-		return 'party'
-	}
-	if (String(value.purpose ?? '').trim() === '') {
-		return 'purpose'
-	}
+	return consentParties(value.parties).length === 0 ? 'party' : ''
+}
+
+/**
+ * 'purpose' when the form states no purpose, else ''.
+ *
+ * @param {object} value The consent form.
+ * @return {string} The rule id, or ''.
+ */
+function consentPurposeProblem(value) {
+	return String(value.purpose ?? '').trim() === '' ? 'purpose' : ''
+}
+
+/**
+ * The problem with the period: no start day, or an end day before the start, or ''.
+ *
+ * @param {object} value The consent form.
+ * @return {string} The rule id of the problem.
+ */
+function consentPeriodProblem(value) {
 	const from = isoDay(value.from)
 	if (from === '') {
 		return 'from'
 	}
 	const until = isoDay(value.until)
-	if (until !== '' && until < from) {
-		return 'until'
-	}
-	return ''
+	return until !== '' && until < from ? 'until' : ''
 }
 
 /**

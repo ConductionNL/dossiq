@@ -27,14 +27,15 @@ use OCA\Dossiq\Service\Objection\CommitteeDelegationService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Golden test for CommitteeDelegationService::ensureGovernanceBody(): the answer or refusal, the command and the logs.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Objection\CommitteeDelegationService::class)]
 class CommitteeDelegationServiceGoldenTest extends TestCase {
@@ -71,7 +72,7 @@ class CommitteeDelegationServiceGoldenTest extends TestCase {
 		};
 
 		$commands = [];
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (Event $event) use (&$commands, $world): void {
 				$commands[] = $event;

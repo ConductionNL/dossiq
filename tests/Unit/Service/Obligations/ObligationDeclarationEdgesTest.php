@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Obligations;
 use OCA\Dossiq\Service\Obligations\ObligationDeclaration;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A declaration in an unexpected shape reads as the safe default, never as an error.

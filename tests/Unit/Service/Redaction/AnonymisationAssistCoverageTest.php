@@ -29,14 +29,14 @@ use OCA\Dossiq\Service\AiService;
 use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
 use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Review\DocumentAssessments;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\Redaction\RulesFloorProposal::class)]
 #[CoversClass(\OCA\Dossiq\Service\Redaction\AnonymisationAssist::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RulesFloorProposal::class)]
 class AnonymisationAssistCoverageTest extends TestCase {
 
 	/**
@@ -66,14 +66,14 @@ class AnonymisationAssistCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->aiService = $this->createMock(originalClassName: AiService::class);
-		$this->hermiq    = $this->createMock(originalClassName: HermiqAnonymisationClient::class);
+		$this->aiService = $this->createMock(AiService::class);
+		$this->hermiq    = $this->createMock(HermiqAnonymisationClient::class);
 		$this->service   = new AnonymisationAssist(
 			aiService: $this->aiService,
-			auditService: $this->createMock(originalClassName: AiAuditService::class),
+			auditService: $this->createMock(AiAuditService::class),
 			hermiqClient: $this->hermiq,
-			assessmentService: $this->createMock(originalClassName: DocumentAssessments::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			assessmentService: $this->createMock(DocumentAssessments::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()
 

@@ -32,11 +32,11 @@ use OCA\Dossiq\Listener\Registrar\ListenerRegistrar;
 use OCA\Dossiq\Tests\Support\InMemoryEventDispatcher;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\Registrar\CrossAppListenerRegistrar
- */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CrossAppListenerRegistrar::class)]
 class CrossAppListenerRegistrarTest extends TestCase {
 
 	/**
@@ -192,9 +192,8 @@ class CrossAppListenerRegistrarTest extends TestCase {
 	 * @param string $listener The dossiq listener class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider portalFacts
 	 */
+	#[DataProvider('portalFacts')]
 	public function testBothPortalFactsAreBoundWherePortaliqIsPresent(string $event, string $listener): void {
 		$this->assertTrue(class_exists($event), $event . ' must be loadable in the test env for this to prove anything');
 
@@ -250,9 +249,8 @@ class CrossAppListenerRegistrarTest extends TestCase {
 	 * @param string $event    The other app's event class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider crossAppEvents
 	 */
+	#[DataProvider('crossAppEvents')]
 	public function testTheListenerIsRegisteredByNameWithoutAGuard(string $listener, string $event): void {
 		$source = $this->source(class: CrossAppListenerRegistrar::class);
 		$short = substr($listener, (strrpos($listener, '\\') + 1));
@@ -286,9 +284,8 @@ class CrossAppListenerRegistrarTest extends TestCase {
 	 * @param string $event    The other app's event class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider crossAppEvents
 	 */
+	#[DataProvider('crossAppEvents')]
 	public function testTheRealEventReachesItsListener(string $listener, string $event): void {
 		$this->assertTrue(class_exists($event), $event . ' needs a contract-exact stub in tests/Stubs, loaded by tests/bootstrap.php');
 
@@ -363,9 +360,8 @@ class CrossAppListenerRegistrarTest extends TestCase {
 	 * @param string $needle The spelling that must still appear.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider crossAppSpellings
 	 */
+	#[DataProvider('crossAppSpellings')]
 	public function testBothCrossAppRegistrationsSurvivedTheMove(string $needle): void {
 		$this->assertStringContainsString(
 			needle: $needle,
@@ -409,6 +405,47 @@ class CrossAppListenerRegistrarTest extends TestCase {
 	}//end source()
 
 	/**
+	 * Every portal and OpenRegister seam reaches its dossiq listener, on the
+	 * event it names and by name: the pairs the registrar registers from its
+	 * table, one per row.
+	 *
+	 * @param string $event    The event class, by name.
+	 * @param string $listener The dossiq listener, by name.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('portalSeams')]
+	public function testEveryPortalSeamReachesItsListener(string $event, string $listener): void {
+		$registered = $this->registrations(registrar: new CrossAppListenerRegistrar());
+
+		$this->assertContains(
+			needle: $listener,
+			haystack: ($registered[$event] ?? []),
+			message: $listener . ' is not registered on ' . $event
+		);
+	}//end testEveryPortalSeamReachesItsListener()
+
+	/**
+	 * The portal and OpenRegister seams, as event and listener names.
+	 *
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public static function portalSeams(): array {
+		return [
+			'portal write' => ['OCA\Portaliq\Event\PortalClientWriteEvent', 'OCA\Dossiq\Listener\PortalClientWriteListener'],
+			'contact details' => ['OCA\Portaliq\Event\PortalContactDetailsChangedEvent', 'OCA\Dossiq\Listener\PortalContactDetailsChangedListener'],
+			'withdrawal' => ['OCA\Portaliq\Event\PortalClientWithdrawalEvent', 'OCA\Dossiq\Listener\PortalClientWithdrawalListener'],
+			'reporter revealed' => ['OCA\Portaliq\Event\PortalReportRevealedEvent', 'OCA\Dossiq\Listener\PortalReportRevealedListener'],
+			'satisfaction' => ['OCA\OpenRegister\Event\ObjectUpdatedEvent', 'OCA\Dossiq\Listener\CaseCompletedSatisfactionListener'],
+			'message moment' => ['OCA\OpenRegister\Event\ObjectUpdatedEvent', 'OCA\Dossiq\Listener\MessageTemplateMomentListener'],
+			'requester created' => ['OCA\OpenRegister\Event\ObjectCreatedEvent', 'OCA\Dossiq\Listener\RequesterRegistrySubscriptionListener'],
+			'requester updated' => ['OCA\OpenRegister\Event\ObjectUpdatedEvent', 'OCA\Dossiq\Listener\RequesterRegistrySubscriptionListener'],
+			'report received' => ['OCA\OpenRegister\Event\ObjectCreatedEvent', 'OCA\Dossiq\Listener\PortalReportReceivedListener'],
+			'example set' => ['OCA\OpenRegister\Event\ExampleSetInstalledEvent', 'OCA\Dossiq\Listener\ExampleSetInstalledListener'],
+		];
+	}//end portalSeams()
+
+	/**
 	 * Run a registrar over a recording context.
 	 *
 	 * @param object $registrar The registrar to run.
@@ -417,7 +454,7 @@ class CrossAppListenerRegistrarTest extends TestCase {
 	 */
 	private function registrations(object $registrar): array {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[ltrim($event, '\\')][] = $listener;

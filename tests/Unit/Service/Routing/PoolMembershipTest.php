@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Routing;
 use OCA\Dossiq\Service\Routing\PoolMembership;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Routing\PoolMembership::class)]
 class PoolMembershipTest extends TestCase {

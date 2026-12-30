@@ -40,15 +40,17 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for BrcDecisionDeletion.
  *
- * @covers \OCA\Dossiq\Service\Zgw\BrcDecisionDeletion
- * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDecisionDeletion::class)]
+#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
 final class BrcDecisionDeletionTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -124,7 +126,7 @@ final class BrcDecisionDeletionTest extends TestCase {
 	 * @return ZgwServiceInterface
 	 */
 	private function zgw(array $ruleResult, array &$validated): ZgwServiceInterface {
-		$rules = $this->createMock(originalClassName: ZgwBusinessRulesServiceInterface::class);
+		$rules = $this->createMock(ZgwBusinessRulesServiceInterface::class);
 		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			static function (mixed ...$args) use ($ruleResult, &$validated): array {
 				$validated[] = $args;
@@ -132,7 +134,7 @@ final class BrcDecisionDeletionTest extends TestCase {
 			}
 		));
 
-		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->resourcesOf($zgw)->method('rules')->willReturn($rules);
 		$this->answersOf($zgw)->method('validationError')->willReturnCallback(static fn (array $result): array => ['invalid' => $result['detail']]);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc.example/zgw/besluiten/v1/besluiten');
@@ -154,11 +156,11 @@ final class BrcDecisionDeletionTest extends TestCase {
 	public function testAnAllowedBesluitTakesItsOiosAlong(): void {
 		$validated = [];
 		$store = $this->store(found: ['id' => 'b-1', 'title' => 'B-1']);
-		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
+		$sync = $this->createMock(BrcCrossRegisterSyncInterface::class);
 		$sync->expects($this->once())->method('deleteOiosForDecision')->with('https://nc.example/zgw/besluiten/v1/besluiten/b-1');
 		$deletion = new BrcDecisionDeletion(zgwService: $this->zgw(ruleResult: ['valid' => true], validated: $validated), sync: $sync, logger: $this->createMock(LoggerInterface::class));
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 
 		$refusal = $deletion->delete(objectService: $store, mappingConfig: self::MAPPING, uuid: 'b-1', request: $request);
 
@@ -178,11 +180,11 @@ final class BrcDecisionDeletionTest extends TestCase {
 	public function testARefusedDeleteDeletesNothing(): void {
 		$validated = [];
 		$store = $this->store(found: ['id' => 'b-1']);
-		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
+		$sync = $this->createMock(BrcCrossRegisterSyncInterface::class);
 		$sync->expects($this->never())->method('deleteOiosForDecision');
 		$zgw = $this->zgw(ruleResult: ['valid' => false, 'status' => 400, 'detail' => 'nee'], validated: $validated);
 		$deletion = new BrcDecisionDeletion(zgwService: $zgw, sync: $sync, logger: $this->createMock(LoggerInterface::class));
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 
 		$refusal = $deletion->delete(objectService: $store, mappingConfig: self::MAPPING, uuid: 'b-1', request: $request);
 
@@ -198,9 +200,9 @@ final class BrcDecisionDeletionTest extends TestCase {
 	public function testAMissingOrUnreadableBesluitIsNotDeleted(): void {
 		$validated = [];
 		$zgw = $this->zgw(ruleResult: ['valid' => true], validated: $validated);
-		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
+		$sync = $this->createMock(BrcCrossRegisterSyncInterface::class);
 		$deletion = new BrcDecisionDeletion(zgwService: $zgw, sync: $sync, logger: $this->createMock(LoggerInterface::class));
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 
 		$missing = $deletion->delete(objectService: $this->store(found: null), mappingConfig: self::MAPPING, uuid: 'b-1', request: $request);
 		$unreadable = $deletion->delete(

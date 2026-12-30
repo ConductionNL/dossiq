@@ -24,16 +24,17 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck;
 use OCP\IL10N;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Wiring of the background service account.
+ *
  */
-#[UsesClass(\OCA\Dossiq\SetupCheck\SetupOutcome::class)]
 #[CoversClass(\OCA\Dossiq\Repair\CreateBackgroundServiceGroup::class)]
 #[CoversClass(\OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck::class)]
+#[UsesClass(\OCA\Dossiq\SetupCheck\SetupOutcome::class)]
 class BackgroundServiceAccountWiringTest extends TestCase {
 
 	/**
@@ -90,7 +91,7 @@ class BackgroundServiceAccountWiringTest extends TestCase {
 		);
 
 		$written = [
-			'adviesAanvraag',
+			'adviceRequestRecord',
 			'aanvullingsverzoek',
 			'beschikking',
 			'caseBerichtenboxMessage',

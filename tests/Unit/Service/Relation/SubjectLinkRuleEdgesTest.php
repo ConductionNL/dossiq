@@ -28,17 +28,19 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IL10N;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Rows without an id, rows naming the case itself, unreadable cases and cases
  * that link without holding the subject are no holder; a case without a number
  * or title is named by its uuid.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Relation\SubjectLinkRule::class)]
 #[UsesClass(\OCA\Dossiq\Service\Notice\CaseActNotices::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationCodec::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationStore::class)]
@@ -50,7 +52,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
-#[CoversClass(\OCA\Dossiq\Service\Relation\SubjectLinkRule::class)]
 class SubjectLinkRuleEdgesTest extends TestCase {
 
 	/**
@@ -71,26 +72,26 @@ class SubjectLinkRuleEdgesTest extends TestCase {
 	private function rule(array $objects, array $usedBy): SubjectLinkRule {
 		$this->objects = new FakeObjectService(objects: $objects, usedBy: $usedBy);
 
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturn(true);
 		$apps->method('isEnabledForUser')->willReturn(true);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['register' => '5', 'case_schema' => '9'][$key] ?? $default)
 		);
 		$config->method('hasKey')->willReturn(true);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->objects);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$store  = new CaseRelationStore(
 			settingsService: new SettingsService(appConfig: $config, appManager: $apps, container: $container, logger: $logger),
 			logger: $logger
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
 		return new SubjectLinkRule(store: $store, codec: new CaseRelationCodec(), notices: new CaseActNotices(l10n: $l10n));

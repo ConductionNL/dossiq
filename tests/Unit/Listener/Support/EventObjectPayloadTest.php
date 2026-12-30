@@ -33,6 +33,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -74,10 +75,9 @@ class EventObjectPayloadTest extends TestCase {
 	 * @param class-string $class  The listener.
 	 * @param string       $method Its private read.
 	 *
-	 * @dataProvider listeners
-	 *
 	 * @return void
 	 */
+	#[DataProvider('listeners')]
 	public function testTheListenerReadsEveryShape(string $class, string $method): void {
 		$listener = (new ReflectionClass($class))->newInstanceWithoutConstructor();
 		$read = new ReflectionMethod($class, $method);

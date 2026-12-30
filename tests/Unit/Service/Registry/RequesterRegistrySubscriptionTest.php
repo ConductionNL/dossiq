@@ -16,12 +16,12 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * contacts-domain 4.3 (Tier B B22): a case's requester is kept current from
@@ -36,11 +36,11 @@ use RuntimeException;
  *
  * @spec openspec/changes/archive/2026-12-07-contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
  */
+#[CoversClass(\OCA\Dossiq\Service\Registry\RequesterRegistrySubscription::class)]
+#[CoversClass(\OCA\Dossiq\Listener\RequesterRegistrySubscriptionListener::class)]
 #[UsesClass(\OCA\Dossiq\Service\Registry\SubscriptionRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\ObjectSchemaSlugResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
-#[CoversClass(\OCA\Dossiq\Service\Registry\RequesterRegistrySubscription::class)]
-#[CoversClass(\OCA\Dossiq\Listener\RequesterRegistrySubscriptionListener::class)]
 class RequesterRegistrySubscriptionTest extends TestCase {
 
 	/** @var object The registry double. */

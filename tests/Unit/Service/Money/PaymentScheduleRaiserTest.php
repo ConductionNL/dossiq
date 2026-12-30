@@ -31,11 +31,11 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Money\PaymentScheduleRaiser
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- */
+#[CoversClass(\OCA\Dossiq\Service\Money\PaymentScheduleRaiser::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class PaymentScheduleRaiserTest extends TestCase {
 
 	/**
@@ -100,11 +100,11 @@ class PaymentScheduleRaiserTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 
-		$this->payouts = $this->createMock(originalClassName: PayoutRequester::class);
-		$this->logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->payouts = $this->createMock(PayoutRequester::class);
+		$this->logger  = $this->createMock(LoggerInterface::class);
 		$this->raiser  = new PaymentScheduleRaiser(settings: $settings, payouts: $this->payouts, logger: $this->logger);
 	}
 
@@ -132,7 +132,7 @@ class PaymentScheduleRaiserTest extends TestCase {
 	 * @return void
 	 */
 	public function testReturnsZeroWithoutAnObjectService(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$this->payouts->expects($this->never())->method('request');
 
@@ -463,7 +463,7 @@ class PaymentScheduleRaiserTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdvanceWithoutAnObjectServiceThrows(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$raiser = new PaymentScheduleRaiser(settings: $settings, payouts: $this->payouts, logger: $this->logger);
 

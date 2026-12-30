@@ -12,9 +12,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  * An OpenRegister export asked to leave personal data out drops every
  * property carrying `x-openregister-personal: true`. A BSN, a person's name
  * or a personal email address that loses the mark would leak into such an export.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 final class PersonalDataMarksTest extends TestCase {

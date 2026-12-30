@@ -24,6 +24,7 @@ use OCA\Dossiq\Service\Support\ObjectAuditEvents;
 use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 class ObjectAuditEventsTest extends TestCase {

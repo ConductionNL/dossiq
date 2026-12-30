@@ -27,11 +27,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 
 use OCA\Dossiq\Service\Queue\UrgencyProfile;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Lenient parsing, clamping and the derived profiles.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Queue\UrgencyProfile::class)]
 class UrgencyProfileTest extends TestCase {

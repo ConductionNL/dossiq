@@ -23,17 +23,17 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\StepConfigValidator;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * What the validator answers per malformed or dangling config entry.
  *
  * @spec openspec/specs/process-step-configuration/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\StepConfig\EscalationRuleValidator::class)]
 #[CoversClass(\OCA\Dossiq\Service\StepConfigValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\StepConfig\EscalationRuleValidator::class)]
 final class StepConfigValidatorTest extends TestCase {
 	/**
 	 * The path and code of each error, in order.

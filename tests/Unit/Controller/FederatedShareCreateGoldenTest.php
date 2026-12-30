@@ -36,15 +36,16 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Golden test for CaseFederationController::createFederatedShare.
- *
- * @covers \OCA\Dossiq\Controller\CaseFederationController
- * @uses \OCA\Dossiq\Controller\Support\FederatedTokenCalls
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\FederatedTokenCalls::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseFederationController::class)]
 class FederatedShareCreateGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -128,9 +129,9 @@ class FederatedShareCreateGoldenTest extends TestCase {
 			collabService: $this->createMock(CaseCollaborationService::class),
 			userSession: $session,
 			tokens: new FederatedTokenCalls(
-				caseTransferService: $this->createMock(originalClassName: CaseTransferService::class),
-				throttler: $this->createMock(originalClassName: IThrottler::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				caseTransferService: $this->createMock(CaseTransferService::class),
+				throttler: $this->createMock(IThrottler::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 		);
 	}//end controllerFor()

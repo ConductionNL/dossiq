@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\DeclareTimelineKinds;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -105,9 +106,8 @@ class FakeBlockService {
 
 /**
  * Declaring the kinds, twice, and on an instance that has nowhere to put them.
- *
- * @covers \OCA\Dossiq\Repair\DeclareTimelineKinds
  */
+#[CoversClass(\OCA\Dossiq\Repair\DeclareTimelineKinds::class)]
 class DeclareTimelineKindsTest extends TestCase {
 
 	/**

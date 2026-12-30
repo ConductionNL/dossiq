@@ -28,17 +28,17 @@ use JsonSerializable;
 use OCA\Dossiq\Service\CaseSharingService;
 use OCA\Dossiq\Service\Sharing\FederatedShareRequest;
 use OCA\Dossiq\Service\Sharing\FederatedShareSnapshot;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * A snapshot carries only allowed fields the case has and documents on the case, and names its case.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Sharing\FederatedShareRequest::class)]
 #[CoversClass(\OCA\Dossiq\Service\Sharing\FederatedShareSnapshot::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\FederatedShareRequest::class)]
 final class FederatedShareSnapshotTest extends TestCase {
 
 	/**

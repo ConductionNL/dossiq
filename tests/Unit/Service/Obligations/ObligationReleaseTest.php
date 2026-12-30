@@ -38,17 +38,19 @@ use OCA\Dossiq\Service\Obligations\ObligationDeclaration;
 use OCA\Dossiq\Service\Obligations\ObligationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  *
  * @spec openspec/specs/consultation-management/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
+#[CoversMethod(\OCA\Dossiq\Service\ConsultationService::class, 'consultationBlocks')]
+#[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\ConsultationService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
@@ -57,9 +59,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
-#[CoversMethod(\OCA\Dossiq\Service\ConsultationService::class, 'consultationBlocks')]
-#[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
-#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
 class ObligationReleaseTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -79,14 +79,14 @@ class ObligationReleaseTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$settings = $this->createMock(SettingsService::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$repository = new ConsultationRepository(settingsService: $settings, logger: $logger);
 
 		$this->consultations = new ConsultationService(
 			settingsService: $settings,
 			logger: $logger,
-			adviceDelegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			adviceDelegation: $this->createMock(AdviceDelegationService::class),
 			records: new ConsultationRecords(
 				repository: $repository,
 				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),

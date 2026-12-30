@@ -20,14 +20,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
+use OCA\Dossiq\Tests\Unit\Support\RequestWithBody;
 use OCA\Dossiq\Controller\Support\JsonRequestBody;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\JsonRequestBody
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 class JsonRequestBodyTest extends TestCase {
 
 	/**
@@ -38,7 +38,7 @@ class JsonRequestBodyTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(?string $content): IRequest {
-		$request = $this->getMockBuilder(IRequest::class)->addMethods(['getContent'])->getMockForAbstractClass();
+		$request = $this->createMock(RequestWithBody::class);
 		if ($content === null) {
 			$request->method('getContent')->willThrowException(new RuntimeException('closed'));
 

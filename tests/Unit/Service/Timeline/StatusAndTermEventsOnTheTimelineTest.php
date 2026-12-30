@@ -53,6 +53,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Typed stub for the OpenRegister ObjectService as CaseStatusStore calls it.
@@ -87,26 +89,25 @@ interface StatusStoreObjectServiceStub {
 /**
  * Unit tests for the status-change and term-event timeline writers.
  *
- * @covers \OCA\Dossiq\Service\Timeline\StatusMoveEntry
- * @covers \OCA\Dossiq\Service\Timeline\TermEventEntry
- *
- * @uses \OCA\Dossiq\Service\Transitions\CaseStatusStore
- * @uses \OCA\Dossiq\Service\TermService
- * @uses \OCA\Dossiq\Service\Timeline\TimelineKinds
- * @uses \OCA\Dossiq\Service\Transitions\StatusTypeLookup
- * @uses \OCA\Dossiq\Service\CaseTypeResolver
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitStore
- * @uses \OCA\Dossiq\Service\Term\TermDefinitions
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
- * @uses \OCA\Dossiq\Service\Term\TermStarts
- * @uses \OCA\Dossiq\Service\Timeline\TermEventLine
  */
+#[CoversClass(\OCA\Dossiq\Service\Timeline\StatusMoveEntry::class)]
+#[CoversClass(\OCA\Dossiq\Service\Timeline\TermEventEntry::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\TimelineKinds::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusTypeLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\StatusDisplayName::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\TermEventLine::class)]
 class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 
 	/**
@@ -144,10 +145,11 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 				string $caseId,
 				string $kind,
 				string $message,
-				array $fields = [],
-				string $visibility = 'internal',
-				array $relatedCaseIds = [],
+					array $options = [],
 			) use ($answer): string {
+					$fields         = $options['fields'] ?? [];
+					$visibility     = $options['visibility'] ?? 'internal';
+					$relatedCaseIds = $options['relatedCaseIds'] ?? [];
 				$this->seen = compact('caseId', 'kind', 'message', 'fields', 'visibility', 'relatedCaseIds');
 				$this->writes++;
 
@@ -363,11 +365,13 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$service = $this->termService();
 
 		$service->recordEvent(
-			termInstanceId: 'ti-1',
-			type: 'pause',
-			basis: 'AWB 4:5',
-			rationale: 'Aanvulling gevraagd; termijn opgeschort',
-			daysImpact: 14,
+			event: [
+				'termInstanceId' => 'ti-1',
+				'type' => 'pause',
+				'basis' => 'AWB 4:5',
+				'rationale' => 'Aanvulling gevraagd; termijn opgeschort',
+				'daysImpact' => 14,
+			]
 		);
 
 		self::assertSame(1, $this->writes);
@@ -398,11 +402,13 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$service = $this->termService();
 
 		$event = $service->recordEvent(
-			termInstanceId: 'ti-1',
-			type: 'hervat',
-			basis: 'AWB 4:15',
-			rationale: 'Aanvulling ontvangen; termijn hervat',
-			daysImpact: 0,
+			event: [
+				'termInstanceId' => 'ti-1',
+				'type' => 'hervat',
+				'basis' => 'AWB 4:15',
+				'rationale' => 'Aanvulling ontvangen; termijn hervat',
+				'daysImpact' => 0,
+			]
 		);
 
 		self::assertSame(1, $this->writes);
@@ -484,11 +490,13 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$service = $this->termService();
 
 		$service->recordEvent(
-			termInstanceId: 'ti-unknown',
-			type: 'exceeded',
-			basis: 'AWB 4:13',
-			rationale: 'Termijn overschreden zonder beschikking',
-			daysImpact: 0,
+			event: [
+				'termInstanceId' => 'ti-unknown',
+				'type' => 'exceeded',
+				'basis' => 'AWB 4:13',
+				'rationale' => 'Termijn overschreden zonder beschikking',
+				'daysImpact' => 0,
+			]
 		);
 
 		self::assertSame(0, $this->writes);

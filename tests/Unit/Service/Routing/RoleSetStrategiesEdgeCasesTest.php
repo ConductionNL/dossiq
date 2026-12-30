@@ -17,11 +17,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Routing;
 
 use OCA\Dossiq\Service\Routing\Strategy\OrSetStrategy;
 use OCA\Dossiq\Service\Routing\Strategy\SingleRoleStrategy;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Edge cases of the role-set strategies.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Routing\Strategy\OrSetStrategy::class)]
 #[CoversClass(\OCA\Dossiq\Service\Routing\Strategy\SingleRoleStrategy::class)]

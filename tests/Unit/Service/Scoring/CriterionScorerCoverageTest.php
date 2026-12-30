@@ -26,15 +26,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Scoring;
 
 use OCA\Dossiq\Service\Scoring\CriterionScorer;
 use OCP\IL10N;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * A criterion without a key is ignored; one without a label is named by its key.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Scoring\ScoringValue::class)]
 #[CoversClass(\OCA\Dossiq\Service\Scoring\CriterionScorer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Scoring\ScoringValue::class)]
 class CriterionScorerCoverageTest extends TestCase {
 
 	/**
@@ -43,7 +44,7 @@ class CriterionScorerCoverageTest extends TestCase {
 	 * @return CriterionScorer
 	 */
 	private function scorer(): CriterionScorer {
-		return new CriterionScorer(l10n: $this->createMock(originalClassName: IL10N::class));
+		return new CriterionScorer(l10n: $this->createMock(IL10N::class));
 	}//end scorer()
 
 	/**

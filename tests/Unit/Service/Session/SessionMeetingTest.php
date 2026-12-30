@@ -29,6 +29,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Session\SessionMeeting::class)]
 class SessionMeetingTest extends TestCase {
@@ -61,7 +62,7 @@ class SessionMeetingTest extends TestCase {
 	 * @return IEventDispatcher
 	 */
 	private function dispatcher(?string $meetingId): IEventDispatcher {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (object $event) use ($meetingId): void {
 				$this->dispatched[] = $event;
@@ -82,7 +83,7 @@ class SessionMeetingTest extends TestCase {
 	public function testTheSessionIsTheMeetingsSubject(): void {
 		$meetings = new SessionMeeting(
 			eventDispatcher: $this->dispatcher(meetingId: 'meeting-9'),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		self::assertSame(expected: 'meeting-9', actual: $meetings->open(session: self::SESSION, location: ['dossiq', 'hearingSession']));
@@ -111,7 +112,7 @@ class SessionMeetingTest extends TestCase {
 	public function testTheModeFollowsWhereTheSessionIsHeld(): void {
 		$meetings = new SessionMeeting(
 			eventDispatcher: $this->dispatcher(meetingId: 'meeting-9'),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$meetings->open(session: ['location' => ''] + self::SESSION, location: ['dossiq', 'hearingSession']);
@@ -129,7 +130,7 @@ class SessionMeetingTest extends TestCase {
 	public function testAFieldThatIsNoTextIsSentEmpty(): void {
 		$meetings = new SessionMeeting(
 			eventDispatcher: $this->dispatcher(meetingId: 'meeting-9'),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$opened = $meetings->open(
@@ -149,7 +150,7 @@ class SessionMeetingTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAMeetingThePlanStands(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$absent = new SessionMeeting(
 			eventDispatcher: $this->dispatcher(meetingId: 'meeting-9'),
@@ -162,7 +163,7 @@ class SessionMeetingTest extends TestCase {
 		$unhandled = new SessionMeeting(eventDispatcher: $this->dispatcher(meetingId: null), logger: $logger);
 		self::assertSame(expected: '', actual: $unhandled->open(session: self::SESSION, location: ['dossiq', 'hearingSession']));
 
-		$failing = $this->createMock(originalClassName: IEventDispatcher::class);
+		$failing = $this->createMock(IEventDispatcher::class);
 		$failing->method('dispatchTyped')->willThrowException(new RuntimeException(message: 'listener broke'));
 		$broken = new SessionMeeting(eventDispatcher: $failing, logger: $logger);
 		self::assertSame(expected: '', actual: $broken->open(session: self::SESSION, location: ['dossiq', 'hearingSession']));

@@ -25,13 +25,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Permit;
 
 use OCA\Dossiq\Service\Permit\PlateChange;
 use OCA\Dossiq\Service\Permit\PlateChangeRequest;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A request is usable only when complete, a permit is held only by its subject,
  * and a checked change drafts the case it opens.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Permit\PlateChangeRequest::class)]
 #[CoversClass(\OCA\Dossiq\Service\Permit\PlateChange::class)]

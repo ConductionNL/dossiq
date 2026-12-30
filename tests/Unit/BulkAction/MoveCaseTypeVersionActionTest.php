@@ -25,17 +25,18 @@ use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The version move's refusals and failures, the actor it records and the
  * fallback sentence of a refusal without reasons.
- *
- * @covers \OCA\Dossiq\BulkAction\MoveCaseTypeVersionAction
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
+#[CoversClass(\OCA\Dossiq\BulkAction\MoveCaseTypeVersionAction::class)]
 class MoveCaseTypeVersionActionTest extends TestCase {
 
 	/**
@@ -44,7 +45,7 @@ class MoveCaseTypeVersionActionTest extends TestCase {
 	 * @return IL10N The double.
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return $l10n;
@@ -81,9 +82,9 @@ class MoveCaseTypeVersionActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCommittedMoveRecordsTheActor(): void {
-		$actor = $this->createMock(originalClassName: IUser::class);
+		$actor = $this->createMock(IUser::class);
 		$actor->method('getUID')->willReturn('coordinator');
-		$move = $this->createMock(originalClassName: CaseVersionMove::class);
+		$move = $this->createMock(CaseVersionMove::class);
 		$move->expects($this->once())
 			->method('move')
 			->with(caseId: 'case-1', targetCaseTypeId: 'ct-2', reason: 'Nieuwe regels', actorUid: 'coordinator')
@@ -98,7 +99,7 @@ class MoveCaseTypeVersionActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedCommitIsRefusedWithTheSentence(): void {
-		$move = $this->createMock(originalClassName: CaseVersionMove::class);
+		$move = $this->createMock(CaseVersionMove::class);
 		$move->method('move')->willThrowException(
 			new RefusedException(rule: 'version_move.no_landing', sentence: 'This case has nowhere to land.')
 		);
@@ -115,7 +116,7 @@ class MoveCaseTypeVersionActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherExceptionsAreFailed(): void {
-		$move = $this->createMock(originalClassName: CaseVersionMove::class);
+		$move = $this->createMock(CaseVersionMove::class);
 		$move->method('move')->willThrowException(new RuntimeException('write failed'));
 		$move->method('preview')->willThrowException(new RuntimeException('case type not found'));
 
@@ -132,7 +133,7 @@ class MoveCaseTypeVersionActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalWithoutReasonsGetsTheFallbackSentence(): void {
-		$move = $this->createMock(originalClassName: CaseVersionMove::class);
+		$move = $this->createMock(CaseVersionMove::class);
 		$move->method('preview')->with(caseId: 'case-1', targetCaseTypeId: 'ct-2')->willReturn(['canMove' => false, 'refusals' => []]);
 		$move->expects($this->never())->method('move');
 
@@ -148,7 +149,7 @@ class MoveCaseTypeVersionActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutAnIdIsSkipped(): void {
-		$move = $this->createMock(originalClassName: CaseVersionMove::class);
+		$move = $this->createMock(CaseVersionMove::class);
 		$move->expects($this->never())->method('preview');
 		$move->expects($this->never())->method('move');
 

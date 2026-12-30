@@ -23,11 +23,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Product;
 
 use OCA\Dossiq\Service\Product\ProductOutcome;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A case value is a top-level field, else a property answer, compacted when declared.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Product\ProductOutcome::class)]
 class ProductOutcomeTest extends TestCase {

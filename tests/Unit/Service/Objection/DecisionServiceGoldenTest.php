@@ -39,17 +39,19 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for the objection DecisionService.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Objection\DecisionService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
@@ -58,7 +60,6 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Objection\DecisionStatusMoves::class)]
-#[CoversClass(\OCA\Dossiq\Service\Objection\DecisionService::class)]
 class DecisionServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -139,7 +140,7 @@ class DecisionServiceGoldenTest extends TestCase {
 	 */
 	private function observe(array $world): array {
 		$this->calls = [];
-		$config = ($world['config'] ?? []) + ['register' => 'reg', 'bezwaar_decision_schema' => 'dec', 'bezwaar_schema' => 'obj'];
+		$config = ($world['config'] ?? []) + ['register' => 'reg', 'objection_decision_schema' => 'dec', 'bezwaar_schema' => 'obj'];
 		$objects = ($world['objects'] ?? []);
 		$entity = fn (mixed $value): mixed => (is_array($value) === true || is_string($value) === true ? $this->entity(value: $value) : $value);
 		$objectService = $this->double(
@@ -278,7 +279,7 @@ class DecisionServiceGoldenTest extends TestCase {
 			'draft, refused by the validator' => ['draftable' => 'throw', 'call' => $draft()],
 			'draft, no object service' => ['noService' => true, 'call' => $draft()],
 			'draft, no register' => ['config' => ['register' => ''], 'call' => $draft()],
-			'draft, no decision schema' => ['config' => ['bezwaar_decision_schema' => ''], 'call' => $draft()],
+			'draft, no decision schema' => ['config' => ['objection_decision_schema' => ''], 'call' => $draft()],
 			'publish' => ['objects' => ['find' => ['dec-1' => $decision]], 'call' => $publish()],
 			'publish, with proceskosten' => ['objects' => ['find' => ['dec-1' => $decision + ['legalCostsCompensation' => ['awarded' => true, 'awardedPoints' => 2]]]], 'total' => 1250.0, 'call' => $publish()],
 			'publish, a total without an earlier block' => ['objects' => ['find' => ['dec-1' => $decision]], 'total' => 0.0, 'call' => $publish()],
@@ -298,7 +299,7 @@ class DecisionServiceGoldenTest extends TestCase {
 			'publish, the reference cannot be recorded' => ['objects' => ['find' => ['dec-1' => $decision], 'patch' => 'throw'], 'call' => $publish()],
 			'publish, the patch answers a scalar' => ['objects' => ['find' => ['dec-1' => $decision], 'patch' => 'odd'], 'total' => 3.0, 'call' => $publish()],
 			'publish, no object service' => ['noService' => true, 'call' => $publish()],
-			'publish, no decision schema' => ['config' => ['bezwaar_decision_schema' => ''], 'call' => $publish()],
+			'publish, no decision schema' => ['config' => ['objection_decision_schema' => ''], 'call' => $publish()],
 			'publish, no register' => ['config' => ['register' => ''], 'call' => $publish()],
 			'apply' => ['objects' => ['find' => ['obj-1' => $objection]], 'call' => $apply()],
 			'apply, objection without a case' => ['objects' => ['find' => ['obj-1' => ['id' => 'obj-1']]], 'call' => $apply()],
@@ -316,7 +317,7 @@ class DecisionServiceGoldenTest extends TestCase {
 			'case of a decision' => ['objects' => ['find' => ['dec-1' => $decision, 'obj-1' => $objection]], 'call' => $forDecision(' dec-1')],
 			'case of a decision, blank id' => ['call' => $forDecision('')],
 			'case of a decision, missing' => ['objects' => ['find' => []], 'call' => $forDecision('dec-1')],
-			'case of a decision, no schema' => ['config' => ['bezwaar_decision_schema' => ''], 'call' => $forDecision('dec-1')],
+			'case of a decision, no schema' => ['config' => ['objection_decision_schema' => ''], 'call' => $forDecision('dec-1')],
 		];
 
 		$observed = [];

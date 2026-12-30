@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Settings\SchemaSlugMap::class)]
 class BeschikkingLifecycleSchemasResolveTest extends TestCase {

@@ -24,11 +24,12 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\QuotaLimitLabel;
 use OCP\IL10N;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Each quota type is worded with its own unit.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\QuotaLimitLabel::class)]
 class QuotaLimitLabelTest extends TestCase {

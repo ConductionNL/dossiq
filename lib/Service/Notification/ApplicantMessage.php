@@ -267,8 +267,10 @@ class ApplicantMessage {
 			caseId: $notice->caseId,
 			kind: TimelineKinds::PORTAL_MESSAGE,
 			message: 'Bericht aan de aanvrager verzonden',
-			fields: ['moment' => $notice->moment, 'template' => $notice->template, 'sentAt' => $notice->sentAt],
-			visibility: CaseTimeline::PUBLIC_ENTRY,
+			options: [
+				'fields' => ['moment' => $notice->moment, 'template' => $notice->template, 'sentAt' => $notice->sentAt],
+				'visibility' => CaseTimeline::PUBLIC_ENTRY,
+			],
 		);
 	}//end recordSent()
 

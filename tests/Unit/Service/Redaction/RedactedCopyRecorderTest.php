@@ -35,13 +35,14 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Recording, joining and refusing redacted copies.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Redaction\RedactedCopyRecorder::class)]
 class RedactedCopyRecorderTest extends TestCase {

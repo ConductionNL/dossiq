@@ -129,7 +129,7 @@ class CaseMatchSuggestion implements CaseMatchSuggestionInterface {
 	 *
 	 * @return array{case: string, identifier: string, title: string, matchedOn: string}|null The case, or null.
 	 */
-	private function suggest(string $subject, array &$found): ?array {
+	private function suggest(string $subject, array &$found): array|null {
 		if (preg_match_all(self::REFERENCE_PATTERN, $subject, $matches) < 1) {
 			return null;
 		}
@@ -154,22 +154,34 @@ class CaseMatchSuggestion implements CaseMatchSuggestionInterface {
 	 *
 	 * @return array{case: string, identifier: string, title: string, matchedOn: string}|null The case, or null.
 	 */
-	private function lookUp(string $reference): ?array {
+	private function lookUp(string $reference): array|null {
 		$target = $this->configuredSource(schemaKey: 'case_schema');
 		if ($target === null) {
 			return null;
 		}
 
+		return $this->firstMatch(target: $target, reference: $reference);
+	}//end lookUp()
+
+	/**
+	 * The open case whose case number, else whose outside reference, is the reference.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $target    The object service, register and case schema.
+	 * @param string                                 $reference The quoted reference.
+	 *
+	 * @return array{case: string, identifier: string, title: string, matchedOn: string}|null The case, or null.
+	 */
+	private function firstMatch(array $target, string $reference): array|null {
 		foreach (['identifier', 'externalIdentifier'] as $field) {
 			$match = ['field' => $field, 'reference' => $reference];
-			$case = ($this->openCasesBy(target: $target, match: $match)[0] ?? null);
-			if (is_array($case) === true) {
-				return $this->suggestion(case: $case, match: $match);
+			$hit = ($this->openCasesBy(target: $target, match: $match)[0] ?? null);
+			if (is_array($hit) === true) {
+				return $this->suggestion(hit: $hit, match: $match);
 			}
 		}
 
 		return null;
-	}//end lookUp()
+	}//end firstMatch()
 
 	/**
 	 * The open cases whose field holds the reference, at most one; none when the read fails.
@@ -201,16 +213,16 @@ class CaseMatchSuggestion implements CaseMatchSuggestionInterface {
 	/**
 	 * The suggestion for a matched case.
 	 *
-	 * @param array<string, mixed>                    $case  The matched case.
+	 * @param array<string, mixed>                    $hit   The matched case.
 	 * @param array{field: string, reference: string} $match The field it matched on and the quoted reference.
 	 *
 	 * @return array{case: string, identifier: string, title: string, matchedOn: string} The suggestion.
 	 */
-	private function suggestion(array $case, array $match): array {
+	private function suggestion(array $hit, array $match): array {
 		return [
-			'case' => (string)($case['id'] ?? ($case['@self']['id'] ?? '')),
-			'identifier' => (string)($case['identifier'] ?? $match['reference']),
-			'title' => (string)($case['title'] ?? ''),
+			'case' => (string)($hit['id'] ?? ($hit['@self']['id'] ?? '')),
+			'identifier' => (string)($hit['identifier'] ?? $match['reference']),
+			'title' => (string)($hit['title'] ?? ''),
 			'matchedOn' => $match['field'],
 		];
 	}//end suggestion()

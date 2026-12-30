@@ -14,11 +14,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Service\Support\SessionUid;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The uid with and without a session.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 final class SessionUidTest extends TestCase {

@@ -21,11 +21,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\StepConfig;
 
 use OCA\Dossiq\Service\StepConfig\EscalationRuleValidator;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Rule 7 (offset within the sla) and rule 5 (roles resolve).
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\StepConfig\EscalationRuleValidator::class)]
 class EscalationRuleTimingAndRolesTest extends TestCase {

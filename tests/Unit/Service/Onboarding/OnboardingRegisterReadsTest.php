@@ -31,16 +31,17 @@ use OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for OnboardingRegisterReads.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 final class OnboardingRegisterReadsTest extends TestCase {
 
 	/**
@@ -53,7 +54,7 @@ final class OnboardingRegisterReadsTest extends TestCase {
 	private function reads(?bool $activeMandate): OnboardingRegisterReads {
 		$mandates = null;
 		if ($activeMandate !== null) {
-			$mandates = $this->createMock(originalClassName: MandaatCheckService::class);
+			$mandates = $this->createMock(MandaatCheckService::class);
 			$mandates->method('hasActiveMandateFor')->willReturn($activeMandate);
 		}
 

@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Queue\PersonalAgendaItemService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\Source\PlannedItemSource::class)]

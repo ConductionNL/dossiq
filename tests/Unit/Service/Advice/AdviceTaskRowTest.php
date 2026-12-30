@@ -23,13 +23,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
 use OCA\Dossiq\Service\Advice\AdviceTaskRow;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An advice task read back as the consultation row the case page shows.
  *
- * @covers \OCA\Dossiq\Service\Advice\AdviceTaskRow
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceTaskRow::class)]
 class AdviceTaskRowTest extends TestCase {
 
 	/**
@@ -103,9 +105,8 @@ class AdviceTaskRowTest extends TestCase {
 	 * @param string               $status The row status.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unanswered
 	 */
+	#[DataProvider('unanswered')]
 	public function testAnUnansweredEndIsNotReceived(array $extra, string $status): void {
 		$row = (new AdviceTaskRow())->fromTask($extra + [
 			'uuid' => 'task-3',

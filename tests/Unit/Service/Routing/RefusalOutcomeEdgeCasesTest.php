@@ -16,14 +16,14 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Routing\RefusalOutcome;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An object store whose searches and writes can be made to fail.
@@ -135,12 +135,12 @@ class FailingRefusalStore {
  *
  * @spec openspec/specs/kcc-routing/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Routing\RefusalOutcome::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseFieldWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RefusesWhenIndeterminate::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Routing\RefusalOutcome::class)]
 class RefusalOutcomeEdgeCasesTest extends TestCase {
 
 	/**
@@ -185,7 +185,7 @@ class RefusalOutcomeEdgeCasesTest extends TestCase {
 		$this->store = new FailingRefusalStore();
 		$this->store->cases['case-1'] = ['id' => 'case-1', 'caseType' => 'ct-1'];
 		$this->store->roles = [['id' => 'rol-1', 'ncGroupId' => 'juza-intake']];
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -196,7 +196,7 @@ class RefusalOutcomeEdgeCasesTest extends TestCase {
 	 * @return RefusalOutcome
 	 */
 	private function outcome(?array $objectServices = null): RefusalOutcome {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		if ($objectServices === null) {
 			$settings->method('getObjectService')->willReturn($this->store);
 		} else {
@@ -207,7 +207,7 @@ class RefusalOutcomeEdgeCasesTest extends TestCase {
 			fn (string $key): string => ($this->config[$key] ?? '')
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturnCallback(
 			function (string $caseTypeId): array {
 				$this->resolvedTypes[] = $caseTypeId;
@@ -216,7 +216,7 @@ class RefusalOutcomeEdgeCasesTest extends TestCase {
 			}
 		);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-09-14 11:00:00'));
 
 		return new RefusalOutcome(

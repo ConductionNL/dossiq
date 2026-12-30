@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Outbound\HostResolver;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 require_once __DIR__ . '/../../../Support/function-shadows.php';
 

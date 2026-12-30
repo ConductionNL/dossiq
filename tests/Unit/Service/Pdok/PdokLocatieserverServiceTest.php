@@ -29,22 +29,22 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What a Locatieserver read answers, caches and asks.
  *
  * @spec openspec/specs/pdok-integration/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Pdok\PdokLocatieserverService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Pdok\LocatieserverCall::class)]
 #[UsesClass(\OCA\Dossiq\Service\Pdok\OutageBreaker::class)]
 #[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
-#[CoversClass(\OCA\Dossiq\Service\Pdok\PdokLocatieserverService::class)]
 final class PdokLocatieserverServiceTest extends TestCase {
 	/**
 	 * The cache, by key.
@@ -320,6 +320,17 @@ final class PdokLocatieserverServiceTest extends TestCase {
 		$transport->free('c');
 		$this->assertCount(2, $this->cached['failures']);
 	}//end testAnExceptionCodeIsTheStatusWhenThereIsNoResponse()
+
+	/**
+	 * A code of 600 is past the HTTP range: a transport error, which counts towards the outage budget.
+	 *
+	 * @return void
+	 */
+	public function testACodeOfSixHundredIsATransportError(): void {
+		$aboveRange = $this->service(answer: static fn (): \Throwable => new RuntimeException('odd code', 600));
+		$aboveRange->free('d');
+		$this->assertCount(1, $this->cached['failures']);
+	}//end testACodeOfSixHundredIsATransportError()
 
 	/**
 	 * A gateway that throws is a failed read counted as an outage, with no direct fallback.

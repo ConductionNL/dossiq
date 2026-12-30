@@ -50,12 +50,15 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Redaction\DocumentRedactionService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Redaction\RedactedCopyRecorder::class)]
+#[CoversClass(\OCA\Dossiq\Service\Redaction\RedactionEntities::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
 #[UsesClass(\OCA\Dossiq\Review\DocumentText::class)]
@@ -80,9 +83,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\Redaction\RedactionOriginal::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Redaction\DocumentRedactionService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Redaction\RedactedCopyRecorder::class)]
-#[CoversClass(\OCA\Dossiq\Service\Redaction\RedactionEntities::class)]
 class DocumentRedactionServiceTest extends TestCase {
 
 	/**
@@ -198,7 +198,7 @@ class DocumentRedactionServiceTest extends TestCase {
 			text: new DocumentText(container: $this->extraction(), logger: new NullLogger()),
 			originals: new RedactionOriginal(
 				documents: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $rootFolder, logger: new NullLogger()),
-				zgw: $this->createMock(originalClassName: ZgwDocumentService::class),
+				zgw: $this->createMock(ZgwDocumentService::class),
 				l10n: new SourceL10n(),
 			),
 			copies: new RedactedCopyRecorder(store: new DocumentRecordStore(settingsService: $settings), rootFolder: $rootFolder),
@@ -250,7 +250,7 @@ class DocumentRedactionServiceTest extends TestCase {
 	private function fileService(): object {
 		$stored = &$this->stored;
 
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getId')->willReturn(7001);
 
 		return new class($stored, $file) {
@@ -302,7 +302,7 @@ class DocumentRedactionServiceTest extends TestCase {
 					return [];
 				}
 
-				$file = $this->createMock(originalClassName: File::class);
+				$file = $this->createMock(File::class);
 				$file->method('getId')->willReturn($id);
 				$file->method('getName')->willReturn($files[$id]);
 				$file->method('getSize')->willReturn(1234);

@@ -24,16 +24,17 @@ use OCA\Dossiq\Service\Publication\PublicationCategory;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The category is read from the decision type row, with the former default as fallback.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
-#[CoversClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
 class PublicationCategoryTest extends TestCase {
 
 	/**
@@ -72,7 +73,7 @@ class PublicationCategoryTest extends TestCase {
 	 * @return PublicationCategory
 	 */
 	private function categories(): PublicationCategory {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'decision_type_schema' => 'decisionType'][$key] ?? $default)
@@ -149,7 +150,7 @@ class PublicationCategoryTest extends TestCase {
 		// OpenRegister cannot resolve an empty schema slug: a read there would throw.
 		$this->store->missingSchemas = [''];
 
-		$unconfigured = $this->createMock(originalClassName: SettingsService::class);
+		$unconfigured = $this->createMock(SettingsService::class);
 		$unconfigured->method('getObjectService')->willReturn($this->store);
 		$unconfigured->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq'][$key] ?? $default)
@@ -159,7 +160,7 @@ class PublicationCategoryTest extends TestCase {
 			actual: (new PublicationCategory(settingsService: $unconfigured))->forDecision(decision: ['decisionType' => 'type-1'])
 		);
 
-		$storeless = $this->createMock(originalClassName: SettingsService::class);
+		$storeless = $this->createMock(SettingsService::class);
 		$storeless->method('getObjectService')->willReturn(null);
 		$storeless->method('getConfigValue')->willReturn('decisionType');
 		$this->assertSame(
@@ -187,7 +188,7 @@ class PublicationCategoryTest extends TestCase {
 				throw new \RuntimeException(message: 'store refused');
 			}//end find()
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($failing);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'decision_type_schema' => 'decisionType'][$key] ?? $default)

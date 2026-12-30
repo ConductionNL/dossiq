@@ -27,18 +27,19 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\OptOutGate;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A switch that cannot be read leaves the check on, so the gate still asks.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\OptOutGate::class)]
 #[UsesClass(\OCA\Dossiq\Service\OptOutQuestion::class)]
 #[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
-#[CoversClass(\OCA\Dossiq\Service\OptOutGate::class)]
 class OptOutGateCoverageTest extends TestCase {
 
 	/**
@@ -47,11 +48,11 @@ class OptOutGateCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableSwitchKeepsTheCheckOn(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willThrowException(new RuntimeException('config table missing'));
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with($this->stringContains(string: 'integriq could not say'), $this->anything());

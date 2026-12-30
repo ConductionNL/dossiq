@@ -64,8 +64,6 @@ use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCP\IGroupManager;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesStatusDeclarations;
 use OCA\Dossiq\Tests\Support\MakesTransitionDeclarations;
@@ -74,6 +72,8 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The role check and the side effects, asked of one execute() call.
@@ -84,10 +84,13 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
  *
  * @spec openspec/specs/status-transition-engine/spec.md#requirement-transition-execution
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\MoveOutcome::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionAsk::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionStep::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\CaseDeclarations::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\CaseMoveLedger::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionAuthorizer::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\OfferedTransitions::class)]
@@ -104,9 +107,6 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 #[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveNotes::class)]
 #[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveStamp::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\MoveOutcome::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionAuthorizer::class)]
 class StatusTransitionServiceEnforcementTest extends TestCase {
 
 	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
@@ -249,7 +249,7 @@ class StatusTransitionServiceEnforcementTest extends TestCase {
 			specReader: new TransitionSpecReader(),
 			userSession: $userSession,
 			logger: $this->createMock(LoggerInterface::class),
-			processOwnedStatus: $this->createMock(originalClassName: ProcessOwnedStatusRule::class),
+			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: new CaseDeclarations(
 				statuses: $this->undeclaredStatuses(),
 				moves: $this->undeclaredTransitions(),

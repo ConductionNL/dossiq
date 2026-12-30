@@ -58,9 +58,9 @@ class SyncCaseRoleVocabularyTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
-		$this->vocabulary = $this->createMock(originalClassName: CaseRoleVocabulary::class);
-		$this->output = $this->createMock(originalClassName: IOutput::class);
+		$this->settings = $this->createMock(SettingsService::class);
+		$this->vocabulary = $this->createMock(CaseRoleVocabulary::class);
+		$this->output = $this->createMock(IOutput::class);
 		$record = function (string $line): void {
 			$this->said[] = $line;
 		};

@@ -30,13 +30,13 @@ use OCA\Dossiq\Service\Obligations\ObligationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A store answering what it is told to, and recording what it was given.
@@ -145,11 +145,11 @@ class SerialisedObligation implements JsonSerializable {
  *
  * @spec openspec/specs/consultation-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationService::class)]
 class ObligationServiceEdgesTest extends TestCase {
 
 	use MakesCaseDateNormaliser;

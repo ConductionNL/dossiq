@@ -225,16 +225,15 @@ export default {
 			if (this.canSettle === false) {
 				return
 			}
-			await this.send(
-				`vaststellingen/${encodeURIComponent(this.settlementId)}/vast`,
-				{
+			await this.send(`vaststellingen/${encodeURIComponent(this.settlementId)}/vast`, {
+				body: {
 					grantedAmount: Number(this.figures.granted),
 					werkelijkeKosten: Number(this.figures.actual),
 					totaalVoorschotten: Number(this.figures.advances),
 				},
-				(data) => this.outcomeOf(data),
-				t('dossiq', 'The grant could not be settled.'),
-			)
+				success: (data) => this.outcomeOf(data),
+				failure: t('dossiq', 'The grant could not be settled.'),
+			})
 		},
 
 		/**

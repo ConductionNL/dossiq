@@ -21,11 +21,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Sharing;
 
 use OCA\Dossiq\Service\Sharing\FederatedShareRequest;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Sharing\FederatedShareRequest::class)]
 class FederatedShareRequestTest extends TestCase {

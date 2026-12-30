@@ -28,16 +28,19 @@ use OCA\Dossiq\Service\BeschikkingService;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Signing\SigningConclusion;
+use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 use OCA\Dossiq\Service\Signing\SigningConclusionRecorder;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\BuildsDecisionDocumentSteps;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A conclusion for another request, one that ends unsigned, and one signed without a readers service.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Signing\SigningConclusionRecorder::class)]
 #[UsesClass(\OCA\Dossiq\Service\Signing\SigningConclusion::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
@@ -46,7 +49,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
-#[CoversClass(\OCA\Dossiq\Service\Signing\SigningConclusionRecorder::class)]
 class SigningConclusionRecorderCoverageTest extends TestCase {
 	use BuildsDecisionDocumentSteps;
 
@@ -71,7 +73,7 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
+		$this->repository = $this->createMock(DecisionDocumentRepository::class);
 		$this->repository->method('find')->with('decision-1')->willReturn(
 			[
 				'id'               => 'decision-1',
@@ -86,7 +88,7 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 				],
 			]
 		);
-		$this->moves = $this->createMock(originalClassName: DecisionMoves::class);
+		$this->moves = $this->createMock(DecisionMoves::class);
 	}//end setUp()
 
 	/**
@@ -124,6 +126,8 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 				return $decision;
 			}
 		);
+		// The core would allow the move: only the outcome keeps the decision unsigned.
+		$this->moves->method('allowsMove')->willReturn(true);
 		$this->moves->expects($this->never())->method('logTransition');
 
 		$conclusion = new SigningConclusion(decisionId: 'decision-1', requestId: 'req-1', status: 'declined');
@@ -148,7 +152,13 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 				return $decision;
 			}
 		);
-		$this->moves->expects($this->once())->method('logTransition')->with('decision-1', 'approved', 'signed');
+		$this->moves->expects($this->once())->method('logTransition')->with(
+			'decision-1',
+			'approved',
+			'signed',
+			$this->callback(static fn (array $metadata): bool => $metadata['actor'] === 'mandated-officer'
+				&& $metadata['evidenceMaterial']['signingRequestId'] === 'req-1')
+		);
 
 		$conclusion = new SigningConclusion(
 			decisionId: 'decision-1',
@@ -161,7 +171,29 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 		$this->assertSame(expected: 'signed', actual: $saved['currentStatus']);
 		$this->assertSame(expected: '77', actual: $saved['compositeContent']['fileId']);
 		$this->assertSame(expected: 'gekwalificeerde-elektronische-handtekening', actual: $saved['signature']['kind']);
+		$this->assertSame(expected: SigningConclusionRecorder::SIGNING_CONCLUDED, actual: $saved['signing']['state']);
+		$this->assertSame(expected: 'signed', actual: $saved['signing']['outcome']);
 	}//end testSignedWithoutReadersIsStoredAndLogged()
+
+	/**
+	 * The signed version inherits the original's access exception, made by the signatory.
+	 *
+	 * @return void
+	 */
+	public function testTheSignedVersionInheritsTheAccessExceptionFromTheSignatory(): void {
+		$this->moves->method('allowsMove')->willReturn(true);
+		$readers = $this->createMock(originalClassName: RestrictedDocumentReaders::class);
+		$readers->expects($this->once())->method('inheritFromId')->with('41', 77, 'mandated-officer')->willReturn(true);
+		$recorder = new SigningConclusionRecorder(
+			repository: $this->repository,
+			steps: $this->decisionDocumentSteps(moves: $this->moves),
+			readers: $readers
+		);
+
+		$conclusion = new SigningConclusion(decisionId: 'decision-1', requestId: 'req-1', status: 'signed', signedDocumentRef: '77');
+
+		$this->assertTrue(condition: $recorder->record(conclusion: $conclusion));
+	}//end testTheSignedVersionInheritsTheAccessExceptionFromTheSignatory()
 
 	/**
 	 * A signature the decision-document core does not allow is recorded as not concluded, and nothing is signed.
@@ -171,7 +203,7 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function testASignatureTheCoreRefusesIsNotConcluded(): void {
-		$repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
+		$repository = $this->createMock(DecisionDocumentRepository::class);
 		$repository->method('find')->willReturn(
 			[
 				'id' => 'decision-2',
@@ -206,7 +238,7 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function testABeschikkingApprovedUnderMandateSigns(): void {
-		$repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
+		$repository = $this->createMock(DecisionDocumentRepository::class);
 		$repository->method('find')->willReturn(
 			[
 				'id' => 'decision-3',

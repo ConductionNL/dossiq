@@ -41,13 +41,13 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 	use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
 	use OCP\EventDispatcher\Event;
 	use OCP\EventDispatcher\IEventDispatcher;
+	use PHPUnit\Framework\Attributes\CoversClass;
 	use PHPUnit\Framework\TestCase;
 
 	/**
 	 * With the Viewer installed the files page dispatches its load event, and only installed ones.
-	 *
-	 * @covers \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
 	 */
+	#[CoversClass(\OCA\Dossiq\Controller\Support\SurfaceLoadEvents::class)]
 	final class SurfaceLoadEventsCoverageTest extends TestCase {
 
 		/**
@@ -57,7 +57,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 		 */
 		public function testTheFilesPageDispatchesTheInstalledViewerEvent(): void {
 			$dispatched = [];
-			$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+			$dispatcher = $this->createMock(IEventDispatcher::class);
 			$dispatcher->expects($this->atLeastOnce())->method('dispatchTyped')->willReturnCallback(
 				callback: static function (Event $event) use (&$dispatched): void {
 					$dispatched[] = $event::class;

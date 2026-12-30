@@ -32,12 +32,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\ProcessMining;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\ProcessMining\ThroughputTrendCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Service\ProcessMining\ThroughputTrendCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class ThroughputTrendCalculatorTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

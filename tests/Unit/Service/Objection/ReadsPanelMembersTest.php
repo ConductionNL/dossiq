@@ -20,6 +20,7 @@ use OCA\Dossiq\Service\Objection\ReadsPanelMembers;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Objection\ReadsPanelMembers::class)]
 class ReadsPanelMembersTest extends TestCase {

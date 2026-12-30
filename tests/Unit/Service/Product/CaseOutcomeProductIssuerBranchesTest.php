@@ -25,22 +25,23 @@ namespace OCA\Dossiq\Tests\Unit\Service\Product;
 use OCA\Dossiq\Service\Product\CaseOutcomeProductIssuer;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which outcomes issue or change a product, and how a failure is reported.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Product\CaseOutcomeProductIssuer::class)]
 #[UsesClass(\OCA\Dossiq\Service\Product\ProductOutcome::class)]
 #[UsesClass(\OCA\Dossiq\Service\Product\ProductDecision::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Product\CaseOutcomeProductIssuer::class)]
 class CaseOutcomeProductIssuerBranchesTest extends TestCase {
 
 	/**

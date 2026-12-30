@@ -16,13 +16,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Relation;
 use OCA\Dossiq\Service\Relation\RoleLinkDefinition;
 use OCA\Dossiq\Service\Relation\RoleLinkRegister;
 use OCA\Dossiq\Service\Relation\RoleLinkScope;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\Relation\RoleLinkScope::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\RoleLinkDefinition::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\RoleLinkRegister::class)]
-#[CoversClass(\OCA\Dossiq\Service\Relation\RoleLinkScope::class)]
 class RoleLinkScopeTest extends TestCase {
 
 	/**

@@ -26,14 +26,15 @@ use OCA\Dossiq\Kernel\Contracts\CaseDestructionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseRecycleServiceInterface;
 use OCA\Dossiq\Service\Recycle\CaseDestructionService;
 use OCA\Dossiq\Service\Recycle\CaseRecycleService;
-use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionParameter;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * A defaulted flag lets a plain call waive the recovery window or widen the
  * deleted-case lens without saying so; with no default, it cannot.
+ *
  */
 #[CoversNothing]
 class RecycleFlagsArePassedTest extends TestCase {

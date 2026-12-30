@@ -34,13 +34,15 @@ use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Service\Term\TermStarts;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for TermStarts.
  *
- * @covers \OCA\Dossiq\Service\Term\TermStarts
- * @uses   \OCA\Dossiq\Service\TermStart
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermStart::class)]
 final class TermStartsTest extends TestCase {
 
 	/**
@@ -51,7 +53,7 @@ final class TermStartsTest extends TestCase {
 	 * @return TermDefinitions
 	 */
 	private function definitions(?array $active): TermDefinitions {
-		$definitions = $this->createMock(originalClassName: TermDefinitions::class);
+		$definitions = $this->createMock(TermDefinitions::class);
 		$definitions->method('activeFor')->willReturn($active);
 		$definitions->method('endDateFor')->willReturnCallback(
 			static fn (DateTimeImmutable $start, int $days, array $definitie): DateTimeImmutable => $start->modify('+' . $days . ' days')
@@ -67,7 +69,7 @@ final class TermStartsTest extends TestCase {
 	public function testTheCaseTypesActiveDefinitionStartsTheTerm(): void {
 		$starts = new TermStarts(
 			definitions: $this->definitions(active: ['id' => 'def-1', 'standardDurationDays' => 56]),
-			store: $this->createMock(originalClassName: TermInstanceStore::class),
+			store: $this->createMock(TermInstanceStore::class),
 		);
 		$day = new DateTimeImmutable('2026-11-02T09:00:00+01:00');
 
@@ -88,7 +90,7 @@ final class TermStartsTest extends TestCase {
 	public function testAResolutionWinsAndNoDefinitionIsRefused(): void {
 		$starts = new TermStarts(
 			definitions: $this->definitions(active: null),
-			store: $this->createMock(originalClassName: TermInstanceStore::class),
+			store: $this->createMock(TermInstanceStore::class),
 		);
 
 		$start = $starts->begin(
@@ -109,7 +111,7 @@ final class TermStartsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheInstanceIsStoredAsARunningStatutoryTerm(): void {
-		$store = $this->createMock(originalClassName: TermInstanceStore::class);
+		$store = $this->createMock(TermInstanceStore::class);
 		$store->expects($this->once())->method('save')
 			->with(
 				'termijn_instance_schema',
@@ -151,7 +153,7 @@ final class TermStartsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnsavedInstanceIsRefused(): void {
-		$store = $this->createMock(originalClassName: TermInstanceStore::class);
+		$store = $this->createMock(TermInstanceStore::class);
 		$store->method('save')->willReturn(null);
 		$starts = new TermStarts(definitions: $this->definitions(active: ['id' => 'def-1', 'standardDurationDays' => 1]), store: $store);
 		$start = $starts->begin(caseId: 'case-9', start: ['caseType' => 'x', 'startDate' => null, 'resolution' => null]);

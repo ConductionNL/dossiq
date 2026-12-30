@@ -24,15 +24,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Recycle;
 
 use OCA\Dossiq\Service\Recycle\LiveCaseReader;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Recycle\LiveCaseReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Recycle\CaseStoreLocation::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
-#[CoversClass(\OCA\Dossiq\Service\Recycle\LiveCaseReader::class)]
 class LiveCaseReaderTest extends TestCase {
 
 	/**
@@ -54,10 +54,10 @@ class LiveCaseReaderTest extends TestCase {
 				throw new RuntimeException(message: 'store down');
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $objectService);
 		$settings->method('getConfigValue')->willReturn(value: 'configured');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with('Dossiq: the case behind the retention clocks could not be read', ['caseId' => 'case-1', 'error' => 'store down']);
@@ -71,11 +71,11 @@ class LiveCaseReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfiguredStoreReadsNothing(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: new \stdClass());
 		$settings->method('getConfigValue')->willReturn(value: '');
 
-		$reader = new LiveCaseReader(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$reader = new LiveCaseReader(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 
 		self::assertNull(actual: $reader->read(caseId: 'case-1'));
 	}//end testAnUnconfiguredStoreReadsNothing()

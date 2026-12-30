@@ -63,13 +63,13 @@ class DeclaredObligationBlocksTest extends TestCase {
 	 * @return DeclaredObligationBlocks
 	 */
 	private function blocksOver(array $caseType): DeclaredObligationBlocks {
-		$caseTypes = $this->createMock(originalClassName: PauseReasonReaderInterface::class);
+		$caseTypes = $this->createMock(PauseReasonReaderInterface::class);
 		$caseTypes->method('caseTypeForCase')->willReturn($caseType);
 
 		return new DeclaredObligationBlocks(
 			caseTypes: $caseTypes,
 			declaration: new ObligationDeclaration(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end blocksOver()
 
@@ -115,12 +115,12 @@ class DeclaredObligationBlocksTest extends TestCase {
 	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function testAnUnreadableCaseTypeGivesNothing(): void {
-		$caseTypes = $this->createMock(originalClassName: PauseReasonReaderInterface::class);
+		$caseTypes = $this->createMock(PauseReasonReaderInterface::class);
 		$caseTypes->method('caseTypeForCase')->willThrowException(new RuntimeException(message: 'store down'));
 		$blocks = new DeclaredObligationBlocks(
 			caseTypes: $caseTypes,
 			declaration: new ObligationDeclaration(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		self::assertSame(expected: [], actual: $blocks->forCase(caseId: 'case-1', kind: 'advice'));
@@ -154,11 +154,11 @@ class DeclaredObligationBlocksTest extends TestCase {
 	 * @return array<string, mixed> What was handed to ObligationService::place().
 	 */
 	private function placedFor(?DeclaredObligationBlocks $declared): array {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$settings = $this->createMock(SettingsService::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$repository = new ConsultationRepository(settingsService: $settings, logger: $logger, declaredBlocks: $declared);
 		$placed = [];
-		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations = $this->createMock(ObligationService::class);
 		$obligations->method('place')->willReturnCallback(
 			static function (array $obligation) use (&$placed): string {
 				$placed = $obligation;
@@ -190,12 +190,12 @@ class DeclaredObligationBlocksTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankCaseOrKindBlocksNothing(): void {
-		$caseTypes = $this->createMock(originalClassName: PauseReasonReaderInterface::class);
+		$caseTypes = $this->createMock(PauseReasonReaderInterface::class);
 		$caseTypes->expects($this->never())->method('caseTypeForCase');
 		$blocks = new DeclaredObligationBlocks(
 			caseTypes: $caseTypes,
 			declaration: new ObligationDeclaration(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		self::assertSame(expected: [], actual: $blocks->forCase(caseId: ' ', kind: 'advice'));

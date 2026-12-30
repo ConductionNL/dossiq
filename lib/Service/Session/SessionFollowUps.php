@@ -99,14 +99,28 @@ class SessionFollowUps {
 			caseId: $write->caseId,
 			kind: TimelineKindsInterface::SESSION,
 			message: $write->definition->label . ' planned for ' . $write->scheduled->format('Y-m-d H:i'),
-			fields: [
-				'act'           => 'planned',
-				'sessionId'     => (string)($session['id'] ?? ($session['@self']['id'] ?? '')),
-				'sessionKey'    => $write->definition->key,
-				'scheduledDate' => $write->scheduled->format(DATE_ATOM),
-			],
+			options: ['fields' => self::plannedFields(write: $write, session: $session)],
 		);
 	}//end recordPlanned()
+
+	/**
+	 * The timeline fields of a planned session.
+	 *
+	 * @param SessionWrite         $write   The planned session.
+	 * @param array<string, mixed> $session The stored session.
+	 *
+	 * @return array<string, string> The fields.
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
+	 */
+	private static function plannedFields(SessionWrite $write, array $session): array {
+		return [
+			'act'           => 'planned',
+			'sessionId'     => (string)($session['id'] ?? ($session['@self']['id'] ?? '')),
+			'sessionKey'    => $write->definition->key,
+			'scheduledDate' => $write->scheduled->format(DATE_ATOM),
+		];
+	}//end plannedFields()
 
 	/**
 	 * Mark the session's case with its recorded minutes, so its checklist can tick the step.

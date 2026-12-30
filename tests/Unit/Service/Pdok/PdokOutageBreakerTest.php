@@ -23,15 +23,15 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Pdok\PdokLocatieserverService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Pdok\LocatieserverCall::class)]
 #[UsesClass(\OCA\Dossiq\Service\Pdok\OutageBreaker::class)]
-#[CoversClass(\OCA\Dossiq\Service\Pdok\PdokLocatieserverService::class)]
 final class PdokOutageBreakerTest extends TestCase {
 
 	/**

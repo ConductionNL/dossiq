@@ -131,7 +131,7 @@ class DisclosureDeliveredSetGuardEdgeTest extends TestCase {
 			static fn (string $key, string $default = ''): string => (['woo_assessment_schema' => 'wooDocumentAssessment', 'woo_delivered_set_schema' => 'wooDeliveredSet'][$key] ?? $default)
 		);
 
-		$sets = $this->createMock(originalClassName: DisclosureDeliveredSetWriterInterface::class);
+		$sets = $this->createMock(DisclosureDeliveredSetWriterInterface::class);
 		$sets->method('frozenSets')->willReturnCallback(
 			function (): array {
 				$this->setReads++;

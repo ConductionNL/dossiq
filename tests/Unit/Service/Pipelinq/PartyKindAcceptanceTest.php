@@ -18,8 +18,6 @@ use OCA\Dossiq\Service\Pipelinq\PartyKindConsumer;
 use OCA\Dossiq\Service\Pipelinq\PipelinqGateway;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -27,11 +25,13 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Pipelinq\PartyKindConsumer::class)]
 #[UsesClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\People\PartyVocabulary::class)]
-#[CoversClass(\OCA\Dossiq\Service\Pipelinq\PartyKindConsumer::class)]
 class PartyKindAcceptanceTest extends TestCase {
 
 	private SettingsService&MockObject $settings;

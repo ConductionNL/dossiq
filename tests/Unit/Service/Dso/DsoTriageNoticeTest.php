@@ -22,10 +22,9 @@ use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Dso\DsoTriageNotice
- */
+#[CoversClass(\OCA\Dossiq\Service\Dso\DsoTriageNotice::class)]
 class DsoTriageNoticeTest extends TestCase {
 
 	/**

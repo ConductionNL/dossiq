@@ -20,6 +20,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Reporting;
 use OCA\Dossiq\Service\Reporting\WeeklyThroughput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Records closed per ISO week.

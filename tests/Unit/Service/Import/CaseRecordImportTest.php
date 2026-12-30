@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Import;
 
 use OCA\Dossiq\Service\Import\RecordImportSteps;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use DateTime;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
@@ -44,30 +45,32 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Runs the import over opencatalogi's own request shape (tests/Fixtures/opencatalogi-woo-requests.json)
  * in an in-memory register, with the term engine played by doubles.
  *
- * @covers \OCA\Dossiq\Service\Import\CaseRecordImport
- * @uses \OCA\Dossiq\Service\Import\RecordImportAnswer
- * @uses \OCA\Dossiq\Service\Term\PeriodDays
- * @covers \OCA\Dossiq\Service\Import\RecordCaseMapping
- * @uses \OCA\Dossiq\Service\Import\RecordFieldShape
- * @covers \OCA\Dossiq\Service\Import\RecordImportStore
- * @covers \OCA\Dossiq\Service\Import\RecordValues
- * @covers \OCA\Dossiq\Service\Import\RecordImportReferences
- * @covers \OCA\Dossiq\Service\Import\RecordImportSteps
- * @uses   \OCA\Dossiq\Service\Term\TermCarryOver
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Import\RecordMappingRun
- * @uses \OCA\Dossiq\Service\Term\CarriedTerm
- * @uses \OCA\Dossiq\Service\Import\RecordImportRequest
- * @uses \OCA\Dossiq\Service\Import\RecordLookups
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Import\CaseRecordImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordImportAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\PeriodDays::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordCaseMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordFieldShape::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordValues::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportReferences::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCarryOver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordMappingRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CarriedTerm::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordImportRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseRecordImportTest extends TestCase {
 
 	use MakesCaseDateNormaliser;
@@ -252,7 +255,7 @@ class CaseRecordImportTest extends TestCase {
 					settingsService: $settings,
 					mapping: new RecordCaseMapping(dates: $dates),
 					time: $time,
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					logger: $this->createMock(LoggerInterface::class)
 				),
 			),
 		);
@@ -285,7 +288,7 @@ class CaseRecordImportTest extends TestCase {
 	 * @return TermService
 	 */
 	private function terms(InMemoryRegister $store): TermService {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('instancesForCase')->willReturnCallback(
 			function (string $caseId) use ($store): array {
 				$case = $store->row('case', $caseId);
@@ -314,7 +317,8 @@ class CaseRecordImportTest extends TestCase {
 			}
 		);
 		$terms->method('recordEvent')->willReturnCallback(
-			function (string $termInstanceId, string $type, string $basis = '', string $rationale = '', ?int $daysImpact = null): array {
+			function (array $event): array {
+				[, , , $rationale, $daysImpact] = TermEventArgs::list(event: $event);
 				$this->extensionDays[] = $daysImpact;
 				$this->extensionReasons[] = $rationale;
 				return [];
@@ -337,7 +341,7 @@ class CaseRecordImportTest extends TestCase {
 	 * @return TermTimerService
 	 */
 	private function timers(): TermTimerService {
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('armBeslistermijn')->willReturnCallback(
 			function (array $instance): ?string {
 				if ($this->engine === false) {

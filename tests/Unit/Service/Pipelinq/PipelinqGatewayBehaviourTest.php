@@ -10,17 +10,18 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Pipelinq;
 
 use OCA\Dossiq\Service\Pipelinq\PipelinqGateway;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * What the gateway answers for each shape a pipelinq can come back in, and
  * how often it says so in the log.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
 class PipelinqGatewayBehaviourTest extends TestCase {

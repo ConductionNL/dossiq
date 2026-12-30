@@ -29,18 +29,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 use OCA\Dossiq\Service\Queue\Source\AssignedCasesSource;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * A boolean filter finds nothing in OpenRegister, so the source must not send one.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\AssignedCasesSource::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\Source\RegisterBackedSource::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermRearm::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Queue\Source\AssignedCasesSource::class)]
 final class OpenCaseFilterTest extends TestCase {
 
 	/**

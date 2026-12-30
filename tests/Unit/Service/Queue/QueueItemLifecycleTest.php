@@ -32,12 +32,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 
 use OCA\Dossiq\Service\Queue\QueueItem;
 use OCA\Dossiq\Service\Queue\QueueItemLifecycle;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\QueueItemLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
 class QueueItemLifecycleTest extends TestCase {
 	/**
 	 * The lifecycle under test.
@@ -65,13 +65,15 @@ class QueueItemLifecycleTest extends TestCase {
 	 */
 	private function item(string $subjectType = 'case', ?string $coveredFor = null): QueueItem {
 		return new QueueItem(
-			source: 'assigned-cases',
-			subjectType: $subjectType,
-			subjectId: 'case-1',
-			title: 'A case',
-			priority: 'normal',
-			dueAt: null,
-			coveredFor: $coveredFor
+			fields: [
+				'source' => 'assigned-cases',
+				'subjectType' => $subjectType,
+				'subjectId' => 'case-1',
+				'title' => 'A case',
+				'priority' => 'normal',
+				'dueAt' => null,
+				'coveredFor' => $coveredFor,
+			]
 		);
 	}
 

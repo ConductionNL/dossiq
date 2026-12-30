@@ -24,11 +24,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Starter;
 
 use OCA\Dossiq\Service\Starter\InstalledSetVersions;
 use OCA\Dossiq\Service\Starter\StarterStore;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A ledger row that names no set is no version of any set.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Starter\InstalledSetVersions::class)]
 class InstalledSetVersionsBlankSetTest extends TestCase {
@@ -39,7 +40,7 @@ class InstalledSetVersionsBlankSetTest extends TestCase {
 	 * @return void
 	 */
 	public function testALedgerRowWithoutASetIsNoVersion(): void {
-		$store = $this->createMock(originalClassName: StarterStore::class);
+		$store = $this->createMock(StarterStore::class);
 		$store->expects($this->once())->method('rows')->willReturn(
 			[
 				['setVersion' => '9.0'],

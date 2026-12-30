@@ -27,14 +27,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\SubCase;
 use JsonSerializable;
 use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The slice of OpenRegister's ObjectService the reader calls, for mocking.
@@ -62,9 +62,9 @@ class CaseObjectReaderObjectService {
  *
  * @spec openspec/specs/deelzaak-support/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\SubCase\CaseObjectReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
-#[CoversClass(\OCA\Dossiq\Service\SubCase\CaseObjectReader::class)]
 class CaseObjectReaderTest extends TestCase {
 
 	/**

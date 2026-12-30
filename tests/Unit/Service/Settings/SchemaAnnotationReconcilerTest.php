@@ -28,19 +28,20 @@ use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for SchemaAnnotationReconciler.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler::class)]
 #[UsesClass(\OCA\Dossiq\Service\Status\CaseStateFieldRuleProjector::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SystemOperation::class)]
-#[CoversClass(\OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler::class)]
 class SchemaAnnotationReconcilerTest extends TestCase {
 	/**
 	 * Error messages logged.

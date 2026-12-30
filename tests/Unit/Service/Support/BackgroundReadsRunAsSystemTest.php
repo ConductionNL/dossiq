@@ -26,12 +26,12 @@ use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An object service that refuses an anonymous read, as OpenRegister does.
@@ -90,14 +90,15 @@ class AnonymousRefusingObjectService {
 
 /**
  * The two case-type reads that ran during the example-set install.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypeSlugResolver::class)]
+#[CoversClass(\OCA\Dossiq\Service\CasePlanProjectionService::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseModelConverter::class)]
 #[UsesClass(\OCA\Dossiq\Service\SentryConverter::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseModelSearchHits::class)]
 #[UsesClass(\OCA\Dossiq\Service\Session\CaseSessionMarks::class)]
 #[UsesClass(\OCA\Dossiq\Service\StoredCaseTypeReader::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseTypeSlugResolver::class)]
-#[CoversClass(\OCA\Dossiq\Service\CasePlanProjectionService::class)]
 class BackgroundReadsRunAsSystemTest extends TestCase {
 
 	private const CASE_TYPE = '3c0f5a00-0000-4000-a000-00000000a001';
