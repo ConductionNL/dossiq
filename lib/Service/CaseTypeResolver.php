@@ -297,7 +297,13 @@ class CaseTypeResolver implements CaseTypeResolverInterface {
 	 */
 	#[Override]
 	public function blueprintFor(string $caseTypeId): array {
-		$chain      = $this->chainFor(caseTypeId: $caseTypeId);
+		$chain = $this->chainFor(caseTypeId: $caseTypeId);
+		// A type the caller cannot read has no rows of any kind: answer at once
+		// rather than miss the same row again for every part of the blueprint.
+		if ($chain === []) {
+			return ['caseType' => [], 'parents' => [], 'statusTypes' => [], 'resultTypes' => [], 'propertyDefinitions' => [], 'counts' => ['propertyDefinitions' => (new RowOrigins())->counts(rows: [], inheritedOrigin: self::ORIGIN_INHERITED)]];
+		}
+
 		$properties = $this->propertyDefinitionsFor(caseTypeId: $caseTypeId);
 
 		return [
