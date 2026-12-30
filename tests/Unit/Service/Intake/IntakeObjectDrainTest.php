@@ -23,9 +23,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Command\DrainIntakeObjectsCommand;
 use OCA\Dossiq\Service\Intake\IntakeCaseTypes;
 use OCA\Dossiq\Service\Intake\IntakeObjectDrain;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The drain, driven with the shipped portal-request plan.

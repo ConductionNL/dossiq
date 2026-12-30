@@ -20,8 +20,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 use OCA\Dossiq\Service\Email\CaseMailOptOut;
 use OCA\Dossiq\Service\OptOutGate;
 use OCP\IL10N;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\Dossiq\Service\Email\CaseMailOptOut::class)]
 class CaseMailOptOutDecisionTest extends TestCase {
