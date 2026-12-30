@@ -28,16 +28,16 @@ use OCA\Dossiq\Portal\PortalCaseSteps;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Portal\PortalCaseSteps
- * @uses   \OCA\Dossiq\Portal\PortalCaseReads
- * @uses   \OCA\Dossiq\Service\Support\UnscopedObjectReader
- */
+#[CoversClass(\OCA\Dossiq\Portal\PortalCaseSteps::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalCaseReads::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
 class PortalCaseStepsFailuresTest extends TestCase {
 	private const CASE_ID = '22222222-2222-4222-8222-222222222222';
 
@@ -56,7 +56,7 @@ class PortalCaseStepsFailuresTest extends TestCase {
 	 * @return SettingsService
 	 */
 	private function settings(?ObjectServiceInterface $objects): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(fn (string $key): string => ($this->config[$key] ?? ''));
 		return $settings;
@@ -70,11 +70,11 @@ class PortalCaseStepsFailuresTest extends TestCase {
 	 * @return ObjectServiceInterface
 	 */
 	private function objects(?array $case): ObjectServiceInterface {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
 		$entity = null;
 		if ($case !== null) {
-			$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+			$entity = $this->createMock(ObjectEntityInterface::class);
 			$entity->method('jsonSerialize')->willReturn($case);
 		}
 
@@ -94,7 +94,7 @@ class PortalCaseStepsFailuresTest extends TestCase {
 			actual: (new PortalCaseSteps(settingsService: $this->settings(objects: null), logger: new NullLogger()))->forCase(self::CASE_ID)
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('runAsSystem');
 		$this->assertSame(
 			expected: [],
@@ -109,7 +109,7 @@ class PortalCaseStepsFailuresTest extends TestCase {
 	 */
 	public function testAnUnconfiguredSchemaAnswersNothing(): void {
 		$this->config['status_type_schema'] = '';
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
 		$objects->expects($this->never())->method('find');
 
@@ -148,11 +148,11 @@ class PortalCaseStepsFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadIsLoggedAndAnswersNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
 		$objects->method('find')->willThrowException(new RuntimeException('store down'));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: the public steps of a case could not be read',
 			['case' => self::CASE_ID, 'error' => 'store down']

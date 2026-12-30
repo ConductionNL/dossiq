@@ -28,6 +28,7 @@ use JsonSerializable;
 use OCA\Dossiq\Service\Workflow\DefinitionRows;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Rows are sorted newest first, read for their ids and encoded for a write, without a store.

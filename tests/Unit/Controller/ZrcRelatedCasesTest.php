@@ -29,18 +29,18 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
-/**
- * @covers \OCA\Dossiq\Controller\ZrcController
- * @covers \OCA\Dossiq\Controller\Support\ZrcRelatedCases
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
- * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
- */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcRelatedCases::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcWriteParts::class)]
 class ZrcRelatedCasesTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -121,8 +121,8 @@ class ZrcRelatedCasesTest extends TestCase {
 			caseRelationService: $service,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end controller()

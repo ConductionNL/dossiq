@@ -20,17 +20,19 @@ use OCA\Dossiq\Tests\Support\LifecycleRegister;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An assessment in a bulk upsert that carries `id`, `uuid` or `@self` is
  * created as a new one on the caller's case; the assessment those fields name
  * stays on its own case, as it was.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
 #[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assessment\PartlyPublicRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
@@ -41,7 +43,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentBatchWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
 class WooAssessmentForgedIdTest extends TestCase {
 
 	/**

@@ -21,15 +21,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\ExtensionNotice;
 use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Term\ExtensionNotice::class)]
 #[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
-#[CoversClass(\OCA\Dossiq\Service\Term\ExtensionNotice::class)]
 class ExtensionNoticeTest extends TestCase {
 
 	/**
@@ -63,7 +63,7 @@ class ExtensionNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testASentNoticeHandsTheCaseTheReasonAndTheNewEnd(): void {
-		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
 			->with(
 				'extension',
@@ -85,7 +85,7 @@ class ExtensionNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testANotSentNoticeIsAnAnswerWithItsReason(): void {
-		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willThrowException(new NoticeNotSentException(reasonCode: 'no-channel', reason: 'No address.'));
 
 		$answer = $this->notice(notifications: $notifications)->tell('case-woo', 'ti-woo', 'Zienswijzen', '2026-11-16');
@@ -101,7 +101,7 @@ class ExtensionNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureOrAnUnreadableCaseNeverThrows(): void {
-		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')
 			->with('extension', 'ti-woo', '', self::anything(), ['id' => 'case-woo'])
 			->willThrowException(new RuntimeException('boom'));

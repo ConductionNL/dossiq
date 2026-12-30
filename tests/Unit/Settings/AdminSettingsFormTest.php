@@ -34,8 +34,11 @@ use PHPUnit\Framework\TestCase;
  * The admin form seeds every tab's initial state from what is stored, with the
  * tab's own defaults for what is not, and registers as a delegated setting.
  *
+ *
  * @spec openspec/specs/admin-settings/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Settings\AdminSettings::class)]
+#[CoversClass(\OCA\Dossiq\Settings\AdminTabState::class)]
 #[UsesClass(\OCA\Dossiq\Settings\AdminSettingsReads::class)]
 #[UsesClass(\OCA\Dossiq\Prerequisites::class)]
 #[UsesClass(\OCA\Dossiq\Settings\DependencyApps::class)]
@@ -44,8 +47,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyProfile::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\MenuStructure::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\RoleActs::class)]
-#[CoversClass(\OCA\Dossiq\Settings\AdminSettings::class)]
-#[CoversClass(\OCA\Dossiq\Settings\AdminTabState::class)]
 class AdminSettingsFormTest extends TestCase {
 
 	/**
@@ -172,7 +173,7 @@ class AdminSettingsFormTest extends TestCase {
 	 */
 	public function testTheFormProvidesTheAnswersOfThePagesSettingsReads(): void {
 		$answers = ['/apps/dossiq/api/settings' => ['config' => ['register' => 'dossiq']]];
-		$reads   = $this->createMock(originalClassName: AdminSettingsReads::class);
+		$reads   = $this->createMock(AdminSettingsReads::class);
 		$reads->method('answers')->willReturn($answers);
 
 		$this->render(stored: [], reads: $reads);

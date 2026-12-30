@@ -26,19 +26,21 @@ use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every gate outcome matches the recording.
  *
- * @covers \OCA\Dossiq\Middleware\ZgwAuthMiddleware
- * @uses \OCA\Dossiq\Middleware\ZgwAuthException
- * @uses \OCA\Dossiq\Service\Zgw\ApiCredentialResolver
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
- * @uses \OCA\Dossiq\Service\Zgw\CredentialRefusal
  */
+#[CoversClass(\OCA\Dossiq\Middleware\ZgwAuthMiddleware::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\ZgwAuthException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ApiCredentialResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\CredentialRefusal::class)]
 class ZgwAuthMiddlewareGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

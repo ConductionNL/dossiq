@@ -30,12 +30,11 @@ use OCA\Dossiq\Integration\IntegrationContractRegistrar;
 use OCA\Dossiq\Kernel\Contracts\CaseLeafProviderInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeContributionRegistryInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Contribution\ContributionContractRegistrar
- * @covers \OCA\Dossiq\Integration\IntegrationContractRegistrar
- */
+#[CoversClass(\OCA\Dossiq\Contribution\ContributionContractRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Integration\IntegrationContractRegistrar::class)]
 class ComponentContractAliasesTest extends TestCase {
 
 	/**
@@ -47,7 +46,7 @@ class ComponentContractAliasesTest extends TestCase {
 	 */
 	private function aliasesOf(object $registrar): array {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerServiceAlias')->willReturnCallback(
 			static function (string $alias, string $target) use (&$aliases): void {
 				$aliases[$alias] = $target;

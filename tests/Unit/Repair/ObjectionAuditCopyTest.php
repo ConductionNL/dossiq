@@ -15,11 +15,10 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\ObjectionAuditCopy;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Repair\ObjectionAuditCopy
- */
+#[CoversClass(\OCA\Dossiq\Repair\ObjectionAuditCopy::class)]
 class ObjectionAuditCopyTest extends TestCase {
 
 	/**
@@ -30,7 +29,7 @@ class ObjectionAuditCopyTest extends TestCase {
 	public function testEveryPropertyReadsBack(): void {
 		$register = 'value-1';
 		$schema = 'value-2';
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 
 		$value = new ObjectionAuditCopy(
 			register: $register,

@@ -28,14 +28,16 @@ use OCA\Dossiq\Service\Intake\IntakeCaseTypes;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Without a store nothing is startable; a declaring case type without an id is never offered.
  *
- * @covers \OCA\Dossiq\Service\Intake\IntakeCaseTypes
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeCaseTypes::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class IntakeCaseTypesCoverageTest extends TestCase {
 
 	/**
@@ -46,13 +48,13 @@ class IntakeCaseTypesCoverageTest extends TestCase {
 	 * @return IntakeCaseTypes
 	 */
 	private function caseTypes(?object $objectService): IntakeCaseTypes {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_type_schema' => 'caseType'][$key] ?? $default)
 		);
 
-		return new IntakeCaseTypes(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new IntakeCaseTypes(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end caseTypes()
 
 	/**

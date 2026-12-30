@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Consultation;
 
 use OCA\Dossiq\Service\Consultation\LinkCommentCursor;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Consultation\LinkCommentCursor
- */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\LinkCommentCursor::class)]
 class LinkCommentCursorTest extends TestCase {
 
 	/**

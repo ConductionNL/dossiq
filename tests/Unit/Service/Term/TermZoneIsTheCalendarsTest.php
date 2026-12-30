@@ -33,20 +33,21 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TenantConfigurationService;
 use OCA\Dossiq\Service\TenantContext;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The engine calendar's zone wins over the tenant's.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\TenantConfigurationService::class)]
 #[UsesClass(\OCA\Dossiq\Service\TenantContext::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class TermZoneIsTheCalendarsTest extends TestCase {
 	// The clock is a seam here too: this suite is about which zone wins,
 	// not about which day it is.

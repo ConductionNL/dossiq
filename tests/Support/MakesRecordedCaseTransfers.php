@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Tests\Support;
 
 use Closure;
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\CaseTransfer\TransferStore;
 use OCA\Dossiq\Service\CaseTransferService;
 use OCA\Dossiq\Service\Custody\CaseCustodyChain;
 use OCA\Dossiq\Service\Custody\CaseTransferConsentGate;
@@ -127,6 +128,20 @@ trait MakesRecordedCaseTransfers {
 					$shown = [];
 					foreach ($args as $index => $value) {
 						$named[$names[$index]] = $value;
+						if ($value instanceof TransferStore) {
+							// The golden files record the store as its three parts, as when they were passed apart.
+							$shown['register'] = $value->register;
+							$shown['schema'] = $value->schema;
+							$shown['objectService'] = '<' . get_class($value->objectService) . '>';
+							continue;
+						}
+
+						if ($value instanceof \OCA\Dossiq\Service\Custody\CustodyMove) {
+							// A move is shown as its six fields, the way the golden records have always read.
+							$shown = array_merge($shown, array_diff_key(get_object_vars($value), ['pastWriteRules' => true]));
+							continue;
+						}
+
 						$shown[$names[$index]] = is_object($value) ? ('<' . get_class($value) . '>') : $value;
 					}
 

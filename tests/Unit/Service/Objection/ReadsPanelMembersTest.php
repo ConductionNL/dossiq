@@ -19,10 +19,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 use OCA\Dossiq\Service\Objection\ReadsPanelMembers;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Objection\ReadsPanelMembers
- */
+#[CoversClass(\OCA\Dossiq\Service\Objection\ReadsPanelMembers::class)]
 class ReadsPanelMembersTest extends TestCase {
 
 	/**

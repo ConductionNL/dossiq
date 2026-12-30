@@ -30,20 +30,20 @@ use OCA\Dossiq\Service\Zgw\ZgwRulesDispatcher;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwZtcRulesService;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What the entry point answers per guard, and what reaches the dispatcher.
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwBusinessRulesService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
 #[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
-#[CoversClass(\OCA\Dossiq\Service\ZgwBusinessRulesService::class)]
 final class ZgwBusinessRulesServiceGuardsTest extends TestCase {
 	/**
 	 * The calls that reached the ZTC rules and the dispatcher, in order.

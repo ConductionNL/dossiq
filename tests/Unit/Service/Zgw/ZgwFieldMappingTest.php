@@ -29,14 +29,14 @@ use OCA\Dossiq\Service\CommunicationChannel;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwQueryFilters::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
 class ZgwFieldMappingTest extends TestCase {
 
 	/**
@@ -85,7 +85,7 @@ class ZgwFieldMappingTest extends TestCase {
 			}
 		};
 
-		$channels = $this->createMock(originalClassName: CommunicationChannel::class);
+		$channels = $this->createMock(CommunicationChannel::class);
 		$channels->method('outbound')->willReturnCallback(function (array $case, array $mapped): array {
 			$this->channelCalls[] = 'outbound';
 			return $mapped + ['communicatiekanaal' => 'https://channel/' . ($case['communicationChannel'] ?? '')];

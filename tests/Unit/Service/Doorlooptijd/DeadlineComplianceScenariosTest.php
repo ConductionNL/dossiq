@@ -23,12 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Doorlooptijd;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Scenario tests for the on-time percentage and the overdue rows.
  *
- * @covers \OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator
  */
+#[CoversClass(\OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator::class)]
 class DeadlineComplianceScenariosTest extends TestCase {
 
 	/**

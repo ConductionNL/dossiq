@@ -33,12 +33,13 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for CallerReadable.
  *
- * @covers \OCA\Dossiq\Service\Documents\CallerReadable
  */
+#[CoversClass(\OCA\Dossiq\Service\Documents\CallerReadable::class)]
 final class CallerReadableTest extends TestCase {
 
 	/**
@@ -54,21 +55,21 @@ final class CallerReadableTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyAReadableFileOfTheCallerIsHandedOver(): void {
-		$readable = $this->createMock(originalClassName: File::class);
+		$readable = $this->createMock(File::class);
 		$readable->method('isReadable')->willReturn(true);
-		$unreadable = $this->createMock(originalClassName: File::class);
+		$unreadable = $this->createMock(File::class);
 		$unreadable->method('isReadable')->willReturn(false);
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('getById')->willReturnMap(
 			[
-				[7, [$this->createMock(originalClassName: Folder::class), $readable]],
+				[7, [$this->createMock(Folder::class), $readable]],
 				[8, [$unreadable]],
 				[9, []],
 			]
 		);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->expects($this->exactly(count: 3))->method('getUserFolder')->with('anna')->willReturn($folder);
-		$calls = new CallerReadable(rootFolder: $root, accessGuard: $this->createMock(originalClassName: CaseAccessQuestionInterface::class));
+		$calls = new CallerReadable(rootFolder: $root, accessGuard: $this->createMock(CaseAccessQuestionInterface::class));
 
 		$this->assertSame(expected: $readable, actual: $calls->file(user: $this->user(), fileId: 7));
 		$this->assertNull(actual: $calls->file(user: $this->user(), fileId: 8));
@@ -81,14 +82,14 @@ final class CallerReadableTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseIsReadableAsTheGuardSays(): void {
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->expects($this->exactly(count: 2))->method('allowsRead')->willReturnMap(
 			[
 				['case-1', $this->user(), true],
 				['case-2', $this->user(), false],
 			]
 		);
-		$calls = new CallerReadable(rootFolder: $this->createMock(originalClassName: IRootFolder::class), accessGuard: $guard);
+		$calls = new CallerReadable(rootFolder: $this->createMock(IRootFolder::class), accessGuard: $guard);
 
 		$this->assertTrue(condition: $calls->mayReadCase(user: $this->user(), caseId: 'case-1'));
 		$this->assertFalse(condition: $calls->mayReadCase(user: $this->user(), caseId: 'case-2'));
@@ -102,7 +103,7 @@ final class CallerReadableTest extends TestCase {
 	 */
 	private function user(): IUser {
 		if ($this->caller === null) {
-			$this->caller = $this->createMock(originalClassName: IUser::class);
+			$this->caller = $this->createMock(IUser::class);
 			$this->caller->method('getUID')->willReturn('anna');
 		}
 

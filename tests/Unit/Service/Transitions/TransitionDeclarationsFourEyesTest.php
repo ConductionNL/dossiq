@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Transitions\TransitionDeclarations;
 use OCA\Dossiq\Service\Transitions\TransitionPreconditions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionDeclarations::class)]
 class TransitionDeclarationsFourEyesTest extends TestCase {

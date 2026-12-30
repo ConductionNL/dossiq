@@ -27,6 +27,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -51,14 +52,14 @@ class CaseActsReaderGoldenTest extends TestCase {
 	private function controller(bool $signedIn, bool $mayRead = true, bool $mayChange = true): CaseActsController {
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('sanne');
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsRead')->willReturnCallback(
 			function (string $caseId) use ($mayRead): bool {
 				$this->reads[] = 'may read ' . $caseId;
@@ -72,7 +73,7 @@ class CaseActsReaderGoldenTest extends TestCase {
 			}
 		);
 
-		$overview = $this->createMock(originalClassName: CaseActsOverview::class);
+		$overview = $this->createMock(CaseActsOverview::class);
 		$overview->method('overview')->willReturnCallback(
 			function (string $caseId): array {
 				$this->reads[] = 'overview ' . $caseId;
@@ -88,12 +89,12 @@ class CaseActsReaderGoldenTest extends TestCase {
 
 		return new CaseActsController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			calls: new CaseActCalls(
-				acts: $this->createMock(originalClassName: CaseActs::class),
+				acts: $this->createMock(CaseActs::class),
 				caseAccessGuard: $guard,
 				userSession: $session,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 			overview: $overview,
 		);
@@ -128,9 +129,8 @@ class CaseActsReaderGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testNobodySignedInIsRefused(string $endpoint): void {
 		self::assertSame(
 			[401, ['message' => 'Sign in first.', 'error' => 'not-authenticated']],
@@ -145,9 +145,8 @@ class CaseActsReaderGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testACallerWhoMayNotReadIsRefused(string $endpoint): void {
 		self::assertSame(
 			[403, ['message' => 'You do not work on this case.', 'error' => 'not-authorized']],

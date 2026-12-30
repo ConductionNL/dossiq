@@ -33,10 +33,10 @@ use OCA\Dossiq\Service\Transitions\StatusChecklist;
 use OCA\Dossiq\Service\Transitions\StatusChecklistGuard;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCP\IL10N;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  *
@@ -46,11 +46,12 @@ use Psr\Log\NullLogger;
  * bug they exist to catch. Undeclared, the strict-coverage run marks them
  * risky and phpunit exits 1 while printing OK, which reddened all six matrix
  * cells on development.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusChecklistGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\StatusChecklist::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusChecklistGuard::class)]
 class StatusChecklistGuardTest extends TestCase {
 	/**
 	 * The required item with an open task fails, and the message names it.

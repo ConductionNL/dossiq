@@ -31,17 +31,17 @@ use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Transitions\CreateTaskHandler;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CreateTaskHandler::class)]
 #[UsesClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TaskAction::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\CreateTaskHandler::class)]
 class CreateTaskHandlerTest extends TestCase {
 	/**
 	 * A gateway that records the task it was asked to write.

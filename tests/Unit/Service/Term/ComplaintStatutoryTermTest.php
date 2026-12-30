@@ -30,14 +30,14 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Term\TermResolution;
 use OCA\Dossiq\Service\TermService;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\Term\TermResolution::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermAsk::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermCaseCondition::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
-#[CoversClass(\OCA\Dossiq\Service\Term\TermResolution::class)]
 class ComplaintStatutoryTermTest extends TestCase {
 
 	/**
@@ -91,7 +91,7 @@ class ComplaintStatutoryTermTest extends TestCase {
 	 * @return TermResolution
 	 */
 	private function resolution(): TermResolution {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturn(self::shippedDefinitions());
 
 		return new TermResolution(terms: $terms);

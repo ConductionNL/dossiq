@@ -37,17 +37,18 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What each save to a configured schema answers and logs.
  *
- * @covers \OCA\Dossiq\Service\Mandaat\MandaatRepository
- * @covers \OCA\Dossiq\Service\MandaatEscalatieService
- * @covers \OCA\Dossiq\Service\Money\AccrualNoticeService
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
- *
  * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-04-decidesk-import/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Mandaat\MandaatRepository::class)]
+#[CoversClass(\OCA\Dossiq\Service\MandaatEscalatieService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Money\AccrualNoticeService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaWriter::class)]
 final class ConfiguredSchemaSaveTest extends TestCase {
 	/**
 	 * The errors logged, as [message, context].
@@ -105,7 +106,7 @@ final class ConfiguredSchemaSaveTest extends TestCase {
 		if ($which === 'accrual') {
 			$service = new AccrualNoticeService(
 				settingsService: $settings,
-				termService: $this->createMock(originalClassName: TermService::class),
+				termService: $this->createMock(TermService::class),
 				logger: $logger
 			);
 			$method  = 'saveSchema';

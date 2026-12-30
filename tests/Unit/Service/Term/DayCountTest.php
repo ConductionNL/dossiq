@@ -24,11 +24,12 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Dossiq\Service\Term\DayCount;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The two day counts, and the difference between them.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class DayCountTest extends TestCase {

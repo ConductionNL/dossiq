@@ -32,17 +32,17 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Anonymous callers and a cascade that conflicts.
- *
- * @covers \OCA\Dossiq\Controller\CaseLinkController
- *
- * @uses \OCA\Dossiq\Controller\Support\CaseAccessRefusal
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseAccessRefusal::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseLinkController::class)]
 class CaseLinkControllerCoverageTest extends TestCase {
 
 	/**
@@ -65,8 +65,8 @@ class CaseLinkControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->links = $this->createMock(originalClassName: RoleLinkServiceInterface::class);
-		$this->cascades = $this->createMock(originalClassName: OutcomeCascadeInterface::class);
+		$this->links = $this->createMock(RoleLinkServiceInterface::class);
+		$this->cascades = $this->createMock(OutcomeCascadeInterface::class);
 	}//end setUp()
 
 	/**
@@ -77,12 +77,12 @@ class CaseLinkControllerCoverageTest extends TestCase {
 	 * @return CaseLinkController
 	 */
 	private function controller(?IUser $user): CaseLinkController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->method('allowsRead')->willReturn(true);
 		$guard->method('allowsHandle')->willReturn(true);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturn(null);
 
 		return new CaseLinkController(
@@ -116,7 +116,7 @@ class CaseLinkControllerCoverageTest extends TestCase {
 	public function testReaderGetsRoles(): void {
 		$this->links->expects($this->once())->method('rolesFor')->with('case-1')->willReturn(['roles' => ['bezwaar']]);
 
-		$response = $this->controller(user: $this->createMock(originalClassName: IUser::class))->roles(caseId: 'case-1');
+		$response = $this->controller(user: $this->createMock(IUser::class))->roles(caseId: 'case-1');
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(expected: ['roles' => ['bezwaar']], actual: $response->getData());
@@ -148,7 +148,7 @@ class CaseLinkControllerCoverageTest extends TestCase {
 			->with('gegrond', 't-1', [])
 			->willThrowException(new RuntimeException('Already cascaded'));
 
-		$response = $this->controller(user: $this->createMock(originalClassName: IUser::class))->cascade(name: 'gegrond', targetId: 't-1');
+		$response = $this->controller(user: $this->createMock(IUser::class))->cascade(name: 'gegrond', targetId: 't-1');
 
 		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $response->getStatus());
 		$this->assertSame(expected: ['error' => 'Already cascaded'], actual: $response->getData());

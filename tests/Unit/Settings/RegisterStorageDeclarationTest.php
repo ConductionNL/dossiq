@@ -35,8 +35,8 @@ use PHPUnit\Framework\TestCase;
  * on the register; an undeclared schema's objects show up as uuids wherever a
  * facet or a reference is labelled.
  */
-#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\Settings\RegisterStorageDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class RegisterStorageDeclarationTest extends TestCase {
 
 

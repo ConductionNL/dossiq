@@ -19,8 +19,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\JointFilingDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 class ZuiddrechtJointFilingTest extends TestCase {
 
 	private const SET = __DIR__.'/../../../lib/Settings/example-sets/zuiddrecht.json';

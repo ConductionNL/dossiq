@@ -61,6 +61,18 @@ class LanguageMapText {
 			return '';
 		}
 
+		return $this->firstText(candidates: $this->preferredFirst(value: $value, language: $language));
+	}//end textOf()
+
+	/**
+	 * The map with the requested language, its base language and Dutch moved to the front.
+	 *
+	 * @param array<array-key, mixed> $value    The language map.
+	 * @param string                  $language The requested language code.
+	 *
+	 * @return array<array-key, mixed> The reordered map.
+	 */
+	private function preferredFirst(array $value, string $language): array {
 		$preferred = [];
 		$base = strtolower(explode('_', str_replace('-', '_', $language))[0]);
 		foreach ([$language, $base, 'nl'] as $code) {
@@ -69,8 +81,17 @@ class LanguageMapText {
 			}
 		}
 
-		$candidates = ($preferred + $value);
+		return ($preferred + $value);
+	}//end preferredFirst()
 
+	/**
+	 * The first candidate that is a non-blank string, trimmed.
+	 *
+	 * @param array<array-key, mixed> $candidates The candidates in order.
+	 *
+	 * @return string The text, or '' when none is usable.
+	 */
+	private function firstText(array $candidates): string {
 		foreach ($candidates as $text) {
 			if (is_string($text) === true && trim($text) !== '') {
 				return trim($text);
@@ -78,7 +99,7 @@ class LanguageMapText {
 		}
 
 		return '';
-	}//end textOf()
+	}//end firstText()
 
 	/**
 	 * One value as text, or the fallback when it holds none.

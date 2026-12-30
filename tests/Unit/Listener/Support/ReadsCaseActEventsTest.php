@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
+use OCA\Dossiq\Tests\Unit\Support\TaskWithObjectUuid;
 use OCA\Dossiq\Listener\Support\ReadsCaseActEvents;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
@@ -121,7 +122,7 @@ class ReadsCaseActEventsTest extends TestCase {
 	 * @return CommentsEvent
 	 */
 	private function comment(string $kind, string $objectType): CommentsEvent {
-		$comment = $this->createMock(originalClassName: IComment::class);
+		$comment = $this->createMock(IComment::class);
 		$comment->method('getObjectType')->willReturn($objectType);
 		$comment->method('getObjectId')->willReturn(' case-1 ');
 
@@ -137,15 +138,14 @@ class ReadsCaseActEventsTest extends TestCase {
 	 * @return TaskTerminalEvent
 	 */
 	private function task(string $state, bool $committed): TaskTerminalEvent {
-		$entity = $this->getMockBuilder(className: Task::class)
+		$entity = $this->getMockBuilder(className: TaskWithObjectUuid::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['getState'])
-			->addMethods(['getObjectUuid'])
+			->onlyMethods(['getState', 'getObjectUuid'])
 			->getMock();
 		$entity->method('getState')->willReturn($state);
 		$entity->method('getObjectUuid')->willReturn('case-2');
 
-		$event = $this->createMock(originalClassName: TaskTerminalEvent::class);
+		$event = $this->createMock(TaskTerminalEvent::class);
 		$event->method('getTask')->willReturn($entity);
 		$event->method('isCommitted')->willReturn($committed);
 

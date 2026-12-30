@@ -26,17 +26,18 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Team\PrimaryTeamService;
 use OCP\IGroupManager;
 use OCP\IUser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The Zuiddrecht tree: the municipality, a domain under it, a team under that.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Team\PrimaryTeamService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Team\RoleTree::class)]
 #[UsesClass(\OCA\Dossiq\Service\Team\TeamQueueGroupIds::class)]
-#[CoversClass(\OCA\Dossiq\Service\Team\PrimaryTeamService::class)]
 class PrimaryTeamServiceTest extends TestCase {
 
 	/**
@@ -113,14 +114,14 @@ class PrimaryTeamServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUserInNoGroupHasNoTeamWithoutAReadOfTheRoles(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->never())->method('getObjectService');
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('getUserGroupIds')->willReturn([]);
 
 		$service = new PrimaryTeamService(settingsService: $settings, groupManager: $groups, logger: new NullLogger());
 
-		$this->assertNull(actual: $service->teamOf(user: $this->createMock(originalClassName: IUser::class)));
+		$this->assertNull(actual: $service->teamOf(user: $this->createMock(IUser::class)));
 	}//end testAUserInNoGroupHasNoTeamWithoutAReadOfTheRoles()
 	/**
 	 * A user in two teams belongs to both; the municipality above them and the

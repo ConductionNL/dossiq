@@ -30,13 +30,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class RenamedRouteAliasesTest extends TestCase {
 
 	/**

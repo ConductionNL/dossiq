@@ -38,15 +38,22 @@ use OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules;
 use OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup;
 use OCA\Dossiq\Service\ZgwBrcRulesService;
 use OCA\Dossiq\Service\ZgwService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for translatable fields read in the lookups.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusTypeLookup::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionPreconditions::class)]
+#[CoversClass(\OCA\Dossiq\Service\ZgwBrcRulesService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 #[UsesClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
@@ -55,12 +62,6 @@ use ReflectionMethod;
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionDestination::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjects::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusTypeLookup::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionPreconditions::class)]
-#[CoversClass(\OCA\Dossiq\Service\ZgwBrcRulesService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup::class)]
 class TranslatableNamesInLookupsTest extends TestCase {
 
 	/**

@@ -32,6 +32,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ConsumerScopes::class)]
 class ConsumerScopesTest extends TestCase {
@@ -61,7 +62,7 @@ class ConsumerScopesTest extends TestCase {
 	 * @return ConsumerScopes
 	 */
 	private function scopes(array|null|false $authConfig, bool $throws = false, bool $noMapper = false): ConsumerScopes {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message): void {
 			$this->warnings[] = $message;
 		});

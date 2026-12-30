@@ -25,19 +25,19 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\WorkflowStepAuthorizationResolver;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the uncovered branches of WorkflowStepAuthorizationResolver::resolveGroupIds().
  *
  * @spec openspec/changes/archive/2026-06-15-migrate-role-routing-to-or-rbac/tasks.md#P-6.1
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\WorkflowStepAuthorizationResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 final class WorkflowStepAuthorizationResolverCoverageTest extends TestCase {
 
 	/**
@@ -50,13 +50,13 @@ final class WorkflowStepAuthorizationResolverCoverageTest extends TestCase {
 	 * @return WorkflowStepAuthorizationResolver
 	 */
 	private function resolver(?object $objectService, array $config = ['register' => '1', 'role_type_schema' => '7'], ?LoggerInterface $logger = null): WorkflowStepAuthorizationResolver {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ($config[$key] ?? '')
 		);
 
-		return new WorkflowStepAuthorizationResolver($settings, $logger ?? $this->createMock(originalClassName: LoggerInterface::class));
+		return new WorkflowStepAuthorizationResolver($settings, $logger ?? $this->createMock(LoggerInterface::class));
 	}
 
 	/**
@@ -165,7 +165,7 @@ final class WorkflowStepAuthorizationResolverCoverageTest extends TestCase {
 				throw new RuntimeException('boom');
 			}
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			'WorkflowStepAuthorizationResolver: roleType lookup failed',
 			['roleType' => 'role-a', 'exception' => 'boom']

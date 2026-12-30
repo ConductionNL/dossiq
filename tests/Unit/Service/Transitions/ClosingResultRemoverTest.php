@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Transitions\ClosingResultRemover;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The remover deletes one result from the configured result schema, and nothing without a store.
@@ -44,7 +45,7 @@ class ClosingResultRemoverTest extends TestCase {
 	 * @return ClosingResultRemover
 	 */
 	private function remover(?object $objectService): ClosingResultRemover {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {

@@ -23,22 +23,22 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwRulesBase;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every refusal the base builds, pinned word for word.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 #[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
-#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 class ZgwRulesBaseRefusalsTest extends TestCase {
 
 	/**
@@ -130,8 +130,8 @@ class ZgwRulesBaseRefusalsTest extends TestCase {
 	 */
 	private function rules(): object {
 		return new class(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			logger: $this->createMock(LoggerInterface::class),
+			settingsService: $this->createMock(SettingsService::class),
 			fieldValidator: new FieldValidator()
 		) extends ZgwRulesBase {
 			/**

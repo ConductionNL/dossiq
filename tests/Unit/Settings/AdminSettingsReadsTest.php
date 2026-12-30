@@ -37,12 +37,14 @@ use RuntimeException;
  * action that answers 200 is passed on with its body, a refused or failing
  * one is left for the page to send.
  *
+ *
  * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Settings\AdminSettingsReads::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
-#[CoversClass(\OCA\Dossiq\Settings\AdminSettingsReads::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class AdminSettingsReadsTest extends TestCase {
 
 	/**
@@ -88,7 +90,7 @@ class AdminSettingsReadsTest extends TestCase {
 	 * @return AdminSettingsReads
 	 */
 	private function reads(array $controllers): AdminSettingsReads {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($controllers): object {
 				if (isset($controllers[$id]) === false) {

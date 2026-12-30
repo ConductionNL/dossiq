@@ -27,20 +27,21 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ZgwService;
 use OCP\IRequest;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden tests for ZgwService::auditTrail(): listAnswer() and entryAnswer().
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwAuditedResource::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwTrailReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
-#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 class ZgwAuditTrailGoldenTest extends TestCase {
 
 	private const URL = 'https://zgw.test/index.php/apps/dossiq/api/zgw/zaken/v1/zaken/z-1';

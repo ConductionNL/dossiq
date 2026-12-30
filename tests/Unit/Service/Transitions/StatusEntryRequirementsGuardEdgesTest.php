@@ -26,13 +26,13 @@ use OCA\Dossiq\Service\CaseType\CaseConditionEvaluator;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use OCA\Dossiq\Service\Transitions\RequiredDocumentGuard;
 use OCA\Dossiq\Service\Transitions\StatusEntryRequirementsGuard;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusEntryRequirementsGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\RequiredDocumentGuard::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusEntryRequirementsGuard::class)]
 class StatusEntryRequirementsGuardEdgesTest extends TestCase {
 
 	/**

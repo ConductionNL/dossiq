@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\Workflow\WorkflowJsonProperty;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The rows a draft, a clone, a publish and a deprecation write.
@@ -40,11 +41,11 @@ class DefinitionLifecycleRowsTest extends TestCase {
 	 * @return DefinitionLifecycleRows
 	 */
 	private function rows(): DefinitionLifecycleRows {
-		$guard = $this->createMock(originalClassName: WorkflowLifecycleGuard::class);
+		$guard = $this->createMock(WorkflowLifecycleGuard::class);
 		$guard->method('variantOf')->willReturnCallback(
 			static fn (array $row): string => (string)($row['variant'] ?? 'standaard')
 		);
-		$json = $this->createMock(originalClassName: WorkflowJsonProperty::class);
+		$json = $this->createMock(WorkflowJsonProperty::class);
 		$json->method('encode')->willReturnCallback(static fn (mixed $value): string => (string)json_encode($value));
 
 		return new DefinitionLifecycleRows(guard: $guard, json: $json);

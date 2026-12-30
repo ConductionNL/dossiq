@@ -37,21 +37,22 @@ use OCA\Dossiq\Service\Transitions\RoleGuard;
 use OCA\Dossiq\Service\Transitions\StatusChecklistGuard;
 use OCA\Dossiq\Service\Transitions\StatusEntryRequirementsGuard;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins, per guard type, whether the registry knows it and which evaluator answers it, for the acting user.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\GuardRegistry::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\CaseContentGuards::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\ActorGuards::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\StatusEntryGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 class GuardRegistryWiringGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

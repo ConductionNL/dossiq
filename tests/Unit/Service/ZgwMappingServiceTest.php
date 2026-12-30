@@ -23,12 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for the ZgwMappingService class.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\ZgwMappingService::class)]
 class ZgwMappingServiceTest extends TestCase {

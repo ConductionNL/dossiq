@@ -33,19 +33,20 @@ use OCA\Dossiq\Service\ShillinqIntegrationService;
 use OCA\Dossiq\Service\TenantBillingService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The store paths of tenant billing.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Service\TenantBillingService::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class TenantBillingServiceStoreTest extends TestCase {
 
 	/**
@@ -225,7 +226,8 @@ class TenantBillingServiceStoreTest extends TestCase {
 	public function testAnEmittedEventIsWrittenUnbilled(): void {
 		$store = $this->store();
 
-		$saved = $this->service(objectService: $store)->emitEvent('t-1', 'storage_increment', 3.0, 0.25, 'USD');
+		$amount = ['quantity' => 3.0, 'unitPrice' => 0.25, 'currency' => 'USD'];
+		$saved  = $this->service(objectService: $store)->emitEvent('t-1', 'storage_increment', $amount);
 
 		self::assertSame('ev-new', $saved['id']);
 		$object = $store->saved[0]['object'];

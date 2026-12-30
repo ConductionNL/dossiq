@@ -28,17 +28,18 @@ use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\Term\CaseTypeTerm;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for CaseTypeTerm.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseTypeTerm::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
-#[CoversClass(\OCA\Dossiq\Service\Term\CaseTypeTerm::class)]
 class CaseTypeTermTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -176,6 +177,8 @@ class CaseTypeTermTest extends TestCase {
 		self::assertSame('2026-06-12', $result['deadline']);
 		self::assertSame(1, $result['countExtensions']);
 		self::assertSame('ti-1', $result['termInstanceId'], 'the notice names the term it extended');
+		self::assertSame('case-uuid-001', $result['caseId']);
+		self::assertSame('Complex request', $result['extensionReason']);
 	}//end testExtendDeadlineExtendsTheStatutoryTerm()
 
 	/**

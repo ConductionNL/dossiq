@@ -24,16 +24,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\TemplateLibrary;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TemplateLibraryService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Lists and loads templates from a temporary directory.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\TemplateLibrary\TemplateMetadata::class)]
 #[CoversClass(\OCA\Dossiq\Service\TemplateLibraryService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TemplateLibrary\TemplateMetadata::class)]
 class TemplateLibraryDirectoryTest extends TestCase {
 
 	/**

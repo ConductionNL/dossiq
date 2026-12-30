@@ -33,23 +33,23 @@ use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The rules first, then the delete, then the notification; a refusal or failure stops before the next step.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceDestroy::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwWriteRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceWrite::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\RuleFlags::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceDestroy::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwWriteRules::class)]
 final class ZgwResourceDestroyTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -96,7 +96,7 @@ final class ZgwResourceDestroyTest extends TestCase {
 			}
 		};
 
-		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
+		$rules = $this->createMock(ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			function (mixed ...$values) use (&$steps, $refusal, $store): array {
 				$steps[] = $this->validateStep(values: $values, store: $store);
@@ -104,7 +104,7 @@ final class ZgwResourceDestroyTest extends TestCase {
 			}
 		));
 
-		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$zgw = $this->createMock(ZgwService::class);
 		$this->answersOf($zgw)->method('validationError')->willReturnCallback(
 			static fn (array $ruleResult): array => ['refused' => $ruleResult['detail']]
 		);
@@ -158,7 +158,7 @@ final class ZgwResourceDestroyTest extends TestCase {
 	 * @return array{0: ResourceWrite, 1: RuleFlags}
 	 */
 	private function write(): array {
-		$route = new ResourceRoute(request: $this->createMock(originalClassName: IRequest::class), api: 'zaken', resource: 'zaken', uuid: self::UUID);
+		$route = new ResourceRoute(request: $this->createMock(IRequest::class), api: 'zaken', resource: 'zaken', uuid: self::UUID);
 		return [
 			new ResourceWrite(route: $route, mapping: ['sourceRegister' => 'r', 'sourceSchema' => 's'], existing: ['id' => 1]),
 			new RuleFlags(action: 'destroy', parentCaseTypeDraft: null, caseClosed: true, hasGeforceerd: false),

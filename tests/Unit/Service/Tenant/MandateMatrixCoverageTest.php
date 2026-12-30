@@ -25,11 +25,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Tenant;
 
 use OCA\Dossiq\Service\Tenant\MandateMatrix;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An unreadable matrix denies everything; a row without one gets the municipal template.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Tenant\MandateMatrix::class)]
 class MandateMatrixCoverageTest extends TestCase {

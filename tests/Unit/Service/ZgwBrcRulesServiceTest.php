@@ -29,11 +29,11 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwBrcRulesService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The ObjectService shape the BRC rules call with named arguments.
@@ -48,7 +48,10 @@ interface BrcObjectServiceStub {
 
 /**
  * Characterisation tests for the BRC rules.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwBrcRulesService::class)]
+#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
 #[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
@@ -56,8 +59,6 @@ interface BrcObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\Zgw\BrcImmutabilityRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
-#[CoversClass(\OCA\Dossiq\Service\ZgwBrcRulesService::class)]
-#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 class ZgwBrcRulesServiceTest extends TestCase {
 
 	private const CASE_UUID = '10000000-1111-2222-3333-444455556666';

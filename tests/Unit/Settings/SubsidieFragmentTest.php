@@ -34,11 +34,13 @@ use PHPUnit\Framework\TestCase;
 /**
  * Integration-style unit tests for the subsidie register fragment.
  *
+ *
+ *
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-01
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-02
  */
-#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class SubsidieFragmentTest extends TestCase {
 
 	/**

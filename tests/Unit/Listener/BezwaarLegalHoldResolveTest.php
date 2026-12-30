@@ -13,6 +13,8 @@ use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -38,11 +40,11 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	public array $calls = [];
 
 	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testACaseTheMapperCannotReadIsLoggedAndNotHeld(): void {
 		$this->declareOpenRegisterClasses();
 
@@ -62,11 +64,11 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	}//end testACaseTheMapperCannotReadIsLoggedAndNotHeld()
 
 	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testACollaboratorTheContainerCannotGiveLeavesTheHoldUnapplied(): void {
 		$this->declareOpenRegisterClasses();
 
@@ -130,15 +132,15 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 
 		$container = $this->container(mapper: $mapper, active: true);
 
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
-		$resolver->method('resolveFromPayload')->willReturn('bezwaarDecision');
+		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
+		$resolver->method('resolveFromPayload')->willReturn('objectionDecision');
 		$decision = new ObjectEntity();
 		$decision->setObject(object: ['bezwaar' => 'proceeding-1', 'dispositionType' => 'dismissed']);
 
 		$listener = new CaseLegalHoldListener(
 			container: $container,
 			slugResolver: $resolver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$listener->handle(event: new ObjectCreatedEvent($decision));
 
@@ -204,10 +206,10 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	 * @return void
 	 */
 	private function created(ContainerInterface $container): void {
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturn('objection');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->calls[] = 'warning ' . $message . ' ' . json_encode($context);

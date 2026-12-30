@@ -22,18 +22,18 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
 use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
-#[CoversClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
 class CaseDeadlineMirrorSettledTest extends TestCase {
 
 	/**

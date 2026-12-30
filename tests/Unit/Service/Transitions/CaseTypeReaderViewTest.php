@@ -16,17 +16,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseTypeReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseTypeReader::class)]
 final class CaseTypeReaderViewTest extends TestCase {
 
 	/**
@@ -67,7 +67,7 @@ final class CaseTypeReaderViewTest extends TestCase {
 			}//end find()
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			callback: static fn (string $key): string => ['register' => '5', 'status_type_schema' => '12'][$key] ?? ''
@@ -106,7 +106,7 @@ final class CaseTypeReaderViewTest extends TestCase {
 			}//end find()
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			callback: static fn (string $key): string => ['register' => '5', 'status_type_schema' => '12'][$key] ?? ''

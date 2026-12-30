@@ -30,14 +30,16 @@ use OCP\IUserManager;
 use OCP\L10N\IFactory;
 use OCP\Notification\IManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A sender becomes a party only when the register, the case and a sender role type allow it.
  *
- * @covers \OCA\Dossiq\Service\Intake\FilingFollowUps
- * @uses   \OCA\Dossiq\Service\Support\ReferenceId
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\FilingFollowUps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class FilingFollowUpsCoverageTest extends TestCase {
 
 	/**
@@ -114,15 +116,15 @@ class FilingFollowUpsCoverageTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
 		return new FilingFollowUps(
 			settingsService: $settings,
-			notifications: $this->createMock(originalClassName: IManager::class),
-			l10nFactory: $this->createMock(originalClassName: IFactory::class),
-			users: $this->createMock(originalClassName: IUserManager::class),
+			notifications: $this->createMock(IManager::class),
+			l10nFactory: $this->createMock(IFactory::class),
+			users: $this->createMock(IUserManager::class),
 		);
 	}//end followUps()
 

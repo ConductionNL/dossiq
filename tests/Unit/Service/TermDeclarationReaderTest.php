@@ -24,19 +24,20 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Reading the term declarations of a case type, a case and its phases.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\TermDeclarationReader::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SystemOperation::class)]
-#[CoversClass(\OCA\Dossiq\Service\TermDeclarationReader::class)]
 class TermDeclarationReaderTest extends TestCase {
 
 	/**
@@ -60,7 +61,7 @@ class TermDeclarationReaderTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->register = new InMemoryRegister();
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 		$this->settings->method('getObjectService')->willReturn($this->register);
 		$this->settings->method('getConfigValue')->willReturnMap(
 			[
@@ -187,12 +188,12 @@ class TermDeclarationReaderTest extends TestCase {
 	public function testUnconfiguredSourcesDeclareNothing(): void {
 		$this->assertSame(expected: 0, actual: $this->reader()->forCaseType(caseTypeId: '')['leadTimeDays']);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$reader = new TermDeclarationReader(settingsService: $settings);
 		$this->assertSame(expected: ['caseType' => '', 'status' => ''], actual: $reader->caseContext(caseId: 'case-1'));
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturn('');
 		$reader = new TermDeclarationReader(settingsService: $settings);
@@ -298,7 +299,7 @@ class TermDeclarationReaderTest extends TestCase {
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testADerivedCaseTypeCountsItsParentsPhases(): void {
-		$types = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$types = $this->createMock(CaseTypeResolverInterface::class);
 		$types->method('statusTypesFor')->willReturnCallback(
 			static fn (string $id): array => ($id === 'child'
 				? [

@@ -13,6 +13,11 @@
  */
 
 /**
+ * Characters of context a span preview shows on each side.
+ */
+const SPAN_CONTEXT = 10
+
+/**
  * Build a short preview snippet around a span's offsets. Purely a display
  * aid — never used for the actual redaction, and deliberately tolerant of
  * offsets that may drift a few characters for multi-byte text (design.md
@@ -20,17 +25,26 @@
  *
  * @param {string} text The full document text.
  * @param {{start: number, end: number}} span The span.
- * @param {number} [context] Characters of context to include on each side.
  * @return {string} The preview snippet, ellipsis-bounded.
+ *
+ * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-4-1
  */
-export function buildSpanPreview(text, span, context = 10) {
+export function buildSpanPreview(text, span) {
 	const safeText = typeof text === 'string' ? text : ''
-	const start = Math.max(
-		0,
-		Math.min(safeText.length, (span?.start ?? 0) - context),
-	)
-	const end = Math.max(0, Math.min(safeText.length, (span?.end ?? 0) + context))
+	const start = clampOffset((span?.start ?? 0) - SPAN_CONTEXT, safeText.length)
+	const end = clampOffset((span?.end ?? 0) + SPAN_CONTEXT, safeText.length)
 	return '…' + safeText.slice(start, end) + '…'
+}
+
+/**
+ * An offset clamped into 0..length.
+ *
+ * @param {number} offset The offset.
+ * @param {number} length The text's length.
+ * @return {number} The clamped offset.
+ */
+function clampOffset(offset, length) {
+	return Math.max(0, Math.min(length, offset))
 }
 
 /**

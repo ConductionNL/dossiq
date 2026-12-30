@@ -27,17 +27,18 @@ use OCA\Dossiq\Service\Term\TermEndRoll;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\OpenRegister\Service\Flow\Timer\SlaAddition;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for TermEndRoll::rollTermEndFor() and TermEndRoll::calendarAnswers().
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermEndRoll::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermEndAsk::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\CalendarDay::class)]
-#[CoversClass(\OCA\Dossiq\Service\Term\TermEndRoll::class)]
 class TermEndRollForTest extends TestCase {
 
 	/**
@@ -49,7 +50,7 @@ class TermEndRollForTest extends TestCase {
 	 * @return TermEndRoll The roll.
 	 */
 	private function roll(?object $calendars, ?object $calculator): TermEndRoll {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturnCallback(
 			static function (string $class) use ($calendars, $calculator): ?object {
 				if ($class === TermTimerService::CALENDAR_SERVICE_CLASS) {
@@ -60,7 +61,7 @@ class TermEndRollForTest extends TestCase {
 			}
 		);
 
-		return new TermEndRoll(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new TermEndRoll(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end roll()
 
 	/**

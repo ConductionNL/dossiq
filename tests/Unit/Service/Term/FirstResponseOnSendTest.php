@@ -29,18 +29,18 @@ use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Service\Term\FirstResponseOnSend;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\WorkingDayCalculator;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The first worker mail to the requester records the first response, once.
  *
  * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
  */
-#[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\FirstResponseOnSend::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
 final class FirstResponseOnSendTest extends TestCase {
 
 	/**
@@ -75,8 +75,8 @@ final class FirstResponseOnSendTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->outcomes = $this->createMock(originalClassName: FirstResponseOutcomeInterface::class);
-		$this->terms = $this->createMock(originalClassName: TermResolutionInterface::class);
+		$this->outcomes = $this->createMock(FirstResponseOutcomeInterface::class);
+		$this->terms = $this->createMock(TermResolutionInterface::class);
 	}//end setUp()
 
 	/**
@@ -85,7 +85,7 @@ final class FirstResponseOnSendTest extends TestCase {
 	 * @return FirstResponseOnSend The subject.
 	 */
 	private function subject(): FirstResponseOnSend {
-		$workingDays = $this->createMock(originalClassName: WorkingDayCalculator::class);
+		$workingDays = $this->createMock(WorkingDayCalculator::class);
 		$workingDays->method('addWorkingDays')->willReturnCallback(
 			static function (DateTimeImmutable $start, int $days): DateTimeImmutable {
 				$date = $start;
@@ -99,7 +99,7 @@ final class FirstResponseOnSendTest extends TestCase {
 				return $date;
 			}
 		);
-		$slugs = $this->createMock(originalClassName: CaseTypeSlugResolverInterface::class);
+		$slugs = $this->createMock(CaseTypeSlugResolverInterface::class);
 		$slugs->method('toSlug')->willReturnMap([['case-type-uuid', 'omgevingsvergunning']]);
 
 		return new FirstResponseOnSend(

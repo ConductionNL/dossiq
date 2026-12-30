@@ -15,15 +15,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCP\AppFramework\Db\DoesNotExistException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\Zgw\StoreFailureAnswer::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwErrorAnswers::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\StoreFailureAnswer::class)]
 class ZgwErrorAnswersTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;

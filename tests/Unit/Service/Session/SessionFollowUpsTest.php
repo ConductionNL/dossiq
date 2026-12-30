@@ -33,12 +33,12 @@ use OCA\Dossiq\Service\Session\SessionWrite;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Session\SessionFollowUps
- * @uses   \OCA\Dossiq\Service\Session\SessionDefinition
- * @uses   \OCA\Dossiq\Service\Session\SessionWrite
- */
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionFollowUps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionWrite::class)]
 class SessionFollowUpsTest extends TestCase {
 
 	/**
@@ -63,17 +63,17 @@ class SessionFollowUpsTest extends TestCase {
 	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public function testASessionWithoutALabelIsRecordedUnderItsKey(): void {
-		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
+		$timeline = $this->createMock(CaseTimelineInterface::class);
 		$timeline->expects($this->once())->method('record')->with(
 			'case-1',
 			TimelineKindsInterface::SESSION,
 			'hearing planned for 2026-10-20 10:00',
-			[
+			['fields' => [
 				'act'           => 'planned',
 				'sessionId'     => 's-9',
 				'sessionKey'    => 'hearing',
 				'scheduledDate' => '2026-10-20T10:00:00+00:00',
-			],
+			]],
 		)->willReturn('entry-1');
 
 		(new SessionFollowUps(timeline: $timeline))->recordPlanned(write: $this->write(label: ''), session: ['@self' => ['id' => 's-9']]);
@@ -88,7 +88,7 @@ class SessionFollowUpsTest extends TestCase {
 	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
 	 */
 	public function testPlanningAndMinutesMarkTheCase(): void {
-		$marks = $this->createMock(originalClassName: CaseSessionMarks::class);
+		$marks = $this->createMock(CaseSessionMarks::class);
 		$marks->expects($this->once())->method('planned')->with(
 			'case-1',
 			$this->callback(static fn (DateTimeImmutable $when): bool => $when->format(DATE_ATOM) === '2026-10-20T10:00:00+00:00')
@@ -108,7 +108,7 @@ class SessionFollowUpsTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-planned-session-opens-as-a-meeting-in-the-decision-app-req-css-6
 	 */
 	public function testAPlannedSessionOpensAsAMeeting(): void {
-		$meetings = $this->createMock(originalClassName: SessionMeeting::class);
+		$meetings = $this->createMock(SessionMeeting::class);
 		$meetings->expects($this->once())->method('open')
 			->with(['id' => 's-1'], ['dossiq', 'hearingSession'])
 			->willReturn('meeting-7');
@@ -124,7 +124,7 @@ class SessionFollowUpsTest extends TestCase {
 	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
 	 */
 	public function testMinutesOnAnEmbeddedCaseMarkItsId(): void {
-		$marks = $this->createMock(originalClassName: CaseSessionMarks::class);
+		$marks = $this->createMock(CaseSessionMarks::class);
 		$marks->expects($this->exactly(2))->method('minutesRecorded')
 			->willReturnCallback(function (string $caseId): bool {
 				static $expected = ['case-2', 'case-3'];
@@ -145,7 +145,7 @@ class SessionFollowUpsTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
 	 */
 	public function testARefusedSessionIsLoggedWithItsCause(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			$this->anything(),
 			['caseId' => 'case-1', 'exception' => 'chairperson is not a uuid'],

@@ -30,11 +30,11 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwZrcRulesService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The ObjectService shape the rules base calls with named arguments.
@@ -45,7 +45,10 @@ interface CaseFieldObjectServiceStub {
 
 /**
  * Characterisation tests for the zaak field rules.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwZrcRulesService::class)]
+#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
 #[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
@@ -55,8 +58,6 @@ interface CaseFieldObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZrcCaseTypeDefaults::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZrcSubResourceRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
-#[CoversClass(\OCA\Dossiq\Service\ZgwZrcRulesService::class)]
-#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 class ZgwZrcCaseFieldRulesTest extends TestCase {
 
 	private const CASE_TYPE_UUID = 'aabbccdd-1111-2222-3333-444455556666';

@@ -31,6 +31,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
 
 /**
  * The session check, the read guard, the answer and the failure.
- *
- * @covers \OCA\Dossiq\Controller\CaseMeetingController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseMeetingController::class)]
 final class CaseMeetingControllerTest extends TestCase {
 	/**
 	 * The session double.
@@ -76,10 +76,10 @@ final class CaseMeetingControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$this->service = $this->createMock(originalClassName: CaseMeetingPanel::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->service = $this->createMock(CaseMeetingPanel::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -89,7 +89,7 @@ final class CaseMeetingControllerTest extends TestCase {
 	 */
 	private function controller(): CaseMeetingController {
 		return new CaseMeetingController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $this->session,
 			guard: $this->guard,
 			panel: $this->service,
@@ -103,7 +103,7 @@ final class CaseMeetingControllerTest extends TestCase {
 	 * @return IUser
 	 */
 	private function signedIn(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
 
 		return $user;

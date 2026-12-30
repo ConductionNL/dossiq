@@ -28,14 +28,16 @@ use OCP\L10N\IFactory;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for FilingFollowUps.
  *
- * @covers \OCA\Dossiq\Service\Intake\FilingFollowUps
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\FilingFollowUps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 class FilingFollowUpsTest extends TestCase {
 
 	/**
@@ -104,21 +106,21 @@ class FilingFollowUpsTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => '5', 'case_schema' => '7', 'role_schema' => '8', 'role_type_schema' => '9'][$key] ?? ''
 		);
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(IL10N::class);
 		$l->method('t')->willReturnCallback(static fn (string $text, array $vars = []): string => vsprintf($text, $vars));
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->method('get')->willReturn($l);
 
 		return new FilingFollowUps(
 			settingsService: $settings,
-			notifications: ($notifier ?? $this->createMock(originalClassName: IManager::class)),
+			notifications: ($notifier ?? $this->createMock(IManager::class)),
 			l10nFactory: $factory,
-			users: $this->createMock(originalClassName: IUserManager::class),
+			users: $this->createMock(IUserManager::class),
 		);
 	}//end followUps()
 
@@ -155,17 +157,18 @@ class FilingFollowUpsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheHandlerIsToldUnlessTheyLinkedIt(): void {
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		foreach (['setApp', 'setUser', 'setDateTime', 'setObject', 'setSubject'] as $setter) {
 			$notification->method($setter)->willReturnSelf();
 		}
 
 		$notification->expects($this->once())->method('setUser')->with('anouk');
+		$notification->expects($this->once())->method('setObject')->with('case', 'case-1');
 		$notification->expects($this->once())->method('setSubject')->with(
 			'case_role_notified',
 			['message' => 'A message from Henk Bakker was linked to this case: Vraag 2026-0206']
 		);
-		$manager = $this->createMock(originalClassName: IManager::class);
+		$manager = $this->createMock(IManager::class);
 		$manager->method('createNotification')->willReturn($notification);
 		$manager->expects($this->once())->method('notify');
 

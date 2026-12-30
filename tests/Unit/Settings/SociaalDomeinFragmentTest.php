@@ -35,8 +35,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Integration-style unit tests for the sociaal-domein register fragment.
  */
-#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class SociaalDomeinFragmentTest extends TestCase {
 
 	/**

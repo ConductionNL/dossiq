@@ -58,20 +58,20 @@ final class EmailSettingsControllerTest extends TestCase {
 	private function controller(bool $signedIn, IAppConfig $appConfig, ?MailGatewayInterface $gateway = null): EmailSettingsController {
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 		}
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 
 		return new EmailSettingsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $userSession,
 			settings: new MailIntakeSettings(
 				appConfig: $appConfig,
-				blocklist: $this->createMock(originalClassName: SenderBlocklistInterface::class),
-				mailGateway: $gateway ?? $this->createMock(originalClassName: MailGatewayInterface::class),
-				templateService: $this->createMock(originalClassName: EmailTemplateServiceInterface::class),
+				blocklist: $this->createMock(SenderBlocklistInterface::class),
+				mailGateway: $gateway ?? $this->createMock(MailGatewayInterface::class),
+				templateService: $this->createMock(EmailTemplateServiceInterface::class),
 			),
 		);
 	}//end controller()
@@ -82,10 +82,10 @@ final class EmailSettingsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnonymousCallerIsRefusedOnEveryRoute(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->expects($this->never())->method('getValueString');
 		$appConfig->expects($this->never())->method('setValueString');
-		$gateway = $this->createMock(originalClassName: MailGatewayInterface::class);
+		$gateway = $this->createMock(MailGatewayInterface::class);
 		$gateway->expects($this->never())->method('isAvailable');
 		$controller = $this->controller(signedIn: false, appConfig: $appConfig, gateway: $gateway);
 
@@ -101,7 +101,7 @@ final class EmailSettingsControllerTest extends TestCase {
 	 */
 	public function testTheReadReturnsEverySettingsKeyEmptyWhenUnset(): void {
 		$asked     = [];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default) use (&$asked): string {
 				$asked[] = $app;
@@ -142,21 +142,21 @@ final class EmailSettingsControllerTest extends TestCase {
 	 */
 	public function testASaveStoresTheNamedKeysAndTheBlockListThroughItsClass(): void {
 		$stored    = [];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value) use (&$stored): bool {
 				$stored[$app . '/' . $key] = $value;
 				return true;
 			}
 		);
-		$blocklist = $this->createMock(originalClassName: SenderBlocklistInterface::class);
+		$blocklist = $this->createMock(SenderBlocklistInterface::class);
 		$blocklist->expects($this->once())->method('replace')->with(['a@x.nl', ' B@Y.nl ']);
 
 		$settings = new MailIntakeSettings(
 			appConfig: $appConfig,
 			blocklist: $blocklist,
-			mailGateway: $this->createMock(originalClassName: MailGatewayInterface::class),
-			templateService: $this->createMock(originalClassName: EmailTemplateServiceInterface::class),
+			mailGateway: $this->createMock(MailGatewayInterface::class),
+			templateService: $this->createMock(EmailTemplateServiceInterface::class),
 		);
 		$settings->save(
 			params: [

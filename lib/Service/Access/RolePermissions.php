@@ -129,25 +129,45 @@ class RolePermissions implements RolePermissionsInterface {
 			return [];
 		}
 
-		$uid = $user->getUID();
-		$all = (
-			$this->groupManager->isAdmin($uid) === true
-			|| $this->groupManager->isInGroup($uid, self::MANAGERS_GROUP) === true
-		);
+		return $this->heldBy(uid: $user->getUID());
+	}//end forCurrentUser()
+
+	/**
+	 * The permissions one user holds: all of them for an admin or a manager, else those of the role groups they are in.
+	 *
+	 * @param string $uid The user id.
+	 *
+	 * @return list<string>
+	 */
+	private function heldBy(string $uid): array {
+		if ($this->holdsAll(uid: $uid) === true) {
+			return [...array_values(self::ROLE_PERMISSIONS), self::FG_PERMISSION];
+		}
 
 		$held = [];
 		foreach (self::ROLE_PERMISSIONS as $group => $permission) {
-			if ($all === true || $this->groupManager->isInGroup($uid, $group) === true) {
+			if ($this->groupManager->isInGroup($uid, $group) === true) {
 				$held[] = $permission;
 			}
 		}
 
-		if ($all === true || $this->groupManager->isInGroup($uid, $this->fgGroup()) === true) {
+		if ($this->groupManager->isInGroup($uid, $this->fgGroup()) === true) {
 			$held[] = self::FG_PERMISSION;
 		}
 
 		return $held;
-	}//end forCurrentUser()
+	}//end heldBy()
+
+	/**
+	 * Whether a user holds every permission: an admin or a member of the managers group.
+	 *
+	 * @param string $uid The user id.
+	 *
+	 * @return bool
+	 */
+	private function holdsAll(string $uid): bool {
+		return $this->groupManager->isAdmin($uid) === true || $this->groupManager->isInGroup($uid, self::MANAGERS_GROUP) === true;
+	}//end holdsAll()
 
 	/**
 	 * The group OpenRegister treats as the data protection officers.

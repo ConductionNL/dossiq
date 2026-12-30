@@ -46,15 +46,15 @@ class DashboardControllerFilesSurfacesTest extends TestCase
     {
         $present = array_values(array: array_filter(array: $expected, callback: 'class_exists'));
 
-        $dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+        $dispatcher = $this->createMock(IEventDispatcher::class);
         $dispatcher->expects($this->exactly(count: count(value: $present)))
             ->method('dispatchTyped')
             ->with($this->callback(callback: static fn (Event $event): bool => in_array(needle: $event::class, haystack: $present, strict: true)));
 
         return new DashboardController(
-            request: $this->createMock(originalClassName: IRequest::class),
-            initialState: $this->createMock(originalClassName: IInitialState::class),
-            appConfig: $this->createMock(originalClassName: IAppConfig::class),
+            request: $this->createMock(IRequest::class),
+            initialState: $this->createMock(IInitialState::class),
+            appConfig: $this->createMock(IAppConfig::class),
             surfaces: new SurfaceLoadEvents(eventDispatcher: $dispatcher),
         );
     }//end controllerExpecting()

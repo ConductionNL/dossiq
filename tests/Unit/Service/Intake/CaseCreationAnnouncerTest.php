@@ -35,12 +35,13 @@ use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The created-event dispatch for intake-written cases.
  *
- * @covers \OCA\Dossiq\Service\Intake\CaseCreationAnnouncer
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\CaseCreationAnnouncer::class)]
 class CaseCreationAnnouncerTest extends TestCase {
 
 	/**
@@ -83,13 +84,13 @@ class CaseCreationAnnouncerTest extends TestCase {
 	 */
 	public function testTheCreatedEventIsDispatchedAsTheSystem(): void {
 		$saved = $this->savedCase();
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->once())->method('dispatchTyped')->with(
 			$this->callback(static fn (object $event): bool => $event instanceof ObjectCreatedEvent && $event->getObject() === $saved)
 		);
 		$service = $this->elevatingService();
 
-		$announcer = new CaseCreationAnnouncer(dispatcher: $dispatcher, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$announcer = new CaseCreationAnnouncer(dispatcher: $dispatcher, logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertTrue(condition: $announcer->announce(objectService: $service, saved: $saved));
 		$this->assertSame(expected: 1, actual: $service->systemRuns);
@@ -101,10 +102,10 @@ class CaseCreationAnnouncerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutElevationTheEventIsStillDispatched(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->once())->method('dispatchTyped');
 
-		$announcer = new CaseCreationAnnouncer(dispatcher: $dispatcher, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$announcer = new CaseCreationAnnouncer(dispatcher: $dispatcher, logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertTrue(condition: $announcer->announce(objectService: new \stdClass(), saved: $this->savedCase()));
 	}//end testWithoutElevationTheEventIsStillDispatched()
@@ -115,9 +116,9 @@ class CaseCreationAnnouncerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonEntityIsNotAnnounced(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'CaseCreationAnnouncer: the written case is not an OpenRegister object, so it was not announced'
 		);
@@ -133,9 +134,9 @@ class CaseCreationAnnouncerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingListenerIsLoggedNotThrown(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('listener broke'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'CaseCreationAnnouncer: a listener failed on the new case',
 			['case' => 'case-1', 'error' => 'listener broke']
@@ -162,10 +163,10 @@ class CaseCreationAnnouncerTest extends TestCase {
 				return 0;
 			}
 		};
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
 
-		$announcer = new CaseCreationAnnouncer(dispatcher: $dispatcher, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$announcer = new CaseCreationAnnouncer(dispatcher: $dispatcher, logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertFalse(condition: $announcer->announce(objectService: $service, saved: $this->savedCase()));
 	}//end testTheElevatedAnswerIsTheResult()

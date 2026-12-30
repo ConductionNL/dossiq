@@ -23,10 +23,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZrcCaseFieldRules;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each field rule that is given a value and accepts it lets the sequence go on.
@@ -38,13 +38,13 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/status-transition-engine/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZrcCaseFieldRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
 #[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\ZrcCaseFieldRules::class)]
 class ZrcCaseFieldRulesEdgesTest extends TestCase {
 	use MakesZrcRuleGroup;
 

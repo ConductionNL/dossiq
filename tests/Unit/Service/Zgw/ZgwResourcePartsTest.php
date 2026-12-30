@@ -33,15 +33,17 @@ use OCA\Dossiq\Service\Zgw\ZgwWriteRules;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The parts, built once each.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceParts::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceList::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceShow::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceWrite::class)]
@@ -50,7 +52,6 @@ use stdClass;
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteStore::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceParts::class)]
 class ZgwResourcePartsTest extends TestCase {
 
 	/**

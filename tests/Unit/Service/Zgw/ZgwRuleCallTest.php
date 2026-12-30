@@ -23,11 +23,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwRuleCall;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A rule call answers whether it is the one resource and action a rule is registered for.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwRuleCall::class)]
 final class ZgwRuleCallTest extends TestCase {

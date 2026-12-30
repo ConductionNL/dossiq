@@ -28,10 +28,10 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * OpenRegister FileService stub.
@@ -65,6 +65,7 @@ interface ZgwDocumentFileServiceStub {
  * nothing could have: the e2e suite signs in as `admin`, so the writer and the
  * reader were the same account and the bug is INVISIBLE from there. That is
  * why the coverage for it is here rather than in Playwright.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\ZgwDocumentService::class)]
 class ZgwDocumentStorageOwnerTest extends TestCase {

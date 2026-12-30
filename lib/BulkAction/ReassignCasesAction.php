@@ -206,7 +206,7 @@ class ReassignCasesAction implements StepBulkActionInterface {
 		try {
 			$actorId = ($step->actor?->getUID() ?? '');
 			$batchId = (string)($step->parameters['batchId'] ?? $this->writer->newBatchId());
-			$written = $this->writer->reassignOne(caseId: $caseId, case: $caseData, toUser: $toUser, actorId: $actorId, batchId: $batchId);
+			$written = $this->writer->reassignOne(caseId: $caseId, case: $caseData, act: ['toUser' => $toUser, 'actorId' => $actorId, 'batchId' => $batchId]);
 		} catch (Throwable $e) {
 			return $this->outcome()->failed(message: $e->getMessage());
 		}

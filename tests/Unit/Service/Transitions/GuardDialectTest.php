@@ -40,11 +40,11 @@ use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The visual workflow editor stores guards flat, in its own spelling.
@@ -57,18 +57,19 @@ use Psr\Log\NullLogger;
  * an administrator's workflow working; nesting under `config` is NOT
  * translated, because two positions for one parameter is a coin toss for the
  * next author.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\CaseContentGuards::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\ActorGuards::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\StatusEntryGuards::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardRegistry::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\ChecklistGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\DelegatedAuthorityGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\RequiredDocumentGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\RequiredFieldGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\RoleGuard::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardRegistry::class)]
 class GuardDialectTest extends TestCase {
 
 	/**

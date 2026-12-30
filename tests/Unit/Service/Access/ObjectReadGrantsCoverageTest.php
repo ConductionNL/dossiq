@@ -29,12 +29,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Grants when the record or the services cannot be reached.
  *
- * @covers \OCA\Dossiq\Service\Access\ObjectReadGrants
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\ObjectReadGrants::class)]
 class ObjectReadGrantsCoverageTest extends TestCase {
 
 	/**
@@ -46,13 +47,13 @@ class ObjectReadGrantsCoverageTest extends TestCase {
 	 * @return ObjectReadGrants
 	 */
 	private function grants(?object $objectService, mixed $service): ObjectReadGrants {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturn('dossiq');
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($service);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		return new ObjectReadGrants(settingsService: $settings, container: $container, logger: $logger);
 	}//end grants()
@@ -75,7 +76,7 @@ class ObjectReadGrantsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableRecordIsRefused(): void {
-		$store = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		$store = $this->createMock(SubstitutionObjectServiceStub::class);
 		$store->method('find')->willThrowException(new RuntimeException('gone'));
 
 		$this->assertSame(
@@ -90,7 +91,7 @@ class ObjectReadGrantsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonObjectServiceIsUnavailable(): void {
-		$store = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		$store = $this->createMock(SubstitutionObjectServiceStub::class);
 
 		$this->assertFalse(condition: $this->grants(objectService: $store, service: 'not-a-service')->available());
 		$this->assertTrue(condition: $this->grants(objectService: $store, service: new \stdClass())->available());

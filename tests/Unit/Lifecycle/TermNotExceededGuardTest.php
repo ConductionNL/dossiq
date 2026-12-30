@@ -25,17 +25,19 @@ use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Lifecycle\TermNotExceededGuard;
 use OCA\Dossiq\Service\TermKind;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A transition refuses once the case's term of one kind ran out, and allows again after an extension.
  *
- * @covers \OCA\Dossiq\Lifecycle\TermNotExceededGuard
- * @uses   \OCA\Dossiq\Lifecycle\GuardVerdict
- * @uses   \OCA\Dossiq\Service\TermKind
  *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
  */
+#[CoversClass(\OCA\Dossiq\Lifecycle\TermNotExceededGuard::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\GuardVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 final class TermNotExceededGuardTest extends TestCase {
 	private const REFUSAL = 'The term of this case has run out. Record an extension or a suspension before you go on.';
 
@@ -115,7 +117,7 @@ final class TermNotExceededGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCaseIsReadFromTheObject(): void {
-		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->expects($this->exactly(3))->method('instancesForCase')
 			->willReturnCallback(fn (string $caseId): array => ($caseId === 'case-1') ? [['kind' => TermKind::STATUTORY, 'status' => 'exceeded']] : []);
 		$guard = $this->guard(instances: [], terms: $terms);
@@ -132,7 +134,7 @@ final class TermNotExceededGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonTextIdNamesNoCase(): void {
-		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->expects($this->never())->method('instancesForCase');
 
 		$this->assertTrue($this->guard(instances: [], terms: $terms)->check(['id' => 42], 'beslissen', 'bob')->isAllowed());
@@ -144,11 +146,11 @@ final class TermNotExceededGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRealTodayIsTheMeasure(): void {
-		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->method('instancesForCase')->willReturnCallback(
 			static fn (string $caseId): array => [['kind' => TermKind::STATUTORY, 'status' => 'lopend', 'endDateCurrent' => ($caseId === 'past' ? '2000-01-01' : '2999-12-31')]]
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$guard = new TermNotExceededGuard(terms: $terms, l10n: $l10n);
 
@@ -167,11 +169,11 @@ final class TermNotExceededGuardTest extends TestCase {
 	 */
 	private function guard(array $instances, string $kind = TermKind::STATUTORY, ?TermServiceInterface $terms = null): TermNotExceededGuard {
 		if ($terms === null) {
-			$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+			$terms = $this->createMock(TermServiceInterface::class);
 			$terms->method('instancesForCase')->willReturn($instances);
 		}
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new class($terms, $l10n, $kind) extends TermNotExceededGuard {

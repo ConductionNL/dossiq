@@ -27,12 +27,13 @@ use OCA\Dossiq\Service\Dashboard\WidgetAudience;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A stored audience that is not a list.
  *
- * @covers \OCA\Dossiq\Service\Dashboard\WidgetAudience
  */
+#[CoversClass(\OCA\Dossiq\Service\Dashboard\WidgetAudience::class)]
 class WidgetAudienceCoverageTest extends TestCase {
 
 	/**
@@ -41,9 +42,9 @@ class WidgetAudienceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonListAudienceAdmitsEverybody(): void {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturn('{"deadline-alerts":"teamleiders"}');
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->expects($this->never())->method('isInGroup');
 		$audience = new WidgetAudience(settings: $settings, groups: $groups);
 
@@ -67,9 +68,9 @@ class WidgetAudienceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableOrMalformedShippedDeclarationShipsNoAudience(): void {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturn('');
-		$audience = new WidgetAudience(settings: $settings, groups: $this->createMock(originalClassName: IGroupManager::class));
+		$audience = new WidgetAudience(settings: $settings, groups: $this->createMock(IGroupManager::class));
 		$this->assertNotSame(expected: [], actual: $audience->all(), message: 'the real declaration ships audiences');
 
 		foreach (['unreadable' => false, 'no widget map' => '{"widgets":"deadline-alerts"}'] as $case => $raw) {

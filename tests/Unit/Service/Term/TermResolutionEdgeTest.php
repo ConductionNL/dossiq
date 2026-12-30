@@ -23,9 +23,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use OCA\Dossiq\Service\Term\TermResolution;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermKind;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The edges of the resolution: a row without a kind, padded values, and a
@@ -33,9 +33,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermResolution::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermAsk::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermCaseCondition::class)]
-#[CoversClass(\OCA\Dossiq\Service\Term\TermResolution::class)]
 class TermResolutionEdgeTest extends TestCase {
 	/**
 	 * A row that declares no kind, or only whitespace, is a statutory term.
@@ -138,7 +138,7 @@ class TermResolutionEdgeTest extends TestCase {
 	 * @return TermResolution The service under test.
 	 */
 	private function resolution(array $definitions): TermResolution {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturn($definitions);
 
 		return new TermResolution(terms: $terms);

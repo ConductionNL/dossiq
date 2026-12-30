@@ -23,17 +23,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 use OCA\Dossiq\Service\AssigneeResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\SetCaseAnswerHandler;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Transitions\SetCaseAnswerHandler::class)]
 #[UsesClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\SetCaseAnswerHandler::class)]
 class SetCaseAnswerHandlerFailureTest extends TestCase {
 
 	/**

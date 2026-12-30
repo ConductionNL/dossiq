@@ -40,6 +40,7 @@ use Psr\Log\NullLogger;
  * names as its default, or a flow whose three lifecycle fields disagree, is a
  * draft somebody is offered.
  *
+ *
  * @spec openspec/specs/vth-workflow-templates/spec.md
  */
 #[CoversNothing]

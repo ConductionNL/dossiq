@@ -14,15 +14,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Workflow;
 
 use OCA\Dossiq\Service\Workflow\StepConfigCheck;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\Workflow\StepConfigCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowJsonProperty::class)]
 #[UsesClass(\OCA\Dossiq\Service\StepConfigValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\StepConfigScope::class)]
 #[UsesClass(\OCA\Dossiq\Service\StepConfig\EscalationRuleValidator::class)]
-#[CoversClass(\OCA\Dossiq\Service\Workflow\StepConfigCheck::class)]
 class StepConfigCheckTest extends TestCase {
 
 	public function testErrorsOfEveryStepAreCollectedUnderTheirOwnIndex(): void {

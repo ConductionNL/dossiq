@@ -25,17 +25,19 @@ use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The case timeline in the portal's language.
  *
- * @covers \OCA\Dossiq\Portal\PortalContributionProvider
- * @covers \OCA\Dossiq\Portal\OverviewWords
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-timeline-reads-in-the-portals-language
- * @uses \OCA\Dossiq\Portal\PortalPages
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
+#[CoversClass(\OCA\Dossiq\Portal\OverviewWords::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
 class CaseTimelineLanguageTest extends TestCase {
 	/**
 	 * Two public entries: one written in Dutch with an English message, one in Dutch only.
@@ -65,16 +67,16 @@ class CaseTimelineLanguageTest extends TestCase {
 	 * @return PortalContributionProvider The provider.
 	 */
 	private function provider(?string $language): PortalContributionProvider {
-		$reader = $this->createMock(originalClassName: CaseTimeline::class);
+		$reader = $this->createMock(CaseTimeline::class);
 		$reader->method('publicEntries')->willReturn($this->entries());
 		if ($language === null) {
 			return new PortalContributionProvider(timeline: $reader);
 		}
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn($language);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
 		return new PortalContributionProvider(timeline: $reader, l10n: $factory);

@@ -28,10 +28,10 @@ use OCA\Dossiq\Service\Zgw\DrcDocumentRelations;
 use OCA\Dossiq\Service\Zgw\DrcObjectLinkRules;
 use OCA\Dossiq\Service\Zgw\ZgwRuleLookups;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The search half of the ObjectService, as the object link rules call it.
@@ -47,13 +47,13 @@ interface DrcObjectLinkSearchStub {
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DrcObjectLinkRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\DrcDocumentRelations::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
 #[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentLink::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\RelationSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\DrcObjectLinkRules::class)]
 class DrcObjectLinkRulesTest extends TestCase {
 	private const DOCUMENT = '71000000-1111-4222-8333-444455556666';
 

@@ -75,28 +75,7 @@ class DocumentCaseIds {
 	 * @spec openspec/specs/document-writes-need-every-case/spec.md#requirement-a-document-write-needs-the-change-right-on-every-case-of-the-document
 	 */
 	public function caseIdsOf(string $recordId): array {
-		[$objectService, $register] = $this->requireRegister();
-		$rows = $this->searchObjectsAsArraysUnscoped(
-			objectService: $objectService,
-			register: $register,
-			schema: $this->schema(key: 'dossier_zaakinformatieobject_schema'),
-			filters: ['informatieobject' => $recordId, '_limit' => 500],
-		);
-
-		$ids = [];
-		foreach ($rows as $row) {
-			$caseId = $row['case'] ?? '';
-			if (is_array($caseId) === true) {
-				$caseId = $caseId['id'] ?? '';
-			}
-
-			$caseId = (string)$caseId;
-			if ($caseId !== '') {
-				$ids[$caseId] = true;
-			}
-		}
-
-		return array_keys($ids);
+		return self::distinctIds(rows: $this->joinRows(filters: ['informatieobject' => $recordId]), field: 'case');
 	}//end caseIdsOf()
 
 	/**
@@ -110,27 +89,53 @@ class DocumentCaseIds {
 	 * @spec openspec/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
 	 */
 	public function documentIdsOf(string $caseId): array {
+		return self::distinctIds(rows: $this->joinRows(filters: ['case' => $caseId]), field: 'informatieobject');
+	}//end documentIdsOf()
+
+	/**
+	 * The case-document join rows matching the filters, read regardless of the caller, at most 500.
+	 *
+	 * @param array<string, string> $filters The join field to match.
+	 *
+	 * @return array<int, array<string, mixed>> The join rows.
+	 *
+	 * @spec openspec/specs/document-writes-need-every-case/spec.md#requirement-a-document-write-needs-the-change-right-on-every-case-of-the-document
+	 */
+	private function joinRows(array $filters): array {
 		[$objectService, $register] = $this->requireRegister();
-		$rows = $this->searchObjectsAsArraysUnscoped(
+
+		return $this->searchObjectsAsArraysUnscoped(
 			objectService: $objectService,
 			register: $register,
 			schema: $this->schema(key: 'dossier_zaakinformatieobject_schema'),
-			filters: ['case' => $caseId, '_limit' => 500],
+			filters: array_merge($filters, ['_limit' => 500]),
 		);
+	}//end joinRows()
 
+	/**
+	 * The ids one field of the join rows names, each once, in order; an expanded object reads as its id.
+	 *
+	 * @param array<int, array<string, mixed>> $rows  The join rows.
+	 * @param string                           $field The field: 'case' or 'informatieobject'.
+	 *
+	 * @return list<string> The ids.
+	 *
+	 * @spec openspec/specs/document-writes-need-every-case/spec.md#requirement-a-document-write-needs-the-change-right-on-every-case-of-the-document
+	 */
+	private static function distinctIds(array $rows, string $field): array {
 		$ids = [];
 		foreach ($rows as $row) {
-			$documentId = $row['informatieobject'] ?? '';
-			if (is_array($documentId) === true) {
-				$documentId = $documentId['id'] ?? '';
+			$id = ($row[$field] ?? '');
+			if (is_array($id) === true) {
+				$id = ($id['id'] ?? '');
 			}
 
-			$documentId = (string)$documentId;
-			if ($documentId !== '' && in_array($documentId, $ids, true) === false) {
-				$ids[] = $documentId;
+			$id = (string)$id;
+			if ($id !== '' && in_array($id, $ids, true) === false) {
+				$ids[] = $id;
 			}
 		}
 
 		return $ids;
-	}//end documentIdsOf()
+	}//end distinctIds()
 }//end class

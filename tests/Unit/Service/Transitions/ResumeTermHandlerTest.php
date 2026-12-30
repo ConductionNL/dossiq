@@ -16,15 +16,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Transitions\ResumeTermHandler;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\ResumeTermHandler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
 class ResumeTermHandlerTest extends TestCase {
 
 	/**
@@ -42,7 +42,7 @@ class ResumeTermHandlerTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms = $this->createMock(originalClassName: TermService::class);
+		$this->terms = $this->createMock(TermService::class);
 		$this->pauses = $this->createMock(DeadlinePauseService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->handler = new ResumeTermHandler($this->terms, $this->pauses, $this->logger);

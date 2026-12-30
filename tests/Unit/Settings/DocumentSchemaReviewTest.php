@@ -31,8 +31,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * REQ-WSA-007: the declaration on the shipped document schema, and the key that carries it.
  */
-#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\Settings\SchemaSlugMap::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class DocumentSchemaReviewTest extends TestCase {
 
 	/**

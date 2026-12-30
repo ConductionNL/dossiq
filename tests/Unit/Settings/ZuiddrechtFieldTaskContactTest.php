@@ -118,7 +118,7 @@ class ZuiddrechtFieldTaskContactTest extends TestCase {
 		$this->assertCount(expectedCount: 4, haystack: $moments);
 
 		$channels = array_unique(array_column(array_column($moments, 'data'), 'notificationChannel'));
-		$this->assertGreaterThanOrEqual(expected: 2, actual: count($channels));
+		$this->assertGreaterThanOrEqual(2, actual: count($channels));
 		$directions = array_unique(array_column(array_column($moments, 'data'), 'direction'));
 		$this->assertEqualsCanonicalizing(expected: ['inbound', 'outbound'], actual: $directions);
 

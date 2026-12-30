@@ -29,18 +29,19 @@ use OCA\Dossiq\Service\Term\TermTimerConfigs;
 use OCA\Dossiq\Service\Term\ThresholdShares;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * A working-day term counts business days through the roll; a declared ladder replaces the default one.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermTimerFields::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
 #[UsesClass(\OCA\Dossiq\Service\TimerArmRun::class)]
-#[CoversClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
 class TermTimerConfigsCoverageTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -50,7 +51,7 @@ class TermTimerConfigsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWorkingDayTermCountsBusinessDays(): void {
-		$roll = $this->createMock(originalClassName: WorkingDayRoll::class);
+		$roll = $this->createMock(WorkingDayRoll::class);
 		$roll->expects($this->once())->method('daysBetween')
 			->with(
 				$this->isInstanceOf(className: DateTimeImmutable::class),
@@ -58,7 +59,7 @@ class TermTimerConfigsCoverageTest extends TestCase {
 				WorkingDayRoll::MODE_WORKING_DAYS
 			)
 			->willReturn(40);
-		$shares = $this->createMock(originalClassName: ThresholdShares::class);
+		$shares = $this->createMock(ThresholdShares::class);
 		$shares->method('rulesFor')->willReturn([]);
 		$shares->method('defaultRulesFor')->willReturn([]);
 
@@ -80,7 +81,7 @@ class TermTimerConfigsCoverageTest extends TestCase {
 	 */
 	public function testADeclaredLadderReplacesTheDefault(): void {
 		$rules  = [['trigger' => 'daysBeforeDeadline', 'offset' => 5]];
-		$shares = $this->createMock(originalClassName: ThresholdShares::class);
+		$shares = $this->createMock(ThresholdShares::class);
 		$shares->expects($this->once())->method('rulesFor')->with([['share' => 0.5]], 30)->willReturn($rules);
 
 		$config = (new TermTimerConfigs(dates: $this->caseDates(), shares: $shares))->beslistermijn(

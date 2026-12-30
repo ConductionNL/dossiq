@@ -28,16 +28,17 @@ use OCA\Dossiq\Kernel\Contracts\AdmissibilityJudgementInterface;
 use OCA\Dossiq\Kernel\Contracts\RefusalOutcomeInterface;
 use OCP\AppFramework\Http;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Covers what CaseIntakeActsTest leaves out.
- *
- * @covers \OCA\Dossiq\Controller\Support\CaseIntakeActs
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\CaseIntakeActs::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseIntakeActsCoverageTest extends TestCase {
 
 	/**
@@ -67,9 +68,9 @@ class CaseIntakeActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->refusal = $this->createMock(originalClassName: RefusalOutcomeInterface::class);
-		$this->admissibility = $this->createMock(originalClassName: AdmissibilityJudgementInterface::class);
-		$this->user = $this->createMock(originalClassName: IUser::class);
+		$this->refusal = $this->createMock(RefusalOutcomeInterface::class);
+		$this->admissibility = $this->createMock(AdmissibilityJudgementInterface::class);
+		$this->user = $this->createMock(IUser::class);
 		$this->user->method('getUID')->willReturn('intaker');
 	}//end setUp()
 
@@ -82,7 +83,7 @@ class CaseIntakeActsCoverageTest extends TestCase {
 		return new CaseIntakeActs(
 			refusal: $this->refusal,
 			admissibility: $this->admissibility,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end acts()
 

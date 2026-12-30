@@ -26,15 +26,15 @@ use OCA\Dossiq\Repair\RepairDemoDataSchemaFork;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\RepairDemoDataSchemaFork
- * @uses   \OCA\Dossiq\Repair\ForkedSchemaRetirement
- */
+#[CoversClass(\OCA\Dossiq\Repair\RepairDemoDataSchemaFork::class)]
+#[UsesClass(\OCA\Dossiq\Repair\ForkedSchemaRetirement::class)]
 class RepairDemoDataSchemaForkCoverageTest extends TestCase {
 
 	/**
@@ -149,7 +149,7 @@ class RepairDemoDataSchemaForkCoverageTest extends TestCase {
 				return [];
 			}//end findByApp()
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => match ($id) {
 				'OCA\OpenRegister\Db\SchemaMapper' => $schemaMapper,
@@ -159,12 +159,12 @@ class RepairDemoDataSchemaForkCoverageTest extends TestCase {
 				default => throw new RuntimeException('unexpected '.$id),
 			}
 		);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['dossiq', 'openregister']);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$warnings = [];
-		$logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger   = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message, array $context = []) use (&$warnings): void {
 				$warnings[] = [$message, ($context['exception'] ?? null)];
@@ -172,7 +172,7 @@ class RepairDemoDataSchemaForkCoverageTest extends TestCase {
 		);
 
 		(new RepairDemoDataSchemaFork(appManager: $appManager, container: $container, settings: $settings, logger: $logger))
-			->run(output: $this->createMock(originalClassName: IOutput::class));
+			->run(output: $this->createMock(IOutput::class));
 
 		$this->assertContains(
 			needle: ['Dossiq: demo-fork repair could not read the registers; sparing every schema', 'registers unreadable'],

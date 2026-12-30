@@ -28,14 +28,16 @@ use DateTimeInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test of the configurations handed to the engine on arm.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\TermTimerService::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\ThresholdShares::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermService::class)]
@@ -47,7 +49,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\TimerArmRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\EngineTimerCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
-#[CoversClass(\OCA\Dossiq\Service\TermTimerService::class)]
 class TermijnTimerArmGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

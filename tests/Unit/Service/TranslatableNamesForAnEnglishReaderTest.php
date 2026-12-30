@@ -41,30 +41,31 @@ use OCA\Dossiq\Service\Transitions\TransitionDestination;
 use OCA\Dossiq\Service\Transitions\TransitionPreconditions;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\IL10N;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the reader's language on translatable type names.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\DwellWindow::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\CaseDwell::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\StatusVisit::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\TransitionMatrixBuilder::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCatalogue::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionPreconditions::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\StatusTypeLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\CaseTypeAiFeatures::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\StatusLabels::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionDestination::class)]
-#[CoversClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
-#[CoversClass(\OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer::class)]
-#[CoversClass(\OCA\Dossiq\Service\ProcessMining\TransitionMatrixBuilder::class)]
-#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCatalogue::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionPreconditions::class)]
 class TranslatableNamesForAnEnglishReaderTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -72,10 +72,10 @@ class MilestoneStallTimerListenerCoverageTest extends TestCase {
 	 * @return MilestoneStallTimerListener
 	 */
 	private function listener(): MilestoneStallTimerListener {
-		$this->acts = $this->createMock(originalClassName: MilestoneStallActsInterface::class);
-		$this->timer = $this->createMock(originalClassName: MilestoneStallTimerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$this->acts = $this->createMock(MilestoneStallActsInterface::class);
+		$this->timer = $this->createMock(MilestoneStallTimerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => (['case_schema' => '3', 'milestone_record_schema' => '5'][$key] ?? '')
 		);

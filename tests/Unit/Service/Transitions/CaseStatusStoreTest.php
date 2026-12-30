@@ -18,19 +18,19 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\StatusMoveEntry;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
 class CaseStatusStoreTest extends TestCase {
 
 	private SettingsService&MockObject $settings;
@@ -186,7 +186,8 @@ class CaseStatusStoreTest extends TestCase {
 		$this->objects->saveResult = ['id' => 'rec-1'];
 		$moveEntry = $this->createMock(StatusMoveEntry::class);
 		$moveEntry->expects($this->once())->method('record')->with(
-			'case-1', 's2', 's1', 'Approve', 'looks fine', ['id' => 'rec-1'], 'alice',
+			['caseId' => 'case-1', 'toStatus' => 's2', 'fromStatus' => 's1', 'label' => 'Approve', 'comment' => 'looks fine', 'actor' => 'alice', 'via' => ''],
+			['id' => 'rec-1'],
 		);
 
 		$record = $this->store($moveEntry)->writeStatusRecord(
@@ -225,9 +226,10 @@ class CaseStatusStoreTest extends TestCase {
 	 */
 	public function testAMoveMadeThroughTheAssistantIsRecordedAsSuch(): void {
 		$this->objects->saveResult = ['id' => 'rec-2', 'via' => 'assistant'];
-		$moveEntry = $this->createMock(originalClassName: StatusMoveEntry::class);
+		$moveEntry = $this->createMock(StatusMoveEntry::class);
 		$moveEntry->expects($this->once())->method('record')->with(
-			'case-1', 's2', 's1', 'Approve', null, ['id' => 'rec-2', 'via' => 'assistant'], 'alice',
+			['caseId' => 'case-1', 'toStatus' => 's2', 'fromStatus' => 's1', 'label' => 'Approve', 'comment' => null, 'actor' => 'alice', 'via' => 'assistant'],
+			['id' => 'rec-2', 'via' => 'assistant'],
 		);
 
 		$move   = ['caseId' => 'case-1', 'toStatus' => 's2', 'fromStatus' => 's1', 'label' => 'Approve', 'comment' => null];

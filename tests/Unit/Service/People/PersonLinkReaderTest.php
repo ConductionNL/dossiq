@@ -35,7 +35,7 @@ class PersonLinkReaderTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 	}//end setUp()
 
 	/**

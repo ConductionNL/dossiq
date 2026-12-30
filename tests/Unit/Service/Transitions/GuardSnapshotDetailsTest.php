@@ -41,10 +41,10 @@ use OCA\Dossiq\Service\Transitions\StatusChecklistGuard;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A guard that reports nothing must OMIT `details`, not send an empty one.
@@ -84,7 +84,9 @@ use Psr\Log\NullLogger;
  * "set", and PHPUnit parsed that as an annotation carrying the value "set",
  * reporting it as invalid on all three tests. A docblock is parsed, not just
  * read, and the parser does not care that the tag sits mid-sentence.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardRegistry::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\CaseContentGuards::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\ActorGuards::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\StatusEntryGuards::class)]
@@ -94,7 +96,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Transitions\RequiredDocumentGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\RequiredFieldGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\RoleGuard::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardRegistry::class)]
 class GuardSnapshotDetailsTest extends TestCase {
 	/**
 	 * A guard with nothing to report carries no `details` key at all.

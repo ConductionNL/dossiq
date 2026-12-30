@@ -37,15 +37,16 @@ use PHPUnit\Framework\TestCase;
  * The register's Klacht case type: its statuses, results, roles, hearing and the
  * import that carries stored complaint records onto cases.
  *
+ *
  * @spec openspec/specs/complaint-management/spec.md#requirement-a-complaint-is-a-case-of-the-shipped-complaint-case-type-req-cmp-ct-01
  */
-#[UsesClass(\OCA\Dossiq\Service\Import\RecordFieldShape::class)]
-#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
-#[UsesClass(\OCA\Dossiq\Service\Import\RecordMappingRun::class)]
 #[CoversClass(\OCA\Dossiq\Service\Import\RecordCaseMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordFieldShape::class)]
 #[CoversClass(\OCA\Dossiq\Service\Import\RecordValues::class)]
 #[CoversClass(\OCA\Dossiq\Service\Session\SessionDefinitionReader::class)]
 #[CoversClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordMappingRun::class)]
 class ComplaintCaseTypeTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

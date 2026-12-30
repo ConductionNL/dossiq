@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * The Bezwaar case type of the bezwaar-beroep package holds its hearing as a
  * declared session (Awb 7:2 to 7:7), and the shipped example hearing names it.
  *
+ *
  * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/tasks.md#2.2
  */
 #[CoversClass(\OCA\Dossiq\Service\Session\SessionDefinitionReader::class)]

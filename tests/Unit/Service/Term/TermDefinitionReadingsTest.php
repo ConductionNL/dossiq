@@ -19,18 +19,18 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use OCA\Dossiq\Service\Term\TermDefinitionReadings;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
-#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 final class TermDefinitionReadingsTest extends TestCase {
 
 	/**

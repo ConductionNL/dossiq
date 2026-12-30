@@ -33,13 +33,14 @@ use PHPUnit\Framework\TestCase;
 /**
  * The package, its record import over the trajectory shape, and the Cases view.
  *
+ *
  * @spec openspec/specs/dossiq-sociaal-domein-participatiewet/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordCaseMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Import\RecordFieldShape::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordValues::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Import\RecordMappingRun::class)]
-#[CoversClass(\OCA\Dossiq\Service\Import\RecordCaseMapping::class)]
-#[CoversClass(\OCA\Dossiq\Service\Import\RecordValues::class)]
 class ReIntegrationCaseTypeTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

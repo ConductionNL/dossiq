@@ -55,14 +55,14 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wire-contract tests for SubsidieController.
- *
- * @covers \OCA\Dossiq\Controller\SubsidieController
  */
+#[CoversClass(\OCA\Dossiq\Controller\SubsidieController::class)]
 class SubsidieControllerContractTest extends TestCase {
 
 	/**
@@ -137,14 +137,14 @@ class SubsidieControllerContractTest extends TestCase {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
-		$this->decisionService = $this->createMock(originalClassName: GrantDecisionService::class);
+		$this->decisionService = $this->createMock(GrantDecisionService::class);
 		$this->tussenrapportage = $this->createMock(TussenrapportageService::class);
 		$this->determinationService = $this->createMock(VaststellingService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 
 		$this->controller = new SubsidieController(
 			request: $this->request,
-			subsidyService: $this->createMock(originalClassName: GrantService::class),
+			subsidyService: $this->createMock(GrantService::class),
 			decisionService: $this->decisionService,
 			tussenrapportage: $this->tussenrapportage,
 			determinationService: $this->determinationService,
@@ -160,7 +160,7 @@ class SubsidieControllerContractTest extends TestCase {
 	 * @return CaseAccessQuestionInterface
 	 */
 	private function caseAccess(): CaseAccessQuestionInterface {
-		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$access = $this->createMock(CaseAccessQuestionInterface::class);
 		$access->method('allowsUserToHandle')->willReturnCallback(
 			fn (string $caseId, string $userId): bool => ($this->handles === true && $caseId === 'case-1' && $userId === 'alice')
 		);
@@ -174,7 +174,7 @@ class SubsidieControllerContractTest extends TestCase {
 	 * @return OwningCaseResolverInterface
 	 */
 	private function owningCaseResolver(): OwningCaseResolverInterface {
-		$resolver = $this->createMock(originalClassName: OwningCaseResolverInterface::class);
+		$resolver = $this->createMock(OwningCaseResolverInterface::class);
 		$resolver->method('resolveAlong')->willReturnCallback(
 			function (string $objectId, array $hops, string $schemaKey, string $caseField = 'case'): ?string {
 				$this->resolved[] = [$objectId, array_column($hops, 'schema'), $schemaKey];
@@ -237,7 +237,7 @@ class SubsidieControllerContractTest extends TestCase {
 		$this->authenticate();
 		$controller = new SubsidieController(
 			request: $this->request,
-			subsidyService: $this->createMock(originalClassName: GrantService::class),
+			subsidyService: $this->createMock(GrantService::class),
 			decisionService: $this->decisionService,
 			tussenrapportage: $this->tussenrapportage,
 			determinationService: $this->determinationService,

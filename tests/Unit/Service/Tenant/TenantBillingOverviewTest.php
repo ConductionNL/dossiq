@@ -30,16 +30,16 @@ use OCA\Dossiq\Service\TenantBillingService;
 use OCA\Dossiq\Service\TenantOrganisationResolver;
 use OCP\App\IAppManager;
 use OCP\IL10N;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\TenantBillingService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Tenant\TenantBillingOverview::class)]
 #[CoversClass(\OCA\Dossiq\Service\Tenant\BillingWords::class)]
 #[CoversClass(\OCA\Dossiq\Service\Tenant\TenantPackageStanding::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantBillingService::class)]
 class TenantBillingOverviewTest extends TestCase {
 	/**
 	 * Board DqTenant's Waterland events: September and October fees, a case and its refund on 13 October.
@@ -160,6 +160,8 @@ class TenantBillingOverviewTest extends TestCase {
 		$this->assertSame(['INV-2026-10', 'INV-2026-09'], array_column($invoices, 'invoiceRef'));
 		$this->assertSame('Invoice oktober 2026', $invoices[0]['title']);
 		$this->assertEqualsWithDelta(450.0, $invoices[0]['amount'], 0.001);
+		$this->assertNotSame('', $invoices[0]['amountText']);
+		$this->assertSame('2026-10', $invoices[0]['month']);
 	}//end testTheInvoicesAreTheStampedReferencesNewestFirst()
 
 	/**

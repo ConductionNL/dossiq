@@ -21,11 +21,12 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermTimerFields;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The subject, metadata and pause rules of a term timer's engine configuration.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\TermTimerFields::class)]
 class TermTimerFieldsTest extends TestCase {

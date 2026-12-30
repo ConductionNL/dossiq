@@ -49,19 +49,19 @@ class DecisionConcludedListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testEventsWithoutASourceOrStatusAreIgnored(): void {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->expects($this->never())->method('getObjectService');
-		$materialiser = $this->createMock(originalClassName: BesluitMaterialisationServiceInterface::class);
+		$materialiser = $this->createMock(BesluitMaterialisationServiceInterface::class);
 		$materialiser->expects($this->never())->method($this->anything());
-		$flowDecisions = $this->createMock(originalClassName: FlowDecisionSubjectInterface::class);
+		$flowDecisions = $this->createMock(FlowDecisionSubjectInterface::class);
 		$flowDecisions->expects($this->once())->method('caseIdOf')->willReturn('case-1');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$listener = new DecisionConcludedListener(
 			settingsService: $settings,
 			decisionMaterialiser: $materialiser,
-			bacService: $this->createMock(originalClassName: AdvisoryCommitteeServiceInterface::class),
+			bacService: $this->createMock(AdvisoryCommitteeServiceInterface::class),
 			logger: $logger,
 			flowDecisions: $flowDecisions
 		);

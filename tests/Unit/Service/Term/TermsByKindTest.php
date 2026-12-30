@@ -24,6 +24,7 @@ use OCA\Dossiq\Service\Term\TermsByKind;
 use OCA\Dossiq\Service\TermKind;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The terms of a case read by their kind.

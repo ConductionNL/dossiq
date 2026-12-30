@@ -21,11 +21,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Team;
 
 use OCA\Dossiq\Service\Team\TeamMigrationReport;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Counts per kind, the unmapped rows in order, and the report shape.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Team\TeamMigrationReport::class)]
 class TeamMigrationReportTest extends TestCase {

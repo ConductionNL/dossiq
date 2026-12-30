@@ -28,17 +28,18 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Characterisation tests for CaseStatusStore::findStatusRecords().
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 class CaseStatusStoreRecordsTest extends TestCase {
 
 	/**

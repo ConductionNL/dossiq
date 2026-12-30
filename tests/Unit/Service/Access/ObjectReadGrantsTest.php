@@ -35,10 +35,9 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Access\ObjectReadGrants
- */
+#[CoversClass(\OCA\Dossiq\Service\Access\ObjectReadGrants::class)]
 class ObjectReadGrantsTest extends TestCase {
 
 	/** @var object The record entity double. */

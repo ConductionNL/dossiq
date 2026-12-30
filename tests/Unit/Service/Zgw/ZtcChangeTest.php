@@ -24,10 +24,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\Zgw\ZtcConceptRules;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The change the concept rules judge carries the resource, the action and the body each to the rule that reads it.
@@ -37,9 +37,9 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcChange::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcConceptRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
 final class ZtcChangeTest extends TestCase {
 	/**
 	 * The detail of the refusal for this change to a published type or a published zaaktype's sub-resource, or null.
@@ -51,7 +51,7 @@ final class ZtcChangeTest extends TestCase {
 	 * @return string|null
 	 */
 	private function refusal(string $resource, string $action, array $body = []): ?string {
-		$rules = new ZtcConceptRules(results: new ZgwRuleResults(logger: $this->createMock(originalClassName: LoggerInterface::class)));
+		$rules = new ZtcConceptRules(results: new ZgwRuleResults(logger: $this->createMock(LoggerInterface::class)));
 
 		return $rules->checkConceptProtection(
 			resource: $resource,

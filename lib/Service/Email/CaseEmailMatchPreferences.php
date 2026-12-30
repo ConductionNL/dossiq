@@ -242,23 +242,44 @@ class CaseEmailMatchPreferences implements CaseEmailMatchPreferencesInterface {
 			return $empty;
 		}
 
-		$lastRunAt = null;
-		if (isset($decoded['lastRunAt']) === true) {
-			$lastRunAt = (string)$decoded['lastRunAt'];
-		}
+		return self::statusOf(decoded: $decoded);
+	}//end getStatus()
 
-		$error = null;
-		if (isset($decoded['error']) === true) {
-			$error = (string)$decoded['error'];
-		}
-
+	/**
+	 * The stored status with every field typed; an absent time or error reads null.
+	 *
+	 * @param array<array-key, mixed> $decoded The decoded status preference.
+	 *
+	 * @return array{lastRunAt: ?string, linked: int, scanned: int, error: ?string} The status.
+	 *
+	 * @spec openspec/specs/email-case-matching/spec.md
+	 */
+	private static function statusOf(array $decoded): array {
 		return [
-			'lastRunAt' => $lastRunAt,
+			'lastRunAt' => self::stringOrNull(decoded: $decoded, key: 'lastRunAt'),
 			'linked' => (int)($decoded['linked'] ?? 0),
 			'scanned' => (int)($decoded['scanned'] ?? 0),
-			'error' => $error,
+			'error' => self::stringOrNull(decoded: $decoded, key: 'error'),
 		];
-	}//end getStatus()
+	}//end statusOf()
+
+	/**
+	 * One stored field as a string, or null when it is absent.
+	 *
+	 * @param array<array-key, mixed> $decoded The decoded status preference.
+	 * @param string                  $key     The field.
+	 *
+	 * @return string|null The value.
+	 *
+	 * @spec openspec/specs/email-case-matching/spec.md
+	 */
+	private static function stringOrNull(array $decoded, string $key): ?string {
+		if (isset($decoded[$key]) === true) {
+			return (string)$decoded[$key];
+		}
+
+		return null;
+	}//end stringOrNull()
 
 	/**
 	 * Record the outcome of a user's run.

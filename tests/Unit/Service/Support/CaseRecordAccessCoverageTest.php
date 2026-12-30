@@ -31,13 +31,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CaseRecordAccess;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Writing a case whose status moves: a plain write without the edges, a refusal when the move fails.
  *
- * @covers \OCA\Dossiq\Service\Support\CaseRecordAccess
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\CaseRecordAccess::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseRecordAccessCoverageTest extends TestCase {
 
 	/**
@@ -77,13 +79,13 @@ class CaseRecordAccessCoverageTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', '1'], ['case_schema', '', '2']]);
 
 		return new CaseRecordAccess(
 			settingsService: $settings,
-			store: $this->createMock(originalClassName: CaseTypeStore::class),
+			store: $this->createMock(CaseTypeStore::class),
 			done: 'closed',
 			moves: $moves,
 		);
@@ -106,7 +108,7 @@ class CaseRecordAccessCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingMoveRefuses(): void {
-		$moves = $this->createMock(originalClassName: OpenRegisterCaseMovesInterface::class);
+		$moves = $this->createMock(OpenRegisterCaseMovesInterface::class);
 		$moves->expects($this->once())->method('moveOffTheEdges')
 			->with('c1', 'closed', 'Case closed')
 			->willThrowException(new RuntimeException('edge down'));

@@ -32,14 +32,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Import\RecordImportStore
- * @uses   \OCA\Dossiq\Service\Import\RecordCaseMapping
- * @uses \OCA\Dossiq\Service\Import\RecordFieldShape
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordCaseMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordFieldShape::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class RecordImportStoreTest extends TestCase {
 
 	use MakesCaseDateNormaliser;

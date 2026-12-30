@@ -34,16 +34,17 @@ use OCA\Dossiq\Service\Tenant\BillingWords;
 use OCA\Dossiq\Service\Tenant\TenantPackageStanding;
 use OCA\Dossiq\Service\TenantOrganisationResolver;
 use OCP\IL10N;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Edge cases of TenantPackageStanding.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Tenant\TenantPackageStanding::class)]
 class TenantPackageStandingEdgesTest extends TestCase {

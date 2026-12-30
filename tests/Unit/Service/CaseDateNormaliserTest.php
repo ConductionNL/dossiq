@@ -34,11 +34,11 @@ use OCA\Dossiq\Service\TenantContext;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Term\DayCount
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class CaseDateNormaliserTest extends TestCase {
 	// The clock is a seam, so the zone assertions below do not change
 	// meaning with the hour they run at.
@@ -54,7 +54,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 * @return CaseDateNormaliser
 	 */
 	private function normaliser(?string $tenantZone, ?LoggerInterface $logger = null, string $appZone = ''): CaseDateNormaliser {
-		$context = $this->createMock(originalClassName: TenantContext::class);
+		$context = $this->createMock(TenantContext::class);
 		$context->method('isBound')->willReturn($tenantZone !== null);
 		$context->method('getTenantId')->willReturn('tenant-1');
 
@@ -63,10 +63,10 @@ class CaseDateNormaliserTest extends TestCase {
 			$configured = ['timezone' => $tenantZone];
 		}
 
-		$config = $this->createMock(originalClassName: TenantConfigurationService::class);
+		$config = $this->createMock(TenantConfigurationService::class);
 		$config->method('getConfig')->willReturn($configured);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 		$settings->method('getConfigValue')->willReturnMap([['timezone', '', $appZone]]);
 
@@ -74,7 +74,7 @@ class CaseDateNormaliserTest extends TestCase {
 			tenantContext: $context,
 			tenantConfiguration: $config,
 			settingsService: $settings,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 			time: $this->clockFixedAt(instant: self::CLOCK_AT_THE_DAY_BOUNDARY),
 		);
 	}
@@ -143,7 +143,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheFallbackIsLoggedOncePerRequest(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('info');
 
 		$normaliser = $this->normaliser(tenantZone: null, logger: $logger);

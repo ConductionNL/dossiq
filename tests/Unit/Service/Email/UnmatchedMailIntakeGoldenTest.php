@@ -38,16 +38,18 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for UnmatchedMailIntake::caseFor().
  *
- * @covers \OCA\Dossiq\Service\Email\UnmatchedMailIntake
- * @uses \OCA\Dossiq\Service\AssigneeResolver
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\UnmatchedMailIntake::class)]
+#[UsesClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels::class)]
 class UnmatchedMailIntakeGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -144,7 +146,7 @@ class UnmatchedMailIntakeGoldenTest extends TestCase {
 			}//end saveObject()
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturnCallback(
 			function () use ($world, $objects): ?object {
 				$this->calls[] = ['getObjectService', []];
@@ -163,7 +165,7 @@ class UnmatchedMailIntakeGoldenTest extends TestCase {
 				return ($config[$key] ?? $default);
 			}
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use ($world): string {
 				$this->calls[] = ['getValueString', ['app' => $app, 'key' => $key, 'default' => $default]];

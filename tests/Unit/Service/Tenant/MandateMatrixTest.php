@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Tenant;
 use OCA\Dossiq\Service\Tenant\MandateMatrix;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Tenant\MandateMatrix::class)]
 class MandateMatrixTest extends TestCase {

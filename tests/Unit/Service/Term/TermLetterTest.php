@@ -21,11 +21,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\Term\TermLetter;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * One letter: its language and the trimmed context texts it is written from.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Term\TermLetter::class)]
 class TermLetterTest extends TestCase {

@@ -25,19 +25,20 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every refusal of the engine degrades to null (or to calendar days where the
  * caller asked for that) and is logged; nothing is guessed.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\WorkingDayRoll::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class WorkingDayRollRefusalTest extends TestCase {
 
 	/**
@@ -101,7 +102,7 @@ class WorkingDayRollRefusalTest extends TestCase {
 	private function expectWarning(string $message): void {
 		$this->logger->expects($this->once())
 			->method('warning')
-			->with($message, $this->isType('array'));
+			->with($message, $this->callback('is_array'));
 	}//end expectWarning()
 
 	/**

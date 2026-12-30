@@ -25,11 +25,13 @@ use OCA\Dossiq\Service\Transitions\DocumentAssessmentGuard;
 use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Transitions\DocumentAssessmentGuard::class)]
+#[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
 #[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assessment\PartlyPublicRows::class)]
 #[UsesClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
@@ -40,8 +42,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentBatchWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\DocumentAssessmentGuard::class)]
-#[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
 class DocumentAssessmentGuardRedactedTest extends TestCase {
 
 	/**

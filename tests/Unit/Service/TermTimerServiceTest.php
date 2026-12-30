@@ -33,11 +33,12 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\TermTimerService::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\ThresholdShares::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermService::class)]
@@ -49,7 +50,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\TimerArmRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\EngineTimerCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
-#[CoversClass(\OCA\Dossiq\Service\TermTimerService::class)]
 class TermTimerServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -69,7 +69,7 @@ class TermTimerServiceTest extends TestCase {
 			->willReturn($this->engine);
 		$this->service = new TermTimerService(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 	}
@@ -245,7 +245,7 @@ class TermTimerServiceTest extends TestCase {
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 		$service = new TermTimerService(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 
@@ -290,7 +290,7 @@ class TermTimerServiceTest extends TestCase {
 		self::assertSame(expected: [7, 2, 0], actual: $offsets);
 		foreach ($config['escalationRules'] as $rule) {
 			self::assertContains(needle: $rule['priority'], haystack: ['low', 'medium', 'high', 'critical']);
-			self::assertLessThanOrEqual(expected: 10, actual: $rule['offset']);
+			self::assertLessThanOrEqual(10, actual: $rule['offset']);
 		}
 
 		self::assertSame(expected: 'slaBreached', actual: $config['escalationRules'][2]['trigger']);

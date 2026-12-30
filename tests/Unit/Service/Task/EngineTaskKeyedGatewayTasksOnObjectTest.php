@@ -28,20 +28,20 @@ use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
 use OCA\OpenRegister\Contract\ObjectTaskReaderInterface;
 use OCA\OpenRegister\Contract\ObjectTaskFields;
 use OCA\OpenRegister\Contract\ObjectTaskRecord;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The tasks on an object, through OpenRegister's published reader.
  *
  * @spec openspec/changes/advice-onto-task/tasks.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
 #[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskKeyedGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
 class EngineTaskKeyedGatewayTasksOnObjectTest extends TestCase {
 
 	/**
@@ -53,7 +53,7 @@ class EngineTaskKeyedGatewayTasksOnObjectTest extends TestCase {
 	 */
 	private function gateway(?ObjectTaskReaderInterface $reader): EngineTaskKeyedGateway {
 		$settings  = $this->getMockBuilder(className: SettingsService::class)->disableOriginalConstructor()->getMock();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		if ($reader === null) {
 			$container->method('get')->willThrowException(new RuntimeException(message: 'no reader'));
 		} else {
@@ -69,7 +69,7 @@ class EngineTaskKeyedGatewayTasksOnObjectTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachTaskIsARowWithItsKindAndDueDate(): void {
-		$reader = $this->createMock(originalClassName: ObjectTaskReaderInterface::class);
+		$reader = $this->createMock(ObjectTaskReaderInterface::class);
 		$reader->expects($this->once())->method('tasksOnObject')->with('case-1')->willReturn(
 			[
 				self::record(fields: [
@@ -130,7 +130,7 @@ class EngineTaskKeyedGatewayTasksOnObjectTest extends TestCase {
 		$older->title = 'Welstand';
 		$older->state = 'available';
 		$older->isTerminal = false;
-		$reader = $this->createMock(originalClassName: ObjectTaskReaderInterface::class);
+		$reader = $this->createMock(ObjectTaskReaderInterface::class);
 		$reader->method('tasksOnObject')->willReturn([$older]);
 
 		$this->assertNull(actual: $this->gateway(reader: $reader)->tasksOnObject(objectUuid: 'case-1'));

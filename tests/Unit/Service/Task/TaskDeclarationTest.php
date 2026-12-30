@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 use OCA\Dossiq\Service\Task\TaskDeclaration;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Task\TaskDeclaration::class)]
 class TaskDeclarationTest extends TestCase {

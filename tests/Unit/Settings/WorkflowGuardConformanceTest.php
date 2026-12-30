@@ -70,9 +70,15 @@ use Psr\Log\NullLogger;
  * Every sweep asserts it FOUND guards before asserting none of them is broken,
  * so an empty query cannot read as clean.
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\CaseContentGuards::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\ActorGuards::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\StatusEntryGuards::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardRegistry::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\RequiredFieldGuard::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\RequiredDocumentGuard::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\RoleGuard::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\ChecklistGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\DelegatedAuthorityGuard::class)]
 #[UsesClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
@@ -91,12 +97,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\DateReachedGuard::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardRegistry::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\RequiredFieldGuard::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\RequiredDocumentGuard::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\RoleGuard::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\ChecklistGuard::class)]
+#[UsesClass(\OCA\Dossiq\Support\CaseFieldValue::class)]
 class WorkflowGuardConformanceTest extends TestCase {
 
 	/**
@@ -307,7 +308,7 @@ class WorkflowGuardConformanceTest extends TestCase {
 				documentAssessment: new DocumentAssessmentGuard(
 					new DocumentAssessments(
 						settingsService: $settings,
-						userSession: $this->createMock(originalClassName: IUserSession::class),
+						userSession: $this->createMock(IUserSession::class),
 						logger: new NullLogger()
 					),
 					new NullLogger(),

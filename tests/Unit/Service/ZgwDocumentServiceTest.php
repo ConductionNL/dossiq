@@ -29,13 +29,14 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Storing, reading, the upload in parts, the legacy fallback and deleting.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\ZgwDocumentService::class)]
 final class ZgwDocumentServiceTest extends TestCase {

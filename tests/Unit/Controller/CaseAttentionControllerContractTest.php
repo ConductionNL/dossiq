@@ -46,6 +46,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -53,9 +54,8 @@ use RuntimeException;
 
 /**
  * Raise, clear and read, behind their guards and with their slugs intact.
- *
- * @covers \OCA\Dossiq\Controller\CaseAttentionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseAttentionController::class)]
 class CaseAttentionControllerContractTest extends TestCase {
 
 	/**
@@ -85,11 +85,11 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->flags = $this->createMock(originalClassName: CaseAttentionFlagService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->flags = $this->createMock(CaseAttentionFlagService::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end setUp()
@@ -100,16 +100,16 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 * @return CaseAttentionController The controller.
 	 */
 	private function controller(): CaseAttentionController {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new CaseAttentionController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			flags: $this->flags,
 			caseAccessGuard: $this->guard,
 			userSession: $this->userSession,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end controller()
 
@@ -148,7 +148,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testStateRefusesAnAnonymousReader(): void {
-		$anonymous = $this->createMock(originalClassName: IUserSession::class);
+		$anonymous = $this->createMock(IUserSession::class);
 		$anonymous->method('getUser')->willReturn(null);
 		$this->userSession = $anonymous;
 
@@ -189,7 +189,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testRaiseRefusesAnAnonymousCaller(): void {
-		$anonymous = $this->createMock(originalClassName: IUserSession::class);
+		$anonymous = $this->createMock(IUserSession::class);
 		$anonymous->method('getUser')->willReturn(null);
 		$this->userSession = $anonymous;
 

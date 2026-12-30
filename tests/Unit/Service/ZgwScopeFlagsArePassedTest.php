@@ -23,15 +23,16 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Zgw\ZgwResourceOperations;
-use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionParameter;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * A defaulted geforceerd-bijwerken flag let a plain call write into a closed
  * case as if the consumer held the scope, and a defaulted partial flag made a
  * PUT of every call that forgot it; with no default, every caller says which.
+ *
  */
 #[CoversNothing]
 class ZgwScopeFlagsArePassedTest extends TestCase {

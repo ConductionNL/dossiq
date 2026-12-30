@@ -34,15 +34,15 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Golden test for SubstitutionController::releaseCaseload.
- *
- * @covers \OCA\Dossiq\Controller\SubstitutionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\SubstitutionController::class)]
 class SubstitutionReleaseGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

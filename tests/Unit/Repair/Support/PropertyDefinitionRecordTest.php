@@ -25,15 +25,16 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 
 use OCA\Dossiq\Repair\Support\PropertyDefinitionRecord;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A record names its property, case type, type and default; only an enum carries its values.
  *
- * @covers \OCA\Dossiq\Repair\Support\PropertyDefinitionRecord
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\PropertyDefinitionRecord::class)]
 final class PropertyDefinitionRecordTest extends TestCase {
 
 	/**

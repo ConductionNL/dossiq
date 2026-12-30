@@ -33,6 +33,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -94,7 +95,12 @@ final class DrcDocumentRemoval {
 	 */
 	public function destroyGebruiksrecht(string $uuid): JSONResponse {
 		$grData = $this->referenceRules->documentOf(uuid: $uuid);
-		$response = $this->zgwService->resources()->destroy($this->request, self::ZGW_API, 'gebruiksrechten', $uuid, null, null, true);
+		$response = $this->zgwService->resources()->destroy(
+			new ResourceRoute(request: $this->request, api: self::ZGW_API, resource: 'gebruiksrechten', uuid: $uuid),
+			null,
+			null,
+			true
+		);
 		if ($response->getStatus() === Http::STATUS_NO_CONTENT && $grData !== null) {
 			$this->referenceRules->clearWhenNoneRemain(eioUuid: $grData['informatieobjectUuid']);
 		}
@@ -125,7 +131,7 @@ final class DrcDocumentRemoval {
 			return $refusal;
 		}
 
-		$response = $this->zgwService->resources()->destroy($this->request, self::ZGW_API, self::EIO_RESOURCE, $uuid, null, null, true);
+		$response = $this->destroyEioObject(uuid: $uuid);
 		if ($response->getStatus() !== Http::STATUS_NO_CONTENT) {
 			return $response;
 		}
@@ -134,6 +140,24 @@ final class DrcDocumentRemoval {
 
 		return $response;
 	}//end destroyEio()
+
+	/**
+	 * Delete the enkelvoudiginformatieobject itself through the shared ZGW service.
+	 *
+	 * @param string $uuid The document uuid.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function destroyEioObject(string $uuid): JSONResponse {
+		return $this->zgwService->resources()->destroy(
+			new ResourceRoute(request: $this->request, api: self::ZGW_API, resource: self::EIO_RESOURCE, uuid: $uuid),
+			null,
+			null,
+			true
+		);
+	}//end destroyEioObject()
 
 	/**
 	 * Remove what a deleted document leaves behind: its gebruiksrechten and its stored files.

@@ -53,12 +53,12 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  *
@@ -66,10 +66,11 @@ use RuntimeException;
  * when it executes a class this block does not name, and `failOnRisky` turns that
  * into a red suite. No local run can show it: the check only fires with a
  * coverage driver, and neither pcov nor xdebug is installed here.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskInbox::class)]
 #[UsesClass(\OCA\Dossiq\Service\Task\EngineInboxQuery::class)]
 #[UsesClass(\OCA\Dossiq\Service\Task\InboxCriteria::class)]
-#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskInbox::class)]
 class EngineTaskInboxTest extends TestCase {
 
 	/**

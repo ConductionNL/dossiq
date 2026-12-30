@@ -31,13 +31,13 @@ use OCA\Dossiq\Service\Transitions\RoleGuard;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\RoleGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 class RoleGuardTest extends TestCase {
 	/**
 	 * @return void

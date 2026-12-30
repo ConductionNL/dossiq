@@ -96,10 +96,7 @@ final class MailServices {
 		try {
 			$service = $this->container->get($name);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq: a Nextcloud Mail service could not be resolved, so intake is unavailable',
-				['service' => $name, 'error' => $e->getMessage()]
-			);
+			$this->logUnresolved(name: $name, error: $e);
 			return null;
 		}
 
@@ -109,6 +106,23 @@ final class MailServices {
 
 		return $service;
 	}//end service()
+
+	/**
+	 * Say that a Mail service could not be resolved, so intake is unavailable.
+	 *
+	 * @param string    $name  The fully qualified class name.
+	 * @param Throwable $error What the container threw.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function logUnresolved(string $name, Throwable $error): void {
+		$this->logger->warning(
+			'Dossiq: a Nextcloud Mail service could not be resolved, so intake is unavailable',
+			['service' => $name, 'error' => $error->getMessage()]
+		);
+	}//end logUnresolved()
 
 	/**
 	 * Resolve one of Mail's services that offers the given method.

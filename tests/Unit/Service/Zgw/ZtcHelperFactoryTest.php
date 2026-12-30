@@ -29,11 +29,11 @@ use OCA\Dossiq\Service\Zgw\ZtcHelperFactory;
 use OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver;
 use OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter;
 use OCA\Dossiq\Service\ZgwService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each helper the factory builds is the real implementation, wired to the collaborator it was given.
@@ -43,13 +43,13 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  *
  * @spec exclude Structural factory, no functional requirement.
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcHelperFactory::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcHelperFactory::class)]
 final class ZtcHelperFactoryTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -59,7 +59,7 @@ final class ZtcHelperFactoryTest extends TestCase {
 	 * @return ZgwService
 	 */
 	private function zgwAskedOnce(): ZgwService {
-		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$zgw = $this->createMock(ZgwService::class);
 		$zgw->expects($this->never())->method('loadMappingConfig');
 
 		return $zgw;
@@ -71,7 +71,7 @@ final class ZtcHelperFactoryTest extends TestCase {
 	 * @return OpenRegisterBridge
 	 */
 	private function bridgeAskedOnce(): OpenRegisterBridge {
-		$bridge = $this->createMock(originalClassName: OpenRegisterBridge::class);
+		$bridge = $this->createMock(OpenRegisterBridge::class);
 		$bridge->expects($this->once())->method('objectService')->willReturn(null);
 
 		return $bridge;
@@ -86,7 +86,7 @@ final class ZtcHelperFactoryTest extends TestCase {
 		$zgw = $this->zgwAskedOnce();
 		$this->partsOf($zgw)->expects($this->never())->method('replaceField');
 
-		$resolver = (new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $zgw, openRegister: $this->bridgeAskedOnce(), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$resolver = (new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $zgw, openRegister: $this->bridgeAskedOnce(), logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertInstanceOf(expected: ZtcTypeNameResolver::class, actual: $resolver);
 		$resolver->resolveInformatieobjecttype(body: ['informatieobjecttype' => 'Brief']);
@@ -101,7 +101,7 @@ final class ZtcHelperFactoryTest extends TestCase {
 		$enricher = (new ZtcHelperFactory())->ztcCrossReferenceEnricher(
 			zgwService: $this->zgwAskedOnce(),
 			openRegister: $this->bridgeAskedOnce(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertInstanceOf(expected: ZtcCrossReferenceEnricher::class, actual: $enricher);
@@ -137,7 +137,7 @@ final class ZtcHelperFactoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRuleResultsLogOnTheGivenLogger(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			$this->stringContains(string: 'could not be checked'),
 			['rule' => 'zrc-007', 'object' => 'zaak z', 'cause' => 'down']

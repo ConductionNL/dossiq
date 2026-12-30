@@ -34,7 +34,7 @@ describe('personResult fallbacks', () => {
 			type: 'person',
 			sourceId: '123',
 			displayName: 'Ann Bos',
-			detail: 'BSN 123',
+			detail: '',
 			objectId: 's-1',
 			protected: false,
 		})

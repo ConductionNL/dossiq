@@ -27,24 +27,26 @@ use OCA\Dossiq\Review\ReviewWrites;
 use OCA\Dossiq\Service\Access\CaseReviewerAccess;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A write that creates a review shares it with the people on the case; one that changes a review does not.
  *
- * @covers \OCA\Dossiq\Review\ReviewWrites
  *
  * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Listener\LinkMarkerListener
- * @uses \OCA\Dossiq\Listener\Support\ReadsEventObjects
- * @uses \OCA\Dossiq\Review\DocumentRelevance
- * @uses \OCA\Dossiq\Review\PagesSeen
- * @uses \OCA\Dossiq\Review\ReviewDepth
- * @uses \OCA\Dossiq\Review\ReviewConfiguration
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\ReviewWrites::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesClass(\OCA\Dossiq\Review\PagesSeen::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewDepth::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewConfiguration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ReviewWritesTest extends TestCase {
 
 	/**
@@ -131,8 +133,8 @@ class ReviewWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testPagesSeenAnswerWhatIsUnseenAndShareANewReview(): void {
-		$known = $this->writes->pagesSeen(caseId: 'case-x', documentRef: 'doc-1', pages: [1], pageCount: null, userId: 'p.bakker');
-		$fresh = $this->writes->pagesSeen(caseId: 'case-x', documentRef: 'doc-3', pages: [1], pageCount: 2, userId: 'p.bakker');
+		$known = $this->writes->pagesSeen(caseId: 'case-x', documentRef: 'doc-1', view: ['pages' => [1], 'pageCount' => null, 'by' => 'p.bakker']);
+		$fresh = $this->writes->pagesSeen(caseId: 'case-x', documentRef: 'doc-3', view: ['pages' => [1], 'pageCount' => 2, 'by' => 'p.bakker']);
 
 		$this->assertSame([2], $known['unseen']);
 		$this->assertSame([1], array_column($known['pagesSeen'], 'page'));
@@ -154,7 +156,7 @@ class ReviewWritesTest extends TestCase {
 		}
 
 		try {
-			$this->writes->pagesSeen(caseId: 'case-x', documentRef: 'doc-2', pages: [], pageCount: null, userId: 'p.bakker');
+			$this->writes->pagesSeen(caseId: 'case-x', documentRef: 'doc-2', view: ['pages' => [], 'pageCount' => null, 'by' => 'p.bakker']);
 			$this->fail('Pages seen without a page were stored.');
 		} catch (RefusedException $e) {
 			$this->assertSame('review-pages-required', $e->getRule());

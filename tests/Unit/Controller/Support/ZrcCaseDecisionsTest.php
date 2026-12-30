@@ -29,6 +29,8 @@ use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -37,11 +39,11 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * The besluiten of one zaak, read by its `case` and mapped with the besluiten URL.
  *
- * @covers \OCA\Dossiq\Controller\Support\ZrcCaseDecisions
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCaseDecisions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
 final class ZrcCaseDecisionsTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -98,7 +100,7 @@ final class ZrcCaseDecisionsTest extends TestCase {
 			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl . '/' . $objectData['uuid']]
 		);
 
-		$response = (new ZrcCaseDecisions(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
+		$response = (new ZrcCaseDecisions(zgwService: $zgw, request: $this->createMock(IRequest::class), logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
 			->decisionsOfCaseResponse(zaakUuid: 'zaak-1', mappingConfig: self::MAPPING);
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
@@ -149,7 +151,7 @@ final class ZrcCaseDecisionsTest extends TestCase {
 			}//end searchObjectsPaginated()
 		};
 
-		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqBesluitRecords::class);
 		$records->method('pageOverBothStores')->willReturnCallback(
 			static function (array $filters, int $offset, int $limit, callable $localSearch): array {
 				$local = $localSearch(['case' => $filters['case'], '_limit' => $limit - 1, '_offset' => 0]);
@@ -164,7 +166,7 @@ final class ZrcCaseDecisionsTest extends TestCase {
 			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl . '/' . $objectData['uuid']]
 		);
 
-		$response = (new ZrcCaseDecisions(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
+		$response = (new ZrcCaseDecisions(zgwService: $zgw, request: $this->createMock(IRequest::class), logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
 			->decisionsOfCaseResponse(zaakUuid: 'zaak-1', mappingConfig: self::MAPPING);
 
 		$this->assertSame(
@@ -196,8 +198,8 @@ final class ZrcCaseDecisionsTest extends TestCase {
 		$zgw = $this->zgw(store: $store);
 		$response = (new ZrcCaseDecisions(
 			zgwService: $zgw,
-			request: $this->createMock(originalClassName: IRequest::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			request: $this->createMock(IRequest::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgw)
 		))
 			->decisionsOfCaseResponse(zaakUuid: 'zaak-1', mappingConfig: self::MAPPING);
@@ -214,13 +216,13 @@ final class ZrcCaseDecisionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListAsksForTheStoreAndTheBesluitenMappingFirst(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 
-		$noStore = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$noStore = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf($noStore)->method('objectService')->willReturn(null);
 		$this->answersOf($noStore)->method('unavailable')->willReturn(new JSONResponse(data: ['detail' => 'down'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE));
 		$noStore->expects($this->never())->method('loadMappingConfig');
-		$down = (new ZrcCaseDecisions(zgwService: $noStore, request: $request, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($noStore)))->decisionsOfCase(zaakUuid: 'zaak-1');
+		$down = (new ZrcCaseDecisions(zgwService: $noStore, request: $request, logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($noStore)))->decisionsOfCase(zaakUuid: 'zaak-1');
 		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $down->getStatus());
 
 		$store = new class {
@@ -255,14 +257,14 @@ final class ZrcCaseDecisionsTest extends TestCase {
 
 		$unmapped = $this->zgw(store: $store);
 		$unmapped->method('loadMappingConfig')->with('besluiten', 'besluiten')->willReturn(null);
-		$missing = (new ZrcCaseDecisions(zgwService: $unmapped, request: $request, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($unmapped)))->decisionsOfCase(zaakUuid: 'zaak-1');
+		$missing = (new ZrcCaseDecisions(zgwService: $unmapped, request: $request, logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($unmapped)))->decisionsOfCase(zaakUuid: 'zaak-1');
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $missing->getStatus());
 		$this->assertSame(expected: ['detail' => 'Besluit mapping not configured'], actual: $missing->getData());
 		$this->assertNull(actual: $store->asked);
 
 		$mapped = $this->zgw(store: $store);
 		$mapped->method('loadMappingConfig')->with('besluiten', 'besluiten')->willReturn(self::MAPPING);
-		$read = (new ZrcCaseDecisions(zgwService: $mapped, request: $request, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($mapped)))->decisionsOfCase(zaakUuid: 'zaak-1');
+		$read = (new ZrcCaseDecisions(zgwService: $mapped, request: $request, logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($mapped)))->decisionsOfCase(zaakUuid: 'zaak-1');
 		$this->assertSame(expected: Http::STATUS_OK, actual: $read->getStatus());
 		$this->assertSame(expected: ['params' => ['case' => 'zaak-1'], 'register' => 'r', 'schema' => 'b'], actual: $store->asked);
 	}//end testTheListAsksForTheStoreAndTheBesluitenMappingFirst()
@@ -275,7 +277,7 @@ final class ZrcCaseDecisionsTest extends TestCase {
 	 * @return ZgwServiceInterface&\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private function zgw(object $store): ZgwServiceInterface {
-		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf($zgw)->method('objectService')->willReturn($store);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten');
 		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());

@@ -22,8 +22,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\TaskAttachmentService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -32,6 +30,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An object service fake that holds one case and records every write.
@@ -101,9 +101,9 @@ class AttachmentCaseStore {
 	}//end saveObject()
 }//end class
 
-#[UsesClass(\OCA\Dossiq\Service\Task\CaseTask::class)]
 #[CoversClass(\OCA\Dossiq\Service\Task\TaskAttachmentService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\CaseTask::class)]
 class TaskAttachmentEdgesTest extends TestCase {
 
 	/**
@@ -247,7 +247,7 @@ class TaskAttachmentEdgesTest extends TestCase {
 			['task' => 't-1', 'file' => '44', 'title' => 'Kapot.pdf', 'link' => 'not a url'],
 		];
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			callback: static fn (string $route, array $params): string => 'https://cloud.example/index.php/f/' . $params['fileid'] . '#' . $route
 		);

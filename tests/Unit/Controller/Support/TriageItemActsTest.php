@@ -39,12 +39,12 @@ final class TriageItemActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSleepNamesItsActorAndTheFanOutAnswersItsResult(): void {
-		$sleep = $this->createMock(originalClassName: TriageSleepInterface::class);
+		$sleep = $this->createMock(TriageSleepInterface::class);
 		$sleep->expects($this->once())->method('sleep')->with('e-1', '2026-12-01', 'later', 'jdevries')->willReturn(['id' => 'e-1']);
-		$fanOut = $this->createMock(originalClassName: IntakeFanOutInterface::class);
+		$fanOut = $this->createMock(IntakeFanOutInterface::class);
 		$fanOut->expects($this->once())->method('submit')->with('ct-1', ['a' => 1], 's-1')->willReturn(['created' => ['c-1']]);
 
-		$acts = new TriageItemActs(sleep: $sleep, fanOut: $fanOut, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$acts = new TriageItemActs(sleep: $sleep, fanOut: $fanOut, logger: $this->createMock(LoggerInterface::class));
 
 		self::assertSame(
 			expected: [['id' => 'e-1'], ['created' => ['c-1']]],

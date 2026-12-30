@@ -26,18 +26,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Workflow;
 use OCA\Dossiq\Service\Task\TaskDeclarationValidator;
 use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the lazily resolved task-declaration check.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Workflow\DefaultRoute::class)]
 #[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefaultRoute::class)]
 final class WorkflowLifecycleGuardLazyValidatorTest extends TestCase {
 
 	/**
@@ -49,7 +50,7 @@ final class WorkflowLifecycleGuardLazyValidatorTest extends TestCase {
 	 */
 	private function guard(ContainerInterface $container): WorkflowLifecycleGuard {
 		return new WorkflowLifecycleGuard(
-			repository: $this->createMock(originalClassName: WorkflowDefinitionRepository::class),
+			repository: $this->createMock(WorkflowDefinitionRepository::class),
 			logger: new NullLogger(),
 			container: $container
 		);
@@ -78,7 +79,7 @@ final class WorkflowLifecycleGuardLazyValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testBuildingTheGuardAsksTheContainerForNothing(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
 		$this->guard(container: $container);
@@ -92,10 +93,10 @@ final class WorkflowLifecycleGuardLazyValidatorTest extends TestCase {
 	public function testAPublishCheckRunsTheValidatorAndKeepsItsRefusals(): void {
 		$refusals = [['path' => 'tasks[0].form', 'code' => 'unknown-form', 'message' => 'No form named intake.']];
 
-		$validator = $this->createMock(originalClassName: TaskDeclarationValidator::class);
+		$validator = $this->createMock(TaskDeclarationValidator::class);
 		$validator->method('refusalsFor')->willReturn($refusals);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->once())
 			->method('get')
 			->with(TaskDeclarationValidator::class)
@@ -117,7 +118,7 @@ final class WorkflowLifecycleGuardLazyValidatorTest extends TestCase {
 	 */
 	public function testWithoutAContainerTheCheckIsSkipped(): void {
 		$guard = new WorkflowLifecycleGuard(
-			repository: $this->createMock(originalClassName: WorkflowDefinitionRepository::class),
+			repository: $this->createMock(WorkflowDefinitionRepository::class),
 			logger: new NullLogger()
 		);
 

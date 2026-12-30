@@ -16,10 +16,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Mandaat;
 use OCA\Dossiq\Service\Mandaat\MandaatCsvParser;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Mandaat\MandaatCsvParser
- */
+#[CoversClass(\OCA\Dossiq\Service\Mandaat\MandaatCsvParser::class)]
 class MandaatCsvParserTest extends TestCase {
 
 	public function testEveryNonBlankLineBecomesARowPaddedToTheHeader(): void {

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory;
@@ -22,19 +23,21 @@ use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCP\IRequest;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionProperty;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * `_directFields` reach the stored payload unmapped. A create whose direct
  * fields name `id`, `uuid` or `@self` is written without them, so it cannot
  * become an update of the object they name.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceWrite::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\RuleFlags::class)]
@@ -50,7 +53,6 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteStore::class)]
-#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 class ZgwCreateDropsCallerIdentityTest extends TestCase {
 
 	/**
@@ -59,10 +61,10 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreateDropsIdentityFieldsFromItsDirectFields(): void {
-		$mappings = $this->createMock(originalClassName: ZgwMappingService::class);
+		$mappings = $this->createMock(ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturn(value: ['sourceRegister' => 'dossiq', 'sourceSchema' => 'caseType', 'propertyMapping' => []]);
 
-		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
+		$rules = $this->createMock(ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturn(
 			value: [
 				'valid' => true,
@@ -106,17 +108,17 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 		};
 		$service = new ZgwService(
 			zgwMappingService: $mappings,
-			notifications: $this->createMock(originalClassName: ZgwNotifications::class),
-			operations: new ZgwResourceOperationsFactory(pagination: $this->createMock(originalClassName: ZgwPaginationHelper::class), rules: $rules, logger: new NullLogger()),
-			callerAuth: $this->createMock(originalClassName: ZgwCallerAuth::class),
+			notifications: $this->createMock(ZgwNotifications::class),
+			operations: new ZgwResourceOperationsFactory(pagination: $this->createMock(ZgwPaginationHelper::class), rules: $rules, logger: new NullLogger()),
+			callerAuth: $this->createMock(ZgwCallerAuth::class),
 			logger: new NullLogger(),
 			fieldMapping: new ZgwFieldMapping(mappingService: $mapper),
 		);
 		(new ReflectionProperty(class: ZgwService::class, property: 'objectService'))->setValue(objectOrValue: $service, value: $objects);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn(value: ['omschrijving' => 'Nieuw zaaktype']);
 
-		$service->resources()->create(request: $request, zgwApi: 'catalogi', resource: 'zaaktypen', caseClosed: null, hasForceer: true);
+		$service->resources()->create(route: new ResourceRoute(request: $request, api: 'catalogi', resource: 'zaaktypen'), caseClosed: null, hasForceer: true);
 
 		$this->assertCount(expectedCount: 1, haystack: $objects->saved);
 		$this->assertSame(expected: ['title' => 'Nieuw zaaktype', 'statusTypes' => ['st-1']], actual: $objects->saved[0]['object']);

@@ -59,6 +59,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The decision schema declares the Woo fields, and a publication survives a save.
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
@@ -70,7 +71,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
 class WooPublicationFieldsShippedTest extends TestCase {
 
 	/**
@@ -216,7 +216,7 @@ class WooPublicationFieldsShippedTest extends TestCase {
 			apiClient: $catalogi,
 			publicationCategory: new PublicationCategory(),
 			appManager: $apps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$published = $service->publish('case-001', 'decision-001');

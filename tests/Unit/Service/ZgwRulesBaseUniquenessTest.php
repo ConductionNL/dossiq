@@ -45,7 +45,7 @@ class ZgwRulesBaseUniquenessTest extends TestCase {
 		};
 		$rules = new class($this->createMock(LoggerInterface::class), $this->createMock(SettingsService::class), $this->createMock(FieldValidator::class)) extends ZgwRulesBase {
 			public function unique(string $a, string $b): ?array {
-				return $this->checkFieldUniqueness(field1Value: $a, field1Search: 'identifier', field2Value: $b, field2Search: 'sourceOrganisation', errorField: 'identificatie');
+				return $this->checkFieldUniqueness(first: ['value' => $a, 'search' => 'identifier'], second: ['value' => $b, 'search' => 'sourceOrganisation'], errorField: 'identificatie');
 			}
 		};
 		$rules->setContext($store, $mapping);

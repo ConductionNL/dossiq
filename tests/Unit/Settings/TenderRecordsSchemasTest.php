@@ -32,9 +32,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\Scoring\FormulaScorer::class)]
 #[UsesClass(\OCA\Dossiq\Service\Scoring\FormulaTokens::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
-#[CoversClass(\OCA\Dossiq\Service\Scoring\FormulaScorer::class)]
 class TenderRecordsSchemasTest extends TestCase {
 
 	private const TENDER = 'b84067ac-35ec-55b5-bf17-975206ce32f2';

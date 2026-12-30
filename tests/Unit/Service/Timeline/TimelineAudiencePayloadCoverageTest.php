@@ -25,8 +25,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Timeline;
 
 use OCA\Dossiq\Service\Timeline\TimelineAudiencePayload;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A timeline entry that keeps audience groups.
@@ -51,6 +51,7 @@ class AudienceLessEntryStub {
 
 /**
  * The payload with audience groups, depending on what OpenRegister's entry can keep.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Timeline\TimelineAudiencePayload::class)]
 class TimelineAudiencePayloadCoverageTest extends TestCase {

@@ -33,15 +33,15 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unit tests for the paging cap and failure path of AiAuditExportController::export().
- *
- * @covers \OCA\Dossiq\Controller\AiAuditExportController
  */
+#[CoversClass(\OCA\Dossiq\Controller\AiAuditExportController::class)]
 class AiAuditExportControllerCoverageTest extends TestCase {
 
 	/**
@@ -53,13 +53,13 @@ class AiAuditExportControllerCoverageTest extends TestCase {
 	 * @return AiAuditExportController
 	 */
 	private function controller(AiAuditServiceInterface $auditService, LoggerInterface $logger): AiAuditExportController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('auditor-1');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(fn ($uid, $group) => $group === 'auditors');
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => ($key === 'format' ? 'json' : $default)
 		);
@@ -81,7 +81,7 @@ class AiAuditExportControllerCoverageTest extends TestCase {
 	 */
 	public function testExportIsCappedAtTheMaximumRows(): void {
 		$offsets = [];
-		$auditService = $this->createMock(originalClassName: AiAuditServiceInterface::class);
+		$auditService = $this->createMock(AiAuditServiceInterface::class);
 		$auditService->method('listAuditEntries')->willReturnCallback(
 			static function (array $filters, int $limit, int $offset) use (&$offsets): array {
 				$offsets[] = $offset;
@@ -96,7 +96,7 @@ class AiAuditExportControllerCoverageTest extends TestCase {
 			}
 		);
 
-		$response = $this->controller(auditService: $auditService, logger: $this->createMock(originalClassName: LoggerInterface::class))->export();
+		$response = $this->controller(auditService: $auditService, logger: $this->createMock(LoggerInterface::class))->export();
 
 		$this->assertInstanceOf(expected: JSONResponse::class, actual: $response);
 		$data = $response->getData();
@@ -113,9 +113,9 @@ class AiAuditExportControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testExportFailureIsALogged500(): void {
-		$auditService = $this->createMock(originalClassName: AiAuditServiceInterface::class);
+		$auditService = $this->createMock(AiAuditServiceInterface::class);
 		$auditService->method('listAuditEntries')->willThrowException(new RuntimeException('register down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq: AI audit export failed',
 			['exception' => 'register down']

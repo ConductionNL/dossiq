@@ -124,14 +124,14 @@ class SupervisionPlanReaderTest extends TestCase {
 			$config['field_inspection_schema'] = 'fieldInspection';
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
 		return new SupervisionPlanReader(
 			settings: $settings,
 			progress: new SupervisionPlanProgress(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end reader()
 

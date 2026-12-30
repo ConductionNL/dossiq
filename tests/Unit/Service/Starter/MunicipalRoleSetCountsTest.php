@@ -34,25 +34,27 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The grant count per role and the adopter's display name on the offer.
  *
- * @covers \OCA\Dossiq\Service\Starter\MunicipalRoleSetService
- * @covers \OCA\Dossiq\Service\Starter\RoleSetOfferFacts
- * @uses \OCA\Dossiq\Service\Starter\ShippedRoleSources
- * @uses \OCA\Dossiq\Service\Starter\StarterStore
- * @uses \OCA\Dossiq\Service\Starter\ShippedConfigurationService
- * @uses \OCA\Dossiq\Service\Starter\ShippedFingerprint
- * @uses \OCA\Dossiq\Service\Starter\ShippedSets
- * @uses \OCA\Dossiq\Service\Starter\ShippedLedgerTargets
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Starter\ShippedRowShape
- * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
- * @uses \OCA\Dossiq\Service\Starter\InstalledSetVersions
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Starter\MunicipalRoleSetService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Starter\RoleSetOfferFacts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedRoleSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedConfigurationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedFingerprint::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedSets::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedLedgerTargets::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedRowShape::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\InstalledSetVersions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MunicipalRoleSetCountsTest extends TestCase {
 
 	/**
@@ -64,9 +66,9 @@ class MunicipalRoleSetCountsTest extends TestCase {
 	 * @return MunicipalRoleSetService The service.
 	 */
 	private function service(StarterStoreHarness $harness, ?IUserManager $users): MunicipalRoleSetService {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('noor');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new MunicipalRoleSetService(
@@ -160,7 +162,7 @@ class MunicipalRoleSetCountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAdopterIsNamedByDisplayName(): void {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('getDisplayName')->willReturnMap([['noor', 'Noor Yilmaz']]);
 
 		$harness = new StarterStoreHarness(test: $this);
@@ -173,7 +175,7 @@ class MunicipalRoleSetCountsTest extends TestCase {
 		self::assertSame(expected: 'noor', actual: $offer['adoptedBy']);
 		self::assertSame(expected: 'Noor Yilmaz', actual: $offer['adoptedByName']);
 
-		$nameless = $this->createMock(originalClassName: IUserManager::class);
+		$nameless = $this->createMock(IUserManager::class);
 		$nameless->method('getDisplayName')->willReturn(null);
 		$offer = $this->service(harness: $harness, users: $nameless)->offer();
 		self::assertSame(expected: 'noor', actual: $offer['adoptedByName'] ?? '');
@@ -185,7 +187,7 @@ class MunicipalRoleSetCountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testADormantSetNamesNobody(): void {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->expects(self::never())->method('getDisplayName');
 
 		$harness = new StarterStoreHarness(test: $this);

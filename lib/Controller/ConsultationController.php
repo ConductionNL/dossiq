@@ -72,7 +72,7 @@ class ConsultationController extends Controller {
 	}//end __construct()
 
 	/**
-	 * List consultations for a case.
+	 * List consultations for a case, only when the caller may read that case.
 	 *
 	 * @param string $caseId The case UUID
 	 *
@@ -81,6 +81,7 @@ class ConsultationController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-04
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-a-consultation-list-shows-only-requests-on-cases-the-caller-may-read
 	 */
 	public function index(string $caseId): JSONResponse {
 		$authError = $this->accessGuard->requireUser();
@@ -89,7 +90,7 @@ class ConsultationController extends Controller {
 		}
 
 		$consultations = $this->consultationService->getConsultationsForCase(caseId: $caseId);
-		return new JSONResponse(['results' => $consultations]);
+		return new JSONResponse(['results' => array_values(array_filter($consultations, $this->accessGuard->readableFilter()))]);
 	}//end index()
 
 	/**
@@ -128,12 +129,12 @@ class ConsultationController extends Controller {
 		}
 
 		try {
-			$data = $this->accessGuard->requestBody();
-			$data['applicant'] = $this->accessGuard->currentUid();
+			$data = array_merge($this->accessGuard->requestBody(), ['applicant' => $this->accessGuard->currentUid()]);
 
-			$cycleError = $this->accessGuard->dependencyCycleError(data: $data);
-			if ($cycleError !== null) {
-				return $cycleError;
+			$refusal = ($this->accessGuard->requireCaseHandler(caseId: (string)($data['parentCase'] ?? ''))
+				?? $this->accessGuard->dependencyCycleError(data: $data));
+			if ($refusal !== null) {
+				return $refusal;
 			}
 
 			$result = $this->consultationService->createConsultation(data: $data);

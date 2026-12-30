@@ -30,10 +30,10 @@ use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\IRequest;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The ConsumerMapper shape ZgwService calls.
@@ -44,10 +44,11 @@ interface ScopeConsumerMapperStub {
 
 /**
  * Characterisation tests for the consumer scope answers.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ConsumerScopes::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwCallerAuth::class)]
-#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 class ZgwServiceConsumerScopeTest extends TestCase {
 
 	/**
@@ -59,8 +60,8 @@ class ZgwServiceConsumerScopeTest extends TestCase {
 	 */
 	private function service(?object $consumerMapper): ZgwService {
 		$service = (new \ReflectionClass(ZgwService::class))->newInstanceWithoutConstructor();
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
-		$credentials = $this->createMock(originalClassName: ApiCredentialResolver::class);
+		$logger  = $this->createMock(LoggerInterface::class);
+		$credentials = $this->createMock(ApiCredentialResolver::class);
 		\Closure::bind(
 			static function () use ($service, $consumerMapper, $logger, $credentials): void {
 				$service->logger = $logger;

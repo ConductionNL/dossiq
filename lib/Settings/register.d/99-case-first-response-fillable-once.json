@@ -1,0 +1,14 @@
+{
+  "_note": "first-response-fillable-once (dossiq#10871). The base register declares the case's firstResponseAt `immutable` instead of `readOnly`: OpenRegister's readOnly refuses any value that differs from the stored one on an update, including the first, so a case created without the date (a Jira import) could never get it on a resync. immutable lets the first value land and refuses every change after it. This fragment only moves the case schema version, so an instance re-imports the property.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.100.0"
+      }
+    }
+  }
+}

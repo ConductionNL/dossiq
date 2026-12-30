@@ -31,15 +31,15 @@ use OCA\Dossiq\Tests\Support\ConnectionRequest;
 use OCP\AppFramework\Http;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Controller\AdviceController
- * @uses   \OCA\Dossiq\Controller\Support\AdviceWrites
- * @uses   \OCA\Dossiq\Controller\Support\JsonRequestBody
- */
+#[UsesClass(\OCA\Dossiq\Controller\Support\AdviceWrites::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AdviceController::class)]
 class AdviceControllerCoverageTest extends TestCase {
 
 	/**
@@ -62,8 +62,8 @@ class AdviceControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->adviceService = $this->createMock(originalClassName: AdviceServiceInterface::class);
-		$this->session       = $this->createMock(originalClassName: IUserSession::class);
+		$this->adviceService = $this->createMock(AdviceServiceInterface::class);
+		$this->session       = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -99,8 +99,8 @@ class AdviceControllerCoverageTest extends TestCase {
 			request: $request,
 			adviceService: $this->adviceService,
 			userSession: $this->session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			caseAccessGuard: $this->createMock(originalClassName: CaseAccessQuestionInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
+			caseAccessGuard: $this->createMock(CaseAccessQuestionInterface::class),
 		);
 	}//end controller()
 
@@ -125,7 +125,7 @@ class AdviceControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingToIs400(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
 		$this->adviceService->expects($this->never())->method('transitionStatus');
 
 		$response = $this->controller(body: '{"adviceDocument":"12"}')->transitionStatus(id: 'a-1');
@@ -140,7 +140,7 @@ class AdviceControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTransitionIsDelegated(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
 		$this->adviceService->expects($this->once())->method('transitionStatus')
 			->with('a-1', 'received', ['to' => 'received', 'adviceDocument' => '12'])
 			->willReturn(['id' => 'a-1', 'status' => 'received']);

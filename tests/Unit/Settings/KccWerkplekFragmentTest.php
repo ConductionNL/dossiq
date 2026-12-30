@@ -38,8 +38,8 @@ use ReflectionMethod;
 /**
  * Unit tests for the 40-kcc-werkplek.json register fragment.
  */
-#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class KccWerkplekFragmentTest extends TestCase {
 
 	/**
@@ -146,7 +146,7 @@ class KccWerkplekFragmentTest extends TestCase {
 
 		// Seed objects from base + fragment are concatenated.
 		$this->assertGreaterThan(
-			expected: count($this->base['components']['objects']),
+			count($this->base['components']['objects']),
 			actual: count($merged['components']['objects']),
 		);
 	}//end testMergeUnionsRegisterMembershipAndObjects()

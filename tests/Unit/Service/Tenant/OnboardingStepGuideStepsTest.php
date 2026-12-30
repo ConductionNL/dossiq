@@ -23,11 +23,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Tenant;
 use OCA\Dossiq\Service\Tenant\OnboardingStepGuide;
 use OCP\IL10N;
 use OCP\IURLGenerator;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Notes, actions and order per step.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Tenant\OnboardingStepGuide::class)]
 class OnboardingStepGuideStepsTest extends TestCase {

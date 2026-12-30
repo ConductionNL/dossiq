@@ -28,20 +28,21 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
 use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Tests\Unit\Service\SubstitutionObjectServiceStub;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Covers the followIncoming() branches the other mirror tests leave out.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
-#[CoversClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
 class CaseDeadlineMirrorCoverageTest extends TestCase {
 
 	/**
@@ -71,9 +72,9 @@ class CaseDeadlineMirrorCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->store = $this->createMock(originalClassName: TermInstanceStore::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->objects = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		$this->store = $this->createMock(TermInstanceStore::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->objects = $this->createMock(SubstitutionObjectServiceStub::class);
 	}//end setUp()
 
 	/**
@@ -82,7 +83,7 @@ class CaseDeadlineMirrorCoverageTest extends TestCase {
 	 * @return CaseDeadlineMirror
 	 */
 	private function mirror(): CaseDeadlineMirror {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? ''
@@ -137,4 +138,21 @@ class CaseDeadlineMirrorCoverageTest extends TestCase {
 
 		$this->assertFalse(condition: $followed);
 	}//end testAStoredRunningTermStillDecides()
+
+	/**
+	 * Following a case whose terms cannot be read says so and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testFollowLogsTermsItCannotRead(): void {
+		$this->store->method('allForCase')->with('case-1')->willThrowException(new RuntimeException('store down'));
+		$this->objects->expects($this->never())->method('saveObject');
+		$this->objects->expects($this->never())->method('updateObject');
+		$this->logger->expects($this->once())->method('warning')->with(
+			'Dossiq termijn: the case or its terms could not be read to follow its statutory term',
+			['case' => 'case-1', 'error' => 'store down']
+		);
+
+		$this->assertFalse(condition: $this->mirror()->follow(caseId: 'case-1'));
+	}//end testFollowLogsTermsItCannotRead()
 }//end class

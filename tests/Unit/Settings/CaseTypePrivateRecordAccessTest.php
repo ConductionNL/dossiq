@@ -34,16 +34,17 @@ use PHPUnit\Framework\TestCase;
  * (see ShippedPrivateRecords); the refusal on a running instance is task 6.4
  * of woo-review-triage (live pass, decision 139).
  *
+ *
  * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-may-update-it-req-cra-010
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugMap::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
-#[CoversClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
 class CaseTypePrivateRecordAccessTest extends TestCase {
 
 	private const CASE_ID = '44444444-4444-4444-8444-444444444444';

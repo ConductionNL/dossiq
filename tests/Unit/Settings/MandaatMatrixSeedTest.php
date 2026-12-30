@@ -40,8 +40,8 @@ use PHPUnit\Framework\TestCase;
  * still carried an `@ref:` would store a role uuid in a group field, which is
  * exactly what `occ dossiq:teams:migrate` reports as unmapped.
  */
-#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class MandaatMatrixSeedTest extends TestCase {
 
 	/**

@@ -42,11 +42,10 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Queue\PersonalAgendaItemService
- * @covers \OCA\Dossiq\Service\Queue\Source\PlannedItemSource
- */
+#[CoversClass(\OCA\Dossiq\Service\Queue\PersonalAgendaItemService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\PlannedItemSource::class)]
 class PersonalAgendaItemTest extends TestCase {
 	/**
 	 * A translator that answers the source string.

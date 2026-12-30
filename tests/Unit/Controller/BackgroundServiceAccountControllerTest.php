@@ -32,14 +32,14 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for BackgroundServiceAccountController.
- *
- * @covers \OCA\Dossiq\Controller\BackgroundServiceAccountController
  */
+#[CoversClass(\OCA\Dossiq\Controller\BackgroundServiceAccountController::class)]
 class BackgroundServiceAccountControllerTest extends TestCase {
 
 	/**

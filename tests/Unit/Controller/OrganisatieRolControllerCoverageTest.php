@@ -29,13 +29,12 @@ use OCA\Dossiq\Controller\OrganisatieRolController;
 use OCA\Dossiq\Kernel\Contracts\MandaatRegistryServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Controller\OrganisatieRolController
- * @covers \OCA\Dossiq\Controller\Support\RegistryObjectWrite
- */
+#[CoversClass(\OCA\Dossiq\Controller\OrganisatieRolController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\RegistryObjectWrite::class)]
 class OrganisatieRolControllerCoverageTest extends TestCase {
 
 	/**
@@ -44,11 +43,11 @@ class OrganisatieRolControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnexpectedDeleteFailureAnswers500(): void {
-		$registry = $this->createMock(originalClassName: MandaatRegistryServiceInterface::class);
+		$registry = $this->createMock(MandaatRegistryServiceInterface::class);
 		$registry->method('list')->willReturn([['@self' => ['id' => 'role-7'], 'roleName' => 'A']]);
 		$registry->expects($this->once())->method('deleteRole')->with('role-7')
 			->willThrowException(new LogicException('disk gone'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Failed to delete OrganisatieRol role-7: disk gone',
 			['app' => 'dossiq']
@@ -56,7 +55,7 @@ class OrganisatieRolControllerCoverageTest extends TestCase {
 
 		$controller = new OrganisatieRolController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			registry: $registry,
 			logger: $logger,
 		);
@@ -72,15 +71,15 @@ class OrganisatieRolControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeletingAnUnknownRoleAnswers404(): void {
-		$registry = $this->createMock(originalClassName: MandaatRegistryServiceInterface::class);
+		$registry = $this->createMock(MandaatRegistryServiceInterface::class);
 		$registry->method('list')->willReturn(value: [['@self' => ['id' => 'role-7'], 'roleName' => 'A']]);
 		$registry->expects($this->never())->method('deleteRole');
 
 		$controller = new OrganisatieRolController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			registry: $registry,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 		$response = $controller->rollenDestroy(id: 'role-unknown');
 

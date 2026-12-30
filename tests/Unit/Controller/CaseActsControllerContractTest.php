@@ -48,22 +48,23 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Nine acts, their statuses and their refusal bodies.
- *
- * @covers \OCA\Dossiq\Controller\CaseActsController
- * @covers \OCA\Dossiq\Controller\CaseArchiveController
- * @covers \OCA\Dossiq\Controller\Support\CaseActCalls
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseActSources
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseActs
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseActsMenu
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseActsOverview
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseActs::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseActsMenu::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseActsOverview::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseActsController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseArchiveController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\CaseActCalls::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseActSources::class)]
 class CaseActsControllerContractTest extends TestCase {
 
 	/**
@@ -202,7 +203,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ([
 				'reason' => 'Omdat het moet',
@@ -212,13 +213,13 @@ class CaseActsControllerContractTest extends TestCase {
 			][$key] ?? $default)
 		);
 
-		$this->endings = $this->createMock(originalClassName: CaseEndingActs::class);
-		$this->holds = $this->createMock(originalClassName: CaseHoldActs::class);
-		$this->drafts = $this->createMock(originalClassName: DraftCaseActs::class);
-		$this->incompleteness = $this->createMock(originalClassName: CaseIncompleteness::class);
+		$this->endings = $this->createMock(CaseEndingActs::class);
+		$this->holds = $this->createMock(CaseHoldActs::class);
+		$this->drafts = $this->createMock(DraftCaseActs::class);
+		$this->incompleteness = $this->createMock(CaseIncompleteness::class);
 		$this->incompleteness->method('missingOn')->willReturn([]);
 
-		$this->gate = $this->createMock(originalClassName: LifecycleActorGate::class);
+		$this->gate = $this->createMock(LifecycleActorGate::class);
 		$this->gate->method('may')->willReturnCallback(
 			static fn (string $act): bool => ($act !== 'archive')
 		);
@@ -233,26 +234,26 @@ class CaseActsControllerContractTest extends TestCase {
 		);
 		$this->gate->method('refusalSentence')->willReturn('This act needs the archivaris group.');
 
-		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->store->method('loadCase')->willReturn(self::CASE);
 
-		$this->processStatus = $this->createMock(originalClassName: ProcessOwnedStatusRule::class);
+		$this->processStatus = $this->createMock(ProcessOwnedStatusRule::class);
 		$this->processStatus->method('allowsHandSet')->willReturn(true);
 
-		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('ahmed');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$calls = new CaseActCalls(
 			acts: $this->facade(),
 			caseAccessGuard: $this->caseAccessGuard,
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->controller = new CaseActsController(
@@ -305,12 +306,12 @@ class CaseActsControllerContractTest extends TestCase {
 	 * @return CaseActsController
 	 */
 	private function controllerFor(bool $reads, bool $acts): CaseActsController {
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsRead')->willReturn($reads);
 		$guard->method('allowsHandle')->willReturn($acts);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('thomas');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new CaseActsController(
@@ -320,7 +321,7 @@ class CaseActsControllerContractTest extends TestCase {
 				acts: $this->facade(),
 				caseAccessGuard: $guard,
 				userSession: $session,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 			overview: $this->overview(),
 		);
@@ -360,7 +361,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 * @spec openspec/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
 	 */
 	public function testANonReaderGetsNoActs(): void {
-		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->store->expects($this->never())->method('loadCase');
 
 		$response = $this->controllerFor(reads: false, acts: false)->acts(caseId: 'case-1');
@@ -470,18 +471,18 @@ class CaseActsControllerContractTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARefusedCallerNeverReachesTheAct(): void {
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsHandle')->willReturn(false);
 
-		$this->endings = $this->createMock(originalClassName: CaseEndingActs::class);
+		$this->endings = $this->createMock(CaseEndingActs::class);
 		$this->endings->expects($this->never())->method('finish');
 
-		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->store->expects($this->never())->method('loadCase');
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('mallory');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$controller = new CaseActsController(
@@ -491,7 +492,7 @@ class CaseActsControllerContractTest extends TestCase {
 				acts: $this->facade(),
 				caseAccessGuard: $guard,
 				userSession: $session,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 			overview: $this->overview(),
 		);
@@ -510,10 +511,10 @@ class CaseActsControllerContractTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNoSessionAnswers401(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
-		$this->holds = $this->createMock(originalClassName: CaseHoldActs::class);
+		$this->holds = $this->createMock(CaseHoldActs::class);
 		$this->holds->expects($this->never())->method('hold');
 
 		$controller = new CaseActsController(
@@ -523,7 +524,7 @@ class CaseActsControllerContractTest extends TestCase {
 				acts: $this->facade(),
 				caseAccessGuard: $this->caseAccessGuard,
 				userSession: $session,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 			overview: $this->overview(),
 		);
@@ -578,7 +579,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testANonReaderGetsNoArchiveChecklist(): void {
-		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->store->expects($this->never())->method('loadCase');
 
 		$response = $this->controllerFor(reads: false, acts: false)->archiveReadiness(caseId: 'case-1');
@@ -595,7 +596,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNoSessionGetsNoArchiveChecklist(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$controller = new CaseActsController(
 			appName: 'dossiq',
@@ -604,7 +605,7 @@ class CaseActsControllerContractTest extends TestCase {
 				acts: $this->facade(),
 				caseAccessGuard: $this->caseAccessGuard,
 				userSession: $session,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 			overview: $this->overview(),
 		);

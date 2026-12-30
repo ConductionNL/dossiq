@@ -24,10 +24,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Service\ZgwMappingService;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The ObjectService shape the resolver calls.
@@ -38,6 +38,7 @@ interface ParentStateObjectServiceStub {
 
 /**
  * Tests for the parent zaak and parent zaaktype answers.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwParentStateResolver::class)]
 class ZgwParentStateResolverTest extends TestCase {

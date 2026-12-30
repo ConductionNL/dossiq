@@ -36,9 +36,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * An empty `dso_vergunningaanvraag_schema` means no DSO verzoek becomes a case.
  */
+#[CoversClass(\OCA\Dossiq\SetupCheck\DsoIntakeCheck::class)]
 #[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[UsesClass(\OCA\Dossiq\SetupCheck\SetupOutcome::class)]
-#[CoversClass(\OCA\Dossiq\SetupCheck\DsoIntakeCheck::class)]
 class DsoIntakeCheckTest extends TestCase {
 
 	/**

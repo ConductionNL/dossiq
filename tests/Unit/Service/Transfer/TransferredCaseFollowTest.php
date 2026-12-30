@@ -24,18 +24,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transfer;
 
 use OCA\Dossiq\Service\Transfer\TransferredCaseFollow;
 use OCA\Dossiq\Service\Transfer\TransferRegisterGateway;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which transfer an act lands on, what the entry says, and when nothing is written.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\CaseTransfer\TransferStore::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transfer\TransferredCaseFollow::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTransfer\TransferStore::class)]
 class TransferredCaseFollowTest extends TestCase {
 
 	/**

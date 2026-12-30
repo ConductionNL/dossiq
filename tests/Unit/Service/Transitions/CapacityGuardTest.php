@@ -39,13 +39,15 @@ use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCP\IL10N;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The limit, the boundary, and the ways it must not bite.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CapacityGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\CaseTypeReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\StatusTypeLookup::class)]
@@ -54,7 +56,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\CapacityGuard::class)]
 class CapacityGuardTest extends TestCase {
 
 	/**

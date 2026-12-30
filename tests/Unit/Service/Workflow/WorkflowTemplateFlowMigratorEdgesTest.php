@@ -19,17 +19,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Workflow;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator;
 use OCP\IUser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The migration's edges: an OpenRegister without runAs(), a template schema
  * that is not configured or cannot be read, and a template's own description.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\FlowMigrationSummary::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
@@ -37,7 +39,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionLabel::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\FlowMigrationPass::class)]
-#[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator::class)]
 class WorkflowTemplateFlowMigratorEdgesTest extends TestCase {
 
 	/**

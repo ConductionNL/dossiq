@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Sync;
 use OCA\Dossiq\Service\Sync\DottedPath;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A value read or set at a dot path.

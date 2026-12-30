@@ -29,15 +29,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\RequiredFieldGuard;
 use OCA\Dossiq\Service\Transitions\SensitiveAnswerCheck;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\Transitions\RequiredFieldGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Archival\ArchivalNominationDeriver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\SensitiveAnswerCheck::class)]
-#[CoversClass(\OCA\Dossiq\Service\Transitions\RequiredFieldGuard::class)]
 class RequiredFieldGuardTest extends TestCase {
 	/**
 	 * @return void
@@ -235,7 +235,7 @@ class RequiredFieldGuardTest extends TestCase {
 				],
 			]
 		);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default

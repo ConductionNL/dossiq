@@ -25,19 +25,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver;
 use OCA\Dossiq\Service\ZgwService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An informatieobjecttype named by its omschrijving is replaced by its uuid (ztc-010m).
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
-#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver::class)]
+#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 final class ZtcTypeNameResolverTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -94,7 +94,7 @@ final class ZtcTypeNameResolverTest extends TestCase {
 			}
 		);
 
-		return new ZtcTypeNameResolver(zgwService: $zgw, openRegister: $bridge, logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class));
+		return new ZtcTypeNameResolver(zgwService: $zgw, openRegister: $bridge, logger: $logger ?? $this->createMock(LoggerInterface::class));
 	}//end resolver()
 
 	/**

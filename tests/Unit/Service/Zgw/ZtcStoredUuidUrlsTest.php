@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 use OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls::class)]
 class ZtcStoredUuidUrlsTest extends TestCase {

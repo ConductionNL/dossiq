@@ -28,15 +28,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
  * The Newman folder and the test-to-source ratio.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class TestSuiteShapeTest extends TestCase {
 	/**
 	 * The repository root.
@@ -93,10 +93,10 @@ class TestSuiteShapeTest extends TestCase {
 			static fn (string $file): bool => isset($named[basename(path: $file, suffix: '.php')])
 		);
 
-		$this->assertGreaterThan(expected: 0, actual: count(value: $sources));
+		$this->assertGreaterThan(0, actual: count(value: $sources));
 		$share = count(value: $tested) / count(value: $sources);
 		$this->assertGreaterThanOrEqual(
-			expected: self::MINIMUM_SHARE,
+			self::MINIMUM_SHARE,
 			actual: $share,
 			message: sprintf('%d of %d lib/ classes are named by a test', count(value: $tested), count(value: $sources))
 		);

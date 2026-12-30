@@ -144,10 +144,8 @@ class DrcDocumentRelations {
 		$ioUrl = $relation['ioUrl'];
 		$objectUrl = $relation['objectUrl'];
 		try {
-			$duplicate = $this->relationExists(
-				pair: $this->pairOf(ioUrl: $ioUrl, objectUrl: $objectUrl),
-				place: ['register' => $register, 'objectType' => $relation['objectType']]
-			);
+			$place = ['register' => $register, 'objectType' => $relation['objectType']];
+			$duplicate = $this->relationExists(pair: $this->pairOf(ioUrl: $ioUrl, objectUrl: $objectUrl), place: $place);
 		} catch (\Throwable $e) {
 			return $this->results->notVerified(rule: 'drc-003', object: 'document ' . $ioUrl . ' on ' . $objectUrl, cause: $e->getMessage());
 		}

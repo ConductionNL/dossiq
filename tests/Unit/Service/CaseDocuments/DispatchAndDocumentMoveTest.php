@@ -21,13 +21,14 @@ use OCA\Dossiq\Service\CaseDocuments\Dispatch;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents;
 use OCA\Dossiq\Service\CaseDocuments\DocumentMove;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Dispatch lookups and rows, and the document move log line.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\Dispatch
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentMove
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\Dispatch::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentMove::class)]
 class DispatchAndDocumentMoveTest extends TestCase {
 
 	/**

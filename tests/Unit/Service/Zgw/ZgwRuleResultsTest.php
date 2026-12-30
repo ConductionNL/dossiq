@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The valid and the refused result of a rule.

@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Transfer\TeamDirectory;
 use OCP\IGroupManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Transfer\TeamDirectory::class)]
 class TeamDirectoryTest extends TestCase {

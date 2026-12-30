@@ -22,6 +22,8 @@ namespace OCA\Dossiq\Tests\Unit\Disclosure;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Publication\SourceCollectionReturn;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,10 +33,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
  * The PATCH path and the failed write.
- *
- * @covers \OCA\Dossiq\Service\Publication\SourceCollectionReturn
- * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\SourceCollectionReturn::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
 class WooDossierReturnPatchTest extends TestCase {
 
 	private const COLLECTION = '0c0c0c0c-0000-4000-a000-000000000001';

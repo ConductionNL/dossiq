@@ -24,12 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Obligations;
 
 use OCA\Dossiq\Service\Obligations\IntakeObligationHolder;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The claim code, the refusals, the binding and the holder's view.
  *
- * @covers \OCA\Dossiq\Service\Obligations\IntakeObligationHolder
  */
+#[CoversClass(\OCA\Dossiq\Service\Obligations\IntakeObligationHolder::class)]
 class IntakeObligationHolderTest extends TestCase {
 
 	private const NOT_HOLDER = ['status' => 403, 'body' => ['error' => 'not_holder']];
@@ -86,6 +87,21 @@ class IntakeObligationHolderTest extends TestCase {
 		$this->assertSame(self::NOT_HOLDER, $holder->refusal($case, ['claimDigest' => 42], 'bsn:2', 'CODE1'));
 		$this->assertSame(self::NOT_HOLDER, $holder->refusal($case, [], 'bsn:2', 'CODE1'));
 	}//end testAnUnboundObligationIsClaimedWithItsCode()
+
+	/**
+	 * An unbound obligation without a digest is never claimed, also not with an empty code:
+	 * two empty values must not count as a match.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyDigestAndAnEmptyCodeDoNotMatch(): void {
+		$holder = new IntakeObligationHolder();
+		$case = ['portalSubject' => 'bsn:1'];
+
+		$this->assertSame(self::NOT_HOLDER, $holder->refusal($case, ['claimDigest' => ''], 'bsn:2', ''));
+		$this->assertSame(self::NOT_HOLDER, $holder->refusal($case, ['claimDigest' => '  '], 'bsn:2', ' - '));
+		$this->assertSame(self::NOT_HOLDER, $holder->refusal($case, [], 'bsn:2', ''));
+	}//end testAnEmptyDigestAndAnEmptyCodeDoNotMatch()
 
 	/**
 	 * A first claim binds the holder and spends the code; a bound obligation stays as it is.

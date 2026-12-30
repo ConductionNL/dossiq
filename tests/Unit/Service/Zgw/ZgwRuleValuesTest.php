@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Zgw\ArchiveProcedureField;
 use OCA\Dossiq\Service\Zgw\DocumentLink;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ArchiveProcedureField::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\DocumentLink::class)]

@@ -23,11 +23,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 use OCA\Dossiq\Service\Queue\QueueCaseTypeRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Queue\QueueCaseTypeRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Queue\QueueCaseTypeRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class QueueCaseTypeRowsTest extends TestCase {
 
 	/**
@@ -119,4 +119,34 @@ final class QueueCaseTypeRowsTest extends TestCase {
 			actual: $store->calls
 		);
 	}//end testWhatThePrimeDoesNotAnswerIsFoundOnItsOwnOnce()
+
+	/**
+	 * A row the search answers but nobody asked for is not kept: it is found on its own.
+	 *
+	 * @return void
+	 */
+	public function testARowNotAskedForIsNotKept(): void {
+		$store = $this->store(rows: [['id' => 'a'], ['id' => 'b'], ['id' => 'stranger', 'n' => 1]], found: ['n' => 9]);
+		$rows  = new QueueCaseTypeRows();
+
+		$rows->prime(objectService: $store, register: 'reg', schema: 'caseType', ids: ['a', 'b']);
+
+		$this->assertSame(expected: ['n' => 9], actual: $rows->row(objectService: $store, register: 'reg', schema: 'caseType', id: 'stranger'));
+		$this->assertSame(expected: ['find', 'caseType', 'stranger'], actual: $store->calls[1]);
+	}//end testARowNotAskedForIsNotKept()
+
+	/**
+	 * A second prime asks only for the types the first one did not read.
+	 *
+	 * @return void
+	 */
+	public function testASecondPrimeSkipsWhatIsRead(): void {
+		$store = $this->store(rows: [['id' => 'a'], ['id' => 'b']]);
+		$rows  = new QueueCaseTypeRows();
+
+		$rows->prime(objectService: $store, register: 'reg', schema: 'caseType', ids: ['a', 'b']);
+		$rows->prime(objectService: $store, register: 'reg', schema: 'caseType', ids: ['a', 'b', 'c', 'd']);
+
+		$this->assertSame(expected: ['search', 'caseType', ['_ids' => ['c', 'd'], '_limit' => 2]], actual: $store->calls[1]);
+	}//end testASecondPrimeSkipsWhatIsRead()
 }//end class

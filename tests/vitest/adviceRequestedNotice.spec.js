@@ -52,7 +52,7 @@ describe('the advice requested notice', () => {
 		const { visibleWhen, lead, text } = caseSideColumn()[0].content
 		expect(visibleWhen.source).toEqual({
 			register: 'dossiq',
-			schema: 'adviesAanvraag',
+			schema: 'adviceRequestRecord',
 			filter: { case: '@objectId', status: 'requested' },
 			order: { deadline: 'asc' },
 		})

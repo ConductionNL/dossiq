@@ -35,6 +35,9 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,14 +46,13 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Allowed and refused outcomes of every applicatie endpoint.
- *
- * @covers \OCA\Dossiq\Controller\AcController
- * @covers \OCA\Dossiq\Controller\Support\ApplicatieRules
- * @uses   \OCA\Dossiq\Controller\Support\AutorisatieScopeFields
- * @covers \OCA\Dossiq\Controller\Support\ApplicatieRepresentation
- * @uses \OCA\Dossiq\Controller\Support\ApplicatieDirectory
- * @uses \OCA\Dossiq\Controller\Support\AutorisatieHandler
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\AutorisatieScopeFields::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ApplicatieDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AutorisatieHandler::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\ApplicatieRules::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\ApplicatieRepresentation::class)]
 class AcControllerCharacterisationTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -501,10 +503,9 @@ class AcControllerCharacterisationTest extends TestCase {
 	 * @param array<string, mixed> $body The request body
 	 * @param string|null          $code The expected refusal code, null when accepted
 	 *
-	 * @dataProvider consistencyCases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('consistencyCases')]
 	public function testCreateAppliesTheConsistencyRule(array $body, ?string $code): void {
 		$this->heldScopes = ['ac.aanmaken', 'ac.superuser'];
 		$this->body = $body;

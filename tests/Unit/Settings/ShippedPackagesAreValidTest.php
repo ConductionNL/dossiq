@@ -36,6 +36,7 @@ use Psr\Log\NullLogger;
  * directory reader and the real validator read each shipped package here, so
  * that refusal is a red test instead.
  *
+ *
  * @spec openspec/specs/case-types/spec.md
  */
 #[CoversNothing]

@@ -145,6 +145,21 @@ class ProcessingTimeReportControllerTest extends TestCase {
 	}//end testWellFormedQueryIsAnswered()
 
 	/**
+	 * The two ends of the threshold range, 0 and 1, both read.
+	 *
+	 * @return void
+	 */
+	public function testTheThresholdRangeIncludesItsEnds(): void {
+		$this->reports->expects(self::exactly(2))->method('getReport')
+			->willReturn(['atRisk' => []]);
+
+		foreach (['0', '1'] as $threshold) {
+			$response = $this->controller(params: ['period' => '3m', 'threshold' => $threshold])->show();
+			self::assertSame(Http::STATUS_OK, $response->getStatus(), $threshold);
+		}
+	}//end testTheThresholdRangeIncludesItsEnds()
+
+	/**
 	 * The defaults are twelve months and the standard threshold.
 	 *
 	 * @return void

@@ -40,11 +40,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Service\Transitions\GuardRegistry;
-use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Every transition carries the capacity guard, and the guard carries a target.
+ *
  */
 #[CoversNothing]
 class CapacityGuardWiringTest extends TestCase {

@@ -39,12 +39,14 @@ use PHPUnit\Framework\TestCase;
 /**
  * Integration-style unit tests for the case-email-integration seeds + settings.
  *
+ *
+ *
  * @spec openspec/changes/case-email-integration/tasks.md#T03
  * @spec openspec/changes/case-email-integration/tasks.md#T10
  */
-#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[CoversClass(\OCA\Dossiq\Settings\AdminSettings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class EmailTemplateFragmentTest extends TestCase {
 
 	/**

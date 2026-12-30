@@ -27,17 +27,17 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 use OCA\Dossiq\Portal\PortalCaseReaders;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Portal\PortalReportFacts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The report facts and appointments go through the readers, or answer nothing without them.
- *
- * @covers \OCA\Dossiq\Portal\PortalContributionProvider
- *
- * @uses \OCA\Dossiq\Portal\PortalCaseReaders
- * @uses \OCA\Dossiq\Portal\OverviewWords
- * @uses \OCA\Dossiq\Portal\PortalPages
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalCaseReaders::class)]
+#[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
 final class PortalContributionProviderReadersTest extends TestCase {
 
 	/**

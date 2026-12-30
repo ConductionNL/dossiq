@@ -28,15 +28,15 @@ use OCA\Dossiq\Service\Tenant\TenantBrandingSanitiser;
 use OCA\Dossiq\Service\TenantConfigurationService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Service\TenantConfigurationService::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class TenantConfigurationServiceCoverageTest extends TestCase {
 
 	/**
@@ -47,21 +47,21 @@ class TenantConfigurationServiceCoverageTest extends TestCase {
 	 * @return TenantConfigurationService The service.
 	 */
 	private function service(?object $objectService): TenantConfigurationService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$installed  = ['openregister'];
 		if ($objectService === null) {
 			$installed = ['files'];
 		}
 
 		$appManager->method('getInstalledApps')->willReturn($installed);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
 		return new TenantConfigurationService(
 			appManager: $appManager,
 			container: $container,
 			sanitiser: new TenantBrandingSanitiser(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end service()
 

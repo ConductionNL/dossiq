@@ -66,11 +66,11 @@ class RoleHolderUidStampListenerTest extends TestCase {
 	 */
 	private function listener(): RoleHolderUidStampListener {
 		$config = ['register' => '7', 'role_schema' => self::ROLE_SCHEMA];
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('userExists')->willReturnCallback(
 			static fn (string $uid): bool => in_array($uid, self::USERS, true)
 		);
@@ -78,7 +78,7 @@ class RoleHolderUidStampListenerTest extends TestCase {
 		return new RoleHolderUidStampListener(
 			settingsService: $settings,
 			holderUid: new RoleHolderUid(users: $users),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end listener()
 

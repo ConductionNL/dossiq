@@ -37,7 +37,7 @@ final class TermExtensionActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutASenderTheRequesterIsNotTold(): void {
-		$deadlines = $this->createMock(originalClassName: CaseTypeTermInterface::class);
+		$deadlines = $this->createMock(CaseTypeTermInterface::class);
 		$deadlines->method('extendTermOfCase')->willReturn(['caseId' => 'c-1', 'deadline' => '2026-12-30']);
 
 		$data = (new TermExtensionActs(deadlineService: $deadlines))->extend(caseId: 'c-1', reason: 'complex request')->getData();

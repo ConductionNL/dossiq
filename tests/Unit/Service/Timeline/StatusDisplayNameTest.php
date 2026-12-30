@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * StatusDisplayName: the trimmed name, else the id, else nothing.
@@ -41,7 +42,7 @@ class StatusDisplayNameTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoIdShowsNothingAndAsksNothing(): void {
-		$lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$lookup = $this->createMock(StatusTypeLookup::class);
 		$lookup->expects(self::never())->method('nameFor');
 
 		self::assertSame(expected: '', actual: (new StatusDisplayName(statuses: $lookup))->nameOf(statusTypeId: ''));
@@ -53,7 +54,7 @@ class StatusDisplayNameTest extends TestCase {
 	 * @return void
 	 */
 	public function testANamedStatusShowsItsTrimmedName(): void {
-		$lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$lookup = $this->createMock(StatusTypeLookup::class);
 		$lookup->expects(self::once())->method('nameFor')->with('st-1')->willReturn("  In behandeling \n");
 
 		self::assertSame(expected: 'In behandeling', actual: (new StatusDisplayName(statuses: $lookup))->nameOf(statusTypeId: 'st-1'));
@@ -65,7 +66,7 @@ class StatusDisplayNameTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankNameShowsTheId(): void {
-		$lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$lookup = $this->createMock(StatusTypeLookup::class);
 		$lookup->method('nameFor')->willReturn('   ');
 
 		self::assertSame(expected: 'st-2', actual: (new StatusDisplayName(statuses: $lookup))->nameOf(statusTypeId: 'st-2'));
@@ -77,7 +78,7 @@ class StatusDisplayNameTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingLookupShowsTheId(): void {
-		$lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$lookup = $this->createMock(StatusTypeLookup::class);
 		$lookup->method('nameFor')->willThrowException(new RuntimeException('register down'));
 
 		self::assertSame(expected: 'st-3', actual: (new StatusDisplayName(statuses: $lookup))->nameOf(statusTypeId: 'st-3'));

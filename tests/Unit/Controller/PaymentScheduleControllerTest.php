@@ -25,15 +25,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * REQ-SUB-CASE-01, the read behind the case page's schedule.
- *
- * @covers \OCA\Dossiq\Controller\PaymentScheduleController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PaymentScheduleController::class)]
 class PaymentScheduleControllerTest extends TestCase {
 
 	/** @var PaymentScheduleOverview&MockObject */
@@ -49,11 +49,11 @@ class PaymentScheduleControllerTest extends TestCase {
 	private IUserSession $session;
 
 	protected function setUp(): void {
-		$this->overview   = $this->createMock(originalClassName: PaymentScheduleOverview::class);
-		$this->caseAccess = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->raiser     = $this->createMock(originalClassName: PaymentScheduleRaiser::class);
-		$this->session    = $this->createMock(originalClassName: IUserSession::class);
-		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->overview   = $this->createMock(PaymentScheduleOverview::class);
+		$this->caseAccess = $this->createMock(CaseAccessQuestion::class);
+		$this->raiser     = $this->createMock(PaymentScheduleRaiser::class);
+		$this->session    = $this->createMock(IUserSession::class);
+		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
 	}//end setUp()
 
 	/**
@@ -90,13 +90,13 @@ class PaymentScheduleControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAUserTheReadIsRefused(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$this->overview->expects($this->never())->method('forCase');
 
 		$controller = new PaymentScheduleController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			overview: $this->overview,
 			userSession: $session,
 			caseAccess: $this->caseAccess,
@@ -187,7 +187,7 @@ class PaymentScheduleControllerTest extends TestCase {
 	private function controller(): PaymentScheduleController {
 		return new PaymentScheduleController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			overview: $this->overview,
 			userSession: $this->session,
 			caseAccess: $this->caseAccess,

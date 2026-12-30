@@ -31,16 +31,20 @@ use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Service\Publication\CasePublicationState;
 use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCP\App\IAppManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-WDS-001 and REQ-WDS-002 through OutcomePublisher::publish() and withdraw(), over a real store.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
+#[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
@@ -52,9 +56,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
-#[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
 class WooPublicationDeliveredSetTest extends TestCase {
 
 	/**
@@ -105,7 +106,7 @@ class WooPublicationDeliveredSetTest extends TestCase {
 		$this->api = $this->createMock(OpenCatalogiApiClient::class);
 		$this->attached = [];
 		$this->api->method('attachFile')->willReturnCallback(
-			function (string $register, string $schema, string $objectId, string $fileName, string $base64Content, string $mimeType): array {
+			function (string $objectId, string $fileName, string $base64Content): array {
 				$this->attached[] = [$fileName, base64_decode($base64Content)];
 				return ['id' => count($this->attached)];
 			}
@@ -181,7 +182,7 @@ class WooPublicationDeliveredSetTest extends TestCase {
 		$this->assertSame(hash('sha256', 'gelakte versie'), $set['items'][2]['sha256']);
 		$this->assertSame(
 			expected: (
-				new DisclosureDeliveredSetWriter(settings: $this->createMock(originalClassName: SettingsService::class))
+				new DisclosureDeliveredSetWriter(settings: $this->createMock(SettingsService::class))
 			)->setHash(items: $set['items']),
 			actual: $set['setHash']
 		);

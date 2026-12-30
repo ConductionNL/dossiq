@@ -23,8 +23,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\SetupCheck\SetupOutcome::class)]
 #[CoversClass(\OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck::class)]
+#[UsesClass(\OCA\Dossiq\SetupCheck\SetupOutcome::class)]
 class BackgroundServiceAccountCheckTest extends TestCase {
 
 	private const UNTIL = 'Until you choose one in the Dossiq settings, reminders on suspended terms are not sent and nothing is saved.';

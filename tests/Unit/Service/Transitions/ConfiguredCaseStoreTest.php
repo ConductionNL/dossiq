@@ -18,6 +18,7 @@ use OCA\Dossiq\Service\Transitions\ConfiguredCaseStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Transitions\ConfiguredCaseStore::class)]
 class ConfiguredCaseStoreTest extends TestCase {

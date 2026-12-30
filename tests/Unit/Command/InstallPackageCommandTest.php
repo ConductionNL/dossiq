@@ -25,13 +25,12 @@ namespace OCA\Dossiq\Tests\Unit\Command;
 use OCA\Dossiq\Command\InstallPackageCommand;
 use OCA\Dossiq\Service\CaseDefinition\PackageInstaller;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\Dossiq\Command\InstallPackageCommand
- */
+#[CoversClass(\OCA\Dossiq\Command\InstallPackageCommand::class)]
 class InstallPackageCommandTest extends TestCase {
 
 	/**
@@ -43,7 +42,7 @@ class InstallPackageCommandTest extends TestCase {
 	 * @return integer The exit code.
 	 */
 	private function runCommand(array $input, array &$calls): int {
-		$installer = $this->createMock(originalClassName: PackageInstaller::class);
+		$installer = $this->createMock(PackageInstaller::class);
 		$answer = static fn (string $id): array => ['status' => PackageInstaller::INSTALLED, 'package' => $id, 'version' => '1.4.0', 'message' => 'ok'];
 		$installer->method('install')->willReturnCallback(
 			static function (string $id) use (&$calls, $answer): array {
@@ -59,7 +58,7 @@ class InstallPackageCommandTest extends TestCase {
 				return $answer($id);
 			}
 		);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 
 		$tester = new CommandTester(command: new InstallPackageCommand(installer: $installer, settings: $settings));
@@ -104,11 +103,11 @@ class InstallPackageCommandTest extends TestCase {
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-package-install-reports-what-its-refresh-did
 	 */
 	public function testTheOutputNamesTheRefreshedAndKeptRows(): void {
-		$installer = $this->createMock(originalClassName: PackageInstaller::class);
+		$installer = $this->createMock(PackageInstaller::class);
 		$installer->method('installOverLocalChanges')->willReturn(
 			['status' => PackageInstaller::INSTALLED, 'package' => 'jeugdwet', 'version' => '1.13.0', 'message' => 'ok', 'refreshed' => 2, 'kept' => ['c-1']]
 		);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$tester = new CommandTester(command: new InstallPackageCommand(installer: $installer, settings: $settings));
 
@@ -123,7 +122,7 @@ class InstallPackageCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListNamesEveryPackage(): void {
-		$installer = $this->createMock(originalClassName: PackageInstaller::class);
+		$installer = $this->createMock(PackageInstaller::class);
 		$installer->method('catalogue')->willReturn(
 			[
 				['id' => 'jeugdwet', 'version' => '1.13.0', 'install' => 'auto', 'installed' => '1.12.0', 'valid' => true],
@@ -131,7 +130,7 @@ class InstallPackageCommandTest extends TestCase {
 			]
 		);
 		$installer->expects($this->never())->method('install');
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$tester = new CommandTester(command: new InstallPackageCommand(installer: $installer, settings: $settings));
 
 		$exit = $tester->execute(input: ['--list' => true]);
@@ -163,7 +162,7 @@ class InstallPackageCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testAllInstallsTheCatalogueAndAFailedPackageFailsTheRun(): void {
-		$installer = $this->createMock(originalClassName: PackageInstaller::class);
+		$installer = $this->createMock(PackageInstaller::class);
 		$installer->method('catalogue')->willReturn([['id' => 'a'], ['id' => 'b'], ['id' => 'c']]);
 		$installer->method('install')->willReturnCallback(
 			static fn (string $id): array => [
@@ -174,7 +173,7 @@ class InstallPackageCommandTest extends TestCase {
 				'errors' => ($id === 'b') ? ['field x is missing'] : [],
 			]
 		);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$tester = new CommandTester(command: new InstallPackageCommand(installer: $installer, settings: $settings));
 
@@ -193,14 +192,14 @@ class InstallPackageCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testRootInstallsThroughTheInstallerOverThatDirectory(): void {
-		$rooted = $this->createMock(originalClassName: PackageInstaller::class);
+		$rooted = $this->createMock(PackageInstaller::class);
 		$rooted->expects($this->once())->method('install')->with('jeugdwet')->willReturn(
 			value: ['status' => PackageInstaller::INSTALLED, 'package' => 'jeugdwet', 'version' => '2.0.0', 'message' => 'from root']
 		);
-		$installer = $this->createMock(originalClassName: PackageInstaller::class);
+		$installer = $this->createMock(PackageInstaller::class);
 		$installer->expects($this->once())->method('fromRoot')->with((string)realpath(__DIR__ . '/..'))->willReturn(value: $rooted);
 		$installer->expects($this->never())->method('install');
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: null);
 		$tester = new CommandTester(command: new InstallPackageCommand(installer: $installer, settings: $settings));
 

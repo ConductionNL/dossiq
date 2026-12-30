@@ -26,24 +26,25 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermDefinitionReadings;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The lookup reads the configured register, keeps only definitions valid
  * today, newest first, and degrades to nothing when it cannot read.
  *
  * Validity dates are far in the past or future, so no test depends on today.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
-#[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
 class TermDefinitionsLookupTest extends TestCase {
 
 	/**

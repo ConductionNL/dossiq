@@ -21,15 +21,16 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\ComposeRequestBody;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a compose request names: its template and the fields it sets.
  *
- * @covers \OCA\Dossiq\Controller\Support\ComposeRequestBody
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ComposeRequestBody::class)]
 class ComposeRequestBodyTest extends TestCase {
 
 	/**

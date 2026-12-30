@@ -32,17 +32,19 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins every read, search and save of a plate change, and which resident it runs for.
  *
- * @covers \OCA\Dossiq\Service\Permit\PermitPlateChange
- * @covers \OCA\Dossiq\Service\Permit\PermitChangeRefused
- * @covers \OCA\Dossiq\Service\Permit\PermitRegister
- * @covers \OCA\Dossiq\Service\Permit\PlateChange
- * @covers \OCA\Dossiq\Service\Permit\PlateChangeRequest
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Permit\PermitPlateChange::class)]
+#[CoversClass(\OCA\Dossiq\Service\Permit\PermitChangeRefused::class)]
+#[CoversClass(\OCA\Dossiq\Service\Permit\PermitRegister::class)]
+#[CoversClass(\OCA\Dossiq\Service\Permit\PlateChange::class)]
+#[CoversClass(\OCA\Dossiq\Service\Permit\PlateChangeRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PermitPlateChangeGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

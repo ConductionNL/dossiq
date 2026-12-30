@@ -15,15 +15,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TemplateLibraryService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\TemplateLibraryService::class)]
 #[UsesClass(\OCA\Dossiq\Service\TemplateLibrary\TemplateActivation::class)]
 #[UsesClass(\OCA\Dossiq\Service\TemplateLibrary\TemplateRows::class)]
-#[CoversClass(\OCA\Dossiq\Service\TemplateLibraryService::class)]
 class TemplateActivationRollbackTest extends TestCase {
 
 	/**

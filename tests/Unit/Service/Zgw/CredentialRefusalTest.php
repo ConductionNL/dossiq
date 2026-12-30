@@ -26,10 +26,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\CredentialRefusal;
 use OCA\Dossiq\Service\ZgwAuthValidationException;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Zgw\CredentialRefusal::class)]
 class CredentialRefusalTest extends TestCase {

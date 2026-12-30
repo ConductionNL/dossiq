@@ -36,11 +36,13 @@ use OCA\Dossiq\Service\Term\TermEndRoll;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\TermTimerService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermEndRoll::class)]
 #[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\ThresholdShares::class)]
@@ -48,8 +50,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Term\CalendarDay::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\EngineTimerCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
-#[CoversClass(\OCA\Dossiq\Service\TermTimerService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Term\TermEndRoll::class)]
 class TermijnTimerRollTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -107,7 +107,7 @@ class TermijnTimerRollTest extends TestCase {
 
 		return new TermTimerService(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 			fallbackCalendar: new WorkingDayCalculator(),
 		);
@@ -124,7 +124,7 @@ class TermijnTimerRollTest extends TestCase {
 	private function ends(): TermEndRoll {
 		return new TermEndRoll(
 			settingsService: $this->createMock(SettingsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			fallbackCalendar: new WorkingDayCalculator(),
 		);
 	}//end ends()
@@ -181,7 +181,7 @@ class TermijnTimerRollTest extends TestCase {
 		);
 		$service = new TermTimerService(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 			fallbackCalendar: new WorkingDayCalculator(),
 		);

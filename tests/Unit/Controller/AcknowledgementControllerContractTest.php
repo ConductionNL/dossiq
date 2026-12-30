@@ -42,6 +42,8 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,10 +51,9 @@ use RuntimeException;
 
 /**
  * The duty read and the manual confirmation, behind their guards.
- *
- * @covers \OCA\Dossiq\Controller\AcknowledgementController
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AcknowledgementController::class)]
 class AcknowledgementControllerContractTest extends TestCase {
 
 	/**
@@ -89,12 +90,12 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->acknowledgement = $this->createMock(originalClassName: AcknowledgementService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->acknowledgement = $this->createMock(AcknowledgementService::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end setUp()
@@ -105,7 +106,7 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 * @return AcknowledgementController
 	 */
 	private function controller(): AcknowledgementController {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new AcknowledgementController(
@@ -114,7 +115,7 @@ class AcknowledgementControllerContractTest extends TestCase {
 			caseAccessGuard: $this->guard,
 			userSession: $this->userSession,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end controller()
 
@@ -142,7 +143,7 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testDutyRefusesAnAnonymousReader(): void {
-		$anonymous = $this->createMock(originalClassName: IUserSession::class);
+		$anonymous = $this->createMock(IUserSession::class);
 		$anonymous->method('getUser')->willReturn(null);
 		$this->userSession = $anonymous;
 
@@ -247,7 +248,7 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testRecordMetRefusesAnAnonymousCaller(): void {
-		$anonymous = $this->createMock(originalClassName: IUserSession::class);
+		$anonymous = $this->createMock(IUserSession::class);
 		$anonymous->method('getUser')->willReturn(null);
 		$this->userSession = $anonymous;
 

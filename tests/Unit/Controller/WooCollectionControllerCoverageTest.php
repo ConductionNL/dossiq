@@ -35,16 +35,18 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Coverage tests for WooCollectionController.
- *
- * @covers \OCA\Dossiq\Controller\WooCollectionController
- * @uses   \OCA\Dossiq\Disclosure\DisclosureCorpusRefused
  */
+#[CoversClass(\OCA\Dossiq\Controller\WooCollectionController::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCorpusRefused::class)]
 class WooCollectionControllerCoverageTest extends TestCase {
 
 	/**
@@ -68,9 +70,9 @@ class WooCollectionControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->plans = $this->createMock(originalClassName: DisclosureSearchPlansInterface::class);
-		$this->collection = $this->createMock(originalClassName: DisclosureCollectionInterface::class);
-		$this->queries = $this->createMock(originalClassName: DisclosureCollectionQueriesInterface::class);
+		$this->plans = $this->createMock(DisclosureSearchPlansInterface::class);
+		$this->collection = $this->createMock(DisclosureCollectionInterface::class);
+		$this->queries = $this->createMock(DisclosureCollectionQueriesInterface::class);
 	}//end setUp()
 
 	/**
@@ -81,21 +83,21 @@ class WooCollectionControllerCoverageTest extends TestCase {
 	 * @return WooCollectionController
 	 */
 	private function controller(bool $loggedIn = true): WooCollectionController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($loggedIn === true ? $user : null);
 
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->method('allowsRead')->willReturn(true);
 		$guard->method('allowsHandle')->willReturn(true);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new WooCollectionController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			plans: $this->plans,
 			collection: $this->collection,
 			queries: $this->queries,
@@ -177,9 +179,8 @@ class WooCollectionControllerCoverageTest extends TestCase {
 	 * @param string $sentence The sentence it answers.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testARefusalAnswersItsSentence(string $reason, string $sentence): void {
 		$this->collection->method('report')->willThrowException(new DisclosureCorpusRefused(reason: $reason, status: 422));
 

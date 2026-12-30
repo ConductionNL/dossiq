@@ -21,11 +21,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\Term\TermMove;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * How the case that moved the term is named.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Term\TermMove::class)]
 class TermMoveTest extends TestCase {

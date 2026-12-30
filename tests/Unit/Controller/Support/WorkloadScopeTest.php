@@ -50,14 +50,14 @@ final class WorkloadScopeTest extends TestCase {
 	 * @return WorkloadScope
 	 */
 	private function scope(array $groups = [], array $admins = [], array $names = []): WorkloadScope {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('displayNamesInGroup')->willReturnCallback(
 			static fn (string $gid): array => ($groups[$gid] ?? [])
 		);
 		$groupManager->method('isAdmin')->willReturnCallback(
 			static fn (string $uid): bool => in_array(needle: $uid, haystack: $admins, strict: true)
 		);
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('getDisplayName')->willReturnCallback(
 			static fn (string $uid): ?string => ($names[$uid] ?? null)
 		);
@@ -65,7 +65,7 @@ final class WorkloadScopeTest extends TestCase {
 		return new WorkloadScope(
 			groupManager: $groupManager,
 			userManager: $userManager,
-			teams: $this->createMock(originalClassName: PrimaryTeamServiceInterface::class),
+			teams: $this->createMock(PrimaryTeamServiceInterface::class),
 			logger: new NullLogger(),
 		);
 	}//end scope()

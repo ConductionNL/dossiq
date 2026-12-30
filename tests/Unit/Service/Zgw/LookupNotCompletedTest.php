@@ -23,12 +23,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\LookupNotCompleted;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A lookup that could not complete names the lookup and carries its cause.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Zgw\LookupNotCompleted::class)]
 final class LookupNotCompletedTest extends TestCase {

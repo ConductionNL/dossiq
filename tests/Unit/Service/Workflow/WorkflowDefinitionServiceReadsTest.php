@@ -33,20 +33,21 @@ use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
 use OCA\Dossiq\Service\Workflow\WorkflowJsonProperty;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use OCA\Dossiq\Service\WorkflowDefinitionService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Reads and early refusals of WorkflowDefinitionService.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\WorkflowDefinitionService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\DefinitionLifecycleRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowJsonProperty::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\PublishCandidate::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\DefaultRoute::class)]
-#[CoversClass(\OCA\Dossiq\Service\WorkflowDefinitionService::class)]
 class WorkflowDefinitionServiceReadsTest extends TestCase {
 
 	/**

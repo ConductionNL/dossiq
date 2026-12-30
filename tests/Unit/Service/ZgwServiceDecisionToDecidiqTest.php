@@ -25,21 +25,23 @@ use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\IRequest;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The create of a besluit goes to decidiq, fails closed, or stays local without decidiq.
  *
  * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 #[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
@@ -57,7 +59,6 @@ use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteStore::class)]
-#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 
 	/**
@@ -108,17 +109,17 @@ final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 			}
 		};
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn(['titel' => 'Vergunning', 'zgwApi' => 'besluiten', 'resource' => $resource]);
 		$request->method('getRequestUri')->willReturn('/index.php/apps/dossiq/api/zgw/besluiten/v1/'.$resource);
 		$request->method('getServerHost')->willReturn('host.example');
 		$request->method('getServerProtocol')->willReturn('https');
 
-		$mappings = $this->createMock(originalClassName: ZgwMappingService::class);
+		$mappings = $this->createMock(ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturn(
 			['sourceRegister' => '5', 'sourceSchema' => '50', 'zgwResource' => 'besluit', 'propertyMapping' => [], 'reverseMapping' => []]
 		);
-		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
+		$rules = $this->createMock(ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			static fn (string $zgwApi, string $resource, string $action, array $body): array => [
 				'valid' => true,
@@ -129,8 +130,8 @@ final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 		));
 
 		$service = (new \ReflectionClass(objectOrClass: ZgwServiceWithBareMappings::class))->newInstanceWithoutConstructor();
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$notifications = $this->createMock(originalClassName: NotificatieService::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$notifications = $this->createMock(NotificatieService::class);
 		\Closure::bind(
 			static function () use ($service, $objects, $logger, $mappings, $rules, $notifications, $mapper, $besluitStore): void {
 				$service->logger               = $logger;
@@ -144,7 +145,7 @@ final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 			ZgwService::class
 		)();
 
-		$response = $service->resources()->create($request, 'besluiten', $resource, caseClosed: null, hasForceer: true);
+		$response = $service->resources()->create(new ResourceRoute(request: $request, api: 'besluiten', resource: $resource), caseClosed: null, hasForceer: true);
 
 		return [$response->getStatus(), $response->getData()];
 	}//end create()
@@ -155,7 +156,7 @@ final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewBesluitIsStoredInDecidiq(): void {
-		$store = $this->createMock(originalClassName: DecidiqDecisionStore::class);
+		$store = $this->createMock(DecidiqDecisionStore::class);
 		$store->method('receivesNewDecisions')->willReturn(true);
 		$store->expects(self::once())->method('write')->willReturn(['id' => 'dec-1', 'title' => 'Vergunning', 'case' => 'case-1']);
 
@@ -172,7 +173,7 @@ final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedDelegationAnswers503AndWritesNothing(): void {
-		$store = $this->createMock(originalClassName: DecidiqDecisionStore::class);
+		$store = $this->createMock(DecidiqDecisionStore::class);
 		$store->method('receivesNewDecisions')->willReturn(true);
 		$store->method('write')->willThrowException(new RuntimeException('decidesk did not handle the decision request'));
 
@@ -189,7 +190,7 @@ final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutDecidiqTheLocalSchemaIsUsed(): void {
-		$store = $this->createMock(originalClassName: DecidiqDecisionStore::class);
+		$store = $this->createMock(DecidiqDecisionStore::class);
 		$store->method('receivesNewDecisions')->willReturn(false);
 		$store->expects(self::never())->method('write');
 
@@ -205,7 +206,7 @@ final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherResourceStaysLocal(): void {
-		$store = $this->createMock(originalClassName: DecidiqDecisionStore::class);
+		$store = $this->createMock(DecidiqDecisionStore::class);
 		$store->expects(self::never())->method('receivesNewDecisions');
 		$store->expects(self::never())->method('write');
 

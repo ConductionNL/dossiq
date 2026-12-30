@@ -25,12 +25,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Settings;
 use OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for {@see ShippedAnnotationBaseline}.
  *
- * @covers \OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline
  */
+#[CoversClass(\OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline::class)]
 class ShippedAnnotationBaselineTest extends TestCase {
 
 	/**
@@ -96,7 +97,7 @@ class ShippedAnnotationBaselineTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(?object $store): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn($store !== null);
 		$container->method('get')->willReturn($store);
 		return $container;

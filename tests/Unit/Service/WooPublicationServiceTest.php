@@ -37,8 +37,6 @@ use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\Dossiq\Tests\Unit\Service\Publication\EnglishL10n;
 use OCA\Dossiq\Tests\Unit\Service\Publication\FakeWithheldDocuments;
 use OCA\Dossiq\Service\Publication\CasePublicationState;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Container\ContainerInterface;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +44,8 @@ use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Object service stub for WOO publication tests (OpenRegister object-first signature).
@@ -91,7 +91,9 @@ interface WooPublicationObjectServiceStub {
 
 /**
  * Unit tests for OutcomePublisher.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
@@ -109,7 +111,6 @@ interface WooPublicationObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
 class WooPublicationServiceTest extends TestCase {
 
 	use EnglishL10n;
@@ -156,7 +157,7 @@ class WooPublicationServiceTest extends TestCase {
 			apiClient: $this->apiClient,
 			publicationCategory: new PublicationCategory(),
 			appManager: $this->appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -468,7 +469,7 @@ class WooPublicationServiceTest extends TestCase {
 			}
 		);
 
-		$documents = $this->createMock(originalClassName: DocumentAssessments::class);
+		$documents = $this->createMock(DocumentAssessments::class);
 		$documents->method('getDocumentsUnderReview')->willReturn($underReview);
 		$documents->method('getOutstanding')->willReturn(['count' => $outstanding, 'documents' => []]);
 
@@ -829,11 +830,11 @@ class WooPublicationServiceTest extends TestCase {
 			apiClient: $this->apiClient,
 			publicationCategory: new PublicationCategory(),
 			appManager: $this->appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dossierReturn: null,
 			caseLedger: new CasePublicationState(
 				settingsService: $this->settingsService,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				withheldRecorder: $recorder
 			),
 		);

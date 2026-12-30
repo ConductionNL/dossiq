@@ -24,13 +24,13 @@ use OCA\Dossiq\Service\CaseDocuments\CaseMailThreads;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\CaseMailThreads
- * @uses   \OCA\Dossiq\Service\Email\MessageThreadHeaders
- * @uses   \OCA\Dossiq\Service\Email\MessageThreadReader
- * @uses   \OCA\Dossiq\Service\Email\CompoundFileStreams
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\CaseMailThreads::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MessageThreadHeaders::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MessageThreadReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CompoundFileStreams::class)]
 class CaseMailThreadsTest extends TestCase {
 
 	private const CASE_ID = 'case-1';
@@ -201,4 +201,28 @@ class CaseMailThreadsTest extends TestCase {
 		self::assertSame('', $one['messageId']);
 		self::assertSame([], $one['parentIds']);
 	}//end testAHeaderlessMailStandsAlone()
+
+	/**
+	 * Of two collected mails with the same message id the first one collected decides.
+	 *
+	 * @return void
+	 */
+	public function testTheFirstCollectedMailWithAMessageIdDecides(): void {
+		$this->collect(documentId: 'doc-1', threadId: 'thread-first', messageId: 'a@x');
+		$this->collect(documentId: 'doc-2', threadId: 'thread-second', messageId: 'a@x');
+
+		self::assertSame('thread-first', $this->placed("Message-ID: <c@x>\nIn-Reply-To: <a@x>")['threadId']);
+	}//end testTheFirstCollectedMailWithAMessageIdDecides()
+
+	/**
+	 * A collected mail that answers something else does not take part in a mail's conversation.
+	 *
+	 * @return void
+	 */
+	public function testAnUnrelatedCollectedMailIsNotJoined(): void {
+		$this->collect(documentId: 'doc-x', threadId: 'thread-of-x', messageId: 'x@x', parentIds: ['y@x']);
+		$this->collect(documentId: 'doc-b', threadId: 'thread-of-b', messageId: 'b@x', parentIds: ['a@x']);
+
+		self::assertSame('thread-of-b', $this->placed('Message-ID: <a@x>')['threadId']);
+	}//end testAnUnrelatedCollectedMailIsNotJoined()
 }//end class

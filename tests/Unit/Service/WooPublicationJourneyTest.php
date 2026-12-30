@@ -30,15 +30,18 @@ use OCA\Dossiq\Service\Publication\CasePublicationState;
 use OCA\Dossiq\Service\Publication\SourceCollectionReturn;
 use OCP\App\IAppManager;
 use OCP\IURLGenerator;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Runs publish and withdraw against an in-memory dossiq register and a recording OpenCatalogi client.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
+#[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationSources::class)]
@@ -49,8 +52,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
-#[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
 class WooPublicationJourneyTest extends TestCase {
 
 	private const CASE = 'case-1';
@@ -133,11 +134,11 @@ class WooPublicationJourneyTest extends TestCase {
 			apiClient: $this->client,
 			publicationCategory: new PublicationCategory(),
 			appManager: $apps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dossierReturn: $this->return,
 			caseLedger: new CasePublicationState(
 				settingsService: $settings,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				urlGenerator: $urls
 			),
 		);
@@ -176,12 +177,9 @@ class WooPublicationJourneyTest extends TestCase {
 		);
 		$this->client->expects(self::never())->method('attachDocument');
 		$this->client->expects(self::once())->method('attachFile')->with(
-			'publication',
-			'publication',
 			'pub-1',
 			'nota.pdf',
 			base64_encode('pdf'),
-			'application/pdf',
 		);
 
 		$result = $this->service->publish(self::CASE);

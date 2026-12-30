@@ -22,11 +22,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Team;
 
 use OCA\Dossiq\Service\Team\CaseTeamMigration;
 use OCA\Dossiq\Service\Team\CaseTeamReference;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The group a resolved role names, and the reason an unconverted reference gives.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Team\CaseTeamReference::class)]
 class CaseTeamReferenceTest extends TestCase {

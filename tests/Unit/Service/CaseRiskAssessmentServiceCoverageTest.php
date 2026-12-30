@@ -27,12 +27,13 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The paths CaseRiskAssessmentTest does not walk.
  *
- * @covers \OCA\Dossiq\Service\CaseRiskAssessmentService
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseRiskAssessmentService::class)]
 class CaseRiskAssessmentServiceCoverageTest extends TestCase {
 
 	/**
@@ -73,7 +74,7 @@ class CaseRiskAssessmentServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testImpactFromRiskFollowsTheCaseTypeDeclaration(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturnCallback(
 			static fn (string $id): array => ['ct-on' => ['impactFromRisk' => true], 'ct-truthy' => ['impactFromRisk' => 1]][$id] ?? []
 		);
@@ -93,9 +94,9 @@ class CaseRiskAssessmentServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCaseTypeReadsNoImpact(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willThrowException(new RuntimeException('gone'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains('impact from risk'),
 			['caseType' => 'ct-1', 'error' => 'gone']

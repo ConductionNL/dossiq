@@ -77,6 +77,17 @@ interface MilestoneServiceInterface {
 	public function definitionOnCase(string $caseId, string $definitionId): ?bool;
 
 	/**
+	 * The group allowed to reverse milestones on a case, as its type names it.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return string|null The group, an empty string when anyone with write access may reverse, or null when the case type cannot be read.
+	 *
+	 * @spec openspec/specs/milestone-tracking/spec.md
+	 */
+	public function reversalGroupOnCase(string $caseId): ?string;
+
+	/**
 	 * Mark a milestone as reached for a case.
 	 *
 	 * @param string $caseId The case UUID

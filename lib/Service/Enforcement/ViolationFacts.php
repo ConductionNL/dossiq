@@ -164,7 +164,7 @@ class ViolationFacts {
 		}
 
 		if ($run === null) {
-			return $this->findRow(schemaKey: 'inspectie_rapport_schema', id: $inspectionId);
+			return $this->findRow(schemaKey: 'inspection_report_schema', id: $inspectionId);
 		}
 
 		return $this->runFacts(run: $run);

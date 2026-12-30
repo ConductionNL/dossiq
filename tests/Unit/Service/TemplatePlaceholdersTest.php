@@ -51,18 +51,19 @@ use OCA\Dossiq\Service\Email\EmailTemplateRepository;
 use OCA\Dossiq\Service\EmailTemplateService;
 use OCA\Dossiq\Service\IntakeConfirmation;
 use OCA\Dossiq\Service\IntegrationStatusService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The two sets, compared.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\EmailTemplateService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\EmailTemplateRepository::class)]
 #[UsesClass(\OCA\Dossiq\Service\IntegrationStatusService::class)]
-#[CoversClass(\OCA\Dossiq\Service\EmailTemplateService::class)]
 class TemplatePlaceholdersTest extends TestCase {
 
 	/**

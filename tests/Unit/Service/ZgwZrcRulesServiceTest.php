@@ -26,12 +26,12 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwZrcRulesService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Minimal ObjectService shape used by ZgwZrcRulesService.
@@ -54,7 +54,10 @@ interface ObjectServiceStub {
 
 /**
  * Unit tests for ZgwZrcRulesService.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwZrcRulesService::class)]
+#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
 #[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
@@ -63,8 +66,6 @@ interface ObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZrcCaseTypeDefaults::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
-#[CoversClass(\OCA\Dossiq\Service\ZgwZrcRulesService::class)]
-#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 class ZgwZrcRulesServiceTest extends TestCase {
 
 	/**

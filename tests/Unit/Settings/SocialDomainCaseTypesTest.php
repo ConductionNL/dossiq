@@ -31,13 +31,13 @@ use OCA\Dossiq\Tests\Support\AuthoredText;
 /**
  * Each package, and its record import over every shipped record of its procedure.
  */
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordCaseMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Import\RecordFieldShape::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordValues::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Import\RecordMappingRun::class)]
-#[CoversClass(\OCA\Dossiq\Service\Import\RecordCaseMapping::class)]
-#[CoversClass(\OCA\Dossiq\Service\Import\RecordValues::class)]
 class SocialDomainCaseTypesTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

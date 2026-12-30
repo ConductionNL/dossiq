@@ -189,9 +189,22 @@ final class TermStarts {
 		// sit here, one line below the count, and the two always ran together.
 		// They live together now, on the class that reads what the definition
 		// declares, so no caller can take the count without the roll.
-		$endDate = $this->endDate(start: $start);
+		return [
+			...self::freshInstance(start: $start, endDate: $this->endDate(start: $start)),
+			...self::provenanceOf(start: $start),
+		];
+	}//end startedInstance()
 
-		$instance = [
+	/**
+	 * A running statutory instance of the definition, from its start to the end date.
+	 *
+	 * @param TermStart $start   The term start.
+	 * @param string    $endDate The counted and rolled end date.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function freshInstance(TermStart $start, string $endDate): array {
+		return [
 			'case' => $start->caseId,
 			'deadlineDefinition' => (string)($start->definitie['id'] ?? ''),
 			// The kind this instance carries. A term created here is the one the
@@ -206,15 +219,25 @@ final class TermStarts {
 			'countExtensions' => 0,
 			'notificatiesVerstuurd' => [],
 		];
+	}//end freshInstance()
 
-		// Which rule produced this term, recorded rather than re-derivable. A
-		// term somebody disputes has to be explainable a year later, and the
-		// configuration will have changed by then.
-		if ($start->resolution !== null) {
-			$instance['resolvedFrom'] = (string)($start->resolution['resolvedFrom'] ?? '');
-			$instance['resolutionSnapshot'] = (array)($start->resolution['snapshot'] ?? []);
+	/**
+	 * Which rule produced this term, recorded rather than re-derivable. A term
+	 * somebody disputes has to be explainable a year later, and the
+	 * configuration will have changed by then.
+	 *
+	 * @param TermStart $start The term start.
+	 *
+	 * @return array<string, mixed> The rule and its snapshot, empty without a resolution.
+	 */
+	private static function provenanceOf(TermStart $start): array {
+		if ($start->resolution === null) {
+			return [];
 		}
 
-		return $instance;
-	}//end startedInstance()
+		return [
+			'resolvedFrom' => (string)($start->resolution['resolvedFrom'] ?? ''),
+			'resolutionSnapshot' => (array)($start->resolution['snapshot'] ?? []),
+		];
+	}//end provenanceOf()
 }//end class

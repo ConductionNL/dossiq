@@ -22,6 +22,7 @@ use ReflectionMethod;
  * Each outcome is the one Nextcloud's named constructor builds, and no setup
  * check builds one statically any more.
  *
+ *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 #[CoversClass(\OCA\Dossiq\SetupCheck\SetupOutcome::class)]

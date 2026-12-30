@@ -103,10 +103,18 @@ final class ApiPathAliases {
 	private readonly FoldedApiRoute $folding;
 
 	/**
+	 * Reads positions and keys of routes in a declaration.
+	 *
+	 * @var RouteOrder
+	 */
+	private readonly RouteOrder $order;
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
 		$this->folding = new FoldedApiRoute();
+		$this->order   = new RouteOrder();
 	}//end __construct()
 
 	/**
@@ -175,8 +183,8 @@ final class ApiPathAliases {
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
 	public function withVersionedAliases(array $routes): array {
-		$declared = $this->declaredKeys(routes: $routes);
-		$insertAt = $this->insertionPoint(routes: $routes);
+		$declared = $this->order->declaredKeys(routes: $routes);
+		$insertAt = $this->order->insertionPoint(routes: $routes);
 		$aliases  = $this->aliasesOf(routes: $routes, declared: $declared);
 
 		$original         = array_values($routes['routes'] ?? []);
@@ -212,46 +220,101 @@ final class ApiPathAliases {
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
 	public function withVersionedPaths(array $routes): array {
-		$declared  = $this->declaredKeys(routes: $routes);
-		$original  = array_values($routes['routes'] ?? []);
-		$insertAt  = $this->insertionPoint(routes: $routes);
-		$capturing = $this->firstVersionCapturing(routes: $original, from: $insertAt);
-
-		$early = [];
-		$late  = [];
-		$table = [];
-		foreach ($original as $index => $route) {
-			$alias = $this->aliasOf(route: $route);
-			if ($alias === null || isset($declared[$this->key(route: $alias)]) === true) {
-				$table[] = $route;
-				continue;
-			}
-
-			if ($index < $insertAt) {
-				$early[] = $alias;
-				$table[] = $route;
-				continue;
-			}
-
-			if ($index < $capturing) {
-				$table[] = $this->folding->folded(route: $route);
-				continue;
-			}
-
-			$late[]  = $alias;
-			$table[] = $route;
+		$plan  = $this->foldingPlan(routes: $routes);
+		$parts = ['early' => [], 'late' => [], 'table' => []];
+		foreach (array_values($routes['routes'] ?? []) as $index => $route) {
+			$parts = $this->placed(parts: $parts, placing: (['route' => $route, 'index' => $index] + $plan));
 		}
 
-		$routes['routes'] = array_merge(
-			array_slice($table, 0, $insertAt),
-			$early,
-			array_slice($table, $insertAt, ($capturing - $insertAt)),
-			$late,
-			array_slice($table, $capturing)
-		);
+		$routes['routes'] = $this->assembled(parts: $parts, plan: $plan);
 
 		return $routes;
 	}//end withVersionedPaths()
+
+	/**
+	 * What withVersionedPaths() places routes by: the declared keys and the two boundaries.
+	 *
+	 * @param array<string,array<array-key,mixed>> $routes The declaration.
+	 *
+	 * @return array{declared:array<string,bool>,insertAt:int,capturing:int} The plan.
+	 */
+	private function foldingPlan(array $routes): array {
+		$insertAt = $this->order->insertionPoint(routes: $routes);
+
+		return [
+			'declared'  => $this->order->declaredKeys(routes: $routes),
+			'insertAt'  => $insertAt,
+			'capturing' => $this->order->firstVersionCapturing(routes: array_values($routes['routes'] ?? []), from: $insertAt),
+		];
+	}//end foldingPlan()
+
+	/**
+	 * The parts with one route placed: kept, kept with an early or late alias, or folded.
+	 *
+	 * @param array<string,list<array<array-key,mixed>>> $parts   The early aliases, late aliases and table so far.
+	 * @param array<string,mixed>                        $placing The route, its index and the folding plan.
+	 *
+	 * @return array<string,list<array<array-key,mixed>>> The parts.
+	 */
+	private function placed(array $parts, array $placing): array {
+		$alias  = $this->aliasOf(route: $placing['route']);
+		$bucket = $this->bucketOf(alias: $alias, placing: $placing);
+		if ($bucket === 'fold') {
+			$parts['table'][] = $this->folding->folded(route: $placing['route']);
+			return $parts;
+		}
+
+		if ($bucket !== 'none') {
+			$parts[$bucket][] = $alias;
+		}
+
+		$parts['table'][] = $placing['route'];
+
+		return $parts;
+	}//end placed()
+
+	/**
+	 * Where a route's alias goes: nowhere (`none`), `early`, `late`, or folded into the route (`fold`).
+	 *
+	 * @param array<array-key,mixed>|null $alias   The route's alias, null when it needs none.
+	 * @param array<string,mixed>         $placing The route, its index and the folding plan.
+	 *
+	 * @return string The bucket.
+	 */
+	private function bucketOf(?array $alias, array $placing): string {
+		if ($alias === null || isset($placing['declared'][$this->order->key(route: $alias)]) === true) {
+			return 'none';
+		}
+
+		if ($placing['index'] < $placing['insertAt']) {
+			return 'early';
+		}
+
+		if ($placing['index'] < $placing['capturing']) {
+			return 'fold';
+		}
+
+		return 'late';
+	}//end bucketOf()
+
+	/**
+	 * The routes in order: the table up to the insertion point, the early aliases,
+	 * the table up to the first version-capturing route, the late aliases, the rest.
+	 *
+	 * @param array<string,list<array<array-key,mixed>>>                    $parts The placed parts.
+	 * @param array{declared:array<string,bool>,insertAt:int,capturing:int} $plan  The folding plan.
+	 *
+	 * @return list<array<array-key,mixed>> The routes.
+	 */
+	private function assembled(array $parts, array $plan): array {
+		return array_merge(
+			array_slice($parts['table'], 0, $plan['insertAt']),
+			$parts['early'],
+			array_slice($parts['table'], $plan['insertAt'], ($plan['capturing'] - $plan['insertAt'])),
+			$parts['late'],
+			array_slice($parts['table'], $plan['capturing'])
+		);
+	}//end assembled()
 
 	/**
 	 * The declaration withVersionedPaths() folded, as withVersionedAliases() gives it.
@@ -266,16 +329,11 @@ final class ApiPathAliases {
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
 	public function expanded(array $routes): array {
-		$aliases = [];
-		foreach (($routes['routes'] ?? []) as $route) {
-			$alias = $this->aliasOf(route: $route);
-			if ($alias !== null && $this->folding->isFolded(route: $route) === false) {
-				$aliases[serialize($alias)] = true;
-			}
-		}
+		$list    = array_values($routes['routes'] ?? []);
+		$aliases = $this->placedAliases(routes: $list);
 
 		$plain = [];
-		foreach (array_values($routes['routes'] ?? []) as $route) {
+		foreach ($list as $route) {
 			if ($this->folding->isFolded(route: $route) === true) {
 				$plain[] = $this->folding->unfolded(route: $route);
 				continue;
@@ -286,72 +344,27 @@ final class ApiPathAliases {
 			}
 		}
 
-		$routes['routes'] = $plain;
-
-		return $this->withVersionedAliases(routes: $routes);
+		return $this->withVersionedAliases(routes: (['routes' => $plain] + $routes));
 	}//end expanded()
 
 	/**
-	 * The position of the first route at or after a position that could match a `/api/v1/` path.
+	 * The aliases withVersionedPaths() placed as routes of their own, keyed by their serialized form.
 	 *
-	 * Such a route has a placeholder as its first segment, or right after `/api/`.
+	 * @param list<array<array-key,mixed>> $routes The routes, in order.
 	 *
-	 * @param array<int,array<array-key,mixed>> $routes The routes, in order.
-	 * @param int                               $from   The first position to look at.
-	 *
-	 * @return int The position, or the number of routes when there is none.
+	 * @return array<string,bool> The aliases, as a set.
 	 */
-	private function firstVersionCapturing(array $routes, int $from): int {
-		$count = count($routes);
-		for ($index = $from; $index < $count; $index++) {
-			$segments = explode('/', ltrim((string) ($routes[$index]['url'] ?? ''), '/'));
-			$first    = $segments[0];
-			$second   = ($segments[1] ?? '');
-			if (str_contains($first, '{') === true || ($first === 'api' && str_contains($second, '{') === true)) {
-				return $index;
+	private function placedAliases(array $routes): array {
+		$aliases = [];
+		foreach ($routes as $route) {
+			$alias = $this->aliasOf(route: $route);
+			if ($alias !== null && $this->folding->isFolded(route: $route) === false) {
+				$aliases[serialize($alias)] = true;
 			}
 		}
 
-		return $count;
-	}//end firstVersionCapturing()
-
-	/**
-	 * The key of every route the declaration already holds.
-	 *
-	 * @param array<string,array<array-key,mixed>> $routes The declaration.
-	 *
-	 * @return array<string,bool> The keys, as a set.
-	 *
-	 * @spec openspec/specs/api-contract/spec.md
-	 */
-	private function declaredKeys(array $routes): array {
-		$declared = [];
-		foreach (array_values($routes['routes'] ?? []) as $route) {
-			$declared[$this->key(route: $route)] = true;
-		}
-
-		return $declared;
-	}//end declaredKeys()
-
-	/**
-	 * The position right after the last route already declared under `/api/v1/`.
-	 *
-	 * @param array<string,array<array-key,mixed>> $routes The declaration.
-	 *
-	 * @return int The position, 0 when there is none.
-	 *
-	 * @spec openspec/specs/api-contract/spec.md
-	 */
-	private function insertionPoint(array $routes): int {
-		$insertAt = 0;
-		foreach (array_values($routes['routes'] ?? []) as $index => $route) {
-			if (str_starts_with('/'.ltrim((string) ($route['url'] ?? ''), '/'), self::VERSION_PREFIX.'/') === true) {
-				$insertAt = ($index + 1);
-			}
-		}
-
-		return $insertAt;
-	}//end insertionPoint()
+		return $aliases;
+	}//end placedAliases()
 
 	/**
 	 * The `/api/v1/` alias of every unversioned API route that is not declared already.
@@ -367,7 +380,7 @@ final class ApiPathAliases {
 		$aliases = [];
 		foreach (($routes['routes'] ?? []) as $route) {
 			$alias = $this->aliasOf(route: $route);
-			if ($alias !== null && isset($declared[$this->key(route: $alias)]) === false) {
+			if ($alias !== null && isset($declared[$this->order->key(route: $alias)]) === false) {
 				$aliases[] = $alias;
 			}
 		}
@@ -458,17 +471,6 @@ final class ApiPathAliases {
 	private function withoutSuccessor(): array {
 		return self::WITHOUT_SUCCESSOR;
 	}//end withoutSuccessor()
-
-	/**
-	 * The verb and path a route registers, which two routes cannot share.
-	 *
-	 * @param array<array-key,mixed> $route The route.
-	 *
-	 * @return string The verb and the path with one leading slash.
-	 */
-	private function key(array $route): string {
-		return strtoupper((string) ($route['verb'] ?? 'GET')).' /'.ltrim((string) ($route['url'] ?? ''), '/');
-	}//end key()
 
 	/**
 	 * The `/api/v1/` form of an unversioned API path.

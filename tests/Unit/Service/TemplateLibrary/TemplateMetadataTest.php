@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\TemplateLibrary;
 use OCA\Dossiq\Service\TemplateLibrary\TemplateMetadata;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The library entry of one template.

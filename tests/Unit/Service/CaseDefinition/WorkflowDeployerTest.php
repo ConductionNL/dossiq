@@ -34,15 +34,17 @@ use ZipArchive;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Characterisation tests for WorkflowDeployer::deploy().
  *
- * @covers \OCA\Dossiq\Service\CaseDefinition\WorkflowDeployer
- * @uses \OCA\Dossiq\Service\CaseDefinition\RowTarget
- * @uses \OCA\Dossiq\Service\CaseDefinition\WorkflowEntry
- * @uses \OCA\Dossiq\Service\CaseDefinition\TemplateToStore
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\WorkflowDeployer::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\RowTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\WorkflowEntry::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\TemplateToStore::class)]
 class WorkflowDeployerTest extends TestCase {
 
 	/**

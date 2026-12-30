@@ -37,18 +37,21 @@ use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Body, rules, inbound mapping, then the store (decidiq or the mapped schema), the notification and the answer.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceWrite::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwWriteStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwWriteMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
@@ -59,9 +62,6 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteRules::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceWrite::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwWriteStore::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwWriteMapping::class)]
 final class ZgwResourceWriteTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -103,7 +103,7 @@ final class ZgwResourceWriteTest extends TestCase {
 			}
 		};
 
-		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
+		$rules = $this->createMock(ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			function () use (&$steps, $refusal): array {
 				$steps[] = ['validate'];
@@ -112,7 +112,7 @@ final class ZgwResourceWriteTest extends TestCase {
 			}
 		));
 
-		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$zgw = $this->createMock(ZgwService::class);
 		$this->partsOf($zgw)->method('body')->willReturn(['naam' => 'Nieuw']);
 		$this->answersOf($zgw)->method('validationError')->willReturnCallback(static fn (array $ruleResult): array => ['refused' => $ruleResult['detail']]);
 		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
@@ -126,7 +126,7 @@ final class ZgwResourceWriteTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string $message) use (&$steps): void {
 				$steps[] = ['log', $message];
@@ -149,7 +149,7 @@ final class ZgwResourceWriteTest extends TestCase {
 	 * @return array{0: ResourceWrite, 1: RuleFlags}
 	 */
 	private function createWrite(): array {
-		$route = new ResourceRoute(request: $this->createMock(originalClassName: IRequest::class), api: 'zaken', resource: 'zaken');
+		$route = new ResourceRoute(request: $this->createMock(IRequest::class), api: 'zaken', resource: 'zaken');
 		return [
 			new ResourceWrite(route: $route, mapping: ['sourceRegister' => 'r', 'sourceSchema' => 's']),
 			new RuleFlags(action: 'create', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true),
@@ -187,7 +187,7 @@ final class ZgwResourceWriteTest extends TestCase {
 	 */
 	public function testANewBesluitGoesToDecidiqAndFailsClosed(): void {
 		[$write, $flags] = $this->createWrite();
-		$decidiq = $this->createMock(originalClassName: DecidiqDecisionStore::class);
+		$decidiq = $this->createMock(DecidiqDecisionStore::class);
 		$decidiq->method('write')->willReturnOnConsecutiveCalls(
 			['id' => 'besluit-1', 'heldBy' => 'decidiq'],
 			self::throwException(exception: new RuntimeException(message: 'geweigerd'))
@@ -249,7 +249,7 @@ final class ZgwResourceWriteTest extends TestCase {
 	 * @return array{0: ResourceWrite, 1: RuleFlags}
 	 */
 	private function updateWrite(): array {
-		$route = new ResourceRoute(request: $this->createMock(originalClassName: IRequest::class), api: 'zaken', resource: 'zaken', uuid: self::UUID);
+		$route = new ResourceRoute(request: $this->createMock(IRequest::class), api: 'zaken', resource: 'zaken', uuid: self::UUID);
 		return [
 			new ResourceWrite(route: $route, mapping: ['sourceRegister' => 'r', 'sourceSchema' => 's'], existing: ['id' => 1]),
 			new RuleFlags(action: 'update', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true),
@@ -288,7 +288,7 @@ final class ZgwResourceWriteTest extends TestCase {
 	 */
 	public function testABesluitDecidiqHoldsIsSavedThere(): void {
 		[$write, $flags] = $this->updateWrite();
-		$decidiq = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$decidiq = $this->createMock(DecidiqBesluitRecords::class);
 		$decidiq->method('find')->willReturn(['id' => self::UUID]);
 		$decidiq->expects($this->once())->method('save')->willReturnCallback(
 			static fn (string $uuid, array $besluit): array => $besluit + ['heldBy' => 'decidiq']
