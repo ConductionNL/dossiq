@@ -361,6 +361,57 @@ class AssessedDecisionTest extends TestCase {
 	}//end testTheDecisionCarriesTheDraftStatus()
 
 	/**
+	 * With filinq answering, the decision on an assessed case carries a besluit draft and an inventory draft, both `drafted`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md
+	 */
+	public function testFilinqDraftsTheBesluitAndTheInventory(): void {
+		$this->assessmentService->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
+		$objectServiceMock = $this->createMock(WOODecisionObjectServiceStub::class);
+		$objectServiceMock->method('searchObjectsBySlug')->willReturn([]);
+		$objectServiceMock->method('saveObject')->willReturn(
+			new class {
+				public function getUuid(): string {
+					return 'decision-uuid-003';
+				}
+			}
+		);
+		$this->settingsService->method('getObjectService')->willReturn($objectServiceMock);
+		$this->settingsService->method('getConfigValue')->willReturnMap([
+			['register', '', 'dossiq'],
+			['decision_schema', '', 'decision'],
+			['woo_assessment_schema', '', 'wooAssessment'],
+			['case_schema', '', ''],
+		]);
+		$drafts = $this->createMock(CaseDocumentDrafts::class);
+		$drafts->expects($this->exactly(2))->method('draft')->willReturnCallback(
+			static fn (string $caseId, string $purpose): array => [
+				'status' => 'drafted',
+				'reason' => '',
+				'informatieobject' => 'io-' . $purpose,
+				'fileId' => 7,
+			]
+		);
+		$service = new AssessedDecision(
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			drafts: $drafts,
+			decisionDelegation: $this->delegation
+		);
+
+		$result = $service->assembleDecision('case-uuid-003');
+
+		$this->assertSame(expected: 'drafted', actual: $result['draft']['status']);
+		$this->assertSame(expected: 'io-' . AssessedDecision::DRAFT_PURPOSE, actual: $result['draft']['informatieobject']);
+		$this->assertSame(expected: 'drafted', actual: $result['inventoryDraft']['status']);
+		$this->assertSame(expected: 'io-' . AssessedDecision::INVENTORY_PURPOSE, actual: $result['inventoryDraft']['informatieobject']);
+	}//end testFilinqDraftsTheBesluitAndTheInventory()
+
+	/**
 	 * An assembled decision makes the case ready to publish, and never unpublishes it.
 	 *
 	 * @return void

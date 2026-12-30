@@ -36,6 +36,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
 #[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligationSettlement::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
 class AdviceObligationsTest extends TestCase {

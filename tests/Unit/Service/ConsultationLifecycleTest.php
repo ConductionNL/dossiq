@@ -52,6 +52,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  */
 #[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligationSettlement::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
@@ -501,8 +502,8 @@ class ConsultationLifecycleTest extends TestCase {
 		$last = end($store->patches)[1];
 		self::assertSame('Rookmelders plaatsen', $last['terms']);
 		self::assertSame('positief_with_terms', $last['advice']);
-		self::assertSame('advice_uitgebracht', $last['status']);
-		self::assertSame(['id' => 'con-1', 'advice' => 'positief_with_terms', 'status' => 'advice_uitgebracht'], $result);
+		self::assertSame('advice_given', $last['status']);
+		self::assertSame(['id' => 'con-1', 'advice' => 'positief_with_terms', 'status' => 'advice_given'], $result);
 	}//end testAnAnswerKeepsItsTerms()
 
 	/**

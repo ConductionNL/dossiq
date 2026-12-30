@@ -149,6 +149,7 @@ This requirement named `NotificatieService::sendEmail()` until 2026-09-09. That 
 - **THEN** the rendered file SHALL be filed on the case and the returned `ActionResult.output` SHALL contain the new document's id
 
 #### Scenario: A template with an unresolvable placeholder files nothing
+@e2e exclude covered by tests/Unit/Service/CaseDocumentGenerationServiceTest.php::testAHoleInTheLetterRefusesBeforeAnythingIsAsked (phpunit): the refusal is `missing_template_field:<path>` and neither the document request nor the filing happens
 - **GIVEN** a `createDocument` action whose template names a case field the case does not hold
 - **WHEN** the handler runs outside dry-run
 - **THEN** it SHALL refuse with `missing_template_field:<path>` BEFORE the first write, and the dossier SHALL be unchanged

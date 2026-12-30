@@ -177,6 +177,7 @@ HTTP-bearing class for publication. Per ADR-019 this is the integration
 registry anti-pattern.
 
 #### Scenario: Reviewer scans for forbidden HTTP
+@e2e exclude covered by tests/Unit/Architecture/NoDirectProcurementTransportTest.php::testNoForbiddenPlatformHostIsHardCoded (phpunit): no file under lib/ names ted.europa.eu, simap.europa.eu or tenderned.nl, and testContractAndPublicationCodeOpenNoRawClient finds no curl_init or GuzzleHttp\Client in the publication code
 
 - **GIVEN** the dossiq codebase post-implementation
 - **WHEN** scanned for `curl_init`, `GuzzleHttp\Client`, or hardcoded
