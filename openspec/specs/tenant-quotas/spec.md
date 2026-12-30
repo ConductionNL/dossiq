@@ -14,7 +14,7 @@ Initialises per-tenant quotas from tier templates and applies tier changes withi
 The system SHALL initialise per-tenant quotas from tier templates and apply tier changes within one minute.
 
 #### Scenario: Quotas initialised by tier
-@e2e exclude partly covered by tests/Unit/Service/TenantQuotaServiceTest.php::testEveryTierCarriesItsLimitsAndEnforcementModes (phpunit): it pins the shipped tier table, which counts storage in megabytes (10240 and 102400) and blocks active users on basic and standard, so the storage_gb and warn wording below is out of date; the rows written by initialize() and the first day of next month for resetAt are not driven
+@e2e exclude covered in part by tests/Unit/Service/TenantQuotaServiceTest.php::testEveryTierCarriesItsLimitsAndEnforcementModes (phpunit): it pins the shipped tier table, which counts storage in megabytes (10240 and 102400) and blocks active users on basic and standard, so the storage_gb and warn wording below is out of date; the rows initialize() writes are driven by tests/Unit/Service/TenantQuotaWritePathsTest.php::testSeedingATierPutsEachLimitInExactlyOnePlace and ::testEveryQuotaTypeStillGetsARowIncludingTheMappedTwo, and the zero usage and the first day of next month for resetAt by ::testASeededQuotaStartsAtZeroAndResetsOnTheFirstOfNextMonth
 
 - **GIVEN** a tenant with tier="basic" is activated
 - **WHEN** `TenantQuotaService.initialize(tenantId)` runs
