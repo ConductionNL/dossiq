@@ -119,10 +119,12 @@ class ViolationFactsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReaderGetsTheFacts(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('reader');
+		$this->session->method('getUser')->willReturn($user);
 		$this->facts->method('caseOf')->willReturn('enf');
 		$this->access->method('allowsRead')->with('enf', $this->anything())->willReturn(true);
-		$this->facts->method('forRecommendation')->with('adv-1')->willReturn(['remarks' => 'Shed', 'legalisation' => 'pending']);
+		$this->facts->expects($this->once())->method('forRecommendation')->with('adv-1', 'reader')->willReturn(['remarks' => 'Shed', 'legalisation' => 'pending']);
 
 		$response = $this->controller()->show(id: 'adv-1');
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
