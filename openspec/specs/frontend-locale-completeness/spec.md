@@ -50,6 +50,8 @@ a non-empty value.
 - **WHEN** `npm run test:l10n` is executed
 - **THEN** the check MUST fail, reporting the specific key(s) missing from `nl.json`
 
+@e2e exclude a build gate with no screen of its own; covered by tests/vitest/l10nCoverageGate.spec.js (vitest)
+
 ### Requirement: Labels the library draws as written are translated by the app (REQ-FLC-010)
 
 Every label in the app's manifest that the library draws as written SHALL pass
