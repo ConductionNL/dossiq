@@ -76,7 +76,7 @@ final class ZrcCasePartsTest extends TestCase {
 		parent::setUp();
 
 		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$l10n          = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->parts = new ZrcCaseParts(
@@ -145,7 +145,7 @@ final class ZrcCasePartsTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				'detail' => 'You do not have the correct permissions for this action.',
-				'code'   => 'permission_denied',
+				'code' => 'permission_denied',
 			],
 			actual: $response->getData()
 		);
