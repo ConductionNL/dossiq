@@ -20,6 +20,7 @@ MUST be configurable via the dossiq admin settings UI.
 **Feature tier**: MVP
 
 #### Scenario: Payment signal generation
+@e2e exclude covered in part by tests/Unit/Service/Money/PayoutServiceTest.php::testPreparePayoutCreatesUitbetaling and ::testPreparePayoutRaisesItInFinance (phpunit): the row carries the amount, payee, IBAN, reference, legal basis, latest payment date and status voorbereid, and finance is asked with it; the openconnector event payload is not run here
 
 - **GIVEN** a `DwangsomBerekening` closes with a locked `definitievBedrag` and the burger's IBAN is known
 - **WHEN** the payment signal is generated
@@ -27,6 +28,7 @@ MUST be configurable via the dossiq admin settings UI.
 - **AND** a `dwangsom-payment-signal` event SHALL be emitted to openconnector with the full metadata payload
 
 #### Scenario: Missing or invalid IBAN blocks the signal
+@e2e exclude covered by tests/Unit/Service/Money/PayoutServiceTest.php::testAMissingOrMalformedIbanEmitsNoPaymentSignal and ::testPreparePayoutRejectsInvalidIban (phpunit)
 
 - **GIVEN** the burger's IBAN is missing or malformed
 - **WHEN** `prepareBetaling` runs

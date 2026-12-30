@@ -305,6 +305,30 @@ class PayoutServiceTest extends TestCase {
 	}//end testARefusedPayoutWritesNothing()
 
 	/**
+	 * A missing or malformed IBAN raises an error before anything is stored and
+	 * before finance is asked, so no payment signal leaves.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/financial-integration/spec.md#scenario-missing-or-invalid-iban-blocks-the-signal
+	 */
+	public function testAMissingOrMalformedIbanEmitsNoPaymentSignal(): void {
+		foreach (['', 'NL91ABNA0417164301', 'not-an-iban'] as $iban) {
+			$seen = [];
+			$before = count($this->objects->store['dwangsomUitbetaling'] ?? []);
+			try {
+				$this->withFinance(refusal: null, seen: $seen)->preparePayout('b-stopped', 'J. Burger', $iban);
+				self::fail(message: 'a payout with the IBAN "' . $iban . '" was prepared');
+			} catch (RuntimeException $e) {
+				self::assertStringContainsString(needle: 'IBAN', haystack: $e->getMessage());
+			}
+
+			self::assertSame(expected: [], actual: $seen, message: 'finance was asked for the IBAN "' . $iban . '"');
+			self::assertSame(expected: $before, actual: count($this->objects->store['dwangsomUitbetaling'] ?? []));
+		}
+	}//end testAMissingOrMalformedIbanEmitsNoPaymentSignal()
+
+	/**
 	 * Withdrawing sends the cancel command under the row's reference and clears
 	 * the payable id; raising again uses a new reference and the new amount. A
 	 * row that never reached finance is left alone.
