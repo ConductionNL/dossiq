@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -39,7 +40,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
-#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZaakBesluitWrite::class)]
 final class BrcCrossRegisterSyncTest extends TestCase {
 

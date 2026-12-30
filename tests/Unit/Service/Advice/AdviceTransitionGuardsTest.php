@@ -34,6 +34,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -41,7 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * The guards of an advice request's moves.
  */
 #[CoversClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
-#[UsesClass(\OCA\Dossiq\Service\Objection\ReadsPanelMembers::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Objection\ReadsPanelMembers::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryCommand::class)]
 class AdviceTransitionGuardsTest extends TestCase {
