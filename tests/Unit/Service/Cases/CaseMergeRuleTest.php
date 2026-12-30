@@ -24,10 +24,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\CaseMergeRule;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Reading the declared rule and its relink pairs.

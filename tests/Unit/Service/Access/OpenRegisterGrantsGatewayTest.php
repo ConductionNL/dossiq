@@ -42,11 +42,11 @@ use OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\Schema;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Drives the gateway over a container we dictate.

@@ -29,8 +29,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 use OCA\Dossiq\Service\Cases\CaseMergeRelink;
 use OCA\Dossiq\Service\Cases\CaseMergeRule;
 use OCA\Dossiq\Service\Cases\CaseMergeStore;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Skipping undeclared, unidentified and unwritten rows.

@@ -24,8 +24,8 @@ use OCA\Dossiq\Review\DocumentVerdicts;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ZgwDocumentService;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The listing's rows carry the case's review verdict and its grounds for their document.

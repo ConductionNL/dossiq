@@ -13,11 +13,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseTransfer;
 
 use OCA\Dossiq\Service\CaseTransfer\TransferStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\CaseTransfer\TransferStore::class)]
 class TransferStoreTest extends TestCase {
