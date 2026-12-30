@@ -185,6 +185,7 @@ OpenRegister's `openregister.object-write` node on the case, with the case's ans
 as the user who made the move. An answer stored as JSON list or map text SHALL be available as that list or map.
 
 #### Scenario: Finishing a registration upserts the organisation
+@e2e exclude covered in part by tests/Unit/Service/Transitions/WriteObjectHandlerTest.php::testTheNodeGetsTheAnswersByNameAndRunsAsTheActor (phpunit): the transition's `writeObject` config reaches the write node without its `type` and with its `upsert` operation, the case's answers addressable by name and the actor as the run identity. Creating or updating the matching object is the register write node's work in OpenRegister, not asserted here
 
 - **GIVEN** a case type whose transition "Inschrijven" declares `{"type": "writeObject", "register": "dossiq", "schema": "kvkCompany", "operation": "upsert", "match": {"kvkNumber": "{{answers.kvkNummer}}"}, "fields": {"kvkNumber": "{{answers.kvkNummer}}", "tradeName": "{{answers.handelsnaam}}"}}`
 - **AND** a case whose answers are kvkNummer `99000123` and handelsnaam `Bakkerij De Gouden Korst`
