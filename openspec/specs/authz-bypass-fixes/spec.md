@@ -132,6 +132,7 @@ resolved.
 - **AND** the absence of the group MUST NOT be treated as authorization
 
 #### Scenario: OpenRegister unavailable denies rather than skips the check
+@e2e exclude covered by tests/Unit/Service/Access/CaseAccessQuestionUnavailableOpenRegisterTest.php (phpunit)
 
 
 - **GIVEN** OpenRegister is not available
