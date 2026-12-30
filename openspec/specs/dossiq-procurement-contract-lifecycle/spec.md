@@ -53,6 +53,7 @@ renewal contracts MUST surface noticePeriod warnings; Aw 2012 art.
 cap at 4 years unless justified.
 
 #### Scenario: A contract is created via OR's generic API
+@e2e exclude covered by tests/Unit/Architecture/NoDossiqSideContractWritePathTest.php::testNoDossiqSideContractWritePathExists (phpunit)
 
 - **GIVEN** dossiq is installed and the `Contract` schema is loaded
 - **WHEN** an authenticated `contract-manager` POSTs a new contract to
