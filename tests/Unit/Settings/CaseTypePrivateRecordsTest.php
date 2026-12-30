@@ -169,4 +169,29 @@ class CaseTypePrivateRecordsTest extends TestCase {
 			);
 		}
 	}//end testTheStoppingRuleIsGrantedToTheAssigneeOnly()
+
+	/**
+	 * The Woo case type names its assessments by the case field they carry, and its supervisors by group.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-scoped-access/spec.md#scenario-the-woo-case-type-declares-it
+	 */
+	public function testTheWooCaseTypeNamesItsAssessmentsByTheirCaseField(): void {
+		$wooType = null;
+		foreach (($this->merged['components']['objects'] ?? []) as $object) {
+			if (($object['@self']['schema'] ?? '') === 'caseType' && ($object['@self']['slug'] ?? '') === 'woo-verzoek') {
+				$wooType = $object;
+			}
+		}
+
+		self::assertIsArray($wooType, 'The register ships the Woo request case type.');
+		$assessments = array_values(array_filter(
+			(array)($wooType['reviewerAccess']['records'] ?? []),
+			static fn (array $record): bool => ($record['schemaKey'] ?? '') === 'woo_assessment_schema'
+		));
+		self::assertCount(1, $assessments);
+		self::assertSame('caseRef', $assessments[0]['caseField']);
+		self::assertSame('dossiq-coordinators', $wooType['reviewerAccess']['supervisorGroup']);
+	}//end testTheWooCaseTypeNamesItsAssessmentsByTheirCaseField()
 }//end class

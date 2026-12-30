@@ -37,21 +37,25 @@ The behaviour is unchanged: the grammar matrix that proves it moved to
 openregister with the class, unaltered.
 
 #### Scenario: Exclusive range boundary does not match
+@e2e exclude covered by OpenRegister tests/Unit/Service/Dmn/UnaryTestEvaluatorGrammarGoldenTest.php (the grammar moved there with UnaryTestEvaluator, see this requirement), case 'range open low' (phpunit, in openregister)
 - **GIVEN** an input entry `(25000..40000]`
 - **WHEN** the input value is exactly `25000`
 - **THEN** the entry MUST NOT match
 
 #### Scenario: Set membership matches one of the listed values
+@e2e exclude covered by OpenRegister tests/Unit/Service/Dmn/UnaryTestEvaluatorGrammarGoldenTest.php (the grammar moved there with UnaryTestEvaluator, see this requirement), case 'set hit' (phpunit, in openregister)
 - **GIVEN** an input entry `in (gold, silver, bronze)` on a `string` input
 - **WHEN** the input value is `silver`
 - **THEN** the entry MUST match
 
 #### Scenario: Range expression matches inclusively
+@e2e exclude covered by OpenRegister tests/Unit/Service/Dmn/UnaryTestEvaluatorGrammarGoldenTest.php (the grammar moved there with UnaryTestEvaluator, see this requirement), case 'range closed high' (phpunit, in openregister)
 - **GIVEN** an input entry `[0..25000]` on a `number`-typed input
 - **WHEN** the input value is exactly `25000`
 - **THEN** the entry MUST match
 
 #### Scenario: Malformed expression is rejected, never treated as a match
+@e2e exclude covered by OpenRegister tests/Unit/Service/Dmn/UnaryTestEvaluatorGrammarGoldenTest.php (the grammar moved there with UnaryTestEvaluator, see this requirement), case 'range missing high' (phpunit, in openregister)
 - **GIVEN** an input entry `[1..` (unbalanced range)
 - **WHEN** the decision is evaluated
 - **THEN** the system MUST return an `invalid_expression` error
@@ -70,12 +74,14 @@ that cannot be coerced to the input's declared type — each with a distinct,
 stable `errorCode`, never a computed "best guess" output.
 
 #### Scenario: Unknown input key
+@e2e exclude covered by OpenRegister tests/Unit/Service/Dmn/DecisionTableEvaluatorHitPolicyGoldenTest.php, case 'unknown input' (phpunit, in openregister)
 - **GIVEN** a decision table declaring inputs `income`, `householdSize`
 - **WHEN** the caller POSTs `{"income": 10000, "houshold": 2}` (typo)
 - **THEN** the system MUST return `unknown_input` and MUST NOT evaluate any
   rule
 
 #### Scenario: Missing declared input
+@e2e exclude covered by OpenRegister tests/Unit/Service/Dmn/DecisionTableEvaluatorHitPolicyGoldenTest.php, case 'missing input' (phpunit, in openregister)
 - **GIVEN** the same decision table
 - **WHEN** the caller POSTs `{"income": 10000}` only
 - **THEN** the system MUST return `missing_input`
@@ -92,11 +98,13 @@ rule matches under UNIQUE, and MUST return a typed error — never a
 silently-picked rule — when zero or more than one rule matches.
 
 #### Scenario: UNIQUE with no match
+@e2e exclude covered by OpenRegister tests/Unit/Service/Dmn/DecisionTableEvaluatorHitPolicyGoldenTest.php, case 'unique no match' (phpunit, in openregister)
 - **GIVEN** a UNIQUE-hit-policy decision table
 - **WHEN** no rule's input entries match the given inputs
 - **THEN** the system MUST return `no_rule_matched`
 
 #### Scenario: UNIQUE with more than one match
+@e2e exclude covered by OpenRegister tests/Unit/Service/Dmn/DecisionTableEvaluatorHitPolicyGoldenTest.php, case 'unique violation' (phpunit, in openregister)
 - **GIVEN** a UNIQUE-hit-policy decision table whose rules overlap
 - **WHEN** two rules both match the given inputs
 - **THEN** the system MUST return `hit_policy_violation` and MUST NOT
@@ -107,6 +115,7 @@ The system MUST evaluate rules in declaration order under FIRST and return
 the first match's outputs, ignoring any subsequent matches.
 
 #### Scenario: FIRST returns the earliest matching rule
+@e2e exclude covered by OpenRegister tests/Unit/Service/Dmn/DecisionTableEvaluatorHitPolicyGoldenTest.php, case 'first' (phpunit, in openregister)
 - **GIVEN** a FIRST-hit-policy decision table where rules 1 and 3 both match
   the given inputs
 - **WHEN** the decision is evaluated
@@ -119,6 +128,7 @@ arrays (not an error) when zero rules match — COLLECT has no
 singular-answer requirement.
 
 #### Scenario: COLLECT aggregates multiple matches
+@e2e exclude covered by OpenRegister tests/Unit/Service/Dmn/DecisionTableEvaluatorHitPolicyGoldenTest.php, case 'collect' (phpunit, in openregister)
 - **GIVEN** a COLLECT-hit-policy decision table where rules 1 and 2 both
   match
 - **WHEN** the decision is evaluated
@@ -126,6 +136,7 @@ singular-answer requirement.
   declaration order
 
 #### Scenario: COLLECT with no match returns an empty aggregate
+@e2e exclude covered by OpenRegister tests/Unit/Service/Dmn/DecisionTableEvaluatorHitPolicyGoldenTest.php, case 'collect empty' (phpunit, in openregister)
 - **GIVEN** a COLLECT-hit-policy decision table where no rule matches
 - **WHEN** the decision is evaluated
 - **THEN** each output MUST be an empty array, and the response MUST NOT be
@@ -172,11 +183,13 @@ policies in its enum throughout, so the refusal was visible to users as a form
 that offered a choice the engine would not honour.
 
 #### Scenario: PRIORITY returns the highest-priority match
+@e2e exclude covered by OpenRegister tests/Unit/Service/Dmn/DecisionTableEvaluatorHitPolicyGoldenTest.php, case 'priority' (phpunit, in openregister)
 - **GIVEN** a decision table with `hitPolicy: PRIORITY` and matching rules of priority 1, 10 and 5
 - **WHEN** it is evaluated
 - **THEN** the rule with priority 10 MUST win
 
 #### Scenario: ANY refuses rules that disagree
+@e2e exclude covered by OpenRegister tests/Unit/Service/Dmn/DecisionTableEvaluatorHitPolicyGoldenTest.php, case 'any disagreeing' (phpunit, in openregister)
 - **GIVEN** a table with `hitPolicy: ANY` and two matching rules with different outputs
 - **WHEN** it is evaluated
 - **THEN** the system MUST raise `hit_policy_violation` and MUST NOT pick one

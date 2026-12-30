@@ -42,12 +42,14 @@ renders a dashboard page host. A single widget occupying the full grid
 dashboard is the dashboard-in-dashboard antipattern and SHALL NOT ship.
 
 #### Scenario: The dashboard-antipattern gate is green
+@e2e exclude CI gate with no screen of its own: `hydra-gate-dashboard-antipattern` runs as part of `quality / Hydra Gates` on every pull request
 
 - **GIVEN** the procest repository
 - **WHEN** `hydra-gate-dashboard-antipattern` runs
 - **THEN** it reports no findings
 
 #### Scenario: No widget occupies the entire grid alone
+@e2e exclude partly covered by tests/vitest/analyticsDashboardPages.spec.js (vitest: the three analytics pages each hold at least two widgets and no custom component; the other dashboard pages are checked by the dashboard-antipattern gate)
 
 - **GIVEN** any `type: "dashboard"` page in the manifest
 - **THEN** its `config.layout` contains more than one entry, or its single entry does not span the full 12x12 grid

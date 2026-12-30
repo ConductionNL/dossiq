@@ -277,6 +277,7 @@ capacity), and MUST answer the first refusal with the reason a handler read
 before this change.
 
 #### Scenario: an unsettled dependency withholds the move with its reason
+@e2e exclude covered in part by tests/Unit/Service/Obligations/TransitionPreconditionTest.php::testAnOpenAdviceRequestWithholdsTheClosingTransition and ::testSettlingTheDependencyRestoresTheTransition (an open dependency withholds the transition and settling it restores it, with the reason naming the dependency); performing the withheld edge anyway is not asserted here (phpunit)
 
 - GIVEN an edge that requires the obligation "Zienswijze" to be settled
 - AND the obligation is open
@@ -285,6 +286,7 @@ before this change.
 - AND performing it anyway is refused with that reason
 
 #### Scenario: a move after a failing automatic action reports it
+@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceFailedActionsTest.php::testExecuteAnswersPartialAndNamesTheFailedActions (the move is recorded, not rolled back, and the answer is `partial` naming the failed actions) and tests/e2e/transition-actions-did-not-run.spec.ts (the dialog closes, the page shows the new status and a warning says how many actions did not run) (phpunit, playwright)
 
 - GIVEN an edge whose automatic action sendEmail fails
 - WHEN the handler performs the edge

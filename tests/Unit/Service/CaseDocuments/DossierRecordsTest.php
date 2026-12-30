@@ -199,6 +199,31 @@ class DossierRecordsTest extends TestCase {
 	}//end testTheDocumentsOfACaseAreItsResolvedJoins()
 
 	/**
+	 * A case with forty joins, twelve of them to documents the caller cannot read, lists twenty-eight.
+	 *
+	 * The register answers only what the caller may read, so the twelve joins resolve to
+	 * nothing; the dossier holds the other twenty-eight in one read, with no page of twenty
+	 * cutting it short and the total counting what is listed.
+	 *
+	 * @return void
+	 */
+	public function testTwelveHiddenDocumentsLeaveTwentyEightNotAPageOfTwenty(): void {
+		$this->register->pages = true;
+		for ($i = 1; $i <= 40; $i++) {
+			$this->register->seed(schema: 'zio', uuid: 'j-'.$i, row: ['case' => 'case-1', 'informatieobject' => 'doc-'.$i]);
+			if ($i > 12) {
+				$this->register->seed(schema: 'io', uuid: 'doc-'.$i, row: ['title' => 'Stuk '.$i]);
+			}
+		}
+
+		$documents = $this->records()->documentsOf(caseId: 'case-1');
+
+		$this->assertCount(28, $documents);
+		$this->assertSame(expected: 'Stuk 13', actual: $documents[0]['title']);
+		$this->assertSame(expected: 'Stuk 40', actual: $documents[27]['title']);
+	}//end testTwelveHiddenDocumentsLeaveTwentyEightNotAPageOfTwenty()
+
+	/**
 	 * The documents are read in one search and come back in the order of the joins.
 	 *
 	 * @return void

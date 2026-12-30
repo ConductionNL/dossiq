@@ -10,6 +10,7 @@ A case type names which of the case page's header actions lead its cases and whi
 A case type SHALL be able to declare, in its own configuration, which of the case page's declared header actions lead its cases' header (`headerActions`, in order) and which one is the primary button (`primaryAction`). The case page SHALL draw that row for every case of the type. A case type that declares neither SHALL keep the page's default row. An action the case type names but the page does not declare, or whose own visibility condition fails for the reader, SHALL be left out; the declaration SHALL never make an action available to a reader the action itself refuses.
 
 #### Scenario: A declared row leads the header
+@e2e exclude covered in part by tests/vitest/caseTypeHeaderActions.spec.js ("reads the case type's header actions first, then its quick actions", 'reads the primary button from the case type'): the case page reads the row and the primary button from the case type; the order the buttons render in belongs to nextcloud-vue and is not asserted here (vitest)
 
 - **GIVEN** a case type whose configuration declares `headerActions` ["schedule-hearing", "edit"] and `primaryAction` "record-finding"
 - **AND** a case of that type the reader may edit
@@ -25,6 +26,7 @@ A case type SHALL be able to declare, in its own configuration, which of the cas
 - **THEN** the header SHALL show the page's default row (Message, Document, Record contact, Edit, More)
 
 #### Scenario: The declaration cannot widen who may act
+@e2e exclude covered in part by tests/vitest/caseTypeHeaderActions.spec.js::reads the primary button from the case type (vitest): the case page takes its primary button from the case type's `primaryAction`, and the test fails when the page stops reading it. The case type only names a key; the action keeps its own `visibleWhen` in src/manifest.json (for record-finding: the case type declares verdicts and the case is not archived), and the library's CnDetailPage keeps a named action hidden when that condition fails, tested in nextcloud-vue tests/components/CnDetailPageHeaderRowFromRecord.spec.js::keeps the stage primary when the named action is hidden by its own visibleWhen
 
 - **GIVEN** a case type that names "record-finding" as its primary action
 - **AND** a reader for whom that action's own visibility condition fails
@@ -60,6 +62,7 @@ The complaint case type and the grant case type in the shipped register SHALL de
 - **AND** a case with no such instalment SHALL be told there is nothing left to pay in advance
 
 #### Scenario: Recording a finding keeps it on the case
+@e2e exclude covered by tests/Unit/Service/Finding/FindingRecorderTest.php::testADeclaredVerdictIsStoredAsItsOwnRecordOnTheCase (a new finding record on the case with who and when, and the case itself is not saved, so it stays open), ::testAnUndeclaredVerdictIsRefused and ::testAnEmptyMotivationIsRefused, and tests/vitest/caseTypeHeaderActsPayAdvanceRecordFinding.spec.js ('reads its rows from the newest record, never from the case': the Verdict card shows the newest finding) (phpunit, vitest)
 
 - **GIVEN** a complaint whose case type declares the verdicts upheld, partly upheld and dismissed
 - **WHEN** the handler records a finding with a verdict and a motivation

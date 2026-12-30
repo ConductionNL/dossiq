@@ -48,6 +48,29 @@ class TenantQuotaServiceTest extends TestCase {
 		$this->assertNull(TenantQuotaService::TIER_DEFAULTS['enterprise']['cases_per_month']['limit']);
 	}
 
+	/**
+	 * The shipped tier table: every limit and enforcement mode of the three tiers.
+	 *
+	 * @return void
+	 */
+	public function testEveryTierCarriesItsLimitsAndEnforcementModes(): void {
+		$limits = [];
+		foreach (TenantQuotaService::TIER_DEFAULTS as $tier => $quotas) {
+			foreach ($quotas as $quotaType => $cfg) {
+				$limits[$tier][$quotaType] = [$cfg['limit'], $cfg['enforcement']];
+			}
+		}
+
+		$this->assertSame(
+			[
+				'basic' => ['cases_per_month' => [100, 'warn'], 'storage_mb' => [10240, 'warn'], 'active_users' => [5, 'block'], 'api_calls_per_hour' => [1000, 'throttle']],
+				'standard' => ['cases_per_month' => [1000, 'warn'], 'storage_mb' => [102400, 'warn'], 'active_users' => [50, 'block'], 'api_calls_per_hour' => [10000, 'throttle']],
+				'enterprise' => ['cases_per_month' => [null, 'warn'], 'storage_mb' => [null, 'warn'], 'active_users' => [null, 'warn'], 'api_calls_per_hour' => [null, 'warn']],
+			],
+			$limits
+		);
+	}
+
 	public function testInitializeRejectsUnknownTier(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->svc->initialize('t-1', 'gold');

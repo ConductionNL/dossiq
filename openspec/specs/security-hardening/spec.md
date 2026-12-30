@@ -31,7 +31,7 @@ is persisted, and SHALL fail closed (reject the write) on invalid input.
 - **THEN** `validateLogoUpload()` SHALL run and the save SHALL be rejected
 - **AND** the offending logo SHALL NOT be persisted
 
-@e2e exclude Logo MIME/size validator wiring on the branding write path (TenantConfigurationService::sanitiseBranding) is server-side validation verified by PHPUnit; not UI-exercisable.
+@e2e exclude covered by tests/Unit/Service/Tenant/TenantBrandingSanitiserTest.php::testTheLogoGuardRunsOnlyWithMetadata (sanitiseBranding refuses a wrong MIME type and a logo over 5 MB before anything is kept) and tests/Unit/Service/TenantConfigurationServiceTest.php::testValidateLogoUploadRejectsTooBig and tests/Unit/Service/TenantConfigurationServiceTest.php::testValidateLogoUploadRejectsBadMime (phpunit); server-side validation, not UI-exercisable.
 
 ### Requirement: REQ-PSH-004 — Auth/role resolvers fail closed on backend errors
 

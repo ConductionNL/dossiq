@@ -119,7 +119,7 @@ The system SHALL provide a form for creating advice requests from the case dashb
 
 
 #### Scenario: Manual reminder dispatch
-@e2e exclude the HTTP contract of POST /api/advice/{id}/reminder (Newman); the page button is scenario 'An open request can be reminded'
+@e2e exclude covered by tests/Unit/Controller/AdviceControllerContractTest.php::testDispatchReminderUsesTheAuthorizedSeamAndAcknowledges (phpunit); the controller now answers through `AdviceService::dispatchReminderAsUser()`, the authorized seam, and keeps `dispatchReminder()` for the cron; the page button is scenario 'An open request can be reminded'
 - **WHEN** a behandelaar calls `POST /api/advice/{id}/reminder`
 - **THEN** the controller SHALL call `AdviceService::dispatchReminder($id)` and respond with the dispatch outcome
 
@@ -129,13 +129,13 @@ The system SHALL provide a form for creating advice requests from the case dashb
 
 
 #### Scenario: Workflow guard blocks case completion while advice pending
-@e2e exclude the AdviceService::applyWorkflowGuard method contract (PHPUnit); the page-level block is scenario 'Advice guard on workflow transition'
+@e2e exclude covered by tests/Unit/Service/AdviceServiceCaseReadTest.php::testTheGuardReadsTheRows (phpunit), which proves the guard returns exactly the requested rows; the guard now returns those rows and the caller words the refusal, so the reason text is not asserted there; the page-level block is scenario 'Advice guard on workflow transition'
 - **GIVEN** a case with one advice request at status `requested`
 - **WHEN** `AdviceService::applyWorkflowGuard($caseId)` is evaluated for a "complete case" transition
 - **THEN** the guard SHALL block the transition with the reason "Open advice request — awaiting reply"
 
 #### Scenario: Expire overdue advice
-@e2e exclude called by the background job AdviceDeadlineJob, without a user gesture
+@e2e exclude covered by tests/Unit/Service/AdviceServiceAuthorizationTest.php::testExpireAdviceSavesTheExpiredStatus (phpunit) and tests/Unit/Listener/AdviceTimerFiredListenerTest.php (the engine timer, which replaced AdviceDeadlineJob, calls `expireAdvice()`); nothing asserts the guard release beyond the saved `expired` status
 - **WHEN** `AdviceService::expireAdvice($adviceId)` is called for an advice whose deadline has passed
 - **THEN** the advice status SHALL transition to `expired` and the parent case workflow guard SHALL release this dependency
 

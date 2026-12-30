@@ -20,6 +20,7 @@ register directly (ADR-041), and SHALL resolve the event class by name so
 procest remains installable without hermiq.
 
 #### Scenario: Procest hosts no AI-oversight pages
+@e2e exclude covered in part by tests/vitest/aiOversightSettingsLink.spec.js ('declares no AI oversight page of dossiq itself', 'declares neither the list nor the detail page of AI oversight' and 'has exactly one entry that leaves for hermiq, gated on hermiq') (vitest). Not asserted: that the one entry sits in `section: "integrations"`, and that no NAVIGATION entry links to hermiq's oversight surface. The scenario still says "procest manifest"; the manifest is dossiq's.
 
 - **GIVEN** the procest manifest
 - **THEN** neither `/settings/ai-oversight` nor `/settings/ai-oversight/:id` exists

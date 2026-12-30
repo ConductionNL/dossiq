@@ -804,6 +804,8 @@ class PackageInstallerTest extends TestCase {
 	 * A second install of the same version writes nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md#scenario-pre-seeded-case-types-are-not-duplicated-on-re-run
 	 */
 	public function testASecondInstallOfTheSameVersionWritesNothing(): void {
 		$this->installer()->install(id: 'fixture-case-type');
@@ -938,6 +940,7 @@ class PackageInstallerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md#scenario-pre-seeded-case-types-are-not-duplicated-on-re-run
 	 */
 	public function testANewerVersionKeepsARowEditedHereAndNamesIt(): void {
 		$this->installer()->install(id: 'fixture-case-type');
