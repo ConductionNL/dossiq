@@ -54,7 +54,7 @@ The system SHALL require both `parentZaak` (the case the consultation belongs to
 
 ### REQ-003: Consultation status lifecycle with afgesloten timestamp
 
-The system SHALL accept status transitions only to one of `open`, `in_behandeling`, `advies_uitgebracht`, `afgesloten`. When the target status is `afgesloten`, the service SHALL stamp `closedAt` with the current timestamp before persisting.
+The system SHALL accept status transitions only to one of `open`, `in_behandeling`, `advice_given`, `afgesloten`. When the target status is `afgesloten`, the service SHALL stamp `closedAt` with the current timestamp before persisting.
 
 #### Scenario: Reject invalid status
 @e2e exclude a server-side validation rule (ConsultationService::updateStatus throws Invalid status before OpenRegister) with no screen of its own; asserted by PHPUnit
@@ -71,12 +71,12 @@ The system SHALL accept status transitions only to one of `open`, `in_behandelin
 #### Scenario: Other transitions update only status
 @e2e exclude a PHP service payload rule (ConsultationService::updateStatus sends only {status} for non-closing moves) with no screen of its own; asserted by PHPUnit
 
-- WHEN transitioning to `open`, `in_behandeling`, or `advies_uitgebracht`
+- WHEN transitioning to `open`, `in_behandeling`, or `advice_given`
 - THEN the update payload SHALL contain only `{status: <new>}` and the service SHALL return `{id, status}`
 
 ### REQ-004: Advice response submission with enum validation
 
-The system SHALL accept advice responses with `advies` constrained to `positief`, `positief_met_voorwaarden`, `negatief`, `niet_van_toepassing`, optional `toelichting` (free text), and optional `voorwaarden` (any structured payload, JSON-encoded for storage); on submission it SHALL stamp `adviesDatum` (today, date only) and transition `status` to `advies_uitgebracht`.
+The system SHALL accept advice responses with `advies` constrained to `positief`, `positief_met_voorwaarden`, `negatief`, `niet_van_toepassing`, optional `toelichting` (free text), and optional `voorwaarden` (any structured payload, JSON-encoded for storage); on submission it SHALL stamp `adviesDatum` (today, date only) and transition `status` to `advice_given`.
 
 #### Scenario: Reject invalid advies enum
 @e2e exclude a server-side validation rule (ConsultationService::submitResponse throws Invalid advice type for an advies outside the enum) with no screen of its own; asserted by PHPUnit
@@ -91,10 +91,10 @@ The system SHALL accept advice responses with `advies` constrained to `positief`
 - THEN the service SHALL `json_encode` it into the persisted record; absent input SHALL persist as `null`
 
 #### Scenario: Success shape and side effect
-@e2e exclude a PHP service return shape and log line (ConsultationService::submitResponse stamps adviesDatum, sets advies_uitgebracht) with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service return shape and log line (ConsultationService::submitResponse stamps adviesDatum, sets advice_given) with no screen of its own; asserted by PHPUnit
 
 - WHEN submission succeeds
-- THEN the service SHALL set `adviesDatum = date('Y-m-d')`, set `status = 'advies_uitgebracht'`, log `'Consultation <id> advice submitted: <advies>'`, and return `{id, advies, status: 'advies_uitgebracht'}`
+- THEN the service SHALL set `adviesDatum = date('Y-m-d')`, set `status = 'advice_given'`, log `'Consultation <id> advice submitted: <advies>'`, and return `{id, advies, status: 'advice_given'}`
 
 ### REQ-005: Overdue consultation detection via uiterlijkeReactiedatum
 
@@ -166,8 +166,8 @@ The system SHALL support an independent consultation lifecycle with status progr
 - **THEN** the following status transitions MUST be enforced:
   - `open` -> `ontvangen` (consulted department acknowledges receipt)
   - `ontvangen` -> `in_behandeling` (department starts working on the advice)
-  - `in_behandeling` -> `advies_uitgebracht` (department submits their advice)
-  - `advies_uitgebracht` -> `afgesloten` (case worker reviews and closes the consultation)
+  - `in_behandeling` -> `advice_given` (department submits their advice)
+  - `advice_given` -> `afgesloten` (case worker reviews and closes the consultation)
   - Any open status -> `ingetrokken` (case worker withdraws the consultation request)
 - **AND** backward transitions MUST NOT be allowed except by coordinator role
 
@@ -254,7 +254,7 @@ The system SHALL support structured document exchange, allowing both the request
 The system SHALL support structured consultation responses with a formal conclusion enum and optional conditions that flow back to the parent case.
 
 #### Scenario: Submit positive advice with conditions
-@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testAnAnswerOnAnOpenRequestWalksTheDeclaredSteps and tests/Unit/Service/ConsultationLifecycleTest.php::testAnAnswerKeepsItsTerms (phpunit): answering walks the request to the answered status and keeps the advice and its notes. Not tested: the conditions list, the response form and the notification with the advice summary. The tests use the stored status `advice_uitgebracht`, not the spec's `advies_uitgebracht`
+@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testAnAnswerOnAnOpenRequestWalksTheDeclaredSteps and tests/Unit/Service/ConsultationLifecycleTest.php::testAnAnswerKeepsItsTerms (phpunit): answering walks the request to the answered status and keeps the advice and its notes. Not tested: the conditions list, the response form and the notification with the advice summary. The tests use the stored status `advice_given`, not the spec's `advies_uitgebracht`
 - **GIVEN** consultation `ADV-2026-0015` asks "Is the building fire-safe?"
 - **WHEN** the Brandweer user submits their response
 - **THEN** the response form MUST include:
@@ -263,15 +263,19 @@ The system SHALL support structured consultation responses with a formal conclus
   - `voorwaarden`: list of conditions (enabled when `positief_met_voorwaarden` is selected), each with description and priority
   - `datum`: date the advice was given
   - `bijlagen`: uploaded advice documents
-- **AND** the consultation status MUST change to `advies_uitgebracht`
+- **AND** the consultation status MUST change to `advice_given`
 - **AND** the requesting case worker MUST receive a notification with the advice summary
 
 #### Scenario: Negative advice blocks case progression
-@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testOnlyAnUnansweredMandatoryRequestBlocks (phpunit). Spec drift: what blocks is a mandatory request that is not yet answered, closed or withdrawn, whatever the advice says; a negative advice does not itself hold the case, and the warning text "Negatief advies ontvangen van Brandweer" has no test. The spec needs a decision: block on the advice value too, or reword the scenario
-- **GIVEN** consultation `ADV-2026-0015` receives advice `negatief` with toelichting "Brandtrap ontbreekt"
+@e2e exclude covered by tests/Unit/Service/Consultation/ConsultationStatusRulesTest.php (a negative advice keeps blocking until acknowledged), tests/Unit/Service/Consultation/NegativeAdviceAcknowledgementTest.php and tests/Unit/Controller/NegativeAdviceControllerTest.php (phpunit); the case-page notice and action are manifest configuration over those routes
+- **GIVEN** consultation `ADV-2026-0015` is mandatory and receives advice `negative` with the explanation "Brandtrap ontbreekt"
 - **WHEN** the case worker views the parent case
 - **THEN** the case MUST display a warning: "Negatief advies ontvangen van Brandweer"
-- **AND** if the case type is configured to require positive advice for this consultation type, the case MUST NOT be progressable to the decision milestone until the negative advice is addressed
+- **AND** the case MUST NOT be progressable to the decision milestone until a case worker acknowledges the advice
+- **AND** acknowledging it ("Kennis genomen", `POST /api/consultations/{id}/acknowledge-negative-advice`) MUST record who and when (`negativeAdviceAcknowledgedBy`, `negativeAdviceAcknowledgedAt`) and release the case
+- **AND** an acknowledgement of a request that holds no unacknowledged negative advice MUST be refused
+- **AND** the case page MUST show a notice naming the advisory body, and a "Kennis genomen" action, only while a negative advice waits (`GET /api/cases/{caseId}/negative-advice` answers the waiting count and the advisory bodies)
+- **AND** that action (`POST /api/cases/{caseId}/negative-advice/acknowledge`) MUST acknowledge every waiting request on the case as the caller, and MUST be refused when none waits
 
 #### Scenario: Conditions from advice flow back as tasks on parent case
 - **GIVEN** consultation `ADV-2026-0015` has advice `positief_met_voorwaarden` with 3 conditions
@@ -284,7 +288,7 @@ The system SHALL support structured consultation responses with a formal conclus
 #### Scenario: Request clarification on advice
 - **GIVEN** consultation `ADV-2026-0015` has received advice that the case worker finds unclear
 - **WHEN** the case worker clicks "Verduidelijking vragen" on the consultation
-- **THEN** the consultation status MUST remain `advies_uitgebracht` (not revert to `in_behandeling`)
+- **THEN** the consultation status MUST remain `advice_given` (not revert to `in_behandeling`)
 - **AND** a clarification request MUST be sent as a comment on the consultation
 - **AND** the consulted department MUST receive a notification with the clarification question
 
@@ -423,7 +427,7 @@ The system SHALL support both parallel and sequential consultation patterns, as 
 - **GIVEN** case `ZAAK-2026-000123` has 3 mandatory consultations (Brandweer, Welstand, Milieu)
 - **WHEN** all 3 are created simultaneously
 - **THEN** all 3 MUST run independently with their own deadlines
-- **AND** the case MUST NOT progress to the decision milestone until ALL 3 have status `advies_uitgebracht`
+- **AND** the case MUST NOT progress to the decision milestone until ALL 3 have status `advice_given`
 - **AND** the case detail MUST show a summary: "Adviezen: 2/3 ontvangen"
 
 #### Scenario: Sequential consultation dependency
@@ -431,7 +435,7 @@ The system SHALL support both parallel and sequential consultation patterns, as 
 - **GIVEN** consultation "Milieuonderzoek" must complete before consultation "Bodemadvies" can start
 - **WHEN** the admin configures consultation types for the case type
 - **THEN** they MUST be able to define dependencies between consultation types
-- **AND** "Bodemadvies" MUST NOT be createable until "Milieuonderzoek" has status `advies_uitgebracht`
+- **AND** "Bodemadvies" MUST NOT be createable until "Milieuonderzoek" has status `advice_given`
 
 #### Scenario: Consultation summary view on case
 - **GIVEN** case `ZAAK-2026-000123` has 4 consultations (2 completed, 1 in progress, 1 not yet started)

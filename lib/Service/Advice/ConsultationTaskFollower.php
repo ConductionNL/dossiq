@@ -38,7 +38,7 @@ class ConsultationTaskFollower {
 	 *
 	 * @var list<string>
 	 */
-	private const FOLLOWED = ['advice_uitgebracht', 'withdrawn'];
+	private const FOLLOWED = ['advice_given', 'withdrawn'];
 
 	/**
 	 * Constructor.
@@ -57,7 +57,7 @@ class ConsultationTaskFollower {
 	/**
 	 * Follow a consultation's answer or withdrawal onto its task.
 	 *
-	 * `advice_uitgebracht` completes the task with outcome `received` and the
+	 * `advice_given` completes the task with outcome `received` and the
 	 * response notes as its result, by the acting user; `withdrawn` cancels
 	 * it. Every other status leaves the task as it is: `received` and
 	 * `in_handling` would claim it for whoever moved the row, who is not

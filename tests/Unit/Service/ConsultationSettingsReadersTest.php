@@ -335,9 +335,9 @@ class ConsultationSettingsReadersTest extends TestCase {
 
 		self::assertSame(
 			expected: [
-				['rowId' => 'cn-1', 'status' => 'advice_uitgebracht', 'notes' => 'Akkoord', 'outside' => false],
+				['rowId' => 'cn-1', 'status' => 'advice_given', 'notes' => 'Akkoord', 'outside' => false],
 				['rowId' => 'cn-2', 'status' => 'withdrawn', 'notes' => null, 'outside' => false],
-				['rowId' => 'cn-3', 'status' => 'advice_uitgebracht', 'notes' => 'Welstand: akkoord', 'outside' => true],
+				['rowId' => 'cn-3', 'status' => 'advice_given', 'notes' => 'Welstand: akkoord', 'outside' => true],
 			],
 			actual: $handed
 		);
@@ -365,7 +365,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$obligations = $this->createMock(ObligationService::class);
 		$obligations->method('idForSource')->willReturnMap([['cn-1', 'obligation-1']]);
-		$obligations->expects($this->once())->method('meet')->with('obligation-1', $this->stringContains(string: 'advice_uitgebracht'))->willReturn(true);
+		$obligations->expects($this->once())->method('meet')->with('obligation-1', $this->stringContains(string: 'advice_given'))->willReturn(true);
 		$obligations->expects($this->never())->method('withdraw');
 		$repository = new ConsultationRepository(settingsService: $settings, logger: $logger);
 		$service = new ConsultationService(
@@ -382,7 +382,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 
 		$answer = $service->submitResponse(consultationId: 'cn-1', response: ['advice' => 'positive', 'notes' => 'Brandtrap voldoet']);
 
-		self::assertSame(expected: 'advice_uitgebracht', actual: $answer['status']);
+		self::assertSame(expected: 'advice_given', actual: $answer['status']);
 	}//end testAnAnswerSettlesTheAdviceObligation()
 	/**
 	 * Whether a consultation was answered in the portal is the task reader's answer; without one it never was.

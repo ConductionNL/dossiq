@@ -67389,7 +67389,7 @@
 									"    pm.response.to.have.status(200);",
 									"});",
 									"pm.test(\"advice given\", function () {",
-									"    pm.expect(pm.response.json()).to.eql({id: pm.collectionVariables.get('flow_cn_1'), advice: 'positief_with_terms', status: 'advice_uitgebracht'});",
+									"    pm.expect(pm.response.json()).to.eql({id: pm.collectionVariables.get('flow_cn_1'), advice: 'positief_with_terms', status: 'advice_given'});",
 									"});"
 								]
 							}
@@ -67455,7 +67455,7 @@
 									"pm.test(\"the stored request\", function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_cn_1'));",
-									"    pm.expect(b.status).to.eql('advice_uitgebracht');",
+									"    pm.expect(b.status).to.eql('advice_given');",
 									"    pm.expect(b.advice).to.eql('positief_with_terms');",
 									"    pm.expect(b.notes).to.eql('Only with smoke detectors');",
 									"    pm.expect(b.terms).to.eql(['smoke detectors on every floor']);",
@@ -67531,8 +67531,8 @@
 									"pm.test(\"answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the refusal says: Invalid status transition: advice_uitgebracht -> withdrawn\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Invalid status transition: advice_uitgebracht -> withdrawn\");",
+									"pm.test(\"the refusal says: Invalid status transition: advice_given -> withdrawn\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Invalid status transition: advice_given -> withdrawn\");",
 									"});"
 								]
 							}

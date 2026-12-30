@@ -145,7 +145,7 @@ class ConsultationTaskReaderTest extends TestCase {
 		$this->assertSame(expected: 'open', actual: $rows->fromTask(task: $this->task(state: 'available', terminal: false), caseId: 'c')['status']);
 		$this->assertSame(expected: 'in_handling', actual: $rows->fromTask(task: $this->task(state: 'active', terminal: false), caseId: 'c')['status']);
 		$answered = $rows->fromTask(task: $this->task(state: 'completed', terminal: true), caseId: 'c');
-		$this->assertSame(expected: 'advice_uitgebracht', actual: $answered['status']);
+		$this->assertSame(expected: 'advice_given', actual: $answered['status']);
 		$withdrawn = $rows->fromTask(task: $this->task(state: 'cancelled', terminal: true), caseId: 'c');
 		$this->assertSame(expected: 'withdrawn', actual: $withdrawn['status']);
 
@@ -155,7 +155,7 @@ class ConsultationTaskReaderTest extends TestCase {
 		$this->assertSame(expected: '2026-11-12T10:00:00+00:00', actual: $closed['closedAt']);
 
 		$blank = $rows->fromTask(task: $this->task(state: 'completed', terminal: true, metadata: ['processedAt' => ' ']), caseId: 'c');
-		$this->assertSame(expected: 'advice_uitgebracht', actual: $blank['status']);
+		$this->assertSame(expected: 'advice_given', actual: $blank['status']);
 		$this->assertNull(actual: $blank['closedAt']);
 
 		$openWithDate = $rows->fromTask(task: $this->task(state: 'available', terminal: false, metadata: ['processedAt' => '2026-11-12']), caseId: 'c');

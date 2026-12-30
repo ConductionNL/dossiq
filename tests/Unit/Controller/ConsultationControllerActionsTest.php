@@ -358,13 +358,13 @@ final class ConsultationControllerActionsTest extends TestCase {
 		$this->signIn(uid: 'bert');
 		$this->body = (string)json_encode(['advice' => 'positive']);
 		$this->consultationService->method('submitResponse')->willThrowException(
-			new HookStoppedException('No transition allows moving "status" from "open" to "advice_uitgebracht"', ['error' => 'lifecycle'])
+			new HookStoppedException('No transition allows moving "status" from "open" to "advice_given"', ['error' => 'lifecycle'])
 		);
 
 		$refused = $this->controller()->submitResponse(id: 'c-1');
 		self::assertSame(expected: Http::STATUS_CONFLICT, actual: $refused->getStatus());
 		self::assertSame(
-			expected: ['error' => 'No transition allows moving "status" from "open" to "advice_uitgebracht"'],
+			expected: ['error' => 'No transition allows moving "status" from "open" to "advice_given"'],
 			actual: $refused->getData()
 		);
 	}//end testALifecycleRefusalIsAConflict()
@@ -379,7 +379,7 @@ final class ConsultationControllerActionsTest extends TestCase {
 		$this->body = (string)json_encode(['advice' => 'positief', 'answeredOutside' => true]);
 		$this->consultationService->expects(self::once())->method('submitResponse')
 			->with(consultationId: 'c-1', response: ['advice' => 'positief'])
-			->willReturn(['id' => 'c-1', 'status' => 'advice_uitgebracht']);
+			->willReturn(['id' => 'c-1', 'status' => 'advice_given']);
 
 		self::assertSame(Http::STATUS_OK, $this->controller()->submitResponse(id: 'c-1')->getStatus());
 	}//end testSubmitResponseDropsAnsweredOutside()

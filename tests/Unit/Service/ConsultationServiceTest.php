@@ -109,6 +109,7 @@ interface ConsultationObjectServiceStub {
  */
 #[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligationSettlement::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
@@ -632,7 +633,7 @@ class ConsultationServiceTest extends TestCase {
 
 		$consultations = [
 			['id' => 'c1', 'mandatory' => true,  'status' => 'open'],
-			['id' => 'c2', 'mandatory' => true,  'status' => 'advice_uitgebracht'],
+			['id' => 'c2', 'mandatory' => true,  'status' => 'advice_given'],
 			['id' => 'c3', 'mandatory' => false, 'status' => 'open'],
 			['id' => 'c4', 'mandatory' => true,  'status' => 'closed'],
 		];
@@ -968,9 +969,9 @@ class ConsultationServiceTest extends TestCase {
 
 		$result = $this->service->submitResponse(consultationId: 'con-uuid', response: ['advice' => 'positive', 'notes' => 'No objection']);
 
-		$this->assertSame(expected: 'advice_uitgebracht', actual: $result['status']);
+		$this->assertSame(expected: 'advice_given', actual: $result['status']);
 		$this->assertSame(
-			expected: ['received', 'in_handling', 'advice_uitgebracht'],
+			expected: ['received', 'in_handling', 'advice_given'],
 			actual: array_map(static fn (ObjectPatch $patch): string => (string)$patch->data['status'], $objectService->patches)
 		);
 		$this->assertSame(expected: ['status' => 'received'], actual: $objectService->patches[0]->data);

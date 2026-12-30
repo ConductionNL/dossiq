@@ -89,7 +89,7 @@ class ConsultationTaskFollowerTest extends TestCase {
 	public function testAnAnsweredConsultationCompletesItsTask(): void {
 		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
 
-		$followed = $follower->follow(rowId: ' cn-1 ', update: ['advice' => 'positive', 'notes' => 'Akkoord', 'status' => 'advice_uitgebracht']);
+		$followed = $follower->follow(rowId: ' cn-1 ', update: ['advice' => 'positive', 'notes' => 'Akkoord', 'status' => 'advice_given']);
 
 		$this->assertTrue(condition: $followed);
 		$this->assertSame(
@@ -106,7 +106,7 @@ class ConsultationTaskFollowerTest extends TestCase {
 	public function testAnAnswerFromTheCaseLinkIsClosedByDossiq(): void {
 		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
 
-		$followed = $follower->follow(rowId: 'cn-1', update: ['notes' => 'Welstand: akkoord', 'status' => 'advice_uitgebracht'], response: ['answeredOutside' => true]);
+		$followed = $follower->follow(rowId: 'cn-1', update: ['notes' => 'Welstand: akkoord', 'status' => 'advice_given'], response: ['answeredOutside' => true]);
 
 		$this->assertTrue(condition: $followed);
 		$this->assertSame(expected: [['closeBySystem' => ['taskId' => 'task-1', 'outcome' => 'received']]], actual: $verbs->getArrayCopy());
@@ -124,7 +124,7 @@ class ConsultationTaskFollowerTest extends TestCase {
 	public function testAnAnsweredConsultationWithoutNotesOrUser(): void {
 		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1'], uid: null);
 
-		$follower->follow(rowId: 'cn-1', update: ['status' => 'advice_uitgebracht', 'notes' => ' ']);
+		$follower->follow(rowId: 'cn-1', update: ['status' => 'advice_given', 'notes' => ' ']);
 
 		$this->assertNull(actual: $verbs[0]['complete']['resultText']);
 		$this->assertNull(actual: $verbs[0]['complete']['actor']);

@@ -4681,7 +4681,7 @@
       "consultation": {
         "slug": "consultation",
         "icon": "CommentQuestionOutline",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "x-schema-org": "schema:AskAction",
         "title": "Consultation",
         "description": "Inter-departmental consultation (adviesaanvraag): a first-class entity linked to a parent case with its own lifecycle, structured response, and deadline enforcement per Awb 3:5-3:9",
@@ -4750,7 +4750,7 @@
               "open",
               "received",
               "in_handling",
-              "advice_uitgebracht",
+              "advice_given",
               "closed",
               "withdrawn"
             ],
@@ -4852,12 +4852,12 @@
                 "from": [
                   "in_handling"
                 ],
-                "to": "advice_uitgebracht",
+                "to": "advice_given",
                 "description": "Department submits their formal advice."
               },
               "close": {
                 "from": [
-                  "advice_uitgebracht"
+                  "advice_given"
                 ],
                 "to": "closed",
                 "description": "Case worker reviews and closes the consultation."

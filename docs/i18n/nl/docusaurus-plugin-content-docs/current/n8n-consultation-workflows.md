@@ -91,7 +91,7 @@ Wordt direct aangeroepen door Dossiq wanneer een adviesaanvraag wordt aangemaakt
 - Dossiq levert de `responseToken` EENMALIG aan (opgeslagen als SHA-256-hash); de workflow logt de token in platte tekst NERGENS.
 - De webhook zelf is aan de kant van n8n niet geauthenticeerd, maar de validatienode weigert payloads zonder `responseToken`/`responseUrl`, zodat een kwaadwillende aanroeper geen lege e-mail kan laten versturen.
 - De token verloopt zodra `consultation.status == afgesloten` of na 90 dagen, wat het eerst komt.
-- Endpoint `POST /consultation/respond/{token}` accepteert `adviceDocument` (multipart) + `adviceOutcome` (`positief|voorwaarden|negatief`) + `notes` en zet de status op `advies_uitgebracht`.
+- Endpoint `POST /consultation/respond/{token}` accepteert `adviceDocument` (multipart) + `adviceOutcome` (`positief|voorwaarden|negatief`) + `notes` en zet de status op `advice_given`.
 
 ## 3. `consultation-bottleneck-detection.json`
 

@@ -238,7 +238,7 @@ class ConsultationAccessGuard implements ConsultationAccessGuardInterface {
 			);
 		}
 
-		return new ConsultationAccess(error: null, consultation: $consultation);
+		return new ConsultationAccess(error: null, consultation: $consultation, uid: $user->getUID());
 	}//end authorize()
 
 	/**
