@@ -1,4 +1,4 @@
-/**
+/*!
  * File a case, after asking whether one like it already exists.
  *
  * Registered as the `new-case` action's `createOverride`, so it owns the persist

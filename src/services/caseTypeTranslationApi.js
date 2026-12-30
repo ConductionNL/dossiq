@@ -1,4 +1,4 @@
-/**
+/*!
  * OpenRegister translation client for a case type's labels.
  *
  * The engine is OpenRegister's (ADR-022). dossiq declares which properties are
@@ -43,6 +43,7 @@
  *
  * @spec openspec/specs/case-configuration-i18n/spec.md
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 

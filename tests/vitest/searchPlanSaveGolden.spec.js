@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden test for recording a Woo search plan: what is asked, kept, announced
  * and said, recorded before save was split.
  *

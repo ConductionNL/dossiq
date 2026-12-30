@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/**
+/*!
  * Git merge driver for the l10n catalogues.
  *
  * WHY THIS EXISTS

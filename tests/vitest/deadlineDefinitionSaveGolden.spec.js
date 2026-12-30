@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden test for saving a term definition in the Deadline definitions tab:
  * the requests, in order, and what the tab does after, with the clock frozen.
  *

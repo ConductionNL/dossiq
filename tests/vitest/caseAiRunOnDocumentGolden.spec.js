@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden test for runFeatureOnDocument: what is asked and what comes back or is
  * thrown, for every reference and every answer, recorded before it was split.
  *
