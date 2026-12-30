@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * An assessment in a bulk upsert that carries `id`, `uuid` or `@self` is
@@ -35,7 +36,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
 #[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assessment\PartlyPublicRows::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
 #[UsesClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
 #[UsesClass(\OCA\Dossiq\Review\OutstandingDocuments::class)]

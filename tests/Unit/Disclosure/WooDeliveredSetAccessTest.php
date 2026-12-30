@@ -28,6 +28,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -38,7 +39,7 @@ use RuntimeException;
  * @spec openspec/specs/woo-review-triage/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class WooDeliveredSetAccessTest extends TestCase {

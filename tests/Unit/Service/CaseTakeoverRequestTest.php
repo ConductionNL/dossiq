@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The pull: who is asked, what is recorded, and what is refused.
@@ -53,7 +54,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Service\Custody\CaseTakeoverRequest::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\CaseCustodyChain::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
 #[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskPayload::class)]

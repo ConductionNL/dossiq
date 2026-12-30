@@ -30,6 +30,7 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -44,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  */
 #[CoversClass(\OCA\Dossiq\Repair\RebindCasesOffTheBasisFlow::class)]
 #[UsesClass(\OCA\Dossiq\Repair\FlowRebindRun::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class RebindCasesOffTheBasisFlowGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

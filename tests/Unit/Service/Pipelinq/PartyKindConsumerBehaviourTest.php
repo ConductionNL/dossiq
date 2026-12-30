@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Which party kinds a case type offers, where that answer came from, and how
@@ -32,7 +33,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Dossiq\Service\Pipelinq\PartyKindConsumer::class)]
 #[UsesClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\People\PartyVocabulary::class)]
 class PartyKindConsumerBehaviourTest extends TestCase {
 

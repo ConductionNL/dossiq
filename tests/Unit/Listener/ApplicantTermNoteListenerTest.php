@@ -36,6 +36,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -51,8 +52,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\CaseTypeReader::class)]
-#[UsesClass(\OCA\Dossiq\Service\Archival\ReadsConfiguredRows::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Archival\ReadsConfiguredRows::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]

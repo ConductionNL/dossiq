@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The lookup reads the configured register, keeps only definitions valid
@@ -42,7 +43,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class TermDefinitionsLookupTest extends TestCase {

@@ -39,6 +39,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -347,10 +348,10 @@ class DsoControllerRequestStub implements IRequest {
  */
 #[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SignedInCaller::class)]
-#[UsesClass(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Dso\DsoDoorsturenNotifier::class)]
 #[UsesClass(\OCA\Dossiq\Service\Dso\DsoObjectRepository::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CooperationRequestActions::class)]

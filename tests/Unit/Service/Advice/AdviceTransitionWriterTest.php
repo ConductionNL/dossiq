@@ -31,6 +31,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The write of an advice request's transition.
@@ -38,7 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Dossiq\Service\Advice\AdviceTransitionWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\InternalWriteMarker::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class AdviceTransitionWriterTest extends TestCase {
 
 	/**

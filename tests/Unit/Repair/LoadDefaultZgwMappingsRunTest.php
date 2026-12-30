@@ -26,6 +26,7 @@ use OCA\Dossiq\Repair\LoadDefaultZgwMappings;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -40,7 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @spec openspec/specs/zgw-api-mapping/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Repair\LoadDefaultZgwMappings::class)]
-#[UsesClass(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
+#[UsesTrait(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\DefaultTestConsumers::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\DefaultNotificationChannels::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]

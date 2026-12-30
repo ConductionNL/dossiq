@@ -37,6 +37,7 @@ use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -51,7 +52,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Support\AskedItems::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\PortalTaskOfRequest::class)]
 #[UsesClass(\OCA\Dossiq\Service\AanvullingsverzoekResolutionService::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\AanvullingAnswerRun::class)]

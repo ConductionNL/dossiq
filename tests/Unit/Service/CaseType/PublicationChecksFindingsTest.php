@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Unit tests for the findings and warnings of PublicationChecks.
@@ -54,7 +55,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
 #[UsesClass(\OCA\Dossiq\Service\UnreadTriggerService::class)]

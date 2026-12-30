@@ -24,9 +24,10 @@ use RuntimeException;
 use ZipArchive;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class AuditPacketBuilderTest extends TestCase {
 

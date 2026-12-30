@@ -20,6 +20,7 @@ use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -27,7 +28,7 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 #[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class WooCaseLedgerTest extends TestCase {

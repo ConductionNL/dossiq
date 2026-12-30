@@ -32,6 +32,7 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Tests for NoticeOfDefaultRows when a read fails or a schema is not set.
@@ -40,7 +41,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Service\Term\NoticeOfDefaultRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\NoticeListRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\Money\PayoutReader::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class NoticeOfDefaultRowsFailuresTest extends TestCase {
 

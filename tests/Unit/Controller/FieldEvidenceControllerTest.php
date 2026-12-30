@@ -42,6 +42,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -49,7 +50,7 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for FieldEvidenceController.
  */
 #[UsesClass(\OCA\Dossiq\Controller\EvidenceCaptureRun::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[CoversClass(\OCA\Dossiq\Controller\FieldEvidenceController::class)]
 class FieldEvidenceControllerTest extends TestCase {
 

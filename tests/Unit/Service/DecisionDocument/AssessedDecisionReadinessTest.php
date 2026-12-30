@@ -33,13 +33,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PublicationReadiness::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CaseReadAndPatch::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assessment\DocumentSearchOutcome::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink::class)]
 class AssessedDecisionReadinessTest extends TestCase {

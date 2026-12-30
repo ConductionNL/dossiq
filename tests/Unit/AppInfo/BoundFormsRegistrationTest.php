@@ -53,6 +53,7 @@ use OCP\Notification\IManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -74,7 +75,7 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 #[UsesClass(\OCA\Dossiq\Service\Intake\IntakeFormBinding::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\IntakeRequirements::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseFieldWriter::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class BoundFormsRegistrationTest extends TestCase {

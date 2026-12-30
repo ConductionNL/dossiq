@@ -16,16 +16,16 @@ use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A done step does nothing, a missing OpenRegister is reported, otherwise the
  * work runs with the object service.
  */
-#[CoversClass(\OCA\Dossiq\Repair\Support\RunsOnceWithObjectService::class)]
-#[UsesClass(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
+#[CoversTrait(\OCA\Dossiq\Repair\Support\RunsOnceWithObjectService::class)]
+#[UsesTrait(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
 final class RunsOnceWithObjectServiceTest extends TestCase {
 
 	/**

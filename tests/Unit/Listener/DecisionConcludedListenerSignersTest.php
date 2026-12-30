@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -54,7 +55,7 @@ interface SignersObjectServiceStub {
 #[CoversClass(\OCA\Dossiq\Listener\DecisionConcludedListener::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\WaitingRunResumer::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DecisionConcludedListenerSignersTest extends TestCase {
 

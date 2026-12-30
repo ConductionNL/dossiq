@@ -79,6 +79,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * In-memory ObjectService fake.
@@ -243,7 +244,7 @@ class FakeObjectService {
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionMoves::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]

@@ -15,13 +15,13 @@ use OCA\Dossiq\Service\Support\NamesTheSessionUser;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A signed-in user answers its uid; without one 'system' or ''.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\Support\NamesTheSessionUser::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\NamesTheSessionUser::class)]
 final class NamesTheSessionUserTest extends TestCase {
 
 	/**

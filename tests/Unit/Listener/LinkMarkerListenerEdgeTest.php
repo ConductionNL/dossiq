@@ -17,6 +17,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -26,10 +27,10 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
 #[UsesClass(\OCA\Dossiq\Listener\LinkMarkerRun::class)]
-#[UsesClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\LinkMarkerRule::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\LinkMarkerRuleReader::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class LinkMarkerListenerEdgeTest extends TestCase {
 
 	/**

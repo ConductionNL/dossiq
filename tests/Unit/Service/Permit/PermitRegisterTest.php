@@ -30,6 +30,7 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * An object service that records whether each call ran as the system.
@@ -62,7 +63,7 @@ class SystemRecordingRegister extends InMemoryRegister {
  *
  */
 #[CoversClass(\OCA\Dossiq\Service\Permit\PermitRegister::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PermitRegisterTest extends TestCase {
 

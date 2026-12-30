@@ -37,6 +37,7 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * REQ-WDS-001 and REQ-WDS-002 through OutcomePublisher::publish() and withdraw(), over a real store.
@@ -47,7 +48,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationSources::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\CatalogTransport::class)]

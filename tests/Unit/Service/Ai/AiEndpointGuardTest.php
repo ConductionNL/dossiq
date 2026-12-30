@@ -48,6 +48,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Ai;
 use OCA\Dossiq\Service\Ai\AiEndpointGuard;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -58,7 +59,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Service\Ai\AiEndpointGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Outbound\HostResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
-#[UsesClass(\OCA\Dossiq\Support\SuppressesWarnings::class)]
+#[UsesTrait(\OCA\Dossiq\Support\SuppressesWarnings::class)]
 class AiEndpointGuardTest extends TestCase {
 
 	private AiEndpointGuard $guard;

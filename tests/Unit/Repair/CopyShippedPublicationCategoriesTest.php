@@ -27,6 +27,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -35,7 +36,7 @@ use Psr\Log\NullLogger;
  */
 #[CoversClass(\OCA\Dossiq\Repair\CopyShippedPublicationCategories::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class CopyShippedPublicationCategoriesTest extends TestCase {
 
 	/**

@@ -49,6 +49,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -68,7 +69,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CollectionCaseLinks::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Listener\AcknowledgementOnCreateListener::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]

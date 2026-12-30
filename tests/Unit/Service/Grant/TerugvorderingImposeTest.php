@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Imposing a draft recovery.
@@ -38,7 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Dossiq\Service\Grant\TerugvorderingService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class TerugvorderingImposeTest extends TestCase {
 

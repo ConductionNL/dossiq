@@ -30,6 +30,7 @@ use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -41,7 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DisclosureDeliveredSetVerifierTest extends TestCase {
 

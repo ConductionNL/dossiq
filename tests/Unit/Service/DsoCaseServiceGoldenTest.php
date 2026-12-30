@@ -46,6 +46,7 @@ use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Golden test for DsoCaseService.
@@ -56,7 +57,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Service\Intake\IntakeSourceRecords::class)]
 #[CoversClass(\OCA\Dossiq\Service\Support\AssigneeOrAdminGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]

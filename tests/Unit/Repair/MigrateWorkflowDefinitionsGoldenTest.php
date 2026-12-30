@@ -33,6 +33,7 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -50,7 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateLabels::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateShape::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]

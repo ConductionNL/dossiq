@@ -31,6 +31,7 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -40,7 +41,7 @@ use ReflectionMethod;
  *
  * @spec openspec/specs/case-status-machinery/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob::class)]
 #[CoversClass(\OCA\Dossiq\BackgroundJob\SilenceSweepCursor::class)]

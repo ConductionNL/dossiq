@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * A transfer that cannot be read stays not found, and a failing addressee write
@@ -38,7 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Dossiq\Service\DoorverbindingService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class DoorverbindingServiceCoverageTest extends TestCase {
 
 	/**

@@ -59,6 +59,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -77,7 +78,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\Dossiq\Listener\ReportGroupingOnCreateListener::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Listener\CreatedCase::class)]
 #[UsesClass(\OCA\Dossiq\Listener\IntakeObligationListener::class)]

@@ -31,6 +31,7 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,8 +39,8 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\FindsFilesById::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\FindsFilesById::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DisclosureCaseDocumentsTest extends TestCase {
 

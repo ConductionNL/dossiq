@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * No steps, no target schema, an unconfigured schema, no OpenRegister, a
@@ -40,7 +41,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Dossiq\Service\Relation\OutcomeCascade::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\CascadeRun::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class OutcomeCascadeRefusalTest extends TestCase {
 
 	/**

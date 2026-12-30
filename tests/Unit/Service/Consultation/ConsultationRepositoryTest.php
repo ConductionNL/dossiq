@@ -32,13 +32,14 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Each query, its scope, and the answers without OpenRegister or configuration.
  *
  */
 #[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\ConfigurationImport::class)]

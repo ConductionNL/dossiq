@@ -42,6 +42,7 @@ use OCP\Files\IRootFolder;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -59,7 +60,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
 #[UsesClass(\OCA\Dossiq\Review\OutstandingDocuments::class)]

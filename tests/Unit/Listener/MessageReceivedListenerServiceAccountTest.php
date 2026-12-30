@@ -43,6 +43,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -54,7 +55,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Email\UnmatchedMailIntake::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\IntakeLog::class)]
 #[UsesClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\EventGetters::class)]

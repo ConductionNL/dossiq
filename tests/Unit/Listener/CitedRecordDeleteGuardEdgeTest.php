@@ -18,6 +18,7 @@ use OCP\EventDispatcher\Event;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -28,7 +29,7 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\Dossiq\Listener\CitedRecordDeleteGuard::class)]
 #[UsesClass(\OCA\Dossiq\Listener\CitationCount::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CitedRecordDeleteGuardEdgeTest extends TestCase {
 

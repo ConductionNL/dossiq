@@ -50,6 +50,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -65,8 +66,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[CoversClass(\OCA\Dossiq\Repair\SeedContributedCaseTypes::class)]
 #[UsesClass(\OCA\Dossiq\Contribution\CaseTypeContributionRegistry::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
-#[UsesClass(\OCA\Dossiq\Tests\Support\InMemoryRegister::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SeedContributedCaseTypesTest extends TestCase {
 

@@ -27,8 +27,9 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -38,8 +39,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/bezwaar-hearing/spec.md
  */
-#[CoversClass(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
-#[UsesClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
+#[UsesTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\SerialisedObject::class)]
 class ObjectUpdatePayloadStatusEntryTest extends TestCase {
 

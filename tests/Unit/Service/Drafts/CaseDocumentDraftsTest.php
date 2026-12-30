@@ -40,11 +40,12 @@ use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 #[CoversClass(\OCA\Dossiq\Service\Drafts\CaseDocumentDrafts::class)]
 #[UsesClass(\OCA\Dossiq\Service\Drafts\CaseDraftData::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]

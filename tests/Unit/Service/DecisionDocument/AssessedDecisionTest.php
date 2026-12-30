@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Object service stub for WOO decision tests (OpenRegister object-first signature).
@@ -96,7 +97,7 @@ interface WOODecisionObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PublicationReadiness::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosurePublicationSummary::class)]
 #[UsesClass(\OCA\Dossiq\Service\AssembledDecision::class)]

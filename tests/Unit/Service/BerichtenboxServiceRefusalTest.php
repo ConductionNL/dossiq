@@ -52,7 +52,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  */
 #[CoversClass(\OCA\Dossiq\Service\BerichtenboxService::class)]
-#[UsesClass(\OCA\Dossiq\Service\BerichtenboxAdapter\BerichtenboxAdapterInterface::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Timeline\CaseTimeline::class)]
 #[UsesClass(\OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal::class)]

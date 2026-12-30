@@ -40,6 +40,7 @@ use OCA\Integriq\Event\IntakeMessageRoutedEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -107,7 +108,7 @@ interface ChannelIntakeObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\Email\IntakeLog::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Timeline\CaseTimeline::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\MessageFacts::class)]
 #[UsesClass(\OCA\Dossiq\Service\CommunicationChannel::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\EventGetters::class)]

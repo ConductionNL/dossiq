@@ -39,11 +39,12 @@ use OCP\Migration\IOutput;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\Dossiq\Repair\ArmTermijnEngineTimers::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermService::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermTimerService::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]

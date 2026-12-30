@@ -33,6 +33,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
@@ -46,7 +47,7 @@ use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar::class)]
 #[CoversClass(\OCA\Dossiq\Review\PagesSeen::class)]
 #[UsesClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
-#[UsesClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
 #[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]

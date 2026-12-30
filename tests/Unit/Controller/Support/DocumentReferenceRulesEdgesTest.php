@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -38,7 +39,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
-#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[UsesClass(\OCA\Dossiq\Controller\EioDocument::class)]
 #[UsesClass(\OCA\Dossiq\Controller\EioRelationLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\RelationSearch::class)]

@@ -23,14 +23,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The case seam answers null, [] or false where the store or the entry is not there.
  *
  */
 #[CoversClass(\OCA\Dossiq\Service\Obligations\IntakeObligationCase::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 final class IntakeObligationCaseCoverageTest extends TestCase {
 
 	/**

@@ -30,13 +30,14 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Each readiness item reads its own fact, and a failing read is reported, not thrown.
  *
  */
 #[CoversClass(\OCA\Dossiq\Service\Setup\FirstRunReadiness::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Setup\ShippedManifestCache::class)]
 class FirstRunReadinessTest extends TestCase {

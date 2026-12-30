@@ -62,6 +62,7 @@ use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -76,7 +77,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Controller\Support\RedactionAssistActs::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\TermExtensionActs::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LetterDays::class)]
-#[UsesClass(\OCA\Dossiq\Tests\Support\DeclaredCaseAccess::class)]
 #[UsesClass(\OCA\Dossiq\Service\Notification\RequesterNoticeSender::class)]
 #[UsesClass(\OCA\Dossiq\Service\Notification\CaseNoticeLog::class)]
 #[UsesClass(\OCA\Dossiq\Service\Notification\PortalInboxChannel::class)]
@@ -104,7 +104,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermEndRoll::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]

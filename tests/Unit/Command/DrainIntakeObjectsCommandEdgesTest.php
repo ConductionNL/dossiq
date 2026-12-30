@@ -32,6 +32,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -41,7 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 #[CoversClass(\OCA\Dossiq\Command\DrainIntakeObjectsCommand::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\IntakeObjectDrain::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Command\PortalDrainCalls::class)]
 #[UsesClass(\OCA\Dossiq\Command\PortalDrainSetup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]

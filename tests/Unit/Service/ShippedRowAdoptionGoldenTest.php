@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * What adopt(), adoptOverLocalChange() and refreshRows() answer, write and log, per case.
@@ -46,7 +47,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Starter\ShippedLedgerTargets::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\ShippedRowShape::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\InstalledSetVersions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]

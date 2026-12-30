@@ -41,13 +41,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every declared schema has a surface, or a reason-bearing allowlist entry.
  */
-#[CoversClass(\OCA\Dossiq\Tests\Unit\Architecture\SchemaSurfaceScanner::class)]
 class SchemaHasSurfaceTest extends TestCase {
 	/**
 	 * The repository root.

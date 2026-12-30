@@ -24,6 +24,7 @@ use OCA\Dossiq\Repair\RetiredActionReport;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,7 +34,7 @@ use RuntimeException;
  * read without RBAC under the system identity; an unreadable type is logged.
  */
 #[CoversClass(\OCA\Dossiq\Repair\RetiredActionReport::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class RetiredActionReportListingTest extends TestCase {
 	public function testEveryActionOfARetiredTypeIsNamedWithItsReason(): void {
