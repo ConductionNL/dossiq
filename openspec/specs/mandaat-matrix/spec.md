@@ -164,7 +164,7 @@ The `EscalatieApprovalService` SHALL allow the resolved mandaathouder to approve
 decision and logging usage) or reject (cancelling) an open escalation, recording the outcome.
 
 #### Scenario: Approval executes the decision and logs usage
-
+@e2e exclude covered in part by tests/Unit/Service/Mandate/MandateDecisionsTest.php::testApprovalByAHolderCompletesTheTask and ::testAnApproverWithoutTheMandateChangesNothing and tests/Unit/Listener/MandateDecisionUseListenerTest.php::testAnApprovedMandateDecisionRecordsTheUse (phpunit): the approver's mandate is checked again before anything happens, a holder's approval completes the escalated decision task as approved, and the completed approval records the use attributed to the approver. Spec drift: nothing notifies the original initiator
 - GIVEN an open escalation routed to Hoofd VV for a €250.000 vergunning
 - WHEN the mandaathouder calls approve via `POST /api/mandate/escalatie/{id}/approve`
 - THEN the service SHALL re-check that the approver holds the mandate
@@ -445,6 +445,7 @@ The admin panel SHALL allow managing the role hierarchy and person-to-role assig
 waarnemer assignments, with referential-integrity guards.
 
 #### Scenario: Role deletion blocked when referenced
+@e2e exclude covered by tests/Unit/Service/Mandaat/MandaatRegistryServiceTest.php::testRefusesARoleReferencedByAMandaat, ::testRefusesARoleWithAnOpenEndedAssignment, ::testAFutureEndDateStillBlocksDeletion and ::testReportsBothBlockerKinds (phpunit)
 
 - GIVEN an OrganisatieRol referenced by a Mandaat or an active MedewerkerRolToewijzing
 - WHEN an admin attempts to delete it
