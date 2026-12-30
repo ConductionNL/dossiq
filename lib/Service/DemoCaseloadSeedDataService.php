@@ -91,7 +91,8 @@ class DemoCaseloadSeedDataService implements DemoCaseloadSeedDataServiceInterfac
 	 * operator who just asked for this, so "nothing happened" must never be
 	 * presentable as success.
 	 *
-	 * @param DateTimeImmutable|null $now The clock, injectable for tests.
+	 * @param DateTimeImmutable|null $now  The clock, injectable for tests.
+	 * @param string|null            $file A caseload file in the same format, instead of the shipped one.
 	 *
 	 * @return array{cases: integer, tasks: integer, skipped: integer} What was created.
 	 *
@@ -100,9 +101,9 @@ class DemoCaseloadSeedDataService implements DemoCaseloadSeedDataServiceInterfac
 	 * @spec openspec/specs/dossiq-app-scaffold/spec.md
 	 */
 	#[Override]
-	public function seed(?DateTimeImmutable $now = null): array {
+	public function seed(?DateTimeImmutable $now = null, ?string $file = null): array {
 		$now = ($now ?? new DateTimeImmutable('today'));
-		$seed = $this->readSeedFile();
+		$seed = $this->readSeedFile(path: ($file ?? (__DIR__ . self::SEED_FILE)));
 		$objectService = $this->gateway->objectService();
 
 		return $this->gateway->asSystem(
@@ -456,14 +457,15 @@ class DemoCaseloadSeedDataService implements DemoCaseloadSeedDataServiceInterfac
 	}//end offset()
 
 	/**
-	 * Read and decode the shipped dataset.
+	 * Read and decode a caseload dataset, the shipped one by default.
+	 *
+	 * @param string $path The dataset file.
 	 *
 	 * @return array The decoded dataset.
 	 *
 	 * @throws RuntimeException When the file is missing or not valid JSON.
 	 */
-	private function readSeedFile(): array {
-		$path = (__DIR__ . self::SEED_FILE);
+	private function readSeedFile(string $path): array {
 		if (is_file($path) === false) {
 			throw new RuntimeException('The demo caseload dataset is missing: ' . $path);
 		}

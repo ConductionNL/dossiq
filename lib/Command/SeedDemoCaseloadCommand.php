@@ -79,6 +79,12 @@ class SeedDemoCaseloadCommand extends Command {
 				shortcut: null,
 				mode: InputOption::VALUE_NONE,
 				description: 'Report what is already in the register and create nothing.'
+			)
+			->addOption(
+				name: 'file',
+				shortcut: null,
+				mode: InputOption::VALUE_REQUIRED,
+				description: 'Seed the cases of this file (same format as lib/Settings/demo_caseload_seed_data.json) instead of the shipped ones.'
 			);
 	}//end configure()
 
@@ -102,10 +108,14 @@ class SeedDemoCaseloadCommand extends Command {
 		}
 
 		$verifyOnly = (bool)$input->getOption('verify-only');
+		$file       = $input->getOption('file');
+		if (is_string($file) === false || $file === '') {
+			$file = null;
+		}
 
 		try {
 			if ($verifyOnly === false) {
-				$this->seed(output: $output);
+				$this->seed(output: $output, file: $file);
 			}
 
 			$buckets = $this->report->buckets();
@@ -150,11 +160,12 @@ class SeedDemoCaseloadCommand extends Command {
 	 * Seed the caseload and print what was created.
 	 *
 	 * @param OutputInterface $output Console output.
+	 * @param string|null     $file   A caseload file instead of the shipped one.
 	 *
 	 * @return void
 	 */
-	private function seed(OutputInterface $output): void {
-		$result = $this->seeder->seed();
+	private function seed(OutputInterface $output, ?string $file): void {
+		$result = $this->seeder->seed(file: $file);
 		$output->writeln('<info>dossiq:demo:seed done</info>');
 		$output->writeln('  cases created = ' . $result['cases']);
 		$output->writeln('  tasks created = ' . $result['tasks']);
