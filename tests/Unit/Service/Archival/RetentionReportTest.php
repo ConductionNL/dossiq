@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Archival;
 
+use DateTimeImmutable;
 use OCA\Dossiq\Controller\RetentionReportController;
 use OCA\Dossiq\Kernel\Contracts\ReportingAudienceInterface;
 use OCA\Dossiq\Kernel\Contracts\RetentionReportInterface;
