@@ -36,6 +36,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\SettledTermMarks::class)]
 class CaseDeadlineMirrorTest extends TestCase {
 
 	/**

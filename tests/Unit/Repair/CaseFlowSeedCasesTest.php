@@ -25,11 +25,13 @@ use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedCases::class)]
 #[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedRun::class)]
+#[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedIndex::class)]
 class CaseFlowSeedCasesTest extends TestCase {
 
 	/**
