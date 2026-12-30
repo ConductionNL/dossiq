@@ -185,10 +185,19 @@ class ShippedObjectPropertyTypeTest extends TestCase {
 		// here, never the authority.
 		$effective = $this->schemasOf(configuration: $this->configurations[self::EFFECTIVE]);
 
+		$shippedRegisters = (array)($this->configurations[self::EFFECTIVE]['components']['registers'] ?? []);
+
 		foreach ($this->configurations as $where => $configuration) {
 			$snapshot = $this->schemasOf(configuration: $configuration);
 			foreach ((array)($configuration['components']['objects'] ?? []) as $object) {
 				if (is_array($object) === false) {
+					continue;
+				}
+
+				// A seed for another app's register (a report template) is
+				// checked by the app that owns that register's schemas.
+				$registerSlug = (string)($object['@self']['register'] ?? '');
+				if ($registerSlug !== '' && isset($shippedRegisters[$registerSlug]) === false) {
 					continue;
 				}
 
