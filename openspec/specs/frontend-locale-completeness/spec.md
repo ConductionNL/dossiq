@@ -22,6 +22,8 @@ translation key. Dutch text MUST NOT be used directly as a translation key.
 - **THEN** the call MUST use an English source key instead (e.g. `t('dossiq', 'Closed')`)
 - **AND** `l10n/nl.json` MUST map that English key to the Dutch text (`"Closed": "Afgesloten"`)
 
+@e2e exclude a build gate with no screen of its own; covered by tests/vitest/l10nDutchLiteralKeyGate.spec.js (vitest)
+
 #### Scenario: English-locale users never see raw Dutch text
 
 - **GIVEN** the Nextcloud UI language is set to English
