@@ -42,6 +42,15 @@ occ dossiq:demo:seed              # 18 cases across the four case types, 32 task
 occ dossiq:demo:seed --verify-only # report the buckets without creating anything
 ```
 
+`--file <path>` seeds the cases of another file in the same format instead of
+the shipped one, for a demo setup with its own cases and case types (the DAWO
+setup of workspace-demo uses it). A case whose case type is not installed is
+skipped with a warning, as with the shipped file.
+
+```bash
+occ dossiq:demo:seed --file /snapshot/cases.json
+```
+
 Safe to re-run. A case whose title is already present is skipped, and its tasks
 with it.
 

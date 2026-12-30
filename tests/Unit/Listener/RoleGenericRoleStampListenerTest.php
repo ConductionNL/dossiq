@@ -260,7 +260,7 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 	 */
 	public function testAnUnconfiguredRoleTypeSchemaIsNotReadAndNotReported(): void {
 		$config = ['register' => '7', 'role_schema' => self::ROLE_SCHEMA];
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);

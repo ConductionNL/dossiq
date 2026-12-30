@@ -408,14 +408,14 @@ class TermResolutionTest extends TestCase {
 	public function testAnAncestorIsFoundByItsSlugAndANamelessOneIsSkipped(): void {
 		$woo = $this->definition(['id' => 'woo', 'caseType' => 'woo-verzoek', 'standardDurationDays' => 28]);
 		$asked = [];
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturnCallback(
 			static function (string $caseType) use ($woo, &$asked): array {
 				$asked[] = $caseType;
 				return ($caseType === 'woo-verzoek' ? [$woo] : []);
 			}
 		);
-		$types = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$types = $this->createMock(CaseTypeResolverInterface::class);
 		$types->method('chainFor')->willReturn(
 			[['id' => 'site-uuid', 'identifier' => 'woo-verzoek-site'], ['id' => 'blank-uuid'], ['id' => 'woo-uuid', 'slug' => 'woo-verzoek']]
 		);
