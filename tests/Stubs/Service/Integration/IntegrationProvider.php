@@ -13,7 +13,9 @@
  * let a class that does not actually satisfy the contract be written against it,
  * and the shortfall would only surface as a fatal on a live instance. The real
  * interface ships with OpenRegister
- * (lib/Service/Integration/IntegrationProvider.php).
+ * (lib/Service/Integration/IntegrationProvider.php). Like the real base it
+ * declares no list(), get(), create(), update() or delete(): those live on
+ * OpenRegister's RefIntegrationProvider and LegacyIntegrationProvider.
  *
  * @category Test
  * @package  OCA\OpenRegister\Service\Integration
@@ -103,66 +105,8 @@ interface IntegrationProvider {
 	 */
 	public function authRequirements(): array;
 
-	/**
-	 * List linked things for an OR object.
-	 *
-	 * @param string $register The register slug.
-	 * @param string $schema The schema slug.
-	 * @param string $objectId The object id.
-	 * @param array<string,mixed> $filters Optional filters.
-	 *
-	 * @return array<string,mixed>|array<int,array<string,mixed>> The linked things.
-	 */
-	public function list(string $register, string $schema, string $objectId, array $filters = []): array;
 
-	/**
-	 * Read one linked thing.
-	 *
-	 * @param string $register The register slug.
-	 * @param string $schema The schema slug.
-	 * @param string $objectId The object id.
-	 * @param string $entityId The linked entity id.
-	 *
-	 * @return array<string,mixed> The linked thing.
-	 */
-	public function get(string $register, string $schema, string $objectId, string $entityId): array;
 
-	/**
-	 * Append a linked thing.
-	 *
-	 * @param string $register The register slug.
-	 * @param string $schema The schema slug.
-	 * @param string $objectId The object id.
-	 * @param array<string,mixed> $payload The new entity.
-	 *
-	 * @return array<string,mixed> The created entity.
-	 */
-	public function create(string $register, string $schema, string $objectId, array $payload): array;
-
-	/**
-	 * Update a linked thing.
-	 *
-	 * @param string $register The register slug.
-	 * @param string $schema The schema slug.
-	 * @param string $objectId The object id.
-	 * @param string $entityId The linked entity id.
-	 * @param array<string,mixed> $payload The changed fields.
-	 *
-	 * @return array<string,mixed> The updated entity.
-	 */
-	public function update(string $register, string $schema, string $objectId, string $entityId, array $payload): array;
-
-	/**
-	 * Delete a linked thing.
-	 *
-	 * @param string $register The register slug.
-	 * @param string $schema The schema slug.
-	 * @param string $objectId The object id.
-	 * @param string $entityId The linked entity id.
-	 *
-	 * @return void
-	 */
-	public function delete(string $register, string $schema, string $objectId, string $entityId): void;
 
 	/**
 	 * Health of the integration's backing source.
