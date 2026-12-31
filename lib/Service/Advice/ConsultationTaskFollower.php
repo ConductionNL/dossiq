@@ -114,6 +114,29 @@ class ConsultationTaskFollower {
 	}//end extend()
 
 	/**
+	 * Record a requested deadline extension on the consultation's task metadata.
+	 *
+	 * A task has no field for the request, so the moment, the justification and
+	 * `extensionApproved: false` go into its metadata, the same keys the row holds.
+	 *
+	 * @param string               $rowId   The consultation uuid.
+	 * @param array<string, mixed> $request The extension keys the row holds: `extensionRequestedAt`,
+	 *                                      `extensionJustification` and `extensionApproved`.
+	 *
+	 * @return boolean Whether the task recorded it.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function requestExtension(string $rowId, array $request): bool {
+		$taskId = '';
+		if ($this->store->writesTasks() === true) {
+			$taskId = $this->tasks->keyedTaskId(key: 'dossiq:consultation/' . trim($rowId));
+		}
+
+		return $taskId !== '' && $this->tasks->editMetadata(task: new TaskActorRef(uuid: $taskId, actor: $this->actor()), metadata: $request);
+	}//end requestExtension()
+
+	/**
 	 * The engine task a transition follows; empty when the status leaves the task as it is or no task exists.
 	 *
 	 * @param string               $rowId  The consultation uuid.
