@@ -155,6 +155,7 @@ Each contact MUST be permanently and structurally recorded.
 - **AND** assigned to email-queue for Burgerzaken team
 
 #### Scenario: Transcript and sentiment storage
+@e2e exclude covered in part by tests/Unit/Service/ContactMomentActivityTest.php::testATranscriptIsStoredWithTheContactMoment and tests/Unit/BackgroundJob/SentimentAnalysisJobWorkTest.php::testUnscoredContactsAreScoredAndEscalationsReachTheCases (phpunit): a transcript on a call is stored with the contact moment, and the sentiment job scores stored transcripts into sentiment records; the speech-to-text step that creates the transcript, a 0.0 to 1.0 `sentimentScore` field on the contact moment and editing the transcript are not in the code and are not tested here
 - **GIVEN** ContactMoment is linked to a call recording
 - **WHEN** post-call, transcript is auto-generated (speech-to-text)
 - **AND** sentiment score is calculated (0.0–1.0, positive bias)
