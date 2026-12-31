@@ -40,16 +40,19 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of BesluitMigrationService.
  *
- * @covers \OCA\Dossiq\Service\BesluitMigrationService
- * @uses   \OCA\Dossiq\Service\BesluitMigrationRun
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Service\BesluitMigrationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\BesluitMigrationRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class BesluitMigrationServiceEdgesTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

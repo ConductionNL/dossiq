@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/specs/case-roles-no-secrecy-line/spec.md#requirement-a-person-on-a-case-says-whether-it-has-secrecy
  */
+
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'

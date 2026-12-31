@@ -29,15 +29,16 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A new besluit is raised in decidiq as a taken `zgw-besluit` and read back as a besluit.
  *
- * @covers \OCA\Dossiq\Service\Zgw\DecidiqDecisionStore
- *
  * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
- * @uses \OCA\Dossiq\Service\DelegatedDecisionRequest
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DecidiqDecisionStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\DelegatedDecisionRequest::class)]
 final class DecidiqDecisionStoreTest extends TestCase {
 
 	/**
@@ -100,6 +101,7 @@ final class DecidiqDecisionStoreTest extends TestCase {
 		self::assertSame(expected: 'zgw-besluit', actual: $request->decisionType);
 		self::assertStringStartsWith(prefix: 'brc:', string: $request->externalReference);
 		self::assertSame(expected: 'case-uuid-1', actual: $request->subject['subjectId']);
+		self::assertSame(expected: 'dossiq', actual: $request->subject['subjectRegister']);
 		self::assertSame(expected: 'case', actual: $request->subject['subjectSchema']);
 		self::assertSame(expected: 'brc-client', actual: $request->actorId);
 		self::assertSame(expected: '2026-11-20T00:00:00+01:00', actual: $request->payload['decisionDate']);

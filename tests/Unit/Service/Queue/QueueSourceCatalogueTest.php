@@ -29,14 +29,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for QueueSourceCatalogue.
  *
- * @covers \OCA\Dossiq\Service\Queue\QueueSourceCatalogue
- *
  * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\QueueSourceCatalogue::class)]
 class QueueSourceCatalogueTest extends TestCase {
 
 	/**

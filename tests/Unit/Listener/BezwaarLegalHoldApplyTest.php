@@ -30,6 +30,9 @@ use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -38,7 +41,7 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\Dossiq\Listener\CaseLegalHoldListener::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Support\OptionalService::class)]
 class BezwaarLegalHoldApplyTest extends TestCase {
@@ -205,17 +208,16 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 	/**
 	 * A hold is placed only when none is active, released only when one is, and a failure is logged.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testHoldsArePlacedAndReleasedOnlyWhenTheyChangeSomething(): void {
 		$this->declareOpenRegisterClasses();
 		$this->held = ['case-2', 'case-3'];
 
 		$this->created(slug: 'objection', object: ['case' => 'case-1']);
-		$this->created(slug: 'beroep', object: ['case' => 'case-2']);
+		$this->created(slug: 'appeal', object: ['case' => 'case-2']);
 		$this->created(slug: 'appealDecision', object: ['case' => 'case-3']);
 		$this->created(slug: 'appealDecision', object: ['case' => 'case-4']);
 		$this->created(slug: 'objection', object: ['case' => 'case-boom']);
@@ -246,27 +248,26 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 	/**
 	 * An objection decision releases the hold on the case of its objection, when the objection can be read.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAnObjectionDecisionReleasesTheHoldOnItsObjectionsCase(): void {
 		$this->declareOpenRegisterClasses();
 		$this->held = ['case-9'];
 
-		$this->created(slug: 'bezwaarDecision', object: ['objectionProceeding' => 'objection-1']);
-		$this->created(slug: 'bezwaarDecision', object: ['objectionProceeding' => 'objection-missing']);
-		$this->created(slug: 'bezwaarDecision', object: ['objectionProceeding' => 'objection-text']);
-		$this->created(slug: 'bezwaarDecision', object: ['objectionProceeding' => 'objection-2']);
-		$this->created(slug: 'bezwaarDecision', object: ['objectionProceeding' => 'objection-boom']);
+		$this->created(slug: 'objectionDecision', object: ['objectionProceeding' => 'objection-1']);
+		$this->created(slug: 'objectionDecision', object: ['objectionProceeding' => 'objection-missing']);
+		$this->created(slug: 'objectionDecision', object: ['objectionProceeding' => 'objection-text']);
+		$this->created(slug: 'objectionDecision', object: ['objectionProceeding' => 'objection-2']);
+		$this->created(slug: 'objectionDecision', object: ['objectionProceeding' => 'objection-boom']);
 
 		$this->assertSame(
 			[
 				'find objection-1 false false',
 				'find case-9 false false',
 				'has case-9',
-				'release case-9: Awb-procedure (bezwaarDecision) afgehandeld — archivering hervat',
+				'release case-9: Awb-procedure (objectionDecision) afgehandeld — archivering hervat',
 				'find objection-missing false false',
 				'find objection-text false false',
 				'find objection-2 false false',
@@ -283,13 +284,12 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 	 * Withdrawn and Inadmissible proceedings produce no decision record, so their
 	 * own status is what ends the hold (decision 29 Nov 2026).
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @spec openspec/changes/archive/2026-11-29-a-finished-objection-releases-its-hold/tasks.md
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAFinalStatusReleasesTheHoldAndARunningUpdateChangesNothing(): void {
 		$this->declareOpenRegisterClasses();
 		$this->held = ['case-w', 'case-i', 'case-h', 'case-r'];

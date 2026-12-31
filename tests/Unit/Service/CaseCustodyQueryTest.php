@@ -41,29 +41,32 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Custody\CaseCustodyChain;
+use OCA\Dossiq\Service\Custody\CustodyMove;
 use OCA\Dossiq\Service\Custody\CaseCustodyQuery;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Who held the case on a date, and which cases a unit held in a period.
  *
- * @covers \OCA\Dossiq\Service\Custody\CaseCustodyQuery
- * @uses \OCA\Dossiq\Service\Custody\CaseCustodyChain
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Custody\CustodyMove
- * @uses \OCA\Dossiq\Service\Custody\CustodyRows
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Custody\StoredInstant
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CaseCustodyQuery::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CaseCustodyChain::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CustodyMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CustodyRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\StoredInstant::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseCustodyQueryTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -86,28 +89,17 @@ class CaseCustodyQueryTest extends TestCase {
 		$chain = $this->chain();
 		$chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-01-06T09:00:00+01:00',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-01-06T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
-		$chain->move(
-			caseId: 'case-1',
-			organisationUnit: 'toezicht',
-			handler: 'sofie',
-			reason: 'Handhaving',
-			movedBy: 'jan',
-			movedAt: '2026-03-10T10:00:00+01:00',
-		);
-		$chain->move(
-			caseId: 'case-1',
-			organisationUnit: 'juridisch',
-			handler: '',
-			reason: 'Bezwaar',
-			movedBy: 'sofie',
-			movedAt: '2026-06-01T10:00:00+02:00',
-		);
+		$chain->move(CustodyMove::create(
+			holder: ['caseId' => 'case-1', 'organisationUnit' => 'toezicht', 'handler' => 'sofie'],
+			credit: ['reason' => 'Handhaving', 'movedBy' => 'jan', 'movedAt' => '2026-03-10T10:00:00+01:00'],
+		));
+		$chain->move(CustodyMove::create(
+			holder: ['caseId' => 'case-1', 'organisationUnit' => 'juridisch', 'handler' => ''],
+			credit: ['reason' => 'Bezwaar', 'movedBy' => 'sofie', 'movedAt' => '2026-06-01T10:00:00+02:00'],
+		));
 	}//end setUp()
 
 	/**
@@ -198,14 +190,10 @@ class CaseCustodyQueryTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
 	public function testAUnitsHoldingsAreOldestFirstAndAnUnreadableRegisterIsEmpty(): void {
-		$this->chain()->move(
-			caseId: 'case-1',
-			organisationUnit: 'toezicht',
-			handler: '',
-			reason: 'Terug',
-			movedBy: 'sofie',
-			movedAt: '2026-08-03T10:00:00+02:00',
-		);
+		$this->chain()->move(CustodyMove::create(
+			holder: ['caseId' => 'case-1', 'organisationUnit' => 'toezicht', 'handler' => ''],
+			credit: ['reason' => 'Terug', 'movedBy' => 'sofie', 'movedAt' => '2026-08-03T10:00:00+02:00'],
+		));
 		$year = $this->query()->heldBy(organisationUnit: ' toezicht ', from: '2026-01-01', to: '2026-12-31');
 		self::assertSame(['Handhaving', 'Terug'], array_column($year, 'reason'));
 		self::assertSame([], $this->query()->heldBy(organisationUnit: 'toezicht', from: 'not a date', to: '2026-12-31'));

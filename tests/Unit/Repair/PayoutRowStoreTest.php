@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\PayoutRowStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every property reads back what the constructor was given.
- *
- * @covers \OCA\Dossiq\Repair\PayoutRowStore
  */
+#[CoversClass(\OCA\Dossiq\Repair\PayoutRowStore::class)]
 class PayoutRowStoreTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

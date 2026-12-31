@@ -36,19 +36,20 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The rules first, then the delete, then the notification; a refusal or failure stops before the next step.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwResourceDestroy
- * @covers \OCA\Dossiq\Service\Zgw\ZgwWriteRules
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @uses \OCA\Dossiq\Service\Zgw\ResourceWrite
- * @uses \OCA\Dossiq\Service\Zgw\RuleFlags
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceDestroy::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwWriteRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\RuleFlags::class)]
 final class ZgwResourceDestroyTest extends TestCase {
 
 	use StubsZgwServiceParts;

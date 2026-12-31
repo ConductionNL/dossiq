@@ -162,7 +162,6 @@ class OnboardingSteps {
 	 *
 	 * @param string               $tenantId The Organisation's uuid.
 	 * @param string               $step     The step.
-	 * @param string               $title    What the task says.
 	 * @param string               $status   The onboarding status it starts in.
 	 * @param string|null          $actor    Who creates it.
 	 * @param array<string, mixed> $metadata Anything the step carries along.
@@ -171,12 +170,12 @@ class OnboardingSteps {
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md
 	 */
-	public function open(string $tenantId, string $step, string $title, string $status, ?string $actor, array $metadata = []): string {
+	public function open(string $tenantId, string $step, string $status, ?string $actor, array $metadata = []): string {
 		if (array_key_exists($status, self::STATE_FOR_STATUS) === false || $this->engineAvailable() === false) {
 			return '';
 		}
 
-		$task = ['key' => $step, 'title' => $title, 'organisation' => $tenantId];
+		$task = ['key' => $step, 'title' => $step, 'organisation' => $tenantId];
 
 		return $this->imported(payload: $this->payloadFor(task: $task, optional: ['status' => $status, 'metadata' => $metadata]), actor: $actor);
 	}//end open()

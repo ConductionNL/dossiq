@@ -31,6 +31,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
 
 /**
  * The session check, the read guard, the answer and the failure.
- *
- * @covers \OCA\Dossiq\Controller\CaseMeetingController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseMeetingController::class)]
 final class CaseMeetingControllerTest extends TestCase {
 	/**
 	 * The session double.

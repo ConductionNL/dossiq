@@ -29,15 +29,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
  * Scans lib/ and src/ for pipelinq's case-set fields.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ContactMomentCaseSetIsPipelinqsTest extends TestCase {
 
 	/**

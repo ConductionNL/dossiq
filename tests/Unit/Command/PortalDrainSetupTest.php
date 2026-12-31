@@ -22,14 +22,14 @@ namespace OCA\Dossiq\Tests\Unit\Command;
 
 use OCA\Dossiq\Command\PortalDrainSetup;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Tests for PortalDrainSetup.
- *
- * @covers \OCA\Dossiq\Command\PortalDrainSetup
  */
+#[CoversClass(\OCA\Dossiq\Command\PortalDrainSetup::class)]
 class PortalDrainSetupTest extends TestCase {
 
 	/**

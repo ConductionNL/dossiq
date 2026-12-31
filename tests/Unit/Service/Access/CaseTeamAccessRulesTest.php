@@ -30,13 +30,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\CaseTeamAccessRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Access\CaseTeamAccessRules
  *
  * @spec openspec/specs/case-access-control/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseTeamAccessRules::class)]
 class CaseTeamAccessRulesTest extends TestCase {
 
 	/**
@@ -168,4 +169,29 @@ class CaseTeamAccessRulesTest extends TestCase {
 		$this->assertNotSame($before, $after);
 		$this->assertSame(self::SHIPPED, $after);
 	}//end testATeamTakenOffLosesItsRule()
+
+	/**
+	 * A group that only holds a case's assignment gets no entry, so it reads nothing through the team rule.
+	 *
+	 * The case is assigned to `kwaliteit`, but its case type names only
+	 * `vergunningen` as handling team. Every read and update entry on the block
+	 * is for `vergunningen`; no entry names `kwaliteit`.
+	 *
+	 * @return void
+	 */
+	public function testAGroupOutsideTheHandlingTeamsGetsNoEntry(): void {
+		$rules = new CaseTeamAccessRules();
+		$block = $rules->block(shipped: self::SHIPPED, caseTypes: [['id' => 'ct', 'teams' => ['vergunningen']]]);
+
+		foreach (CaseTeamAccessRules::TEAM_ACTIONS as $action) {
+			$groups = [];
+			foreach ($block[$action] as $entry) {
+				if (is_array($entry) === true && isset($entry['match'][CaseTeamAccessRules::MATCH_FIELD]) === true) {
+					$groups[] = $entry['group'];
+				}
+			}
+
+			$this->assertSame(['vergunningen'], $groups, message: $action);
+		}
+	}//end testAGroupOutsideTheHandlingTeamsGetsNoEntry()
 }//end class

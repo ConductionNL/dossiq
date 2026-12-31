@@ -135,6 +135,8 @@ class RetiredAskStepsTest extends TestCase {
 		self::assertSame('fields', $config['formKind']);
 		self::assertSame(['description'], $config['formFields']);
 		self::assertSame(30, $config['heartbeatMinutes']);
+		self::assertSame(['heartbeatMinutes', 'formKind', 'formFields'], array_slice(array_keys($config), -3), 'carried in the step\'s own key order');
+		self::assertArrayNotHasKey('description', $config, 'no details, no description');
 	}//end testFormKeysCarryOver()
 
 	/**

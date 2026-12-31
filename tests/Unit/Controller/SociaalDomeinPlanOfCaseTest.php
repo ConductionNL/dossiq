@@ -36,16 +36,18 @@ use OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess;
 use OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for the family plan of a case.
- *
- * @covers \OCA\Dossiq\Controller\SociaalDomeinPlanController
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Controller\Support\TranslatesRefusals
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SociaalDomeinPlanController::class)]
 class SociaalDomeinPlanOfCaseTest extends TestCase {
 
 	/** The case every test asks about. */

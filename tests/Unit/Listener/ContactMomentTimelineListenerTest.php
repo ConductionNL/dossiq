@@ -104,10 +104,11 @@ class ContactMomentTimelineListenerTest extends TestCase {
 				string $caseId,
 				string $kind,
 				string $message,
-				array $fields = [],
-				string $visibility = 'internal',
-				array $relatedCaseIds = [],
+					array $options = [],
 			): string {
+					$fields         = $options['fields'] ?? [];
+					$visibility     = $options['visibility'] ?? 'internal';
+					$relatedCaseIds = $options['relatedCaseIds'] ?? [];
 				$this->seen = compact('caseId', 'kind', 'message', 'fields', 'visibility', 'relatedCaseIds');
 				$this->writes++;
 

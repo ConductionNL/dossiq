@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -62,6 +62,7 @@ test.describe('The checklist on the task page', () => {
 		await api?.dispose()
 	})
 
+	// @e2e task-management::check-off-a-checklist-item
 	test('ticking an item stores it and shows the progress', async ({ page }) => {
 		await page.goto(`/apps/dossiq/tasks/${taskId}`)
 		const first = page.getByRole('checkbox', { name: ITEMS[0].label })
@@ -81,6 +82,7 @@ test.describe('The checklist on the task page', () => {
 		expect(stored.find((i) => i.id === 'cl-b')?.checked).toBe(false)
 	})
 
+	// @e2e task-management::checklist-completion-does-not-auto-complete-the-task
 	test('a fully ticked checklist leaves the task active', async ({ page }) => {
 		await page.goto(`/apps/dossiq/tasks/${taskId}`)
 		const box = (id: string) =>

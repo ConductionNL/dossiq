@@ -26,6 +26,7 @@ use ArrayObject;
 use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
@@ -39,37 +40,39 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins every store call, rule check, mapping, notification, log line and answer of a ZGW write.
  *
- * @covers \OCA\Dossiq\Service\ZgwService
- * @covers \OCA\Dossiq\Service\Zgw\StoreFailureAnswer
- * @covers \OCA\Dossiq\Service\Zgw\ZgwPatchMerger
- * @covers \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @covers \OCA\Dossiq\Service\Zgw\ResourceWrite
- * @covers \OCA\Dossiq\Service\Zgw\RuleFlags
- * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
- * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses \OCA\Dossiq\Service\Zgw\ZgwErrorAnswers
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwNotifications
- * @uses \OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceDestroy
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperations
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceParts
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceWrite
- * @uses \OCA\Dossiq\Service\Zgw\ZgwStoredObject
- * @uses \OCA\Dossiq\Service\Zgw\ZgwStoredStringFields
- * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
- * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteStore
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\StoreFailureAnswer::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwPatchMerger::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ResourceWrite::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\RuleFlags::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwErrorAnswers::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwNotifications::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceDestroy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwStoredObject::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwStoredStringFields::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteStore::class)]
 class ZgwServiceWriteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -241,7 +244,8 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 		$notifications = $this->createMock(NotificatieService::class);
 		$notifications->method('publish')->willReturnCallback(
 			function (mixed ...$values) use ($world, $trace): void {
-				$trace->append(['publish', array_slice($values, 0, 5)]);
+				// The golden records the flat channel, hoofdObject, resource, url, action sequence.
+				$trace->append(['publish', [$values[0], $values[1]['hoofdObject'], $values[1]['resource'], $values[1]['resourceUrl'], $values[2]]]);
 				if (($world['notify'] ?? '') === 'throw') {
 					throw new RuntimeException('notification channel down');
 				}
@@ -291,10 +295,13 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 			'destroy' => ['parentZtDraft' => null, 'caseClosed' => null, 'hasForceer' => true],
 		};
 
+		$route = new ResourceRoute(request: $request, api: $args['zgwApi'], resource: $args['resource'], uuid: (string)($args['uuid'] ?? ''));
+		unset($args['zgwApi'], $args['resource'], $args['uuid']);
+
 		$response = match ($handler) {
-			'create' => $service->resources()->create($request, ...$args),
-			'update' => $service->resources()->update($request, ...$args),
-			'destroy' => $service->resources()->destroy($request, ...$args),
+			'create' => $service->resources()->create($route, ...$args),
+			'update' => $service->resources()->update($route, ...$args),
+			'destroy' => $service->resources()->destroy($route, ...$args),
 		};
 
 		return ['status' => $response->getStatus(), 'data' => $response->getData(), 'calls' => $trace->getArrayCopy()];

@@ -235,10 +235,7 @@ class CaseIncidentController extends Controller {
 
 		$outcome = trim((string)$this->request->getParam('outcome', ''));
 		if ($outcome === '') {
-			return new JSONResponse(
-				['message' => 'Say what came of the report.', 'error' => 'incident-incomplete'],
-				Http::STATUS_BAD_REQUEST,
-			);
+			return $this->outcomeMissing();
 		}
 
 		try {
@@ -247,6 +244,18 @@ class CaseIncidentController extends Controller {
 			return $this->refused(op: 'incident settle', e: $e);
 		}
 	}//end settle()
+
+	/**
+	 * The answer when a report is settled without saying what came of it.
+	 *
+	 * @return JSONResponse The 400.
+	 */
+	private function outcomeMissing(): JSONResponse {
+		return new JSONResponse(
+			['message' => 'Say what came of the report.', 'error' => 'incident-incomplete'],
+			Http::STATUS_BAD_REQUEST,
+		);
+	}//end outcomeMissing()
 
 	/**
 	 * Who may read or write on the case, and the refusal when they may not.

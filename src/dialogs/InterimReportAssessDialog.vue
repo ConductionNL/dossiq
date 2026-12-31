@@ -170,12 +170,11 @@ export default {
 			if (amount !== '') {
 				body.approvedAmount = Number(amount)
 			}
-			await this.send(
-				`tussenrapportages/${encodeURIComponent(this.reportId)}/beoordelen`,
+			await this.send(`tussenrapportages/${encodeURIComponent(this.reportId)}/beoordelen`, {
 				body,
-				() => this.t('dossiq', 'Interim report assessed as voldoende.'),
-				this.t('dossiq', 'The interim report could not be assessed.'),
-			)
+				success: () => this.t('dossiq', 'Interim report assessed as voldoende.'),
+				failure: this.t('dossiq', 'The interim report could not be assessed.'),
+			})
 		},
 	},
 }

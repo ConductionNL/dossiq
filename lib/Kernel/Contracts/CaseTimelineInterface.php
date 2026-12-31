@@ -106,27 +106,19 @@ interface CaseTimelineInterface {
 	/**
 	 * Record one entry on a case, and optionally on its related cases.
 	 *
-	 * @param string               $caseId         The case the entry hangs on.
-	 * @param string               $kind           The declared kind, e.g. `contactmoment`.
-	 * @param string               $message        The text a handler reads.
-	 * @param array<string, mixed> $fields         The values the kind declares. Anything else is dropped by OpenRegister.
-	 * @param string               $visibility     `internal` or `public`.
-	 * @param array<int, string>   $relatedCaseIds Further cases the same entry belongs on.
-	 * @param array<int, string>   $audienceGroups The groups the entry is for alone; none for every reader of its
-	 *                                             visibility. An OpenRegister that cannot restrict an entry to
-	 *                                             groups gets no entry at all, never an unrestricted one.
+	 * @param string               $caseId  The case the entry hangs on.
+	 * @param string               $kind    The declared kind, e.g. `contactmoment`.
+	 * @param string               $message The text a handler reads.
+	 * @param array<string, mixed> $options Optional: `fields` (the values the kind declares; anything else is
+	 *                                      dropped by OpenRegister), `visibility` (`internal` or `public`, default
+	 *                                      internal), `relatedCaseIds` (further cases the entry belongs on) and
+	 *                                      `audienceGroups` (the groups the entry is for alone; none for every
+	 *                                      reader of its visibility. An OpenRegister that cannot restrict an entry
+	 *                                      to groups gets no entry at all, never an unrestricted one).
 	 *
 	 * @return string The entry uuid, or '' when nothing was written.
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
 	 */
-	public function record(
-		string $caseId,
-		string $kind,
-		string $message,
-		array $fields = [],
-		string $visibility = self::INTERNAL,
-		array $relatedCaseIds = [],
-		array $audienceGroups = [],
-	): string;
+	public function record(string $caseId, string $kind, string $message, array $options = []): string;
 }//end interface

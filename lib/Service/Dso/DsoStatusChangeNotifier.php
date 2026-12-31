@@ -55,32 +55,20 @@ class DsoStatusChangeNotifier {
 	/**
 	 * Dispatch the typed status-changed event for a transitioned zaak.
 	 *
-	 * @param string $requestRef The vergunningaanvraag UUID reference.
-	 * @param string $oldStatus The previous status value.
-	 * @param string $newStatus The new status value.
-	 * @param string|null $besluitdatum Optional decision date (ISO 8601).
-	 * @param string|null $notes Optional explanation text.
-	 * @param string $userId The Nextcloud UID that triggered the transition.
+	 * @param array<string, string|null> $change The change: requestRef, oldStatus, newStatus, besluitdatum, notes, userId.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
 	 */
-	public function dispatchStatusChanged(
-		string $requestRef,
-		string $oldStatus,
-		string $newStatus,
-		?string $besluitdatum,
-		?string $notes,
-		string $userId,
-	): void {
+	public function dispatchStatusChanged(array $change): void {
 		$event = new VergunningStatusChangedEvent(
-			requestRef: $requestRef,
-			oldStatus: $oldStatus,
-			newStatus: $newStatus,
-			besluitdatum: $besluitdatum,
-			notes: $notes,
-			userId: $userId,
+			requestRef: $change['requestRef'],
+			oldStatus: $change['oldStatus'],
+			newStatus: $change['newStatus'],
+			besluitdatum: $change['besluitdatum'],
+			notes: $change['notes'],
+			userId: $change['userId'],
 		);
 
 		$this->eventDispatcher->dispatchTyped(event: $event);

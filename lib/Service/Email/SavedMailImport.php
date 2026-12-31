@@ -220,14 +220,7 @@ class SavedMailImport implements SavedMailImportInterface {
 		$title = $this->titleOf(file: $file, parsed: $parsed);
 		$from = $this->stringFrom(parsed: $parsed, method: 'getFrom');
 
-		$this->cases->recordReceivedEmail(
-			caseId: $file->caseId,
-			from: $from,
-			recipient: $this->firstRecipient(parsed: $parsed),
-			subject: $title,
-			body: $this->stringFrom(parsed: $parsed, method: 'getBodyText'),
-			inReplyTo: ''
-		);
+		$this->recordOnCase(source: ['file' => $file, 'parsed' => $parsed], header: [$title, $from]);
 
 		return [
 			'outcome' => self::OUTCOME_IMPORTED,
@@ -237,6 +230,29 @@ class SavedMailImport implements SavedMailImportInterface {
 			'receivedAt' => $this->stringFrom(parsed: $parsed, method: 'getReceivedAt'),
 		];
 	}//end fileOnCase()
+
+	/**
+	 * Record the parsed message on the case's timeline as a received e-mail.
+	 *
+	 * @param array{file: SavedMailFile, parsed: object} $source The file and the parsed message.
+	 * @param array{string, string} $header The title and sender fileOnCase() already read.
+	 *
+	 * @return void
+	 */
+	private function recordOnCase(array $source, array $header): void {
+		['file' => $file, 'parsed' => $parsed] = $source;
+		[$title, $from] = $header;
+		$this->cases->recordReceivedEmail(
+			email: [
+				'caseId' => $file->caseId,
+				'from' => $from,
+				'recipient' => $this->firstRecipient(parsed: $parsed),
+				'subject' => $title,
+				'body' => $this->stringFrom(parsed: $parsed, method: 'getBodyText'),
+				'inReplyTo' => '',
+			]
+		);
+	}//end recordOnCase()
 
 	/**
 	 * The message's subject, or the file's name when it has none.
@@ -293,15 +309,26 @@ class SavedMailImport implements SavedMailImportInterface {
 			return '';
 		}
 
-		foreach ($to as $recipient) {
-			$value = trim((string)$recipient);
+		return self::firstFilled(values: $to);
+	}//end firstRecipient()
+
+	/**
+	 * The first value that is not blank, trimmed, or ''.
+	 *
+	 * @param array<mixed> $values The values.
+	 *
+	 * @return string The first filled value.
+	 */
+	private static function firstFilled(array $values): string {
+		foreach ($values as $candidate) {
+			$value = trim((string)$candidate);
 			if ($value !== '') {
 				return $value;
 			}
 		}
 
 		return '';
-	}//end firstRecipient()
+	}//end firstFilled()
 
 	/**
 	 * Read a string off the parsed message, whatever it answers.

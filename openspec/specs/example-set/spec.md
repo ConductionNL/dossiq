@@ -10,12 +10,14 @@ Dossiq's part of the Zuiddrecht story example set: the cases, contacts, groups a
 Dossiq SHALL ship `lib/Settings/example-sets/zuiddrecht.json` in the format of OpenRegister's example-set loader. The fragment SHALL declare `after: ["opencatalogi"]`. Every object SHALL find its case type, status type, result type, role type and decision type by a lookup on a row dossiq ships, and SHALL NOT declare a case type, status type or result type of its own. Every person, organisation, BSN, KVK number and e-mail address SHALL come from the cast through `{{cast:...}}`. Every date SHALL be relative to the install day.
 
 #### Scenario: The fragment resolves against the shipped register
+@e2e exclude covered in part by tests/Unit/Settings/ZuiddrechtFragmentFitsTheRegisterTest.php::testEveryDossiqObjectFitsAShippedSchema and ::testEveryObjectReferenceNamesAnObjectOfTheSet (phpunit): every dossiq object of the set names a schema the merged register ships and writes no key that schema does not declare, and every object placeholder names an object the set holds. Not tested: the named lookups against the case-type packages and openregister's cast, and value validation against each property's type
 - **GIVEN** dossiq's merged register (`dossiq_register.json` plus `register.d/`) and the cast of openregister's `zuiddrecht.json`
 - **WHEN** every placeholder of the fragment is resolved and every object is validated against its schema
 - **THEN** every lookup SHALL find a shipped row, every object SHALL satisfy its schema, and no object SHALL carry a key its schema does not declare
 
 
 #### Scenario: The set adds cases for the cast residents and businesses
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtCastCasesTest.php::testHenkHasAGrantedParkingPermitWithItsKccPhoneContact (phpunit)
 - **GIVEN** an instance with openregister, opencatalogi and dossiq enabled
 - **WHEN** `occ openregister:example-set:install zuiddrecht` runs
 - **THEN** dossiq SHALL hold a granted parking permit for Henk Bakker with its KCC phone contact, a licence plate change for Henk Bakker with Linda Bakker as Gemachtigde, a report by Fatima El-Amrani with a planned desk appointment, a canopy permit for Slagerij Van der Berg filed under its KVK number, and a handled Woo request of CloudGemeente B.V.
@@ -47,6 +49,7 @@ The handled Woo request SHALL be at its final status with result Deels openbaar 
 The fragment SHALL declare the service account `dossiq-background` in group `dossiq-background-service`, and SHALL set dossiq's app config `background_service_account` to that account through `{{account:background.uid}}`. It SHALL set `woo_publication_catalog_slug` to `zuiddrecht`. After its objects, it SHALL link the granted parking permit and the handled Woo request to their results through changes on those cases.
 
 #### Scenario: Background jobs have an account after install
+@e2e exclude covered in part by tests/Unit/Settings/ZuiddrechtBackgroundAccountTest.php::testTheConfiguredAccountIsTheSetsBackgroundAccount and ::testAFinishedCasePointsAtItsResult (phpunit): the set points `background_service_account` at its declared account `dossiq-background`, that account is in `dossiq-background-service`, and a change links each of the two finished cases to the result the set holds for it. Not tested: that the installer creates the account enabled, which is openregister's example-set installer
 - **GIVEN** a fresh instance
 - **WHEN** the set is installed
 - **THEN** `dossiq background_service_account` SHALL name an enabled account in `dossiq-background-service`, and both finished cases SHALL point at their result

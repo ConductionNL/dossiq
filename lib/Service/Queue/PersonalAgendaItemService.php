@@ -154,15 +154,7 @@ class PersonalAgendaItemService implements PersonalAgendaItemServiceInterface {
 		$start = $this->startOf(startsAt: $item['startsAt']);
 		$minutes = $this->minutesFor(template: $item['template']);
 		$ics = $this->eventIcs(title: $title, span: [$start, $start->setTimestamp($start->getTimestamp() + ($minutes * 60))]);
-		$uid = $this->uidOf(ics: $ics);
-		if ($uid === '') {
-			throw new RuntimeException($this->l10n->t('The planned item could not be written.'));
-		}
-
-		$calendarUri = $this->write(userId: $userId, event: ['uid' => $uid, 'ics' => $ics]);
-		if ($calendarUri === null) {
-			throw new RuntimeException($this->l10n->t('You have no calendar this item can be written to.'));
-		}
+		[$uid, $calendarUri] = $this->writeEvent(userId: $userId, ics: $ics);
 
 		// The item lives in the person's own calendar, so it is removed there:
 		// in the Calendar app or with a CalDAV DELETE on this path.
@@ -174,6 +166,32 @@ class PersonalAgendaItemService implements PersonalAgendaItemServiceInterface {
 			'davPath' => 'calendars/' . $userId . '/' . $calendarUri . '/' . $uid . '.ics',
 		];
 	}//end planned()
+
+	/**
+	 * Write the event to the person's calendar and answer its uid and calendar.
+	 *
+	 * @param string $userId The person.
+	 * @param string $ics    The event.
+	 *
+	 * @return array{0: string, 1: string} The event's uid and the calendar uri.
+	 *
+	 * @throws RuntimeException When the event has no uid or no calendar takes it.
+	 *
+	 * @spec openspec/specs/my-work/spec.md
+	 */
+	private function writeEvent(string $userId, string $ics): array {
+		$uid = $this->uidOf(ics: $ics);
+		if ($uid === '') {
+			throw new RuntimeException($this->l10n->t('The planned item could not be written.'));
+		}
+
+		$calendarUri = $this->write(userId: $userId, event: ['uid' => $uid, 'ics' => $ics]);
+		if ($calendarUri === null) {
+			throw new RuntimeException($this->l10n->t('You have no calendar this item can be written to.'));
+		}
+
+		return [$uid, $calendarUri];
+	}//end writeEvent()
 
 	/**
 	 * The moment a planned item starts.
@@ -280,18 +298,28 @@ class PersonalAgendaItemService implements PersonalAgendaItemServiceInterface {
 			return null;
 		}
 
-		$start = ($row['objects'][0]['DTSTART'][0] ?? null);
-		$startsAt = '';
-		if ($start instanceof \DateTimeInterface) {
-			$startsAt = $start->format('Y-m-d\TH:i:sP');
-		}
-
 		return [
 			'uid' => $uid,
 			'title' => trim((string)($row['objects'][0]['SUMMARY'][0] ?? ($row['summary'] ?? $uid))),
-			'startsAt' => $startsAt,
+			'startsAt' => self::startsAtOf(row: $row),
 		];
 	}//end itemOf()
+
+	/**
+	 * When a search row's event starts, as an ISO 8601 moment; '' when it names no start.
+	 *
+	 * @param array<string, mixed> $row The row the calendar answered.
+	 *
+	 * @return string The start.
+	 */
+	private static function startsAtOf(array $row): string {
+		$start = ($row['objects'][0]['DTSTART'][0] ?? null);
+		if ($start instanceof \DateTimeInterface) {
+			return $start->format('Y-m-d\TH:i:sP');
+		}
+
+		return '';
+	}//end startsAtOf()
 
 	/**
 	 * The person's own calendars.
@@ -322,11 +350,7 @@ class PersonalAgendaItemService implements PersonalAgendaItemServiceInterface {
 	 */
 	private function write(string $userId, array $event): ?string {
 		foreach ($this->calendarsOf(userId: $userId) as $calendar) {
-			if (($calendar instanceof ICreateFromString) === false) {
-				continue;
-			}
-
-			if (($calendar instanceof ICalendarIsWritable) === true && $calendar->isWritable() === false) {
+			if (self::takesEvents(calendar: $calendar) === false) {
 				continue;
 			}
 
@@ -341,6 +365,23 @@ class PersonalAgendaItemService implements PersonalAgendaItemServiceInterface {
 
 		return null;
 	}//end write()
+
+	/**
+	 * Whether a calendar can be written an event into.
+	 *
+	 * @param \OCP\Calendar\ICalendar $calendar The calendar.
+	 *
+	 * @return bool True when it creates from a string and is not read-only.
+	 *
+	 * @phpstan-assert-if-true ICreateFromString $calendar
+	 */
+	private static function takesEvents(\OCP\Calendar\ICalendar $calendar): bool {
+		if (($calendar instanceof ICreateFromString) === false) {
+			return false;
+		}
+
+		return ($calendar instanceof ICalendarIsWritable) === false || $calendar->isWritable() === true;
+	}//end takesEvents()
 
 	/**
 	 * The uid the builder put in the ICS.

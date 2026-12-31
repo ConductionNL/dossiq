@@ -36,6 +36,9 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -67,18 +70,17 @@ class FakeCaseTypeObjectService {
 
 /**
  * Unit tests for ManifestController.
- *
- * @covers \OCA\Dossiq\Controller\ManifestController
- * @uses \OCA\Dossiq\Service\MenuCaseTypesService
- * @uses \OCA\Dossiq\Service\Archival\ReadsConfiguredRows
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\CaseTypeViews
- * @uses \OCA\Dossiq\Service\CaseType\SupersededCaseTypes
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeMenuEntry
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Controller\ManifestController::class)]
+#[UsesClass(\OCA\Dossiq\Service\MenuCaseTypesService::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Archival\ReadsConfiguredRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeViews::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\SupersededCaseTypes::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeMenuEntry::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ManifestControllerTest extends TestCase {
 
 	/**

@@ -45,13 +45,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Tests\Support\SchemaVersionDigest;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The version floor, ratcheted against a recorded digest per schema.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class SchemaVersionFloorTest extends TestCase {
 
 	/**

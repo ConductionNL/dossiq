@@ -27,13 +27,14 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Audit\EntryNotWrittenException
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\EntryNotWrittenException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ConcludedDecisionRecordTest extends TestCase {
 
 	/**
@@ -79,12 +80,8 @@ class ConcludedDecisionRecordTest extends TestCase {
 		$register->seed(schema: 'decision', uuid: 'rec-1', row: ['decisionRef' => 'dec-1', 'case' => 'case-9', 'besluitRef' => 'bes-2']);
 
 		[$caseId, $besluitId, $record] = $this->records->resolveCaseAndDecision(
-			objectService: $register,
-			register: 'dossiq',
-			schema: 'decision',
-			decisionId: 'dec-1',
-			subjectId: 'subject-1',
-			externalRef: 'ext-1'
+			store: [$register, 'dossiq', 'decision'],
+			refs: ['decisionId' => 'dec-1', 'subjectId' => 'subject-1', 'externalRef' => 'ext-1']
 		);
 
 		self::assertSame('case-9', $caseId);
@@ -102,11 +99,11 @@ class ConcludedDecisionRecordTest extends TestCase {
 
 		self::assertSame(
 			['ext-1', '', null],
-			$this->records->resolveCaseAndDecision(objectService: $register, register: 'dossiq', schema: 'decision', decisionId: 'dec-1', subjectId: 'subject-1', externalRef: 'ext-1')
+			$this->records->resolveCaseAndDecision(store: [$register, 'dossiq', 'decision'], refs: ['decisionId' => 'dec-1', 'subjectId' => 'subject-1', 'externalRef' => 'ext-1'])
 		);
 		self::assertSame(
 			['subject-1', '', null],
-			$this->records->resolveCaseAndDecision(objectService: $register, register: '', schema: '', decisionId: 'dec-1', subjectId: 'subject-1', externalRef: '')
+			$this->records->resolveCaseAndDecision(store: [$register, '', ''], refs: ['decisionId' => 'dec-1', 'subjectId' => 'subject-1', 'externalRef' => ''])
 		);
 	}//end testWithoutARecordTheReferenceIsTheCase()
 

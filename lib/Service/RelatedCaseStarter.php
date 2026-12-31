@@ -84,20 +84,35 @@ class RelatedCaseStarter implements RelatedCaseStarterInterface {
 			throw new RuntimeException('case_type_required');
 		}
 
-		$objects = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue('register');
-		if ($objects === null || $register === '') {
-			throw new RuntimeException('storage_unavailable');
-		}
+		[$objects, $register] = $this->storage();
 
-		$source = $this->required(objects: $objects, register: $register, key: 'case_schema', id: $caseId, missing: 'case_not_found');
-		$type = $this->required(objects: $objects, register: $register, key: 'case_type_schema', id: $caseType, missing: 'case_type_not_found');
+		$sourceWant = ['register' => $register, 'key' => 'case_schema', 'id' => $caseId, 'missing' => 'case_not_found'];
+		$source     = $this->required(objects: $objects, want: $sourceWant);
+		$typeWant = ['register' => $register, 'key' => 'case_type_schema', 'id' => $caseType, 'missing' => 'case_type_not_found'];
+		$type     = $this->required(objects: $objects, want: $typeWant);
 
 		$created = $this->save(objects: $objects, register: $register, payload: $this->payload(source: $source, type: $type, title: $title));
 		$created['linked'] = $this->link(caseId: $caseId, startedId: (string)$created['id']);
 
 		return $created;
 	}//end start()
+
+	/**
+	 * The object service and the register the cases live in.
+	 *
+	 * @return array{0: object, 1: string} The object service and the register.
+	 *
+	 * @throws RuntimeException `storage_unavailable` when either is missing.
+	 */
+	private function storage(): array {
+		$objects  = $this->settingsService->getObjectService();
+		$register = $this->settingsService->getConfigValue('register');
+		if ($objects === null || $register === '') {
+			throw new RuntimeException('storage_unavailable');
+		}
+
+		return [$objects, $register];
+	}//end storage()
 
 	/**
 	 * The new case: its type at the type's initial status, a title, today, and the source's description.
@@ -157,33 +172,28 @@ class RelatedCaseStarter implements RelatedCaseStarterInterface {
 	/**
 	 * Read one object of a configured schema, or refuse with the given code when it does not resolve.
 	 *
-	 * @param object $objects  OpenRegister's object service.
-	 * @param string $register The register.
-	 * @param string $key      The config key naming the schema.
-	 * @param string $id       The object id.
-	 * @param string $missing  The refusal code when it does not resolve.
+	 * @param object               $objects OpenRegister's object service.
+	 * @param array<string, mixed> $want    The register, config key naming the schema, object id and refusal code when it does not resolve.
 	 *
 	 * @return array<string, mixed> The object.
 	 *
 	 * @throws RuntimeException `$missing` when the schema is unconfigured, or the object absent or unreadable.
 	 */
-	private function required(object $objects, string $register, string $key, string $id, string $missing): array {
-		$schema = $this->settingsService->getConfigValue($key);
+	private function required(object $objects, array $want): array {
+		$missing = (string)$want['missing'];
+		$id      = (string)$want['id'];
+		$schema  = $this->settingsService->getConfigValue((string)$want['key']);
 		if ($schema === '' || $id === '') {
 			throw new RuntimeException($missing);
 		}
 
 		try {
-			$found = $this->toArray(value: $objects->find($id, new ObjectFindOptions(register: $register, schema: $schema)));
+			$found = $this->toArray(value: $objects->find($id, new ObjectFindOptions(register: (string)$want['register'], schema: $schema)));
 		} catch (Throwable $e) {
 			throw new RuntimeException($missing, 0, $e);
 		}
 
-		if ($found === null) {
-			throw new RuntimeException($missing);
-		}
-
-		return $found;
+		return $found ?? throw new RuntimeException($missing);
 	}//end required()
 
 	/**

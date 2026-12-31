@@ -26,13 +26,14 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Session\SessionDefinition;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Session\SessionDefinition
- * @covers \OCA\Dossiq\Service\Session\SessionRules
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- */
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class SessionDefinitionTest extends TestCase {
 
 	/**
@@ -82,13 +83,25 @@ class SessionDefinitionTest extends TestCase {
 	 * @param mixed $entry The entry.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider malformedEntries
 	 */
+	#[DataProvider('malformedEntries')]
 	public function testAMalformedEntryIsRefused(mixed $entry): void {
 		$this->expectException(InvalidArgumentException::class);
 		new SessionDefinition(config: $entry);
 	}//end testAMalformedEntryIsRefused()
+
+	/**
+	 * A status for a step the session does not have is refused, naming the step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-session-with-parties-and-minutes/spec.md
+	 */
+	public function testAStatusForAnUnknownStepNamesTheStep(): void {
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: "unknown step 'archived'");
+		new SessionDefinition(config: ['key' => 'h', 'statuses' => ['archived' => 'gearchiveerd']]);
+	}//end testAStatusForAnUnknownStepNamesTheStep()
 
 	/**
 	 * A label that is not text falls back to the key, and a padded label is trimmed.

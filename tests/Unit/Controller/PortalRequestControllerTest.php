@@ -28,18 +28,20 @@ use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Drives the controller with a real verifier and a mocked intake.
- *
- * @covers \OCA\Dossiq\Controller\PortalRequestController
- * @uses   \OCA\Dossiq\Portal\PortalAssertionVerifier
- * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
- * @uses \OCA\Dossiq\Controller\Support\SubmissionMadeOnce
  */
+#[UsesClass(\OCA\Dossiq\Portal\PortalAssertionVerifier::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SubmissionMadeOnce::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PortalRequestController::class)]
 class PortalRequestControllerTest extends TestCase {
 
 	/**
@@ -290,10 +292,9 @@ class PortalRequestControllerTest extends TestCase {
 	 * @param string $reason The refusal.
 	 * @param int    $status The expected status.
 	 *
-	 * @dataProvider refusals
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testARefusalAnswersItsStatus(string $reason, int $status): void {
 		$controller = $this->controller(PortalAssertionVerifierTest::mint(), ['onderwerp' => 'x']);
 		$this->intake->method('start')->willThrowException(new DisclosureRequestRefused(reason: $reason, detail: 'detail'));

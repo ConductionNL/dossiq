@@ -43,6 +43,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Dossiq\Listener\SubmissionClosingDateMarker::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Support\CaseFieldValue::class)]
 class SubmissionClosingDateMarkerCoverageTest extends TestCase {
 
 	/**

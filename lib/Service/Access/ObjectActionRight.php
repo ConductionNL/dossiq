@@ -131,14 +131,9 @@ class ObjectActionRight {
 	private function ask(object $handler, object $schema, object $object, array $verb): mixed {
 		$askClass = $this->askClassOf(handler: $handler);
 		if ($askClass === null) {
-			return $handler->hasPermission(
-				schema: $schema,
-				action: $verb['action'],
-				userId: $verb['userId'],
-				objectOwner: $this->ownerOf(object: $object),
-				_rbac: true,
-				object: $object,
-			);
+			$who = ['schema' => $schema, 'action' => $verb['action'], 'userId' => $verb['userId']];
+
+			return $handler->hasPermission(...$who, objectOwner: $this->ownerOf(object: $object), _rbac: true, object: $object);
 		}
 
 		$ask = (new $askClass(schema: $schema, action: $verb['action']))

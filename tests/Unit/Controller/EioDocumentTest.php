@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\EioDocument;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\EioDocument
- */
+#[CoversClass(\OCA\Dossiq\Controller\EioDocument::class)]
 class EioDocumentTest extends TestCase {
 
 	/**

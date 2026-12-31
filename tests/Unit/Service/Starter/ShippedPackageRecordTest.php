@@ -151,15 +151,17 @@ final class ShippedPackageRecordTest extends TestCase {
 	public function testTheInstalledVersionIsTheHighestOfTheSet(): void {
 		foreach (['1.9.0' => 'a', '1.10.0' => 'b', '1.2.0' => 'c'] as $version => $object) {
 			$this->shipped->stamp(
-				set: 'pkg-woo',
-				targetSchema: 'caseType',
-				targetObject: $object,
-				object: ['id' => $object],
-				version: $version,
+				row: [
+					'set' => 'pkg-woo',
+					'targetSchema' => 'caseType',
+					'targetObject' => $object,
+					'object' => ['id' => $object],
+					'version' => $version,
+				]
 			);
 		}
 
-		$this->shipped->stamp(set: 'pkg-other', targetSchema: 'caseType', targetObject: 'z', object: ['id' => 'z'], version: '9.0.0');
+		$this->shipped->stamp(row: ['set' => 'pkg-other', 'targetSchema' => 'caseType', 'targetObject' => 'z', 'object' => ['id' => 'z'], 'version' => '9.0.0']);
 
 		self::assertSame(expected: '1.10.0', actual: $this->shipped->installedVersion(set: 'pkg-woo'));
 		self::assertSame(expected: '', actual: $this->shipped->installedVersion(set: 'pkg-never'));
@@ -407,7 +409,7 @@ final class ShippedPackageRecordTest extends TestCase {
 		);
 
 		self::assertFalse(
-			condition: $shipped->stamp(set: 'pkg-unknown', targetSchema: 'caseType', targetObject: 'ct-1', object: ['id' => 'ct-1'], version: '')
+			condition: $shipped->stamp(row: ['set' => 'pkg-unknown', 'targetSchema' => 'caseType', 'targetObject' => 'ct-1', 'object' => ['id' => 'ct-1'], 'version' => ''])
 		);
 		self::assertSame(expected: [], actual: $this->harness->register->all(schema: self::LEDGER_SCHEMA));
 	}//end testAStampThatCannotNameItsSetIsRefused()
@@ -424,12 +426,14 @@ final class ShippedPackageRecordTest extends TestCase {
 
 		self::assertTrue(
 			condition: $this->shipped->stamp(
-				set: 'pkg-woo',
-				targetSchema: 'caseType',
-				targetObject: 'ct-1',
-				object: $shippedRow,
-				version: '1.0.0',
-				objectsKey: 'case_type_schema',
+				row: [
+					'set' => 'pkg-woo',
+					'targetSchema' => 'caseType',
+					'targetObject' => 'ct-1',
+					'object' => $shippedRow,
+					'version' => '1.0.0',
+					'objectsKey' => 'case_type_schema',
+				]
 			)
 		);
 
@@ -453,12 +457,14 @@ final class ShippedPackageRecordTest extends TestCase {
 		$object = ['id' => 'ct-9', 'title' => 'Melding'];
 
 		$this->shipped->stamp(
-			set: 'pkg-woo',
-			targetSchema: 'caseType',
-			targetObject: 'ct-9',
-			object: $object,
-			version: '1.0.0',
-			objectsKey: 'case_type_schema',
+			row: [
+				'set' => 'pkg-woo',
+				'targetSchema' => 'caseType',
+				'targetObject' => 'ct-9',
+				'object' => $object,
+				'version' => '1.0.0',
+				'objectsKey' => 'case_type_schema',
+			]
 		);
 
 		$row = array_values($this->harness->register->all(schema: self::LEDGER_SCHEMA))[0];
@@ -473,7 +479,7 @@ final class ShippedPackageRecordTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnObjectWithoutAnIdReadsAsLocal(): void {
-		$this->shipped->stamp(set: 'pkg-woo', targetSchema: 'caseType', targetObject: 'ct-1', object: ['title' => 'Woo']);
+		$this->shipped->stamp(row: ['set' => 'pkg-woo', 'targetSchema' => 'caseType', 'targetObject' => 'ct-1', 'object' => ['title' => 'Woo']]);
 
 		self::assertSame(
 			expected: ['state' => ShippedConfigurationService::STATE_LOCAL, 'set' => '', 'setVersion' => ''],

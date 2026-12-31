@@ -34,23 +34,23 @@ use OCA\Dossiq\Service\Transfer\DoorzendingNotifier;
 use OCA\Dossiq\Exception\NoticeNotSentException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Who is told a case moved, and who is deliberately not.
  *
- * @covers \OCA\Dossiq\Service\Transfer\DoorzendingNotifier
- * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
- * @uses \OCA\Dossiq\Service\Support\LetterDays
- * @uses \OCA\Dossiq\Service\TermNotificationService
- * @uses \OCA\Dossiq\Service\Term\TermLetters
- * @uses \OCA\Dossiq\Service\Term\TermLetter
- * @uses \OCA\Dossiq\Exception\NoticeNotSentException
- * @uses \OCA\Dossiq\Service\Support\ReadableDay
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses   \OCA\Dossiq\Service\Support\ReadableDay
- * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\DoorzendingNotifier::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermNoticeSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LetterDays::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermNotificationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLetters::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLetter::class)]
+#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\NoticeTemplates::class)]
 class DoorzendingNotificationTest extends TestCase {
 
 	/**

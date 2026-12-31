@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden test for saving a triage rule: what is asked, what is emitted and what
  * is said, recorded before save was split.
  *

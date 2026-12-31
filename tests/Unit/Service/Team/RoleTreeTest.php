@@ -17,12 +17,13 @@ use OCA\Dossiq\Service\Team\PrimaryTeamService;
 use OCA\Dossiq\Service\Team\RoleTree;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Team\RoleTree
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Team\RoleTree::class)]
 final class RoleTreeTest extends TestCase {
 
 	/**

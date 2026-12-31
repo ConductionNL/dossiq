@@ -27,12 +27,13 @@ use OCA\Dossiq\Service\Dashboard\WidgetAudience;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A stored audience that is not a list.
  *
- * @covers \OCA\Dossiq\Service\Dashboard\WidgetAudience
  */
+#[CoversClass(\OCA\Dossiq\Service\Dashboard\WidgetAudience::class)]
 class WidgetAudienceCoverageTest extends TestCase {
 
 	/**

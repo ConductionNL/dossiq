@@ -43,10 +43,8 @@ trait ChecksIdentificatieUnique {
 		}
 
 		return $this->checkFieldUniqueness(
-			field1Value: $body['identificatie'],
-			field1Search: 'identifier',
-			field2Value: $body['bronorganisatie'] ?? '',
-			field2Search: 'sourceOrganisation',
+			first: ['value' => $body['identificatie'], 'search' => 'identifier'],
+			second: ['value' => ($body['bronorganisatie'] ?? ''), 'search' => 'sourceOrganisation'],
 			errorField: 'identificatie'
 		);
 	}//end checkIdentificatieUnique()

@@ -5,14 +5,14 @@
             "",
             "<info>Cases with at least one OPEN Awb proceeding:</info>",
             "  <info>[would hold]</info> c-free — 1 open proceeding(s): bezwaar",
-            "  <comment>[already held]</comment> c-held — 2 open proceeding(s): bezwaar, beroep",
-            "  <comment>[unresolved]</comment> c-missing — 1 open proceeding(s): beroep",
+            "  <comment>[already held]</comment> c-held — 2 open proceeding(s): bezwaar, appeal",
+            "  <comment>[unresolved]</comment> c-missing — 1 open proceeding(s): appeal",
             "  <comment>[unresolved]</comment> c-throws — 1 open proceeding(s): ",
             "  <comment>[unresolved]</comment> c-scalar — 3 open proceeding(s): bezwaar",
             "  <info>[would hold]</info> c-refused — 0 open proceeding(s): bezwaar",
             "  <comment>[unresolved]</comment> c-deleted — 1 open proceeding(s): ",
-            "  <info>[would hold]</info> 7 — 1 open proceeding(s): beroep",
-            "  <info>[would hold]</info> c-two — 2 open proceeding(s): bezwaar, beroep",
+            "  <info>[would hold]</info> 7 — 1 open proceeding(s): appeal",
+            "  <info>[would hold]</info> c-two — 2 open proceeding(s): bezwaar, appeal",
             "",
             "  candidates  = 9",
             "  would hold  = 4",
@@ -113,14 +113,14 @@
             "",
             "<info>Cases with at least one OPEN Awb proceeding:</info>",
             "  <info>[HELD]</info> c-free — 1 open proceeding(s): bezwaar",
-            "  <comment>[already held]</comment> c-held — 2 open proceeding(s): bezwaar, beroep",
-            "  <comment>[unresolved]</comment> c-missing — 1 open proceeding(s): beroep",
+            "  <comment>[already held]</comment> c-held — 2 open proceeding(s): bezwaar, appeal",
+            "  <comment>[unresolved]</comment> c-missing — 1 open proceeding(s): appeal",
             "  <comment>[unresolved]</comment> c-throws — 1 open proceeding(s): ",
             "  <comment>[unresolved]</comment> c-scalar — 3 open proceeding(s): bezwaar",
             "  <error>[FAILED]</error> c-refused — hold refused",
             "  <comment>[unresolved]</comment> c-deleted — 1 open proceeding(s): ",
-            "  <info>[HELD]</info> 7 — 1 open proceeding(s): beroep",
-            "  <info>[HELD]</info> c-two — 2 open proceeding(s): bezwaar, beroep",
+            "  <info>[HELD]</info> 7 — 1 open proceeding(s): appeal",
+            "  <info>[HELD]</info> c-two — 2 open proceeding(s): bezwaar, appeal",
             "",
             "  candidates  = 9",
             "  held        = 3",
@@ -213,7 +213,7 @@
             [
                 "placeHold",
                 "7",
-                "Awb-procedure (beroep) geregistreerd — archivering opgeschort [backfill procest#694: hold ontbrak doordat de listener nooit heeft gelopen; geplaatst op de datum van herstel, niet terugwerkend]"
+                "Awb-procedure (appeal) geregistreerd — archivering opgeschort [backfill procest#694: hold ontbrak doordat de listener nooit heeft gelopen; geplaatst op de datum van herstel, niet terugwerkend]"
             ],
             [
                 "find",
@@ -229,7 +229,7 @@
             [
                 "placeHold",
                 "c-two",
-                "Awb-procedure (bezwaar/beroep) geregistreerd — archivering opgeschort [backfill procest#694: hold ontbrak doordat de listener nooit heeft gelopen; geplaatst op de datum van herstel, niet terugwerkend]"
+                "Awb-procedure (bezwaar/appeal) geregistreerd — archivering opgeschort [backfill procest#694: hold ontbrak doordat de listener nooit heeft gelopen; geplaatst op de datum van herstel, niet terugwerkend]"
             ]
         ]
     },
@@ -239,14 +239,14 @@
             "",
             "<info>Cases with at least one OPEN Awb proceeding:</info>",
             "  <info>[HELD]</info> c-free — 1 open proceeding(s): bezwaar",
-            "  <comment>[already held]</comment> c-held — 2 open proceeding(s): bezwaar, beroep",
-            "  <comment>[unresolved]</comment> c-missing — 1 open proceeding(s): beroep",
+            "  <comment>[already held]</comment> c-held — 2 open proceeding(s): bezwaar, appeal",
+            "  <comment>[unresolved]</comment> c-missing — 1 open proceeding(s): appeal",
             "  <comment>[unresolved]</comment> c-throws — 1 open proceeding(s): ",
             "  <comment>[unresolved]</comment> c-scalar — 3 open proceeding(s): bezwaar",
             "  <error>[FAILED]</error> c-refused — hold refused",
             "  <info>[HELD]</info> c-deleted — 1 open proceeding(s): ",
-            "  <info>[HELD]</info> 7 — 1 open proceeding(s): beroep",
-            "  <info>[HELD]</info> c-two — 2 open proceeding(s): bezwaar, beroep",
+            "  <info>[HELD]</info> 7 — 1 open proceeding(s): appeal",
+            "  <info>[HELD]</info> c-two — 2 open proceeding(s): bezwaar, appeal",
             "",
             "  candidates  = 9",
             "  held        = 4",
@@ -348,7 +348,7 @@
             [
                 "placeHold",
                 "7",
-                "Awb-procedure (beroep) geregistreerd — archivering opgeschort [backfill procest#694: hold ontbrak doordat de listener nooit heeft gelopen; geplaatst op de datum van herstel, niet terugwerkend]"
+                "Awb-procedure (appeal) geregistreerd — archivering opgeschort [backfill procest#694: hold ontbrak doordat de listener nooit heeft gelopen; geplaatst op de datum van herstel, niet terugwerkend]"
             ],
             [
                 "find",
@@ -364,7 +364,7 @@
             [
                 "placeHold",
                 "c-two",
-                "Awb-procedure (bezwaar/beroep) geregistreerd — archivering opgeschort [backfill procest#694: hold ontbrak doordat de listener nooit heeft gelopen; geplaatst op de datum van herstel, niet terugwerkend]"
+                "Awb-procedure (bezwaar/appeal) geregistreerd — archivering opgeschort [backfill procest#694: hold ontbrak doordat de listener nooit heeft gelopen; geplaatst op de datum van herstel, niet terugwerkend]"
             ]
         ]
     },
@@ -374,14 +374,14 @@
             "",
             "<info>Cases with at least one OPEN Awb proceeding:</info>",
             "  <info>[would hold]</info> c-free — 1 open proceeding(s): bezwaar",
-            "  <comment>[already held]</comment> c-held — 2 open proceeding(s): bezwaar, beroep",
-            "  <comment>[unresolved]</comment> c-missing — 1 open proceeding(s): beroep",
+            "  <comment>[already held]</comment> c-held — 2 open proceeding(s): bezwaar, appeal",
+            "  <comment>[unresolved]</comment> c-missing — 1 open proceeding(s): appeal",
             "  <comment>[unresolved]</comment> c-throws — 1 open proceeding(s): ",
             "  <comment>[unresolved]</comment> c-scalar — 3 open proceeding(s): bezwaar",
             "  <info>[would hold]</info> c-refused — 0 open proceeding(s): bezwaar",
             "  <info>[would hold]</info> c-deleted — 1 open proceeding(s): ",
-            "  <info>[would hold]</info> 7 — 1 open proceeding(s): beroep",
-            "  <info>[would hold]</info> c-two — 2 open proceeding(s): bezwaar, beroep",
+            "  <info>[would hold]</info> 7 — 1 open proceeding(s): appeal",
+            "  <info>[would hold]</info> c-two — 2 open proceeding(s): bezwaar, appeal",
             "",
             "  candidates  = 9",
             "  would hold  = 5",

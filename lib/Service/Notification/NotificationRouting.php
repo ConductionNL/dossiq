@@ -122,22 +122,12 @@ class NotificationRouting {
 			return null;
 		}
 
-		$scopes = [];
-		if ($scope !== null && $scope !== '') {
-			$scopes[] = $scope;
-		}
-
 		// A platform that THROWS propagates. Answering null here would say
 		// "nothing routes on this instance", which is a different fact, and it
 		// would silently hand every reader back to the local mirror the moment
 		// the register had a bad minute. The caller that owns a sensible
 		// default is the one that decides: DigestPreferences::forUser().
-		$entries = $service->getEffectiveForUser(userId: $userId, scopes: $scopes);
-		if (is_array($entries) === false) {
-			return null;
-		}
-
-		return array_values($entries);
+		return $this->listOf(entries: $service->getEffectiveForUser(userId: $userId, scopes: $this->scopesOf(scope: $scope)));
 	}//end effectiveFor()
 
 	/**
@@ -272,6 +262,36 @@ class NotificationRouting {
 
 		return true;
 	}//end setDigestEnabled()
+
+	/**
+	 * The scopes to pin the answer to: the one given, or none.
+	 *
+	 * @param string|null $scope The scope, e.g. `domain:zaken`.
+	 *
+	 * @return array<int, string> The scopes.
+	 */
+	private function scopesOf(string|null $scope): array {
+		if ($scope === null || $scope === '') {
+			return [];
+		}
+
+		return [$scope];
+	}//end scopesOf()
+
+	/**
+	 * The entries as a list, or null when the platform answered something else.
+	 *
+	 * @param mixed $entries The platform's answer.
+	 *
+	 * @return array<int, array<string, mixed>>|null The entries, or null.
+	 */
+	private function listOf(mixed $entries): array|null {
+		if (is_array($entries) === false) {
+			return null;
+		}
+
+		return array_values($entries);
+	}//end listOf()
 
 	/**
 	 * OpenRegister's preference service, or null when this instance has none.

@@ -24,12 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\OpenRegister\Service\Object\WriteConstraintCheck;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversNothing
  * @spec openspec/changes/first-response-fillable-once/specs/case-management/spec.md#requirement-a-cases-first-response-is-filled-once
  */
+#[CoversNothing]
 class CaseFirstResponseFillableOnceTest extends TestCase {
 
 	/**

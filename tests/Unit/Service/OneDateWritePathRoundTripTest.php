@@ -56,10 +56,13 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A capture-only object store for the write paths that persist a payload.
@@ -89,20 +92,18 @@ interface RoundTripObjectStoreStub {
 	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array;
 }//end interface
 
-/**
- * @covers \OCA\Dossiq\Controller\TermijnController
- * @covers \OCA\Dossiq\Service\AdviceService
- * @covers \OCA\Dossiq\Service\Kcc\ContactMomentService
- * @covers \OCA\Dossiq\Service\Term\CaseTypeTerm
- * @uses \OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard
- * @uses \OCA\Dossiq\Service\Advice\AdviceNotifier
- * @uses \OCA\Dossiq\Service\Advice\AdviceRepository
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\Kcc\ContactMomentPayload
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Advice\AdviceRequestFiling
- */
+#[CoversClass(\OCA\Dossiq\Controller\TermijnController::class)]
+#[CoversClass(\OCA\Dossiq\Service\AdviceService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Kcc\ContactMomentService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseTypeTerm::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceNotifier::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\ContactMomentPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRequestFiling::class)]
 class OneDateWritePathRoundTripTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -134,9 +135,8 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 * @param string $submitted One spelling of 2028-01-31.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider shapes
 	 */
+	#[DataProvider('shapes')]
 	public function testEveryWritePathStoresTheSameString(string $submitted): void {
 		$stored = [];
 		foreach ($this->writePaths() as $label => $write) {
@@ -360,7 +360,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 				$uuid = $options->uuid;
 				// The request's own save carries the deadline; the decision
 				// reference is patched on afterwards and is not that write.
-				if ($schema === 'adviesAanvraag' && $captured === []) {
+				if ($schema === 'adviceRequestRecord' && $captured === []) {
 					$captured = $object;
 				}
 

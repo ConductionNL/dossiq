@@ -35,14 +35,14 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The application endpoints: a session is required, the service's refusal is a 400.
- *
- * @covers \OCA\Dossiq\Controller\SubsidieController
  */
+#[CoversClass(\OCA\Dossiq\Controller\SubsidieController::class)]
 class SubsidieControllerApplicationTest extends TestCase {
 
 	/**

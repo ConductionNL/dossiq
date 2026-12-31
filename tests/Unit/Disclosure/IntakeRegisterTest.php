@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
 use OCA\Dossiq\Disclosure\IntakeRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every property reads back what the constructor was given.
- *
- * @covers \OCA\Dossiq\Disclosure\IntakeRegister
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\IntakeRegister::class)]
 class IntakeRegisterTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

@@ -28,15 +28,17 @@ use OCA\Dossiq\Service\Consultation\ConsultationStatusRules;
 use OCA\Dossiq\Service\Obligations\ObligationService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The obligation of a mandatory advice request, and taking a refused one back.
- *
- * @covers \OCA\Dossiq\Service\Consultation\AdviceObligations
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationRecords
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligationSettlement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
 class AdviceObligationsTest extends TestCase {
 
 	/**

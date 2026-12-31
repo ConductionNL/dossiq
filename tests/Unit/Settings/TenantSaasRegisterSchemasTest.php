@@ -25,14 +25,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Asserts the seven tenant SaaS schemas materialise as documented and that
  * tier-template + default-tenant onboarding seed rows are present.
- *
- * @covers \OCA\Dossiq\Repair\InitializeSettings
  */
+#[CoversClass(\OCA\Dossiq\Repair\InitializeSettings::class)]
 class TenantSaasRegisterSchemasTest extends TestCase {
 	/**
 	 * Decoded register template payload.

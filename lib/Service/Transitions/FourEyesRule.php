@@ -102,27 +102,36 @@ class FourEyesRule {
 
 		$found = null;
 		foreach ($records as $record) {
-			if (is_array($record) === false) {
-				continue;
-			}
-
-			if (strtolower(trim((string)($record['transitionLabel'] ?? ''))) !== $wanted) {
-				continue;
-			}
-
-			$actor = $this->actorOf(record: $record);
-			if ($actor === '') {
-				continue;
-			}
-
-			$found = [
-				'actor' => $actor,
-				'at' => (string)($record['createdAt'] ?? ($record['@self']['created'] ?? '')),
-			];
+			$performer = $this->performance(record: $record, wanted: $wanted);
+			$found = ($performer ?? $found);
 		}
 
 		return $found;
 	}//end performerOf()
+
+	/**
+	 * Who performed the act, when this record is that act.
+	 *
+	 * @param mixed  $record The record.
+	 * @param string $wanted The act's label, lower-cased and trimmed.
+	 *
+	 * @return array{actor: string, at: string}|null The performer, or null when the record is not that act or names no actor.
+	 */
+	private function performance($record, string $wanted): ?array {
+		if (is_array($record) === false || strtolower(trim((string)($record['transitionLabel'] ?? ''))) !== $wanted) {
+			return null;
+		}
+
+		$actor = $this->actorOf(record: $record);
+		if ($actor === '') {
+			return null;
+		}
+
+		return [
+			'actor' => $actor,
+			'at' => (string)($record['createdAt'] ?? ($record['@self']['created'] ?? '')),
+		];
+	}//end performance()
 
 	/**
 	 * Whether this user is refused this transition, and why.

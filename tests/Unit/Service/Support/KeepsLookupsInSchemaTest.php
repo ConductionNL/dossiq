@@ -22,6 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\KeepsLookupsInSchema;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A host exposing the trait's schema check.
@@ -40,9 +41,7 @@ class SchemaLookupHost {
 	}//end keeps()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\Support\KeepsLookupsInSchema
- */
+#[CoversTrait(\OCA\Dossiq\Service\Support\KeepsLookupsInSchema::class)]
 class KeepsLookupsInSchemaTest extends TestCase {
 
 	/**

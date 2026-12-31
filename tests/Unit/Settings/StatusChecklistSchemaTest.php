@@ -33,8 +33,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The shipped `statusType.checklist` property, as the importer sees it.
- *
- * @uses \OCA\Dossiq\Tests\Unit\Fixtures\ShippedRegisterSchema
  */
 class StatusChecklistSchemaTest extends TestCase {
 	/**

@@ -34,15 +34,15 @@ use OCP\Files\Node;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for ScanVerdictController.
- *
- * @covers \OCA\Dossiq\Controller\ScanVerdictController
  */
+#[CoversClass(\OCA\Dossiq\Controller\ScanVerdictController::class)]
 class ScanVerdictControllerTest extends TestCase {
 
 	/**

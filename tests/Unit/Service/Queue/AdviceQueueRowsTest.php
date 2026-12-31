@@ -20,15 +20,15 @@ use OCA\Dossiq\Service\Queue\Source\ConsultationSource;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Queue\Source\ApprovalSource
- * @covers \OCA\Dossiq\Service\Queue\Source\ConsultationSource
- * @uses \OCA\Dossiq\Service\Queue\Source\RegisterBackedSource
- * @uses \OCA\Dossiq\Service\Queue\QueueItem
- * @uses \OCA\Dossiq\Service\Queue\Source\WaitingRequestRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\ApprovalSource::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\ConsultationSource::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\Source\RegisterBackedSource::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\Source\WaitingRequestRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class AdviceQueueRowsTest extends TestCase {
 
 	/**
@@ -72,7 +72,7 @@ class AdviceQueueRowsTest extends TestCase {
 	 */
 	public function testAnOpenAdviceRequestOpensTheAdviceTabAndAnAnsweredOneIsGone(): void {
 		$source = new ApprovalSource(
-			settings: $this->settingsAnswering(rows: ['adviesAanvraag' => [
+			settings: $this->settingsAnswering(rows: ['adviceRequestRecord' => [
 				['id' => 'adv-open', 'case' => 'case-1', 'subject' => 'Welstand', 'status' => 'requested'],
 				['id' => 'adv-received', 'case' => 'case-1', 'subject' => 'Verkeer', 'status' => 'received'],
 				['id' => 'adv-expired', 'case' => 'case-1', 'subject' => 'Milieu', 'status' => 'expired'],
@@ -116,7 +116,7 @@ class AdviceQueueRowsTest extends TestCase {
 	 */
 	public function testEveryFieldOfBothSourcesItems(): void {
 		$settings = $this->settingsAnswering(rows: [
-			'adviesAanvraag' => [
+			'adviceRequestRecord' => [
 				['id' => 'adv-1', 'case' => ' case-1 ', 'subject' => 'Welstand', 'status' => 'requested', 'deadline' => '2026-12-01'],
 				['id' => 'adv-2', 'status' => ' Ontvangen '],
 				['id' => 'adv-3', 'case' => '', 'priority' => 'high'],

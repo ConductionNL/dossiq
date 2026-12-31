@@ -19,11 +19,11 @@ use OCA\Dossiq\Service\People\RegistryPropertySource;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\People\CompanyNumberLookup
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\People\CompanyNumberLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CompanyNumberLookupTest extends TestCase {
 
 	/**
@@ -58,6 +58,13 @@ class CompanyNumberLookupTest extends TestCase {
 			public array $saved = [];
 
 			/**
+			 * The filters each search asked with.
+			 *
+			 * @var array<int, array<string, mixed>>
+			 */
+			public array $searched = [];
+
+			/**
 			 * Constructor.
 			 *
 			 * @param array<int, array<string, mixed>> $known The companies in the register.
@@ -75,6 +82,7 @@ class CompanyNumberLookupTest extends TestCase {
 			 * @return array<int, array<string, mixed>>
 			 */
 			public function searchObjectsBySlug(string $register, string $schema, array $filters = []): array {
+				$this->searched[] = $filters;
 				return array_values(array_filter($this->known, static fn (array $c): bool => $c['kvkNumber'] === ($filters['kvkNumber'] ?? null)));
 			}
 
@@ -142,6 +150,8 @@ class CompanyNumberLookupTest extends TestCase {
 		self::assertSame([['id' => 'c1', 'kvkNumber' => '68750110', 'tradeName' => 'Test BV Donald']], $answer['results']);
 		self::assertArrayNotHasKey('notice', $answer);
 		self::assertSame([], $this->asked);
+		self::assertSame('68750110', $this->objects->searched[0]['kvkNumber']);
+		self::assertSame(5, $this->objects->searched[0]['_limit']);
 	}//end testAKnownCompanyAnswersFromTheRegister()
 
 	/**

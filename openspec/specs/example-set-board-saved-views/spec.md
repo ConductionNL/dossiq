@@ -12,6 +12,7 @@ The set SHALL give Pieter Jansen the private case-list views "Termijn deze week"
 the conditions of the case list's Suspended lens).
 
 #### Scenario: DqManageFilters
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtOwnSavedViewTest.php::testPieterOwnsAViewOnTheCaseList, tests/Unit/Settings/ZuiddrechtOwnSavedViewTest.php::testPieterOwnsTheViewTheFilterBoardsOpen and tests/Unit/Settings/ZuiddrechtBoardSavedViewsTest.php::testPieterOwnsTheSuspendedView (phpunit): the Zuiddrecht set gives Pieter the private case-list views Termijn deze week, Wacht op inwoner and Opgeschort with their conditions; the Weergaven tab that lists them is drawn by the library and is not run here
 
 - **GIVEN** the Zuiddrecht set is installed
 - **WHEN** Pieter opens the Weergaven tab of Alle zaken

@@ -40,14 +40,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wire-contract tests for BerichtenboxController.
- *
- * @covers \OCA\Dossiq\Controller\BerichtenboxController
  */
+#[CoversClass(\OCA\Dossiq\Controller\BerichtenboxController::class)]
 class BerichtenboxControllerContractTest extends TestCase {
 
 	/**
@@ -372,7 +372,7 @@ class BerichtenboxControllerContractTest extends TestCase {
 		$this->withParams(['caseId' => 'case-1', 'bsn' => '123456782', 'category' => 'besluit']);
 		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->berichtenboxService->expects($this->once())->method('sendMessage')
-			->with('case-1', '123456782', '', '', '', null, 'besluit')
+			->with(['caseId' => 'case-1', 'bsn' => '123456782', 'subject' => '', 'body' => '', 'typeCode' => '', 'attachmentFileId' => null, 'category' => 'besluit'])
 			->willReturn(['id' => 'msg-1', 'status' => 'sent']);
 
 		$this->assertSame(Http::STATUS_OK, $this->controller->send()->getStatus());

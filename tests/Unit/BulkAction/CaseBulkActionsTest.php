@@ -33,6 +33,7 @@ use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -453,10 +454,9 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider reservedProperties
-	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[DataProvider('reservedProperties')]
 	public function testAFieldWithItsOwnWritePathIsNotSetInBulk(string $property): void {
 		$action = new SetCaseAttributeAction(
 			settingsService: $this->createMock(SettingsService::class),

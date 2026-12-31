@@ -30,17 +30,17 @@ use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\MoveObjectionTriggersOntoRemedyTerms
- * @uses   \OCA\Dossiq\Repair\Support\ObjectionTriggerRebind
- * @uses   \OCA\Dossiq\Service\Support\FlowTimerEngine
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses   \OCA\Dossiq\Service\TermKind
- */
+#[CoversClass(\OCA\Dossiq\Repair\MoveObjectionTriggersOntoRemedyTerms::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ObjectionTriggerRebind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\FlowTimerEngine::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 class MoveObjectionTriggersOntoRemedyTermsCoverageTest extends TestCase {
 
 	/**
@@ -148,4 +148,28 @@ class MoveObjectionTriggersOntoRemedyTermsCoverageTest extends TestCase {
 
 		$this->step(objects: $objects, logger: $logger)->run(output: $output);
 	}//end testAFailingSwitchOffIsLogged()
+
+	/**
+	 * Without a configured trigger schema the step warns and reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testWithoutATriggerSchemaNothingIsRead(): void {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('isOpenRegisterAvailable')->willReturn(true);
+		$settings->method('getObjectService')->willReturn(new \stdClass());
+		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => (['register' => 'dossiq'][$key] ?? ''));
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning');
+		$output->expects($this->never())->method('info');
+
+		$step = new MoveObjectionTriggersOntoRemedyTerms(
+			settingsService: $settings,
+			terms: $this->createMock(TermServiceInterface::class),
+			remedies: $this->createMock(CaseRemedy::class),
+			decisions: $this->createMock(DecisionDocumentRepository::class),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+		$step->run(output: $output);
+	}//end testWithoutATriggerSchemaNothingIsRead()
 }//end class

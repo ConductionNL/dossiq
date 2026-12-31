@@ -61,7 +61,7 @@ use Override;
  * for a handler, and the mandate matrix and the suspended-organisation refusal
  * never ran (fail-open). Decided 29 Nov 2026 (dossiq#7269, option a).
  *
- * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
+ * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-platform-administrator-helpers
  */
 class TenantAuthenticationService implements TenantAuthenticationServiceInterface {
 	use RefusesWhenIndeterminate;
@@ -394,7 +394,7 @@ class TenantAuthenticationService implements TenantAuthenticationServiceInterfac
 	 *
 	 * @throws Throwable When the membership lookup fails.
 	 *
-	 * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
+	 * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-platform-administrator-helpers
 	 */
 	public function listTenantsForUser(string $userId): array {
 		if ($userId === '') {
@@ -501,7 +501,7 @@ class TenantAuthenticationService implements TenantAuthenticationServiceInterfac
 	 *
 	 * @throws Throwable When the membership lookup fails.
 	 *
-	 * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
+	 * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-platform-administrator-helpers
 	 */
 	public function isMemberOf(string $tenantId, string $userId): bool {
 		if ($tenantId === '' || $userId === '') {

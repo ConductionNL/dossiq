@@ -28,16 +28,14 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCA\OpenRegister\Service\Object\ObjectStateRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * REQ-WDS-001 and the supersede and withdraw halves of REQ-WDS-002 on the writer.
- *
- * @covers \OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
 /**
  * OpenRegister's archive handler on its signature (openregister ArchiveHandler::freeze/unfreezeWith).
@@ -90,6 +88,10 @@ class FakeFrozenAwareFileService {
 	}//end addFile()
 }//end class
 
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DisclosureDeliveredSetWriterTest extends TestCase {
 
 	/**

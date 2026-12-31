@@ -132,11 +132,7 @@ class MapLayerHosts {
 	 */
 	public static function originOf(string $url): ?string {
 		$parts = parse_url(trim($url));
-		if (is_array($parts) === false || strtolower((string)($parts['scheme'] ?? '')) !== 'https') {
-			return null;
-		}
-
-		if (isset($parts['user']) === true || isset($parts['pass']) === true) {
+		if (is_array($parts) === false || self::isPlainHttps(parts: $parts) === false) {
 			return null;
 		}
 
@@ -145,11 +141,36 @@ class MapLayerHosts {
 			return null;
 		}
 
-		$origin = 'https://' . $host;
-		if (isset($parts['port']) === true && (int)$parts['port'] !== 443) {
-			$origin .= ':' . (int)$parts['port'];
+		return 'https://' . $host . self::portSuffix(parts: $parts);
+	}//end originOf()
+
+	/**
+	 * Whether the URL parts are https without embedded credentials.
+	 *
+	 * @param array<string, mixed> $parts The parse_url() parts.
+	 *
+	 * @return bool True when scheme is https and there is no user or password.
+	 */
+	private static function isPlainHttps(array $parts): bool {
+		if (strtolower((string)($parts['scheme'] ?? '')) !== 'https') {
+			return false;
 		}
 
-		return $origin;
-	}//end originOf()
+		return isset($parts['user']) === false && isset($parts['pass']) === false;
+	}//end isPlainHttps()
+
+	/**
+	 * The `:port` suffix for a non-default port, or ''.
+	 *
+	 * @param array<string, mixed> $parts The parse_url() parts.
+	 *
+	 * @return string The suffix.
+	 */
+	private static function portSuffix(array $parts): string {
+		if (isset($parts['port']) === true && (int)$parts['port'] !== 443) {
+			return ':' . (int)$parts['port'];
+		}
+
+		return '';
+	}//end portSuffix()
 }//end class

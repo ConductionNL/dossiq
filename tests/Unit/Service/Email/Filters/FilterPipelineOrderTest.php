@@ -36,15 +36,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for FilterPipeline's ordering and walk.
  *
- * @covers \OCA\Dossiq\Service\Email\Filters\FilterPipeline
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterOutcome
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\Filters\FilterPipeline::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
 class FilterPipelineOrderTest extends TestCase {
 
 	/**
@@ -130,8 +132,10 @@ class FilterPipelineOrderTest extends TestCase {
 			accountId: 3,
 			mailbox: 'INBOX',
 			uid: 11,
-			subject: 'Aanvraag',
-			from: 'aanvrager@voorbeeld.nl',
+			fields: [
+				'subject' => 'Aanvraag',
+				'from' => 'aanvrager@voorbeeld.nl',
+			],
 		);
 	}//end message()
 

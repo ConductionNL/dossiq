@@ -23,12 +23,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversNothing
  * @spec openspec/changes/sync-identity-rights/specs/case-management/spec.md#requirement-the-sync-group-may-write-assign-and-note-cases
  */
+#[CoversNothing]
 class CaseSyncIdentityRightsTest extends TestCase {
 
 	/**

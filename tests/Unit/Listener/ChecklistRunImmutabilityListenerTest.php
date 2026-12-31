@@ -125,6 +125,8 @@ class ChecklistRunImmutabilityListenerTest extends TestCase {
 	 * Editing a protected field on a submitted run is rejected BEFORE the row
 	 * is written.
 	 *
+	 * @spec openspec/specs/inspection-forms-via-forms-leaf/spec.md
+	 *
 	 * @return void
 	 */
 	public function testEditingASubmittedRunIsRejectedPrePersist(): void {

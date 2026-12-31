@@ -27,14 +27,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Who may change a case.
  *
- * @covers \OCA\Dossiq\Service\Support\AssigneeOrAdminGuard
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\AssigneeOrAdminGuard::class)]
 class AssigneeOrAdminGuardTest extends TestCase {
 
 	/**

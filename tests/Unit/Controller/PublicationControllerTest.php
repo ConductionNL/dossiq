@@ -32,6 +32,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,9 +40,8 @@ use RuntimeException;
 
 /**
  * Unit tests for PublicationController.
- *
- * @covers \OCA\Dossiq\Controller\PublicationController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PublicationController::class)]
 class PublicationControllerTest extends TestCase {
 
 	/**

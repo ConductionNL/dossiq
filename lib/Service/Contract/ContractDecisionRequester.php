@@ -160,26 +160,55 @@ class ContractDecisionRequester {
 	private function raise(array $contract, string $contractId, array $plan, string $userId): string {
 		try {
 			return $this->delegation->raiseContractDecision(
-				caseRef: trim((string)($contract['caseRef'] ?? '')),
-				contractRef: $contractId,
-				decisionType: $plan['decisionType'],
-				subject: [
-					'subjectRegister' => 'dossiq',
-					'subjectSchema' => self::SCHEMA,
-					'subjectId' => $contractId,
-					'subjectLabel' => trim((string)($contract['subject'] ?? $contract['number'] ?? $contractId)),
+				refs: [
+					'caseRef' => trim((string)($contract['caseRef'] ?? '')),
+					'contractRef' => $contractId,
+					'decisionType' => $plan['decisionType'],
 				],
+				subject: self::subjectOf(contract: $contract, contractId: $contractId),
 				mandateContext: ['requestedBy' => $userId, 'mandateScope' => 'contract']
 			);
 		} catch (RuntimeException $e) {
-			throw new RefusedException(
-				rule: 'contract-decision-unavailable',
-				sentence: 'Decidiq did not take the request, so nothing changed. Is decidiq installed?',
-				status: RefusedException::STATUS_INDETERMINATE,
-				previous: $e
-			);
+			throw self::unavailable(error: $e);
 		}
 	}//end raise()
+
+	/**
+	 * The contract as the subject of its decision.
+	 *
+	 * @param array<string, mixed> $contract   The contract.
+	 * @param string               $contractId The contract id.
+	 *
+	 * @return array{subjectRegister: string, subjectSchema: string, subjectId: string, subjectLabel: string} The subject.
+	 *
+	 * @spec openspec/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-008-a-contract-asks-decidiq-for-its-renewal-or-termination
+	 */
+	private static function subjectOf(array $contract, string $contractId): array {
+		return [
+			'subjectRegister' => 'dossiq',
+			'subjectSchema' => self::SCHEMA,
+			'subjectId' => $contractId,
+			'subjectLabel' => trim((string)($contract['subject'] ?? $contract['number'] ?? $contractId)),
+		];
+	}//end subjectOf()
+
+	/**
+	 * The refusal when decidiq did not take the request.
+	 *
+	 * @param RuntimeException $error What decidiq answered.
+	 *
+	 * @return RefusedException The refusal.
+	 *
+	 * @spec openspec/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-008-a-contract-asks-decidiq-for-its-renewal-or-termination
+	 */
+	private static function unavailable(RuntimeException $error): RefusedException {
+		return new RefusedException(
+			rule: 'contract-decision-unavailable',
+			sentence: 'Decidiq did not take the request, so nothing changed. Is decidiq installed?',
+			status: RefusedException::STATUS_INDETERMINATE,
+			previous: $error
+		);
+	}//end unavailable()
 
 	/**
 	 * Read the contract as the caller.

@@ -158,50 +158,93 @@ class DrainIntakeObjectsCommand extends Command {
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$apply = (bool)$input->getOption('apply');
+		$setup = $this->setup(output: $output);
+		$refusal = $this->refusal(setup: $setup, output: $output);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$report = $this->drained(setup: $setup, apply: $apply);
+		return $this->print(report: [...$report, 'applied' => $apply], output: $output);
+	}//end execute()
+
+	/**
+	 * Gather the object service, form submit, admin, register and schemas.
+	 *
+	 * @param OutputInterface $output The output, for the admin lookup.
+	 *
+	 * @return PortalDrainSetup What the drain works with.
+	 */
+	private function setup(OutputInterface $output): PortalDrainSetup {
 		$register = $this->settingsService->getConfigValue('register');
 		$caseSchema = $this->settingsService->getConfigValue('case_schema');
 		$sourceSchema = $this->settingsService->getConfigValue(self::SOURCE_SCHEMA);
-		$objectService = $this->settingsService->getObjectService();
-		$submitter = $this->formSubmit();
-		$admin = $this->admin(output: $output);
-		$setup = new PortalDrainSetup(
-			objectService: $objectService,
-			submitter: $submitter,
-			admin: $admin,
+		return new PortalDrainSetup(
+			objectService: $this->settingsService->getObjectService(),
+			submitter: $this->formSubmit(),
+			admin: $this->admin(output: $output),
 			register: $register,
 			caseSchema: $caseSchema,
 			sourceSchema: $sourceSchema
 		);
+	}//end setup()
 
-		$ready = $this->prerequisitesMet(setup: $setup);
-		if ($ready === false) {
+	/**
+	 * The exit code when the drain cannot or need not run, or null when it can.
+	 *
+	 * @param PortalDrainSetup $setup  What the drain works with.
+	 * @param OutputInterface  $output The output.
+	 *
+	 * @return int|null FAILURE when a prerequisite is missing, SUCCESS when there is no source schema.
+	 */
+	private function refusal(PortalDrainSetup $setup, OutputInterface $output): int|null {
+		if ($this->prerequisitesMet(setup: $setup) === false) {
 			$output->writeln('<error>OpenRegister with its form submit (openregister#4563) and the dossiq register are needed to drain.</error>');
 			return Command::FAILURE;
 		}
 
-		if ($sourceSchema === '') {
+		if ($setup->sourceSchema === '') {
 			$output->writeln('<info>No portaalVerzoek schema is configured. Nothing to drain.</info>');
 			return Command::SUCCESS;
 		}
 
-		$sources = $this->searchObjectsAsArraysUnscoped(
-			objectService: $objectService,
-			register: $register,
-			schema: $sourceSchema,
-			filters: ['_limit' => 10000]
-		);
+		return null;
+	}//end refusal()
+
+	/**
+	 * Read every source object and drain it.
+	 *
+	 * @param PortalDrainSetup $setup What the drain works with.
+	 * @param bool             $apply Whether cases are actually opened.
+	 *
+	 * @return array<string, mixed> The drain report.
+	 */
+	private function drained(PortalDrainSetup $setup, bool $apply): array {
+		$sources = $this->sources(setup: $setup);
 		$calls = new PortalDrainCalls(setup: $setup, deliveredField: (string)self::PLAN['deliveredField']);
-		$report = $this->drain->drain(
+		return $this->drain->drain(
 			sources: $sources,
 			plan: self::PLAN,
-			existing: $calls->existingCase(),
-			submit: $calls->submitter(),
-			markSource: $calls->sourceMarker(),
+			calls: ['existing' => $calls->existingCase(), 'submit' => $calls->submitter(), 'markSource' => $calls->sourceMarker()],
 			apply: $apply
 		);
+	}//end drained()
 
-		return $this->print(report: [...$report, 'applied' => $apply], output: $output);
-	}//end execute()
+	/**
+	 * Every source object, read past the caller's scope.
+	 *
+	 * @param PortalDrainSetup $setup What the drain works with.
+	 *
+	 * @return array<int, array<string, mixed>> The source rows.
+	 */
+	private function sources(PortalDrainSetup $setup): array {
+		return $this->searchObjectsAsArraysUnscoped(
+			objectService: $setup->objectService,
+			register: $setup->register,
+			schema: $setup->sourceSchema,
+			filters: ['_limit' => 10000]
+		);
+	}//end sources()
 
 	/**
 	 * Whether OpenRegister, its form submit, an admin and the dossiq register are all in hand.
@@ -229,23 +272,8 @@ class DrainIntakeObjectsCommand extends Command {
 	private function print(array $report, OutputInterface $output): int {
 		$this->printRows(report: $report, output: $output);
 
-		$pending = count($report['refused']);
-		$hint = '';
-		if ($report['applied'] === false) {
-			$pending += count($report['delivered']);
-			$hint = ' Dry run: pass --apply to open the cases.';
-		}
-
-		$output->writeln(
-			sprintf(
-				'Delivered %d, already a case %d, refused %d, pending %d.%s',
-				count($report['delivered']),
-				count($report['already']),
-				count($report['refused']),
-				$pending,
-				$hint
-			)
-		);
+		$pending = $this->pending(report: $report);
+		$output->writeln($this->summary(report: $report, pending: $pending));
 
 		if ($pending === 0) {
 			return Command::SUCCESS;
@@ -253,6 +281,46 @@ class DrainIntakeObjectsCommand extends Command {
 
 		return Command::FAILURE;
 	}//end print()
+
+	/**
+	 * How many sources still wait: the refused ones, and on a dry run the deliverable ones too.
+	 *
+	 * @param array<string, mixed> $report The report, and under `applied` whether cases were written.
+	 *
+	 * @return int The pending count.
+	 */
+	private function pending(array $report): int {
+		$pending = count($report['refused']);
+		if ($report['applied'] === false) {
+			$pending += count($report['delivered']);
+		}
+
+		return $pending;
+	}//end pending()
+
+	/**
+	 * The one-line summary of the report.
+	 *
+	 * @param array<string, mixed> $report  The report, and under `applied` whether cases were written.
+	 * @param int                  $pending The pending count.
+	 *
+	 * @return string The summary line.
+	 */
+	private function summary(array $report, int $pending): string {
+		$hint = '';
+		if ($report['applied'] === false) {
+			$hint = ' Dry run: pass --apply to open the cases.';
+		}
+
+		return sprintf(
+			'Delivered %d, already a case %d, refused %d, pending %d.%s',
+			count($report['delivered']),
+			count($report['already']),
+			count($report['refused']),
+			$pending,
+			$hint
+		);
+	}//end summary()
 
 	/**
 	 * Print one line per delivered and per refused source.

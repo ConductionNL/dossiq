@@ -15,11 +15,10 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\ObjectionAuditCopy;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Repair\ObjectionAuditCopy
- */
+#[CoversClass(\OCA\Dossiq\Repair\ObjectionAuditCopy::class)]
 class ObjectionAuditCopyTest extends TestCase {
 
 	/**

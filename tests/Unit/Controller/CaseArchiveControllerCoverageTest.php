@@ -29,13 +29,13 @@ use OCA\Dossiq\Controller\Support\CaseActCalls;
 use OCA\Dossiq\Kernel\Contracts\CaseActsInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unarchive runs the act through the guard with the requested reason.
- *
- * @covers \OCA\Dossiq\Controller\CaseArchiveController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseArchiveController::class)]
 class CaseArchiveControllerCoverageTest extends TestCase {
 
 	/**

@@ -20,10 +20,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
- * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordReaders
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
  */
 
 declare(strict_types=1);
@@ -65,51 +61,53 @@ use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Disclosure\DisclosureGatherAdd
- * @covers \OCA\Dossiq\Disclosure\DisclosurePickRefused
- * @uses   \OCA\Dossiq\Review\DocumentAssessments
- * @uses   \OCA\Dossiq\Service\AssessmentBatchTarget
- * @uses   \OCA\Dossiq\Service\Assessment\PartlyPublicRows
- * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentDefaults
- * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService
- * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
- * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Dossiq\Disclosure\DisclosureCollection
- * @uses   \OCA\Dossiq\Disclosure\DisclosureSearchPlans
- * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
- * @uses \OCA\Dossiq\Review\OutstandingDocuments
- * @uses   \OCA\Dossiq\Service\CaseDocuments\MailHeaderReader
- * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseFileCollector
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
- * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Disclosure\DisclosurePickRun
- * @uses \OCA\Dossiq\Disclosure\DisclosurePickedFile
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\CaseDocuments\CaseMailThreads
- * @uses \OCA\Dossiq\Service\Email\MessageThreadHeaders
- * @uses \OCA\Dossiq\Service\Email\MessageThreadReader
- * @uses \OCA\Dossiq\Service\Email\CompoundFileStreams
- * @uses \OCA\Dossiq\Review\DocumentRelevance
- * @uses \OCA\Dossiq\Review\ReviewConfiguration
- * @uses \OCA\Dossiq\Review\ReviewWrites
- * @uses \OCA\Dossiq\Review\CaseDocumentScope
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
- * @uses \OCA\Dossiq\Service\Documents\CallerReadable
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\DisclosureAssessmentLocation
- */
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureGatherAdd::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosurePickRefused::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
+#[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\PartlyPublicRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentDefaults::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCollection::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureSearchPlans::class)]
+#[UsesClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Review\OutstandingDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\MailHeaderReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CaseFileCollector::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosurePickRun::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosurePickedFile::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CaseMailThreads::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MessageThreadHeaders::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MessageThreadReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CompoundFileStreams::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewConfiguration::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewWrites::class)]
+#[UsesClass(\OCA\Dossiq\Review\CaseDocumentScope::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentBatchWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Documents\CallerReadable::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\DisclosureAssessmentLocation::class)]
 class DisclosureGatherAddTest extends TestCase {
 
 	use MakesCaseReviewerAccess;

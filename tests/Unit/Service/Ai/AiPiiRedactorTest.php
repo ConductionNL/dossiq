@@ -14,13 +14,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Ai;
 
 use OCA\Dossiq\Service\Ai\AiPiiRedactor;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 
-/**
- * @covers \OCA\Dossiq\Service\Ai\AiPiiRedactor
- */
+#[CoversClass(\OCA\Dossiq\Service\Ai\AiPiiRedactor::class)]
 class AiPiiRedactorTest extends TestCase {
 
 	private const TEXT = 'Bel 0612345678 over 1234 AB, BSN 123456782, rekening NL91ABNA0417164300.';

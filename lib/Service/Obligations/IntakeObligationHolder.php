@@ -82,10 +82,26 @@ class IntakeObligationHolder {
 			return $this->unless(allowed: hash_equals($holder, $subjectRef));
 		}
 
+		return $this->unless(allowed: $this->codeMatches(entry: $entry, code: $code));
+	}//end refusal()
+
+	/**
+	 * Whether the code brought matches the digest an unbound entry carries.
+	 *
+	 * An entry without a digest, or an empty code, never matches.
+	 *
+	 * @param array<string, mixed> $entry The entry for the kind.
+	 * @param string               $code  The code the subject brings, or ''.
+	 *
+	 * @return bool True when the code hashes to the entry's digest.
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 */
+	private function codeMatches(array $entry, string $code): bool {
 		$digest  = strtolower(self::text(value: ($entry['claimDigest'] ?? '')));
 		$brought = self::claimDigest(code: $code);
-		return $this->unless(allowed: $digest !== '' && $brought !== '' && hash_equals($digest, $brought) === true);
-	}//end refusal()
+		return $digest !== '' && $brought !== '' && hash_equals($digest, $brought) === true;
+	}//end codeMatches()
 
 	/**
 	 * The entry fields an answer writes for its holder: an unbound entry is

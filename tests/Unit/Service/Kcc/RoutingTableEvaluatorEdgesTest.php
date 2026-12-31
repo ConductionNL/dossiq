@@ -27,16 +27,18 @@ use OCA\OpenRegister\Service\Dmn\DecisionEvaluationException;
 use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * Tests for RoutingTableEvaluator's engine use and compile edges.
  *
- * @covers \OCA\Dossiq\Service\Kcc\RoutingTableEvaluator
- * @uses \OCA\Dossiq\Service\Kcc\RoutingRuleOrder
- * @uses \OCA\Dossiq\Service\Kcc\RuleConditions
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\RoutingTableEvaluator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\RoutingRuleOrder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\RuleConditions::class)]
 class RoutingTableEvaluatorEdgesTest extends TestCase {
 
 	/**

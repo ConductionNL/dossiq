@@ -93,7 +93,24 @@ class BackgroundServiceAccountCheck implements ISetupCheck {
 			);
 		}
 
-		$why = match ($status['reason']) {
+		$why = $this->whyUnusable(reason: $status['reason']);
+
+		return $outcome->warning(
+			$why.' '.$this->l10n->t(
+				'Until you choose one in the Dossiq settings, reminders on suspended terms are not sent and nothing is saved.'
+			)
+		);
+	}//end run()
+
+	/**
+	 * Say why the chosen account cannot save.
+	 *
+	 * @param mixed $reason The reason the service account reports.
+	 *
+	 * @return string The reason, translated.
+	 */
+	private function whyUnusable(mixed $reason): string {
+		return match ($reason) {
 			ServiceAccountInterface::REASON_UNKNOWN => $this->l10n->t('The chosen account does not exist.'),
 			ServiceAccountInterface::REASON_DISABLED => $this->l10n->t('The chosen account is disabled.'),
 			ServiceAccountInterface::REASON_NOT_A_MEMBER => $this->l10n->t(
@@ -102,11 +119,5 @@ class BackgroundServiceAccountCheck implements ISetupCheck {
 			),
 			default => $this->l10n->t('No account is chosen.'),
 		};
-
-		return $outcome->warning(
-			$why.' '.$this->l10n->t(
-				'Until you choose one in the Dossiq settings, reminders on suspended terms are not sent and nothing is saved.'
-			)
-		);
-	}//end run()
+	}//end whyUnusable()
 }//end class

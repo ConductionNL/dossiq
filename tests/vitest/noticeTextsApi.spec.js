@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -70,11 +70,11 @@ describe('noticeTextsApi', () => {
 		mockPost.mockResolvedValueOnce({ data: { body: 'Zaak 7' } })
 
 		expect(
-			await previewNoticeText(
-				'decision',
-				{ subject: 'S', body: 'B' },
-				'2026-7',
-			),
+			await previewNoticeText('decision', {
+				subject: 'S',
+				body: 'B',
+				caseNumber: '2026-7',
+			}),
 		).toEqual({ body: 'Zaak 7' })
 		expect(mockPost).toHaveBeenCalledWith(`${BASE}/decision/preview`, {
 			subject: 'S',

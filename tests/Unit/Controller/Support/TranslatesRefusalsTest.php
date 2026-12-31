@@ -30,7 +30,7 @@ use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -40,7 +40,7 @@ use RuntimeException;
 /**
  * Tests for the refusal translation trait.
  */
-#[CoversClass(TranslatesRefusals::class)]
+#[CoversTrait(TranslatesRefusals::class)]
 #[UsesClass(RefusedException::class)]
 final class TranslatesRefusalsTest extends TestCase {
 

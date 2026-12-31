@@ -27,14 +27,16 @@ use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCA\Dossiq\Tests\Support\ConnectionRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The credential check and the scope answers of a ZGW caller.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwCallerAuth
- * @uses   \OCA\Dossiq\Service\Zgw\ConsumerScopes
- * @uses   \OCA\Dossiq\Service\Zgw\CredentialRefusal
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwCallerAuth::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ConsumerScopes::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\CredentialRefusal::class)]
 class ZgwCallerAuthTest extends TestCase {
 
 	/**

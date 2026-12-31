@@ -13,12 +13,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\ChecksIdentificatieUnique;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * No identificatie asks nothing; one is checked with its bronorganisatie.
  *
- * @covers \OCA\Dossiq\Service\Support\ChecksIdentificatieUnique
  */
+#[CoversTrait(\OCA\Dossiq\Service\Support\ChecksIdentificatieUnique::class)]
 final class ChecksIdentificatieUniqueTest extends TestCase {
 
 	/**
@@ -42,16 +43,14 @@ final class ChecksIdentificatieUniqueTest extends TestCase {
 			/**
 			 * The recorded uniqueness check.
 			 *
-			 * @param string $field1Value  The first value.
-			 * @param string $field1Search The first search field.
-			 * @param string $field2Value  The second value.
-			 * @param string $field2Search The second search field.
-			 * @param string $errorField   The field an error names.
+			 * @param array{value: string, search: string} $first      The first value and search field.
+			 * @param array{value: string, search: string} $second     The second value and search field.
+			 * @param string                               $errorField The field an error names.
 			 *
 			 * @return array<string, mixed>|null
 			 */
-			private function checkFieldUniqueness(string $field1Value, string $field1Search, string $field2Value, string $field2Search, string $errorField): ?array {
-				$this->asked[] = [$field1Value, $field1Search, $field2Value, $field2Search, $errorField];
+			private function checkFieldUniqueness(array $first, array $second, string $errorField): ?array {
+				$this->asked[] = [$first['value'], $first['search'], $second['value'], $second['search'], $errorField];
 				return ['status' => 400];
 			}
 		};

@@ -330,13 +330,15 @@ class TermRearm {
 	 */
 	private function recordCarried(string $successorId, array $event): void {
 		$this->terms->recordEvent(
-			termInstanceId: $successorId,
-			type: (string)($event['type'] ?? 'verdaging'),
-			basis: (string)($event['basis'] ?? 'AWB 4:14'),
-			rationale: (string)($event['rationale'] ?? ''),
-			daysImpact: (int)($event['daysImpact'] ?? 0),
-			moment: $this->momentOf(event: $event),
-			actor: (string)($event['actor'] ?? 'system'),
+			event: [
+				'termInstanceId' => $successorId,
+				'type' => (string)($event['type'] ?? 'verdaging'),
+				'basis' => (string)($event['basis'] ?? 'AWB 4:14'),
+				'rationale' => (string)($event['rationale'] ?? ''),
+				'daysImpact' => (int)($event['daysImpact'] ?? 0),
+				'moment' => $this->momentOf(event: $event),
+				'actor' => (string)($event['actor'] ?? 'system'),
+			]
 		);
 	}//end recordCarried()
 

@@ -262,26 +262,13 @@ class ApplicantTermNoteListener implements IEventListener {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
 	 */
 	private function translations(array $case, callable $extensionPeriod): ?array {
-		$translations = [];
-		$status = $this->statusId(case: $case);
-		foreach ($this->caseTypes->statusPublicLabels(statusTypeId: $status) as $language => $label) {
-			if ($language !== 'nl') {
-				$translations[$language]['statusPublicLabel'] = $label;
-			}
-		}
-
-		foreach ($this->caseTypes->statusPublicDescriptions(statusTypeId: $status) as $language => $description) {
-			if ($language !== 'nl') {
-				$translations[$language]['statusPublicDescription'] = $description;
-			}
-		}
-
-		foreach (self::NOTE_LANGUAGES as $language) {
-			$note = $this->note->noteIn(case: $case, extensionPeriod: $extensionPeriod, language: $language);
-			if ($note !== '') {
-				$translations[$language]['termNote'] = $note;
-			}
-		}
+		$status       = $this->statusId(case: $case);
+		$translations = $this->besidesDutch(texts: $this->caseTypes->statusPublicLabels(statusTypeId: $status), field: 'statusPublicLabel');
+		$translations = array_replace_recursive(
+			$translations,
+			$this->besidesDutch(texts: $this->caseTypes->statusPublicDescriptions(statusTypeId: $status), field: 'statusPublicDescription'),
+			$this->termNotes(case: $case, extensionPeriod: $extensionPeriod)
+		);
 
 		ksort($translations);
 		if ($translations === []) {
@@ -290,6 +277,49 @@ class ApplicantTermNoteListener implements IEventListener {
 
 		return $translations;
 	}//end translations()
+
+	/**
+	 * Texts keyed by language, without Dutch, as language => [field => text].
+	 *
+	 * @param array<string, string> $texts Language => text.
+	 * @param string                $field The field the text fills.
+	 *
+	 * @return array<string, array<string, string>>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 */
+	private function besidesDutch(array $texts, string $field): array {
+		$translations = [];
+		foreach ($texts as $language => $text) {
+			if ($language !== 'nl') {
+				$translations[$language][$field] = $text;
+			}
+		}
+
+		return $translations;
+	}//end besidesDutch()
+
+	/**
+	 * The term note in each note language that has one, as language => [termNote => text].
+	 *
+	 * @param array<string, mixed>     $case            What the save will hold.
+	 * @param callable(string): string $extensionPeriod Answers the extension period of a case type id.
+	 *
+	 * @return array<string, array<string, string>>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 */
+	private function termNotes(array $case, callable $extensionPeriod): array {
+		$translations = [];
+		foreach (self::NOTE_LANGUAGES as $language) {
+			$note = $this->note->noteIn(case: $case, extensionPeriod: $extensionPeriod, language: $language);
+			if ($note !== '') {
+				$translations[$language]['termNote'] = $note;
+			}
+		}
+
+		return $translations;
+	}//end termNotes()
 
 	/**
 	 * The id of the status the case sits in, a uuid or a reference.

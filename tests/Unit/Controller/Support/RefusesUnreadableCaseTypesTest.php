@@ -21,12 +21,11 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\RefusesUnreadableCaseTypes;
 use OCA\Dossiq\Kernel\Contracts\ReadableObjectsInterface;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\RefusesUnreadableCaseTypes
- */
+#[CoversTrait(\OCA\Dossiq\Controller\Support\RefusesUnreadableCaseTypes::class)]
 class RefusesUnreadableCaseTypesTest extends TestCase {
 
 	/**

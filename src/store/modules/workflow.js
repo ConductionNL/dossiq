@@ -172,6 +172,138 @@ function templateAsText(templateData) {
 }
 
 /**
+ * The value a `{{case.x.y}}` or `{{transition.x}}` placeholder points at.
+ *
+ * @param {Array<string>} parts The dotted path split into its parts
+ * @param {{caseData: object, transition: object|null}} context The case object and the transition context
+ * @return {string|number|object|null|undefined} The value, or null when the root is neither
+ */
+function placeholderValue(parts, context) {
+	const root = placeholderRoot(parts[0], context)
+	return parts.slice(1).reduce((value, key) => value?.[key], root)
+}
+
+/**
+ * The object a placeholder path starts from.
+ *
+ * @param {string} name `case` or `transition`
+ * @param {{caseData: object, transition: object|null}} context The case object and the transition context
+ * @return {object|null} The root, or null for another name or no transition
+ */
+function placeholderRoot(name, context) {
+	if (name === 'case') {
+		return context.caseData
+	}
+	return name === 'transition' && context.transition ? context.transition : null
+}
+
+/**
+ * A new transition with fresh id and defaults for what data leaves out.
+ *
+ * @param {{fromStatus: string, toStatus: string}} ends UUIDs of the source and the target status
+ * @param {object} data Optional transition properties
+ * @return {object} The transition
+ */
+function newTransitionOf(ends, data) {
+	const { fromStatus, toStatus } = ends
+	return {
+		id: generateUUID(),
+		fromStatus,
+		toStatus,
+		label: data.label || '',
+		guards: data.guards || [],
+		automaticActions: data.automaticActions || [],
+		allowedRoles: data.allowedRoles || [],
+	}
+}
+
+/**
+ * The id of each type by its name.
+ *
+ * @param {Array<object>} types Types with a `name` and an `id`
+ * @return {object} The id per name
+ */
+function idsByName(types) {
+	const map = {}
+	types.forEach((type) => {
+		map[type.name] = type.id
+	})
+	return map
+}
+
+/**
+ * The names an import lists under a manifest key that the target lacks.
+ *
+ * @param {Array<string>|undefined} names The names the import lists
+ * @param {object} idByName The target's id per name
+ * @return {Array<string>} The missing names
+ */
+function lacking(names, idByName) {
+	return (names || []).filter((name) => !idByName[name])
+}
+
+/**
+ * The types an import names that the target case type lacks (the export
+ * writes the document types too, dossiq#5835; a step that asks for one the
+ * target lacks is as broken as a missing status).
+ *
+ * @param {object} importData The imported JSON data
+ * @param {{statusTypes: Array<object>, roleTypes: Array<object>, docTypes: Array<object>|undefined}} targetTypes Status, role and document types of the target
+ * @return {object|null} {statusTypes, roleTypes, documentTypes} names, or null when none are missing
+ */
+function missingTypesOf(importData, targetTypes) {
+	const { statusTypes, roleTypes, docTypes } = targetTypes
+	const manifest = importData.manifest
+	const missing = {
+		statusTypes: lacking(manifest?.statusTypes, idsByName(statusTypes)),
+		roleTypes: lacking(manifest?.roleTypes, idsByName(roleTypes)),
+		documentTypes: lacking(manifest?.documentTypes, idsByName(docTypes || [])),
+	}
+	const any =
+		missing.statusTypes.length
+		+ missing.roleTypes.length
+		+ missing.documentTypes.length
+	return any > 0 ? missing : null
+}
+
+/**
+ * The imported steps with fresh ids and the names mapped back to UUIDs.
+ *
+ * @param {Array<object>|undefined} steps The imported steps
+ * @param {{statusNameMap: object, roleNameMap: object}} nameMaps Status id and role id per name
+ * @return {Array<object>} The steps to store
+ */
+function importedSteps(steps, nameMaps) {
+	const { statusNameMap, roleNameMap } = nameMaps
+	return (steps || []).map((s) => ({
+		...s,
+		id: generateUUID(),
+		status: statusNameMap[s.status] || s.status,
+		assigneeRole: s.assigneeRole
+			? roleNameMap[s.assigneeRole] || s.assigneeRole
+			: null,
+	}))
+}
+
+/**
+ * The imported transitions with fresh ids and the names mapped back to UUIDs.
+ *
+ * @param {Array<object>|undefined} transitions The imported transitions
+ * @param {{statusNameMap: object, roleNameMap: object}} nameMaps Status id and role id per name
+ * @return {Array<object>} The transitions to store
+ */
+function importedTransitions(transitions, nameMaps) {
+	const { statusNameMap, roleNameMap } = nameMaps
+	return (transitions || []).map((t) => ({
+		...t,
+		id: generateUUID(),
+		fromStatus: statusNameMap[t.fromStatus] || t.fromStatus,
+		toStatus: statusNameMap[t.toStatus] || t.toStatus,
+		allowedRoles: (t.allowedRoles || []).map((r) => roleNameMap[r] || r),
+	}))
+}
+
+/**
  * The version number after the highest of these versions.
  *
  * @param {Array<object>} versions The versions
@@ -1047,20 +1179,10 @@ export const useWorkflowStore = defineStore('workflow', {
 		 */
 		interpolateTemplate(template, caseData, transition) {
 			return template.replace(/\{\{(\w+(?:\.\w+)*)\}\}/g, (match, path) => {
-				const parts = path.split('.')
-				let value = null
-				if (parts[0] === 'case') {
-					value = caseData
-					for (let i = 1; i < parts.length; i++) {
-						value = value?.[parts[i]]
-					}
-				} else if (parts[0] === 'transition' && transition) {
-					value = transition
-					for (let i = 1; i < parts.length; i++) {
-						value = value?.[parts[i]]
-					}
-				}
-				return value ?? match
+				return (
+					placeholderValue(path.split('.'), { caseData, transition })
+					?? match
+				)
 			})
 		},
 
@@ -1178,76 +1300,27 @@ export const useWorkflowStore = defineStore('workflow', {
 			roleTypes,
 			docTypes,
 		) {
-			// Build reverse maps (name -> UUID)
-			const statusNameMap = {}
-			statusTypes.forEach((s) => {
-				statusNameMap[s.name] = s.id
+			const missingTypes = missingTypesOf(importData, {
+				statusTypes,
+				roleTypes,
+				docTypes,
 			})
-			const roleNameMap = {}
-			roleTypes.forEach((r) => {
-				roleNameMap[r.name] = r.id
-			})
-
-			// Check for missing types
-			const missingStatuses = (importData.manifest?.statusTypes || []).filter(
-				(name) => !statusNameMap[name],
-			)
-			const missingRoles = (importData.manifest?.roleTypes || []).filter(
-				(name) => !roleNameMap[name],
-			)
-			// The export writes the document types too (dossiq#5835); a step
-			// that asks for one the target lacks is as broken as a missing status.
-			const docNames = new Set((docTypes || []).map((d) => d.name))
-			const missingDocs = (importData.manifest?.documentTypes || []).filter(
-				(name) => !docNames.has(name),
-			)
-
-			if (
-				missingStatuses.length > 0
-				|| missingRoles.length > 0
-				|| missingDocs.length > 0
-			) {
-				return {
-					success: false,
-					missingTypes: {
-						statusTypes: missingStatuses,
-						roleTypes: missingRoles,
-						documentTypes: missingDocs,
-					},
-					template: null,
-				}
+			if (missingTypes !== null) {
+				return { success: false, missingTypes, template: null }
 			}
 
-			// Map names back to UUIDs
-			const steps = (importData.steps || []).map((s) => ({
-				...s,
-				id: generateUUID(),
-				status: statusNameMap[s.status] || s.status,
-				assigneeRole: s.assigneeRole
-					? roleNameMap[s.assigneeRole] || s.assigneeRole
-					: null,
-			}))
-
-			const transitions = (importData.transitions || []).map((t) => ({
-				...t,
-				id: generateUUID(),
-				fromStatus: statusNameMap[t.fromStatus] || t.fromStatus,
-				toStatus: statusNameMap[t.toStatus] || t.toStatus,
-				allowedRoles: (t.allowedRoles || []).map((r) => roleNameMap[r] || r),
-			}))
-
-			// Determine next version number
-			const maxVersion = this.versions.reduce(
-				(max, v) => Math.max(max, v.version || 0),
-				0,
-			)
+			const statusNameMap = idsByName(statusTypes)
+			const roleNameMap = idsByName(roleTypes)
+			const nameMaps = { statusNameMap, roleNameMap }
+			const steps = importedSteps(importData.steps, nameMaps)
+			const transitions = importedTransitions(importData.transitions, nameMaps)
 
 			const objectStore = useObjectStore()
 			const template = await objectStore.saveObject('workflowTemplate', {
 				title: importData.title || t('dossiq', 'Imported workflow'),
 				description: importData.description || '',
 				caseType: caseTypeId,
-				version: maxVersion + 1,
+				version: nextVersion(this.versions),
 				isActive: false,
 				isDraft: true,
 				steps: JSON.stringify(steps),
@@ -1273,31 +1346,24 @@ export const useWorkflowStore = defineStore('workflow', {
 		 */
 		async createMissingTypes(caseTypeId, missingTypes, statusCount = 0) {
 			const objectStore = useObjectStore()
-			let created = 0
-			const statuses = missingTypes?.statusTypes || []
-			for (let i = 0; i < statuses.length; i++) {
-				await objectStore.saveObject('statusType', {
-					name: statuses[i],
-					caseType: caseTypeId,
-					order: statusCount + i + 1,
-				})
-				created++
+			const statuses = (missingTypes?.statusTypes || []).map((name, i) => ({
+				type: 'statusType',
+				data: { name, caseType: caseTypeId, order: statusCount + i + 1 },
+			}))
+			const named = (type, names) =>
+				(names || []).map((name) => ({
+					type,
+					data: { name, caseType: caseTypeId },
+				}))
+			const wanted = [
+				...statuses,
+				...named('roleType', missingTypes?.roleTypes),
+				...named('documentType', missingTypes?.documentTypes),
+			]
+			for (const { type, data } of wanted) {
+				await objectStore.saveObject(type, data)
 			}
-			for (const name of missingTypes?.roleTypes || []) {
-				await objectStore.saveObject('roleType', {
-					name,
-					caseType: caseTypeId,
-				})
-				created++
-			}
-			for (const name of missingTypes?.documentTypes || []) {
-				await objectStore.saveObject('documentType', {
-					name,
-					caseType: caseTypeId,
-				})
-				created++
-			}
-			return created
+			return wanted.length
 		},
 
 		// --- Step/Transition Helpers ---
@@ -1399,15 +1465,7 @@ export const useWorkflowStore = defineStore('workflow', {
 		 */
 		addTransition(fromStatus, toStatus, data = {}) {
 			const transitions = [...this.parsedTransitions]
-			const newTransition = {
-				id: generateUUID(),
-				fromStatus,
-				toStatus,
-				label: data.label || '',
-				guards: data.guards || [],
-				automaticActions: data.automaticActions || [],
-				allowedRoles: data.allowedRoles || [],
-			}
+			const newTransition = newTransitionOf({ fromStatus, toStatus }, data)
 			transitions.push(newTransition)
 			if (this.currentTemplate) {
 				this.currentTemplate.transitions = JSON.stringify(transitions)

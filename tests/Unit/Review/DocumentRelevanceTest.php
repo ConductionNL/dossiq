@@ -22,6 +22,9 @@ namespace OCA\Dossiq\Tests\Unit\Review;
 
 use OCA\Dossiq\Review\DocumentRelevance;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
@@ -30,17 +33,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The reviews of a case are read for the whole case, whoever asks, and only for that case.
  *
- * @covers \OCA\Dossiq\Review\DocumentRelevance
  *
  * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Listener\LinkMarkerListener
- * @uses \OCA\Dossiq\Listener\Support\ReadsEventObjects
- * @uses \OCA\Dossiq\Review\PagesSeen
- * @uses \OCA\Dossiq\Review\ReviewDepth
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Review\RelevanceReading
  */
+#[CoversClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
+#[UsesTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesClass(\OCA\Dossiq\Review\PagesSeen::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewDepth::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Review\RelevanceReading::class)]
 class DocumentRelevanceTest extends TestCase {
 
 	/**

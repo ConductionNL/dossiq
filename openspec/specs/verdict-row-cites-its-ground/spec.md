@@ -12,6 +12,7 @@ codes of the grounds its assessment cites, read from the dossier listing's `revi
 ground SHALL draw its pill alone.
 
 #### Scenario: DqCaseDocuments "Mail aannemer over planning.eml"
+@e2e exclude covered in part by tests/vitest/filesVerdictGroundLine.spec.js ('declares the ground line under the verdict', 'translates the ground line') (vitest) and tests/Unit/Service/CaseDocuments/InformatieobjectReaderReviewVerdictTest.php (phpunit): the Assessment column declares the ground line over `reviewGrounds` and the Dutch text is "grond {reviewGrounds|values}"; the rendered cell for this document is not drawn in a browser
 - GIVEN a document assessed as partly public citing ground 5.1.2.e
 - WHEN the Bestanden tab lists it
 - THEN its Assessment cell shows "Deels openbaar" with "grond 5.1.2.e" under it

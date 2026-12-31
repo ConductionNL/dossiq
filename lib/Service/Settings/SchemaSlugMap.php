@@ -95,13 +95,13 @@ class SchemaSlugMap {
 		'usageRights' => 'usage_rights_schema',
 		'notificationChannel' => 'kanaal_schema',
 		'abonnement' => 'abonnement_schema',
-		'inspectieChecklist' => 'inspectie_checklist_schema',
-		'inspectieRapport' => 'inspectie_rapport_schema',
+		'inspectionChecklistForm' => 'inspection_checklist_form_schema',
+		'inspectionReport' => 'inspection_report_schema',
 		'inspection' => 'inspection_schema',
 		'inspectionChecklistTemplate' => 'inspection_checklist_template_schema',
 		'inspectionChecklistRun' => 'inspection_checklist_run_schema',
-		'handhavingsactie' => 'handhavingsactie_schema',
-		'adviesAanvraag' => 'advies_aanvraag_schema',
+		'enforcementAction' => 'enforcement_action_schema',
+		'adviceRequestRecord' => 'advice_request_record_schema',
 		'mapLayer' => 'map_layer_schema',
 		'wmsLayer' => 'wms_layer_schema',
 		'workflowTemplate' => 'workflow_template_schema',
@@ -117,7 +117,7 @@ class SchemaSlugMap {
 		'caseShare' => 'case_share_schema',
 		'partnerOrganization' => 'partner_organization_schema',
 		'sharePermissionLevel' => 'share_permission_level_schema',
-		'casetransfer' => 'case_transfer_schema',
+		'caseTransfer' => 'case_transfer_schema',
 		// The dated chain of holdings, and the pull that asks for one. Both are
 		// custody-and-handover-of-a-case: the chain answers who held the case
 		// in March, which the transfer record cannot, and the takeover is the
@@ -137,10 +137,10 @@ class SchemaSlugMap {
 		'decisionAdvice' => 'decision_advice_schema',
 		'case-location' => 'location_schema',
 		'objectionProceeding' => 'bezwaar_schema',
-		'bezwaaradviescommissie' => 'bezwaaradviescommissie_schema',
+		'objectionAdvisoryCommittee' => 'objection_advisory_committee_schema',
 		'bacAdviceRequest' => 'bac_advice_request_schema',
-		'beroep' => 'beroep_schema',
-		'bezwaarDecision' => 'bezwaar_decision_schema',
+		'appeal' => 'appeal_schema',
+		'objectionDecision' => 'objection_decision_schema',
 		// Beschikking lifecycle (beschikking-generatie spec) — Awb besluit.
 		// These four were imported by `register.d/30-beschikking.json` but never
 		// mapped, so the reconciler never wrote their keys and every service that
@@ -215,7 +215,6 @@ class SchemaSlugMap {
 		// to do (what-a-transition-declares). The advice request is the first
 		// obligation of this kind rather than a second mechanism beside it.
 		'obligation' => 'obligation_schema',
-		'adviceResponse' => 'advice_response_schema',
 		'advisoryBody' => 'advisory_body_schema',
 		// Milestone tracking (milestone-tracking spec).
 		'milestoneDefinition' => 'milestone_definition_schema',

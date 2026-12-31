@@ -77,12 +77,7 @@ class StatutoryDeadlineForecast {
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
 	public function forCase(array $case): ?string {
-		$caseTypeRef = trim((string)($case['caseType'] ?? ''));
-		if ($caseTypeRef === '') {
-			return null;
-		}
-
-		$caseType = $this->caseTypeSlugs->toSlug(reference: $caseTypeRef);
+		$caseType = $this->caseTypeSlugOf(case: $case);
 		if ($caseType === '') {
 			return null;
 		}
@@ -98,4 +93,23 @@ class StatutoryDeadlineForecast {
 
 		return $this->starts->endDate(start: $start);
 	}//end forCase()
+
+	/**
+	 * The slug of the case type the case names, or '' when it names none or
+	 * one the binding cannot resolve.
+	 *
+	 * @param array<string, mixed> $case The case as it is about to be stored.
+	 *
+	 * @return string The case type slug, or ''.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	private function caseTypeSlugOf(array $case): string {
+		$caseTypeRef = trim((string)($case['caseType'] ?? ''));
+		if ($caseTypeRef === '') {
+			return '';
+		}
+
+		return $this->caseTypeSlugs->toSlug(reference: $caseTypeRef);
+	}//end caseTypeSlugOf()
 }//end class

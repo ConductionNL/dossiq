@@ -26,13 +26,13 @@ use OCA\Dossiq\Repair\RestoreDeclaredBackgroundJobs;
 use OCP\App\IAppManager;
 use OCP\BackgroundJob\IJobList;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only the missing declared jobs are added; a job already listed keeps its schedule.
- *
- * @covers \OCA\Dossiq\Repair\RestoreDeclaredBackgroundJobs
  */
+#[CoversClass(\OCA\Dossiq\Repair\RestoreDeclaredBackgroundJobs::class)]
 final class RestoreDeclaredBackgroundJobsTest extends TestCase {
 
 	/**

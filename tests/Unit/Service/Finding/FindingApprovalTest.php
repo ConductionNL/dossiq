@@ -29,12 +29,13 @@ use OCA\Dossiq\Service\People\CaseRoleHolder;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Only the holder of the role the case type names approves a finding, once.
  *
- * @covers \OCA\Dossiq\Service\Finding\FindingApproval
  */
+#[CoversClass(\OCA\Dossiq\Service\Finding\FindingApproval::class)]
 class FindingApprovalTest extends TestCase {
 
 	/**

@@ -51,6 +51,9 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -61,21 +64,20 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * The registered listeners judge the forms bound to a case type, and answer for dossiq's own.
- *
- * @covers \OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar
- * @covers \OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar
- * @covers \OCA\Dossiq\Listener\CaseTypeBoundFormsListener
- * @covers \OCA\Dossiq\Listener\IntakeFormDependentsListener
- * @covers \OCA\Dossiq\Service\Intake\BoundFormsCheck
- * @covers \OCA\Dossiq\Service\Intake\IntakeFormBindings
- * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBindingCheck
- * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBinding
- * @uses   \OCA\Dossiq\Service\Intake\IntakeRequirements
- * @uses   \OCA\Dossiq\Service\CaseFieldWriter
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeBoundFormsListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\IntakeFormDependentsListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\BoundFormsCheck::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFormBindings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeFormBindingCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeFormBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeRequirements::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseFieldWriter::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class BoundFormsRegistrationTest extends TestCase {
 
 	private const CASE_TYPE_SCHEMA = '7';

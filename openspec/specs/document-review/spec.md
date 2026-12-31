@@ -65,11 +65,13 @@ saved, not silently ignored. Creating a rule SHALL reconcile the case's reviewer
 request (`case-reviewer-access`, REQ-CRA-002).
 
 #### Scenario: A rule sets aside newsletters
+@e2e exclude covered by tests/Unit/Review/TriageRulesTest.php::testARuleSetsAsideNewsletters (phpunit); it asserts the five mails are out of scope with the rule named and that the text is never read, not that no mail was opened in a viewer
 - **GIVEN** a rule "Nieuwsbrieven" with `senderDomain` "nieuwsbrief.example.nl" and effect `out-of-scope`, and 5 unmarked mails from that domain
 - **WHEN** the handler applies the rules
 - **THEN** the 5 mails SHALL be `out-of-scope` with `rule` naming "Nieuwsbrieven", and none was opened
 
 #### Scenario: A reviewer overturns a rule
+@e2e exclude covered by tests/Unit/Review/TriageRulesTest.php::testAnOverturnRecordsTheRule (phpunit); it asserts the in-scope marking, source `reviewer`, `overturnedRule` and that applying again changes nothing
 - **GIVEN** a mail marked out of scope by "Nieuwsbrieven"
 - **WHEN** a reviewer marks it in scope
 - **THEN** it SHALL be `in-scope` with `relevanceSource` `reviewer` and `overturnedRule` "Nieuwsbrieven"
@@ -104,11 +106,13 @@ and for a recall sample no sample.
 - **THEN** the create SHALL be refused with `review-batch-assignee-no-access`, and no batch and no task SHALL exist
 
 #### Scenario: Two batches for two reviewers
+@e2e exclude covered by tests/Unit/Review/ReviewBatchesTest.php::testEachBatchGetsATaskForItsReviewer (phpunit); it asserts a task per reviewer naming its batch and the totals of 25 and 15 at 0 assessed, on the create result rather than on the case screen
 - **GIVEN** 40 in-scope documents
 - **WHEN** the handler creates batch "Mail 2025" with 25 documents for reviewer A and batch "Notities" with 15 for reviewer B
 - **THEN** A and B SHALL each have a task naming their batch, and the case SHALL show both batches at 0 of 25 and 0 of 15
 
 #### Scenario: A document cannot be in two open batches
+@e2e exclude covered by tests/Unit/Review/ReviewBatchesTest.php::testADocumentCannotBeInTwoOpenBatches (phpunit); it asserts the refusal `review-batch-document-taken` (409), that nothing is written, and that `taken()` names "Mail 2025", not that the refusal message itself carries the batch name
 - **GIVEN** a document in batch "Mail 2025"
 - **WHEN** the handler adds it to another batch
 - **THEN** the add SHALL be refused, naming the batch it is in

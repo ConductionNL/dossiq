@@ -22,10 +22,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Sharing;
 
 use OCA\Dossiq\Service\Sharing\RunsAsTokenHolder;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
-/**
- * @covers \OCA\Dossiq\Service\Sharing\RunsAsTokenHolder
- */
+#[CoversTrait(\OCA\Dossiq\Service\Sharing\RunsAsTokenHolder::class)]
 class RunsAsTokenHolderTest extends TestCase {
 
 	/**

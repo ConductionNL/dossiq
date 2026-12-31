@@ -309,33 +309,71 @@ final class StepConfigValidator {
 	 */
 	private static function validateRequiredFields(StepConfigScope $scope): array {
 		$fields = ($scope->config['requiredFields'] ?? null);
-		$caseTypeProperties = ($scope->caseTypeSchema['properties'] ?? []);
-		$path = $scope->base . '.requiredFields';
 		if ($fields === null) {
 			return [];
 		}
 
 		if (is_array($fields) === false) {
-			return [self::entryError(path: $path, code: 'malformed_required_fields')];
+			return [self::entryError(path: $scope->base . '.requiredFields', code: 'malformed_required_fields')];
 		}
 
-		$errors = [];
-		// Skip dangling-reference check when caller supplied no schema.
-		$checkRefs = ($caseTypeProperties !== []);
+		return self::requiredFieldErrors(fields: $fields, scope: $scope);
+	}//end validateRequiredFields()
 
+	/**
+	 * One error per required field that is malformed or names no case type property.
+	 *
+	 * @param array<int|string, mixed> $fields The `requiredFields` list.
+	 * @param StepConfigScope          $scope  The config being validated.
+	 *
+	 * @return array<int, array{path: string, code: string, message: string}>
+	 */
+	private static function requiredFieldErrors(array $fields, StepConfigScope $scope): array {
+		$properties = ($scope->caseTypeSchema['properties'] ?? []);
+		$errors     = [];
 		foreach ($fields as $index => $field) {
-			if (is_string($field) === false || $field === '') {
-				$errors[] = self::entryError(path: $path . "[$index]", code: 'malformed_required_field');
-				continue;
-			}
-
-			if ($checkRefs === true && array_key_exists($field, $caseTypeProperties) === false) {
-				$errors[] = self::entryError(path: $path . "[$index]", code: 'unknown_field_reference');
+			$code = self::requiredFieldErrorCode(field: $field, properties: $properties);
+			if ($code !== null) {
+				$errors[] = self::entryError(path: $scope->base . ".requiredFields[$index]", code: $code);
 			}
 		}
 
 		return $errors;
-	}//end validateRequiredFields()
+	}//end requiredFieldErrors()
+
+	/**
+	 * Why one required field is refused, or null when it is fine.
+	 *
+	 * The dangling-reference check is skipped when the caller supplied no schema.
+	 *
+	 * @param mixed                $field      The entry.
+	 * @param array<string, mixed> $properties The case type's properties, or [].
+	 *
+	 * @return string|null `malformed_required_field`, `unknown_field_reference` or null.
+	 */
+	private static function requiredFieldErrorCode(mixed $field, array $properties): ?string {
+		if (is_string($field) === false || $field === '') {
+			return 'malformed_required_field';
+		}
+
+		return self::danglingReferenceCode(field: $field, properties: $properties);
+	}//end requiredFieldErrorCode()
+
+	/**
+	 * `unknown_field_reference` when the schema is known and does not have the field, otherwise null.
+	 *
+	 * @param string               $field      The required field.
+	 * @param array<string, mixed> $properties The case type's properties, or [] to skip the check.
+	 *
+	 * @return string|null The error code, or null.
+	 */
+	private static function danglingReferenceCode(string $field, array $properties): ?string {
+		if ($properties !== [] && array_key_exists($field, $properties) === false) {
+			return 'unknown_field_reference';
+		}
+
+		return null;
+	}//end danglingReferenceCode()
 
 	/**
 	 * Validate `config.autoActions`.

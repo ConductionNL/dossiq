@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\CaseMergeRule;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
@@ -31,10 +32,9 @@ use ReflectionProperty;
 /**
  * Reading the declared rule and its relink pairs.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseMergeRule
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseMergeRule::class)]
 class CaseMergeRuleTest extends TestCase {
 
 	/**

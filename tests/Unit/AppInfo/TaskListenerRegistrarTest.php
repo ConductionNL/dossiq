@@ -14,6 +14,7 @@ use OCA\Dossiq\Listener\MandateDecisionUseListener;
 use OCA\Dossiq\Listener\TaskCompletionEffectsListener;
 use OCA\Dossiq\Listener\TaskCompletionResumeListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,10 +29,10 @@ use PHPUnit\Framework\TestCase;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
- * @covers \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
  *
  * @spec openspec/specs/task-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar::class)]
 class TaskListenerRegistrarTest extends TestCase {
 
 	/**

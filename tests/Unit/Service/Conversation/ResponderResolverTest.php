@@ -32,16 +32,16 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A case type's responders resolve to user ids, or the resolution names what did not.
  *
- * @covers \OCA\Dossiq\Service\Conversation\ResponderResolver
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Conversation\ResponderResolver::class)]
 class ResponderResolverTest extends TestCase {
 
 	/**

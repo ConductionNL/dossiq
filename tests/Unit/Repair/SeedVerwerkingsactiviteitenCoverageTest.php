@@ -29,15 +29,15 @@ use OCA\Dossiq\Repair\SeedVerwerkingsactiviteiten;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * An activity entity without an organisation column is refreshed unbound; one without any known column is refused.
- *
- * @covers \OCA\Dossiq\Repair\SeedVerwerkingsactiviteiten
  */
+#[CoversClass(\OCA\Dossiq\Repair\SeedVerwerkingsactiviteiten::class)]
 class SeedVerwerkingsactiviteitenCoverageTest extends TestCase {
 
 	/**

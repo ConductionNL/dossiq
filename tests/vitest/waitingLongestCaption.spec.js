@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -62,6 +62,15 @@ describe('the waiting tile on Mijn werk', () => {
 
 	it('reads the same cases the tile counts', () => {
 		expect(tile.content.captionSource.filter).toEqual(tile.content.source.filter)
+	})
+
+	// The library leaves a counted caption out at zero unless the tile
+	// declares a zeroText, and writes the count unless it declares an
+	// emptyText, so with neither the tile reads 0 and shows no caption.
+	it('reads 0 without a caption when nobody waits', () => {
+		expect(tile.content.source.metric).toBe('count')
+		expect(tile.content).not.toHaveProperty('emptyText')
+		expect(tile.content.captionSource).not.toHaveProperty('zeroText')
 	})
 
 	it('reads "langste: {count} dagen" in Dutch', () => {

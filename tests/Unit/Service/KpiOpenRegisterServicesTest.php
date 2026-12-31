@@ -32,12 +32,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for KpiOpenRegisterServices.
  *
- * @covers \OCA\Dossiq\Service\KpiOpenRegisterServices
  */
+#[CoversClass(\OCA\Dossiq\Service\KpiOpenRegisterServices::class)]
 final class KpiOpenRegisterServicesTest extends TestCase {
 
 	/**

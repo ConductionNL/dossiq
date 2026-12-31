@@ -80,36 +80,46 @@ class StatusMoveEntry {
 	 * names for the sentence while `from` and `to` keep the ids a consumer can
 	 * filter on.
 	 *
-	 * @param string               $caseId     The case that moved.
-	 * @param string               $toStatus   The statusType it moved into.
-	 * @param string               $fromStatus The statusType it left, '' on a first status.
-	 * @param string               $label      The transition's own label.
-	 * @param string|null          $comment    What the mover said about it.
-	 * @param array<string, mixed> $record     The statusRecord just written.
-	 * @param string               $actor      Who the caller says made the move, '' when it did not say.
+	 * @param array<string, mixed> $move   The move: `caseId` (the case that moved), `toStatus` (the statusType it
+	 *                                     moved into), `fromStatus` (the one it left, '' on a first status), `label`
+	 *                                     (the transition's own label), `comment` (what the mover said, or null) and,
+	 *                                     optionally, `actor` (who the caller says made the move, '' when unsaid).
+	 * @param array<string, mixed> $record The statusRecord just written.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
 	 */
-	public function record(
-		string $caseId,
-		string $toStatus,
-		string $fromStatus,
-		string $label,
-		?string $comment,
-		array $record,
-		string $actor = '',
-	): void {
+	public function record(array $move, array $record): void {
+		$caseId = (string) ($move['caseId'] ?? '');
+		$toStatus = (string) ($move['toStatus'] ?? '');
 		if ($caseId === '' || $toStatus === '') {
 			return;
 		}
 
-		$this->recordMove(
-			caseId: $caseId,
-			move: ['to' => $toStatus, 'from' => $fromStatus, 'label' => $label, 'comment' => $comment, 'record' => $record, 'actor' => $actor]
-		);
+		$this->recordMove(caseId: $caseId, move: $this->moveOf(move: $move, record: $record));
 	}//end record()
+
+	/**
+	 * The fields `recordMove` takes, read off the move the caller passed.
+	 *
+	 * @param array<string, mixed> $move   The move as `record` takes it.
+	 * @param array<string, mixed> $record The statusRecord just written.
+	 *
+	 * @return array<string, mixed> The `to`, `from`, `label`, `comment`, `record` and `actor` fields.
+	 *
+	 * @spec openspec/specs/case-history-surface/spec.md
+	 */
+	private function moveOf(array $move, array $record): array {
+		return [
+			'to' => (string) ($move['toStatus'] ?? ''),
+			'from' => (string) ($move['fromStatus'] ?? ''),
+			'label' => (string) ($move['label'] ?? ''),
+			'comment' => ($move['comment'] ?? null),
+			'record' => $record,
+			'actor' => (string) ($move['actor'] ?? ''),
+		];
+	}//end moveOf()
 
 	/**
 	 * Write the timeline entry for one status move.
@@ -128,8 +138,32 @@ class StatusMoveEntry {
 	 */
 	private function recordMove(string $caseId, array $move): void {
 		$publicLabel = $this->statuses->announcedLabelOf(statusTypeId: $move['to']);
+		$via = (string)($move['record']['via'] ?? '');
+
+		$this->timeline->record(
+			caseId: $caseId,
+			kind: TimelineKinds::STATUS_CHANGE,
+			message: $this->sentence(move: ($move + ['via' => $via]), publicLabel: $publicLabel),
+			options: [
+				'fields' => $this->moveFields(move: $move, via: $via),
+				'visibility' => $this->visibility(publicLabel: $publicLabel),
+			],
+		);
+	}//end recordMove()
+
+	/**
+	 * The timeline fields of one status move: where from and to, who, why and how.
+	 *
+	 * @param array<string, mixed> $move The move, as recordMove() takes it.
+	 * @param string               $via  How the actor made the move, '' when the record does not say.
+	 *
+	 * @return array<string, string> The fields, `via` only when the record names it.
+	 *
+	 * @spec openspec/specs/case-history-surface/spec.md
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 */
+	private function moveFields(array $move, string $via): array {
 		$record = $move['record'];
-		$via = (string)($record['via'] ?? '');
 		$fields = [
 			'from' => $move['from'],
 			'to' => $move['to'],
@@ -142,14 +176,8 @@ class StatusMoveEntry {
 			$fields['via'] = $via;
 		}
 
-		$this->timeline->record(
-			caseId: $caseId,
-			kind: TimelineKinds::STATUS_CHANGE,
-			message: $this->sentence(move: ($move + ['via' => $via]), publicLabel: $publicLabel),
-			fields: $fields,
-			visibility: $this->visibility(publicLabel: $publicLabel),
-		);
-	}//end recordMove()
+		return $fields;
+	}//end moveFields()
 
 	/**
 	 * Which side of the counter a status move belongs on.

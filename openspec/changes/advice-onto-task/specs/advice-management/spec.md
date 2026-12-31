@@ -121,7 +121,7 @@ The `advice-request-overdue` attention condition SHALL read the advice requests 
 
 ### Requirement: The case's consultations read the store the setting names (REQ-ADV-TASK-05)
 
-`GET /api/consultations/case/{caseId}` SHALL answer the case's consultations from the task store when `advice_store` is `task`, and from the `consultation` rows otherwise or when the task engine cannot be asked. Only tasks standing for a `consultation` row SHALL be read, each carrying that row's id, its own task uuid, the case, subject, consultation number, advice authority, advisory body, whether it is mandatory, the assignee, the latest response date and its status: `open` while nobody took it, `in_handling` once taken, `advice_uitgebracht` when answered, `closed` once the case worker processed the advice and `withdrawn` when cancelled. The blocking guard SHALL keep reading the rows, since the obligations it settles are kept on them.
+`GET /api/consultations/case/{caseId}` SHALL answer the case's consultations from the task store when `advice_store` is `task`, and from the `consultation` rows otherwise or when the task engine cannot be asked. Only tasks standing for a `consultation` row SHALL be read, each carrying that row's id, its own task uuid, the case, subject, consultation number, advice authority, advisory body, whether it is mandatory, the assignee, the latest response date and its status: `open` while nobody took it, `in_handling` once taken, `advice_given` when answered, `closed` once the case worker processed the advice and `withdrawn` when cancelled. The blocking guard SHALL keep reading the rows, since the obligations it settles are kept on them.
 
 #### Scenario: The case's consultations come from the tasks under the task store
 
@@ -169,7 +169,7 @@ When `advice_store` is `task`, an advice whose advisor has no engine identity SH
 
 - **GIVEN** `advice_store` is `task` and a consultation of the Brandweer answered through the case link
 - **WHEN** the handler collects the answer
-- **THEN** the consultation SHALL read `advice_uitgebracht` and its task SHALL be completed with outcome `received` by `dossiq`, not by the handler
+- **THEN** the consultation SHALL read `advice_given` and its task SHALL be completed with outcome `received` by `dossiq`, not by the handler
 
 #### Scenario: A request body cannot claim an outside answer
 

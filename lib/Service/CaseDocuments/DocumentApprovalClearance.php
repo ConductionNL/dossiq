@@ -170,24 +170,14 @@ class DocumentApprovalClearance implements DocumentApprovalClearanceInterface {
 	 */
 	#[Override]
 	public function describe(array $clearance): string {
-		$waiting = (array)($clearance['waitingOn'] ?? []);
-		if ($waiting === []) {
-			return '';
-		}
-
 		$parts = [];
-		foreach ($waiting as $entry) {
-			if (is_array($entry) === false) {
-				continue;
+		foreach ((array)($clearance['waitingOn'] ?? []) as $entry) {
+			if (is_array($entry) === true) {
+				$parts[] = $this->waitingPart(entry: $entry);
 			}
-
-			$parts[] = $this->waitingPart(entry: $entry);
 		}
 
-		if ($parts === []) {
-			return '';
-		}
-
+		// Nothing waiting, or nothing readable waiting, joins to the empty string.
 		return implode('; ', $parts);
 	}//end describe()
 
@@ -201,15 +191,10 @@ class DocumentApprovalClearance implements DocumentApprovalClearanceInterface {
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md
 	 */
 	private function waitingPart(array $entry): string {
-		$route = trim((string)($entry['routeName'] ?? ($entry['route'] ?? '')));
 		$step = trim((string)($entry['stageName'] ?? ''));
 		$actor = trim((string)($entry['actor'] ?? ''));
 
-		$part = $route;
-		if ($part === '') {
-			$part = 'an approval route';
-		}
-
+		$part = self::routeOf(entry: $entry);
 		if ($step !== '') {
 			$part .= ', step "' . $step . '"';
 		}
@@ -220,4 +205,22 @@ class DocumentApprovalClearance implements DocumentApprovalClearanceInterface {
 
 		return $part;
 	}//end waitingPart()
+
+	/**
+	 * The route an entry waits in, by name, or 'an approval route' when it has none.
+	 *
+	 * @param array<string, mixed> $entry The waiting entry.
+	 *
+	 * @return string The route.
+	 *
+	 * @spec openspec/specs/besluitvorming-leaf/spec.md
+	 */
+	private static function routeOf(array $entry): string {
+		$route = trim((string)($entry['routeName'] ?? ($entry['route'] ?? '')));
+		if ($route === '') {
+			return 'an approval route';
+		}
+
+		return $route;
+	}//end routeOf()
 }//end class

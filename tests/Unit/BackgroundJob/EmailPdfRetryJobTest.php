@@ -24,6 +24,7 @@ use OCA\Dossiq\BackgroundJob\EmailPdfRetryJob;
 use OCA\Dossiq\Service\EmailArchivalService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,9 +33,8 @@ use RuntimeException;
 
 /**
  * Tests for EmailPdfRetryJob.
- *
- * @covers \OCA\Dossiq\BackgroundJob\EmailPdfRetryJob
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\EmailPdfRetryJob::class)]
 class EmailPdfRetryJobTest extends TestCase {
 
 	/**

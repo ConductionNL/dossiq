@@ -60,30 +60,8 @@ class RetentionFigures {
 	 * @spec openspec/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends
 	 */
 	public function compute(array $cases, int $year, string $today): array {
-		$byYear = [];
-		$inYear = [];
-		$overdue = 0;
-		foreach ($cases as $case) {
-			$row = self::rowOf(case: $case);
-			if ($row === null) {
-				continue;
-			}
-
-			$actionYear = (int)substr($row['archiveActionDate'], 0, 4);
-			$byYear[$actionYear] ??= ['year' => $actionYear, 'toDestroy' => 0, 'toTransfer' => 0, 'total' => 0];
-			$byYear[$actionYear]['total']++;
-			$byYear[$actionYear][self::counterOf(nomination: $row['archiveNomination'])]++;
-
-			if ($actionYear === $year) {
-				$inYear[] = $row;
-			}
-
-			if ($row['archiveStatus'] === self::WAITING && $row['archiveActionDate'] < $today) {
-				$overdue++;
-			}
-		}
-
-		ksort($byYear);
+		$rows   = self::rowsOf(cases: $cases);
+		$inYear = array_values(array_filter($rows, static fn (array $row): bool => self::actionYearOf(row: $row) === $year));
 		usort($inYear, static fn (array $a, array $b): int => strcmp($a['archiveActionDate'], $b['archiveActionDate']));
 		$counts = array_count_values(array_column($inYear, 'archiveNomination'));
 
@@ -91,11 +69,81 @@ class RetentionFigures {
 			'year' => $year,
 			'toDestroy' => (int)($counts[self::DESTROY] ?? 0),
 			'toTransfer' => (int)($counts[self::TRANSFER] ?? 0),
-			'overdue' => $overdue,
-			'byYear' => array_values($byYear),
+			'overdue' => self::overdueOf(rows: $rows, today: $today),
+			'byYear' => self::byYearOf(rows: $rows),
 			'cases' => $inYear,
 		];
 	}//end compute()
+
+	/**
+	 * The retention rows of the cases that carry an archive action date.
+	 *
+	 * @param array<int, array<string, mixed>> $cases The cases.
+	 *
+	 * @return array<int, array<string, string>> The rows, in case order.
+	 */
+	private static function rowsOf(array $cases): array {
+		$rows = [];
+		foreach ($cases as $case) {
+			$row = self::rowOf(case: $case);
+			if ($row !== null) {
+				$rows[] = $row;
+			}
+		}
+
+		return $rows;
+	}//end rowsOf()
+
+	/**
+	 * The year a row's archive action falls in.
+	 *
+	 * @param array<string, string> $row The row.
+	 *
+	 * @return int The year.
+	 */
+	private static function actionYearOf(array $row): int {
+		return (int)substr($row['archiveActionDate'], 0, 4);
+	}//end actionYearOf()
+
+	/**
+	 * How many rows still wait while their action date has passed.
+	 *
+	 * @param array<int, array<string, string>> $rows  The rows.
+	 * @param string                            $today Today, Y-m-d.
+	 *
+	 * @return int The overdue count.
+	 */
+	private static function overdueOf(array $rows, string $today): int {
+		$overdue = 0;
+		foreach ($rows as $row) {
+			if ($row['archiveStatus'] === self::WAITING && $row['archiveActionDate'] < $today) {
+				$overdue++;
+			}
+		}
+
+		return $overdue;
+	}//end overdueOf()
+
+	/**
+	 * The per-year totals, oldest year first.
+	 *
+	 * @param array<int, array<string, string>> $rows The rows.
+	 *
+	 * @return array<int, array{year: int, toDestroy: int, toTransfer: int, total: int}> The years.
+	 */
+	private static function byYearOf(array $rows): array {
+		$byYear = [];
+		foreach ($rows as $row) {
+			$actionYear = self::actionYearOf(row: $row);
+			$byYear[$actionYear] ??= ['year' => $actionYear, 'toDestroy' => 0, 'toTransfer' => 0, 'total' => 0];
+			$byYear[$actionYear]['total']++;
+			$byYear[$actionYear][self::counterOf(nomination: $row['archiveNomination'])]++;
+		}
+
+		ksort($byYear);
+
+		return array_values($byYear);
+	}//end byYearOf()
 
 	/**
 	 * The counter a nomination adds to.

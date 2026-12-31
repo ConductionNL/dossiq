@@ -48,6 +48,13 @@ use Override;
 class StatusDeclarations implements StatusDeclarationsInterface {
 
 	/**
+	 * LanguageMapText helper this class owns.
+	 *
+	 * @var LanguageMapText
+	 */
+	private readonly LanguageMapText $text;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param StatusTypeLookup     $lookup      Both directions of "which status is this".
@@ -55,7 +62,6 @@ class StatusDeclarations implements StatusDeclarationsInterface {
 	 * @param DerivedStatusService $derived     Which status the case type derives.
 	 * @param StatusDwellService   $dwell       The numbers the case carries.
 	 * @param StatusDwellTimer     $timer       The engine clock behind a maximum.
-	 * @param LanguageMapText $text A translatable title or name as one string.
 	 */
 	public function __construct(
 		private readonly StatusTypeLookup $lookup,
@@ -63,8 +69,8 @@ class StatusDeclarations implements StatusDeclarationsInterface {
 		private readonly DerivedStatusService $derived,
 		private readonly StatusDwellService $dwell,
 		private readonly StatusDwellTimer $timer,
-		private readonly LanguageMapText $text = new LanguageMapText(),
 	) {
+		$this->text = new LanguageMapText();
 	}//end __construct()
 
 	/**

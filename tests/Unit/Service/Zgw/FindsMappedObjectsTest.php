@@ -14,12 +14,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 use OCA\Dossiq\Service\Zgw\FindsMappedObjects;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The trait, through a minimal host class.
  *
- * @covers \OCA\Dossiq\Service\Zgw\FindsMappedObjects
  */
+#[CoversTrait(\OCA\Dossiq\Service\Zgw\FindsMappedObjects::class)]
 final class FindsMappedObjectsTest extends TestCase {
 
 	/**

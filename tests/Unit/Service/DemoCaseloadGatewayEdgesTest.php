@@ -34,13 +34,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Demo caseload gateway edges.
  *
- * @covers \OCA\Dossiq\Service\DemoCaseloadGateway
- * @uses   \OCA\Dossiq\Service\Support\NormalisesObjectRows
  */
+#[CoversClass(\OCA\Dossiq\Service\DemoCaseloadGateway::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\NormalisesObjectRows::class)]
 final class DemoCaseloadGatewayEdgesTest extends TestCase {
 
 	/**

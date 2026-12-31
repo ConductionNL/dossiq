@@ -104,11 +104,22 @@ class MandateUseRecorder {
 			return null;
 		}
 
-		$cents = null;
-		if (is_int($use['amountCents'] ?? null) === true) {
-			$cents = $use['amountCents'];
+		return ['actor' => $actor, 'act' => $act, 'amountCents' => self::centsOf(use: $use)];
+	}//end confirmedUse()
+
+	/**
+	 * The amount of a use in cents, when the guard read one.
+	 *
+	 * @param array<mixed> $use The use the guard confirmed.
+	 *
+	 * @return int|null
+	 */
+	private static function centsOf(array $use): ?int {
+		$cents = ($use['amountCents'] ?? null);
+		if (is_int($cents) === false) {
+			return null;
 		}
 
-		return ['actor' => $actor, 'act' => $act, 'amountCents' => $cents];
-	}//end confirmedUse()
+		return $cents;
+	}//end centsOf()
 }//end class

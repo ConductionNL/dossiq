@@ -28,16 +28,16 @@ use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\DocumentAssessmentServiceInterface;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A refused and an invalid bulk write.
- *
- * @covers \OCA\Dossiq\Controller\Support\AssessmentActs
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\AssessmentActs::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 final class AssessmentActsCoverageTest extends TestCase {
 
 	/**

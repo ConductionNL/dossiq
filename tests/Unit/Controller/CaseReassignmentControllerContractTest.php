@@ -47,15 +47,15 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Wire-contract tests for CaseReassignmentController.
- *
- * @covers \OCA\Dossiq\Controller\CaseReassignmentController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseReassignmentController::class)]
 class CaseReassignmentControllerContractTest extends TestCase {
 
 	/**

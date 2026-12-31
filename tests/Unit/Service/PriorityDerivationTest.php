@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CasePriorityService;
 use OCA\Dossiq\Service\CaseTypeResolver;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -85,10 +86,9 @@ class PriorityDerivationTest extends TestCase {
 	 * @param string $urgency  The urgency.
 	 * @param string $expected The priority the matrix must give.
 	 *
-	 * @dataProvider defaultMatrixCases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('defaultMatrixCases')]
 	public function testTheInstanceDefaultMatrixAnswersEveryPair(
 		string $impact,
 		string $urgency,

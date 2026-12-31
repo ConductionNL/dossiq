@@ -12,6 +12,7 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 use OCA\Dossiq\Listener\CaseMergedListener;
 use OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar;
 use OCA\OpenRegister\Event\ObjectsMergedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -20,9 +21,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
- *
- * @covers \OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar::class)]
 class CaseMergeRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

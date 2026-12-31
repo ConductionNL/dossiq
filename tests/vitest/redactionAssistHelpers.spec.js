@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -34,6 +34,19 @@ describe('buildSpanPreview', () => {
 		).not.toThrow()
 		const preview = buildSpanPreview('short', { start: -50, end: 999 })
 		expect(preview).toBe('…short…')
+	})
+
+	it('shows ten characters of context on each side', () => {
+		const text = 'Klant BSN: 123456782 heeft een aanvraag ingediend.'
+		expect(buildSpanPreview(text, { start: 11, end: 20 })).toBe(
+			'…' + text.slice(1, 30) + '…',
+		)
+	})
+
+	it('reads a missing span as offset 0 and a span before the text as empty', () => {
+		const text = 'x'.repeat(40)
+		expect(buildSpanPreview(text, undefined)).toBe('…' + 'x'.repeat(10) + '…')
+		expect(buildSpanPreview(text, { start: -30, end: -20 })).toBe('……')
 	})
 
 	it('handles a missing/non-string text gracefully', () => {

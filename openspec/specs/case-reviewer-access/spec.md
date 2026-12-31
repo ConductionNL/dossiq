@@ -42,6 +42,7 @@ write nothing. A second run SHALL grant and revoke nothing. It SHALL run after a
 created.
 
 #### Scenario: The handler reads a reviewer's record
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testTheAssigneeAndEveryReviewerReadEveryRecordOfTheCase (the assignee is among every record's readers) and tests/Unit/Service/Access/ObjectReadGrantsTest.php::testReadersAreGrantedReadOnlyAndTheOwnerIsSkipped (the record's owner is never granted, and only the read bit is) (phpunit; mutation-checked: without the owner skip the second fails)
 - **GIVEN** a case with assignee `j.devries` and a batch naming reviewer `p.bakker`, who made record 7
 - **WHEN** the case is reconciled
 - **THEN** `j.devries` SHALL hold a read grant on record 7, `p.bakker` none (the owner), and nobody an update grant
@@ -327,6 +328,7 @@ case type's supervising group or an administrator, and refuse it otherwise with
 OpenRegister's answer as it was. A read that throws SHALL refuse.
 
 #### Scenario: A second reviewer cannot change the first reviewer's redaction
+@e2e exclude covered by tests/Unit/Service/Access/CaseDecisionAccessTest.php::testAReviewerOnAGuardedCaseDocumentIsRefused (a reviewer outside the case type's supervising group may not change a decision on a document of a guarded case) and tests/Unit/Listener/CaseDecisionAccessListenerTest.php::testARefusingCaseRefusesWhatTheSchemaGroupAllowed (the refusal reads case-supervisor-required) (phpunit)
 - **GIVEN** a document linked to a Woo case, whose case type declares reviewer access with supervising group `dossiq-coordinators`, and a redaction decided by `j.devries`
 - **WHEN** `p.bakker`, who is no coordinator, asks to change it
 - **THEN** dossiq SHALL refuse with `case-supervisor-required`

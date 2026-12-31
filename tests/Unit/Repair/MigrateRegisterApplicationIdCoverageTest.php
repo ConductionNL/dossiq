@@ -27,15 +27,15 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\MigrateRegisterApplicationId;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * The repair step names what it moves.
- *
- * @covers \OCA\Dossiq\Repair\MigrateRegisterApplicationId
  */
+#[CoversClass(\OCA\Dossiq\Repair\MigrateRegisterApplicationId::class)]
 class MigrateRegisterApplicationIdCoverageTest extends TestCase {
 
 	/**

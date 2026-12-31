@@ -21,12 +21,14 @@ openconnector, and degrades gracefully on HTTP 503 (PDOK unavailable) and HTTP 4
 dossiq's address field SHALL be the library's CnAddressSearch, which calls PDOK only through the PDOK proxy app's `/api/pdok` routes (integriq, else openconnector) and never api.pdok.nl directly.
 
 #### Scenario: suggest call reaches openconnector instead of api.pdok.nl
+@e2e exclude covered by ConductionNL/nextcloud-vue tests/components/CnAddressSearch.spec.js::suggests addresses through the installed PDOK proxy app (jest: the case location dialog's address field is the library's CnAddressSearch; the request goes to the proxy app's /api/pdok/suggest)
 
 - **GIVEN** the case location dialog
 - **WHEN** the handler types an address
 - **THEN** the request goes to `/apps/<integriq|openconnector>/api/pdok/suggest` and no request leaves for api.pdok.nl
 
 #### Scenario: extractCoordinates remains a pure utility function
+@e2e exclude covered by ConductionNL/nextcloud-vue tests/components/CnAddressSearch.spec.js::looks up the picked address and emits it with coordinates (jest: select carries result, coordinates and address); Dossiq's src/ holds no extractCoordinates helper
 
 - **GIVEN** the case location dialog with a list of suggestions
 - **WHEN** the handler picks one
@@ -46,6 +48,7 @@ dossiq's address field SHALL be the library's CnAddressSearch, which calls PDOK 
 When the proxy answers 404 or 503, the address field SHALL say that address search is not available right now and SHALL stay usable, so the form around it can still be saved.
 
 #### Scenario: 503 response resolves with null and surfaces message_key
+@e2e exclude covered by ConductionNL/nextcloud-vue tests/components/CnAddressSearch.spec.js::says search is unavailable when the proxy answers 503, without throwing (jest, added in ConductionNL/nextcloud-vue#3706) and tests/vitest/caseLocationDialog.spec.js::lets the address be typed in when the PDOK search does not answer (vitest: the dialog stays usable)
 
 - **GIVEN** the PDOK proxy answers HTTP 503
 - **WHEN** the handler types an address
@@ -53,6 +56,7 @@ When the proxy answers 404 or 503, the address field SHALL say that address sear
 - **AND** no uncaught exception SHALL reach the dialog, and it SHALL stay usable
 
 #### Scenario: openconnector absent surfaces warning without blocking form
+@e2e exclude covered by ConductionNL/nextcloud-vue tests/components/CnAddressSearch.spec.js::says search is unavailable when the proxy is missing, and clears to null (jest: a 404 from an absent proxy app) and tests/vitest/caseLocationDialog.spec.js::saves a typed address without asking the registers (vitest: the form still saves)
 
 - **GIVEN** an instance without the PDOK proxy app
 - **WHEN** the handler types an address

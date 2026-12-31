@@ -128,6 +128,19 @@ class TermInstanceStore {
 			return null;
 		}
 
+		return self::latestOf(rows: $rows);
+	}//end latestForCase()
+
+	/**
+	 * The newest instance that is not withdrawn, else the newest one.
+	 *
+	 * @param non-empty-array<int, array<string, mixed>> $rows The case's term instances.
+	 *
+	 * @return array<string, mixed> The instance.
+	 *
+	 * @spec openspec/specs/related-case-linking/spec.md#requirement-a-moved-term-is-offered-to-its-dependents-req-rcl-11
+	 */
+	private static function latestOf(array $rows): array {
 		$rows = self::newestFirst(rows: $rows);
 		foreach ($rows as $row) {
 			if ((string)($row['status'] ?? '') !== self::WITHDRAWN) {
@@ -136,7 +149,7 @@ class TermInstanceStore {
 		}
 
 		return $rows[0];
-	}//end latestForCase()
+	}//end latestOf()
 
 	/**
 	 * Every TermijnInstance bound to a case, newest first.
@@ -276,12 +289,7 @@ class TermInstanceStore {
 	 * @return array<int, array<string, mixed>> The instances.
 	 */
 	private function instancesOn(array $store, string $caseId): array {
-		return $this->searchObjectsAsArrays(
-			objectService: $store['objectService'],
-			register: $store['register'],
-			schema: $store['schema'],
-			filters: ['case' => $caseId]
-		);
+		return $this->searchStoreAsArrays(store: $store, filters: ['case' => $caseId]);
 	}//end instancesOn()
 
 	/**

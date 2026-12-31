@@ -196,21 +196,31 @@ class BoundFormsCheck implements BoundFormsCheckInterface {
 		$names = $this->namesOf(caseType: $caseType);
 		$rows  = [];
 		foreach ($this->dependentsOf(schema: $schema) as $form) {
-			if ($this->isBoundElsewhere(form: $form, names: $names) === false) {
-				continue;
+			if ($this->isBoundElsewhere(form: $form, names: $names) === true) {
+				$rows[] = $this->boundFormRow(form: $form, caseType: $caseType);
 			}
-
-			$rows[] = [
-				'id'           => (string) $form->id,
-				'app'          => (string) $form->app,
-				'title'        => (string) $form->title,
-				'mappedFields' => count(array_filter((array) ($form->mapping['fields'] ?? []), 'is_array')),
-				'findings'     => $this->check->findingsOfMapping(caseType: $caseType, mapping: $form->mapping, audience: $form->audience),
-			];
 		}
 
 		return $rows;
 	}//end boundForms()
+
+	/**
+	 * One bound form as the case type page lists it, without the form object.
+	 *
+	 * @param object               $form     OpenRegister's `FormDependent`.
+	 * @param array<string, mixed> $caseType The case type.
+	 *
+	 * @return array{id: string, app: string, title: string, mappedFields: int, findings: array<int, array<string, mixed>>}
+	 */
+	private function boundFormRow(object $form, array $caseType): array {
+		return [
+			'id'           => (string) $form->id,
+			'app'          => (string) $form->app,
+			'title'        => (string) $form->title,
+			'mappedFields' => count(array_filter((array) ($form->mapping['fields'] ?? []), 'is_array')),
+			'findings'     => $this->check->findingsOfMapping(caseType: $caseType, mapping: $form->mapping, audience: $form->audience),
+		];
+	}//end boundFormRow()
 
 	/**
 	 * Every judged form, and whether any of them refuses the save.
@@ -300,11 +310,7 @@ class BoundFormsCheck implements BoundFormsCheckInterface {
 
 		$dependents = $this->settingsService->getOpenRegisterClass(self::DEPENDENTS_CHECK);
 		if ($dependents === null || method_exists($dependents, 'apply') === false) {
-			$this->logger->error(
-				'Dossiq intake: published forms no longer fit their case type and OpenRegister cannot unpublish them',
-				['forms' => array_column($assessment['affected'], 'id')]
-			);
-
+			$this->logCannotUnpublish(affected: $assessment['affected']);
 			return [];
 		}
 
@@ -315,6 +321,20 @@ class BoundFormsCheck implements BoundFormsCheckInterface {
 
 		return array_values($outcomes);
 	}//end apply()
+
+	/**
+	 * Log that broken forms stay published because OpenRegister cannot unpublish them.
+	 *
+	 * @param array<int, array<string, mixed>> $affected The affected forms.
+	 *
+	 * @return void
+	 */
+	private function logCannotUnpublish(array $affected): void {
+		$this->logger->error(
+			'Dossiq intake: published forms no longer fit their case type and OpenRegister cannot unpublish them',
+			['forms' => array_column($affected, 'id')]
+		);
+	}//end logCannotUnpublish()
 
 	/**
 	 * The sentence a refused case type save answers with.

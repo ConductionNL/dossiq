@@ -23,13 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Sections;
 use OCA\Dossiq\Sections\SettingsSection;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The admin settings section Dossiq registers.
- *
- * @covers \OCA\Dossiq\Sections\SettingsSection
  */
+#[CoversClass(\OCA\Dossiq\Sections\SettingsSection::class)]
 class SettingsSectionTest extends TestCase {
 	/**
 	 * The section is identified as dossiq, translated, placed at 75 and shows the dark app icon.

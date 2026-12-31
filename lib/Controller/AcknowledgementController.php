@@ -39,6 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\AnswersSignedOutCallers;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\AcknowledgementServiceInterface;
@@ -62,6 +63,7 @@ use Throwable;
  * @spec openspec/specs/burger-notifications/spec.md
  */
 class AcknowledgementController extends Controller {
+	use AnswersSignedOutCallers;
 
 	/**
 	 * Constructor.
@@ -164,18 +166,30 @@ class AcknowledgementController extends Controller {
 				recordedBy: $user->getUID(),
 			);
 		} catch (RefusedException $e) {
-			// The rule slug and the sentence, never the exception message:
-			// a surface acts on the slug and a person reads the sentence.
-			return new JSONResponse(
-				['error' => $e->getRule(), 'message' => $e->getSentence()],
-				$e->getStatus()
-			);
+			return $this->refused(refusal: $e);
 		} catch (Throwable $e) {
 			return $this->recordFailed(caseId: $caseId, exception: $e);
 		}//end try
 
 		return new JSONResponse(['duty' => $duty]);
 	}//end recordMetAs()
+
+	/**
+	 * The refusal as a response.
+	 *
+	 * The rule slug and the sentence, never the exception message: a surface
+	 * acts on the slug and a person reads the sentence.
+	 *
+	 * @param RefusedException $refusal The refusal.
+	 *
+	 * @return JSONResponse The refusal's slug, sentence and status.
+	 */
+	private function refused(RefusedException $refusal): JSONResponse {
+		return new JSONResponse(
+			['error' => $refusal->getRule(), 'message' => $refusal->getSentence()],
+			$refusal->getStatus()
+		);
+	}//end refused()
 
 	/**
 	 * The logged 500 for a confirmation that could not be recorded.
@@ -196,16 +210,4 @@ class AcknowledgementController extends Controller {
 			Http::STATUS_INTERNAL_SERVER_ERROR
 		);
 	}//end recordFailed()
-
-	/**
-	 * The 401 for a caller without a session.
-	 *
-	 * @return JSONResponse
-	 */
-	private function notSignedIn(): JSONResponse {
-		return new JSONResponse(
-			['error' => $this->l10n->t('You are not signed in.')],
-			Http::STATUS_UNAUTHORIZED
-		);
-	}//end notSignedIn()
 }//end class

@@ -37,12 +37,13 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Edge cases of BurgerIdentificationService.
  *
- * @covers \OCA\Dossiq\Service\BurgerIdentificationService
  */
+#[CoversClass(\OCA\Dossiq\Service\BurgerIdentificationService::class)]
 class BurgerIdentificationServiceEdgesTest extends TestCase {
 
 	/**

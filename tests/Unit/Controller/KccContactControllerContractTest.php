@@ -47,15 +47,16 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wire-contract tests for the KccContactController callback endpoints.
- *
- * @covers \OCA\Dossiq\Controller\KccContactController
- * @uses \OCA\Dossiq\Service\Kcc\KccCaller
  */
+#[UsesClass(\OCA\Dossiq\Service\Kcc\KccCaller::class)]
+#[CoversClass(\OCA\Dossiq\Controller\KccContactController::class)]
 class KccContactControllerContractTest extends TestCase {
 
 	/**

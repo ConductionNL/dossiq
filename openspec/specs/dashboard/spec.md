@@ -1227,11 +1227,11 @@ data-dependent and are excluded above).
 **Substantially implemented (MVP).** The dashboard is fully functional with KPI cards, status chart, My Work preview, and quick actions.
 
 **Implemented:**
-- Dashboard page (`src/views/Dashboard.vue`) using `CnDashboardPage` from `@conduction/nextcloud-vue` with configurable grid layout.
+- Dashboard page: the manifest page `Dashboard` in `src/manifest.json` (type `dashboard`), rendered by `CnDashboardPage` from `@conduction/nextcloud-vue` with a configurable grid layout.
 - KPI cards row (4 cards): Open Cases (with count), Overdue (with warning styling when > 0), Completed This Month (count), My Tasks (count). Cards use material design icons (FolderOpen, AlertCircle, CheckCircle, ClipboardCheckOutline).
-- KPI cards with sub-labels: "+N today", "action needed"/"all on track", "avg N days"/"no data", "N due today"/"none due today". Implemented in `src/views/dashboard/KpiCards.vue`.
-- Cases by Status horizontal bar chart with proportional bar widths, status labels, counts, and color coding. Empty state: "No open cases". Implemented in `src/views/dashboard/StatusChart.vue`.
-- My Work preview panel showing top 5 items (cases and tasks) with entity type badges ([CASE]/[TASK]), title, reference, deadline text, overdue highlighting. "View all my work" link navigates to MyWork route. Implemented in `src/views/dashboard/MyWorkPreview.vue`.
+- KPI cards with sub-labels: "+N today", "action needed"/"all on track", "avg N days"/"no data", "N due today"/"none due today". Declared as KPI widgets on the manifest dashboard page.
+- Cases by Status horizontal bar chart with proportional bar widths, status labels, counts, and color coding. Empty state: "No open cases". Declared as a chart widget on the manifest dashboard page.
+- My Work preview panel showing top 5 items (cases and tasks) with entity type badges ([CASE]/[TASK]), title, reference, deadline text, overdue highlighting. "View all my work" link navigates to MyWork route. Shown as the "Mijn werk" widget, implemented in `lib/Dashboard/MyOpenWorkWidget.php`.
 - Quick actions: "+ New Case" button (primary) in the header area; Refresh in the page Actions menu (amended 11 Dec 2026 to board DqDashboard, DASH-007).
 - Case creation dialog (`CaseCreateDialog`) and Task creation dialog (`TaskCreateDialog`) integrated.
 - Dashboard data loading via `Promise.allSettled` for resilient parallel fetching: cases (limit 1000), caseTypes (limit 100), statusTypes (limit 500), tasks (filtered by current user, limit 100).
@@ -1248,12 +1248,12 @@ data-dependent and are excluded above).
 - Three Nextcloud Dashboard widgets registered as PHP classes: `CasesOverviewWidget` (`lib/Dashboard/CasesOverviewWidget.php`), `MyTasksWidget` (`lib/Dashboard/MyTasksWidget.php`), `OverdueCasesWidget` (`lib/Dashboard/OverdueCasesWidget.php`).
 - Widget entry points: `src/casesOverviewWidget.js`, `src/myTasksWidget.js`, `src/overdueCasesWidget.js`.
 - Widget Vue components: `src/views/widgets/CasesOverviewWidget.vue`, `src/views/widgets/MyTasksWidget.vue`, `src/views/widgets/OverdueCasesWidget.vue`.
-- Dashboard helper components: `src/views/dashboard/KpiCards.vue`, `src/views/dashboard/StatusChart.vue`, `src/views/dashboard/OverduePanel.vue`, `src/views/dashboard/MyWorkPreview.vue`, `src/views/dashboard/ActivityFeed.vue`.
+- The dashboard's tiles and panels are widgets declared on the manifest dashboard page; there are no per-panel Vue files under `src/views/dashboard/` any more. The "Mijn werk" widget is `lib/Dashboard/MyOpenWorkWidget.php`.
 
 **Not yet implemented or partial:**
 - REQ-DASH-003: Cases by Type chart (V1).
-- REQ-DASH-004: Overdue Cases panel as separate panel in the two-column layout (overdue is shown as KPI card count but not as a detailed list panel with case details in the main dashboard -- the `OverduePanel.vue` component exists but may not be wired into the main dashboard layout).
-- REQ-DASH-006: Recent Activity feed (the `ActivityFeed.vue` component exists but is not visually present in the `Dashboard.vue` template -- no `#widget-activity` slot).
+- REQ-DASH-004: Overdue Cases panel as separate panel in the two-column layout (overdue is shown as KPI card count but not as a detailed list panel with case details in the main dashboard).
+- REQ-DASH-006: Recent Activity feed (no activity widget is declared on the manifest dashboard page).
 - REQ-DASH-011: Average Processing Time KPI (V1) -- the `kpis` object has `avgDays` field and the KPI card supports displaying "avg N days" but the actual calculation may not be complete.
 - REQ-DASH-012: SLA Compliance widget (V1) -- not implemented.
 - REQ-DASH-013: Workload Distribution widget (V1) -- not implemented.
@@ -1264,7 +1264,7 @@ data-dependent and are excluded above).
 
 - **WCAG AA**: KPI cards need ARIA labels, charts need text alternatives.
 - **Nextcloud Dashboard API**: Three IWidget implementations for Nextcloud-native dashboard integration.
-- **Nextcloud Activity API (`OCP\Activity\IManager`)**: Activity feed data source (mentioned in spec, `ActivityFeed.vue` component exists).
+- **Nextcloud Activity API (`OCP\Activity\IManager`)**: Activity feed data source (mentioned in spec, not yet wired to a dashboard widget).
 - **GEMMA**: Dashboard follows zaakgericht werken management information patterns.
 - **Competitor reference**: Dimpact ZAC provides a dashboard with case counts, overdue warnings, and team workload views. Flowable Platform includes case KPI dashboards with SLA compliance metrics and workload distribution.
 

@@ -400,13 +400,15 @@ class AnonymisationAssist implements AnonymisationAssistServiceInterface {
 	 */
 	private function reportDecision(ProposalReview $review, OversightDecision $decision): void {
 		$this->auditService->recordUserAction(
-			caseId: $review->caseId,
-			type: 'extraction',
-			userAction: $decision->userAction,
-			suggestion: ['spans' => ($review->proposal['spans'] ?? [])],
-			actualValue: $this->actualValue(review: $review, decision: $decision),
-			reason: null,
-			userId: $review->reviewerId,
+			action: [
+				'caseId' => $review->caseId,
+				'type' => 'extraction',
+				'userAction' => $decision->userAction,
+				'suggestion' => ['spans' => ($review->proposal['spans'] ?? [])],
+				'actualValue' => $this->actualValue(review: $review, decision: $decision),
+				'reason' => null,
+				'userId' => $review->reviewerId,
+			],
 			context: $this->oversightContext(review: $review, decision: $decision),
 		);
 	}//end reportDecision()

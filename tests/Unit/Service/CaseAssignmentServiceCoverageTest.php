@@ -31,13 +31,15 @@ use OCP\Notification\IManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Who holds a case, claimed, released and handed over.
  *
- * @covers \OCA\Dossiq\Service\CaseAssignmentService
- * @uses \OCA\Dossiq\Service\Support\CaseReadAndPatch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseAssignmentService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseReadAndPatch::class)]
 class CaseAssignmentServiceCoverageTest extends TestCase {
 
 	/**

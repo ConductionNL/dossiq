@@ -27,11 +27,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class MockBacAdviceChainsResolveTest extends TestCase {
 	/**
 	 * The mock register's objects, grouped by schema and keyed by id.
@@ -88,7 +87,7 @@ class MockBacAdviceChainsResolveTest extends TestCase {
 			$author = (string) ($decision['decidedBy'] ?? '');
 			$this->assertNotSame(expected: '', actual: $author, message: $id.': the contested decision has an author');
 
-			$committee = $objects['bezwaaradviescommissie'][(string) ($request['committee'] ?? '')] ?? [];
+			$committee = $objects['objectionAdvisoryCommittee'][(string) ($request['committee'] ?? '')] ?? [];
 			$members   = array_merge(
 				array_map('strval', $request['panel'] ?? []),
 				array_map(static fn (array $member): string => (string) ($member['uid'] ?? ''), $committee['members'] ?? [])

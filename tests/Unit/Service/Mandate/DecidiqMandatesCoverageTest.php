@@ -32,13 +32,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A decidiq that throws or answers malformed rows is read as no answer, and logged.
  *
- * @covers \OCA\Dossiq\Service\Mandate\DecidiqMandates
- * @uses   \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\Mandate\DecidiqMandates::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class DecidiqMandatesCoverageTest extends TestCase {
 
 	/**

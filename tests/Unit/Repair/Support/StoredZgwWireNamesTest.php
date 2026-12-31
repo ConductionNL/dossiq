@@ -31,15 +31,16 @@ namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Repair\Support\StoredZgwWireNames;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for StoredZgwWireNames.
- *
- * @covers \OCA\Dossiq\Repair\Support\StoredZgwWireNames
- * @uses   \OCA\Dossiq\Repair\Support\ZgwWireNames
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\StoredZgwWireNames::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwWireNames::class)]
 class StoredZgwWireNamesTest extends TestCase {
 
 	/**

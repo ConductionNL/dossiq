@@ -60,7 +60,7 @@ with the decision's tally, and it SHALL carry every case field the archive dialo
 ### Requirement: The in-progress case carries its advice, its status dates and its archive status
 
 The Lindelaan case SHALL carry its status history with the day each status was reached (receipt, then the in-progress
-status a day later, which `currentStatusEnteredAt` repeats), two advice requests (`adviesAanvraag`: Mobiliteit en
+status a day later, which `currentStatusEnteredAt` repeats), two advice requests (`adviceRequestRecord`: Mobiliteit en
 verkeer still open with its answer due, Juridische zaken received), and `archiveStatus: nog_te_archiveren` without an
 archive nomination, action date or ending act, as an open case has none yet.
 

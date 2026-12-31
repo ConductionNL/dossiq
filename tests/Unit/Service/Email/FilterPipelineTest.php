@@ -49,24 +49,26 @@ use OCA\Dossiq\Tests\Support\FakeMailGateway;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the intake filter pipeline.
  *
- * @covers \OCA\Dossiq\Service\Email\Filters\FilterPipeline
- * @uses \OCA\Dossiq\Service\Email\Filters\AutoReplyFilter
- * @uses \OCA\Dossiq\Service\Email\Filters\BlockedSenderFilter
- * @uses \OCA\Dossiq\Service\Email\Filters\BounceNotificationFilter
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterOutcome
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\Filters\JunkFilter
- * @uses \OCA\Dossiq\Service\Email\Filters\OutOfOfficeFilter
- * @uses \OCA\Dossiq\Service\Email\Filters\OwnNotificationLoopFilter
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
- * @uses \OCA\Dossiq\Service\Email\JunkRules
- * @uses \OCA\Dossiq\Service\Email\SenderBlocklist
- * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\Filters\FilterPipeline::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\AutoReplyFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\BlockedSenderFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\BounceNotificationFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\JunkFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\OutOfOfficeFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\OwnNotificationLoopFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\JunkRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SenderBlocklist::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
 class FilterPipelineTest extends TestCase {
 
 	/**
@@ -121,8 +123,10 @@ class FilterPipelineTest extends TestCase {
 			accountId: 7,
 			mailbox: 'INBOX',
 			uid: 1,
-			subject: $subject,
-			from: $from,
+			fields: [
+				'subject' => $subject,
+				'from' => $from,
+			],
 		))->withSource(source: $source);
 	}//end message()
 

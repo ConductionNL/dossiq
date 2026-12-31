@@ -34,14 +34,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A signed-out caller cannot ask the applicant for information.
- *
- * @covers \OCA\Dossiq\Controller\CaseTermsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseTermsController::class)]
 class CaseTermsControllerCoverageTest extends TestCase {
 
 	/**
@@ -88,7 +88,7 @@ class CaseTermsControllerCoverageTest extends TestCase {
 		$aanvullingen = $this->createMock(AanvullingsverzoekServiceInterface::class);
 		$aanvullingen->expects($this->once())
 			->method('ask')
-			->with($this->anything(), [], '', 14, 'system')
+			->with($this->callback(static fn (array $r): bool => $r['items'] === [] && $r['recipient'] === '' && $r['durationDays'] === 14 && $r['userId'] === 'system'), null)
 			->willReturn(['id' => 'avr-1']);
 
 		$controller = new CaseTermsController(

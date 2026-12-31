@@ -40,15 +40,17 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCA\Dossiq\Service\Reporting\ReportingAudience;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wire-contract tests for DoorlooptijdController::metrics().
- *
- * @covers \OCA\Dossiq\Controller\DoorlooptijdController
- * @uses \OCA\Dossiq\Service\Csv\CsvWriter
  */
+#[UsesClass(\OCA\Dossiq\Service\Csv\CsvWriter::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DoorlooptijdController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\QueryRefusal::class)]
 class DoorlooptijdControllerContractTest extends TestCase {
 
 	/**
@@ -314,6 +316,22 @@ class DoorlooptijdControllerContractTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['message' => 'period must look like 12m'], $response->getData());
 	}//end testMetricsRejectsAMalformedPeriodWithItsOwnMessage()
+
+	/**
+	 * A period with anything after its months is rejected: the whole value must be a count of months.
+	 *
+	 * @return void
+	 */
+	public function testMetricsRejectsAPeriodWithTrailingText(): void {
+		$this->signIn();
+		$this->withQuery(['period' => '12mx']);
+		$this->leadTimeService->expects($this->never())->method('getMetrics');
+
+		$response = $this->controller->metrics();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['message' => 'period must look like 12m'], $response->getData());
+	}//end testMetricsRejectsAPeriodWithTrailingText()
 
 	/**
 	 * A non-numeric atRiskDays is rejected with its own message.

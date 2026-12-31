@@ -24,14 +24,14 @@ use OCA\Dossiq\Repair\SeedIntakeSources;
 use OCA\Dossiq\Service\Intake\IntakeSourceSeeder;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * No OpenRegister, no register yet, refusals and a clean seed.
- *
- * @covers \OCA\Dossiq\Repair\SeedIntakeSources
  */
+#[CoversClass(\OCA\Dossiq\Repair\SeedIntakeSources::class)]
 final class SeedIntakeSourcesTest extends TestCase {
 	/** @var array<int, array{0: string, 1: string}> */
 	private array $out = [];

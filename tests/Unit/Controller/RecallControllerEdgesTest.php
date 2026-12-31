@@ -37,15 +37,17 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edge cases of the recall controller.
- *
- * @covers \OCA\Dossiq\Controller\RecallController
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\RecallController::class)]
 class RecallControllerEdgesTest extends TestCase {
 
 	/** @var IRequest&MockObject */
@@ -216,10 +218,9 @@ class RecallControllerEdgesTest extends TestCase {
 	 * @param string $rule     The rule.
 	 * @param string $sentence The expected sentence.
 	 *
-	 * @dataProvider refusalSentences
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusalSentences')]
 	public function testRefusalAnswersItsSentence(string $rule, string $sentence): void {
 		$this->signIn();
 		$this->request->method('getParam')->willReturnMap([
@@ -228,7 +229,7 @@ class RecallControllerEdgesTest extends TestCase {
 		]);
 		$this->samples->expects($this->once())
 			->method('judge')
-			->with('case-1', 's-1', 'doc-1', true, 'alice')
+			->with('case-1', 's-1', ['documentRef' => 'doc-1', 'inScope' => true], 'alice')
 			->willThrowException(new RefusedException(rule: $rule, sentence: 'ignored', status: Http::STATUS_CONFLICT));
 
 		$response = $this->controller->judge('case-1', 's-1');
