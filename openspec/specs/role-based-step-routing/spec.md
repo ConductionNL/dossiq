@@ -188,7 +188,6 @@ source and the date it was administered.
 - **THEN** the held area SHALL be Noord
 
 #### Scenario: An address outside every boundary uses the fallback
-@e2e exclude covered in part by tests/Unit/Service/Routing/AreaPredicateTest.php::testAnUnplacedCaseUsesTheDeclaredFallbackAndSaysSo (phpunit: a case placed in no district or neighbourhood routes to the case type's declared fallback role type and reports fallbackUsed with a reason). Not asserted: the address lookup that finds no boundary, and the case page saying the fallback was used
 
 - **GIVEN** an address that falls in no administered boundary
 - **WHEN** the case is routed
