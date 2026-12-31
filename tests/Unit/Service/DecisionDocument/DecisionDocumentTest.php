@@ -548,7 +548,7 @@ class DecisionDocumentTest extends TestCase {
 	 * @return void
 	 */
 	public function testABeschikkingIsApprovedUnderMandateOrNotAtAll(): void {
-		$authority = $this->createMock(originalClassName: DecisionAuthority::class);
+		$authority = $this->createMock(DecisionAuthority::class);
 		$authority->expects(self::once())->method('assertMayDecide')
 			->with('case-1', 'grant-act', 'alice', self::anything())
 			->willReturn('allocation-7');

@@ -54,7 +54,7 @@ final class ClosingEdgeInputsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->moves = $this->createMock(originalClassName: TransitionDeclarations::class);
+		$this->moves = $this->createMock(TransitionDeclarations::class);
 	}//end setUp()
 
 	/**
@@ -129,7 +129,7 @@ final class ClosingEdgeInputsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLabelIsTranslatedWhenATranslatorIsGiven(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->expects($this->once())->method('t')->with('Result')->willReturn('Resultaat');
 		$this->moves->method('closingChoice')->willReturn(['closesCase' => true, 'resultTypes' => []]);
 
