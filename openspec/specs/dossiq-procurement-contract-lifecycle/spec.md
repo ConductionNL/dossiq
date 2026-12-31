@@ -165,6 +165,7 @@ e-signature event closes the route.
   signature event.
 
 #### Scenario: Reviewer scans for forbidden HTTP
+@e2e exclude covered by tests/Unit/Architecture/NoDirectProcurementTransportTest.php::testNoForbiddenPlatformHostIsHardCoded (phpunit): no file under lib/ names docusign.net or validsign.eu, and testContractAndPublicationCodeOpenNoRawClient finds no curl_init or GuzzleHttp\Client in the contract and publication code
 
 - **GIVEN** the dossiq codebase post-implementation
 - **WHEN** scanned for `curl_init`, `GuzzleHttp\Client`, or hardcoded
