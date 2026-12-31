@@ -89,11 +89,17 @@ class AdviceRepository {
 	 */
 	public function find(string $adviceId): ?array {
 		// The task is the store under `task` (advice-onto-task 4.10a); a request it does not hold is read from its row.
-		$fromTask = $this->taskStore?->adviceRequest(adviceId: $adviceId);
-		if ($fromTask !== null) {
-			return $fromTask;
-		}
+		return $this->taskStore?->adviceRequest(adviceId: $adviceId) ?? $this->findRow(adviceId: $adviceId);
+	}//end find()
 
+	/**
+	 * The advice request read from its row, or null.
+	 *
+	 * @param string $adviceId The advice UUID.
+	 *
+	 * @return array<string, mixed>|null The normalized request, or null.
+	 */
+	private function findRow(string $adviceId): ?array {
 		$objectService = $this->settingsService->getObjectService();
 		$target        = $this->adviceTarget();
 		if ($objectService === null || $target === null) {
@@ -108,7 +114,7 @@ class AdviceRepository {
 		}
 
 		return $this->normalizedOrNull(advice: $advice);
-	}//end find()
+	}//end findRow()
 
 	/**
 	 * The loaded advice request, normalised; null when it is not there.
@@ -224,6 +230,20 @@ class AdviceRepository {
 			return $this->followOnTask(request: $onTask, update: $update);
 		}
 
+		return $this->saveRow(update: $update, adviceId: $adviceId);
+	}//end save()
+
+	/**
+	 * Persist a patch onto the advice request's row and follow it onto its task.
+	 *
+	 * @param array<string, mixed> $update   The fields to write.
+	 * @param string               $adviceId The advice UUID.
+	 *
+	 * @return array<string, mixed> The normalized saved record.
+	 *
+	 * @throws RuntimeException When the store is unavailable or the write fails.
+	 */
+	private function saveRow(array $update, string $adviceId): array {
 		[$objectService, $register, $schema] = $this->adviceStore();
 
 		// Read and saved whole past the caller's rules: the guard already let
@@ -242,7 +262,7 @@ class AdviceRepository {
 		$this->taskStore?->followAdviceRequest(rowId: (string)$adviceId, update: $update, row: $saved);
 
 		return $saved;
-	}//end save()
+	}//end saveRow()
 
 	/**
 	 * Carry a transition onto the task a request lives on; the task is its only write (advice-onto-task 4.10a).

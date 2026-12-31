@@ -87,7 +87,7 @@ final class AdviceTaskLookup {
 	 * @return array<string, mixed>|null The task row, or null.
 	 */
 	private function taskOnCase(string $taskId, string $caseId): ?array {
-		if ($taskId === '' || $caseId === '') {
+		if ($caseId === '') {
 			return null;
 		}
 
@@ -110,20 +110,30 @@ final class AdviceTaskLookup {
 	 */
 	private function requestRow(array $task, array $ids): array {
 		$metadata = (array)($task['metadata'] ?? []);
-		$type     = 'intern';
-		if (trim((string)($metadata['externalParty'] ?? '')) !== '') {
-			$type = 'extern';
-		}
-
-		$decisionRef = $metadata['decisionRef'] ?? null;
-		if (is_string($decisionRef) === false || $decisionRef === '') {
-			$decisionRef = null;
+		$decision = $metadata['decisionRef'] ?? null;
+		if (is_string($decision) === false || $decision === '') {
+			$decision = null;
 		}
 
 		return array_merge(
 			$this->rows->fromTask(task: $task),
 			$ids,
-			['type' => $type, 'requestedBy' => (string)($metadata['requestedBy'] ?? ''), 'decisionRef' => $decisionRef]
+			['type' => $this->typeOf(metadata: $metadata), 'requestedBy' => (string)($metadata['requestedBy'] ?? ''), 'decisionRef' => $decision]
 		);
+	}//end requestRow()
+
+	/**
+	 * Whether the advisor is an outside party (`extern`) or a user (`intern`).
+	 *
+	 * @param array<string, mixed> $metadata The task metadata.
+	 *
+	 * @return string `extern` when the task names an external party, else `intern`.
+	 */
+	private function typeOf(array $metadata): string {
+		if (trim((string)($metadata['externalParty'] ?? '')) !== '') {
+			return 'extern';
+		}
+
+		return 'intern';
 	}//end requestRow()
 }//end class

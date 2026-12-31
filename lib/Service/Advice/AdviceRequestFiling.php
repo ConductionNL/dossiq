@@ -84,6 +84,17 @@ final class AdviceRequestFiling {
 			return $this->fileOnTask(advice: $advice);
 		}
 
+		return $this->fileOnRow(advice: $advice);
+	}//end file()
+
+	/**
+	 * File an advice request as a row, with its task beside it when `advice_store` says so.
+	 *
+	 * @param array<string, mixed> $advice The request: `payload`, `data`, `register`, `objectService`.
+	 *
+	 * @return array<string, mixed> The saved request.
+	 */
+	private function fileOnRow(array $advice): array {
 		$savedRecord     = $this->savedAdvice(advice: $advice);
 		$advice['saved'] = $savedRecord;
 
@@ -101,7 +112,7 @@ final class AdviceRequestFiling {
 		);
 
 		return $savedRecord;
-	}//end file()
+	}//end fileOnRow()
 
 	/**
 	 * File an advice request as its task alone, with no row beside it.
