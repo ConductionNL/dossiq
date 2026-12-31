@@ -133,9 +133,11 @@ class CaseTypeVersionChainTest extends TestCase {
 	}//end testAnUnknownCaseTypeHasNoChainAndIdlessRowsAreSkipped()
 
 	/**
-	 * The current version is the published one nothing superseded.
+	 * The current version is the published one nothing superseded, so a draft beside it is never the one new cases use.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/workflow-definition-engine/spec.md#scenario-draft-and-active-versions-coexist-only-active-version-used-for-new-cases
 	 */
 	public function testTheCurrentVersionIsPublishedAndNotSuperseded(): void {
 		self::assertSame('v2', $this->chain()->currentOf(caseTypeId: 'v1')['id']);
