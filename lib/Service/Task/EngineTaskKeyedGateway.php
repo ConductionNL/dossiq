@@ -361,18 +361,7 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
      * @spec openspec/changes/advice-onto-task/tasks.md
      */
     public function editDueDate(TaskActorRef $task, string $dueDate): bool {
-        $id = trim($task->uuid);
-        try {
-            $service = $this->engineFor(taskId: $id, missing: 'The task engine cannot edit a task on this instance.');
-            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $task->actor), changes: ['dueAt' => $dueDate]);
-
-            return true;
-        } catch (Throwable $e) {
-            return $this->engineRefused(
-                sentence: 'Dossiq: the engine refused a task edit',
-                context: ['exception' => $e->getMessage(), 'task' => $id]
-            );
-        }
+        return $this->editTask(task: $task, changes: ['dueAt' => $dueDate]);
     }//end editDueDate()
 
     /**
@@ -381,23 +370,30 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
      * The engine merges the keys into the task's metadata and removes a key
      * whose value is null; the keys not named stay as they are.
      *
-     * @param string               $taskId   The task to edit.
+     * @param TaskActorRef         $task     The task to edit, and the identity editing it.
      * @param array<string, mixed> $metadata The keys to set, null to remove one.
-     * @param string|null          $actor    The identity editing it.
      *
-     * @return boolean Whether the engine accepted it.
+     * @return boolean Whether the engine accepted it; an empty set edits nothing and is accepted.
      *
      * @spec openspec/changes/advice-onto-task/tasks.md
      */
-    public function editMetadata(string $taskId, array $metadata, ?string $actor): bool {
-        if ($metadata === []) {
-            return true;
-        }
+    public function editMetadata(TaskActorRef $task, array $metadata): bool {
+        return $metadata === [] || $this->editTask(task: $task, changes: ['metadata' => $metadata]);
+    }//end editMetadata()
 
-        $id = trim($taskId);
+    /**
+     * Apply changes to a task through the engine's edit verb.
+     *
+     * @param TaskActorRef         $task    The task to edit, and the identity editing it.
+     * @param array<string, mixed> $changes The new values by engine field.
+     *
+     * @return boolean Whether the engine accepted it.
+     */
+    private function editTask(TaskActorRef $task, array $changes): bool {
+        $id = trim($task->uuid);
         try {
             $service = $this->engineFor(taskId: $id, missing: 'The task engine cannot edit a task on this instance.');
-            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $actor), changes: ['metadata' => $metadata]);
+            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $task->actor), changes: $changes);
 
             return true;
         } catch (Throwable $e) {
@@ -406,7 +402,7 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
                 context: ['exception' => $e->getMessage(), 'task' => $id]
             );
         }
-    }//end editMetadata()
+    }//end editTask()
 
     /**
      * The task engine for a task, refused when the task is blank or the engine cannot be asked.

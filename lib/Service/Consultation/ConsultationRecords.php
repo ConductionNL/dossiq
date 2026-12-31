@@ -131,10 +131,24 @@ final class ConsultationRecords {
 	public function writeRow(string $consultationId, array $changes): void {
 		// A consultation opened while the row was still written beside its task keeps that row current,
 		// because reads answer from the row first.
-		if ($this->writesTasks() === false || $this->repository->findRow(consultationId: $consultationId) !== null) {
+		if ($this->keepsRow(consultationId: $consultationId) === true) {
 			$this->repository->patchRow(consultationId: $consultationId, changes: $changes);
 		}
 	}//end writeRow()
+
+	/**
+	 * Whether a consultation has a row to write: always under the `schema` store, and under the task store
+	 * only for one opened while the row was still written beside its task.
+	 *
+	 * @param string $consultationId The consultation UUID.
+	 *
+	 * @return boolean True when the row is written.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function keepsRow(string $consultationId): bool {
+		return $this->writesTasks() === false || $this->repository->findRow(consultationId: $consultationId) !== null;
+	}//end keepsRow()
 
 	/**
 	 * Write an answer onto the consultation's row, walking the declared steps first.

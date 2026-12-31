@@ -119,33 +119,21 @@ class ConsultationTaskFollower {
 	 * A task has no field for the request, so the moment, the justification and
 	 * `extensionApproved: false` go into its metadata, the same keys the row holds.
 	 *
-	 * @param string $rowId         The consultation uuid.
-	 * @param string $requestedAt   When the extension was requested.
-	 * @param string $justification Why it is requested.
+	 * @param string               $rowId   The consultation uuid.
+	 * @param array<string, mixed> $request The extension keys the row holds: `extensionRequestedAt`,
+	 *                                      `extensionJustification` and `extensionApproved`.
 	 *
 	 * @return boolean Whether the task recorded it.
 	 *
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
-	public function requestExtension(string $rowId, string $requestedAt, string $justification): bool {
-		if ($this->store->writesTasks() === false) {
-			return false;
+	public function requestExtension(string $rowId, array $request): bool {
+		$taskId = '';
+		if ($this->store->writesTasks() === true) {
+			$taskId = $this->tasks->keyedTaskId(key: 'dossiq:consultation/' . trim($rowId));
 		}
 
-		$taskId = $this->tasks->keyedTaskId(key: 'dossiq:consultation/' . trim($rowId));
-		if ($taskId === '') {
-			return false;
-		}
-
-		return $this->tasks->editMetadata(
-			taskId: $taskId,
-			metadata: [
-				'extensionRequestedAt'   => $requestedAt,
-				'extensionJustification' => $justification,
-				'extensionApproved'      => false,
-			],
-			actor: $this->actor()
-		);
+		return $taskId !== '' && $this->tasks->editMetadata(task: new TaskActorRef(uuid: $taskId, actor: $this->actor()), metadata: $request);
 	}//end requestExtension()
 
 	/**

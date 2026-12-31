@@ -135,4 +135,15 @@ class ConsultationRecordsTest extends TestCase {
 		$this->assertGreaterThan(1, count($statuses), 'an open request first walks to in_handling');
 		$this->assertContains('in_handling', $statuses);
 	}//end testAnAnswerOnAnOldRowWalksTheStepsUnderTheTaskStore()
+
+	/**
+	 * A row is kept under the schema store, and under the task store only when the consultation still has one.
+	 *
+	 * @return void
+	 */
+	public function testARowIsKeptUnderTheSchemaStoreOrWhenItExists(): void {
+		$this->assertTrue(condition: $this->records(row: null, writesTask: false)->keepsRow(consultationId: 'c-1'));
+		$this->assertTrue(condition: $this->records(row: ['status' => 'open'], writesTask: true)->keepsRow(consultationId: 'c-1'));
+		$this->assertFalse(condition: $this->records(row: null, writesTask: true)->keepsRow(consultationId: 'c-1'));
+	}//end testARowIsKeptUnderTheSchemaStoreOrWhenItExists()
 }//end class

@@ -303,7 +303,7 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 		$this->repository->method('findRow')->willReturn(null);
 		$follower = $this->createMock(type: ConsultationTaskFollower::class);
 		$follower->expects($this->once())->method('requestExtension')
-			->with('con-1', $this->isString(), 'Site visit needed')
+			->with('con-1', $this->callback(callback: static fn (array $request): bool => $request['extensionJustification'] === 'Site visit needed'))
 			->willReturn(true);
 		$this->taskStore->method('consultationFollower')->willReturn($follower);
 
@@ -313,6 +313,24 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 		$this->assertSame(expected: 'Site visit needed', actual: $result['extensionJustification']);
 		$this->assertNotSame(expected: '', actual: $result['extensionRequestedAt']);
 	}//end testAnExtensionRequestOnATaskOnlyConsultationWritesOnlyTheTask()
+
+	/**
+	 * Under `task`, an extension request that neither a row nor the task records is refused, not answered as done.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testAnExtensionRequestTheTaskRefusesIsRefused(): void {
+		$this->repository->method('findRow')->willReturn(null);
+		$follower = $this->createMock(type: ConsultationTaskFollower::class);
+		$follower->method('requestExtension')->willReturn(false);
+		$this->taskStore->method('consultationFollower')->willReturn($follower);
+
+		$this->expectException(exception: \RuntimeException::class);
+		$this->expectExceptionMessage(message: 'could not be recorded');
+		$this->service()->requestExtension(consultationId: 'con-1', justification: 'Site visit needed');
+	}//end testAnExtensionRequestTheTaskRefusesIsRefused()
 
 	/**
 	 * Under `task` the blocking guard reads the consultations from their tasks, not the rows.

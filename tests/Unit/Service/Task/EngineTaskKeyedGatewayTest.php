@@ -281,10 +281,26 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 			$this->markTestSkipped(message: 'The OpenRegister task contracts are not installed.');
 		}
 
-		$engine = new class {
+		$engine   = $this->editingEngine();
+		$gateway  = $this->gatewayWith(service: $engine);
+		$metadata = ['extensionRequestedAt' => '2026-12-29T10:00:00+00:00', 'processedAt' => null];
+
+		$this->assertTrue(condition: $gateway->editMetadata(task: new TaskActorRef(uuid: ' task-1 ', actor: 'welstand'), metadata: $metadata));
+		$this->assertTrue(condition: $gateway->editMetadata(task: new TaskActorRef(uuid: 'task-1', actor: 'welstand'), metadata: []));
+		$this->assertFalse(condition: $gateway->editMetadata(task: new TaskActorRef(uuid: ' ', actor: 'welstand'), metadata: $metadata));
+		$this->assertSame(expected: [['task' => 'task-1', 'actor' => 'welstand', 'changes' => ['metadata' => $metadata]]], actual: $engine->edits);
+	}//end testMetadataKeysAreEditedUnderTheEnginesMetadataField()
+
+	/**
+	 * An engine that records every edit it is asked for: the task, the actor and the changes.
+	 *
+	 * @return object
+	 */
+	private function editingEngine(): object {
+		return new class {
 
 			/**
-			 * The edits asked for: the task, the actor and the changes of each.
+			 * The edits asked for.
 			 *
 			 * @var list<array<string, mixed>>
 			 */
@@ -296,7 +312,7 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 			 * @param object               $ref     The task and the actor.
 			 * @param array<string, mixed> $changes The new values by field.
 			 *
-			 * @return object The task.
+			 * @return object The engine.
 			 */
 			public function edit(object $ref, array $changes): object {
 				$this->edits[] = ['task' => $ref->uuid, 'actor' => $ref->actor, 'changes' => $changes];
@@ -304,18 +320,7 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 				return $this;
 			}
 		};
-		$gateway = $this->gatewayWith(service: $engine);
-		$metadata = ['extensionRequestedAt' => '2026-12-29T10:00:00+00:00', 'processedAt' => null];
-
-		$this->assertTrue(condition: $gateway->editMetadata(taskId: ' task-1 ', metadata: $metadata, actor: 'welstand'));
-		$this->assertSame(
-			expected: [['task' => 'task-1', 'actor' => 'welstand', 'changes' => ['metadata' => $metadata]]],
-			actual: $engine->edits
-		);
-		$this->assertTrue(condition: $gateway->editMetadata(taskId: 'task-1', metadata: [], actor: 'welstand'));
-		$this->assertFalse(condition: $gateway->editMetadata(taskId: ' ', metadata: $metadata, actor: 'welstand'));
-		$this->assertCount(expectedCount: 1, haystack: $engine->edits);
-	}//end testMetadataKeysAreEditedUnderTheEnginesMetadataField()
+	}//end editingEngine()
 
 	/**
 	 * A metadata edit the engine refuses is false, with the engine's reason kept.
@@ -343,7 +348,7 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 		};
 		$gateway = $this->gatewayWith(service: $engine);
 
-		$this->assertFalse(condition: $gateway->editMetadata(taskId: 'task-1', metadata: ['outcomes' => []], actor: null));
+		$this->assertFalse(condition: $gateway->editMetadata(task: new TaskActorRef(uuid: 'task-1', actor: null), metadata: ['outcomes' => []]));
 		$this->assertSame(expected: 'metadata key outcomes is set by the engine', actual: $gateway->lastError());
 	}//end testARefusedMetadataEditIsFalseWithItsReason()
 
