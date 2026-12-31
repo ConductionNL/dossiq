@@ -122,7 +122,8 @@ export async function newCaseRedirectWithCaseType(to, canCreate, findCaseTypes, 
  */
 export function installNewCaseDeepLink(router, mayCreate, findCaseTypes) {
 	router.beforeEach(async (to) => {
-		const today = new Date().toISOString().slice(0, 10)
+		const now = new Date()
+		const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-')
 		return (await newCaseRedirectWithCaseType(to, mayCreate(), findCaseTypes, today)) ?? true
 	})
 }
