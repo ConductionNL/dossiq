@@ -333,6 +333,8 @@ The workflow engine SHALL provide REST endpoints for workflow CRUD, version mana
 
 #### Scenario: GET /api/workflows/{caseType} returns active workflow for case type
 
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowDefinitionServiceReadsTest.php::testTheActiveDefinitionIsThePublishedActiveVersion (the active definition is the published, active version of the case type, never a draft or a retired one) and tests/Unit/Controller/WorkflowDefinitionControllerLifecycleTest.php::testActiveAnswersTheDefinitionOrNotFound (200 with the definition, 404 when none) (phpunit); the route is served as GET /api/workflow-definitions/active/{caseTypeId}
+
 - GIVEN a case type "Omgevingsvergunning"
 - WHEN an admin calls `GET /api/workflows/omgevingsvergunning`
 - THEN the response SHALL include:
@@ -342,6 +344,8 @@ The workflow engine SHALL provide REST endpoints for workflow CRUD, version mana
 - AND the response SHALL contain the currently active version (where isActive=true)
 
 #### Scenario: POST /api/workflows/{caseType}/versions creates new draft version
+
+@e2e exclude covered in part by tests/Unit/Service/Workflow/WorkflowDefinitionServiceReadsTest.php::testANewDraftTakesTheNextVersionAndIsNeitherActiveNorPublished (a new draft takes the next version of its case type and is neither active nor published) (phpunit); the route and its HTTP status are not asserted here
 
 - GIVEN a request to `POST /api/workflows/omgevingsvergunning/versions`
 - WITH body: { title, description, steps: [...], transitions: [...] }
