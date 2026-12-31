@@ -66,21 +66,21 @@ describe('caseTypeIdFor', () => {
 	it('returns the uuid of the version offered today', async () => {
 		const old = { ...current, id: 'uuid-v1', supersededBy: 'uuid-v2' }
 		const find = vi.fn(async () => [old, current])
-		expect(await caseTypeIdFor('conduction-issue', find, TODAY)).toBe('uuid-v2')
+		expect(await caseTypeIdFor('conduction-issue', { findCaseTypes: find, today: TODAY })).toBe('uuid-v2')
 		expect(find).toHaveBeenCalledWith('conduction-issue')
 	})
 
 	it('reads the uuid from @self when the record has no id', async () => {
 		const record = { ...current, id: undefined, '@self': { id: 'uuid-self' } }
-		expect(await caseTypeIdFor('conduction-issue', async () => [record], TODAY)).toBe('uuid-self')
+		expect(await caseTypeIdFor('conduction-issue', { findCaseTypes: async () => [record], today: TODAY })).toBe('uuid-self')
 	})
 
 	it('returns null for an unknown identifier, another identifier, a failed read or no identifier', async () => {
-		expect(await caseTypeIdFor('nope', async () => [], TODAY)).toBeNull()
-		expect(await caseTypeIdFor('nope', async () => [current], TODAY)).toBeNull()
-		expect(await caseTypeIdFor('conduction-issue', async () => { throw new Error('403') }, TODAY)).toBeNull()
+		expect(await caseTypeIdFor('nope', { findCaseTypes: async () => [], today: TODAY })).toBeNull()
+		expect(await caseTypeIdFor('nope', { findCaseTypes: async () => [current], today: TODAY })).toBeNull()
+		expect(await caseTypeIdFor('conduction-issue', { findCaseTypes: async () => { throw new Error('403') }, today: TODAY })).toBeNull()
 		const find = vi.fn()
-		expect(await caseTypeIdFor(undefined, find, TODAY)).toBeNull()
+		expect(await caseTypeIdFor(undefined, { findCaseTypes: find, today: TODAY })).toBeNull()
 		expect(find).not.toHaveBeenCalled()
 	})
 })
@@ -89,18 +89,18 @@ describe('newCaseRedirectWithCaseType', () => {
 	const link = { path: '/cases', query: { new: '1', caseTypeIdentifier: 'conduction-issue' }, hash: '' }
 
 	it('adds the case type uuid so the dialog opens with that case type', async () => {
-		const result = await newCaseRedirectWithCaseType(link, true, async () => [current], TODAY)
+		const result = await newCaseRedirectWithCaseType(link, { canCreate: true, findCaseTypes: async () => [current], today: TODAY })
 		expect(result.query).toEqual({ caseTypeIdentifier: 'conduction-issue', action: 'create', caseType: 'uuid-v2' })
 	})
 
 	it('opens the dialog without a preset for an unknown case type', async () => {
-		const result = await newCaseRedirectWithCaseType(link, true, async () => [], TODAY)
+		const result = await newCaseRedirectWithCaseType(link, { canCreate: true, findCaseTypes: async () => [], today: TODAY })
 		expect(result.query).toEqual({ caseTypeIdentifier: 'conduction-issue', action: 'create' })
 	})
 
 	it('reads nothing when the reader may not create cases', async () => {
 		const find = vi.fn()
-		const result = await newCaseRedirectWithCaseType(link, false, find, TODAY)
+		const result = await newCaseRedirectWithCaseType(link, { canCreate: false, findCaseTypes: find, today: TODAY })
 		expect(result.query).toEqual({ caseTypeIdentifier: 'conduction-issue' })
 		expect(find).not.toHaveBeenCalled()
 	})
@@ -109,7 +109,7 @@ describe('newCaseRedirectWithCaseType', () => {
 describe('installNewCaseDeepLink', () => {
 	it('registers a guard that redirects only a link that carries new', async () => {
 		let guard
-		installNewCaseDeepLink({ beforeEach: (fn) => { guard = fn } }, () => true, async () => [])
+		installNewCaseDeepLink({ beforeEach: (fn) => { guard = fn } }, { mayCreate: () => true, findCaseTypes: async () => [] })
 		expect((await guard({ path: '/cases', query: { new: '1' } })).query).toEqual({ action: 'create' })
 		expect(await guard({ path: '/cases', query: {} })).toBe(true)
 	})

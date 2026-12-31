@@ -406,7 +406,7 @@ router.beforeEach(permissionGuard)
 
 // `/cases?new=1` opens the New case dialog (REQ-FCF-004). The client holds no create
 // right to read: OpenRegister refuses a create the reader may not make, at save.
-installNewCaseDeepLink(router, () => true, findCaseTypesByIdentifier)
+installNewCaseDeepLink(router, { mayCreate: () => true, findCaseTypes: findCaseTypesByIdentifier })
 
 // The browser tab names the page ("Cases - Dossiq - Nextcloud"), the way
 // Nextcloud's own apps do, instead of the same server-rendered title on every

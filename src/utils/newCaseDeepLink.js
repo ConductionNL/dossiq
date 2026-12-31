@@ -10,7 +10,7 @@
  * into that one, so no second create form exists and the address is clean once
  * the dialog is open. A person who may not create cases gets the list as it is.
  *
- * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-004-a-link-opens-the-new-case-dialog
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-004-a-link-opens-the-new-case-dialog
  */
 
 import axios from '@nextcloud/axios'
@@ -20,26 +20,60 @@ import { generateUrl } from '@nextcloud/router'
 const CASES_PATH = '/cases'
 
 /**
+ * Whether a route is a `?new=` link on the cases list.
+ *
+ * @param {{path: string, query?: object}} to The route being entered.
+ *
+ * @return {boolean} True for `/cases` with a `new` parameter.
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-004-a-link-opens-the-new-case-dialog
+ */
+function isNewCaseLink(to) {
+	return Boolean(to) && to.path === CASES_PATH && to.query?.new !== undefined
+}
+
+/**
  * The location a `?new=1` link on the cases list should be sent to.
  *
  * @param {{path: string, query: object, hash?: string}} to The route being entered.
  * @param {boolean} canCreate Whether the reader may create cases.
  *
  * @return {object|null} The replacement location, or null to leave the route alone.
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-004-a-link-opens-the-new-case-dialog
  */
 export function newCaseRedirect(to, canCreate) {
-	const query = (to && to.query) || {}
-	if (!to || to.path !== CASES_PATH || query.new === undefined) {
+	if (!isNewCaseLink(to)) {
 		return null
 	}
-
-	const rest = { ...query }
-	delete rest.new
-	if (query.new === '1' && canCreate === true) {
+	const { new: flag, ...rest } = to.query
+	if (flag === '1' && canCreate === true) {
 		rest.action = 'create'
 	}
-
 	return { path: to.path, query: rest, hash: to.hash || '', replace: true }
+}
+
+/**
+ * The first 10 characters (YYYY-MM-DD) of a date value, or '' when it has none.
+ *
+ * @param {string|null|undefined} value A date or datetime.
+ *
+ * @return {string} The day.
+ */
+function dayOf(value) {
+	return value ? String(value).slice(0, 10) : ''
+}
+
+/**
+ * Whether a case type version is valid on a day.
+ *
+ * @param {object} caseType A case type record.
+ * @param {string} today The day as YYYY-MM-DD.
+ *
+ * @return {boolean} True when `validFrom` and `validUntil` allow that day.
+ */
+function isValidOn(caseType, today) {
+	const from = dayOf(caseType.validFrom)
+	const until = dayOf(caseType.validUntil)
+	return (from === '' || from <= today) && (until === '' || until >= today)
 }
 
 /**
@@ -51,60 +85,76 @@ export function newCaseRedirect(to, canCreate) {
  * @param {string} today The day as YYYY-MM-DD.
  *
  * @return {boolean} Whether a new case may use it.
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-005-a-link-presets-the-case-type
  */
 export function isOfferedCaseType(caseType, today) {
 	if (!caseType || caseType.isDraft !== false || caseType.supersededBy) {
 		return false
 	}
-	const from = caseType.validFrom ? String(caseType.validFrom).slice(0, 10) : ''
-	const until = caseType.validUntil ? String(caseType.validUntil).slice(0, 10) : ''
-	return (from === '' || from <= today) && (until === '' || until >= today)
+	return isValidOn(caseType, today)
+}
+
+/**
+ * The case type records with an identifier, or none when the read fails.
+ *
+ * @param {string} identifier The case type identifier.
+ * @param {(identifier: string) => Promise<Array<object>>} findCaseTypes Reads the records.
+ *
+ * @return {Promise<Array<object>>} The records.
+ */
+async function readCaseTypes(identifier, findCaseTypes) {
+	try {
+		const records = await findCaseTypes(identifier)
+		return Array.isArray(records) ? records : []
+	} catch {
+		return []
+	}
+}
+
+/**
+ * The uuid of a case type record.
+ *
+ * @param {object} record A case type record.
+ *
+ * @return {string|null} Its `id`, else the `@self` id.
+ */
+function idOf(record) {
+	return record.id || record['@self']?.id || null
 }
 
 /**
  * The uuid of the case type version a link's identifier names.
  *
  * @param {string} identifier The case type identifier from the address.
- * @param {(identifier: string) => Promise<Array<object>>} findCaseTypes Reads the case type records with that identifier.
- * @param {string} today The day as YYYY-MM-DD.
+ * @param {{findCaseTypes: (identifier: string) => Promise<Array<object>>, today: string}} lookup How to read the records, and the day as YYYY-MM-DD.
  *
  * @return {Promise<string|null>} The uuid, or null when no offered version is found or the read fails.
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-005-a-link-presets-the-case-type
  */
-export async function caseTypeIdFor(identifier, findCaseTypes, today) {
+export async function caseTypeIdFor(identifier, lookup) {
 	if (typeof identifier !== 'string' || identifier === '') {
 		return null
 	}
-	let records
-	try {
-		records = await findCaseTypes(identifier)
-	} catch {
-		return null
-	}
-	const offered = (Array.isArray(records) ? records : [])
-		.filter((record) => record && record.identifier === identifier && isOfferedCaseType(record, today))
-	if (offered.length === 0) {
-		return null
-	}
-	const record = offered[0]
-	return record.id || record['@self']?.id || null
+	const records = await readCaseTypes(identifier, lookup.findCaseTypes)
+	const offered = records.find((record) => record && record.identifier === identifier && isOfferedCaseType(record, lookup.today))
+	return offered ? idOf(offered) : null
 }
 
 /**
  * The redirect for a link, with the case type uuid added when the link names one.
  *
  * @param {{path: string, query: object, hash?: string}} to The route being entered.
- * @param {boolean} canCreate Whether the reader may create cases.
- * @param {(identifier: string) => Promise<Array<object>>} findCaseTypes Reads the case type records with an identifier.
- * @param {string} today The day as YYYY-MM-DD.
+ * @param {{canCreate: boolean, findCaseTypes: (identifier: string) => Promise<Array<object>>, today: string}} options Whether the reader may create, how to read case types, and the day.
  *
  * @return {Promise<object|null>} The replacement location, or null to leave the route alone.
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-005-a-link-presets-the-case-type
  */
-export async function newCaseRedirectWithCaseType(to, canCreate, findCaseTypes, today) {
-	const location = newCaseRedirect(to, canCreate)
+export async function newCaseRedirectWithCaseType(to, options) {
+	const location = newCaseRedirect(to, options.canCreate)
 	if (!location || location.query.action !== 'create') {
 		return location
 	}
-	const id = await caseTypeIdFor(location.query.caseTypeIdentifier, findCaseTypes, today)
+	const id = await caseTypeIdFor(location.query.caseTypeIdentifier, options)
 	if (id) {
 		location.query.caseType = id
 	}
@@ -112,19 +162,28 @@ export async function newCaseRedirectWithCaseType(to, canCreate, findCaseTypes, 
 }
 
 /**
+ * Today's date in the browser's time zone.
+ *
+ * @return {string} YYYY-MM-DD.
+ */
+function localToday() {
+	const now = new Date()
+	return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-')
+}
+
+/**
  * Install the redirect on a router.
  *
  * @param {object} router The vue-router instance.
- * @param {() => boolean} mayCreate Reads whether the reader may create cases.
- * @param {(identifier: string) => Promise<Array<object>>} findCaseTypes Reads the case type records with an identifier.
+ * @param {{mayCreate: () => boolean, findCaseTypes: (identifier: string) => Promise<Array<object>>}} options Reads whether the reader may create cases, and the case type records with an identifier.
  *
  * @return {void}
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-004-a-link-opens-the-new-case-dialog
  */
-export function installNewCaseDeepLink(router, mayCreate, findCaseTypes) {
+export function installNewCaseDeepLink(router, options) {
 	router.beforeEach(async (to) => {
-		const now = new Date()
-		const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-')
-		return (await newCaseRedirectWithCaseType(to, mayCreate(), findCaseTypes, today)) ?? true
+		const lookup = { canCreate: options.mayCreate(), findCaseTypes: options.findCaseTypes, today: localToday() }
+		return (await newCaseRedirectWithCaseType(to, lookup)) ?? true
 	})
 }
 
@@ -134,6 +193,7 @@ export function installNewCaseDeepLink(router, mayCreate, findCaseTypes) {
  * @param {string} identifier The case type identifier.
  *
  * @return {Promise<Array<object>>} The records the reader may see.
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-005-a-link-presets-the-case-type
  */
 export async function findCaseTypesByIdentifier(identifier) {
 	const response = await axios.get(
