@@ -130,6 +130,13 @@ class TranslatableLabelsTest extends TestCase {
 	 * role, a document type and a decision type are labels an admin authors, so
 	 * a municipality serving two languages authors them twice.
 	 *
+	 * This is dossiq's half of a case type answering in the requested language:
+	 * OpenRegister keeps a translatable title per language and picks the one
+	 * `Accept-Language` asks for, so a title not marked here would answer in
+	 * one language whatever the caller asked.
+	 *
+	 * @spec openspec/specs/case-configuration-i18n/spec.md#scenario-a-case-type-answers-in-the-requested-language
+	 *
 	 * @return void
 	 */
 	public function testConfigurationLabelsAreMarkedTranslatable(): void {
