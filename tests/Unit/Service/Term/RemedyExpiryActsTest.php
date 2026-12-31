@@ -41,6 +41,8 @@ final class RemedyExpiryActsTest extends TestCase {
 	/**
 	 * A decision nobody objected to is archived.
 	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-beschikking-is-archived-after-bezwaar-term-expiry
+	 *
 	 * @return void
 	 */
 	public function testADeclaredArchiveArchivesTheDecision(): void {
