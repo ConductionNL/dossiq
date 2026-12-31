@@ -125,10 +125,31 @@ class ConsultationTaskFollowerTest extends TestCase {
 
 		$this->assertTrue(condition: $followed);
 		$this->assertSame(
-			expected: [['complete' => ['taskId' => 'task-1', 'outcome' => 'received', 'resultText' => 'Akkoord', 'actor' => 'welstand']]],
+			expected: [
+				['editMetadata' => ['taskId' => 'task-1', 'metadata' => ['advice' => 'positive'], 'actor' => 'welstand']],
+				['complete' => ['taskId' => 'task-1', 'outcome' => 'received', 'resultText' => 'Akkoord', 'actor' => 'welstand']],
+			],
 			actual: $verbs->getArrayCopy()
 		);
 	}//end testAnAnsweredConsultationCompletesItsTask()
+
+	/**
+	 * The advice value and its date are stored on the task's metadata before the task completes.
+	 *
+	 * @return void
+	 */
+	public function testTheGivenAdviceAndItsDateAreStoredOnTheTaskBeforeItCompletes(): void {
+		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
+
+		$follower->follow(rowId: 'cn-1', update: ['advice' => ' negative ', 'adviesDatum' => '2026-12-31', 'notes' => '', 'status' => 'advice_given']);
+
+		$this->assertSame(
+			expected: ['editMetadata' => ['taskId' => 'task-1', 'metadata' => ['advice' => 'negative', 'adviesDatum' => '2026-12-31'], 'actor' => 'welstand']],
+			actual: $verbs[0]
+		);
+		$this->assertArrayHasKey(key: 'complete', array: $verbs[1]);
+		$this->assertCount(expectedCount: 2, haystack: $verbs);
+	}//end testTheGivenAdviceAndItsDateAreStoredOnTheTaskBeforeItCompletes()
 
 	/**
 	 * An answer collected from the case link is completed by dossiq, not by whoever collected it (4.5).

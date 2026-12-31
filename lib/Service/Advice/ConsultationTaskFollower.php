@@ -191,6 +191,8 @@ class ConsultationTaskFollower {
 	 * @return bool Whether the task was completed.
 	 */
 	private function completed(string $taskId, array $answer): bool {
+		$this->storeAdvice(taskId: $taskId, answer: $answer);
+
 		if ($answer['answeredOutside'] === true) {
 			return $this->tasks->closeBySystem(
 				taskId: $taskId,
@@ -206,6 +208,32 @@ class ConsultationTaskFollower {
 
 		return $this->tasks->completeWithResult(taskId: $taskId, outcome: 'received', resultText: $resultText, actor: $this->actor());
 	}//end completed()
+
+	/**
+	 * Keep the given advice and its date on the task's metadata, while the task is still open.
+	 *
+	 * The completion carries only the notes, so the advice value and date would otherwise be lost.
+	 * A refusal by the engine is logged by the gateway and does not stop the completion.
+	 *
+	 * @param string               $taskId The engine task.
+	 * @param array<string, mixed> $answer The row patch.
+	 *
+	 * @return void
+	 */
+	private function storeAdvice(string $taskId, array $answer): void {
+		$metadata = [];
+		foreach (['advice', 'adviesDatum'] as $key) {
+			if (is_string($answer[$key] ?? null) === true && trim($answer[$key]) !== '') {
+				$metadata[$key] = trim($answer[$key]);
+			}
+		}
+
+		if ($metadata === []) {
+			return;
+		}
+
+		$this->tasks->editMetadata(task: new TaskActorRef(uuid: $taskId, actor: $this->actor()), metadata: $metadata);
+	}//end storeAdvice()
 
 	/**
 	 * The acting user's id, null when nobody is signed in.

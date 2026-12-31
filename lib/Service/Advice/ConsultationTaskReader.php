@@ -50,6 +50,8 @@ class ConsultationTaskReader {
 		'decisionRef',
 		'extensionRequestedAt',
 		'extensionJustification',
+		'advice',
+		'adviesDatum',
 	];
 
 	/**
