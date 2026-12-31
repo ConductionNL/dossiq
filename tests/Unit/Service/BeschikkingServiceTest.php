@@ -664,8 +664,8 @@ class BeschikkingServiceTest extends TestCase {
 	public function testAFieldTheHandlerMustStillFillIsMarkedRequired(): void {
 		$empty = $this->service->compose('zaak-2026-wmo-2', 'tpl-wmo-v1', ['decisionType' => 'toekenning', 'addressee' => ['type' => 'burger']]);
 
-		self::assertTrue($empty['motivering_required']);
-		self::assertTrue($empty['geadresseerde_required']);
+		self::assertTrue(condition: $empty['motivering_required']);
+		self::assertTrue(condition: $empty['geadresseerde_required']);
 
 		$filled = $this->service->compose(
 			'zaak-2026-wmo-3',
@@ -673,8 +673,8 @@ class BeschikkingServiceTest extends TestCase {
 			['decisionType' => 'toekenning', 'addressee' => ['type' => 'burger', 'name' => 'M. Jansen'], 'rationale' => 'Toegekend op basis van onderzoek.']
 		);
 
-		self::assertArrayNotHasKey('motivering_required', $filled);
-		self::assertArrayNotHasKey('geadresseerde_required', $filled);
+		self::assertArrayNotHasKey(key: 'motivering_required', array: $filled);
+		self::assertArrayNotHasKey(key: 'geadresseerde_required', array: $filled);
 	}//end testAFieldTheHandlerMustStillFillIsMarkedRequired()
 
 	/**
