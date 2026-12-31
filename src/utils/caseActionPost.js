@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,12 +17,13 @@ import { caseActionRefusalOf } from './caseActionsHelpers.js'
  * Post one case action from a dialog.
  *
  * @param {object} vm The dialog: its `busy` and `error` are kept, `close` is emitted on success.
- * @param {string} url The route.
- * @param {object} body The posted body.
+ * @param {object} post The post.
+ * @param {string} post.url The route.
+ * @param {object} post.body The posted body.
  * @return {Promise<void>}
  * @spec openspec/specs/workflow-definition-engine/spec.md
  */
-export async function postCaseAction(vm, url, body) {
+export async function postCaseAction(vm, { url, body }) {
 	vm.busy = true
 	vm.error = ''
 	try {

@@ -66,6 +66,7 @@ document SHALL NOT be replaced a second time. How each kind of document freezes 
 of successor it allows is the kind's own requirement (for a beschikking, REQ-BES-012).
 
 #### Scenario: The correction takes the next number
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testACorrectionTakesTheNextSeriesNumber (phpunit: the correction carries the series' next number, not the original's number with a suffix, and the original and the correction point at each other)
 
 - **GIVEN** a document numbered `B-2026-000123`
 - **WHEN** it is corrected

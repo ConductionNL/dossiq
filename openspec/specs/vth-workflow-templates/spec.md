@@ -1,7 +1,5 @@
 ---
 status: done
-retrofit_extensions:
-  - REQ-001
 ---
 
 ## Purpose
@@ -60,7 +58,7 @@ The system SHALL provide a pre-built workflow template for Toezichtzaak Bouw tha
   6. Opvolging - conditional: only if non-conformities found
   7. Afgehandeld (final)
 - **THEN** each inspection step SHALL have a transition back to itself (re-inspection) if result is "niet-conform"
-- **THEN** the Opvolging step SHALL only be reachable when at least one inspectieRapport has result "niet_conform"
+- **THEN** the Opvolging step SHALL only be reachable when at least one inspectionReport has result "niet_conform"
 
 #### Scenario: Skip inspection phases
 
@@ -151,6 +149,7 @@ The VTH case types and their flows SHALL ship as the `vth` case definition packa
 **Feature tier**: V1
 
 #### Scenario: The VTH flows come with the package
+@e2e exclude covered in part by tests/e2e/packages/vth.spec.ts::'an administrator finds the six VTH case types, both handhaving routes and the checklists' (the package's case types and both enforcement routes through Handhavingszaak are in the administrator's configuration) (playwright); that the workflow tab shows no import button and no template list is not asserted
 
 - **WHEN** the beheerder installs the `vth` package
 - **THEN** its case types and the flows "The VTH flows ship in the vth package" names SHALL be in the beheerder's own configuration
@@ -164,68 +163,6 @@ The VTH case types and their flows SHALL ship as the `vth` case definition packa
 - **THEN** the beheerder SHALL be able to add, remove, or modify steps and transitions
 
 ---
-
-### REQ-001: SeedVthWorkflowTemplates repair step SHALL idempotently seed the VTH workflow catalog from bundled JSON files
-
-`OCA\Dossiq\Repair\SeedVthWorkflowTemplates` SHALL implement `IRepairStep` and SHALL run on every app enable / upgrade. The `run(IOutput $output)` method SHALL:
-- Short-circuit with a warning when `SettingsService::isOpenRegisterAvailable()` returns false — never throw.
-- Short-circuit with a warning when the bundled catalog directory (`SeedVthWorkflowTemplates::CATALOG_DIR`) does not exist — never throw.
-- Glob the catalog dir for `*.json` files. If no files match, emit a warning and return.
-- Iterate every catalog file, delegating to `processCatalogFile()` which returns one of `seeded` / `skipped` / `crossLink` / `failed`. Per-file Throwables SHALL be caught, logged with file basename + exception message, surfaced via `$output->warning()`, and counted in the `failed` bucket — they SHALL NOT propagate to the repair runner.
-- After every file is processed, emit a single summary `$output->info()` line with all four counters.
-
-The step SHALL be IDEMPOTENT: `isAlreadySeeded(string $caseTypeId, string $title)` SHALL check for an existing workflow row by (caseType + title) before inserting, and SHALL increment the `skipped` counter rather than re-create. Deterministic IDs SHALL be generated via `deterministicId(string $template, string $child)` so re-runs produce identical UUIDs and downstream references stay stable.
-
-The step SHALL additionally:
-- pass each catalogue entry's `variant` to the definition it creates;
-- set the case type's default route from the entry declaring `isDefaultVariant`, rather than letting file order decide it;
-- report the route each entry landed on;
-- report a publish as having displaced something only when it displaced a previous version OF THE SAME ROUTE;
-- name a catalogue entry it finds `deprecated`, say how to bring it back, and NOT republish it. A row reads `deprecated` whether the old one-per-case-type rule retired it or an administrator did, and the stored data cannot tell those apart.
-
-#### Scenario: OpenRegister missing -> graceful no-op
-- **GIVEN** the `openregister` app is not installed
-- **WHEN** `SeedVthWorkflowTemplates::run()` executes during `occ app:enable dossiq`
-- **THEN** the step SHALL emit `$output->warning('OpenRegister is not available. Skipping VTH workflow templates seed.')`
-- **AND** SHALL return without globbing the catalog directory
-
-#### Scenario: Catalog directory missing -> graceful no-op
-- **GIVEN** OpenRegister is installed but `CATALOG_DIR` does not exist (deleted by a misconfigured build)
-- **WHEN** the repair step runs
-- **THEN** the step SHALL emit a warning with the missing path
-- **AND** SHALL return without touching OpenRegister
-
-#### Scenario: Re-running the seeder is idempotent
-- **GIVEN** the seeder has already run and 4 workflow templates exist
-- **WHEN** the seeder runs again on app upgrade
-- **THEN** the summary line SHALL report `4 skipped` and `0 seeded`
-- **AND** no duplicate rows SHALL be inserted
-
-#### Scenario: The summary names the route
-- **WHEN** the seed publishes a catalogue entry that declares a variant
-- **THEN** the summary line for that entry SHALL name the route it landed on
-
-#### Scenario: A publish that displaces nothing says nothing about deprecation
-- **GIVEN** a case type whose only active definition is on another route
-- **WHEN** a new route is seeded and published for it
-- **THEN** the summary line SHALL NOT report a deprecation
-
-#### Scenario: A deprecated entry is reported, not resurrected
-- **GIVEN** an instance where a catalogue entry sits at `deprecated` from an earlier install
-- **WHEN** the seed runs
-- **THEN** the entry SHALL still be deprecated afterwards
-- **AND** the summary SHALL name it, its route, and how an administrator brings it back
-
-#### Scenario: One bad catalog file does not block the rest
-- **GIVEN** 4 catalog files exist, one of which contains invalid JSON
-- **WHEN** the seeder runs
-- **THEN** the bad file's exception SHALL be logged with `app=dossiq` + the file basename + the exception message
-- **AND** the user-facing summary SHALL report `1 failed`
-- **AND** the other 3 catalog files SHALL still be processed
-
-#### Notes
-- The 9 private helpers (`processCatalogFile`, `resolveCaseTypeId`, `isAlreadySeeded`, `buildStatusMap`, `resolveSteps`, `resolveTransitions`, `deterministicId`, `extractFirstId`, `normalizeRow`) are not separately observable — they support the single `run()` contract above. Splitting them into separate REQs would inflate the spec without adding testable surface.
-- `crossLink` is reserved for templates that reference an unresolved caseType; the seeder logs the reference and counts it but does not block the run.
 
 ### Requirement: The VTH flows ship in the vth package
 

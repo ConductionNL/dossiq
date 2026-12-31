@@ -44,16 +44,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests that a refused letter is recorded as not sent, with the reason.
  *
- * @covers \OCA\Dossiq\Service\BerichtenboxService
- * @uses \OCA\Dossiq\Service\BerichtenboxAdapter\BerichtenboxAdapterInterface
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Timeline\CaseTimeline
- * @uses   \OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal
  */
+#[CoversClass(\OCA\Dossiq\Service\BerichtenboxService::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\CaseTimeline::class)]
+#[UsesClass(\OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal::class)]
 class BerichtenboxServiceRefusalTest extends TestCase {
 	/**
 	 * @var BerichtenboxAdapterInterface|MockObject

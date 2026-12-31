@@ -30,17 +30,18 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The read guard runs before anything about the case is read.
- *
- * @covers \OCA\Dossiq\Controller\CaseCompletenessController
- * @uses \OCA\Dossiq\Service\Intake\CaseCompleteness
- * @uses \OCA\Dossiq\Service\Intake\CompletenessItems
  */
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseCompleteness::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CompletenessItems::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseCompletenessController::class)]
 class CaseCompletenessControllerTest extends TestCase {
 
 	/**

@@ -49,11 +49,12 @@ final class CaseFieldValue {
 		}
 
 		$entries = ($case['properties'] ?? null);
-		if (is_array($entries) === false) {
-			return null;
+
+		if (is_array($entries) === true) {
+			return $this->answerIn(entries: $entries, field: $field);
 		}
 
-		return $this->answerIn(entries: $entries, field: $field);
+		return null;
 	}//end valueOf()
 
 	/**
@@ -65,12 +66,16 @@ final class CaseFieldValue {
 	 * @return mixed The value, or null.
 	 */
 	private function answerIn(array $entries, string $field): mixed {
-		foreach ($entries as $entry) {
-			if (is_array($entry) === true && (string)($entry['name'] ?? '') === $field) {
-				return ($entry['value'] ?? null);
-			}
+		$named = array_filter(
+			$entries,
+			static fn (mixed $entry): bool => is_array($entry) === true && (string)($entry['name'] ?? '') === $field
+		);
+		$first = reset($named);
+
+		if (is_array($first) === false) {
+			return null;
 		}
 
-		return null;
+		return ($first['value'] ?? null);
 	}//end answerIn()
 }//end class

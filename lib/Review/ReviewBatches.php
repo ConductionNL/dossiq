@@ -159,16 +159,14 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function create(string $caseId, array $batch, string $userId): array {
-		$name      = trim($batch['name']);
-		$assignee  = $batch['assignee'];
-		$documents = $batch['documents'];
-		$this->validate(caseId: $caseId, name: $name, assignee: $assignee, documents: $documents);
+		$name = trim($batch['name']);
+		$this->validate(caseId: $caseId, name: $name, assignee: $batch['assignee'], documents: $batch['documents']);
 
-		$fields = ['case' => $caseId, 'name' => $name, 'documents' => $documents];
-		$fields += ['filter' => ($batch['filter'] ?? []), 'assignee' => $assignee, 'status' => 'open'];
+		$fields = ['case' => $caseId, 'name' => $name, 'documents' => $batch['documents']];
+		$fields += ['filter' => ($batch['filter'] ?? []), 'assignee' => $batch['assignee'], 'status' => 'open'];
 		$stored = $this->store->save(batch: $fields);
 		try {
-			$this->stampReviews(caseId: $caseId, batchId: $this->batchIdOf(batch: $stored), documents: $documents);
+			$this->stampReviews(caseId: $caseId, batchId: $this->batchIdOf(batch: $stored), documents: $batch['documents']);
 		} catch (Throwable $e) {
 			$this->withdraw(batch: $stored);
 			throw $e;
@@ -176,7 +174,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 
 		$assigned = $this->assign(batch: $stored, written: ['userId' => $userId] + $fields);
 
-		$progress = ['assessed' => 0, 'total' => count($documents)];
+		$progress = ['assessed' => 0, 'total' => count($batch['documents'])];
 		return ['batch' => $assigned['batch'], 'taskCreated' => $assigned['taskId'] !== '', 'progress' => $progress, 'access' => $assigned['access']];
 	}//end create()
 

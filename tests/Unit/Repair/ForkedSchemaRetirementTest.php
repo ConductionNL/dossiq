@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\ForkedSchemaRetirement;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Retires a forked demo schema only when it is unlinked and has exactly one
  * twin under the app, and says which condition held when it is kept.
- *
- * @covers \OCA\Dossiq\Repair\ForkedSchemaRetirement
  */
+#[CoversClass(\OCA\Dossiq\Repair\ForkedSchemaRetirement::class)]
 final class ForkedSchemaRetirementTest extends TestCase {
 
 	/**

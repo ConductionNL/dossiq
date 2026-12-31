@@ -31,17 +31,18 @@ use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DeadlinePauseService
- * @covers \OCA\Dossiq\Service\TermService
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Term\TermDefinitions
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Term\TermStarts
- */
+#[CoversClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
+#[CoversClass(\OCA\Dossiq\Service\TermService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
 class TermResumedAfterExpiryTest extends TestCase {
 
 	/**

@@ -31,14 +31,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
 /**
  * The lhs-intervention table against the lhs-matrix grid, position by position.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class LhsInterventionTableMatchesGridTest extends TestCase {
 
 	private const PACKAGES = (__DIR__ . '/../../../lib/Settings/packages');

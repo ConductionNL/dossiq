@@ -33,17 +33,19 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for BrkApiAdapter::lookupByKadastraleAanduiding(): every answer, request and log line.
  *
- * @covers \OCA\Dossiq\Service\External\Brk\BrkApiAdapter
- * @uses \OCA\Dossiq\Service\External\Brk\BrkLookupResult
- * @uses \OCA\Dossiq\Service\External\Brk\BrkResponseMapper
- * @uses \OCA\Dossiq\Service\External\IntegrationMode
- * @uses \OCA\Dossiq\Service\External\RegisterValues
- * @uses \OCA\Dossiq\Service\External\HalResponseBody
  */
+#[CoversClass(\OCA\Dossiq\Service\External\Brk\BrkApiAdapter::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\Brk\BrkLookupResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\Brk\BrkResponseMapper::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\IntegrationMode::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\HalResponseBody::class)]
 class BrkApiAdapterSearchGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

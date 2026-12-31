@@ -33,13 +33,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Saves a term through an object service that refuses an anonymous create.
  *
- * @covers \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class TermInstanceStoreSystemWriteTest extends TestCase {
 
 	/**

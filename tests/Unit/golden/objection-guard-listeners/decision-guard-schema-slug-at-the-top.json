@@ -6,7 +6,7 @@
         "getConfigValue": "register"
     },
     {
-        "getConfigValue": "bezwaar_decision_schema"
+        "getConfigValue": "objection_decision_schema"
     },
     {
         "findAll": {
@@ -35,7 +35,7 @@
         }
     },
     {
-        "warning": "Dossiq bezwaar-decision: blocked transition into \"Decision on objection\" — no published bezwaarDecision; reverted to \"Hearing held\"",
+        "warning": "Dossiq bezwaar-decision: blocked transition into \"Decision on objection\" — no published objectionDecision; reverted to \"Hearing held\"",
         "context": {
             "bezwaarId": "b-1"
         }

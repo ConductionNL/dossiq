@@ -28,15 +28,18 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each readiness item reads its own fact, and a failing read is reported, not thrown.
  *
- * @covers \OCA\Dossiq\Service\Setup\FirstRunReadiness
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Setup\ShippedManifestCache
  */
+#[CoversClass(\OCA\Dossiq\Service\Setup\FirstRunReadiness::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Setup\ShippedManifestCache::class)]
 class FirstRunReadinessTest extends TestCase {
 
 	/**

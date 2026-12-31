@@ -182,10 +182,7 @@ class FieldEvidenceController extends Controller {
 				inspectionRef: $run->inspectionRef,
 				type: $this->capturedType(),
 				extra: $this->capturedExtra(),
-				position: [
-					'caseAddress' => $this->fallbackPositionOf(inspection: $inspection),
-					'gpsReading' => $this->capturedReading(),
-				],
+				position: $this->capturedPosition(inspection: $inspection),
 			);
 		} catch (InvalidArgumentException $e) {
 			// The service's own sentence. A photo over the compression target
@@ -196,6 +193,22 @@ class FieldEvidenceController extends Controller {
 
 		return $this->storeEvidence(run: $run, payload: $payload);
 	}//end fileEvidence()
+
+	/**
+	 * Where the evidence was captured: the GPS reading, with the case address to fall back on.
+	 *
+	 * @param array<string, mixed> $inspection The inspection.
+	 *
+	 * @return array{caseAddress: array<mixed>|null, gpsReading: array<mixed>|null} The position.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
+	 */
+	private function capturedPosition(array $inspection): array {
+		return [
+			'caseAddress' => $this->fallbackPositionOf(inspection: $inspection),
+			'gpsReading' => $this->capturedReading(),
+		];
+	}//end capturedPosition()
 
 	/**
 	 * Write the evidence, and queue a spoken memo for transcription.

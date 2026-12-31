@@ -30,15 +30,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\ObjectReadGrants;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
-/**
- * @covers \OCA\Dossiq\Service\Access\ObjectReadGrants
- */
+#[CoversClass(\OCA\Dossiq\Service\Access\ObjectReadGrants::class)]
 class ObjectReadGrantsTest extends TestCase {
 
 	/** @var object The record entity double. */

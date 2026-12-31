@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
 use OCA\Dossiq\Service\Intake\MessagePreview;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for MessagePreview.
  *
- * @covers \OCA\Dossiq\Service\Intake\MessagePreview
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\MessagePreview::class)]
 class MessagePreviewTest extends TestCase {
 
 	/**

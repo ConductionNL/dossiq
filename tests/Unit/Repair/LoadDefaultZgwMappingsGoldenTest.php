@@ -26,18 +26,20 @@ use OCA\Dossiq\Repair\LoadDefaultZgwMappings;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every default mapping, per resource, matches the recording.
  *
- * @covers \OCA\Dossiq\Repair\LoadDefaultZgwMappings
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
- * @uses \OCA\Dossiq\Repair\Support\ZgwDefaultMappings
- * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
  */
+#[CoversClass(\OCA\Dossiq\Repair\LoadDefaultZgwMappings::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwDefaultMappings::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
 class LoadDefaultZgwMappingsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

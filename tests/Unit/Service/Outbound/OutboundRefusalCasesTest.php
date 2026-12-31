@@ -33,21 +33,22 @@ use OCA\Dossiq\Service\Ai\AiEndpointGuard;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The refusal table of the three guards.
  *
- * @covers \OCA\Dossiq\Service\Outbound\OutboundUrlGuard
- * @covers \OCA\Dossiq\Service\Ai\AiEndpointGuard
- * @uses \OCA\Dossiq\Service\Outbound\HostResolver
- * @uses \OCA\Dossiq\Service\NotificatieService
- * @uses \OCA\Dossiq\Service\ZgwRulesBase
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
+#[CoversClass(\OCA\Dossiq\Service\Ai\AiEndpointGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Outbound\HostResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\NotificatieService::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
 class OutboundRefusalCasesTest extends TestCase {
 	use OutboundFakes;
 

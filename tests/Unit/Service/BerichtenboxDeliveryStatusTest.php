@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,11 +38,10 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 /**
  * A status from integriq lands on the stored letter and, when it names a case, on its timeline.
  *
- * @covers \OCA\Dossiq\Service\BerichtenboxService
- * @covers \OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal
- *
  * @spec openspec/specs/berichtenbox-integration/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\BerichtenboxService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal::class)]
 class BerichtenboxDeliveryStatusTest extends TestCase {
 
 	/**

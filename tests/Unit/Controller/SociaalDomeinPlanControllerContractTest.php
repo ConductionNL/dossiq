@@ -60,22 +60,24 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Wire-contract tests for SociaalDomeinPlanController.
- *
- * @covers \OCA\Dossiq\Controller\SociaalDomeinPlanController
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\SociaalDomein\CasePlanGoals
- * @uses \OCA\Dossiq\Service\SociaalDomein\CasePlanInterventions
- * @uses \OCA\Dossiq\Service\SociaalDomein\CasePlanReview
- * @uses \OCA\Dossiq\Service\SociaalDomein\CrossDomainExistence
- * @uses \OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore
- * @uses \OCA\Dossiq\Controller\Support\TranslatesRefusals
- * @uses \OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess
  */
+#[CoversClass(\OCA\Dossiq\Controller\SociaalDomeinPlanController::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\SociaalDomein\CasePlanGoals::class)]
+#[UsesClass(\OCA\Dossiq\Service\SociaalDomein\CasePlanInterventions::class)]
+#[UsesClass(\OCA\Dossiq\Service\SociaalDomein\CasePlanReview::class)]
+#[UsesClass(\OCA\Dossiq\Service\SociaalDomein\CrossDomainExistence::class)]
+#[UsesClass(\OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
+#[UsesClass(\OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess::class)]
 class SociaalDomeinPlanControllerContractTest extends TestCase {
 
 	/** The plan every test writes onto. */

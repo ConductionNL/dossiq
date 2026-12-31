@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
 use OCA\Dossiq\Service\CaseDefinition\TemplateToStore;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
  *
- * @covers \OCA\Dossiq\Service\CaseDefinition\TemplateToStore
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\TemplateToStore::class)]
 class TemplateToStoreTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

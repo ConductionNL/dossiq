@@ -6,7 +6,7 @@
         "getConfigValue": "register"
     },
     {
-        "getConfigValue": "bezwaar_decision_schema"
+        "getConfigValue": "objection_decision_schema"
     },
     {
         "findAll": {

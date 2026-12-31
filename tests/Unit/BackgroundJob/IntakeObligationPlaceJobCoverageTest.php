@@ -28,15 +28,15 @@ use OCA\Dossiq\BackgroundJob\IntakeObligationPlaceJob;
 use OCA\Dossiq\Service\Obligations\IntakeObligationCase;
 use OCA\Dossiq\Service\Obligations\IntakeObligations;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The queued job places a case's intake obligations once, as the system.
- *
- * @covers \OCA\Dossiq\BackgroundJob\IntakeObligationPlaceJob
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\IntakeObligationPlaceJob::class)]
 class IntakeObligationPlaceJobCoverageTest extends TestCase {
 
 	/**

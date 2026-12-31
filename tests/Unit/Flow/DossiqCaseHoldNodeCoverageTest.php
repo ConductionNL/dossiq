@@ -31,19 +31,19 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
  * The node's flow-editor metadata and its refusals.
- *
- * @covers \OCA\Dossiq\Flow\DossiqCaseHoldNode
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Flow\FlowItemCaseId
- * @uses \OCA\Dossiq\Flow\FlowStepRefusal
  */
+#[CoversClass(\OCA\Dossiq\Flow\DossiqCaseHoldNode::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Flow\FlowItemCaseId::class)]
+#[UsesClass(\OCA\Dossiq\Flow\FlowStepRefusal::class)]
 class DossiqCaseHoldNodeCoverageTest extends TestCase {
 
 	/**

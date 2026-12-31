@@ -197,4 +197,44 @@ class MandaatMatrixScenariosTest extends TestCase {
 
 		self::assertEquals([$first, $second], $service->getDecisionAuditTrail(caseId: 'Z/2026/A1'));
 	}//end testTheAuditTrailOfAZaakKeepsItsSnapshots()
+
+	/**
+	 * Approving an import determines the new besluit, activates its mandates and lapses the prior besluit.
+	 *
+	 * The code names the states determined and lapsed; the spec's vastgesteld and vervallen are the Dutch
+	 * words for them, and the prior besluit's expiry date is the new besluit's in-force date, not the day before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-decidesk-mandate-import
+	 */
+	public function testApprovingAnImportActivatesTheNewBesluitAndLapsesThePriorOne(): void {
+		$this->objects->seed('organisatieRol', ['id' => 'rol-vv', 'roleName' => 'Vergunningverlener']);
+		$service = new MandaatImportService(
+			repository: new MandaatRepository($this->settings, $this->createMock(LoggerInterface::class)),
+			csvParser: new MandaatCsvParser(),
+		);
+		$csv = "mandaatNummer,omschrijving,rolNaam,plafondCents\nM.3.1.1,Vergunning verlenen tot 50k,Vergunningverlener,5000000\n";
+		$prior = $service->importFromCsv('CR 2026-001', 'Mandaatregeling 2025', 'decidesk-2025', $csv);
+		$service->approveImport((string)$prior['mandateDecisionId']);
+		$new = $service->importFromCsv('CR 2026-001', 'Mandaatregeling 2026', 'decidesk-2026', $csv);
+
+		$approved = $service->approveImport((string)$new['mandateDecisionId']);
+
+		self::assertSame('determined', $approved['status']);
+		self::assertSame('determined', $this->objects->store['mandateDecision'][$new['mandateDecisionId']]['status']);
+		$activated = array_filter(
+			$this->objects->store['mandate'],
+			static fn (array $mandate): bool => $mandate['mandateDecision'] === $new['mandateDecisionId']
+		);
+		self::assertCount(1, $activated);
+		foreach ($activated as $mandate) {
+			self::assertSame('active', $mandate['status']);
+			self::assertSame($approved['effectiveFrom'], $mandate['validFrom']);
+		}
+
+		$lapsed = $this->objects->store['mandateDecision'][$prior['mandateDecisionId']];
+		self::assertSame('lapsed', $lapsed['status']);
+		self::assertSame($approved['effectiveFrom'], $lapsed['expiryDate']);
+	}//end testApprovingAnImportActivatesTheNewBesluitAndLapsesThePriorOne()
 }//end class

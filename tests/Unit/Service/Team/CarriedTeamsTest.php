@@ -26,12 +26,12 @@ use OCA\Dossiq\Service\Team\CarriedTeams;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The per-user cache of the GET /api/me/team answer.
- *
- * @covers \OCA\Dossiq\Service\Team\CarriedTeams
  */
+#[CoversClass(\OCA\Dossiq\Service\Team\CarriedTeams::class)]
 final class CarriedTeamsTest extends TestCase {
 
 	/**

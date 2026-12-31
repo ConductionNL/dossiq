@@ -127,13 +127,13 @@ class CaseTypeListColumnsTest extends TestCase {
 				return $object;
 			}//end saveObject()
 		};
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->method('readCaseType')->willReturn(['id' => 'ct-1', 'x-index' => ['columns' => ['identifier', 'wijk']]]);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $objects);
 		$settings->method('getConfigValue')->willReturn(value: 'x');
 
-		$service = new CaseTypeListColumns(store: $store, settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$service = new CaseTypeListColumns(store: $store, settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 		$service->setShown(caseTypeId: 'ct-1', name: 'wijk', shown: false);
 
 		$this->assertSame(expected: ['identifier'], actual: $objects->saved[0]['x-index']['columns']);

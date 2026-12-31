@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Advice;
 
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCP\IUserSession;
 
 /**
@@ -37,7 +38,7 @@ class ConsultationTaskFollower {
 	 *
 	 * @var list<string>
 	 */
-	private const FOLLOWED = ['advice_uitgebracht', 'withdrawn'];
+	private const FOLLOWED = ['advice_given', 'withdrawn'];
 
 	/**
 	 * Constructor.
@@ -56,7 +57,7 @@ class ConsultationTaskFollower {
 	/**
 	 * Follow a consultation's answer or withdrawal onto its task.
 	 *
-	 * `advice_uitgebracht` completes the task with outcome `received` and the
+	 * `advice_given` completes the task with outcome `received` and the
 	 * response notes as its result, by the acting user; `withdrawn` cancels
 	 * it. Every other status leaves the task as it is: `received` and
 	 * `in_handling` would claim it for whoever moved the row, who is not
@@ -88,6 +89,29 @@ class ConsultationTaskFollower {
 
 		return $this->completed(taskId: $taskId, answer: array_merge($update, ['answeredOutside' => ($response['answeredOutside'] ?? false) === true]));
 	}//end follow()
+
+	/**
+	 * Follow an approved deadline extension onto the consultation's task as its new due date.
+	 *
+	 * @param string $rowId       The consultation uuid.
+	 * @param string $newDeadline The approved deadline (Y-m-d).
+	 *
+	 * @return boolean Whether the task's due date moved.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function extend(string $rowId, string $newDeadline): bool {
+		if ($this->store->writesTasks() === false) {
+			return false;
+		}
+
+		$taskId = $this->tasks->keyedTaskId(key: 'dossiq:consultation/' . trim($rowId));
+		if ($taskId === '') {
+			return false;
+		}
+
+		return $this->tasks->editDueDate(task: new TaskActorRef(uuid: $taskId, actor: $this->actor()), dueDate: $newDeadline);
+	}//end extend()
 
 	/**
 	 * The engine task a transition follows; empty when the status leaves the task as it is or no task exists.

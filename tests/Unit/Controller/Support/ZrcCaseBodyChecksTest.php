@@ -31,14 +31,13 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks::class)]
 class ZrcCaseBodyChecksTest extends TestCase {
 
 	use StubsObjectStoreBridge;

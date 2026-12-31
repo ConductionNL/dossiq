@@ -36,15 +36,17 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The checklist marks "Mandates set" once the tenant has an active mandate.
  *
- * @covers \OCA\Dossiq\Service\TenantOnboardingService
- * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- * @uses \OCA\Dossiq\Service\Onboarding\LegacyStepRows
- * @uses \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantOnboardingService::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Onboarding\LegacyStepRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads::class)]
 class TenantOnboardingMandatesSetTest extends TestCase {
 	private OnboardingSteps&MockObject $steps;
 

@@ -27,12 +27,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 use OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration
- * @uses   \OCA\Dossiq\Service\Support\StoredArray
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class RemedyClauseDeclarationCoverageTest extends TestCase {
 
 	/**

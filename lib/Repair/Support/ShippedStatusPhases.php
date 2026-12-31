@@ -127,32 +127,22 @@ class ShippedStatusPhases {
 	 * Where the shipped register and its fragments are: the paths given, else the app's own.
 	 *
 	 * @return array{0: string, 1: string} The register file and the fragment directory.
+	 *
+	 * @spec openspec/specs/process-mining/spec.md#requirement-an-existing-install-gets-the-shipped-phases
 	 */
 	private function registerPaths(): array {
 		$settings = dirname(__DIR__, 2) . '/Settings';
 
 		$file = $this->registerFile;
-		$dir  = $this->fragmentDir;
-
-		return [
-			self::orElse(value: $file, fallback: $settings . '/dossiq_register.json'),
-			self::orElse(value: $dir, fallback: $settings . '/register.d'),
-		];
-	}//end registerPaths()
-
-	/**
-	 * A path, or its fallback when it is empty.
-	 *
-	 * @param string $value    The path given.
-	 * @param string $fallback The path used when none is given.
-	 *
-	 * @return string The path.
-	 */
-	private static function orElse(string $value, string $fallback): string {
-		if ($value === '') {
-			return $fallback;
+		if ($file === '') {
+			$file = $settings . '/dossiq_register.json';
 		}
 
-		return $value;
-	}//end orElse()
+		$dir = $this->fragmentDir;
+		if ($dir === '') {
+			$dir = $settings . '/register.d';
+		}
+
+		return [$file, $dir];
+	}//end registerPaths()
 }//end class

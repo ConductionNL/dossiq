@@ -26,17 +26,19 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Repair\Support\ZgwMappingFiles;
 use OCA\Dossiq\Repair\Support\ZgwDefaultMappings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A remembered version that differs is a change; none remembered, an unreadable value or the same version is not.
  *
- * @covers \OCA\Dossiq\Repair\Support\ZgwDefaultMappings
- * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
- * @uses \OCA\Dossiq\Repair\Support\DefaultMappingTables
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\ZgwDefaultMappings::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\DefaultMappingTables::class)]
 class ZgwDefaultMappingsTest extends TestCase {
 
 	/**

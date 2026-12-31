@@ -32,19 +32,21 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 use OCA\Dossiq\AppInfo\Application;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Settings\AdminSettings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Integration-style unit tests for the case-email-integration seeds + settings.
  *
- * @covers \OCA\Dossiq\Service\SettingsService
- * @covers \OCA\Dossiq\Settings\AdminSettings
  *
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  *
  * @spec openspec/changes/case-email-integration/tasks.md#T03
  * @spec openspec/changes/case-email-integration/tasks.md#T10
  */
+#[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[CoversClass(\OCA\Dossiq\Settings\AdminSettings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class EmailTemplateFragmentTest extends TestCase {
 
 	/**

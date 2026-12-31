@@ -66,6 +66,7 @@ The redacted copy SHALL be an informatieobject joined to the case, carrying its 
 
 
 #### Scenario: The copy does not wait for an assessment
+@e2e exclude covered by tests/Unit/Review/OutstandingDocumentsTest.php::testARedactedCopyIsNeitherUnderReviewNorOutstanding (phpunit)
 
 - **GIVEN** a case with one assessed, partly public document and its recorded redacted copy
 - **WHEN** the outstanding documents are read
@@ -89,6 +90,7 @@ The case header SHALL offer the redaction step for a case type that configures i
 
 
 #### Scenario: Every passage needs a verdict
+@e2e exclude not covered, spec ahead of code: no component in dossiq renders the redaction panel yet (only its nl strings exist in l10n/source/nl.json), so the verdict gate on "Lakken gecontroleerd" has nothing to drive; the server side of the check is asserted in tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php (phpunit)
 
 - **GIVEN** four passages, three of them behouden
 - **THEN** "Lakken gecontroleerd" is disabled

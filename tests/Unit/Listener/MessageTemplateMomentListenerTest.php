@@ -50,6 +50,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Dossiq\Listener\MessageTemplateMomentListener::class)]
 #[UsesClass(\OCA\Dossiq\Service\Notification\MessageMoments::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\QuietWrite::class)]
 class MessageTemplateMomentListenerTest extends TestCase {
 
 	/**

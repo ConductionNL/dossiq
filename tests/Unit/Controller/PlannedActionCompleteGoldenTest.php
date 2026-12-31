@@ -31,13 +31,13 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden test for PlannedActionController::complete.
- *
- * @covers \OCA\Dossiq\Controller\PlannedActionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PlannedActionController::class)]
 class PlannedActionCompleteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

@@ -23,13 +23,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Term\ThresholdShares;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The default ladder for a short term, and where a declared rung stops being placeable.
  *
- * @covers \OCA\Dossiq\Service\Term\ThresholdShares
- * @uses   \OCA\Dossiq\Service\Term\DayCount
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\ThresholdShares::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 final class ThresholdSharesDefaultsTest extends TestCase {
 	/**
 	 * The offsets and triggers of a rule list.

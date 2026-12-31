@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Procest Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -39,6 +39,7 @@
  *    before the entry is buffered. Both tests must fail on their processing-log
  *    poll ("is recorded in OpenRegister's processing log" and the export poll).
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

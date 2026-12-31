@@ -21,14 +21,13 @@ use OCA\Dossiq\AppInfo\Application;
 use OCA\Dossiq\Service\Email\CaseEmailMatchPreferences;
 use OCA\Dossiq\Service\Email\MailMessageSource;
 use OCP\Config\IUserConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\CaseEmailMatchPreferences
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseEmailMatchPreferences::class)]
 class CaseEmailMatchPreferencesTest extends TestCase {
 
 	/**

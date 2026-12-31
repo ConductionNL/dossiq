@@ -11,20 +11,22 @@ namespace OCA\Dossiq\Tests\Unit\Service\Pipelinq;
 
 use OCA\Dossiq\Service\Pipelinq\ContactMomentBridge;
 use OCA\Dossiq\Service\Pipelinq\PipelinqGateway;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What dossiq sends pipelinq for a contact moment, and how each of pipelinq's
  * answers is read back.
  *
- * @covers \OCA\Dossiq\Service\Pipelinq\ContactMomentBridge
- *
- * @uses \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
  */
+#[CoversClass(\OCA\Dossiq\Service\Pipelinq\ContactMomentBridge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
 class ContactMomentBridgeBehaviourTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;
@@ -168,9 +170,7 @@ class ContactMomentBridgeBehaviourTest extends TestCase {
 		];
 	}//end channels()
 
-	/**
-	 * @dataProvider channels
-	 */
+	#[DataProvider('channels')]
 	public function testTheChannelIsMappedToPipelinqsName(string $dossiq, string $pipelinq): void {
 		$leaf = $this->leaf(create: ['status' => 201]);
 		$moment = [];
@@ -299,9 +299,7 @@ class ContactMomentBridgeBehaviourTest extends TestCase {
 		];
 	}//end unreadableLists()
 
-	/**
-	 * @dataProvider unreadableLists
-	 */
+	#[DataProvider('unreadableLists')]
 	public function testOnCaseIsUnavailableWhenTheListCannotBeRead(mixed $answer): void {
 		$result = $this->bridge([PipelinqGateway::CONTACT_MOMENTS => $this->leaf(list: $answer)])->onCase(caseId: 'c');
 
@@ -338,10 +336,10 @@ class ContactMomentBridgeBehaviourTest extends TestCase {
 	}//end sharedMoments()
 
 	/**
-	 * @dataProvider sharedMoments
 	 *
 	 * @param array<string, mixed> $moment The moment.
 	 */
+	#[DataProvider('sharedMoments')]
 	public function testTheSharedLabelSaysWhereElseTheMomentIs(array $moment, string $label): void {
 		$this->assertSame($label, $this->bridge()->sharedLabel(moment: $moment));
 	}//end testTheSharedLabelSaysWhereElseTheMomentIs()

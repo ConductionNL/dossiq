@@ -28,6 +28,7 @@ use OCA\Dossiq\BackgroundJob\CaseEmailMatchJob;
 use OCA\Dossiq\Service\CaseEmailMatchService;
 use OCA\Dossiq\Service\Email\CaseEmailMatchPreferences;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -36,9 +37,8 @@ use RuntimeException;
 
 /**
  * Unit tests for CaseEmailMatchJob.
- *
- * @covers \OCA\Dossiq\BackgroundJob\CaseEmailMatchJob
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\CaseEmailMatchJob::class)]
 class CaseEmailMatchJobTest extends TestCase {
 
 	/**

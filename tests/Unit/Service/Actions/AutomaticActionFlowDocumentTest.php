@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Actions;
 
 use OCA\Dossiq\Service\Actions\AutomaticActionFlowDocument;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Actions\AutomaticActionFlowDocument
- */
+#[CoversClass(\OCA\Dossiq\Service\Actions\AutomaticActionFlowDocument::class)]
 class AutomaticActionFlowDocumentTest extends TestCase {
 
 	public function testTheStepsRunInOrderBetweenTriggerAndEnd(): void {

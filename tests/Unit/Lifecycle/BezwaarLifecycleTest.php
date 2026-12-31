@@ -169,4 +169,20 @@ final class BezwaarLifecycleTest extends TestCase {
 		$allowed = $guard->check(['hearingWaived' => true], 'hoorzitting_overslaan', 'alice');
 		$this->assertTrue($allowed->isAllowed());
 	}//end testHearingSkipGuardBlocksWhenNotWaived()
+
+	/**
+	 * The hearing can be skipped from the two states before it, straight to the advice, and from no other.
+	 *
+	 * @return void
+	 */
+	public function testTheHearingSkipLeavesFromTheTwoStatesBeforeItToTheAdvice(): void {
+		$skip = ($this->lifecycle['transitions']['hoorzitting_overslaan'] ?? []);
+
+		$this->assertSame(['AdmissibilityCheck', 'In handling'], $skip['from']);
+		$this->assertSame('Advice uitgebracht', $skip['to']);
+		$this->assertTrue($this->transitionAllowed('AdmissibilityCheck', 'Advice uitgebracht'));
+		$this->assertTrue($this->transitionAllowed('In handling', 'Advice uitgebracht'));
+		$this->assertNotContains('Received', $skip['from']);
+		$this->assertNotContains('Hearing planned', $skip['from']);
+	}//end testTheHearingSkipLeavesFromTheTwoStatesBeforeItToTheAdvice()
 }//end class

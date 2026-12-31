@@ -33,15 +33,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for TaskChecklistController.
- *
- * @covers \OCA\Dossiq\Controller\TaskChecklistController
- * @covers \OCA\Dossiq\Controller\ChecklistRunFailure
  */
+#[CoversClass(\OCA\Dossiq\Controller\TaskChecklistController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ChecklistRunFailure::class)]
 class TaskChecklistControllerTest extends TestCase {
 
 	/**

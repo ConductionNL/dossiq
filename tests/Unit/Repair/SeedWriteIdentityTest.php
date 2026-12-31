@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
 
@@ -51,9 +52,8 @@ use SimpleXMLElement;
  * be named in {@see self::WRITES_NOTHING_THROUGH_OPENREGISTER} with a reason,
  * and that exemption is verified rather than trusted: an exempt step whose
  * surface acquires a write fails here.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class SeedWriteIdentityTest extends TestCase {
 
 	/**

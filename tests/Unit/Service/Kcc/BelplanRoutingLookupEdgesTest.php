@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use OCA\Dossiq\Service\Kcc\BelplanRoutingService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for BelplanRoutingService's lookups at their edges.
  *
- * @covers \OCA\Dossiq\Service\Kcc\BelplanRoutingService
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\BelplanRoutingService::class)]
 class BelplanRoutingLookupEdgesTest extends TestCase {
 
 	/**

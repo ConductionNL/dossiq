@@ -23,12 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for the ZgwPaginationHelper class.
  *
- * @covers \OCA\Dossiq\Service\ZgwPaginationHelper
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwPaginationHelper::class)]
 class ZgwPaginationHelperTest extends TestCase {
 
 	/**
@@ -154,6 +155,47 @@ class ZgwPaginationHelperTest extends TestCase {
 		$this->assertStringNotContainsString('resource', $result['next']);
 
 	}//end testFrameworkParamsFiltered()
+
+	/**
+	 * The spec's example: 50 cases, page 2 of 20, links to page 3 and page 1 on the ZGW base URL.
+	 *
+	 * @return void
+	 */
+	public function testTheSpecExampleOfFiftyCasesOnPageTwo(): void {
+		$result = $this->helper->wrapResults(
+			mappedObjects: [['id' => 'a'], ['id' => 'b']],
+			window: ['page' => 2, 'pageSize' => 20, 'totalCount' => 50],
+			baseUrl: 'https://example.com/api/zgw/zaken/v1/zaken/',
+			queryParams: ['page' => '2']
+		);
+
+		$this->assertSame(
+			expected: [
+				'count'    => 50,
+				'next'     => 'https://example.com/api/zgw/zaken/v1/zaken/?page=3',
+				'previous' => 'https://example.com/api/zgw/zaken/v1/zaken/?page=1',
+				'results'  => [['id' => 'a'], ['id' => 'b']],
+			],
+			actual: $result
+		);
+	}//end testTheSpecExampleOfFiftyCasesOnPageTwo()
+
+	/**
+	 * A custom page size stays in the next and previous links.
+	 *
+	 * @return void
+	 */
+	public function testCustomPageSizeStaysInTheLinks(): void {
+		$result = $this->helper->wrapResults(
+			mappedObjects: [],
+			window: ['page' => 2, 'pageSize' => 50, 'totalCount' => 120],
+			baseUrl: 'https://example.com/api/zgw/zaken/v1/zaken/',
+			queryParams: ['page' => '2', 'pageSize' => '50']
+		);
+
+		$this->assertSame(expected: 'https://example.com/api/zgw/zaken/v1/zaken/?pageSize=50&page=3', actual: $result['next']);
+		$this->assertSame(expected: 'https://example.com/api/zgw/zaken/v1/zaken/?pageSize=50&page=1', actual: $result['previous']);
+	}//end testCustomPageSizeStaysInTheLinks()
 
 	/**
 	 * Test empty results.

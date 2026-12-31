@@ -301,12 +301,11 @@ export default {
 			if (!this.canConfirm || !this.targetCaseId) {
 				return
 			}
-			await postCaseAction(
-				this,
-				generateUrl(
+			await postCaseAction(this, {
+				url: generateUrl(
 					`/apps/dossiq/api/case/${encodeURIComponent(this.targetCaseId)}/plan`,
 				),
-				{
+				body: {
 					caseType: this.plan.caseType,
 					date: this.plan.date,
 					title: this.title.trim(),
@@ -314,7 +313,7 @@ export default {
 					until: this.plan.until,
 					count: this.plan.count,
 				},
-			)
+			})
 		},
 	},
 }

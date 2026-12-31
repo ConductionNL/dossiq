@@ -1,4 +1,4 @@
-/**
+/*!
  * Following a dossiq case, read from and written to OpenRegister.
  *
  * OpenRegister owns the subscription (`object-watchers`). A row lives in

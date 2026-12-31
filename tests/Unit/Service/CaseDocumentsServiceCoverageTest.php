@@ -33,17 +33,19 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The dossier listing, the system count, one document, and an edit that changes nothing.
  *
- * @covers \OCA\Dossiq\Service\CaseDocumentsService
- * @uses   \OCA\Dossiq\Service\CaseDocuments\DossierRecords
- * @uses   \OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter
- * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses   \OCA\Dossiq\Service\InformatieobjectStore
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocumentsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DossierRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\InformatieobjectStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseDocumentsServiceCoverageTest extends TestCase {
 
 	/**

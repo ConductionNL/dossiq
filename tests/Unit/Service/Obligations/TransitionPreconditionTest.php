@@ -35,19 +35,21 @@ use OCA\Dossiq\Service\Status\DerivedStatusEvaluator;
 use OCA\Dossiq\Service\Status\StatusDeclaration;
 use OCA\Dossiq\Service\Transitions\TransitionPreconditions;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\TransitionPreconditions
- * @uses \OCA\Dossiq\Service\Status\DerivedStatusEvaluator
- * @uses \OCA\Dossiq\Service\Status\StatusDeclaration
- * @uses   \OCA\Dossiq\Service\Obligations\ObligationDeclaration
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Support\FilledValue
  *
  * @spec openspec/specs/status-transition-engine/spec.md
- * @uses \OCA\Dossiq\Service\Transitions\TransitionDestination
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionPreconditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\DerivedStatusEvaluator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\StatusDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\FilledValue::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionDestination::class)]
 class TransitionPreconditionTest extends TestCase {
 
 	/**

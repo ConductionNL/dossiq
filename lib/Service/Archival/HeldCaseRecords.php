@@ -42,20 +42,20 @@ final class HeldCaseRecords {
 	/**
 	 * Schemas whose creation opens a proceeding against a case (places a hold).
 	 *
-	 * An appeal (`beroep`) opens a proceeding exactly as an objection does, and
+	 * An appeal (`appeal`) opens a proceeding exactly as an objection does, and
 	 * its closing record `appealDecision` is in {@see CLOSING_SCHEMAS}; without
 	 * it a case under appeal stayed destruction-eligible.
 	 *
 	 * @var array<int, string>
 	 */
-	public const OPENING_SCHEMAS = ['objection', 'objectionProceeding', 'beroep'];
+	public const OPENING_SCHEMAS = ['objection', 'objectionProceeding', 'appeal'];
 
 	/**
 	 * Schemas whose creation closes a proceeding (releases the hold).
 	 *
 	 * @var array<int, string>
 	 */
-	public const CLOSING_SCHEMAS = ['bezwaarDecision', 'appealDecision'];
+	public const CLOSING_SCHEMAS = ['objectionDecision', 'appealDecision'];
 
 	/**
 	 * The proceeding schema whose own status can close it.
@@ -79,13 +79,13 @@ final class HeldCaseRecords {
 	 * Closing records that name their proceeding instead of the case: the fields
 	 * that hold the proceeding's id, first filled one wins.
 	 *
-	 * A `bezwaarDecision` names its proceeding in `bezwaar` (its required `$ref`);
+	 * A `objectionDecision` names its proceeding in `bezwaar` (its required `$ref`);
 	 * `objectionProceeding` is the older key, kept as a fallback. Every other
 	 * record names its case in `case`.
 	 *
 	 * @var array<string, array<int, string>>
 	 */
-	public const CASE_VIA_PROCEEDING = ['bezwaarDecision' => ['bezwaar', 'objectionProceeding']];
+	public const CASE_VIA_PROCEEDING = ['objectionDecision' => ['bezwaar', 'objectionProceeding']];
 
 	/**
 	 * The reason recorded on a hold that is placed; `%s` is the record's schema.

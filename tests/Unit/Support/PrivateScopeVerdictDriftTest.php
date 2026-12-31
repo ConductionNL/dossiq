@@ -20,6 +20,9 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -49,13 +52,10 @@ use ReflectionParameter;
  * A changed shape (the method gone, renamed arguments, a collaborator
  * renamed) is a failure, not a skip: that is the drift this exists for. Only
  * a missing checkout skips, as StubApiDriftTest does; CI clones it.
- *
- * @coversNothing
- *
- * @runTestsInSeparateProcesses
- *
- * @preserveGlobalState disabled
  */
+#[CoversNothing]
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 final class PrivateScopeVerdictDriftTest extends TestCase {
 
 	/**

@@ -26,13 +26,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Grant;
 
 use OCA\Dossiq\Service\Grant\GrantRegisterExporter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Grant\GrantRegisterExporter
  *
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-39
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\GrantRegisterExporter::class)]
 class GrantRegisterExporterTest extends TestCase {
 
 	/**

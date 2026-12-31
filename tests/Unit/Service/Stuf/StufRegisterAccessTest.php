@@ -23,15 +23,15 @@ use OCA\Dossiq\Service\Stuf\StufRegisterAccess;
 use OCP\App\IAppManager;
 use OCP\AppFramework\IAppContainer;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Stuf\StufRegisterAccess
- */
+#[CoversClass(\OCA\Dossiq\Service\Stuf\StufRegisterAccess::class)]
 class StufRegisterAccessTest extends TestCase {
 	/** @var list<array<int|string, mixed>> */
 	public array $calls = [];
@@ -151,7 +151,7 @@ class StufRegisterAccessTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider nothingFound */
+	#[DataProvider('nothingFound')]
 	public function testFindingByIdReadsAnEmptyAnswerAsNotFound(mixed $answer): void {
 		$this->assertNull($this->access($this->objectService($answer))->findById('stufEndpoint', 'e-1'));
 	}

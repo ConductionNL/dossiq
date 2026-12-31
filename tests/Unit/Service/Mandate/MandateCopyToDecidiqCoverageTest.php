@@ -31,16 +31,18 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A matrix that cannot be read blocks the copy and writes nothing.
  *
- * @covers \OCA\Dossiq\Service\Mandate\MandateCopyToDecidiq
- *
- * @uses \OCA\Dossiq\Service\Mandate\MandateDelegationProjection
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Mandate\MandateCopyToDecidiq::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\MandateDelegationProjection::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class MandateCopyToDecidiqCoverageTest extends TestCase {
 
 	/**

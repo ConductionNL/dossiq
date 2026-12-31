@@ -45,18 +45,19 @@ use OCA\Dossiq\Service\Setup\FirstRunReadiness;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for SetupController::status().
- *
- * @covers \OCA\Dossiq\Controller\SetupController
- * @uses \OCA\Dossiq\Controller\Support\DatasetLoad
- * @uses \OCA\Dossiq\Controller\Support\RegisterInstall
- * @uses \OCA\Dossiq\Service\Setup\FirstRunReadiness
- * @uses \OCA\Dossiq\Service\Setup\CaseTypePackageChoice
- * @uses \OCA\Dossiq\Service\Setup\ShippedManifestCache
  */
+#[CoversClass(\OCA\Dossiq\Controller\SetupController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DatasetLoad::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\RegisterInstall::class)]
+#[UsesClass(\OCA\Dossiq\Service\Setup\FirstRunReadiness::class)]
+#[UsesClass(\OCA\Dossiq\Service\Setup\CaseTypePackageChoice::class)]
+#[UsesClass(\OCA\Dossiq\Service\Setup\ShippedManifestCache::class)]
 class SetupControllerStatusTest extends TestCase {
 
 	/**

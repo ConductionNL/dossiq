@@ -5,7 +5,7 @@
  *
  * Observes OpenRegister object events on the `bezwaar` schema and
  * blocks a transition into status "Decision on objection" when no
- * published bezwaarDecision exists for the case. The listener is a
+ * published objectionDecision exists for the case. The listener is a
  * pure guard: when the precondition is satisfied it is a no-op; when
  * the precondition fails it reverts the status to the previous value
  * via OpenRegister (no bespoke status-machine logic — the
@@ -48,7 +48,7 @@ use Override;
 
 /**
  * Guards bezwaar transitions into "Decision on objection" by requiring
- * a published bezwaarDecision to exist for the bezwaar.
+ * a published objectionDecision to exist for the bezwaar.
  *
  * @template-implements IEventListener<Event>
  *
@@ -67,7 +67,7 @@ class ObjectionDecisionListener implements IEventListener {
 	/**
 	 * Upper bound on the decision rows the guard will pull per bezwaar.
 	 *
-	 * The probe answers a yes/no question ("does a decided bezwaarDecision
+	 * The probe answers a yes/no question ("does a decided objectionDecision
 	 * exist?"), so it never needs the whole set; the bound keeps a write-path
 	 * lookup cheap and bounded.
 	 */
@@ -161,14 +161,14 @@ class ObjectionDecisionListener implements IEventListener {
 
 	/**
 	 * Decide whether the bezwaar has at least one published
-	 * bezwaarDecision.
+	 * objectionDecision.
 	 *
 	 * @param array<string, mixed> $objection The bezwaar payload.
 	 *
 	 * @return bool
 	 */
 	private function hasPublishedDecision(array $objection): bool {
-		$probe = $this->objectionObject(objection: $objection, schemaKey: 'bezwaar_decision_schema');
+		$probe = $this->objectionObject(objection: $objection, schemaKey: 'objection_decision_schema');
 		if ($probe === null) {
 			return true;
 		}
@@ -226,7 +226,7 @@ class ObjectionDecisionListener implements IEventListener {
 	/**
 	 * The decisions on this objection, at most DECISION_PROBE_LIMIT of them.
 	 *
-	 * A bezwaarDecision is "decided" either when it carries the legacy
+	 * A objectionDecision is "decided" either when it carries the legacy
 	 * local `status:published` (historical records) OR when it has been
 	 * delegated to decidesk and carries a `decisionRef` (the besluit is the
 	 * decidesk outcome — dossiq-delegate-remaining-decisions-to-decidesk,
@@ -289,7 +289,7 @@ class ObjectionDecisionListener implements IEventListener {
 	}//end probeWasCutShort()
 
 	/**
-	 * Scan bezwaarDecision rows for one that counts as decided.
+	 * Scan objectionDecision rows for one that counts as decided.
 	 *
 	 * `findAll()` returns `ObjectEntity` objects, not arrays. This scan used to
 	 * skip every row that was not an array, so it skipped all of them: no
@@ -299,7 +299,7 @@ class ObjectionDecisionListener implements IEventListener {
 	 * A row it cannot read comes back empty, carries neither marker, and so
 	 * never counts as decided.
 	 *
-	 * @param array<int, mixed> $decisions The bezwaarDecision rows as findAll() returned them.
+	 * @param array<int, mixed> $decisions The objectionDecision rows as findAll() returned them.
 	 *
 	 * @return bool
 	 */
@@ -376,7 +376,7 @@ class ObjectionDecisionListener implements IEventListener {
 	private function logReverted(string $objectionId, string $previous): void {
 		$this->logger->warning(
 			'Dossiq bezwaar-decision: blocked transition into "'
-			. self::PROTECTED_STATUS . '" — no published bezwaarDecision; '
+			. self::PROTECTED_STATUS . '" — no published objectionDecision; '
 			. 'reverted to "' . $previous . '"',
 			['bezwaarId' => $objectionId]
 		);

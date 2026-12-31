@@ -33,13 +33,13 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden test for SubCaseController::validate and ::create.
- *
- * @covers \OCA\Dossiq\Controller\SubCaseController
  */
+#[CoversClass(\OCA\Dossiq\Controller\SubCaseController::class)]
 class SubCaseValidateCreateGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

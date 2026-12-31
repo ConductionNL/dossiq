@@ -43,31 +43,32 @@ use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for CaseVersionMove.
  *
- * @covers \OCA\Dossiq\Service\CaseType\CaseVersionMove
- *
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeVersionChain
- * @uses \OCA\Dossiq\Service\CaseType\CaseVersionDiff
- * @uses \OCA\Dossiq\Service\CaseType\DerivedCaseTypePayload
- * @uses \OCA\Dossiq\Service\CaseTypeResolver
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Cases\CaseAnswerReader
- * @uses \OCA\Dossiq\Service\Cases\RebindValueConverter
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Transitions\StatusPublicLabels
- * @uses \OCA\Dossiq\Service\CaseType\RowOrigins
- * @uses \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
- * @uses \OCA\Dossiq\Service\Cases\CaseMergeStore
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\CaseType\VersionMoveAct
- * @uses \OCA\Dossiq\Service\Support\CaseRecordAccess
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseVersionMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeVersionChain::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseVersionDiff::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\DerivedCaseTypePayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseAnswerReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindValueConverter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusPublicLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\RowOrigins::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\VersionMoveAct::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseRecordAccess::class)]
 class CaseVersionMoveTest extends TestCase {
 
 	use BuildsRebindConverter;

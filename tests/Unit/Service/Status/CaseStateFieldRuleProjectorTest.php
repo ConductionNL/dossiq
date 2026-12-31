@@ -38,14 +38,16 @@ use OCA\Dossiq\Service\Status\StatusFieldRuleDeclaration;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Status\CaseStateFieldRuleProjector
- * @uses \OCA\Dossiq\Service\Status\StatusFieldRuleDeclaration
- * @uses \OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration
  *
  * @spec openspec/specs/status-transition-engine/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Status\CaseStateFieldRuleProjector::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\StatusFieldRuleDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration::class)]
 class CaseStateFieldRuleProjectorTest extends TestCase {
 
 	/**

@@ -13,12 +13,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\OrdersRuleBlocks;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The trait, through a minimal host class.
  *
- * @covers \OCA\Dossiq\Service\Support\OrdersRuleBlocks
  */
+#[CoversTrait(\OCA\Dossiq\Service\Support\OrdersRuleBlocks::class)]
 final class OrdersRuleBlocksTest extends TestCase {
 
 	/**

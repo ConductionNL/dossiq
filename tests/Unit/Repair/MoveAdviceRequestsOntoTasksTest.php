@@ -28,16 +28,17 @@ use OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every advice row of both schemas is handed to the store, page by page, only with the task store.
- *
- * @covers \OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks
- * @uses   \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MoveAdviceRequestsOntoTasksTest extends TestCase {
 
 	/**
@@ -83,7 +84,7 @@ class MoveAdviceRequestsOntoTasksTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn($orUp);
 		$settings->method('getObjectService')->willReturn($objects);
-		$config   = ['register' => '5', 'advies_aanvraag_schema' => '7', 'consultation_schema' => '8'];
+		$config   = ['register' => '5', 'advice_request_record_schema' => '7', 'consultation_schema' => '8'];
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -120,7 +121,7 @@ class MoveAdviceRequestsOntoTasksTest extends TestCase {
 		$this->step(rows: [7 => $advice, 8 => [['id' => 'c1'], ['id' => 'c2', 'answer' => 'skipped']]])->run(output: $output);
 
 		$this->assertCount(expectedCount: 203, haystack: $this->moved);
-		$this->assertSame(expected: 'adviesAanvraag/a201', actual: $this->moved[200]);
+		$this->assertSame(expected: 'adviceRequestRecord/a201', actual: $this->moved[200]);
 		$this->assertSame(expected: ['consultation/c1', 'consultation/c2'], actual: array_slice($this->moved, 201));
 	}//end testEveryRowOfBothSchemasIsMovedAndCounted()
 

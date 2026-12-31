@@ -20,11 +20,10 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\AnswersNotOnTheCase;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\AnswersNotOnTheCase
- */
+#[CoversTrait(\OCA\Dossiq\Controller\Support\AnswersNotOnTheCase::class)]
 class AnswersNotOnTheCaseTest extends TestCase {
 
 	public function testAnswer(): void {

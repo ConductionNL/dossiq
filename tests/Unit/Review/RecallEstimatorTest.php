@@ -22,15 +22,16 @@ namespace OCA\Dossiq\Tests\Unit\Review;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Review\RecallEstimator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The elusion estimate and its exact (Clopper-Pearson) bound, pinned to the proposal's hand-computed fixture.
  *
- * @covers \OCA\Dossiq\Review\RecallEstimator
  *
  * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/proposal.md
  */
+#[CoversClass(\OCA\Dossiq\Review\RecallEstimator::class)]
 class RecallEstimatorTest extends TestCase {
 
 	/**

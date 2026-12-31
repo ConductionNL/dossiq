@@ -34,14 +34,16 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What the store answers for each read and write, and when OpenRegister refuses one.
  *
- * @covers \OCA\Dossiq\Service\Import\RecordImportStore
- * @uses \OCA\Dossiq\Service\Import\RecordLookups
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class RecordImportStoreBehaviourTest extends TestCase {
 
 	/**

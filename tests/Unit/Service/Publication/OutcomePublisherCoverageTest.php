@@ -34,15 +34,17 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A withdraw without OpenCatalogi or without a decision to withdraw is refused; a delivery is collected by the sources.
  *
- * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
- * @uses   \OCA\Dossiq\Service\Publication\CatalogTransport
- * @uses   \OCA\Dossiq\Service\Publication\PublishPreconditions
- * @uses   \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\CatalogTransport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublishPreconditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\DecisionPublicationRecord::class)]
 class OutcomePublisherCoverageTest extends TestCase {
 
 	/**

@@ -54,6 +54,7 @@ required. The roles and the purpose SHALL be configuration.
 The dialog SHALL say that it is shown because the reader is not the case's handler.
 
 #### Scenario: The intro
+@e2e exclude covered by tests/vitest/caseAccessPurposeIntro.spec.js (vitest); the dialog and its intro are declared in src/manifest.json and rendered as declared
 
 - **WHEN** the dialog shows
 - **THEN** its intro says the reader is not this case's handler and that the purpose is recorded with name and time

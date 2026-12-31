@@ -35,13 +35,15 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The mail intake registrar binds the gateway, a filled filter pipeline and the sync listener.
  *
- * @covers \OCA\Dossiq\Service\Registrar\MailIntakeRegistrar
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterPipeline
  */
+#[CoversClass(\OCA\Dossiq\Service\Registrar\MailIntakeRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterPipeline::class)]
 class MailIntakeRegistrarTest extends TestCase {
 
 	/**

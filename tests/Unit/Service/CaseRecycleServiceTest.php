@@ -40,18 +40,20 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The deleted lens, the window fallback and the recorded restore.
  *
- * @covers \OCA\Dossiq\Service\Recycle\CaseRecycleService
- * @uses \OCA\Dossiq\Service\Recycle\DeletedCaseVisibility
- * @uses \OCA\Dossiq\Service\Recycle\DeletionWindowReader
- * @uses \OCA\Dossiq\Service\Recycle\LiveCaseReader
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses \OCA\Dossiq\Service\Recycle\CaseStoreLocation
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\CaseRecycleService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\DeletedCaseVisibility::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\DeletionWindowReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\LiveCaseReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\CaseStoreLocation::class)]
 class CaseRecycleServiceTest extends TestCase {
 
 	/**

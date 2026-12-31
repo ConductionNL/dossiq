@@ -32,10 +32,9 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Settings\OpenRegisterBridge
- */
+#[CoversClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
 class OpenRegisterBridgeCoverageTest extends TestCase {
 
 	/**

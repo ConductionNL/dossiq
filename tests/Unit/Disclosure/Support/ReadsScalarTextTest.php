@@ -12,13 +12,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Disclosure\Support;
 
 use OCA\Dossiq\Disclosure\Support\ReadsScalarText;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Scalars read trimmed; arrays, objects and null read as ''.
- *
- * @covers \OCA\Dossiq\Disclosure\Support\ReadsScalarText
  */
+#[CoversTrait(\OCA\Dossiq\Disclosure\Support\ReadsScalarText::class)]
 final class ReadsScalarTextTest extends TestCase {
 
 	/**

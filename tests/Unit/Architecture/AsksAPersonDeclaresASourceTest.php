@@ -36,9 +36,6 @@ namespace OCA\Dossiq\Tests\Unit\Architecture;
 
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Tests\Unit\Architecture\QueueSourceScanner
- */
 class AsksAPersonDeclaresASourceTest extends TestCase {
 	/**
 	 * The app root, so the scanner walks the real tree.

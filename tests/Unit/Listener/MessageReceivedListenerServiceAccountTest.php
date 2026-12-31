@@ -40,6 +40,8 @@ use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCA\Integriq\Event\MessageReceivedEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -53,7 +55,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Email\UnmatchedMailIntake::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\IntakeLog::class)]
 #[UsesClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\EventGetters::class)]
@@ -101,9 +103,8 @@ class MessageReceivedListenerServiceAccountTest extends TestCase {
 	 * @param string|null        $objectRef The case answered back.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider paths
 	 */
+	#[DataProvider('paths')]
 	public function testTheEventWritesAsTheServiceAccount(
 		?string $reference,
 		array $schemas,

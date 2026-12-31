@@ -19,13 +19,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\RenameDutchValueDecisions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Covers caseOnlyEntries() and the summary line.
- *
- * @covers \OCA\Dossiq\Repair\RenameDutchValueDecisions
  */
+#[CoversClass(\OCA\Dossiq\Repair\RenameDutchValueDecisions::class)]
 class RenameDutchValueDecisionsSelfCheckTest extends TestCase {
 
 	/**

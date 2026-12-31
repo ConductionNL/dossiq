@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CaseVisit;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseVisit
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseVisit::class)]
 class CaseVisitTest extends TestCase {
 
 	/**

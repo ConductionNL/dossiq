@@ -38,14 +38,16 @@ use OCA\Dossiq\Service\Email\InboundMessage;
 use OCA\Dossiq\Service\Email\ThreadingCheck;
 use OCA\Dossiq\Tests\Support\FakeMailGateway;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the threading claim check.
  *
- * @covers \OCA\Dossiq\Service\Email\ThreadingCheck
- * @uses \OCA\Dossiq\Service\Email\AuthenticationResult
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\ThreadingCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\AuthenticationResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
 class ThreadingCheckTest extends TestCase {
 
 	/**

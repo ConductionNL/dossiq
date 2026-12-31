@@ -45,8 +45,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Every declared schema has a surface, or a reason-bearing allowlist entry.
- *
- * @covers \OCA\Dossiq\Tests\Unit\Architecture\SchemaSurfaceScanner
  */
 class SchemaHasSurfaceTest extends TestCase {
 	/**

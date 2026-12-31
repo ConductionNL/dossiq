@@ -1,4 +1,4 @@
-/**
+/*!
  * The current user's primary team, for the library's `@myTeam` filter token.
  *
  * The team queue (board DqTeamQueue) opens on `assignedGroup: '@myTeam'`.

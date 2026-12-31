@@ -55,6 +55,8 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -62,17 +64,15 @@ use Psr\Log\LoggerInterface;
 /**
  * The AI settings endpoint reports what is STORED, in the shape the admin tab
  * reads.
- *
- * @covers \OCA\Dossiq\Controller\AiSettingsController
- * @covers \OCA\Dossiq\Service\AiService
- *
- * @uses \OCA\Dossiq\Service\Ai\AiAuditLog
- * @uses \OCA\Dossiq\Service\Ai\AiEndpointGuard
- * @uses \OCA\Dossiq\Service\Ai\AiModelIdentity
- * @uses \OCA\Dossiq\Service\Ai\AiPromptFactory
- * @uses   \OCA\Dossiq\Service\Ai\AiPiiRedactor
- * @uses \OCA\Dossiq\Service\Outbound\OutboundUrlGuard
  */
+#[CoversClass(\OCA\Dossiq\Controller\AiSettingsController::class)]
+#[CoversClass(\OCA\Dossiq\Service\AiService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiAuditLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiEndpointGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiModelIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiPromptFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiPiiRedactor::class)]
+#[UsesClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
 class AiSettingsControllerShapeTest extends TestCase {
 
 	/**

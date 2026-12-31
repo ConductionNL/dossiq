@@ -86,6 +86,21 @@ trait SearchesObjects {
 	}//end searchObjectsAsArrays()
 
 	/**
+	 * The objects of one store that match the filters, read as the caller.
+	 *
+	 * @param array{objectService: object, register: int|string, schema: int|string} $store   Where the objects live.
+	 * @param array<string, mixed>                                                   $filters Object-field filters.
+	 *
+	 * @return array<int, array<string, mixed>> Matching objects as associative arrays.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-complaint-management/tasks.md#task-TASK-CM-02
+	 */
+	protected function searchStoreAsArrays(array $store, array $filters): array {
+		[$service, $register, $schema] = [$store['objectService'], $store['register'], $store['schema']];
+		return $this->searchObjectsAsArrays(objectService: $service, register: $register, schema: $schema, filters: $filters);
+	}//end searchStoreAsArrays()
+
+	/**
 	 * The same search past the caller's property and object read rules, within the active organisation.
 	 *
 	 * For a read the app has already authorised itself, under its own gate,

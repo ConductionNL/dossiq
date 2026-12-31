@@ -1,4 +1,4 @@
-/**
+/*!
  * The intake declaration and the three acts an intake worker performs.
  *
  * A thin client over `IntakeTriageController`. Five endpoints, no store: the

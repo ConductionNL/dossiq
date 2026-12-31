@@ -68,6 +68,7 @@ The matrix still drives recommendations. A table that also answered would be a
 second source of truth for an enforcement decision.
 
 #### Scenario: A freshly projected matrix is disabled
+@e2e exclude retired design, spec drift: a projected table no longer carries an enabled flag, because OpenRegister has no switch and a stored table answers; tests/Unit/Service/Enforcement/LhsMatrixDecisionTableMigratorTest.php::testTheProjectionLandsInOpenRegistersRegister asserts the key is absent (phpunit)
 
 - **GIVEN** any projected matrix
 - **THEN** the table MUST carry `enabled: false`
@@ -92,18 +93,21 @@ enforce.
 @e2e exclude Server-side resolution between two lookup paths. Which of them answered is not observable in a browser: both produce the same recommendation row for a consistent matrix, and that identity is the point. Covered by LhsOverrideAuthorizationTest, which pins the matrix path by injecting a lookup that answers null, and by the migrator suite for the table path.
 
 #### Scenario: An enabled projection answers
+@e2e exclude covered by tests/Unit/Service/LhsLookupAnswersTheGridTest.php::testEveryShippedTableRowAnswersTheGrid and tests/Unit/Service/Enforcement/LhsRecommendationServiceGoldenTest.php::testARecommendationFromTheTableIsPersistedWithItsInspection (phpunit): with a stored table row the intervention and its explanation come from the table on all 16 positions (lookup test), and a recommendation from the table is persisted with its inspection (recommendation test); the scenario's enabled flag no longer exists
 
 - **GIVEN** a matrix with an enabled projected decision table
 - **WHEN** a recommendation is requested for a triple the table covers
 - **THEN** the intervention MUST come from the evaluator
 
 #### Scenario: No projection falls back to the matrix
+@e2e exclude covered by tests/Unit/Service/LhsLookupAnswersTheGridTest.php::testWithoutATableRowTheCellsAnswer and tests/Unit/Service/Enforcement/LhsRecommendationServiceGoldenTest.php::testTheMatrixAnswersWhenTheTableDoesNotAndNoInspectionIsLeftOut (phpunit): with no stored table row the cells of the matrix answer, on all 16 positions in the lookup test and for one case in the recommendation test
 
 - **GIVEN** an instance where the projection has never been run
 - **WHEN** a recommendation is requested
 - **THEN** the intervention MUST be read from the matrix cells
 
 #### Scenario: A disabled projection is not consulted
+@e2e exclude retired design, spec drift: there is no disabled projection any more, since a stored table always answers (see tests/Unit/Service/Enforcement/LhsMatrixDecisionTableMigratorTest.php::testTheProjectionLandsInOpenRegistersRegister, phpunit); what stays is the fallback to the matrix cells when no table is stored
 
 - **GIVEN** a projected table an administrator has switched off
 - **THEN** the matrix MUST answer instead

@@ -23,10 +23,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Relation;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Relation\LinkMarkerRule;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Relation\LinkMarkerRule
- */
+#[CoversClass(\OCA\Dossiq\Service\Relation\LinkMarkerRule::class)]
 class LinkMarkerRuleEdgesTest extends TestCase {
 
 	/**

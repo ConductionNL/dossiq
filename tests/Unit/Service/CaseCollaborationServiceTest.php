@@ -36,6 +36,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Hand-written fake OpenRegister ObjectService for CaseCollaborationService.
@@ -147,10 +149,8 @@ final class CcaFakeFederatedShareMapper {
 	}//end findByToken()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\CaseCollaborationService
- * @uses \OCA\Dossiq\Service\FederatedActivityStore
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseCollaborationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\FederatedActivityStore::class)]
 class CaseCollaborationServiceTest extends TestCase {
 	private CcaFakeObjectService $objects;
 

@@ -43,16 +43,18 @@ use ReflectionMethod;
 use RuntimeException;
 use stdClass;
 use Stringable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * Edge cases of DemoCaseloadSeedDataService.
  *
- * @covers \OCA\Dossiq\Service\DemoCaseloadSeedDataService
- * @uses   \OCA\Dossiq\Service\DemoSeedRun
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\DemoCaseloadSeedDataService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DemoSeedRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class DemoCaseloadSeedDataServiceEdgesTest extends TestCase {
 
 	/**
@@ -188,6 +190,19 @@ class DemoCaseloadSeedDataServiceEdgesTest extends TestCase {
 			],
 			$failures
 		);
+	}
+
+	/**
+	 * A given file that does not exist stops the seed with a message naming it.
+	 *
+	 * @return void
+	 */
+	public function testAMissingGivenFileStopsTheSeedNamingIt(): void {
+		$this->gateway->expects($this->never())->method('objectService');
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The demo caseload dataset is missing: /nonexistent/dawo-cases.json');
+
+		$this->service->seed(now: new DateTimeImmutable('2026-12-01'), file: '/nonexistent/dawo-cases.json');
 	}
 
 	/**

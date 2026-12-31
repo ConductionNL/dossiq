@@ -40,15 +40,17 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for StatusMoveEntry and TermEventEntry, called directly.
  *
- * @covers \OCA\Dossiq\Service\Timeline\StatusMoveEntry
- * @covers \OCA\Dossiq\Service\Timeline\TermEventEntry
- * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
- * @uses \OCA\Dossiq\Service\Timeline\TermEventLine
  */
+#[CoversClass(\OCA\Dossiq\Service\Timeline\StatusMoveEntry::class)]
+#[CoversClass(\OCA\Dossiq\Service\Timeline\TermEventEntry::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\StatusDisplayName::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\TermEventLine::class)]
 class StatusMoveAndTermEventEntryTest extends TestCase {
 
 	/**

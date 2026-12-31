@@ -369,6 +369,13 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Service/Grant/GrantRegisterExporter.php` | 127 | Wet open overheid subsidieregister feed builder. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi |
 | `Service/Grant/GrantService.php` | 473 | Core subsidy lifecycle service. | procedure logic | C26 case type + flow (no code) | case definition package |
 | `Service/Grant/TussenrapportageService.php` | 288 | Interim-report cadence, termijn binding and approval. | procedure logic | C20 periodic obligation | dossiq Obligations core |
+| `Controller/GrantRecoveryController.php` | 90 | Imposes a recovery a grant settlement proposed. | procedure logic | C16 money calculation and payment | decision document + claim from a decided amount |
+| `Service/Grant/DecisionStatusMoves.php` | 159 | Which status a grant decision may move to, asked of the decision-document core. | procedure logic | C03 decision document | dossiq decision-document core |
+| `Service/Grant/GrantSchemaLookup.php` | 75 | Where one subsidie service's records live in OpenRegister. | procedure logic | C26 case type + flow (no code) | case definition package |
+| `Service/Grant/InterimReportHistory.php` | 218 | Writes the recorded and assessed steps of an interim report on its case's history. | procedure logic | C20 periodic obligation | dossiq Obligations core + timeline |
+| `Service/Grant/InterimReportSteps.php` | 95 | Records and assesses interim reports. | procedure logic | C20 periodic obligation | dossiq Obligations core |
+
+The full mapping per class, with the two generic parts still missing, is in `openspec/changes/subsidie-onto-configuration/design.md` (dossiq#10457). The three grant classes under money below are part of it.
 
 ## money
 

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -52,9 +53,8 @@ use PHPUnit\Framework\TestCase;
  * merged, effective configuration the importer actually receives, produced by
  * the app's OWN {@see RegisterFragmentMerger} rather than a re-implementation
  * of it.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RegisterSchemaCarriageTest extends TestCase {
 
 	/**

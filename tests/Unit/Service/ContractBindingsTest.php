@@ -25,12 +25,13 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IContainer;
 use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every Kernel contract is aliased once, to a class that implements it.
  *
- * @covers \OCA\Dossiq\Service\ContractBindings
  */
+#[CoversClass(\OCA\Dossiq\Service\ContractBindings::class)]
 class ContractBindingsTest extends TestCase {
 
 	/**

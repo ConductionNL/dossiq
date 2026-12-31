@@ -38,6 +38,7 @@ The system SHALL store per-tenant locale/timezone/date settings and feature flag
 - **THEN** timestamps SHALL render in Europe/Amsterdam and dates as DD-MM-YYYY
 
 #### Scenario: Feature flag toggles UI immediately
+@e2e exclude partly covered by tests/Unit/Service/TenantConfigurationServiceCoverageTest.php::testEnablingAFlagAddsItAndSavesIt (phpunit): the flag is stored in `features`; the beta UI appearing is not rendered by the test
 
 - **GIVEN** a tenant admin enables "workflow_engine_beta"
 - **WHEN** the flag is saved
@@ -60,6 +61,7 @@ The system SHALL provision a custom domain with an automated ACME-issued certifi
 The General tab's Texts and access card SHALL carry Time zone (default Europe/Amsterdam), Date format (DD-MM-YYYY, YYYY-MM-DD or D MMMM YYYY, default DD-MM-YYYY) and, under Beta features, the switch `feature_new_case_page`: "New case page visible to everyone at once, without waiting for the cache". The switch SHALL take effect on the next page load for every user, without a cache-invalidation wait.
 
 #### Scenario: Switching on the new case page
+@e2e exclude covered by tests/Unit/Listener/DisplaySettingsInitialStateListenerTest.php::testTheStoredSettingsReachThePage (phpunit): the stored switch is read on every page render and handed to the page as `features.newCasePage`, so no cache sits between the switch and the next page load
 
 - **GIVEN** an administrator switches on the new case page under Beta features
 - **WHEN** any user opens a case afterwards

@@ -28,15 +28,15 @@ use OCA\Dossiq\Service\Advice\ExternalAdviceCompletion;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see PortalAdviceController}.
- *
- * @covers \OCA\Dossiq\Controller\PortalAdviceController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PortalAdviceController::class)]
 final class PortalAdviceControllerTest extends TestCase {
 
 	/**

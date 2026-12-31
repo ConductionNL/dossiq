@@ -15,12 +15,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Actions;
 
 use OCA\Dossiq\Service\Actions\AddressesTheCase;
 use OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\Dossiq\Service\Actions\AddressesTheCase
- */
+#[CoversTrait(\OCA\Dossiq\Service\Actions\AddressesTheCase::class)]
 class AddressesTheCaseTest extends TestCase {
 
 	/**

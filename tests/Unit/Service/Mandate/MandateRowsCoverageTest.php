@@ -24,12 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Mandate;
 
 use OCA\Dossiq\Service\Mandate\MandateRows;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Covers anyActiveFor (with every organisation shape) and validOn.
  *
- * @covers \OCA\Dossiq\Service\Mandate\MandateRows
  */
+#[CoversClass(\OCA\Dossiq\Service\Mandate\MandateRows::class)]
 class MandateRowsCoverageTest extends TestCase {
 
 	/**

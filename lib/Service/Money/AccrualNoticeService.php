@@ -370,29 +370,33 @@ class AccrualNoticeService implements AccrualNoticeServiceInterface {
 	 * @return void
 	 */
 	private function recordNoticeEvents(NoticeRegistration $notice): void {
+		$received = ['type' => 'ingebrekestelling-received', 'rationale' => 'Ingebrekestelling ontvangen via ' . $notice->channel];
 		$this->termService->recordEvent(
-			event: [
-				'termInstanceId' => $notice->termInstanceId,
-				'type' => 'ingebrekestelling-received',
-				'basis' => 'AWB 4:17',
-				'rationale' => 'Ingebrekestelling ontvangen via ' . $notice->channel,
-				'daysImpact' => 0,
-				'moment' => $notice->receiptDate,
-				'documentLink' => $notice->documentLink,
-			]
+			event: $this->noticeEvent(notice: $notice, what: $received) + ['documentLink' => $notice->documentLink]
 		);
 
-		$this->termService->recordEvent(
-			event: [
-				'termInstanceId' => $notice->termInstanceId,
-				'type' => 'penaltypayment-gestart',
-				'basis' => 'AWB 4:17',
-				'rationale' => 'Dwangsom-berekening gestart na grace period',
-				'daysImpact' => 0,
-				'moment' => $notice->receiptDate,
-			]
-		);
+		$started = ['type' => 'penaltypayment-gestart', 'rationale' => 'Dwangsom-berekening gestart na grace period'];
+		$this->termService->recordEvent(event: $this->noticeEvent(notice: $notice, what: $started));
 	}//end recordNoticeEvents()
+
+	/**
+	 * One AWB 4:17 term event of a notice, without day impact.
+	 *
+	 * @param NoticeRegistration                      $notice The first valid notice.
+	 * @param array{type: string, rationale: string} $what   The event type and its rationale.
+	 *
+	 * @return array<string, mixed> The event.
+	 */
+	private function noticeEvent(NoticeRegistration $notice, array $what): array {
+		return [
+			'termInstanceId' => $notice->termInstanceId,
+			'type' => $what['type'],
+			'basis' => 'AWB 4:17',
+			'rationale' => $what['rationale'],
+			'daysImpact' => 0,
+			'moment' => $notice->receiptDate,
+		];
+	}//end noticeEvent()
 
 	/**
 	 * The rate bands a regime accrues over: none for the Awb default, one

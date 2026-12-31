@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Task;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\Dossiq\Service\SettingsService;
 use Psr\Container\ContainerInterface;
@@ -172,6 +173,88 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
     }//end keyedTaskId()
 
     /**
+     * The task carrying this external key, as a plain row, or null when there is none.
+     *
+     * The row has the fields `tasksOnObject` answers, plus `objectUuid` (the
+     * case the task hangs off), so one consultation can be read without
+     * knowing its case first.
+     *
+     * @param string $key The engine task key.
+     *
+     * @return array<string, mixed>|null The row, or null when no task carries the key or the engine cannot be asked.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
+     */
+    public function keyedTaskRow(string $key): ?array {
+        foreach ($this->tasksWithKey(key: $key) as $task) {
+            return $this->entityRow(task: $task);
+        }
+
+        return null;
+    }//end keyedTaskRow()
+
+    /**
+     * The task entities carrying a key, or none when the key is blank or the engine cannot be asked.
+     *
+     * @param string $key The engine task key.
+     *
+     * @return array<int, object> The tasks.
+     */
+    private function tasksWithKey(string $key): array {
+        $service = $this->resolveService();
+        if (trim($key) === '' || $service === null || method_exists($service, 'findByKey') === false) {
+            return [];
+        }
+
+        try {
+            return $service->findByKey(trim($key));
+        } catch (Throwable $e) {
+            $this->engineRefused(
+                sentence: 'Dossiq: the engine could not read a task by its key',
+                context: ['exception' => $e->getMessage(), 'task' => $key]
+            );
+        }
+
+        return [];
+    }//end tasksWithKey()
+
+    /**
+     * A task entity as the plain row `tasksOnObject` answers, plus its case.
+     *
+     * @param object $task The engine's task entity.
+     *
+     * @return array<string, mixed> The row.
+     */
+    private function entityRow(object $task): array {
+        return [
+            'uuid'       => (string)$task->getUuid(),
+            'title'      => (string)$task->getTitle(),
+            'kind'       => $task->getKind(),
+            'state'      => (string)$task->getState(),
+            'isTerminal' => ($task->isInTerminalState() === true),
+            'outcome'    => $task->getOutcome(),
+            'dueAt'      => (string)$task->getDueAt()?->format('Y-m-d'),
+            'assignee'   => $task->getAssignee(),
+            'metadata'   => (array)($task->getMetadata() ?? []),
+            'objectUuid' => (string)($task->getObjectUuid() ?? ''),
+        ] + self::entityDates(task: $task);
+    }//end entityRow()
+
+    /**
+     * When a task entity was created and when it was completed, as ISO 8601 or ''.
+     *
+     * @param object $task The engine's task entity.
+     *
+     * @return array{createdAt: string, decidedAt: string}
+     */
+    private static function entityDates(object $task): array {
+        return [
+            'createdAt' => (string)$task->getCreated()?->format('c'),
+            'decidedAt' => (string)$task->getCompletedAt()?->format('c'),
+        ];
+    }//end entityDates()
+
+    /**
      * Close an open task because its deadline passed, through the engine's timer path.
      *
      * 🔑 A TIMER OUTCOME, NOT A CANCEL. The deadline that closes the record
@@ -253,17 +336,9 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
      * @spec openspec/changes/advice-onto-task/tasks.md
      */
     public function completeWithResult(string $taskId, string $outcome, ?string $resultText, ?string $actor): bool {
-        $id      = trim($taskId);
-        $service = null;
-        if ($id !== '') {
-            $service = $this->resolveService();
-        }
-
+        $id = trim($taskId);
         try {
-            if ($service === null) {
-                throw new RuntimeException('The task engine cannot complete a task on this instance.');
-            }
-
+            $service = $this->engineFor(taskId: $id, missing: 'The task engine cannot complete a task on this instance.');
             $service->completeWithAnswer(uuid: $id, answer: new TaskAnswer(outcome: $outcome, resultText: $resultText), actor: $actor);
 
             return true;
@@ -274,4 +349,52 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
             );
         }
     }//end completeWithResult()
+
+    /**
+     * Move a task's due date through the engine's own edit verb.
+     *
+     * @param TaskActorRef $task    The task to edit, and the identity editing it.
+     * @param string       $dueDate The new due date (Y-m-d).
+     *
+     * @return boolean Whether the engine accepted it.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
+     */
+    public function editDueDate(TaskActorRef $task, string $dueDate): bool {
+        $id = trim($task->uuid);
+        try {
+            $service = $this->engineFor(taskId: $id, missing: 'The task engine cannot edit a task on this instance.');
+            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $task->actor), changes: ['dueAt' => $dueDate]);
+
+            return true;
+        } catch (Throwable $e) {
+            return $this->engineRefused(
+                sentence: 'Dossiq: the engine refused a task edit',
+                context: ['exception' => $e->getMessage(), 'task' => $id]
+            );
+        }
+    }//end editDueDate()
+
+    /**
+     * The task engine for a task, refused when the task is blank or the engine cannot be asked.
+     *
+     * @param string $taskId  The trimmed task uuid.
+     * @param string $missing The refusal when there is no task or no engine.
+     *
+     * @return object The task service.
+     *
+     * @throws RuntimeException When the task is blank or the engine cannot be asked.
+     */
+    private function engineFor(string $taskId, string $missing): object {
+        $service = null;
+        if ($taskId !== '') {
+            $service = $this->resolveService();
+        }
+
+        if ($service === null) {
+            throw new RuntimeException($missing);
+        }
+
+        return $service;
+    }//end engineFor()
 }//end class

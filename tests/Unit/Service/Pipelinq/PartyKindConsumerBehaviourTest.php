@@ -22,17 +22,19 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which party kinds a case type offers, where that answer came from, and how
  * an existing acceptance row is found before it is patched.
  *
- * @covers \OCA\Dossiq\Service\Pipelinq\PartyKindConsumer
- *
- * @uses \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\People\PartyVocabulary
  */
+#[CoversClass(\OCA\Dossiq\Service\Pipelinq\PartyKindConsumer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\People\PartyVocabulary::class)]
 class PartyKindConsumerBehaviourTest extends TestCase {
 
 	private SettingsService&MockObject $settings;

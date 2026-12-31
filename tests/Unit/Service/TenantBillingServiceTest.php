@@ -23,11 +23,11 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\TenantBillingService
- * @uses \OCA\Dossiq\Service\ShillinqIntegrationService
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantBillingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\ShillinqIntegrationService::class)]
 class TenantBillingServiceTest extends TestCase {
 	private TenantBillingService $svc;
 

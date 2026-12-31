@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\ConnectedSystemWrite;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
  *
- * @covers \OCA\Dossiq\Service\Cases\ConnectedSystemWrite
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\ConnectedSystemWrite::class)]
 class ConnectedSystemWriteTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

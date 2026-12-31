@@ -3,7 +3,7 @@
 /**
  * Dossiq Advice Repository.
  *
- * Every OpenRegister read and write against the `adviesAanvraag` schema.
+ * Every OpenRegister read and write against the `adviceRequestRecord` schema.
  * Split out of AdviceService so that service keeps only the workflow
  * orchestration: resolving the ObjectService, resolving the
  * register/schema config pair, guarding both against an unconfigured
@@ -48,7 +48,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Reads and writes adviesAanvraag records through OpenRegister.
+ * Reads and writes adviceRequestRecord records through OpenRegister.
  *
  * @spec openspec/specs/advice-management/spec.md
  */
@@ -88,6 +88,18 @@ class AdviceRepository {
 	 * @spec openspec/specs/advice-management/spec.md
 	 */
 	public function find(string $adviceId): ?array {
+		// The task is the store under `task` (advice-onto-task 4.10a); a request it does not hold is read from its row.
+		return $this->taskStore?->adviceRequest(adviceId: $adviceId) ?? $this->findRow(adviceId: $adviceId);
+	}//end find()
+
+	/**
+	 * The advice request read from its row, or null.
+	 *
+	 * @param string $adviceId The advice UUID.
+	 *
+	 * @return array<string, mixed>|null The normalized request, or null.
+	 */
+	private function findRow(string $adviceId): ?array {
 		$objectService = $this->settingsService->getObjectService();
 		$target        = $this->adviceTarget();
 		if ($objectService === null || $target === null) {
@@ -102,7 +114,7 @@ class AdviceRepository {
 		}
 
 		return $this->normalizedOrNull(advice: $advice);
-	}//end find()
+	}//end findRow()
 
 	/**
 	 * The loaded advice request, normalised; null when it is not there.
@@ -131,7 +143,7 @@ class AdviceRepository {
 	 */
 	private function adviceTarget(): ?array {
 		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('advies_aanvraag_schema');
+		$schema = $this->settingsService->getConfigValue('advice_request_record_schema');
 		if (empty($register) === true || empty($schema) === true) {
 			return null;
 		}
@@ -165,7 +177,7 @@ class AdviceRepository {
 	public function findForCase(string $caseId): array {
 		try {
 			return (new ConfiguredSchemaRows(settingsService: $this->settingsService))->search(
-				schemaKey: 'advies_aanvraag_schema',
+				schemaKey: 'advice_request_record_schema',
 				filters: ['case' => $caseId, '_limit' => 200],
 			);
 		} catch (Throwable $e) {
@@ -187,7 +199,7 @@ class AdviceRepository {
 	public function findOpen(): array {
 		try {
 			return (new ConfiguredSchemaRows(settingsService: $this->settingsService))->search(
-				schemaKey: 'advies_aanvraag_schema',
+				schemaKey: 'advice_request_record_schema',
 				filters: ['status' => 'requested', '_limit' => 500],
 			);
 		} catch (Throwable $e) {
@@ -213,13 +225,32 @@ class AdviceRepository {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function save(array $update, string $adviceId): array {
+		$onTask = $this->taskStore?->adviceRequest(adviceId: $adviceId);
+		if ($onTask !== null) {
+			return $this->followOnTask(request: $onTask, update: $update);
+		}
+
+		return $this->saveRow(update: $update, adviceId: $adviceId);
+	}//end save()
+
+	/**
+	 * Persist a patch onto the advice request's row and follow it onto its task.
+	 *
+	 * @param array<string, mixed> $update   The fields to write.
+	 * @param string               $adviceId The advice UUID.
+	 *
+	 * @return array<string, mixed> The normalized saved record.
+	 *
+	 * @throws RuntimeException When the store is unavailable or the write fails.
+	 */
+	private function saveRow(array $update, string $adviceId): array {
 		[$objectService, $register, $schema] = $this->adviceStore();
 
 		// Read and saved whole past the caller's rules: the guard already let
 		// the caller in, and OpenRegister's patchObject() looks its target up
 		// under the caller's read rules whatever the flags.
 		try {
-			$advice = $this->mergedAndSaved(store: [$objectService, $register, $schema], update: $update, adviceId: $adviceId);
+			$advice = $this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: $adviceId, changes: $update);
 		} catch (Throwable $e) {
 			$this->logTransitionFailed(error: $e);
 			throw new RuntimeException('Could not update advice request');
@@ -231,35 +262,26 @@ class AdviceRepository {
 		$this->taskStore?->followAdviceRequest(rowId: (string)$adviceId, update: $update, row: $saved);
 
 		return $saved;
-	}//end save()
+	}//end saveRow()
 
 	/**
-	 * Read the stored advice whole, merge the update onto it and save it, both past the caller's rules.
+	 * Carry a transition onto the task a request lives on; the task is its only write (advice-onto-task 4.10a).
 	 *
-	 * @param array{0: object, 1: string, 2: string} $store    The object service, register and schema.
-	 * @param array<string, mixed>                   $update   The fields to change.
-	 * @param string                                 $adviceId The advice request id.
+	 * @param array<string, mixed> $request The request, read from its task.
+	 * @param array<string, mixed> $update  The fields the transition writes.
 	 *
-	 * @return mixed What the save answered.
+	 * @return array<string, mixed> The request with the update applied.
 	 *
-	 * @throws RuntimeException When the advice request is not found.
+	 * @throws RuntimeException When the task engine refuses the transition.
 	 */
-	private function mergedAndSaved(array $store, array $update, string $adviceId): mixed {
-		[$objectService, $register, $schema] = $store;
-		$stored = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $adviceId);
-		if ($stored === null) {
-			throw new RuntimeException('Advice request not found');
+	private function followOnTask(array $request, array $update): array {
+		if ($this->taskStore->followAdviceRequest(rowId: (string)$request['id'], update: $update, row: $request) === false) {
+			$this->logTransitionFailed(error: new RuntimeException('The advice task refused the transition'));
+			throw new RuntimeException('Could not update advice request');
 		}
 
-		unset($stored['@self'], $stored['id'], $stored['uuid']);
-		return $this->saveObjectAsArrayUnscoped(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			object: array_merge($stored, $update),
-			uuid: $adviceId
-		);
-	}//end mergedAndSaved()
+		return array_merge($request, $update);
+	}//end followOnTask()
 
 	/**
 	 * The object service, register and advice schema advice requests are written to.
@@ -277,7 +299,7 @@ class AdviceRepository {
 		}
 
 		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('advies_aanvraag_schema');
+		$schema = $this->settingsService->getConfigValue('advice_request_record_schema');
 
 		if (empty($register) === true || empty($schema) === true) {
 			throw new RuntimeException('Advice schema is not configured');

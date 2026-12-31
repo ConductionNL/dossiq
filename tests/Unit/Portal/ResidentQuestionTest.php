@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\ResidentQuestion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Portal\ResidentQuestion
- */
+#[CoversClass(\OCA\Dossiq\Portal\ResidentQuestion::class)]
 class ResidentQuestionTest extends TestCase {
 
 	/**

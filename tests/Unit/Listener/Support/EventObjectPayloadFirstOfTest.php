@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 use JsonSerializable;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -37,7 +38,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class EventObjectPayloadFirstOfTest extends TestCase {
 
 	/**

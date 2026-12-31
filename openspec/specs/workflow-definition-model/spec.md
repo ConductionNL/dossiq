@@ -38,7 +38,7 @@ The system SHALL store workflow definitions as OpenRegister objects in the `doss
 - **AND** the template SHALL reference the zaaktype UUID in `caseType`
 
 #### Scenario: Workflow template references existing status types
-@e2e exclude a server-side rule (referential check on save that every transition status is a StatusType of the linked zaaktype) a browser cannot provoke, since the editor only offers the case type's own statuses
+@e2e exclude covered by tests/Unit/Service/Workflow/PublishableDraftGoldenTest.php::testEveryRefusalInOrder (a transition to a status outside the case type refuses the publish) and tests/Unit/Service/Workflow/PublishableDraftGoldenTest.php::testAPublishableDraft (phpunit); a browser cannot provoke it, the editor only offers the case type's own statuses
 
 - **WHEN** a workflow template defines transitions between statuses
 - **THEN** each status referenced in transitions SHALL correspond to a StatusType defined on the linked zaaktype
@@ -160,7 +160,7 @@ The workflow template SHALL include workflow steps for each status phase:
 | Beslissing op bezwaar | Neem beslissing, Stel besluit op, Verstuur besluit met rechtsmiddelenclausule |
 
 #### Scenario: Bezwaar workflow template is seeded after repair
-@e2e exclude a repair step (seeding the published Bezwaar workflow template at install/upgrade) a browser cannot run, with no screen of its own
+@e2e exclude covered by tests/Unit/Settings/BezwaarBeroepWorkflowTemplateTest.php::testTheBezwaarTemplateIsShippedPublishedWithItsStepsAndGuards (the template the bezwaar-beroep package installs is published, on its own statuses, with every step and its guards) (phpunit)
 
 - **WHEN** the Dossiq app repair step runs
 - **THEN** a workflow template SHALL exist for the Bezwaar case type
@@ -193,7 +193,7 @@ The system SHALL provide a pre-seeded workflow template for the Beroep case type
 | Any active | Schikking | Schikking treffen | requiredField: settlement details |
 
 #### Scenario: Beroep workflow template is seeded after repair
-@e2e exclude a repair step (seeding the published Beroep workflow template at install/upgrade) a browser cannot run, with no screen of its own
+@e2e exclude covered by tests/Unit/Settings/BezwaarBeroepWorkflowTemplateTest.php::testTheBeroepTemplateIsShippedPublishedWithItsTransitions (the template the bezwaar-beroep package installs is published, on its own statuses, with every transition and its guards) (phpunit)
 
 - **WHEN** the Dossiq app repair step runs
 - **THEN** a workflow template SHALL exist for the Beroep case type
@@ -209,13 +209,13 @@ The system SHALL provide a pre-seeded workflow template for the Beroep case type
 `active($caseTypeId)` SHALL return the case type's default route. A clone SHALL carry its source definition's `variant`, so cloning a route produces a draft of that route and not of the default one.
 
 #### Scenario: Publish a draft
-@e2e exclude an HTTP contract (POST /api/workflow-definitions/{id}/publish auto-deprecating only the same route's active version) with no screen of its own; the API check is Newman's job
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowVariantLifecycleTest.php::testANewVersionRetiresOnlyItsOwnRoute and tests/Unit/Service/Workflow/WorkflowVariantLifecycleTest.php::testPublishingASecondRouteRetiresNothingAndKeepsTheDefault (phpunit, the service the endpoint delegates to); the HTTP check is Newman's job
 - **WHEN** `POST /api/workflow-definitions/{id}/publish` is called on a draft definition
 - **THEN** the definition's status SHALL flip to active and any previously-active version **of the same route on the same case type** SHALL be auto-deprecated
 - **AND** an active definition on a different route of that case type SHALL be left published and active
 
 #### Scenario: A clone stays on its own route
-@e2e exclude an HTTP contract (POST /api/workflow-definitions/{id}/clone keeping the source's variant) with no screen of its own; the API check is Newman's job
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowVariantLifecycleTest.php::testACloneStaysOnItsOwnRoute (phpunit, the service the endpoint delegates to); the HTTP check is Newman's job
 - **WHEN** `POST /api/workflow-definitions/{id}/clone` is called on a definition of the `spoedeisend` route
 - **THEN** the resulting draft SHALL be on the `spoedeisend` route
 
@@ -235,7 +235,7 @@ Several routes MAY be active on one case type at the same time. That is what a r
 - **THEN** `getDefinitionForCase(C.id)` SHALL still return v1 and only newly-created cases SHALL be bound to v2
 
 #### Scenario: Publishing a route deprecates only that route
-@e2e exclude a server-side rule (publishing one route deprecates only that route's version); no screen exists yet for workflow routes (variant)
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowVariantLifecycleTest.php::testANewVersionRetiresOnlyItsOwnRoute (phpunit); no screen exists yet for workflow routes (variant)
 - **GIVEN** a case type with an active `regulier` v1 and an active `spoedeisend` v1
 - **WHEN** `regulier` v2 is published
 - **THEN** `regulier` v1 SHALL be deprecated
@@ -259,7 +259,7 @@ Several routes MAY be active on one case type at the same time. That is what a r
 `OCA\Dossiq\Repair\MigrateWorkflowDefinitions` SHALL run as a Nextcloud repair step that detects legacy inline workflow definitions on case-type records and lifts them into stand-alone workflow definition entities. The repair step SHALL be idempotent: on a fully-migrated dataset it SHALL be a no-op, and re-running it SHALL NOT duplicate definitions.
 
 #### Scenario: Idempotent re-run
-@e2e exclude a repair step (MigrateWorkflowDefinitions::run re-run is a logged no-op) a browser cannot run, with no screen of its own
+@e2e exclude covered by tests/Unit/Repair/MigrateWorkflowDefinitionsLabelsTest.php::testACaseTypeHoldingMoreThanDraftsIsLeftAlone (a case type that already holds a published or deprecated template gets no new one) (phpunit); a repair step a browser cannot run
 - **GIVEN** a dossiq instance where MigrateWorkflowDefinitions has already run
 - **WHEN** `MigrateWorkflowDefinitions::run($output)` runs again
 - **THEN** no new workflow definitions SHALL be created and the output SHALL log the no-op

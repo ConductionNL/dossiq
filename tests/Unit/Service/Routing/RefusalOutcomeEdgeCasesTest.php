@@ -22,6 +22,9 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An object store whose searches and writes can be made to fail.
@@ -131,16 +134,14 @@ class FailingRefusalStore {
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Service\Routing
  *
- * @covers \OCA\Dossiq\Service\Routing\RefusalOutcome
- *
- * @uses \OCA\Dossiq\Service\CaseFieldWriter
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\RefusesWhenIndeterminate
- * @uses \OCA\Dossiq\Exception\RefusedException
- *
  * @spec openspec/specs/kcc-routing/spec.md
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Routing\RefusalOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseFieldWriter::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\RefusesWhenIndeterminate::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class RefusalOutcomeEdgeCasesTest extends TestCase {
 
 	/**

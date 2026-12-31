@@ -48,6 +48,9 @@ use OCA\Dossiq\Repair\SeedContributedCaseTypes;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -57,15 +60,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * What the upgrade does with a contributed case type.
  *
- * @covers \OCA\Dossiq\Repair\SeedContributedCaseTypes
- * @uses \OCA\Dossiq\Contribution\CaseTypeContributionRegistry
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Tests\Support\InMemoryRegister
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/specs/case-types/spec.md
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\SeedContributedCaseTypes::class)]
+#[UsesClass(\OCA\Dossiq\Contribution\CaseTypeContributionRegistry::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SeedContributedCaseTypesTest extends TestCase {
 
 	/**

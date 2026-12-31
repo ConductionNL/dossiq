@@ -32,12 +32,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Status;
 
 use OCA\Dossiq\Service\Status\StatusDeclaration;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Status\StatusDeclaration
  *
  * @spec openspec/specs/status-transition-engine/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Status\StatusDeclaration::class)]
 class StatusWaitingOnTest extends TestCase {
 
 	/**

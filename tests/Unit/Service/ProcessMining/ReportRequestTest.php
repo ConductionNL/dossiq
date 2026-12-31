@@ -26,14 +26,17 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\ProcessMining\ReportRequest;
 use OCA\Dossiq\Service\Reporting\ReportPeriod;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each case was recorded on the controller methods this class replaced.
  *
- * @covers \OCA\Dossiq\Service\ProcessMining\ReportRequest
- * @uses \OCA\Dossiq\Service\Reporting\ReportPeriod
  */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\ReportRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\ReportPeriod::class)]
 class ReportRequestTest extends TestCase {
 
 	/**
@@ -66,10 +69,9 @@ class ReportRequestTest extends TestCase {
 	 * @param string|null                $refusal The expected refusal.
 	 * @param array<string, string>|null $filters The expected filters, when accepted.
 	 *
-	 * @dataProvider queries
-	 *
 	 * @return void
 	 */
+	#[DataProvider('queries')]
 	public function testRefusesOrFilters(array $query, ?string $refusal, ?array $filters): void {
 		$dates = $this->createMock(CaseDateNormaliser::class);
 		$dates->method('today')->willReturn(new DateTimeImmutable('2026-06-15'));
