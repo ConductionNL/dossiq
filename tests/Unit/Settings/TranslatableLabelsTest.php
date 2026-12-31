@@ -347,6 +347,12 @@ class TranslatableLabelsTest extends TestCase {
 	 * unmoved version reaches no instance that already holds the register, and
 	 * nothing anywhere says so.
 	 *
+	 * Dutch first is also what a read in a language nobody wrote answers: a
+	 * case type with no Frisian title read with `Accept-Language: fy` falls
+	 * back to the register's first language and carries the Dutch title.
+	 *
+	 * @spec openspec/specs/case-configuration-i18n/spec.md#scenario-a-missing-translation-falls-back
+	 *
 	 * @return void
 	 */
 	public function testTheRegisterDeclaresItsLanguagesDutchFirst(): void {
