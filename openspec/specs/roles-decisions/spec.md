@@ -161,6 +161,7 @@ The system MUST support assigning roles to participants on cases. A role links a
 - AND each role MUST show the participant display name and role type label
 
 #### Scenario: Assign the same participant with multiple roles
+@e2e exclude covered in part by tests/Unit/Service/People/CaseRoleProjectionTest.php::testTheSamePersonInTwoRolesGetsTwoRoleRecords (phpunit: a second role of the same person is a new role record, the existing one is not updated); the Participants section listing is a screen and stays with the Playwright story
 
 - GIVEN "jan.devries" is already the handler on case #2024-042
 - WHEN the coordinator also assigns "jan.devries" as the coordinator role
@@ -177,6 +178,7 @@ The system MUST support assigning roles to participants on cases. A role links a
 - AND the audit trail MUST record the reassignment from "jan.devries" to "maria.bakker"
 
 #### Scenario: Remove a role from a case
+@e2e exclude covered in part by tests/Unit/Service/People/CaseRoleProjectionTest.php::testRemovingOneRoleKeepsTheOtherRoleOfThePerson and ::testUnlinkingRemovesTheRecordAndClearsTheInitiator (phpunit: removing a role deletes exactly that role record); the Participants section and the audit trail line are not proven here
 
 - GIVEN case #2024-042 has an advisor role for "dr.k.bakker"
 - WHEN the coordinator removes the advisor role
