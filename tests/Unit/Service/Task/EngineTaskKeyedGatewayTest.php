@@ -641,10 +641,10 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 		};
 		$gateway = $this->gatewayWith(service: $engine);
 
-		$this->assertTrue(condition: $gateway->annotateMetadata(taskId: ' task-1 ', metadata: ['processedAt' => '2026-12-31'], actor: 'welstand'));
+		$this->assertTrue(condition: $gateway->annotateMetadata(task: new TaskActorRef(uuid: ' task-1 ', actor: 'welstand'), metadata: ['processedAt' => '2026-12-31']));
 		$this->assertSame(expected: [['task' => 'task-1', 'actor' => 'welstand', 'metadata' => ['processedAt' => '2026-12-31']]], actual: $engine->notes);
-		$this->assertTrue(condition: $gateway->annotateMetadata(taskId: 'task-1', metadata: [], actor: 'welstand'));
-		$this->assertFalse(condition: $gateway->annotateMetadata(taskId: ' ', metadata: ['processedAt' => '2026-12-31'], actor: 'welstand'));
+		$this->assertTrue(condition: $gateway->annotateMetadata(task: new TaskActorRef(uuid: 'task-1', actor: 'welstand'), metadata: []));
+		$this->assertFalse(condition: $gateway->annotateMetadata(task: new TaskActorRef(uuid: ' ', actor: 'welstand'), metadata: ['processedAt' => '2026-12-31']));
 		$this->assertCount(expectedCount: 1, haystack: $engine->notes);
 	}//end testMetadataIsAnnotatedThroughTheEnginesAnnotateVerb()
 }//end class

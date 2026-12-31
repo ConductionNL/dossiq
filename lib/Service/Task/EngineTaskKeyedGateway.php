@@ -410,23 +410,19 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
      * The engine accepts only keys it does not own, from the task's requester or an
      * administrator, and writes the annotation to the audit trail.
      *
-     * @param string               $taskId   The task to annotate.
+     * @param TaskActorRef         $task     The task to annotate, and the identity annotating it.
      * @param array<string, mixed> $metadata The keys to set.
-     * @param string|null          $actor    The identity annotating it.
      *
      * @return boolean Whether the engine accepted it.
      *
      * @spec openspec/changes/advice-onto-task/tasks.md
      */
-    public function annotateMetadata(string $taskId, array $metadata, ?string $actor): bool {
-        if ($metadata === []) {
-            return true;
-        }
-
-        $id = trim($taskId);
+    public function annotateMetadata(TaskActorRef $task, array $metadata): bool {
+        $id = trim($task->uuid);
         try {
-            $service = $this->engineFor(taskId: $id, missing: 'The task engine cannot annotate a task on this instance.');
-            $service->annotate(ref: new TaskActorRef(uuid: $id, actor: $actor), metadata: $metadata);
+            // An empty set annotates nothing and is accepted without asking the engine.
+            $metadata === [] || $this->engineFor(taskId: $id, missing: 'The task engine cannot annotate a task on this instance.')
+                ->annotate(ref: new TaskActorRef(uuid: $id, actor: $task->actor), metadata: $metadata);
 
             return true;
         } catch (Throwable $e) {

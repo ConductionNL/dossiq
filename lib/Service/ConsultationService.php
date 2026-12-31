@@ -447,13 +447,10 @@ class ConsultationService implements ConsultationServiceInterface {
 			rowId: (string)$consultationId,
 			update: ['status' => 'withdrawn']
 		) === true;
-		if ($cancelled === false && $this->records->isWithdrawnTaskOnly(consultationId: $consultationId) === true) {
-			// Its task was cancelled when it was withdrawn, and the engine refuses a second cancel; there is no row.
-			return true;
-		}
-
 		if ($cancelled === false) {
-			return $this->records->repository->deleteConsultation(consultationId: $consultationId);
+			// A withdrawn task-only consultation was cancelled already, the engine refuses a second cancel, and it has no row.
+			return $this->records->isWithdrawnTaskOnly(consultationId: $consultationId) === true
+				|| $this->records->repository->deleteConsultation(consultationId: $consultationId);
 		}
 
 		try {

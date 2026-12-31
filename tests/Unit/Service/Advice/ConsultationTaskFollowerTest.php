@@ -70,8 +70,8 @@ class ConsultationTaskFollowerTest extends TestCase {
 		);
 		self::recordEdits(tasks: $tasks, verbs: $verbs);
 		$tasks->method('annotateMetadata')->willReturnCallback(
-			function (string $taskId, array $metadata, ?string $actor) use ($verbs): bool {
-				$verbs[] = ['annotateMetadata' => compact('taskId', 'metadata', 'actor')];
+			function (TaskActorRef $task, array $metadata) use ($verbs): bool {
+				$verbs[] = ['annotateMetadata' => ['taskId' => $task->uuid, 'metadata' => $metadata, 'actor' => $task->actor]];
 				return true;
 			}
 		);
