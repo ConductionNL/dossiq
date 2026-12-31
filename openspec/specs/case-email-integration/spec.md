@@ -298,6 +298,7 @@ Per ADR-001, `dossiq_register.json` MUST include realistic seed `emailTemplate` 
 
 
 #### Scenario: Seed templates load idempotently
+@e2e exclude covered in part by tests/Unit/Settings/EmailTemplateSeedsCarryAUniqueSlugTest.php (phpunit): every shipped emailTemplate seed carries a slug and no two share one, which is the key a second load matches on; that the second load then skips them is OpenRegister's load-register and is not run here
 
 - **GIVEN** `openregister:load-register` has already run once
 - **WHEN** it runs again with `force: false`
@@ -475,7 +476,7 @@ vocabulary: a template authored after this change SHALL be offered `handler` and
 never `behandelaar`.
 
 #### Scenario: A template stored before the rename renders again
-@e2e exclude covered in part by tests/Unit/Service/EmailTemplateServiceCoverageTest.php::testUnknownPlaceholderStaysAndIsReportedOnce (phpunit): a stored body carrying {{behandelaar}} renders the assignee's name; that no {{ remains is not asserted, because the test's draft also carries an unknown placeholder
+@e2e exclude covered by tests/Unit/Service/EmailTemplateServiceCoverageTest.php::testATemplateStoredBeforeTheRenameRendersWithNoPlaceholderLeft (phpunit): a stored body carrying {{behandelaar}} renders the assignee's name, no {{ remains in subject or body, and nothing is reported unresolved
 
 - **GIVEN** a stored template body carrying `{{behandelaar}}`
 - **WHEN** it is rendered against a case with an assignee

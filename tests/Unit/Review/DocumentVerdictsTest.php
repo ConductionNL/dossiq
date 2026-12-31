@@ -27,13 +27,14 @@ use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(\OCA\Dossiq\Review\DocumentVerdicts::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Review\CaseAssessmentRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DocumentVerdictsTest extends TestCase {

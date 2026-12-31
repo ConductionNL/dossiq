@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\AanvullingsverzoekResolutionService;
 use OCA\Dossiq\Service\AanvullingsverzoekService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -49,7 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 #[CoversClass(\OCA\Dossiq\Portal\PortalWooAnswer::class)]
 #[CoversClass(\OCA\Dossiq\Portal\WooAnswerSubmission::class)]
 #[CoversClass(\OCA\Dossiq\Portal\WooAnswerRun::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class PortalWooAnswerOutcomesTest extends TestCase {
 	private const ANNA = 'subject-anna';

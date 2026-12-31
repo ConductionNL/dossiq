@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -43,7 +44,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The instance availability and the refusals of start and declare-major.
  */
-#[UsesClass(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseConversationController::class)]
 class CaseConversationControllerCoverageTest extends TestCase {

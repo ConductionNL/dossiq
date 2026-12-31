@@ -116,7 +116,7 @@ class CaseDeclaredFieldsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testANameDeclaredTwiceIsListedOnceAndTrimmed(): void {
-		$types = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$types = $this->createMock(CaseTypeResolver::class);
 		$types->method('propertyDefinitionsFor')->willReturn([['name' => 'description'], ['name' => '  padded  ']]);
 
 		$names = (new CaseDeclaredFields(fragments: new RegisterFragmentMerger(), caseTypes: $types))
@@ -136,7 +136,7 @@ class CaseDeclaredFieldsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACaseWithoutATypeAsksNoType(): void {
-		$types = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$types = $this->createMock(CaseTypeResolver::class);
 		$types->expects($this->never())->method('propertyDefinitionsFor');
 
 		$names = (new CaseDeclaredFields(fragments: new RegisterFragmentMerger(), caseTypes: $types))->namesFor(case: ['caseType' => '']);

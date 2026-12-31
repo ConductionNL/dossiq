@@ -28,7 +28,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests the trait through a small host that holds the collaborators it expects.
  */
-#[CoversClass(\OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent::class)]
+#[CoversTrait(\OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 final class MapsAndStoresDocumentContentTest extends TestCase {
 

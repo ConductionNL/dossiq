@@ -39,15 +39,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every plan write checks the plan's case first.
  */
-#[UsesClass(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
 #[CoversClass(\OCA\Dossiq\Controller\SociaalDomeinPlanController::class)]
 #[CoversClass(\OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess::class)]
 class SociaalDomeinPlanWriteAccessTest extends TestCase {

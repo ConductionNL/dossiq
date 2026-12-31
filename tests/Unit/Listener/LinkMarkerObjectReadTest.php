@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\LinkMarkerListener;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -35,7 +36,7 @@ use ReflectionClass;
  * @spec openspec/specs/case-management/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
 class LinkMarkerObjectReadTest extends TestCase {
 
 	/**

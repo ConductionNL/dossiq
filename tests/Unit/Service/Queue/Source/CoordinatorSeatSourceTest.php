@@ -19,13 +19,14 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Queue\Source\CoordinatorSeatSource::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\Source\RegisterBackedSource::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CoordinatorSeatSourceTest extends TestCase {
 	use PersonalSourcesL10n;

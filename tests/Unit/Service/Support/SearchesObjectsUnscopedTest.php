@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
@@ -90,7 +90,7 @@ class SearchingHost {
 	}//end searchPastReadRules()
 }//end class
 
-#[CoversClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SearchesObjectsUnscopedTest extends TestCase {
 

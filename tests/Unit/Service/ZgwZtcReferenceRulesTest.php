@@ -62,7 +62,6 @@ interface ZtcObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Outbound\HostResolver::class)]
-#[UsesClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
 class ZgwZtcReferenceRulesTest extends TestCase {
 	use OutboundFakes;

@@ -132,6 +132,7 @@ resolved.
 - **AND** the absence of the group MUST NOT be treated as authorization
 
 #### Scenario: OpenRegister unavailable denies rather than skips the check
+@e2e exclude covered by tests/Unit/Service/Access/CaseAccessQuestionUnavailableOpenRegisterTest.php (phpunit)
 
 
 - **GIVEN** OpenRegister is not available
@@ -198,6 +199,7 @@ performed.
 - @e2e exclude covered by tests/Unit/Service/MandaatCheckServiceTest.php::testMissingConflictServiceDeniesRatherThanSkips (phpunit)
 
 #### Scenario: BSN values are never logged or returned
+@e2e exclude covered in part by tests/Unit/Service/ConflictOfInterestServiceTest.php::testNoRawBsnIsReturned and ::testNoRawBsnIsLogged (phpunit): the returned payload and every log record of the self, lookup-failed and read-failed paths hold no raw BSN. That the comparison itself runs on SHA-256 hashes is not asserted
 
 
 - **GIVEN** any `checkConflict()` invocation

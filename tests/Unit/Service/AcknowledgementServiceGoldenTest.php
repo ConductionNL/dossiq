@@ -51,6 +51,7 @@ use Psr\Log\AbstractLogger;
 use ReflectionMethod;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -66,7 +67,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Service\AcknowledgementDelivery::class)]
 #[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord::class)]
 #[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
 class AcknowledgementServiceGoldenTest extends TestCase {

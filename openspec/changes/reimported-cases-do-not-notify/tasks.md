@@ -1,0 +1,3 @@
+- [x] Audit dossiq object-event listeners for notifications
+- [x] Honour `isQuiet()` where they notify
+- [x] Tests

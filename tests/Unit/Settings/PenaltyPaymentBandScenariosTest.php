@@ -134,7 +134,7 @@ final class PenaltyPaymentBandScenariosTest extends TestCase {
 		self::assertSame(expected: 144200, actual: $ceiling);
 		self::assertSame(expected: 144200, actual: self::accrued(days: 42));
 		self::assertSame(expected: 144200, actual: self::accrued(days: 500));
-		self::assertLessThan(expected: 144200, actual: self::accrued(days: 41));
+		self::assertLessThan(maximum: 144200, actual: self::accrued(days: 41));
 	}//end testThePlafondIsEnforced()
 
 	/**

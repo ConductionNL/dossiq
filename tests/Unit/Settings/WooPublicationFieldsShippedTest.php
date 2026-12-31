@@ -49,6 +49,7 @@ use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -67,7 +68,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Publication\CatalogTransport::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublishPreconditions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\DecisionPublicationRecord::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]

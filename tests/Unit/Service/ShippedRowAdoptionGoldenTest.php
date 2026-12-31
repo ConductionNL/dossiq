@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Starter\ShippedFingerprint;
 use OCA\Dossiq\Service\Starter\ShippedSets;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,7 +47,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Starter\ShippedLedgerTargets::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\ShippedRowShape::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\InstalledSetVersions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]

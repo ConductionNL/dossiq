@@ -47,7 +47,6 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\Dossiq\Controller\TermijnController::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
-#[UsesClass(\OCA\Dossiq\Tests\Support\PhpInputStream::class)]
 class TermijnRoutesGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MatchesGoldenFiles;

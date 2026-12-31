@@ -121,6 +121,7 @@ OR mapping declared via `x-openregister-relations` to a
 PHP transformation code.
 
 #### Scenario: Reviewer scans for forbidden HTTP
+@e2e exclude covered by tests/Unit/Architecture/NoDirectProcurementTransportTest.php::testNoForbiddenPlatformHostIsHardCoded (phpunit): no file under lib/ names tenderned.nl, mercell.com or negometrix.com; the repo has no tender transport code, so the curl and Guzzle half is covered by testContractAndPublicationCodeOpenNoRawClient over the code that does exist
 
 - **GIVEN** the dossiq codebase
 - **WHEN** scanned for `curl_init`, `GuzzleHttp\Client`, hardcoded

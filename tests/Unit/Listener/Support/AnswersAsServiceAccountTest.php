@@ -23,10 +23,10 @@ use OCA\Dossiq\Listener\Support\AnswersAsServiceAccount;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
 use OCP\EventDispatcher\Event;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Listener\Support\AnswersAsServiceAccount::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\AnswersAsServiceAccount::class)]
 class AnswersAsServiceAccountTest extends TestCase {
 
 	/**

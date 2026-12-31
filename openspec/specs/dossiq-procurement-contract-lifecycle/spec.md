@@ -53,6 +53,7 @@ renewal contracts MUST surface noticePeriod warnings; Aw 2012 art.
 cap at 4 years unless justified.
 
 #### Scenario: A contract is created via OR's generic API
+@e2e exclude covered by tests/Unit/Architecture/NoDossiqSideContractWritePathTest.php::testNoDossiqSideContractWritePathExists (phpunit)
 
 - **GIVEN** dossiq is installed and the `Contract` schema is loaded
 - **WHEN** an authenticated `contract-manager` POSTs a new contract to
@@ -164,6 +165,7 @@ e-signature event closes the route.
   signature event.
 
 #### Scenario: Reviewer scans for forbidden HTTP
+@e2e exclude covered by tests/Unit/Architecture/NoDirectProcurementTransportTest.php::testNoForbiddenPlatformHostIsHardCoded (phpunit): no file under lib/ names docusign.net or validsign.eu, and testContractAndPublicationCodeOpenNoRawClient finds no curl_init or GuzzleHttp\Client in the contract and publication code
 
 - **GIVEN** the dossiq codebase post-implementation
 - **WHEN** scanned for `curl_init`, `GuzzleHttp\Client`, or hardcoded

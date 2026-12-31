@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\Publication\PublicationCategory;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -35,7 +36,7 @@ use Psr\Log\NullLogger;
  */
 #[CoversClass(\OCA\Dossiq\Repair\CopyShippedPublicationCategories::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class CopyShippedPublicationCategoriesTest extends TestCase {
 
 	/**
@@ -157,7 +158,7 @@ class CopyShippedPublicationCategoriesTest extends TestCase {
 	 */
 	public function testTheStepCountsWhatItCopied(): void {
 		$this->store->seed(schema: 'decisionType', uuid: self::WOO_TYPE, row: ['name' => 'WOO-besluit']);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('Copied the publication category onto 1 stored decision type(s).');
 
 		$this->step()->run(output: $output);
@@ -177,7 +178,7 @@ class CopyShippedPublicationCategoriesTest extends TestCase {
 		$this->store->seed(schema: 'decisionType', uuid: '12345', row: ['name' => 'Numeriek']);
 
 		try {
-			$this->step(fragmentDir: $dir)->run(output: $this->createMock(originalClassName: IOutput::class));
+			$this->step(fragmentDir: $dir)->run(output: $this->createMock(IOutput::class));
 		} finally {
 			unlink($dir . '/10-a.json');
 			rmdir($dir);
@@ -192,19 +193,19 @@ class CopyShippedPublicationCategoriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingSchemaOrObjectServiceSkipsTheStep(): void {
-		$withoutSchema = $this->createMock(originalClassName: SettingsService::class);
+		$withoutSchema = $this->createMock(SettingsService::class);
 		$withoutSchema->method('getObjectService')->willReturn($this->store);
 		$withoutSchema->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq'][$key] ?? $default)
 		);
-		$withoutService = $this->createMock(originalClassName: SettingsService::class);
+		$withoutService = $this->createMock(SettingsService::class);
 		$withoutService->method('getObjectService')->willReturn(null);
 		$withoutService->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'decision_type_schema' => 'decisionType'][$key] ?? $default)
 		);
 
 		foreach ([$withoutSchema, $withoutService] as $settings) {
-			$output = $this->createMock(originalClassName: IOutput::class);
+			$output = $this->createMock(IOutput::class);
 			$output->expects($this->once())->method('info')->with($this->stringContains(string: 'skipping'));
 			(new CopyShippedPublicationCategories(settingsService: $settings, logger: new NullLogger()))->run(output: $output);
 		}

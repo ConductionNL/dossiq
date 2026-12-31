@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Outbound\HostResolver;
 use OCA\Dossiq\Service\Outbound\OutboundUrlGuard;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -36,7 +37,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Outbound\HostResolver::class)]
-#[UsesClass(\OCA\Dossiq\Support\SuppressesWarnings::class)]
+#[UsesTrait(\OCA\Dossiq\Support\SuppressesWarnings::class)]
 class OutboundUrlGuardEdgesTest extends TestCase {
 	use OutboundFakes;
 

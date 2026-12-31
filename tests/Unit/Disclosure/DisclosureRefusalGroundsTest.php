@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\RefusalGroundStore;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGroundsUnavailable;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -35,7 +36,7 @@ use Psr\Log\NullLogger;
  * REQ-WRG-007 over the seeded rows of the real fragment.
  */
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DisclosureRefusalGroundsTest extends TestCase {
 

@@ -802,6 +802,10 @@ test.describe('Walkthrough — it points at the configuration surfaces', () => {
 		await expect(page.locator('.app-navigation, #app-navigation')).toBeVisible({
 			timeout: 20000,
 		})
+		// Case types sits in the settings foldout, whose entries are built the
+		// first time it opens; CnWalkthrough opens it the same way
+		// (openUnbuiltSettings) before it looks for the anchor.
+		await openSettingsFoldout(page)
 
 		// Expected entry per stop: the menu label the tour's task names.
 		const stops: Record<string, string> = {

@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -96,7 +97,7 @@ interface AdviceObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceNotifier::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRepository::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRequestFiling::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]

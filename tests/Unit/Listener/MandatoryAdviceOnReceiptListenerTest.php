@@ -92,4 +92,30 @@ class MandatoryAdviceOnReceiptListenerTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->queuedFor(received: null));
 		$this->assertSame(expected: [], actual: $this->queuedFor(received: ['id' => 'x', 'caseType' => 'y'], slug: 'task'));
 	}//end testNothingReceivedOrAnotherObjectQueuesNothing()
+
+	/**
+	 * A quiet event asks no adviser for advice, even for a case that looks received.
+	 *
+	 * @return void
+	 */
+	public function testAQuietEventQueuesNothing(): void {
+		$receipt = $this->createMock(ReceiptMoment::class);
+		$receipt->method('receivedObject')->willReturn(['uuid' => 'case-1', 'caseType' => 'type-1']);
+		$schemas = $this->createMock(ObjectSchemaSlugResolverInterface::class);
+		$schemas->method('resolveFromPayload')->willReturn('case');
+		$queue = $this->createMock(IJobList::class);
+		$queue->expects($this->never())->method('add');
+
+		$quiet = new class() extends Event {
+			/**
+			 * Reports whether the write was quiet.
+			 *
+			 * @return bool
+			 */
+			public function isQuiet(): bool {
+				return true;
+			}
+		};
+		(new MandatoryAdviceOnReceiptListener(schemas: $schemas, queue: $queue, receipt: $receipt))->handle($quiet);
+	}//end testAQuietEventQueuesNothing()
 }//end class
