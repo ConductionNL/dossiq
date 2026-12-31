@@ -54,13 +54,15 @@ class ConsultationRecordsTest extends TestCase {
 	/**
 	 * A repository that holds the given row (or none) and records every patch it is asked to write.
 	 *
-	 * @param array<string, mixed>|null $row The consultation's row, or null.
+	 * @param array<string, mixed>|null $row        The consultation's row, or null.
+	 * @param string                    $taskStatus The status read for a consultation without a row.
 	 *
 	 * @return ConsultationRepository
 	 */
-	private function repositoryHolding(?array $row): ConsultationRepository {
-		$repository = $this->getMockBuilder(ConsultationRepository::class)->disableOriginalConstructor()->onlyMethods(['findRow', 'patchRow'])->getMock();
+	private function repositoryHolding(?array $row, string $taskStatus = 'open'): ConsultationRepository {
+		$repository = $this->getMockBuilder(ConsultationRepository::class)->disableOriginalConstructor()->onlyMethods(['findRow', 'patchRow', 'getConsultation'])->getMock();
 		$repository->method('findRow')->willReturn($row);
+		$repository->method('getConsultation')->willReturn(($row ?? ['status' => $taskStatus]));
 		$repository->method('patchRow')->willReturnCallback(
 			function (string $consultationId, array $changes): void {
 				$this->patches[] = [$consultationId, $changes];
@@ -75,15 +77,16 @@ class ConsultationRecordsTest extends TestCase {
 	 *
 	 * @param array<string, mixed>|null $row        The consultation's row, or null.
 	 * @param boolean                   $writesTask Whether advice_store is `task`.
+	 * @param string                    $taskStatus The status read for a consultation without a row.
 	 *
 	 * @return ConsultationRecords
 	 */
-	private function records(?array $row, bool $writesTask): ConsultationRecords {
+	private function records(?array $row, bool $writesTask, string $taskStatus = 'open'): ConsultationRecords {
 		$store = $this->createMock(AdviceTaskStore::class);
 		$store->method('writesTasks')->willReturn($writesTask);
 		$graph = $this->createMock(ConsultationDependencyGraph::class);
 
-		return new ConsultationRecords($this->repositoryHolding(row: $row), $graph, $this->createMock(ObligationService::class), $store);
+		return new ConsultationRecords($this->repositoryHolding(row: $row, taskStatus: $taskStatus), $graph, $this->createMock(ObligationService::class), $store);
 	}//end records()
 
 	/**
@@ -135,4 +138,17 @@ class ConsultationRecordsTest extends TestCase {
 		$this->assertGreaterThan(1, count($statuses), 'an open request first walks to in_handling');
 		$this->assertContains('in_handling', $statuses);
 	}//end testAnAnswerOnAnOldRowWalksTheStepsUnderTheTaskStore()
+
+	/**
+	 * Under the task store a closed task-only consultation refuses an answer, as its row would.
+	 *
+	 * @return void
+	 */
+	public function testAClosedTaskOnlyConsultationRefusesAnAnswer(): void {
+		$records = $this->records(row: null, writesTask: true, taskStatus: 'closed');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('no longer takes an answer');
+		$records->writeAnswer(consultationId: 'c-1', changes: ['status' => 'advice_given']);
+	}//end testAClosedTaskOnlyConsultationRefusesAnAnswer()
 }//end class

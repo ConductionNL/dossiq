@@ -148,12 +148,16 @@ final class ConsultationRecords {
 	 *
 	 * @return void
 	 *
+	 * @throws \RuntimeException When the consultation's status no longer takes an answer.
+	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 */
 	public function writeAnswer(string $consultationId, array $changes): void {
 		$stored = $this->repository->findRow(consultationId: $consultationId);
 		if ($this->writesTasks() === true && $stored === null) {
-			// A task-only consultation: the answer follows onto its task alone.
+			// A task-only consultation: the answer follows onto its task alone, once its status still takes one.
+			$current = (string)(($this->repository->getConsultation(consultationId: $consultationId) ?? [])['status'] ?? '');
+			(new ConsultationStatusRules())->stepsBeforeAnswer(current: $current);
 			return;
 		}
 
