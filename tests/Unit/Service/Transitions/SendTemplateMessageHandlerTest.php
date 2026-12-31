@@ -102,6 +102,8 @@ class SendTemplateMessageHandlerTest extends TestCase {
 	/**
 	 * Without a role the applicant gets it; with one, the participants of the case's role objects.
 	 *
+	 * @spec openspec/specs/automatic-actions/spec.md#scenario-email-action-executes-on-transition
+	 *
 	 * @return void
 	 */
 	public function testTheMessageGoesToTheRole(): void {
