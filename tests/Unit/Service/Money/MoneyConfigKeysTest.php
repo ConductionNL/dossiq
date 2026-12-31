@@ -42,10 +42,10 @@ class MoneyConfigKeysTest extends TestCase {
 	 * @return void
 	 */
 	public function testCurrentKeysKeepTheirStoredNames(): void {
-		self::assertSame('accruing_amount_schema', MoneyConfigKeys::ACCRUING_AMOUNT_SCHEMA);
-		self::assertSame('payout_schema', MoneyConfigKeys::PAYOUT_SCHEMA);
-		self::assertSame('payout_callback_secret', MoneyConfigKeys::PAYOUT_CALLBACK_SECRET_KEY);
-		self::assertSame('notice_of_default_schema', MoneyConfigKeys::NOTICE_OF_DEFAULT_SCHEMA);
+		self::assertSame(expected: 'accruing_amount_schema', actual: MoneyConfigKeys::ACCRUING_AMOUNT_SCHEMA);
+		self::assertSame(expected: 'payout_schema', actual: MoneyConfigKeys::PAYOUT_SCHEMA);
+		self::assertSame(expected: 'payout_callback_secret', actual: MoneyConfigKeys::PAYOUT_CALLBACK_SECRET_KEY);
+		self::assertSame(expected: 'notice_of_default_schema', actual: MoneyConfigKeys::NOTICE_OF_DEFAULT_SCHEMA);
 	}
 
 	/**
@@ -55,13 +55,13 @@ class MoneyConfigKeysTest extends TestCase {
 	 */
 	public function testEachCurrentKeyMapsToItsLegacyKey(): void {
 		self::assertSame(
-			[
+			expected: [
 				'accruing_amount_schema'   => 'dwangsom_berekening_schema',
 				'payout_schema'            => 'dwangsom_uitbetaling_schema',
 				'payout_callback_secret'   => 'dwangsom_callback_secret',
 				'notice_of_default_schema' => 'ingebrekestelling_schema',
 			],
-			MoneyConfigKeys::LEGACY_KEYS
+			actual: MoneyConfigKeys::LEGACY_KEYS
 		);
 	}
 
@@ -73,7 +73,7 @@ class MoneyConfigKeysTest extends TestCase {
 	public function testLegacyKeysAreDistinctFromCurrentOnes(): void {
 		$legacy = array_values(MoneyConfigKeys::LEGACY_KEYS);
 
-		self::assertCount(count($legacy), array_unique($legacy));
-		self::assertSame([], array_intersect($legacy, array_keys(MoneyConfigKeys::LEGACY_KEYS)));
+		self::assertCount(expectedCount: count($legacy), haystack: array_unique($legacy));
+		self::assertSame(expected: [], actual: array_intersect($legacy, array_keys(MoneyConfigKeys::LEGACY_KEYS)));
 	}
 }
