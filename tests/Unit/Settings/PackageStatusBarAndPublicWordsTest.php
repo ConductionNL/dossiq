@@ -115,7 +115,7 @@ class PackageStatusBarAndPublicWordsTest extends TestCase {
 			);
 		}
 
-		self::assertGreaterThan(expected: 0, actual: $found, message: 'the package ships a Beoordeling status');
+		self::assertGreaterThan(0, actual: $found, message: 'the package ships a Beoordeling status');
 	}//end testAssessmentTellsTheApplicantADecisionFollows()
 
 	/**

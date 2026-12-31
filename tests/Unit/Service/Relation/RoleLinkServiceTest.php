@@ -40,18 +40,18 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Relation\RoleLinkService
- * @covers \OCA\Dossiq\Service\Relation\RoleLinkDefinition
- * @covers \OCA\Dossiq\Service\Relation\RoleLinkDefinitionReader
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\Support\CaseRegisterReads
- * @uses \OCA\Dossiq\Service\Relation\RoleLinkRegister
- * @uses \OCA\Dossiq\Service\Relation\RoleLinkRequest
- * @uses \OCA\Dossiq\Service\Relation\RoleLinkScope
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Relation\RoleLinkService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Relation\RoleLinkDefinition::class)]
+#[CoversClass(\OCA\Dossiq\Service\Relation\RoleLinkDefinitionReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseRegisterReads::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\RoleLinkRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\RoleLinkRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\RoleLinkScope::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class RoleLinkServiceTest extends TestCase {
 
 	/**
@@ -387,7 +387,7 @@ class RoleLinkServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAUserTheSystemRegistersTheRecord(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -399,7 +399,7 @@ class RoleLinkServiceTest extends TestCase {
 				default            => '',
 			}
 		);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$this->relations->method('addRelation')->willReturn(['ok' => true]);
 		$service = new RoleLinkService(settingsService: $settings, relations: $this->relations, userSession: $session);

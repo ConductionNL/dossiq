@@ -37,16 +37,16 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\RenameDutchDeadlineColumns;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\Dossiq\Repair\RenameDutchDeadlineColumns
- * @covers \OCA\Dossiq\Repair\Support\ReadsRegisterShards
- * @covers \OCA\Dossiq\Repair\Support\ListsOpenRegisterTables
- */
+#[CoversClass(\OCA\Dossiq\Repair\RenameDutchDeadlineColumns::class)]
+#[CoversTrait(\OCA\Dossiq\Repair\Support\ReadsRegisterShards::class)]
+#[CoversTrait(\OCA\Dossiq\Repair\Support\ListsOpenRegisterTables::class)]
 class RenameDutchDeadlineColumnsTest extends TestCase {
 	// PHPUnit assertions take positional ($actual, $expected) arguments; the
 	// custom named-parameter sniff does not apply to them.

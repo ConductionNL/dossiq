@@ -31,14 +31,14 @@ use OCA\Dossiq\Kernel\Contracts\CaseSharingServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The public, token-authenticated transfer answer and remote activity stream.
- *
- * @covers \OCA\Dossiq\Controller\CaseFederationController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseFederationController::class)]
 class CaseFederationControllerCoverageTest extends TestCase {
 
 	/**
@@ -75,15 +75,15 @@ class CaseFederationControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->collab = $this->createMock(originalClassName: CaseCollaborationServiceInterface::class);
-		$this->tokens = $this->createMock(originalClassName: FederatedTokenCalls::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->collab = $this->createMock(CaseCollaborationServiceInterface::class);
+		$this->tokens = $this->createMock(FederatedTokenCalls::class);
+		$this->request = $this->createMock(IRequest::class);
 
 		$this->controller = new CaseFederationController(
 			request: $this->request,
-			caseSharingService: $this->createMock(originalClassName: CaseSharingServiceInterface::class),
+			caseSharingService: $this->createMock(CaseSharingServiceInterface::class),
 			collabService: $this->collab,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			tokens: $this->tokens,
 		);
 	}//end setUp()

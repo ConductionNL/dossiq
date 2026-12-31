@@ -29,15 +29,16 @@ use OCA\Dossiq\Service\Setup\CaseTypePackageChoice;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\Dossiq\Controller\StorePackageController
  *
  * @spec openspec/specs/dossiq-store-surface/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\StorePackageController::class)]
 class StorePackageControllerTest extends TestCase {
 
 	/**
@@ -61,8 +62,8 @@ class StorePackageControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->choice = $this->createMock(originalClassName: CaseTypePackageChoice::class);
-		$this->controller = new StorePackageController(request: $this->createMock(originalClassName: IRequest::class), choice: $this->choice);
+		$this->choice = $this->createMock(CaseTypePackageChoice::class);
+		$this->controller = new StorePackageController(request: $this->createMock(IRequest::class), choice: $this->choice);
 	}//end setUp()
 
 	/**

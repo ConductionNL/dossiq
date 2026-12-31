@@ -27,28 +27,34 @@ namespace OCA\Dossiq\Tests\Unit\BackgroundJob;
 use OCA\Dossiq\BackgroundJob\EmployeeComplaintAlertJob;
 use OCA\Dossiq\Service\Complaint\EmployeeComplaintAlert;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The daily job runs the employee complaint threshold alert.
- *
- * @covers \OCA\Dossiq\BackgroundJob\EmployeeComplaintAlertJob
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\EmployeeComplaintAlertJob::class)]
 class EmployeeComplaintAlertJobTest extends TestCase {
 
 	/**
-	 * The job runs daily and runs the alert each run.
+	 * The job runs daily and runs the alert each run, keyed with the instance secret.
 	 *
 	 * @return void
 	 */
 	public function testRunsDailyAndRunsTheAlert(): void {
-		$alert = $this->createMock(originalClassName: EmployeeComplaintAlert::class);
-		$alert->expects($this->once())->method('run');
+		$alert = $this->createMock(EmployeeComplaintAlert::class);
+		$alert->expects($this->once())->method('run')->with('instance-secret');
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValueString')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => ['secret' => 'instance-secret'][$key] ?? $default
+		);
 
 		$job = new EmployeeComplaintAlertJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			alert: $alert
+			time: $this->createMock(ITimeFactory::class),
+			alert: $alert,
+			config: $config
 		);
 		(new ReflectionMethod(objectOrMethod: $job, method: 'run'))->invoke($job, null);
 

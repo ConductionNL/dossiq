@@ -19,13 +19,13 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetterChainReader;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\CaseDecisionLetterChainController
- * @uses \OCA\Dossiq\Exception\RefusedException
- */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseDecisionLetterChainController::class)]
 class CaseDecisionLetterChainControllerTest extends TestCase {
 
 	/**
@@ -42,7 +42,7 @@ class CaseDecisionLetterChainControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->reader = $this->createMock(originalClassName: DecisionLetterChainReader::class);
+		$this->reader = $this->createMock(DecisionLetterChainReader::class);
 	}//end setUp()
 
 	/**
@@ -53,7 +53,7 @@ class CaseDecisionLetterChainControllerTest extends TestCase {
 	private function controller(): CaseDecisionLetterChainController {
 		return new CaseDecisionLetterChainController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			chain: $this->reader,
 		);
 	}//end controller()

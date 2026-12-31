@@ -61,21 +61,21 @@ trait MakesCaseDateNormaliser {
 	 * @return CaseDateNormaliser
 	 */
 	private function caseDates(string $zone = 'Europe/Amsterdam', ?ITimeFactory $clock = null): CaseDateNormaliser {
-		$context = $this->createMock(originalClassName: TenantContext::class);
+		$context = $this->createMock(TenantContext::class);
 		$context->method('isBound')->willReturn(true);
 		$context->method('getTenantId')->willReturn('tenant-under-test');
 
-		$configuration = $this->createMock(originalClassName: TenantConfigurationService::class);
+		$configuration = $this->createMock(TenantConfigurationService::class);
 		$configuration->method('getConfig')->willReturn(['timezone' => $zone]);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 
 		return new CaseDateNormaliser(
 			tenantContext: $context,
 			tenantConfiguration: $configuration,
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			time: ($clock ?? $this->liveClock()),
 		);
 	}//end caseDates()
@@ -109,7 +109,7 @@ trait MakesCaseDateNormaliser {
 	private function clockFixedAt(string $instant): ITimeFactory {
 		$frozen = new DateTimeImmutable($instant);
 
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('now')->willReturn($frozen);
 		$clock->method('getTime')->willReturn($frozen->getTimestamp());
 
@@ -122,7 +122,7 @@ trait MakesCaseDateNormaliser {
 	 * @return ITimeFactory
 	 */
 	private function liveClock(): ITimeFactory {
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('now')->willReturnCallback(static fn (): DateTimeImmutable => new DateTimeImmutable('now'));
 		$clock->method('getTime')->willReturnCallback(static fn (): int => time());
 

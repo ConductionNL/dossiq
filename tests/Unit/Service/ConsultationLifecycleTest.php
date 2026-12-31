@@ -39,24 +39,29 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the ConsultationService lifecycle paths.
  *
- * @covers \OCA\Dossiq\Service\ConsultationService
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationRecords
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationRepository
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationTerms
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses   \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligationSettlement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
 class ConsultationLifecycleTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -435,9 +440,8 @@ class ConsultationLifecycleTest extends TestCase {
 	 * @param string $message The expected refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider requiredFields
 	 */
+	#[DataProvider('requiredFields')]
 	public function testARequiredFieldIsEnforced(string $field, string $message): void {
 		$store = $this->store(saved: ['id' => 'con-5']);
 		$this->expectExceptionMessage($message);
@@ -498,8 +502,8 @@ class ConsultationLifecycleTest extends TestCase {
 		$last = end($store->patches)[1];
 		self::assertSame('Rookmelders plaatsen', $last['terms']);
 		self::assertSame('positief_with_terms', $last['advice']);
-		self::assertSame('advice_uitgebracht', $last['status']);
-		self::assertSame(['id' => 'con-1', 'advice' => 'positief_with_terms', 'status' => 'advice_uitgebracht'], $result);
+		self::assertSame('advice_given', $last['status']);
+		self::assertSame(['id' => 'con-1', 'advice' => 'positief_with_terms', 'status' => 'advice_given'], $result);
 	}//end testAnAnswerKeepsItsTerms()
 
 	/**

@@ -29,31 +29,31 @@ use OCA\Dossiq\Listener\ObjectionAdviceRequestedListener;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Listener\ObjectionAdviceRequestedListener
- * @covers \OCA\Dossiq\Listener\Support\ObjectUpdatePayload
- * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
- * @covers \OCA\Dossiq\Listener\Support\ActsOnStatusEntry
- *
- * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
- * @uses \OCA\Dossiq\Service\Audit\RecordEntryTrail
- * @uses \OCA\Dossiq\Service\Audit\EntryNotWrittenException
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
- * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
- * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
- * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
- */
+#[CoversClass(\OCA\Dossiq\Listener\ObjectionAdviceRequestedListener::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ActsOnStatusEntry::class)]
+#[UsesClass(\OCA\Dossiq\Service\Objection\AdvisoryCommitteeService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryTrail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\EntryNotWrittenException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SerialisedObject::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryCommand::class)]
 class ObjectionAdviceRequestedListenerTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->startBezwaarStore();
-		$this->store->seed('bezwaaradviescommissie', 'committee-1', ['active' => true]);
+		$this->store->seed('objectionAdvisoryCommittee', 'committee-1', ['active' => true]);
 	}
 
 	/**

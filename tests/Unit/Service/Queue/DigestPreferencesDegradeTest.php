@@ -32,12 +32,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The seam degrades to the default; the hour is clamped; last-sent reads empty on failure.
  *
- * @covers \OCA\Dossiq\Service\Queue\DigestPreferences
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\DigestPreferences::class)]
 class DigestPreferencesDegradeTest extends TestCase {
 
 	/** @var IUserConfig&MockObject */

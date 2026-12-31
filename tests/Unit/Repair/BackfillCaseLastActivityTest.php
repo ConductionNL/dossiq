@@ -142,7 +142,7 @@ final class BackfillCaseLastActivityTest extends TestCase {
 	 * @return array<int, string> The lines written to the upgrade output.
 	 */
 	private function runOver(object $store): array {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => [
@@ -151,7 +151,7 @@ final class BackfillCaseLastActivityTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -163,7 +163,7 @@ final class BackfillCaseLastActivityTest extends TestCase {
 		);
 
 		$lines = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			static function (string $line) use (&$lines): void {
 				$lines[] = $line;
@@ -174,7 +174,7 @@ final class BackfillCaseLastActivityTest extends TestCase {
 			settingsService: $settings,
 			appConfig: $appConfig,
 			dates: $this->caseDatesFrozenAt(instant: '2026-10-29T12:00:00+00:00', zone: 'UTC'),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$step->run($output);
 
@@ -332,17 +332,17 @@ final class BackfillCaseLastActivityTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterTheStepIsSkipped(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('lastActivityAt backfill: OpenRegister or the case schema is not available, skipped.');
 
 		$step = new BackfillCaseLastActivity(
 			settingsService: $settings,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			dates: $this->caseDatesFrozenAt(instant: '2026-10-29T12:00:00+00:00', zone: 'UTC'),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$step->run($output);
 	}//end testWithoutOpenRegisterTheStepIsSkipped()

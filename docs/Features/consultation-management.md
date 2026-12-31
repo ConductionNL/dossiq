@@ -11,13 +11,12 @@ A consultation is a mini-case linked to a parent case, with its own lifecycle, a
 | Schema | Purpose |
 |---|---|
 | `consultation` | The consultation request entity (`ADV-{year}-{seq}`) |
-| `adviceResponse` | Structured advice response with formal conclusion |
 | `advisoryBody` | Registry of departments and external advisory bodies |
 
 ## Consultation Lifecycle
 
 ```
-open → ontvangen → in_behandeling → advies_uitgebracht → afgesloten
+open → ontvangen → in_behandeling → advice_given → afgesloten
                                     ↘
                               ingetrokken (side branch)
 ```
@@ -88,7 +87,7 @@ Webhook contract for the email fanout (called by Dossiq on consultation create f
 
 ## Mandatory Gates
 
-`ConsultationService::getBlockingConsultations(zaakId)` returns mandatory consultations not yet in `advies_uitgebracht` or `afgesloten`. The MilestoneController uses this to block case progression:
+`ConsultationService::getBlockingConsultations(zaakId)` returns mandatory consultations not yet in `advice_given` or `afgesloten`. The MilestoneController uses this to block case progression:
 
 > "Verplicht advies '`{subject}`' is nog niet ontvangen"
 

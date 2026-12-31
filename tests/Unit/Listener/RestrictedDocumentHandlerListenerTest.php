@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
 
 /**
  * Unit tests for the restricted-document reader refresh on reassignment.
- *
- * @covers \OCA\Dossiq\Listener\RestrictedDocumentHandlerListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\RestrictedDocumentHandlerListener::class)]
 class RestrictedDocumentHandlerListenerTest extends TestCase {
 
 	/**

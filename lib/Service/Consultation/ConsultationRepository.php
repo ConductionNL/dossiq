@@ -40,6 +40,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Consultation;
 
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Service\Advice\ConsultationTaskListing;
 use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\Obligations\DeclaredObligationBlocks;
 use OCA\Dossiq\Service\SettingsService;
@@ -75,12 +76,14 @@ class ConsultationRepository {
 	 * @param LoggerInterface             $logger          Logger
 	 * @param ConsultationTaskReader|null   $taskReader      The case's consultations from their tasks (advice-onto-task 4.3).
 	 * @param DeclaredObligationBlocks|null $declaredBlocks  What the case type declares an obligation blocks (case-type-advice-types 4.1).
+	 * @param ConsultationTaskListing|null  $taskListing     The waiting consultations from their tasks (advice-onto-task 4.10d).
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
 		private readonly ?ConsultationTaskReader $taskReader = null,
 		private readonly ?DeclaredObligationBlocks $declaredBlocks = null,
+		private readonly ?ConsultationTaskListing $taskListing = null,
 	) {
 		$this->rows = new ConfiguredSchemaRows(settingsService: $settingsService);
 	}//end __construct()
@@ -155,6 +158,19 @@ class ConsultationRepository {
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 */
 	public function getConsultation(string $consultationId): ?array {
+		return ($this->findRow(consultationId: $consultationId) ?? $this->taskReader?->consultationById(consultationId: $consultationId));
+	}//end getConsultation()
+
+	/**
+	 * The consultation's own row, or null when it has none (a task-only consultation) or OpenRegister cannot be read.
+	 *
+	 * @param string $consultationId The consultation UUID
+	 *
+	 * @return array<string, mixed>|null The row, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function findRow(string $consultationId): ?array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
 			return null;
@@ -170,13 +186,8 @@ class ConsultationRepository {
 		// Past the caller's read rules: every caller is behind
 		// ConsultationAccessGuard (aanvrager, assignee or admin) or a system
 		// path, and the assignee is often outside the row's organisation.
-		return $this->findObjectAsArrayUnscoped(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			id: $consultationId,
-		);
-	}//end getConsultation()
+		return $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $consultationId);
+	}//end findRow()
 
 	/**
 	 * The case number (identifier) of a case, or an empty string when it cannot be read.
@@ -237,32 +248,51 @@ class ConsultationRepository {
 	}//end deleteConsultation()
 
 	/**
-	 * Get overdue consultations (past deadline with open/in_behandeling status).
+	 * Delete a consultation whose advice Decision could not be raised, without throwing.
+	 *
+	 * @param string $consultationId The saved consultation's id.
+	 *
+	 * @return bool True when no row is left behind.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#scenario-a-refused-consultation-writes-nothing
+	 */
+	public function withdrawRefused(string $consultationId): bool {
+		if ($consultationId === '') {
+			return true;
+		}
+
+		try {
+			return $this->deleteConsultation(consultationId: $consultationId);
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'Dossiq: could not delete the refused consultation ' . $consultationId . ': ' . $e->getMessage(),
+				['app' => AppIdentity::APP_ID],
+			);
+
+			return false;
+		}
+	}//end withdrawRefused()
+
+	/**
+	 * Get overdue consultations (past deadline, still waiting for their answer).
+	 *
+	 * Read from the advice tasks when `advice_store` is `task`, where no
+	 * consultation row is written; from the rows otherwise or when the engine
+	 * cannot be asked (advice-onto-task 4.10d).
 	 *
 	 * @return array<int, array<string, mixed>> List of overdue consultations
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-department-reports-read-the-store-the-setting-names-req-adv-task-06
 	 */
 	public function getOverdueConsultations(): array {
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			return [];
-		}
-
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('consultation_schema');
-
-		if (empty($register) === true || empty($schema) === true) {
-			return [];
-		}
-
-		$all = $this->getWaitingConsultations();
-		$today = date('Y-m-d');
+		$waiting = ($this->taskListing?->waiting() ?? $this->getWaitingConsultations());
+		$today   = date('Y-m-d');
 		$overdue = [];
 
-		foreach ($all as $consultation) {
-			$deadline = $consultation['latestResponseDate'] ?? '';
-			if ($deadline !== '' && $deadline < $today) {
+		foreach ($waiting as $consultation) {
+			$deadline = (string)($consultation['latestResponseDate'] ?? '');
+			if ($deadline !== '' && substr($deadline, 0, 10) < $today) {
 				$overdue[] = $consultation;
 			}
 		}
@@ -338,6 +368,8 @@ class ConsultationRepository {
 	 * filter found nothing and every request was numbered 0001 (dossiq NOTE
 	 * cov-newman-5, 10 Dec). The read is past the caller's read rules (within
 	 * the organisation), since a number seen by one user only would repeat.
+	 * The highest number given out is kept in the app config (`consultation_sequence_{year}`),
+	 * so a consultation filed only as a task, with no row, is still counted.
 	 *
 	 * @param object $objectService The OpenRegister object service
 	 * @param string $register The register slug
@@ -358,10 +390,28 @@ class ConsultationRepository {
 			filters: ['_limit' => 10000]
 		);
 
-		$maxSeq = self::maxSequence(existing: $existing, prefix: $prefix);
+		$next = $this->takeSequence(year: $year, rowMax: self::maxSequence(existing: $existing, prefix: $prefix));
 
-		return $prefix . str_pad((string)($maxSeq + 1), 4, '0', STR_PAD_LEFT);
+		return $prefix . str_pad((string)$next, 4, '0', STR_PAD_LEFT);
 	}//end nextConsultationNumber()
+
+	/**
+	 * The next sequence of the year: one above the larger of the rows' highest and the last number given out.
+	 *
+	 * The last number is kept in the app config, so a consultation filed only as a task, with no row, is still counted.
+	 *
+	 * @param integer $year   The year.
+	 * @param integer $rowMax The highest sequence among the stored rows.
+	 *
+	 * @return integer The sequence, already kept as the last given out.
+	 */
+	private function takeSequence(int $year, int $rowMax): int {
+		$key = 'consultation_sequence_' . $year;
+		$next = (max($rowMax, (int)$this->settingsService->getConfigValue($key, '0')) + 1);
+		$this->settingsService->setConfigValue($key, (string)$next);
+
+		return $next;
+	}//end takeSequence()
 
 	/**
 	 * The highest sequence number among this year's consultation numbers.
@@ -385,4 +435,30 @@ class ConsultationRepository {
 
 		return $maxSeq;
 	}//end maxSequence()
+
+	/**
+	 * Patch fields onto a consultation row, past the caller's read rules.
+	 *
+	 * @param string               $consultationId The consultation UUID.
+	 * @param array<string, mixed> $changes        The fields to write.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When OpenRegister is not available.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 */
+	public function patchRow(string $consultationId, array $changes): void {
+		$objectService = $this->settingsService->getObjectService();
+		if ($objectService === null) {
+			throw new RuntimeException('OpenRegister is not available');
+		}
+
+		$this->patchObjectAsArrayUnscoped(
+			objectService: $objectService,
+			target: [$this->settingsService->getConfigValue('register'), $this->settingsService->getConfigValue('consultation_schema')],
+			id: $consultationId,
+			changes: $changes
+		);
+	}//end patchRow()
 }//end class

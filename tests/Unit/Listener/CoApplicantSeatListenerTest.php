@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,9 +36,8 @@ use RuntimeException;
 
 /**
  * Tests for CoApplicantSeatListener.
- *
- * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
  */
+#[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
 class CoApplicantSeatListenerTest extends TestCase {
 
 	private const CASE_SCHEMA = 'case-schema-id';
@@ -62,8 +62,8 @@ class CoApplicantSeatListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->seats  = $this->createMock(originalClassName: CoApplicantSeat::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->seats  = $this->createMock(CoApplicantSeat::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -72,7 +72,7 @@ class CoApplicantSeatListenerTest extends TestCase {
 	 * @return CoApplicantSeatListener
 	 */
 	private function listener(): CoApplicantSeatListener {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['case_schema' => self::CASE_SCHEMA, 'register' => 'dossiq'][$key] ?? ''
 		);

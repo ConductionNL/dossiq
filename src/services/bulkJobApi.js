@@ -72,7 +72,7 @@ export async function previewBulkJob({
  * @spec openspec/specs/case-management/spec.md
  */
 export function readRefusal(error) {
-	const body = (error && error.response && error.response.data) || {}
+	const body = error?.response?.data || {}
 
 	return {
 		reason: String(body.reason || ''),

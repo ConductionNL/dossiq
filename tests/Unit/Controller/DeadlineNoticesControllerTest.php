@@ -57,8 +57,8 @@ class DeadlineNoticesControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->audience    = $this->createMock(originalClassName: ReportingAudience::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->audience    = $this->createMock(ReportingAudience::class);
 		$this->audience->method('isInAudience')->willReturn(true);
 	}//end setUp()
 
@@ -73,7 +73,7 @@ class DeadlineNoticesControllerTest extends TestCase {
 	 */
 	public function testNoticesAnswersTheNoticesByCase(): void {
 		$this->signIn();
-		$rows = $this->createMock(originalClassName: NoticeOfDefaultRows::class);
+		$rows = $this->createMock(NoticeOfDefaultRows::class);
 		$rows->expects($this->once())->method('list')->willReturn(['notices' => [['caseLabel' => '2026-4863 Kapvergunning Parkstraat']]]);
 
 		$response = $this->controller(rows: $rows)->notices();
@@ -88,7 +88,7 @@ class DeadlineNoticesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoticesRefusesAnAnonymousCaller(): void {
-		$rows = $this->createMock(originalClassName: NoticeOfDefaultRows::class);
+		$rows = $this->createMock(NoticeOfDefaultRows::class);
 		$rows->expects($this->never())->method('list');
 		$this->userSession->method('getUser')->willReturn(null);
 
@@ -102,9 +102,9 @@ class DeadlineNoticesControllerTest extends TestCase {
 	 */
 	public function testNoticesRefusesACallerOutsideTheAudience(): void {
 		$this->signIn();
-		$this->audience = $this->createMock(originalClassName: ReportingAudience::class);
+		$this->audience = $this->createMock(ReportingAudience::class);
 		$this->audience->method('isInAudience')->willReturn(false);
-		$rows = $this->createMock(originalClassName: NoticeOfDefaultRows::class);
+		$rows = $this->createMock(NoticeOfDefaultRows::class);
 		$rows->expects($this->never())->method('list');
 
 		$response = $this->controller(rows: $rows)->notices();
@@ -131,7 +131,7 @@ class DeadlineNoticesControllerTest extends TestCase {
 	 */
 	public function testNoticesMasksAReadFailure(): void {
 		$this->signIn();
-		$rows = $this->createMock(originalClassName: NoticeOfDefaultRows::class);
+		$rows = $this->createMock(NoticeOfDefaultRows::class);
 		$rows->method('list')->willThrowException(new RuntimeException(message: 'register offline'));
 
 		$response = $this->controller(rows: $rows)->notices();
@@ -146,7 +146,7 @@ class DeadlineNoticesControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -161,9 +161,9 @@ class DeadlineNoticesControllerTest extends TestCase {
 	private function controller(?NoticeOfDefaultRows $rows): DeadlineNoticesController {
 		return new DeadlineNoticesController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $this->userSession,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			audience: $this->audience,
 			notices: $rows,
 		);

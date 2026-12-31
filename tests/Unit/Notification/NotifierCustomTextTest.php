@@ -64,7 +64,7 @@ final class NotifierCustomTextTest extends TestCase {
 	 * @return Notifier
 	 */
 	private function notifier(bool $withConfig = true): Notifier {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static function (string $text, array $params = []): string {
 				if ($params === []) {
@@ -74,9 +74,9 @@ final class NotifierCustomTextTest extends TestCase {
 				return vsprintf(format: $text, values: $params);
 			}
 		);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->method('get')->willReturn($l10n);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('imagePath')->willReturn('/img/app-dark.svg');
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://cloud.example.com'.$path);
 
@@ -84,7 +84,7 @@ final class NotifierCustomTextTest extends TestCase {
 			return new Notifier(l10nFactory: $factory, urlGenerator: $urls);
 		}
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {
 				$this->assertSame(expected: Application::APP_ID, actual: $app);
@@ -106,7 +106,7 @@ final class NotifierCustomTextTest extends TestCase {
 	 */
 	private function prepare(Notifier $notifier, string $subject, array $parameters = []): array {
 		$parsed       = ['', ''];
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		$notification->method('getApp')->willReturn(Application::APP_ID);
 		$notification->method('getSubject')->willReturn($subject);
 		$notification->method('getSubjectParameters')->willReturn($parameters);

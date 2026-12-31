@@ -37,18 +37,20 @@ use OCP\Mail\IMessage;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for bounces that cannot be sent, or go without the original.
  *
- * @covers \OCA\Dossiq\Service\Email\BounceAction
- * @uses \OCA\Dossiq\Service\Email\AuthenticationVerdict
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
- * @uses \OCA\Dossiq\Service\Email\Bounce
- * @uses \OCA\Dossiq\Service\Email\BounceSender
- * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\BounceAction::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\AuthenticationVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Bounce::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\BounceSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
 class BounceActionFailuresTest extends TestCase {
 
 	/**
@@ -156,7 +158,7 @@ class BounceActionFailuresTest extends TestCase {
 		$log = $this->createMock(IntakeLog::class);
 		$log->method('record')->willReturnCallback(
 			function (...$arguments): string {
-				$this->reasons[] = $arguments['reason'] ?? $arguments[4];
+				$this->reasons[] = ($arguments['placed'] ?? $arguments[1])['reason'];
 				return 'entry-1';
 			}
 		);
@@ -182,11 +184,13 @@ class BounceActionFailuresTest extends TestCase {
 			accountId: 7,
 			mailbox: 'INBOX',
 			uid: 12,
-			messageId: 'm-1',
-			subject: 'Aanvraag',
-			from: 'aanvrager@voorbeeld.nl',
-			sentAt: $sentAt,
-			source: $source,
+			fields: [
+				'messageId' => 'm-1',
+				'subject' => 'Aanvraag',
+				'from' => 'aanvrager@voorbeeld.nl',
+				'sentAt' => $sentAt,
+				'source' => $source,
+			],
 		);
 	}//end message()
 }//end class

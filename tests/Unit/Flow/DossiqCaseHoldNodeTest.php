@@ -45,13 +45,13 @@ class DossiqCaseHoldNodeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->holds = $this->createMock(originalClassName: CaseHoldActs::class);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->holds = $this->createMock(CaseHoldActs::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$this->node = new DossiqCaseHoldNode(
 			holds: $this->holds,
 			l10n: $l10n,
-			urls: $this->createMock(originalClassName: IURLGenerator::class),
+			urls: $this->createMock(IURLGenerator::class),
 		);
 	}//end setUp()
 

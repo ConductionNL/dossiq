@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Unit\Listener\DeliveryObjectServiceStub;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,10 +42,9 @@ require_once __DIR__ . '/../DeliveryConcludedListenerTest.php';
 
 /**
  * Unit tests for PublicationDeliveryProjection.
- *
- * @covers \OCA\Dossiq\Listener\Support\PublicationDeliveryProjection
- * @covers \OCA\Dossiq\Listener\Support\ConcludedDelivery
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\PublicationDeliveryProjection::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\ConcludedDelivery::class)]
 class PublicationDeliveryProjectionTest extends TestCase {
 
 	/**
@@ -74,10 +74,10 @@ class PublicationDeliveryProjectionTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 		$this->settings->method('getConfigValue')->willReturnMap([['register', '', 'reg-1'], ['case_schema', '', 'case-1']]);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->objects = $this->createMock(originalClassName: DeliveryObjectServiceStub::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->objects = $this->createMock(DeliveryObjectServiceStub::class);
 	}//end setUp()
 
 	/**

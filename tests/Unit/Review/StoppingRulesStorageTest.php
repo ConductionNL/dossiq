@@ -24,6 +24,9 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Review\DocumentRelevance;
 use OCA\Dossiq\Review\StoppingRules;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,14 +34,14 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Review\StoppingRules
- * @uses \OCA\Dossiq\Review\DocumentRelevance
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Exception\RefusedException
  *
  * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\StoppingRules::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class StoppingRulesStorageTest extends TestCase {
 
 	/**
@@ -103,7 +106,7 @@ class StoppingRulesStorageTest extends TestCase {
 			settingsService: $settings,
 			reviews: new DocumentRelevance(settingsService: $settings, logger: $this->logger),
 			logger: $this->logger,
-			writes: $this->createMock(originalClassName: \OCA\Dossiq\Review\ReviewWrites::class)
+			writes: $this->createMock(\OCA\Dossiq\Review\ReviewWrites::class)
 		);
 	}//end rules()
 

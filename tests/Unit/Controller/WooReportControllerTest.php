@@ -40,26 +40,28 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The throughput route through the real switches, report and read log, over an in-memory register.
  *
- * @covers \OCA\Dossiq\Controller\WooReportController
- * @covers \OCA\Dossiq\Disclosure\DisclosureReportSwitches
- * @covers \OCA\Dossiq\Disclosure\DisclosureThroughputReport
- * @covers \OCA\Dossiq\Disclosure\DisclosureReportReadLog
- * @covers \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Csv\CsvWriter
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses \OCA\Dossiq\Disclosure\ReportPeriod
  *
  * @spec openspec/specs/woo-review-reports/spec.md
- * @uses \OCA\Dossiq\Controller\Support\RecordedReportRead
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Controller\WooReportController::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureThroughputReport::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportReadLog::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Csv\CsvWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\ReportPeriod::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\RecordedReportRead::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class WooReportControllerTest extends TestCase {
 
 	use MakesCaseDateNormaliser;
@@ -198,7 +200,7 @@ class WooReportControllerTest extends TestCase {
 			throughputReport: $report,
 			reads: new RecordedReportRead(
 				report: $report,
-				readLog: new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+				readLog: new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(LoggerInterface::class)),
 				dates: $this->caseDates(),
 			),
 			userSession: $session,
@@ -269,21 +271,6 @@ class WooReportControllerTest extends TestCase {
 	public function testSignedOutAnswers401(): void {
 		$this->assertSame(401, $this->controller(uid: null, params: [])->throughput()->getStatus());
 	}//end testSignedOutAnswers401()
-
-	/**
-	 * The old throughput path answers as throughput() does, audit row included, and refuses the signed-out caller.
-	 *
-	 * @return void
-	 */
-	public function testTheLegacyThroughputPathAnswersTheSame(): void {
-		$response = $this->controller(uid: 'lead', params: ['case' => 'case-x'])->throughputLegacyPath();
-
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: ['case' => 'case-x'], actual: $response->getData()['scope']);
-		$this->assertCount(expectedCount: 2, haystack: $response->getData()['rows']);
-		$this->assertCount(expectedCount: 1, haystack: $this->trail->rows);
-		$this->assertSame(expected: 401, actual: $this->controller(uid: null, params: [])->throughputLegacyPath()->getStatus());
-	}//end testTheLegacyThroughputPathAnswersTheSame()
 
 	/**
 	 * A member reads the scenario rows, and the read is on the case's audit trail with reader, time and scope.
@@ -387,7 +374,7 @@ class WooReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCsvLinkNeedsNoCsrfToken(): void {
-		foreach (['throughput', 'throughputLegacyPath'] as $method) {
+		foreach (['throughput'] as $method) {
 			$attributes = (new \ReflectionMethod(WooReportController::class, $method))->getAttributes(NoCSRFRequired::class);
 			$this->assertCount(
 				expectedCount: 1,

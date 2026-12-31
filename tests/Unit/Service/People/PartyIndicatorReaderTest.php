@@ -31,10 +31,9 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\People\PartyIndicatorReader
- */
+#[CoversClass(\OCA\Dossiq\Service\People\PartyIndicatorReader::class)]
 class PartyIndicatorReaderTest extends TestCase {
 
 	/**
@@ -57,7 +56,7 @@ class PartyIndicatorReaderTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -128,7 +127,7 @@ class PartyIndicatorReaderTest extends TestCase {
 	 * @return PartyIndicatorReader
 	 */
 	private function reader(?object $guard): PartyIndicatorReader {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->with(self::GUARD)->willReturn($guard);
 
 		return new PartyIndicatorReader(settingsService: $settings, logger: $this->logger);

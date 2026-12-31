@@ -3,7 +3,7 @@
 /**
  * DecisionValidator tests
  *
- * Pins every draft-time and publication-time refusal of a bezwaarDecision
+ * Pins every draft-time and publication-time refusal of a objectionDecision
  * payload, with its exact message, and the payloads that pass.
  *
  * @category Tests
@@ -26,12 +26,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 
 use OCA\Dossiq\Service\Objection\DecisionValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Objection\DecisionValidator
- */
+#[CoversClass(\OCA\Dossiq\Service\Objection\DecisionValidator::class)]
 final class DecisionValidatorTest extends TestCase {
 
 	/**
@@ -94,9 +94,8 @@ final class DecisionValidatorTest extends TestCase {
 	 * @param string|null          $message The expected refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider drafts
 	 */
+	#[DataProvider('drafts')]
 	public function testDraftGuards(array $payload, ?string $message): void {
 		if ($message !== null) {
 			$this->expectException(RuntimeException::class);
@@ -186,9 +185,8 @@ final class DecisionValidatorTest extends TestCase {
 	 * @param string|null          $message  The expected refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider publications
 	 */
+	#[DataProvider('publications')]
 	public function testPublicationGuards(array $decision, ?string $message): void {
 		if ($message !== null) {
 			$this->expectException(RuntimeException::class);

@@ -34,13 +34,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Demo caseload gateway edges.
  *
- * @covers \OCA\Dossiq\Service\DemoCaseloadGateway
- * @uses   \OCA\Dossiq\Service\Support\NormalisesObjectRows
  */
+#[CoversClass(\OCA\Dossiq\Service\DemoCaseloadGateway::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\NormalisesObjectRows::class)]
 final class DemoCaseloadGatewayEdgesTest extends TestCase {
 
 	/**
@@ -86,10 +88,10 @@ final class DemoCaseloadGatewayEdgesTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->appManager = $this->createMock(IAppManager::class);
 
 		$this->gateway = new DemoCaseloadGateway(
 			appConfig: $this->appConfig,

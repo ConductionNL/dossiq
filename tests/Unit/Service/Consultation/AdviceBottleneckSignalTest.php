@@ -122,14 +122,14 @@ class AdviceBottleneckSignalTest extends TestCase {
 	 * @return AdviceBottleneckSignal&MockObject
 	 */
 	private function signal(?array $coordinators, array $signals): AdviceBottleneckSignal {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$group  = null;
 		if ($coordinators !== null) {
-			$group = $this->createMock(originalClassName: IGroup::class);
+			$group = $this->createMock(IGroup::class);
 			$group->method('getUsers')->willReturn(
 				array_map(
 					function (string $uid): IUser {
-						$user = $this->createMock(originalClassName: IUser::class);
+						$user = $this->createMock(IUser::class);
 						$user->method('getUID')->willReturn($uid);
 						return $user;
 					},
@@ -140,7 +140,7 @@ class AdviceBottleneckSignalTest extends TestCase {
 
 		$groups->method('get')->with(CaseRebindGate::COORDINATOR_GROUP)->willReturn($group);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -151,18 +151,18 @@ class AdviceBottleneckSignalTest extends TestCase {
 			}
 		);
 
-		$notifications = $this->createMock(originalClassName: INotificationManager::class);
+		$notifications = $this->createMock(INotificationManager::class);
 		$notifications->method('createNotification')->willReturnCallback(fn (): INotification => $this->notification());
 
 		$signal = $this->getMockBuilder(className: AdviceBottleneckSignal::class)
 			->setConstructorArgs(
 				[
-					$this->createMock(originalClassName: ConsultationRepository::class),
-					$this->createMock(originalClassName: ConsultationTerms::class),
-					$this->createMock(originalClassName: SettingsService::class),
-					new AdviceBottleneckNotice(groups: $groups, notifications: $notifications, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+					$this->createMock(ConsultationRepository::class),
+					$this->createMock(ConsultationTerms::class),
+					$this->createMock(SettingsService::class),
+					new AdviceBottleneckNotice(groups: $groups, notifications: $notifications, logger: $this->createMock(LoggerInterface::class)),
 					$appConfig,
-					$this->createMock(originalClassName: LoggerInterface::class),
+					$this->createMock(LoggerInterface::class),
 				]
 			)
 			->onlyMethods(['signals', 'arm'])
@@ -178,7 +178,7 @@ class AdviceBottleneckSignalTest extends TestCase {
 	 * @return INotification
 	 */
 	private function notification(): INotification {
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		$user         = '';
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();

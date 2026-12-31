@@ -66,7 +66,7 @@ class CaseRelatedFactsTest extends TestCase {
 	 * @return CaseRelatedFacts The service.
 	 */
 	private function facts(): CaseRelatedFacts {
-		$text = $this->createMock(originalClassName: TranslatedText::class);
+		$text = $this->createMock(TranslatedText::class);
 		$text->method('forReader')->willReturnCallback(
 			static function (mixed $value): string {
 				if (is_array($value) === true) {
@@ -78,7 +78,7 @@ class CaseRelatedFactsTest extends TestCase {
 		);
 
 		return new CaseRelatedFacts(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			settingsService: $this->createMock(SettingsService::class),
 			text: $text,
 		);
 	}//end facts()
@@ -146,6 +146,7 @@ class CaseRelatedFactsTest extends TestCase {
 
 		self::assertNull(actual: $this->facts()->factRow(fact: ['field' => 'gaatOver'], case: $bare, peers: static fn (): array => []));
 		self::assertSame(expected: 'Vergunningen', actual: CaseRelatedFacts::valueOf(case: $bare, name: 'afdeling'));
+		self::assertSame(expected: 'Fallback', actual: CaseRelatedFacts::valueOf(case: ['properties' => 'x', 'afdeling' => 'Fallback'], name: 'afdeling'));
 	}//end testAMissingFieldWritesNothing()
 
 	/**

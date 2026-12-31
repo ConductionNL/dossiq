@@ -46,6 +46,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use stdClass;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The `findAll()` and `saveObject()` signatures the tenant services call.
@@ -78,13 +80,10 @@ interface TenantEntityRowObjectServiceStub {
 	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): ObjectEntity;
 }
 
-/**
- * @covers \OCA\Dossiq\Service\TenantConfigurationService
- * @covers \OCA\Dossiq\Service\TenantBillingService
- *
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- * @uses \OCA\Dossiq\Service\Tenant\TenantBrandingSanitiser
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantConfigurationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\TenantBillingService::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\TenantBrandingSanitiser::class)]
 class TenantEntityRowReadsTest extends TestCase {
 	/**
 	 * The config every `findAll()` call received, in order.

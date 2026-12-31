@@ -136,30 +136,23 @@ class NotificatieService {
 	 * Finds all subscriptions matching the kanaal and delivers the
 	 * notification payload via HTTP POST to each callback URL.
 	 *
-	 * @param string $channel The channel name (e.g. 'zaken', 'documenten')
-	 * @param string $hoofdObject The main object URL
-	 * @param string $resource The resource name (e.g. 'case', 'status')
-	 * @param string $resourceUrl The resource URL
-	 * @param string $action The action ('create', 'update', 'destroy')
-	 * @param array $characteristics Optional filter attributes for matching
+	 * @param string               $channel         The channel name (e.g. 'zaken', 'documenten')
+	 * @param array<string, string> $target         What changed: `hoofdObject` (the main object URL),
+	 *                                              `resource` (the resource name, e.g. 'case', 'status')
+	 *                                              and `resourceUrl` (the resource URL).
+	 * @param string               $action          The action ('create', 'update', 'destroy')
+	 * @param array                $characteristics Optional filter attributes for matching
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	public function publish(
-		string $channel,
-		string $hoofdObject,
-		string $resource,
-		string $resourceUrl,
-		string $action,
-		array $characteristics = [],
-	): void {
+	public function publish(string $channel, array $target, string $action, array $characteristics = []): void {
 		$notification = [
 			'notificationChannel' => $channel,
-			'hoofdObject' => $hoofdObject,
-			'resource' => $resource,
-			'resourceUrl' => $resourceUrl,
+			'hoofdObject' => ($target['hoofdObject'] ?? ''),
+			'resource' => ($target['resource'] ?? ''),
+			'resourceUrl' => ($target['resourceUrl'] ?? ''),
 			'action' => $action,
 			'aanmaakdatum' => (new DateTime())->format('c'),
 			'kenmerken' => $characteristics,

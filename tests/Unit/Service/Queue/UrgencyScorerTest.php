@@ -29,18 +29,19 @@ use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The urgency score of one item, asked of the scorer itself.
  *
- * @covers \OCA\Dossiq\Service\Queue\UrgencyScorer
- * @uses \OCA\Dossiq\Service\Queue\UrgencyProfile
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Queue\UrgencyScoreRun
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\UrgencyScorer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyProfile::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyScoreRun::class)]
 class UrgencyScorerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -59,7 +60,7 @@ class UrgencyScorerTest extends TestCase {
 	 * @return UrgencyScorer
 	 */
 	private function scorer(?WorkingDayRoll $calendar = null): UrgencyScorer {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message): void {
 				$this->warnings[] = $message;
@@ -100,6 +101,31 @@ class UrgencyScorerTest extends TestCase {
 			actual: array_slice($scorer->scoreItem(null, 'low', null, $this->monday()), 0, 2)
 		);
 	}//end testTheTierFollowsTheWorkingDaysLeft()
+
+	/**
+	 * A warning threshold below the critical one is lifted to it, so the warning band is empty:
+	 * an item inside the critical threshold is critical, and the next one skips warning.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md#warning-below-critical-closes-the-bijna-band
+	 */
+	public function testAWarningThresholdBelowTheCriticalOneClosesTheWarningBand(): void {
+		$scorer  = $this->scorer();
+		$profile = new UrgencyProfile(criticalDays: 5, warningDays: 2);
+		// Monday 13 July: five working days is Monday 20 July, six is Tuesday 21 July.
+		$five = $scorer->scoreItem(deadline: '2026-07-20', priority: 'low', referenceDate: null, now: $this->monday(), profile: $profile);
+		$six  = $scorer->scoreItem(deadline: '2026-07-21', priority: 'low', referenceDate: null, now: $this->monday(), profile: $profile);
+
+		$this->assertSame(expected: 5, actual: $profile->warningDays);
+		$this->assertSame(expected: ['critical', 5], actual: [$five['deadlineTier'], $five['daysUntilDeadline']]);
+		$this->assertSame(expected: ['inSight', 6], actual: [$six['deadlineTier'], $six['daysUntilDeadline']]);
+
+		foreach (['2026-07-13', '2026-07-17', '2026-07-20', '2026-07-21', '2026-07-27', '2026-07-28'] as $deadline) {
+			$tier = $scorer->scoreItem(deadline: $deadline, priority: 'low', referenceDate: null, now: $this->monday(), profile: $profile)['deadlineTier'];
+			$this->assertNotSame(expected: 'warning', actual: $tier, message: $deadline);
+		}
+	}//end testAWarningThresholdBelowTheCriticalOneClosesTheWarningBand()
 
 	/**
 	 * The score is the tier base less the days left, plus priority steps and capped idle days,
@@ -147,7 +173,7 @@ class UrgencyScorerTest extends TestCase {
 
 		$this->assertSame(expected: ['warning', 6], actual: [$urgent['deadlineTier'], $urgent['daysUntilDeadline']]);
 		$this->assertSame(expected: ['warning', 5], actual: [$low['deadlineTier'], $low['daysUntilDeadline']]);
-		$this->assertGreaterThan(expected: $low['score'], actual: $urgent['score']);
+		$this->assertGreaterThan($low['score'], actual: $urgent['score']);
 	}//end testUrgencyDoesNotFollowTheDeadlineAlone()
 
 	/**
@@ -158,7 +184,7 @@ class UrgencyScorerTest extends TestCase {
 	 */
 	public function testTheCalendarCountsWhenItAnswers(): void {
 		$asked    = [];
-		$calendar = $this->createMock(originalClassName: WorkingDayRoll::class);
+		$calendar = $this->createMock(WorkingDayRoll::class);
 		$calendar->method('daysBetween')->willReturnCallback(
 			static function (DateTimeImmutable $from, DateTimeImmutable $to, string $mode) use (&$asked): int {
 				$asked[] = [$from->format('Y-m-d H:i'), $to->format('Y-m-d H:i'), $mode];
@@ -186,7 +212,7 @@ class UrgencyScorerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWalkIsTheFallbackAndIsSaidOnce(): void {
-		$silent = $this->createMock(originalClassName: WorkingDayRoll::class);
+		$silent = $this->createMock(WorkingDayRoll::class);
 		$silent->method('daysBetween')->willReturn(null);
 
 		foreach ([$this->scorer(), $this->scorer(calendar: $silent)] as $scorer) {

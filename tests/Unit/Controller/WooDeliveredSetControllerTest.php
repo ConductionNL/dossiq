@@ -36,23 +36,24 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * REQ-WDS-003 through the route and the command.
- *
- * @covers \OCA\Dossiq\Controller\WooDeliveredSetController
- * @covers \OCA\Dossiq\Command\VerifyDisclosureDeliveredSetCommand
- *
- * @uses \OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier
- * @uses \OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter
- * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @uses \OCA\Dossiq\Service\FileSet\FileSetItemFiles
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Controller\WooDeliveredSetController::class)]
+#[CoversClass(\OCA\Dossiq\Command\VerifyDisclosureDeliveredSetCommand::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Service\FileSet\FileSetItemFiles::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class WooDeliveredSetControllerTest extends TestCase {
 
 	/**
@@ -95,7 +96,7 @@ class WooDeliveredSetControllerTest extends TestCase {
 		]));
 		$documents = new DisclosureCaseDocuments(
 			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(IRootFolder::class),
 			logger: new NullLogger()
 		);
 		$this->verifier = new DisclosureDeliveredSetVerifier(
@@ -179,7 +180,7 @@ class WooDeliveredSetControllerTest extends TestCase {
 			sets: new DisclosureDeliveredSetWriter(settings: $settings),
 			documents: new DisclosureCaseDocuments(
 				settingsService: $settings,
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				rootFolder: $this->createMock(IRootFolder::class),
 				logger: new NullLogger()
 			),
 		);

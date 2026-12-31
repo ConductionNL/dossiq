@@ -37,15 +37,16 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for CaseRelationController.
- *
- * @covers \OCA\Dossiq\Controller\CaseRelationController
- * @uses \OCA\Dossiq\Service\Relation\CaseRelationDetails
- * @uses \OCA\Dossiq\Service\Relation\RelationDetailsRun
  */
+#[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationDetails::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\RelationDetailsRun::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseRelationController::class)]
 class CaseRelationControllerTest extends TestCase {
 
 	/**
@@ -89,8 +90,8 @@ class CaseRelationControllerTest extends TestCase {
 	 */
 	private function details(): CaseRelationDetails {
 		return new CaseRelationDetails(
-			store: $this->createMock(originalClassName: CaseRelationStore::class),
-			userManager: $this->createMock(originalClassName: IUserManager::class),
+			store: $this->createMock(CaseRelationStore::class),
+			userManager: $this->createMock(IUserManager::class),
 		);
 	}//end details()
 
@@ -104,7 +105,7 @@ class CaseRelationControllerTest extends TestCase {
 		$this->service = $this->createMock(CaseRelationService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
-		$this->flowActions = $this->createMock(originalClassName: CaseFlowActions::class);
+		$this->flowActions = $this->createMock(CaseFlowActions::class);
 
 		// Default: the caller works on both cases. The authorization tests at
 		// the bottom of this class override it.

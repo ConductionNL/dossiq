@@ -41,6 +41,9 @@ use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -61,21 +64,20 @@ interface ConcludedObjectServiceStub {
 
 /**
  * Unit tests for DecisionConcludedListener.
- *
- * @covers \OCA\Dossiq\Listener\DecisionConcludedListener
- * @uses \OCA\Dossiq\Service\Support\CaseObjectReference
- * @uses \OCA\Dossiq\Service\Support\FlowDecisionSubject
- * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
- * @uses \OCA\Dossiq\Service\Audit\RecordEntryTrail
- * @uses \OCA\Dossiq\Service\Audit\EntryNotWrittenException
- * @uses \OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord
- * @uses \OCA\Dossiq\Service\Flow\WaitingRunResumer
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
- * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Listener\DecisionConcludedListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseObjectReference::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\FlowDecisionSubject::class)]
+#[UsesClass(\OCA\Dossiq\Service\Objection\AdvisoryCommitteeService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryTrail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\EntryNotWrittenException::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\WaitingRunResumer::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DecisionConcludedListenerTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 
@@ -405,7 +407,7 @@ class DecisionConcludedListenerTest extends TestCase {
 	/**
 	 * Build a listener whose decisionRef lookup resolves to $record.
 	 *
-	 * @param array<string,mixed> $record The bezwaarDecision record the search returns.
+	 * @param array<string,mixed> $record The objectionDecision record the search returns.
 	 * @param AdvisoryCommitteeService $bac The BAC service mock the listener writes through.
 	 *
 	 * @return DecisionConcludedListener

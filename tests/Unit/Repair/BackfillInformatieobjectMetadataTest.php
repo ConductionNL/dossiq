@@ -28,6 +28,9 @@ use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\IUser;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,14 +40,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Every file in a case folder under dossiq/documenten without an
  * informatieobject gets one, linked to its case; part files, files already
  * registered and anything that is not a file are left alone.
- *
- * @covers \OCA\Dossiq\Repair\BackfillInformatieobjectMetadata
- * @uses   \OCA\Dossiq\Repair\Support\InformatieobjectFileWrite
- * @uses   \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Repair\InformatieobjectTarget
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\BackfillInformatieobjectMetadata::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\InformatieobjectFileWrite::class)]
+#[UsesTrait(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Repair\InformatieobjectTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class BackfillInformatieobjectMetadataTest extends TestCase {
 	/** 2025-10-12 12:00 UTC: the same calendar day in every time zone within twelve hours. */
 	private const NOON = 1760270400;
@@ -119,9 +121,9 @@ final class BackfillInformatieobjectMetadataTest extends TestCase {
 	 * @param string $content The content.
 	 */
 	private function file(string $name, string $content = 'inhoud'): File {
-		$owner = $this->createMock(originalClassName: IUser::class);
+		$owner = $this->createMock(IUser::class);
 		$owner->method('getDisplayName')->willReturn('Anna Bakker');
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getName')->willReturn($name);
 		$file->method('getContent')->willReturn($content);
 		$file->method('getOwner')->willReturn($owner);
@@ -139,7 +141,7 @@ final class BackfillInformatieobjectMetadataTest extends TestCase {
 	 * @param array  $children The nodes in it.
 	 */
 	private function folder(string $name, array $children): Folder {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('getName')->willReturn($name);
 		$folder->method('getDirectoryListing')->willReturn($children);
 		return $folder;
@@ -152,17 +154,17 @@ final class BackfillInformatieobjectMetadataTest extends TestCase {
 	 * @param IRootFolder $root  The root folder.
 	 */
 	private function backfill(?object $store, IRootFolder $root): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(fn (string $key, string $default = ''): string => ($this->config[$key] ?? $default));
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			function (string $line): void {
 				$this->lines[] = $line;
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message): void {
 				$this->warnings[] = $message;
@@ -178,10 +180,10 @@ final class BackfillInformatieobjectMetadataTest extends TestCase {
 	 * @param Folder|null $documents The dossiq/documenten folder.
 	 */
 	private function root(?Folder $documents): IRootFolder {
-		$userFolder = $this->createMock(originalClassName: Folder::class);
+		$userFolder = $this->createMock(Folder::class);
 		$userFolder->method('nodeExists')->with('dossiq/documenten')->willReturn($documents !== null);
 		$userFolder->method('get')->with('dossiq/documenten')->willReturn($documents);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->method('getUserFolder')->with('admin')->willReturn($userFolder);
 		return $root;
 	}//end root()
@@ -268,7 +270,7 @@ final class BackfillInformatieobjectMetadataTest extends TestCase {
 	}//end testAFailingFileIsLoggedAndTheRestContinues()
 
 	public function testNothingRunsWithoutOpenRegister(): void {
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->expects($this->never())->method('getUserFolder');
 
 		$this->backfill(store: null, root: $root);
@@ -278,7 +280,7 @@ final class BackfillInformatieobjectMetadataTest extends TestCase {
 
 	public function testNothingRunsWithoutTheSchemas(): void {
 		$this->config['dossier_informatieobject_schema'] = '';
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->expects($this->never())->method('getUserFolder');
 		$store = $this->store();
 
@@ -292,11 +294,11 @@ final class BackfillInformatieobjectMetadataTest extends TestCase {
 		$store = $this->store();
 		$this->backfill(store: $store, root: $this->root(documents: null));
 
-		$missing = $this->createMock(originalClassName: IRootFolder::class);
+		$missing = $this->createMock(IRootFolder::class);
 		$missing->method('getUserFolder')->willThrowException(new NotFoundException('no admin'));
 		$this->backfill(store: $store, root: $missing);
 
-		$broken = $this->createMock(originalClassName: IRootFolder::class);
+		$broken = $this->createMock(IRootFolder::class);
 		$broken->method('getUserFolder')->willThrowException(new RuntimeException('storage offline'));
 		$this->backfill(store: $store, root: $broken);
 
@@ -313,10 +315,10 @@ final class BackfillInformatieobjectMetadataTest extends TestCase {
 	 */
 	public function testAFileAtTheStoragePathIsNothingToDo(): void {
 		$store = $this->store();
-		$userFolder = $this->createMock(originalClassName: Folder::class);
+		$userFolder = $this->createMock(Folder::class);
 		$userFolder->method('nodeExists')->with('dossiq/documenten')->willReturn(true);
 		$userFolder->method('get')->with('dossiq/documenten')->willReturn($this->file(name: 'documenten'));
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->method('getUserFolder')->with('admin')->willReturn($userFolder);
 
 		$this->backfill(store: $store, root: $root);

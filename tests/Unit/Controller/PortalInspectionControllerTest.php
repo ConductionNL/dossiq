@@ -28,15 +28,15 @@ use OCA\Dossiq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see PortalInspectionController}.
- *
- * @covers \OCA\Dossiq\Controller\PortalInspectionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PortalInspectionController::class)]
 final class PortalInspectionControllerTest extends TestCase {
 
 	/**
@@ -74,10 +74,10 @@ final class PortalInspectionControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->verifier = $this->createMock(originalClassName: PortalAssertionVerifierInterface::class);
-		$this->runs = $this->createMock(originalClassName: ExternalInspectionRunInterface::class);
-		$this->throttler = $this->createMock(originalClassName: IThrottler::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->verifier = $this->createMock(PortalAssertionVerifierInterface::class);
+		$this->runs = $this->createMock(ExternalInspectionRunInterface::class);
+		$this->throttler = $this->createMock(IThrottler::class);
+		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getHeader')->willReturn('jwt-token');
 		$this->request->method('getRemoteAddress')->willReturn('192.0.2.7');
 		$params = [
@@ -150,7 +150,7 @@ final class PortalInspectionControllerTest extends TestCase {
 			verifier: $this->verifier,
 			runs: $this->runs,
 			throttler: $this->throttler,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end controller()
 
@@ -160,7 +160,7 @@ final class PortalInspectionControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonStringTaskIdTravelsAsEmpty(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getHeader')->willReturn(value: 'jwt-token');
 		$this->request->method('getParam')->willReturnCallback(
 			callback: static fn (string $key, mixed $default = null): mixed => match ($key) {

@@ -17,12 +17,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Without OpenRegister nothing is resolved; a failing container is logged and answers null.
  *
- * @covers \OCA\Dossiq\Service\Support\ResolvesLoggedObjectService
  */
+#[CoversTrait(\OCA\Dossiq\Service\Support\ResolvesLoggedObjectService::class)]
 final class ResolvesLoggedObjectServiceTest extends TestCase {
 
 	/**
@@ -62,12 +63,12 @@ final class ResolvesLoggedObjectServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotInstalledAnswersNull(): void {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['files']);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
-		$subject = $this->subject(appManager: $apps, container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$subject = $this->subject(appManager: $apps, container: $container, logger: $this->createMock(LoggerInterface::class));
 
 		self::assertNull(actual: $subject->getObjectService());
 	}//end testNotInstalledAnswersNull()
@@ -78,11 +79,11 @@ final class ResolvesLoggedObjectServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingContainerIsLogged(): void {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('gone'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Dossiq: Could not get ObjectService', ['exception' => 'gone']);
 
 		$subject = $this->subject(appManager: $apps, container: $container, logger: $logger);

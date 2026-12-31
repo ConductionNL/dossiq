@@ -28,15 +28,18 @@ use OCA\Dossiq\Service\Email\IntakeLog;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for IntakeLog::findMailEntry().
- *
- * @covers \OCA\Dossiq\Service\Email\IntakeLog
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\IntakeLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeLogStore::class)]
 class IntakeLogCoverageTest extends TestCase {
 
 	/**
@@ -48,10 +51,10 @@ class IntakeLogCoverageTest extends TestCase {
 		return $this->getMockBuilder(className: IntakeLog::class)
 			->setConstructorArgs(
 				[
-					'settingsService' => $this->createMock(originalClassName: SettingsService::class),
-					'time' => $this->createMock(originalClassName: ITimeFactory::class),
-					'logger' => $this->createMock(originalClassName: LoggerInterface::class),
-					'timeline' => $this->createMock(originalClassName: CaseTimeline::class),
+					'settingsService' => $this->createMock(SettingsService::class),
+					'time' => $this->createMock(ITimeFactory::class),
+					'logger' => $this->createMock(LoggerInterface::class),
+					'timeline' => $this->createMock(CaseTimeline::class),
 				]
 			)
 			->onlyMethods(['search'])
@@ -98,10 +101,9 @@ class IntakeLogCoverageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider incompleteKeys
-	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[DataProvider('incompleteKeys')]
 	public function testAnIncompleteKeySearchesNothing(int $accountId, string $mailbox, int $uid): void {
 		$log = $this->log();
 		$log->expects($this->never())->method('search');

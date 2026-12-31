@@ -32,6 +32,9 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -51,13 +54,12 @@ interface DsoTransitionBodyRequest extends IRequest {
 
 /**
  * A valid status moves a case the user may change, and a case they may not reach is not found.
- *
- * @covers \OCA\Dossiq\Controller\DsoController
- * @uses   \OCA\Dossiq\Controller\Support\SignedInCaller
- * @uses   \OCA\Dossiq\Controller\Support\KeepsReadableCaseRows
- * @uses   \OCA\Dossiq\Controller\Support\RequestBodyFields
- * @uses   \OCA\Dossiq\Controller\Support\JsonRequestBody
  */
+#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SignedInCaller::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 class DsoControllerTransitionCoverageTest extends TestCase {
 
 	/**
@@ -73,21 +75,21 @@ class DsoControllerTransitionCoverageTest extends TestCase {
 	 * @return DsoController
 	 */
 	private function controller(): DsoController {
-		$request = $this->createMock(originalClassName: DsoTransitionBodyRequest::class);
+		$request = $this->createMock(DsoTransitionBodyRequest::class);
 		$request->method('getContent')->willReturn('{"newStatus":"granted"}');
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$this->cases = $this->createMock(originalClassName: GuardedCaseActions::class);
+		$this->cases = $this->createMock(GuardedCaseActions::class);
 
 		return new DsoController(
 			appName: 'dossiq',
 			request: $request,
 			cases: $this->cases,
-			samenwerking: $this->createMock(originalClassName: CooperationRequestActions::class),
+			samenwerking: $this->createMock(CooperationRequestActions::class),
 			caller: new SignedInCaller(userSession: $session),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end controller()
 

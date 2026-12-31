@@ -80,16 +80,16 @@ class FileRequestServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->people = $this->createMock(originalClassName: PersonLinkReader::class);
+		$this->people = $this->createMock(PersonLinkReader::class);
 		$this->people->method('emailOf')->willReturnCallback(
 			static fn (array $link): string => trim((string)($link['email'] ?? ''))
 		);
 		$this->people->method('nameOf')->willReturnCallback(
 			static fn (array $link): string => trim((string)($link['displayName'] ?? ''))
 		);
-		$this->folders = $this->createMock(originalClassName: DocumentProjectionService::class);
+		$this->folders = $this->createMock(DocumentProjectionService::class);
 
-		$this->share = $this->createMock(originalClassName: IShare::class);
+		$this->share = $this->createMock(IShare::class);
 		foreach (
 			[
 				'setNode' => 'node',
@@ -111,12 +111,12 @@ class FileRequestServiceTest extends TestCase {
 		}
 
 		$this->share->method('getToken')->willReturn('tok-1');
-		$this->shares = $this->createMock(originalClassName: IShareManager::class);
+		$this->shares = $this->createMock(IShareManager::class);
 		$this->shares->method('newShare')->willReturn($this->share);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->service = new FileRequestService(
@@ -166,12 +166,12 @@ class FileRequestServiceTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($guard);
 
 		return new PartyIndicatorReader(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end indicators()
 
@@ -193,9 +193,9 @@ class FileRequestServiceTest extends TestCase {
 				'partyUuid' => $partyUuid,
 			]
 		);
-		$owner = $this->createMock(originalClassName: IUser::class);
+		$owner = $this->createMock(IUser::class);
 		$owner->method('getUID')->willReturn('admin');
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('getOwner')->willReturn($owner);
 		$this->folders->method('folderOf')->willReturn($folder);
 	}//end party()
@@ -275,8 +275,8 @@ class FileRequestServiceTest extends TestCase {
 	 */
 	public function testAPartyWhoseIndicatorRefusesASendIsNotSentTo(): void {
 		$this->party(partyUuid: 'party-1');
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$session = $this->createMock(IUserSession::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('handler');
 		$session->method('getUser')->willReturn($user);
 		$service = new FileRequestService(
@@ -355,7 +355,7 @@ class FileRequestServiceTest extends TestCase {
 	 */
 	public function testAnAnonymousCallerCannotAsk(): void {
 		$this->party();
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$service = new FileRequestService(
 			people: $this->people,

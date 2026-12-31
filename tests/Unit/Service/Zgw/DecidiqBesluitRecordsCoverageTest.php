@@ -27,13 +27,15 @@ use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Entities, junk rows, a missing OpenRegister and a malformed `@self` filter.
  *
- * @covers \OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords
- * @uses   \OCA\Dossiq\Service\Zgw\DecidiqDecisionStore
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\DecidiqDecisionStore::class)]
 final class DecidiqBesluitRecordsCoverageTest extends TestCase {
 
 	/**
@@ -44,16 +46,16 @@ final class DecidiqBesluitRecordsCoverageTest extends TestCase {
 	 * @return DecidiqBesluitRecords
 	 */
 	private function records(?object $objects): DecidiqBesluitRecords {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('decidiqDecisionSchemaId')->willReturn('77');
 		$settings->method('getObjectService')->willReturn($objects);
 
-		$dates = $this->createMock(originalClassName: CaseDateNormaliser::class);
+		$dates = $this->createMock(CaseDateNormaliser::class);
 		$store = new DecidiqDecisionStore(
 			settings: $settings,
-			delegation: $this->createMock(originalClassName: ContractDecisionDelegationService::class),
+			delegation: $this->createMock(ContractDecisionDelegationService::class),
 			dates: $dates,
-			userSession: $this->createMock(originalClassName: IUserSession::class)
+			userSession: $this->createMock(IUserSession::class)
 		);
 
 		return new DecidiqBesluitRecords(settings: $settings, dates: $dates, store: $store);

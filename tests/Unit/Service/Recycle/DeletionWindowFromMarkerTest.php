@@ -61,8 +61,8 @@ class DeletionWindowFromMarkerTest extends TestCase {
 		};
 
 		$reader = new DeletionWindowReader(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			settingsService: $this->createMock(SettingsService::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		self::assertSame(expected: 30, actual: ($reader->fromMarker(entity: $entity)['retentionDays'] ?? null));

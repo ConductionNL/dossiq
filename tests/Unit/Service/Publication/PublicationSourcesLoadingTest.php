@@ -20,13 +20,13 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Publication\PublicationSources
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Publication\PublicationSources::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PublicationSourcesLoadingTest extends TestCase {
 
 	private InMemoryRegister $store;
@@ -51,7 +51,7 @@ class PublicationSourcesLoadingTest extends TestCase {
 	}//end sources()
 
 	public function testTheCasesOwnUploadIsReadWhenWired(): void {
-		$documents = $this->createMock(originalClassName: DisclosureCaseDocuments::class);
+		$documents = $this->createMock(DisclosureCaseDocuments::class);
 		$documents->expects($this->once())->method('load')->with('doc-1')->willReturn(['fileName' => 'upload.pdf', 'content' => 'eQ==']);
 
 		$delivery = $this->sources(['woo_assessment_schema' => 'assessment'], $documents)->delivery($this->store, 'dossiq', 'case-1');

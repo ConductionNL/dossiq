@@ -33,19 +33,22 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for ContactMomentService activity, link and failure paths.
  *
- * @covers \OCA\Dossiq\Service\ContactMomentService
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses   \OCA\Dossiq\Service\Support\CastArray
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\ContactMomentService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ContactMomentActivityTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -252,6 +255,32 @@ class ContactMomentActivityTest extends TestCase {
 	}//end testTheDurationIsStoredInSeconds()
 
 	/**
+	 * A contact moment the system sends carries automatic: true; one a person records does not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contact-log-skips-automatic/spec.md
+	 */
+	public function testTheSystemMaySetTheAutomaticFlag(): void {
+		$store = $this->store();
+		$this->service(objectService: $store)->createContactMoment($this->contact(extra: ['automatic' => true]));
+		self::assertTrue($store->saved['automatic']);
+	}//end testTheSystemMaySetTheAutomaticFlag()
+
+	/**
+	 * A contact moment a person records, or a non-true value, leaves the flag absent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contact-log-skips-automatic/spec.md
+	 */
+	public function testAPersonsContactIsNotFlagged(): void {
+		$store = $this->store();
+		$this->service(objectService: $store)->createContactMoment($this->contact(extra: ['automatic' => 'yes']));
+		self::assertArrayNotHasKey('automatic', $store->saved);
+	}//end testAPersonsContactIsNotFlagged()
+
+	/**
 	 * Data: start/end pairs that give no duration.
 	 *
 	 * @return array<string, array{0: string, 1: string}>
@@ -271,9 +300,8 @@ class ContactMomentActivityTest extends TestCase {
 	 * @param string $end   The end time.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider noDuration
 	 */
+	#[DataProvider('noDuration')]
 	public function testNoDurationForAnImpossibleRange(string $start, string $end): void {
 		$store = $this->store();
 		$this->service(objectService: $store)->createContactMoment($this->contact(extra: ['startTime' => $start, 'endTime' => $end]));
@@ -301,9 +329,8 @@ class ContactMomentActivityTest extends TestCase {
 	 * @param string               $message The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedInput
 	 */
+	#[DataProvider('refusedInput')]
 	public function testRefusedInputIsNotSaved(array $data, string $message): void {
 		$store = $this->store();
 		try {

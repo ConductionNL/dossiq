@@ -42,15 +42,15 @@ use OCA\Dossiq\Service\WorkflowDefinitionService;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Task\TaskDeclaration
- * @covers \OCA\Dossiq\Service\Task\TaskDeclarationValidator
- * @covers \OCA\Dossiq\Service\Task\TaskDeclarationReader
- * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
- * @uses \OCA\Dossiq\Service\Task\TaskFormAt
- * @uses \OCA\Dossiq\Service\Task\TaskKeyAt
- */
+#[CoversClass(\OCA\Dossiq\Service\Task\TaskDeclaration::class)]
+#[CoversClass(\OCA\Dossiq\Service\Task\TaskDeclarationValidator::class)]
+#[CoversClass(\OCA\Dossiq\Service\Task\TaskDeclarationReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowJsonProperty::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\TaskFormAt::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\TaskKeyAt::class)]
 class PerTaskConfigurationTest extends TestCase {
 
 	/**
@@ -284,9 +284,9 @@ class PerTaskConfigurationTest extends TestCase {
 	 * @return TaskDeclarationReader The reader.
 	 */
 	private function reader(): TaskDeclarationReader {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn(
-			$this->createMock(originalClassName: WorkflowDefinitionService::class)
+			$this->createMock(WorkflowDefinitionService::class)
 		);
 
 		return new TaskDeclarationReader(
@@ -304,10 +304,10 @@ class PerTaskConfigurationTest extends TestCase {
 	 * @return TaskDeclarationValidator The validator.
 	 */
 	private function validator(array $groups = []): TaskDeclarationValidator {
-		$registry = $this->createMock(originalClassName: ActionHandlerRegistry::class);
+		$registry = $this->createMock(ActionHandlerRegistry::class);
 		$registry->method('getRegisteredTypes')->willReturn(['sendEmail', 'createTask']);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('groupExists')->willReturnCallback(
 			static fn (string $group): bool => in_array($group, $groups, true)
 		);

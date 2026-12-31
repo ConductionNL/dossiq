@@ -43,6 +43,9 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -173,30 +176,29 @@ class ZrcCoverageStore {
 
 /**
  * Branch coverage tests for ZrcController.
- *
- * @covers \OCA\Dossiq\Controller\ZrcController
- * @covers \OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks
- * @covers \OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
- * @uses \OCA\Dossiq\Support\NormalisesObjectRows
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
- * @uses \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
- * @uses \OCA\Dossiq\Controller\Support\ZrcCreateChecks
- * @uses \OCA\Dossiq\Controller\Support\ZrcPermissionDenied
- * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
- * @uses \OCA\Dossiq\Controller\Support\ZrcCreate
- * @uses \OCA\Dossiq\Controller\Support\ZrcCreateEffects
- * @uses \OCA\Dossiq\Controller\Support\ZrcCreateStore
- * @uses \OCA\Dossiq\Controller\Support\ZrcRelatedCases
- * @uses \OCA\Dossiq\Controller\Support\ZrcUpdate
- * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
- * @uses \OCA\Dossiq\Controller\Support\ZrcJoinAnswer
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcClosedCaseState::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCreateChecks::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcPermissionDenied::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcWriteParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCreate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCreateEffects::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCreateStore::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcRelatedCases::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcUpdate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwParentStateResolver::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcJoinAnswer::class)]
 class ZrcControllerCoverageTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -253,10 +255,10 @@ class ZrcControllerCoverageTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->store = new ZrcCoverageStore();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
-		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->mappings = $this->createMock(ZgwMappingServiceInterface::class);
+		$this->zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf($this->zgw)->method('objectService')->willReturn($this->store);
 	}//end setUp()
 
@@ -266,7 +268,7 @@ class ZrcControllerCoverageTest extends TestCase {
 	 * @return ZrcController
 	 */
 	private function controller(): ZrcController {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $params = []): string => vsprintf($text, $params)
 		);
@@ -275,9 +277,9 @@ class ZrcControllerCoverageTest extends TestCase {
 			request: $this->request,
 			zgwService: $this->zgw,
 			l10n: $l10n,
-			caseRelationService: $this->createMock(originalClassName: CaseRelationServiceInterface::class),
-			statusEffects: $this->createMock(originalClassName: ZrcStatusEffectsInterface::class),
-			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class),
+			caseRelationService: $this->createMock(CaseRelationServiceInterface::class),
+			statusEffects: $this->createMock(ZrcStatusEffectsInterface::class),
+			joinHoming: $this->createMock(DocumentJoinHomingInterface::class),
 			mappings: $this->mappings,
 			logger: $this->logger,
 			openRegister: $this->bridgeOf($this->zgw)
@@ -292,7 +294,7 @@ class ZrcControllerCoverageTest extends TestCase {
 	 * @return JSONResponse|null
 	 */
 	private function productsRefusalOf(array $args): ?JSONResponse {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $params = []): string => vsprintf($text, $params)
 		);
@@ -389,11 +391,11 @@ class ZrcControllerCoverageTest extends TestCase {
 	public function testValidateCreateOnClosedCaseAsksForcedScope(): void {
 		$body = ['zaak' => 'https://x/zaken/1'];
 		$mapping = ['sourceRegister' => '1', 'sourceSchema' => '2'];
-		$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
+		$parentState = $this->createMock(ZgwParentStateResolver::class);
 		$parentState->expects($this->once())->method('resolveZaakClosedFromBody')->with($this->store, 'statussen', $body)->willReturn(true);
 		$this->authOf($this->zgw)->expects($this->once())->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.geforceerd-bijwerken')->willReturn(false);
-		$rules = $this->createMock(originalClassName: ZgwBusinessRulesServiceInterface::class);
+		$rules = $this->createMock(ZgwBusinessRulesServiceInterface::class);
 		$rules->expects($this->once())->method('validate')
 			->with(ZgwWriteCheckArguments::startsWith('zaken', 'statussen', 'create', $body, null, $this->store, $mapping, null, true, false))
 			->willReturn(['valid' => false, 'status' => 400]);
@@ -432,7 +434,7 @@ class ZrcControllerCoverageTest extends TestCase {
 	 */
 	public function testClosedStateOfAClosedCaseAsksForcedScope(): void {
 		$this->store->rows['u-1'] = ['id' => 'u-1', 'status' => 'closed'];
-		$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
+		$parentState = $this->createMock(ZgwParentStateResolver::class);
 		$parentState->expects($this->once())->method('resolveZaakClosed')
 			->with($this->store, 'statussen', ['id' => 'u-1', 'status' => 'closed'])->willReturn(true);
 		$this->authOf($this->zgw)->expects($this->once())->method('hasScope')
@@ -684,16 +686,16 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->assertSame(expected: 'zaakinformatieobject-mapping-unsearchable', actual: $refusal->getData()['code']);
 		$this->assertSame(expected: [], actual: $this->store->queries);
 
-		$this->mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
+		$this->mappings = $this->createMock(ZgwMappingServiceInterface::class);
 		$this->mappings->method('getMapping')->willReturn(null);
-		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf($this->zgw)->method('objectService')->willReturn($this->store);
 		$this->assertNull(actual: $this->callLinks(method: 'syncDeleteOiosBeforeCaseDelete', args: ['uuid' => 'case-1']));
 		$this->assertSame(expected: [], actual: $this->store->queries);
 
-		$this->mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
+		$this->mappings = $this->createMock(ZgwMappingServiceInterface::class);
 		$this->mappings->method('getMapping')->willReturn(['sourceRegister' => '12', 'sourceSchema' => '34']);
-		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf($this->zgw)->method('objectService')->willReturn($this->store);
 		$this->store->pages = [['results' => []]];
 		$this->assertNull(actual: $this->callLinks(method: 'syncDeleteOiosBeforeCaseDelete', args: ['uuid' => 'case-1']));
@@ -765,9 +767,9 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->callLinks(method: 'syncDeleteObjectInformatieObject', args: ['caseUrl' => '', 'ioUrl' => 'https://io/1']);
 		$this->assertSame(expected: [], actual: $this->store->queries);
 
-		$this->mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
+		$this->mappings = $this->createMock(ZgwMappingServiceInterface::class);
 		$this->mappings->method('getMapping')->willReturn(null);
-		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf($this->zgw)->method('objectService')->willReturn($this->store);
 		$this->callLinks(method: 'syncDeleteObjectInformatieObject', args: ['caseUrl' => 'https://z/1', 'ioUrl' => 'https://io/1']);
 		$this->assertSame(expected: [], actual: $this->store->queries);

@@ -34,13 +34,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Criteria replace the formula on the sheet and in scoring; a failing formula or an unreachable register refuses.
  *
- * @covers \OCA\Dossiq\Service\Scoring\ScoringSheet
- * @uses   \OCA\Dossiq\Service\Scoring\ScoringValue
  */
+#[CoversClass(\OCA\Dossiq\Service\Scoring\ScoringSheet::class)]
+#[UsesClass(\OCA\Dossiq\Service\Scoring\ScoringValue::class)]
 class ScoringSheetCoverageTest extends TestCase {
 
 	/**
@@ -72,18 +74,18 @@ class ScoringSheetCoverageTest extends TestCase {
 	 * @return ScoringSheet The sheet.
 	 */
 	private function sheet(?object $objectService = null): ScoringSheet {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
-		$this->records = $this->createMock(originalClassName: ScoringRecords::class);
+		$this->records = $this->createMock(ScoringRecords::class);
 		$this->records->method('scorableSubmissions')->willReturn([['id' => 'b-1', 'name' => 'Bouwbedrijf', 'state' => 'admissible']]);
 		$this->records->method('formulaRecord')->willReturn(['title' => 'Kwaliteit', 'variables' => ['q']]);
 		$this->records->method('evaluationsBy')->willReturn([]);
-		$cases = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
+		$cases = $this->createMock(CaseObjectReaderInterface::class);
 		$cases->method('fetchCaseById')->willReturn(['id' => 'case-1', 'scoringFormula' => 'f-1']);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
-		$this->criteria = $this->createMock(originalClassName: CriterionScorer::class);
-		$this->scorer   = $this->createMock(originalClassName: FormulaScorer::class);
+		$this->criteria = $this->createMock(CriterionScorer::class);
+		$this->scorer   = $this->createMock(FormulaScorer::class);
 
 		return new ScoringSheet(settings: $settings, records: $this->records, cases: $cases, l10n: $l10n, scorer: $this->scorer, criteria: $this->criteria);
 	}//end sheet()

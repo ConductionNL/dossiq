@@ -63,6 +63,7 @@ naming the decision and the signing request SHALL be logged.
 - **AND** an error naming the decision and the signing request SHALL be logged
 
 #### Scenario: Filinq's request is signed
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testFilinqsSignedRequestSignsTheDecisionWithItsDocument (phpunit); filinq's conclusion arrives as an event, which a unit run delivers to the recorder directly
 
 - **GIVEN** a decision waiting on a signing request
 - **WHEN** filinq concludes it `signed`

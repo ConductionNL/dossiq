@@ -33,14 +33,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for opening a version's window and closing its predecessor's.
  *
- * @covers \OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class CaseTypeVersionWindowOpenCloseTest extends TestCase {
 
 	/**
@@ -58,7 +60,7 @@ class CaseTypeVersionWindowOpenCloseTest extends TestCase {
 	 * @return SettingsService
 	 */
 	private function settings(?object $objectService): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default=''): string => match ($key) {
@@ -138,7 +140,7 @@ class CaseTypeVersionWindowOpenCloseTest extends TestCase {
 	 * @return CaseTypeVersionWindow
 	 */
 	private function window(SettingsService $settings, ?LoggerInterface $logger=null): CaseTypeVersionWindow {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-09-15 23:30:00'));
 
 		return new CaseTypeVersionWindow(
@@ -246,7 +248,7 @@ class CaseTypeVersionWindowOpenCloseTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoPreviousVersionClosesNothing(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->never())->method('getObjectService');
 		$window = $this->window(settings: $settings);
 
@@ -261,7 +263,7 @@ class CaseTypeVersionWindowOpenCloseTest extends TestCase {
 	 */
 	public function testAnUnreadablePreviousVersionIsLoggedNotWritten(): void {
 		$settings = $this->settings(objectService: $this->objectService(rows: []));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -285,7 +287,7 @@ class CaseTypeVersionWindowOpenCloseTest extends TestCase {
 	 */
 	public function testAFailedSaveOfThePreviousVersionIsLogged(): void {
 		$settings = $this->settings(objectService: $this->objectService(rows: ['ct-1' => ['id' => 'ct-1']], failSave: true));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with('Case type version window: save failed', ['exception' => 'database gone']);

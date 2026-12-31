@@ -44,10 +44,10 @@ class IntakeFanOutUnconfiguredTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutARegisterEveryDestinationFails(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('dossiq');
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturn(
 			[
 				'intakeDestinations' => [
@@ -59,7 +59,7 @@ class IntakeFanOutUnconfiguredTest extends TestCase {
 		$fanOut = new IntakeFanOut(
 			settingsService: $settings,
 			caseTypeResolver: $resolver,
-			relations: $this->createMock(originalClassName: CaseRelationService::class),
+			relations: $this->createMock(CaseRelationService::class),
 			logger: new NullLogger(),
 		);
 

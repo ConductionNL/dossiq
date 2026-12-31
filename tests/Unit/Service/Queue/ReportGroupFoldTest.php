@@ -48,7 +48,7 @@ class ReportGroupFoldTest extends TestCase {
 	 * @return ReportGroupFold
 	 */
 	private function fold(): ReportGroupFold {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('n')->willReturnCallback(
 			static function (string $singular, string $plural, int $count): string {
 				$text = $plural;
@@ -77,7 +77,7 @@ class ReportGroupFoldTest extends TestCase {
 			$subject['reportGroupId'] = $group;
 		}
 
-		return new QueueItem(source: 'assignedCases', subjectType: 'case', subjectId: $id, title: 'Melding '.$id, subject: $subject);
+		return new QueueItem(fields: ['source' => 'assignedCases', 'subjectType' => 'case', 'subjectId' => $id, 'title' => 'Melding '.$id, 'subject' => $subject]);
 	}//end report()
 
 	/**
@@ -114,7 +114,7 @@ class ReportGroupFoldTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyACaseIsGrouped(): void {
-		$mention = new QueueItem(source: 'mentions', subjectType: 'note', subjectId: 'n-1', title: 'Mention', subject: ['reportGroupId' => 'g']);
+		$mention = new QueueItem(fields: ['source' => 'mentions', 'subjectType' => 'note', 'subjectId' => 'n-1', 'title' => 'Mention', 'subject' => ['reportGroupId' => 'g']]);
 
 		$this->assertSame(expected: [], actual: $this->fold()->groupsOf(items: [$mention, self::report(id: 'c-1', group: '')]));
 	}//end testOnlyACaseIsGrouped()
@@ -126,19 +126,19 @@ class ReportGroupFoldTest extends TestCase {
 	 */
 	public function testThePersonalQueueShowsTheGroupOnce(): void {
 		$items = [self::report(id: 'a', group: 'g'), self::report(id: 'b', group: 'g'), self::report(id: 'c', group: '')];
-		$source = $this->createMock(originalClassName: QueueSource::class);
+		$source = $this->createMock(QueueSource::class);
 		$source->method('name')->willReturn('assignedCases');
 		$source->method('label')->willReturn('Assigned to me');
 		$source->method('closesWhen')->willReturn('');
 		$source->method('itemsFor')->willReturn($items);
-		$catalogue = $this->createMock(originalClassName: QueueSourceCatalogue::class);
+		$catalogue = $this->createMock(QueueSourceCatalogue::class);
 		$catalogue->method('resolve')->willReturn(['sources' => [$source], 'unavailable' => []]);
-		$ordering = $this->createMock(originalClassName: QueueOrdering::class);
+		$ordering = $this->createMock(QueueOrdering::class);
 		$ordering->method('order')->willReturn(array_map(static fn (QueueItem $item): array => $item->jsonSerialize(), array_reverse($items)));
-		$preferences = $this->createMock(originalClassName: QueueViewPreferences::class);
+		$preferences = $this->createMock(QueueViewPreferences::class);
 		$preferences->method('groupBy')->willReturn('source');
 		$preferences->method('hiddenGroups')->willReturn([]);
-		$lifecycle = $this->createMock(originalClassName: QueueItemLifecycle::class);
+		$lifecycle = $this->createMock(QueueItemLifecycle::class);
 		$lifecycle->method('stillStands')->willReturn(true);
 
 		$view = (new PersonalQueueService(
@@ -162,8 +162,8 @@ class ReportGroupFoldTest extends TestCase {
 	 */
 	public function testAGroupThatIsNoTextIsNoGroup(): void {
 		$items = [
-			new QueueItem(source: 'assignedCases', subjectType: 'case', subjectId: 'c1', title: 'Melding c1', subject: ['id' => 'c1', 'reportGroupId' => ['group-lamp']]),
-			new QueueItem(source: 'assignedCases', subjectType: 'case', subjectId: 'c2', title: 'Melding c2', subject: ['id' => 'c2', 'reportGroupId' => ' group-lamp ']),
+			new QueueItem(fields: ['source' => 'assignedCases', 'subjectType' => 'case', 'subjectId' => 'c1', 'title' => 'Melding c1', 'subject' => ['id' => 'c1', 'reportGroupId' => ['group-lamp']]]),
+			new QueueItem(fields: ['source' => 'assignedCases', 'subjectType' => 'case', 'subjectId' => 'c2', 'title' => 'Melding c2', 'subject' => ['id' => 'c2', 'reportGroupId' => ' group-lamp ']]),
 		];
 
 		$this->assertSame(expected: ['assignedCases:case:c2' => 'group-lamp'], actual: $this->fold()->groupsOf(items: $items));

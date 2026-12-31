@@ -17,12 +17,12 @@ use OCA\Dossiq\Service\Relation\RoleLinkDefinition;
 use OCA\Dossiq\Service\Relation\RoleLinkRegister;
 use OCA\Dossiq\Service\Relation\RoleLinkScope;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Relation\RoleLinkScope
- * @uses \OCA\Dossiq\Service\Relation\RoleLinkDefinition
- * @uses \OCA\Dossiq\Service\Relation\RoleLinkRegister
- */
+#[CoversClass(\OCA\Dossiq\Service\Relation\RoleLinkScope::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\RoleLinkDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\RoleLinkRegister::class)]
 class RoleLinkScopeTest extends TestCase {
 
 	/**

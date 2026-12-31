@@ -37,25 +37,28 @@ use OCA\Dossiq\Service\UnreadTriggerService;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the findings and warnings of PublicationChecks.
  *
- * @covers \OCA\Dossiq\Service\CaseType\PublicationChecks
- * @uses   \OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration
- * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeDeclarationChecks
- * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses   \OCA\Dossiq\Service\CaseType\InheritedRowValues
- * @uses   \OCA\Dossiq\Service\CaseType\RowOrigins
- * @uses   \OCA\Dossiq\Service\CaseTypeAcknowledgement
- * @uses   \OCA\Dossiq\Service\CaseTypeResolver
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses   \OCA\Dossiq\Service\Support\StoredArray
- * @uses   \OCA\Dossiq\Service\UnreadTriggerService
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\PublicationChecks::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeDeclarationChecks::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\InheritedRowValues::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\RowOrigins::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeAcknowledgement::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
+#[UsesClass(\OCA\Dossiq\Service\UnreadTriggerService::class)]
 class PublicationChecksFindingsTest extends TestCase {
 
 	/**
@@ -141,7 +144,7 @@ class PublicationChecksFindingsTest extends TestCase {
 			}//end searchObjects()
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default=''): string => match ($key) {
@@ -159,13 +162,13 @@ class PublicationChecksFindingsTest extends TestCase {
 			store: $store,
 			declarations: new CaseTypeDeclarationChecks(
 				acknowledgement: new CaseTypeAcknowledgement(l10n: new SourceL10n()),
-				admissibility: $this->createMock(originalClassName: AdmissibilityJudgement::class),
+				admissibility: $this->createMock(AdmissibilityJudgement::class),
 				remedy: new RemedyClauseDeclaration(l10n: new SourceL10n()),
 				handling: new CaseTypeHandling(),
 			),
 			unreadTriggers: new UnreadTriggerService(l10n: new SourceL10n()),
 			reachability: new CaseTypeReachability(),
-			senders: $this->createMock(originalClassName: SenderIdentity::class),
+			senders: $this->createMock(SenderIdentity::class),
 		);
 	}//end checks()
 

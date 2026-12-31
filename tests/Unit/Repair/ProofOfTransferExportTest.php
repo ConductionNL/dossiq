@@ -27,6 +27,9 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\ProofOfTransferExport;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,13 +37,13 @@ use RuntimeException;
 /**
  * Every proof record with a case becomes a case document; nothing is written without a store or both schemas.
  *
- * @covers \OCA\Dossiq\Repair\ProofOfTransferExport
- * @uses   \OCA\Dossiq\Repair\ProofDocumentTarget
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\ProofOfTransferExport::class)]
+#[UsesClass(\OCA\Dossiq\Repair\ProofDocumentTarget::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class ProofOfTransferExportTest extends TestCase {
 
 	/**
@@ -66,11 +69,11 @@ final class ProofOfTransferExportTest extends TestCase {
 	 * @return ProofOfTransferExport The export.
 	 */
 	private function export(?object $store, array $config): ProofOfTransferExport {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {

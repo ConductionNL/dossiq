@@ -35,6 +35,8 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Serves `php://input` from a string; every other php:// stream is refused.
@@ -119,13 +121,12 @@ final class ZgwRequestInputStream {
  * parameters when the input is not JSON), a field of it replaced, the uuid
  * taken from the path over the injected one, and the resource's base url.
  *
- * @covers \OCA\Dossiq\Service\ZgwService
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory::class)]
 final class ZgwServiceRequestTest extends TestCase {
 
 	/**
@@ -155,10 +156,10 @@ final class ZgwServiceRequestTest extends TestCase {
 	 */
 	private function service(): ZgwService {
 		return new ZgwService(
-			zgwMappingService: $this->createMock(originalClassName: ZgwMappingService::class),
-			notifications: $this->createMock(originalClassName: ZgwNotifications::class),
-			operations: new ZgwResourceOperationsFactory(pagination: $this->createMock(originalClassName: ZgwPaginationHelper::class), rules: $this->createMock(originalClassName: ZgwBusinessRulesService::class), logger: new NullLogger()),
-			callerAuth: $this->createMock(originalClassName: ZgwCallerAuth::class),
+			zgwMappingService: $this->createMock(ZgwMappingService::class),
+			notifications: $this->createMock(ZgwNotifications::class),
+			operations: new ZgwResourceOperationsFactory(pagination: $this->createMock(ZgwPaginationHelper::class), rules: $this->createMock(ZgwBusinessRulesService::class), logger: new NullLogger()),
+			callerAuth: $this->createMock(ZgwCallerAuth::class),
 			logger: new NullLogger(),
 			fieldMapping: new ZgwFieldMapping(mappingService: null),
 		);
@@ -172,7 +173,7 @@ final class ZgwServiceRequestTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn(value: $params);
 		return $request;
 	}//end request()
@@ -272,11 +273,11 @@ final class ZgwServiceRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePathUuidWinsOverTheInjectedOne(): void {
-		$path    = $this->createMock(originalClassName: IRequest::class);
+		$path    = $this->createMock(IRequest::class);
 		$path->method('getRequestUri')->willReturn(
 			value: '/index.php/apps/dossiq/api/zgw/zaken/v1/zaken/AAAAAAAA-1111-2222-3333-444444444444/audittrail/bbbbbbbb-1111-2222-3333-444444444444'
 		);
-		$none = $this->createMock(originalClassName: IRequest::class);
+		$none = $this->createMock(IRequest::class);
 		$none->method('getRequestUri')->willReturn('/index.php/apps/dossiq/api/zgw/zaken/v1/zaken');
 
 		// The answer moved off ZgwService to the request parts its callers take (zgw-service-split-by-concern 1).
@@ -291,7 +292,7 @@ final class ZgwServiceRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBaseUrlNamesTheApiAndTheResource(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getServerHost')->willReturn('dossiq.example');
 		$request->method('getServerProtocol')->willReturn('https');
 

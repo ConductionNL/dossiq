@@ -29,13 +29,15 @@ use OCA\Dossiq\Service\SubstitutionAuditService;
 use OCA\Dossiq\Service\SubstitutionService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The actions of a substitution: nothing without an id, a store or an absentee; stray entries skipped.
  *
- * @covers \OCA\Dossiq\Service\SubstitutionAuditService
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\SubstitutionAuditService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SubstitutionAuditServiceCoverageTest extends TestCase {
 
 	/**
@@ -50,14 +52,14 @@ class SubstitutionAuditServiceCoverageTest extends TestCase {
 		?object $objectService,
 		array $config = ['register' => '1', 'substitution_schema' => '2', 'case_schema' => '3'],
 	): SubstitutionAuditService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 
 		return new SubstitutionAuditService(
 			settingsService: $settings,
-			substitutionService: $this->createMock(originalClassName: SubstitutionService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			substitutionService: $this->createMock(SubstitutionService::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end service()
 

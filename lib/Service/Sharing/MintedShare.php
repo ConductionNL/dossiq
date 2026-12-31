@@ -36,24 +36,67 @@ namespace OCA\Dossiq\Service\Sharing;
 final class MintedShare {
 
 	/**
+	 * The case UUID.
+	 *
+	 * @var string
+	 */
+	public readonly string $caseId;
+
+	/**
+	 * What the share is called.
+	 *
+	 * @var string
+	 */
+	public readonly string $label;
+
+	/**
+	 * Who minted it.
+	 *
+	 * @var string
+	 */
+	public readonly string $createdBy;
+
+	/**
+	 * The minted link.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $link;
+
+	/**
+	 * What the link grants.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $capabilities;
+
+	/**
+	 * The file links minted beside it.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	public readonly array $documents;
+
+	/**
+	 * Extra fields to record.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $extra;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string                           $caseId       The case UUID.
-	 * @param string                           $label        What the share is called.
-	 * @param string                           $createdBy    Who minted it.
-	 * @param array<string, mixed>             $link         The minted link.
-	 * @param array<int, string>               $capabilities What the link grants.
-	 * @param array<int, array<string, mixed>> $documents    The file links minted beside it.
-	 * @param array<string, mixed>             $extra        Extra fields to record.
+	 * @param array<string, mixed> $fields The value: `caseId`, `label`, `createdBy`, `link`, `capabilities`, `documents`, `extra`.
+	 *                                     Each is described on its property.
 	 */
-	public function __construct(
-		public readonly string $caseId,
-		public readonly string $label,
-		public readonly string $createdBy,
-		public readonly array $link,
-		public readonly array $capabilities,
-		public readonly array $documents,
-		public readonly array $extra,
-	) {
+	public function __construct(array $fields) {
+		$this->caseId       = (string) $fields['caseId'];
+		$this->label        = (string) $fields['label'];
+		$this->createdBy    = (string) $fields['createdBy'];
+		$this->link         = (array) $fields['link'];
+		$this->capabilities = (array) $fields['capabilities'];
+		$this->documents    = (array) $fields['documents'];
+		$this->extra        = (array) $fields['extra'];
 	}//end __construct()
 }//end class

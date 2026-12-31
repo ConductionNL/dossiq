@@ -180,6 +180,23 @@ class EvaluationMatrixTest extends TestCase {
 	}//end testOnlyHandedInScoresCountAndAnUnscoredBidHasNoRank()
 
 	/**
+	 * A calibrated or finalised evaluation counts like a submitted one.
+	 *
+	 * @return void
+	 */
+	public function testCalibratedAndFinalisedScoresCount(): void {
+		$evaluations = self::rows(file: '61-board-evaluations.json');
+		foreach ($evaluations as $index => $evaluation) {
+			$evaluations[$index]['state'] = ['calibrated', 'finalised'][(int)($evaluation['evaluator'] === 'Joris Vink')];
+		}
+
+		$matrix = $this->matrix(evaluations: $evaluations);
+
+		$this->assertSame(2, $matrix['evaluators']);
+		$this->assertSame([1, 2, 3, 4, 5], array_column($matrix['rows'], 'rank'));
+	}//end testCalibratedAndFinalisedScoresCount()
+
+	/**
 	 * Board DqTender's 'Wat nu?' counts: the bids in before the closing day
 	 * (a withdrawn one left out, a late one counted apart), and the day itself.
 	 *
@@ -239,7 +256,7 @@ class EvaluationMatrixTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnlabelledCriterionReadsItsKeyAndNoFormulaHasNoFootnote(): void {
-		$records = $this->createMock(originalClassName: ScoringRecords::class);
+		$records = $this->createMock(ScoringRecords::class);
 		$records->method('criteriaOf')->willReturn(value: [
 			['key' => 'prijs', 'label' => 'Prijs', 'weight' => 40, 'order' => 2],
 			['key' => ' kwaliteit ', 'label' => '  ', 'weight' => 60, 'order' => 1],
@@ -248,7 +265,7 @@ class EvaluationMatrixTest extends TestCase {
 		$records->method('evaluationsOf')->willReturn(value: []);
 		$records->method('supplierNames')->willReturn(value: []);
 		$records->expects($this->never())->method('formulaRecord');
-		$cases = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
+		$cases = $this->createMock(CaseObjectReaderInterface::class);
 		$cases->method('fetchCaseById')->willReturn(value: ['properties' => []]);
 
 		$matrix = (new EvaluationMatrix(records: $records, cases: $cases))->forCase(caseId: self::BOARD_TENDER);

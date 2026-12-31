@@ -28,16 +28,17 @@ use OCA\Dossiq\Listener\PortalReportRevealedListener;
 use OCA\Dossiq\Portal\PortalReportReveal;
 use OCA\Dossiq\Portal\PortalReportRevealRecorder;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A reveal that cannot be written on the case is logged, not thrown.
- *
- * @covers \OCA\Dossiq\Listener\PortalReportRevealedListener
- * @uses   \OCA\Dossiq\Portal\PortalReportReveal
  */
+#[CoversClass(\OCA\Dossiq\Listener\PortalReportRevealedListener::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalReportReveal::class)]
 class PortalReportRevealedListenerCoverageTest extends TestCase {
 
 	/**
@@ -46,13 +47,13 @@ class PortalReportRevealedListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingRecordIsLogged(): void {
-		$recorder = $this->createMock(originalClassName: PortalReportRevealRecorder::class);
+		$recorder = $this->createMock(PortalReportRevealRecorder::class);
 		$recorder->expects($this->once())->method('record')->with(
 			$this->callback(
 				callback: static fn (PortalReportReveal $reveal): bool => $reveal->reportId === 'r-1' && $reveal->revealedFields === ['name', 'phone']
 			)
 		)->willThrowException(new RuntimeException('case gone'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'PortalReportRevealedListener: a reveal could not be written on the case',
 			['error' => 'case gone']

@@ -45,7 +45,7 @@ class RiskFeedsImpactTest extends TestCase {
 	 * @return CasePriorityService The service.
 	 */
 	private function service(array $caseType): CasePriorityService {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturn($caseType);
 
 		// The risk service is REAL rather than a double, over the same resolver:
@@ -96,7 +96,7 @@ class RiskFeedsImpactTest extends TestCase {
 		self::assertSame(expected: 'low', actual: $low['impact']);
 		self::assertSame(expected: 'high', actual: $high['impact']);
 		self::assertGreaterThan(
-			expected: $low['priorityOrder'],
+			$low['priorityOrder'],
 			actual: $high['priorityOrder'],
 			message: 'a higher assessed level derives a higher priority'
 		);

@@ -44,17 +44,17 @@ class MetricsControllerTest extends TestCase {
 	 * @return MetricsController
 	 */
 	private function controller(int $verdict): MetricsController {
-		$guard = $this->createMock(originalClassName: MetricsAccessGuard::class);
+		$guard = $this->createMock(MetricsAccessGuard::class);
 		$guard->method('decide')->willReturn($verdict);
 
-		$loader = $this->createMock(originalClassName: ManifestLoader::class);
+		$loader = $this->createMock(ManifestLoader::class);
 		$loader->method('load')->willReturn(new \stdClass());
 
-		$engine = $this->createMock(originalClassName: MetricsEngine::class);
+		$engine = $this->createMock(MetricsEngine::class);
 		$engine->method('render')->willReturn("# HELP dossiq_info Dossiq\n# TYPE dossiq_info gauge\ndossiq_info 1\n");
 
 		return new MetricsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			manifestLoader: $loader,
 			engine: $engine,
 			accessGuard: $guard
@@ -73,6 +73,8 @@ class MetricsControllerTest extends TestCase {
 		$response = $this->controller(verdict: Http::STATUS_OK)->index();
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertInstanceOf(expected: \OCP\AppFramework\Http\TextPlainResponse::class, actual: $response);
+		$this->assertStringContainsString(needle: 'text/plain', haystack: $response->getHeaders()['Content-Type']);
 		$this->assertStringStartsWith(prefix: '# HELP', string: $response->render());
 		$this->assertStringContainsString(needle: 'dossiq_info', haystack: $response->render());
 	}//end testAnAllowedRequestGetsTheMetrics()
@@ -105,4 +107,26 @@ class MetricsControllerTest extends TestCase {
 
 		$this->assertCount(expectedCount: 1, haystack: $attributes);
 	}//end testTheEndpointNeedsNoCsrfToken()
+
+	/**
+	 * Only an admin session (or the scraper the guard lets through) reaches the
+	 * metrics: the action declares neither the signed-in-user nor the public
+	 * attribute, so Nextcloud itself refuses a non-admin before the guard runs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md
+	 */
+	public function testTheEndpointIsNeitherOpenToSignedInUsersNorPublic(): void {
+		$method = new \ReflectionMethod(objectOrMethod: MetricsController::class, method: 'index');
+
+		$this->assertCount(
+			expectedCount: 0,
+			haystack: $method->getAttributes(name: \OCP\AppFramework\Http\Attribute\NoAdminRequired::class)
+		);
+		$this->assertCount(
+			expectedCount: 0,
+			haystack: $method->getAttributes(name: \OCP\AppFramework\Http\Attribute\PublicPage::class)
+		);
+	}//end testTheEndpointIsNeitherOpenToSignedInUsersNorPublic()
 }//end class

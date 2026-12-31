@@ -140,15 +140,38 @@ class CaseFederationController extends Controller {
 			return $refusal;
 		}
 
-		$share = $this->caseSharingService->createFederatedShare(
-			$wanted['caseId'],
-			$wanted['remoteCloudId'],
-			$wanted['sharedFields'],
-			$wanted['sharedDocuments'],
-			$wanted['permissionLevel'],
-			$user->getUID(),
-		);
+		return $this->shareAnswer(share: $this->sharedFor(wanted: $wanted, userId: $user->getUID()));
+	}//end createFederatedShare()
 
+	/**
+	 * Create the share as asked, for the caller.
+	 *
+	 * @param array<string, mixed> $wanted The share asked for: caseId, remoteCloudId, sharedFields, sharedDocuments, permissionLevel.
+	 * @param string               $userId The caller.
+	 *
+	 * @return array<string, mixed> The share, or its `error` and `rule`.
+	 */
+	private function sharedFor(array $wanted, string $userId): array {
+		return $this->caseSharingService->createFederatedShare(
+			share: [
+				'caseId' => $wanted['caseId'],
+				'remoteCloudId' => $wanted['remoteCloudId'],
+				'sharedFields' => $wanted['sharedFields'],
+				'sharedDocuments' => $wanted['sharedDocuments'],
+				'permissionLevel' => $wanted['permissionLevel'],
+				'createdBy' => $userId,
+			],
+		);
+	}//end sharedFor()
+
+	/**
+	 * The answer to a share: 409 for a refused consent, 502 for an upstream error, else the share.
+	 *
+	 * @param array<string, mixed> $share The share, or its `error` and `rule`.
+	 *
+	 * @return JSONResponse
+	 */
+	private function shareAnswer(array $share): JSONResponse {
 		if (isset($share['rule']) === true && $share['rule'] !== '') {
 			// A refused consent is this instance deciding, not upstream breaking.
 			return new JSONResponse(
@@ -162,7 +185,7 @@ class CaseFederationController extends Controller {
 		}
 
 		return new JSONResponse(['success' => true, 'share' => $share]);
-	}//end createFederatedShare()
+	}//end shareAnswer()
 
 	/**
 	 * The share the request asks for.

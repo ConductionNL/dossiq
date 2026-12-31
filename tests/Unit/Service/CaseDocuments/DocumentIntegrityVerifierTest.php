@@ -31,12 +31,12 @@ use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentIntegrityVerifier
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Support\OwnedFileFinder
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentIntegrityVerifier::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\OwnedFileFinder::class)]
 class DocumentIntegrityVerifierTest extends TestCase {
 
 	/**
@@ -55,7 +55,7 @@ class DocumentIntegrityVerifierTest extends TestCase {
 	 * @return DocumentIntegrityVerifier
 	 */
 	private function verifier(InMemoryRegister $register): DocumentIntegrityVerifier {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			callback: static fn (string $key, string $default = ''): string => [
@@ -64,20 +64,20 @@ class DocumentIntegrityVerifierTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturnCallback(
 			callback: function (int $fileId): ?File {
 				if ($fileId === 13) {
 					return null;
 				}
 
-				$file = $this->createMock(originalClassName: File::class);
+				$file = $this->createMock(File::class);
 				$file->method('getId')->willReturn(value: $fileId);
 				return $file;
 			}
 		);
 
-		$defaults = $this->createMock(originalClassName: DocumentDefaults::class);
+		$defaults = $this->createMock(DocumentDefaults::class);
 		$defaults->method('integrityOf')->willReturnCallback(
 			callback: static function (File $node): array {
 				$value = 'zzz';
@@ -89,7 +89,7 @@ class DocumentIntegrityVerifierTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueInt')->willReturnCallback(callback: fn (): int => $this->cursor);
 		$config->method('setValueInt')->willReturnCallback(
 			callback: function (string $app, string $key, int $value): bool {
@@ -203,31 +203,31 @@ class DocumentIntegrityVerifierTest extends TestCase {
 	 * @return DocumentIntegrityVerifier
 	 */
 	private function verifierOver(?object $objects, array $hashes, array $config = ['register' => 'dossiq', 'dossier_informatieobject_schema' => 'informatieobject']): DocumentIntegrityVerifier {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			callback: static fn (string $key, string $default = ''): string => $config[$key] ?? $default
 		);
 
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturnCallback(
 			callback: function (int $fileId) use ($hashes): ?File {
 				if (array_key_exists($fileId, $hashes) === false) {
 					return null;
 				}
 
-				$file = $this->createMock(originalClassName: File::class);
+				$file = $this->createMock(File::class);
 				$file->method('getId')->willReturn(value: $fileId);
 				return $file;
 			}
 		);
 
-		$defaults = $this->createMock(originalClassName: DocumentDefaults::class);
+		$defaults = $this->createMock(DocumentDefaults::class);
 		$defaults->method('integrityOf')->willReturnCallback(
 			callback: static fn (File $node): array => ['algorithm' => 'sha256', 'value' => $hashes[$node->getId()], 'date' => 'now']
 		);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueInt')->willReturn(value: 0);
 
 		return new DocumentIntegrityVerifier(
@@ -361,7 +361,7 @@ class DocumentIntegrityVerifierTest extends TestCase {
 		$objects = $this->objects(rows: [
 			['id' => 'd1', 'fileId' => 11, 'integrity' => ['algorithm' => 'sha256', 'value' => 'aaa']],
 		]);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			callback: static fn (string $key, string $default = ''): string => [
@@ -370,22 +370,22 @@ class DocumentIntegrityVerifierTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		$file = $this->createMock(originalClassName: File::class);
-		$ownerFolder = $this->createMock(originalClassName: \OCP\Files\Folder::class);
+		$file = $this->createMock(File::class);
+		$ownerFolder = $this->createMock(\OCP\Files\Folder::class);
 		$ownerFolder->method('getFirstNodeById')->with(11)->willReturn(value: $file);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturn(value: null);
 		$root->method('getUserFolder')->with('openregister')->willReturn(value: $ownerFolder);
-		$owner = $this->createMock(originalClassName: \OCP\IUser::class);
+		$owner = $this->createMock(\OCP\IUser::class);
 		$owner->method('getUID')->willReturn(value: 'openregister');
-		$mount = $this->createMock(originalClassName: \OCP\Files\Config\ICachedMountFileInfo::class);
+		$mount = $this->createMock(\OCP\Files\Config\ICachedMountFileInfo::class);
 		$mount->method('getUser')->willReturn(value: $owner);
-		$mountCache = $this->createMock(originalClassName: \OCP\Files\Config\IUserMountCache::class);
+		$mountCache = $this->createMock(\OCP\Files\Config\IUserMountCache::class);
 		$mountCache->method('getMountsForFileId')->willReturn(value: [$mount]);
 
-		$defaults = $this->createMock(originalClassName: DocumentDefaults::class);
+		$defaults = $this->createMock(DocumentDefaults::class);
 		$defaults->method('integrityOf')->willReturn(value: ['algorithm' => 'sha256', 'value' => 'aaa', 'date' => 'now']);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueInt')->willReturn(value: 0);
 
 		$verifier = new DocumentIntegrityVerifier(

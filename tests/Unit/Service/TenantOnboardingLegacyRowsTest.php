@@ -33,13 +33,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\TenantOnboardingService
- * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- * @uses \OCA\Dossiq\Service\Onboarding\LegacyStepRows
- * @uses \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantOnboardingService::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Onboarding\LegacyStepRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads::class)]
 class TenantOnboardingLegacyRowsTest extends TestCase {
 
 	/**
@@ -63,9 +63,9 @@ class TenantOnboardingLegacyRowsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->steps = $this->createMock(originalClassName: OnboardingSteps::class);
+		$this->steps = $this->createMock(OnboardingSteps::class);
 		$this->steps->method('open')->willReturnCallback(
-			function (string $tenantId, string $step, string $title, string $status, ?string $actor, array $metadata = []): string {
+			function (string $tenantId, string $step, string $status, ?string $actor, array $metadata = []): string {
 				$this->opened[] = [$step, $status, $metadata];
 				return 'task-' . $step;
 			}
@@ -104,19 +104,19 @@ class TenantOnboardingLegacyRowsTest extends TestCase {
 				return $this->rows;
 			}
 		};
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(value: ['openregister']);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn(value: $objectService);
 
 		return new TenantOnboardingService(
 			appManager: $appManager,
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			billingService: $this->createMock(originalClassName: TenantBillingService::class),
-			tenantService: $this->createMock(originalClassName: TenantService::class),
+			logger: $this->createMock(LoggerInterface::class),
+			billingService: $this->createMock(TenantBillingService::class),
+			tenantService: $this->createMock(TenantService::class),
 			steps: $this->steps,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 		);
 	}//end service()
 

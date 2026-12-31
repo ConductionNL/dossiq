@@ -143,9 +143,8 @@ class OpenRegisterGrantsGateway implements OpenRegisterGrantsGatewayInterface {
 
 		[$handler, $schema] = $target;
 		try {
-			$provenance = $handler->provenanceFor(
-				new ProvenanceRequest(schema: $schema, actions: $actions, userId: $userId, object: $this->caseObject(caseId: $caseId))
-			);
+			$request = new ProvenanceRequest(schema: $schema, actions: $actions, userId: $userId, object: $this->caseObject(caseId: $caseId));
+			$provenance = $handler->provenanceFor($request);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq grants gateway: OpenRegister could not answer the provenance for a case',
 				['exception' => $e->getMessage(), 'caseId' => $caseId]);
@@ -376,10 +375,8 @@ class OpenRegisterGrantsGateway implements OpenRegisterGrantsGatewayInterface {
 		try {
 			$object = $objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $schema));
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq grants gateway: the case could not be read for its own authorization block',
-				['exception' => $e->getMessage(), 'caseId' => $caseId],
-			);
+			$context = ['exception' => $e->getMessage(), 'caseId' => $caseId];
+			$this->logger->warning('Dossiq grants gateway: the case could not be read for its own authorization block', $context);
 			return null;
 		}
 

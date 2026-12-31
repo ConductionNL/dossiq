@@ -32,16 +32,18 @@ use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the pause reason on the suspend gesture.
  *
- * @covers \OCA\Dossiq\Service\CaseLifecycleService
- * @covers \OCA\Dossiq\Service\DeadlinePauseService
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices
- * @uses \OCA\Dossiq\Service\Support\RowList
- * @uses \OCA\Dossiq\Service\Lifecycle\ExtensionEndDate
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseLifecycleService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\ExtensionEndDate::class)]
 class CaseLifecycleSuspendPauseReasonTest extends TestCase {
 
 	/**
@@ -77,7 +79,7 @@ class CaseLifecycleSuspendPauseReasonTest extends TestCase {
 		$caseTypes->method('read')->willReturn(['suspensionAllowed' => true, 'extensionAllowed' => false]);
 		$caseTypes->method('isFinalStatus')->willReturn(false);
 
-		$termService = $this->createMock(originalClassName: TermService::class);
+		$termService = $this->createMock(TermService::class);
 		$termService->method('getTermijnInstanceForZaak')->willReturn(['id' => 'ti-1']);
 
 		return new CaseLifecycleService(
@@ -86,10 +88,10 @@ class CaseLifecycleSuspendPauseReasonTest extends TestCase {
 			deadlines: new CaseDeadlineServices(
 				termService: $termService,
 				pauseService: $pauseService,
-				extensionService: $this->createMock(originalClassName: DeadlineExtensionService::class),
+				extensionService: $this->createMock(DeadlineExtensionService::class),
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 		);
 	}//end lifecycle()
 
@@ -105,7 +107,7 @@ class CaseLifecycleSuspendPauseReasonTest extends TestCase {
 		$reader->method('forCase')->willReturn($reasons);
 
 		return new DeadlinePauseService(
-			termService: $this->createMock(originalClassName: TermService::class),
+			termService: $this->createMock(TermService::class),
 			reasons: $reader,
 		);
 	}//end pauses()

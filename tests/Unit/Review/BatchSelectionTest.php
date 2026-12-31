@@ -29,21 +29,23 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Review\BatchSelection
- * @uses   \OCA\Dossiq\Review\DocumentRelevance
- * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
- * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  *
  * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\BatchSelection::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class BatchSelectionTest extends TestCase {
 
 	/**
@@ -96,7 +98,7 @@ class BatchSelectionTest extends TestCase {
 				store: new DocumentRecordStore(settingsService: $settings),
 				caseDocuments: new DisclosureCaseDocuments(
 					settingsService: $settings,
-					rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+					rootFolder: $this->createMock(IRootFolder::class),
 					logger: $logger
 				),
 			),

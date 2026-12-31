@@ -36,15 +36,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Missing-citizen and quick-action paths of ContactMomentController.
- *
- * @covers \OCA\Dossiq\Controller\ContactMomentController
  */
+#[CoversClass(\OCA\Dossiq\Controller\ContactMomentController::class)]
 class ContactMomentControllerCoverageTest extends TestCase {
 
 	/**
@@ -82,10 +82,10 @@ class ContactMomentControllerCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->contactMoments = $this->createMock(originalClassName: ContactMomentServiceInterface::class);
-		$this->voorblad = $this->createMock(originalClassName: CaseVoorbladServiceInterface::class);
-		$this->quickActions = $this->createMock(originalClassName: QuickActionServiceInterface::class);
-		$this->lookups = $this->createMock(originalClassName: GuardedCitizenLookupInterface::class);
+		$this->contactMoments = $this->createMock(ContactMomentServiceInterface::class);
+		$this->voorblad = $this->createMock(CaseVoorbladServiceInterface::class);
+		$this->quickActions = $this->createMock(QuickActionServiceInterface::class);
+		$this->lookups = $this->createMock(GuardedCitizenLookupInterface::class);
 		$this->lookups->method('isAllowed')->willReturn(true);
 	}//end setUp()
 
@@ -97,11 +97,11 @@ class ContactMomentControllerCoverageTest extends TestCase {
 	 * @return ContactMomentController
 	 */
 	private function controller(array $params = []): ContactMomentController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ($params[$key] ?? $default));
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('kcc-1');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new ContactMomentController(
@@ -110,8 +110,8 @@ class ContactMomentControllerCoverageTest extends TestCase {
 			contactMomentService: $this->contactMoments,
 			caseVoorbladService: $this->voorblad,
 			quickActionService: $this->quickActions,
-			transferService: $this->createMock(originalClassName: DoorverbindingServiceInterface::class),
-			burgerService: $this->createMock(originalClassName: BurgerIdentificationServiceInterface::class),
+			transferService: $this->createMock(DoorverbindingServiceInterface::class),
+			burgerService: $this->createMock(BurgerIdentificationServiceInterface::class),
 			userSession: $session,
 			lookups: $this->lookups,
 		);

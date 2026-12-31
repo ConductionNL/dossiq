@@ -15,20 +15,22 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A marker rule that fails is skipped without blocking the others, and a
  * reference that is not a uuid or an event that is not a save writes nothing.
- *
- * @covers \OCA\Dossiq\Listener\LinkMarkerListener
- * @uses   \OCA\Dossiq\Listener\LinkMarkerRun
- * @uses   \OCA\Dossiq\Listener\Support\ReadsEventObjects
- * @uses   \OCA\Dossiq\Service\Relation\LinkMarkerRule
- * @uses   \OCA\Dossiq\Service\Relation\LinkMarkerRuleReader
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\LinkMarkerRun::class)]
+#[UsesTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\LinkMarkerRule::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\LinkMarkerRuleReader::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class LinkMarkerListenerEdgeTest extends TestCase {
 
 	/**

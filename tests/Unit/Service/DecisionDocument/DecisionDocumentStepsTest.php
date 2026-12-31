@@ -25,16 +25,15 @@ use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\DecisionMoves;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
- *
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Exception\InvalidTransitionException
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun::class)]
 class DecisionDocumentStepsTest extends TestCase {
 
 	/**
@@ -46,7 +45,7 @@ class DecisionDocumentStepsTest extends TestCase {
 	 * @return DecisionDocumentSteps
 	 */
 	private function steps(MandaatVerifier $kinds, DecisionDocumentLifecycle $lifecycle): DecisionDocumentSteps {
-		return new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle, moves: $this->createMock(originalClassName: DecisionMoves::class));
+		return new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle, moves: $this->createMock(DecisionMoves::class));
 	}//end steps()
 
 	/**
@@ -58,9 +57,9 @@ class DecisionDocumentStepsTest extends TestCase {
 		$stored = ['id' => 'dec-1', 'caseId' => 'case-1', 'currentStatus' => 'draft', 'legalRemediesClause' => 'Bezwaar binnen zes weken.'];
 		$definition = new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS);
 
-		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
+		$kinds = $this->createMock(MandaatVerifier::class);
 		$kinds->expects($this->once())->method('definitionFor')->with(decision: $stored)->willReturn($definition);
-		$lifecycle = $this->createMock(originalClassName: DecisionDocumentLifecycle::class);
+		$lifecycle = $this->createMock(DecisionDocumentLifecycle::class);
 		$lifecycle->expects($this->once())->method('transition')
 			->with($definition, $stored + ['remedyClause' => 'Bezwaar binnen zes weken.'], 'approved', 'alice')
 			->willReturn(
@@ -90,9 +89,9 @@ class DecisionDocumentStepsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalOfTheCoreStandsAndNothingIsAnswered(): void {
-		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
+		$kinds = $this->createMock(MandaatVerifier::class);
 		$kinds->method('definitionFor')->willReturn(new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS));
-		$lifecycle = $this->createMock(originalClassName: DecisionDocumentLifecycle::class);
+		$lifecycle = $this->createMock(DecisionDocumentLifecycle::class);
 		$lifecycle->method('transition')->willThrowException(
 			new RefusedException(
 				rule: 'decision-authority-refused',
@@ -116,13 +115,13 @@ class DecisionDocumentStepsTest extends TestCase {
 		$run->current = 'signed';
 		$definition = new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS);
 
-		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
+		$kinds = $this->createMock(MandaatVerifier::class);
 		$kinds->expects($this->once())->method('definitionFor')->with(decision: $run->decision)->willReturn($definition);
-		$lifecycle = $this->createMock(originalClassName: DecisionDocumentLifecycle::class);
+		$lifecycle = $this->createMock(DecisionDocumentLifecycle::class);
 		$lifecycle->expects($this->once())->method('transition')
 			->with($definition, $run->decision, 'sent', 'anna')
 			->willReturn(['currentStatus' => 'sent', 'sentAt' => '2026-12-08T09:00:00+00:00']);
-		$moves = $this->createMock(originalClassName: DecisionMoves::class);
+		$moves = $this->createMock(DecisionMoves::class);
 		$moves->expects($this->once())->method('allowsMove')->with(decisionId: 'dec-1', nextStatus: 'sent')->willReturn(true);
 		$moves->expects($this->once())->method('logTransition')
 			->with('dec-1', 'signed', 'sent', ['actor' => 'anna', 'actorType' => 'employee', 'trigger' => 'manual']);
@@ -140,11 +139,11 @@ class DecisionDocumentStepsTest extends TestCase {
 	 */
 	public function testASendTheDeclaredLifecycleRefusesNeverReachesTheCore(): void {
 		$run = new DecisionDocumentSendRun(decisionId: 'dec-1', actor: 'anna');
-		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
+		$kinds = $this->createMock(MandaatVerifier::class);
 		$kinds->expects($this->never())->method('definitionFor');
-		$lifecycle = $this->createMock(originalClassName: DecisionDocumentLifecycle::class);
+		$lifecycle = $this->createMock(DecisionDocumentLifecycle::class);
 		$lifecycle->expects($this->never())->method('transition');
-		$moves = $this->createMock(originalClassName: DecisionMoves::class);
+		$moves = $this->createMock(DecisionMoves::class);
 		$moves->method('allowsMove')->willReturn(false);
 
 		$this->expectException(exception: RuntimeException::class);
@@ -159,13 +158,13 @@ class DecisionDocumentStepsTest extends TestCase {
 	public function testAnArchiveIsTheSystemsOwnMove(): void {
 		$decision = ['id' => 'dec-1', 'currentStatus' => 'sent'];
 		$definition = new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS);
-		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
+		$kinds = $this->createMock(MandaatVerifier::class);
 		$kinds->method('definitionFor')->willReturn($definition);
-		$lifecycle = $this->createMock(originalClassName: DecisionDocumentLifecycle::class);
+		$lifecycle = $this->createMock(DecisionDocumentLifecycle::class);
 		$lifecycle->expects($this->once())->method('transition')
 			->with($definition, $decision, 'archived', DecisionDocumentSteps::SYSTEM)
 			->willReturn(['currentStatus' => 'archived']);
-		$moves = $this->createMock(originalClassName: DecisionMoves::class);
+		$moves = $this->createMock(DecisionMoves::class);
 		$moves->method('allowsMove')->with(decisionId: 'dec-1', nextStatus: 'archived')->willReturn(true);
 		$moves->expects($this->once())->method('logTransition')
 			->with('dec-1', 'sent', 'archived', ['actor' => 'systeem', 'actorType' => 'systeem', 'trigger' => 'automatic']);
@@ -181,13 +180,13 @@ class DecisionDocumentStepsTest extends TestCase {
 	 * @return void
 	 */
 	public function testASignatureAnswersTheStatusOrNullOnARefusal(): void {
-		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
+		$kinds = $this->createMock(MandaatVerifier::class);
 		$kinds->method('definitionFor')->willReturn(new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS));
-		$lifecycle = $this->createMock(originalClassName: DecisionDocumentLifecycle::class);
+		$lifecycle = $this->createMock(DecisionDocumentLifecycle::class);
 		$lifecycle->expects($this->once())->method('transition')
 			->with($this->anything(), ['id' => 'dec-1'], 'signed', 'bob')
 			->willReturn(['currentStatus' => 'signed']);
-		$moves = $this->createMock(originalClassName: DecisionMoves::class);
+		$moves = $this->createMock(DecisionMoves::class);
 		$moves->method('allowsMove')->willReturnCallback(static fn (string $decisionId): bool => $decisionId === 'dec-1');
 
 		$steps = new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle, moves: $moves);

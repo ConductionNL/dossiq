@@ -28,15 +28,15 @@ use OCA\Dossiq\Portal\PortalCaseMessages;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Portal\PortalCaseMessages
- * @uses \OCA\Dossiq\Portal\PortalCaseScope
- */
+#[CoversClass(\OCA\Dossiq\Portal\PortalCaseMessages::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalCaseScope::class)]
 class PortalCaseMessagesFailuresTest extends TestCase {
 	private const CASE_ID = '22222222-2222-4222-8222-222222222222';
 
@@ -56,7 +56,7 @@ class PortalCaseMessagesFailuresTest extends TestCase {
 	 * @return PortalCaseMessages
 	 */
 	private function service(ObjectServiceInterface $objects, ?LoggerInterface $logger = null): PortalCaseMessages {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(fn (string $key): string => ($this->config[$key] ?? ''));
 		return new PortalCaseMessages(settingsService: $settings, logger: ($logger ?? new NullLogger()));
@@ -68,7 +68,7 @@ class PortalCaseMessagesFailuresTest extends TestCase {
 	 * @return ObjectServiceInterface&\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private function objects(): ObjectServiceInterface {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
 		return $objects;
 	}//end objects()
@@ -104,7 +104,7 @@ class PortalCaseMessagesFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutAPortalSubjectAnswersNothing(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => self::CASE_ID, 'portalSubject' => '']);
 		$objects = $this->objects();
 		$objects->method('find')->willReturn($entity);
@@ -121,7 +121,7 @@ class PortalCaseMessagesFailuresTest extends TestCase {
 	public function testAFailingReadIsLoggedAndAnswersNothing(): void {
 		$objects = $this->objects();
 		$objects->method('find')->willThrowException(new RuntimeException('store down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: the portal messages of a case could not be read',
 			['reason' => 'store down']

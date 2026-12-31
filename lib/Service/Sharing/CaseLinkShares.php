@@ -204,28 +204,9 @@ class CaseLinkShares implements CaseLinkSharesInterface {
 			return;
 		}
 
-		[$objectService, $register, $shareSchema] = $store;
 		try {
-			$found = (array)$objectService->findAll(
-				[
-					'filters' => [
-						'register' => (int)$register,
-						'schema' => (int)$shareSchema,
-						'accessLinkId' => $linkId,
-					],
-				]
-			);
-			foreach ($found as $candidate) {
-				$share = $this->gateway->toArray($candidate);
-				if ($share === [] || (int)($share['accessLinkId'] ?? 0) !== $linkId || ($share['status'] ?? '') === 'revoked') {
-					continue;
-				}
-
-				$share['status'] = $status;
-				$objectService->saveObject(
-					object: $share,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: (int)$register, schema: (int)$shareSchema))
-				);
+			foreach ($this->switchableShares(store: $store, linkId: $linkId) as $share) {
+				$this->saveShare(store: $store, share: array_replace($share, ['status' => $status]));
 			}
 		} catch (\Throwable $e) {
 			$this->logger->warning(
@@ -234,6 +215,44 @@ class CaseLinkShares implements CaseLinkSharesInterface {
 			);
 		}
 	}//end recordLinkStatus()
+
+	/**
+	 * The share records of this link that can still be switched: every one but a revoked one.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $store  The object service, register and share schema.
+	 * @param int                                    $linkId The OpenRegister access link id.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function switchableShares(array $store, int $linkId): array {
+		[$objectService, $register, $shareSchema] = $store;
+		$found = (array)$objectService->findAll(
+			['filters' => ['register' => (int)$register, 'schema' => (int)$shareSchema, 'accessLinkId' => $linkId]]
+		);
+
+		return array_values(
+			array_filter(
+				array_map(fn (mixed $candidate): array => $this->gateway->toArray($candidate), $found),
+				static fn (array $share): bool => $share !== [] && (int)($share['accessLinkId'] ?? 0) === $linkId && ($share['status'] ?? '') !== 'revoked'
+			)
+		);
+	}//end switchableShares()
+
+	/**
+	 * Save a share record in the share schema.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $store The object service, register and share schema.
+	 * @param array<string, mixed>                   $share The record.
+	 *
+	 * @return void
+	 */
+	private function saveShare(array $store, array $share): void {
+		[$objectService, $register, $shareSchema] = $store;
+		$objectService->saveObject(
+			object: $share,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: (int)$register, schema: (int)$shareSchema))
+		);
+	}//end saveShare()
 
 	/**
 	 * What the holder of a case link reads.
@@ -330,33 +349,24 @@ class CaseLinkShares implements CaseLinkSharesInterface {
 	/**
 	 * Write the share record that points at a minted link.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param string $label What the share is called.
-	 * @param string $createdBy Who minted it.
-	 * @param array<string, mixed> $link The minted link.
-	 * @param array<int, array<string, mixed>> $documents The file links minted beside it.
-	 * @param array<string, mixed> $extra Extra fields to record.
+	 * @param array<string, mixed> $record The share: caseId, label, createdBy, link, documents, extra.
 	 *
 	 * @return array<string, mixed> The stored share, or an error array.
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
 	 */
-	public function store(
-		string $caseId,
-		string $label,
-		string $createdBy,
-		array $link,
-		array $documents,
-		array $extra,
-	): array {
+	public function store(array $record): array {
+		$link  = $record['link'];
 		$share = new MintedShare(
-			caseId: $caseId,
-			label: $label,
-			createdBy: $createdBy,
-			link: $link,
-			capabilities: (array)($link['capabilities'] ?? []),
-			documents: $documents,
-			extra: $extra
+			fields: [
+				'caseId' => $record['caseId'],
+				'label' => $record['label'],
+				'createdBy' => $record['createdBy'],
+				'link' => $link,
+				'capabilities' => (array)($link['capabilities'] ?? []),
+				'documents' => $record['documents'],
+				'extra' => $record['extra'],
+			]
 		);
 
 		return $this->storeShare(share: $share);

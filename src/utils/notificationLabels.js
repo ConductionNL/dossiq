@@ -24,6 +24,22 @@ import { translate as t } from '@nextcloud/l10n'
  */
 export function notificationLabels() {
 	return {
+		...notificationLabelsPart1(),
+		...notificationLabelsPart2(),
+		...notificationLabelsPart3(),
+		...notificationLabelsPart4(),
+		...notificationLabelsPart5(),
+		...notificationLabelsPart6(),
+	}
+}
+
+/**
+ * Part of what notificationLabels returns.
+ *
+ * @return {object} The part.
+ */
+function notificationLabelsPart1() {
+	return {
 		'case.caseAssigned': t('dossiq', 'A case is assigned to me'),
 		'case.caseDeclaredMajor': t('dossiq', 'A case is declared major'),
 		'case.caseHandoffIntake': t('dossiq', 'A case arrives through a handoff'),
@@ -41,6 +57,16 @@ export function notificationLabels() {
 		),
 		'consultation.onCreate': t('dossiq', 'A consultation is requested'),
 		'consultation.onStatusChange': t('dossiq', 'A consultation changes status'),
+	}
+}
+
+/**
+ * Part of what notificationLabels returns.
+ *
+ * @return {object} The part.
+ */
+function notificationLabelsPart2() {
+	return {
 		'substitution.substitutionRegisteredForSubstitute': t(
 			'dossiq',
 			'I am registered as a substitute',
@@ -50,6 +76,16 @@ export function notificationLabels() {
 			'Someone else registers a substitute for me',
 		),
 		'workDigest.workDigestReady': t('dossiq', 'My work digest is ready'),
+	}
+}
+
+/**
+ * Part of what notificationLabels returns.
+ *
+ * @return {object} The part.
+ */
+function notificationLabelsPart3() {
+	return {
 		'supplierMessage.newSupplierMessage': t(
 			'dossiq',
 			'A supplier gets a new message',
@@ -58,6 +94,16 @@ export function notificationLabels() {
 			'dossiq',
 			'A supplier contract is about to end',
 		),
+	}
+}
+
+/**
+ * Part of what notificationLabels returns.
+ *
+ * @return {object} The part.
+ */
+function notificationLabelsPart4() {
+	return {
 		'caseSupplierInvoice.invoiceDue': t(
 			'dossiq',
 			'A supplier invoice is almost due',
@@ -67,6 +113,16 @@ export function notificationLabels() {
 			'dossiq',
 			'A supplier qualification is about to expire',
 		),
+	}
+}
+
+/**
+ * Part of what notificationLabels returns.
+ *
+ * @return {object} The part.
+ */
+function notificationLabelsPart5() {
+	return {
 		'procurementSupplierQualification.qualificationExpiringSupplier': t(
 			'dossiq',
 			'A supplier is reminded to renew a qualification',
@@ -77,5 +133,23 @@ export function notificationLabels() {
 		),
 		// Listed on instances that still carry a task schema with this rule.
 		taskAssigned: t('dossiq', 'A task is assigned to me'),
+	}
+}
+
+/**
+ * Part of what notificationLabels returns.
+ *
+ * @return {object} The part.
+ */
+function notificationLabelsPart6() {
+	return {
+		'mandateEscalation.mandateEscalationApproved': t(
+			'dossiq',
+			'A decision I escalated is approved',
+		),
+		'mandateEscalation.mandateEscalationRejected': t(
+			'dossiq',
+			'A decision I escalated is rejected',
+		),
 	}
 }

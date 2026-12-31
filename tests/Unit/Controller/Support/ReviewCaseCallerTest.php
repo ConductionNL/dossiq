@@ -32,13 +32,13 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for ReviewCaseCaller.
- *
- * @covers \OCA\Dossiq\Controller\Support\ReviewCaseCaller
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ReviewCaseCaller::class)]
 final class ReviewCaseCallerTest extends TestCase {
 
 	/**
@@ -51,9 +51,9 @@ final class ReviewCaseCallerTest extends TestCase {
 	 * @return ReviewCaseCaller
 	 */
 	private function caller(?IUser $user, bool $reads, bool $changes): ReviewCaseCaller {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		if ($user === null) {
 			$guard->expects($this->never())->method('allowsRead');
 			$guard->expects($this->never())->method('allowsHandle');
@@ -61,7 +61,7 @@ final class ReviewCaseCallerTest extends TestCase {
 
 		$guard->method('allowsRead')->with('case-1', $user)->willReturn($reads);
 		$guard->method('allowsHandle')->with('case-1', $user)->willReturn($changes);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL: ' . $text);
 		return new ReviewCaseCaller(userSession: $session, accessGuard: $guard, l10n: $l10n);
 	}//end caller()
@@ -86,7 +86,7 @@ final class ReviewCaseCallerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReaderMayReadButNotChange(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$caller = $this->caller(user: $user, reads: true, changes: false);
 
 		$this->assertSame(expected: $user, actual: $caller->requireReader(id: 'case-1'));
@@ -104,7 +104,7 @@ final class ReviewCaseCallerTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachQuestionIsAskedOnItsOwn(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$caller = $this->caller(user: $user, reads: false, changes: true);
 
 		$this->assertInstanceOf(expected: JSONResponse::class, actual: $caller->requireReader(id: 'case-1'));

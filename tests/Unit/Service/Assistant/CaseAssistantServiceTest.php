@@ -39,6 +39,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Minimal hand-written ObjectService double with a REAL `find(string $id,
@@ -79,10 +81,8 @@ class FakeCaseObjectService {
 	}
 }
 
-/**
- * @covers \OCA\Dossiq\Service\Assistant\CaseAssistantService
- * @uses \OCA\Dossiq\Service\Assistant\AssistantTurn
- */
+#[CoversClass(\OCA\Dossiq\Service\Assistant\CaseAssistantService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\AssistantTurn::class)]
 class CaseAssistantServiceTest extends TestCase {
 	/**
 	 * Mock SettingsService.
@@ -231,7 +231,7 @@ class CaseAssistantServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testHappyPathBuildsSummarySendsSessionAndRecordsAudit(): void {
-		$caseObject = $this->getMockBuilder(\stdClass::class)->addMethods(['jsonSerialize'])->getMock();
+		$caseObject = $this->createMock(\JsonSerializable::class);
 		$caseObject->method('jsonSerialize')->willReturn([
 			'title' => 'Vergunning kappen boom',
 			'identifier' => '2026-0042',
@@ -302,7 +302,7 @@ class CaseAssistantServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testLongDescriptionIsTruncated(): void {
-		$caseObject = $this->getMockBuilder(\stdClass::class)->addMethods(['jsonSerialize'])->getMock();
+		$caseObject = $this->createMock(\JsonSerializable::class);
 		$caseObject->method('jsonSerialize')->willReturn([
 			'title' => 'Case',
 			'description' => str_repeat('x', 1000),

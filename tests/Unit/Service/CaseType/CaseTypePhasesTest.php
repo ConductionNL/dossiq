@@ -33,17 +33,19 @@ use OCA\Dossiq\Service\Task\TaskDeclaration;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the phases a case type page shows.
  *
- * @covers \OCA\Dossiq\Service\CaseType\CaseTypePhases
- * @uses \OCA\Dossiq\Service\CaseType\AlwaysAvailableActDeclaration
- * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Task\TaskDeclaration
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypePhases::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\AlwaysAvailableActDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowJsonProperty::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\TaskDeclaration::class)]
 class CaseTypePhasesTest extends TestCase {
 
 	/**
@@ -62,7 +64,7 @@ class CaseTypePhasesTest extends TestCase {
 		$resolver->method('effectiveCaseType')->willReturn($caseType);
 		$resolver->method('statusTypesFor')->willReturn($statuses);
 		$resolver->method('chainFor')->willReturn([['id' => 'ct']]);
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->method('rowsOfType')->willReturnMap([['role_type_schema', 'ct', $roles]]);
 		$store->method('rowId')->willReturnCallback(
 			static fn (array $row): string => (string) ($row['id'] ?? ($row['@self']['id'] ?? ''))

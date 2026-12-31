@@ -23,11 +23,10 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentCaseWriteGuard;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds;
 use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentCaseWriteGuard
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentCaseWriteGuard::class)]
 class DocumentCaseWriteGuardTest extends TestCase {
 
 	/**
@@ -36,7 +35,7 @@ class DocumentCaseWriteGuardTest extends TestCase {
 	 * @return DocumentCaseWriteGuard
 	 */
 	private function guard(): DocumentCaseWriteGuard {
-		$store = $this->createMock(originalClassName: DocumentCaseIds::class);
+		$store = $this->createMock(DocumentCaseIds::class);
 		$store->method('caseIdsOf')->willReturnCallback(
 			callback: static fn (string $recordId): array => [
 				'on-two' => ['case-a', 'case-b'],
@@ -44,7 +43,7 @@ class DocumentCaseWriteGuardTest extends TestCase {
 				'on-none' => [],
 			][$recordId] ?? []
 		);
-		$uploads = $this->createMock(originalClassName: DossierUploadHandler::class);
+		$uploads = $this->createMock(DossierUploadHandler::class);
 		$uploads->method('hasCaseUploadAccess')->willReturnCallback(
 			callback: static fn (IUser $user, string $caseId): bool => $caseId !== 'case-x'
 		);
@@ -58,7 +57,7 @@ class DocumentCaseWriteGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testNamesTheCaseTheCallerMayNotChange(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 
 		self::assertNull(actual: $this->guard()->refusedCase(user: $user, documentId: 'on-two'));
 		self::assertSame(expected: 'case-x', actual: $this->guard()->refusedCase(user: $user, documentId: 'also-on-x'));
@@ -71,7 +70,7 @@ class DocumentCaseWriteGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testNamesTheFirstRefusedDocumentOfABatch(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 
 		self::assertSame(
 			expected: ['documentId' => 'also-on-x', 'caseId' => 'case-x'],
@@ -87,7 +86,7 @@ class DocumentCaseWriteGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachRowCarriesWhetherItsAccessMayBeChanged(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 
 		self::assertSame(
 			expected: [
@@ -109,8 +108,8 @@ class DocumentCaseWriteGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachCaseIsAskedOnceForAListing(): void {
-		$user  = $this->createMock(originalClassName: IUser::class);
-		$store = $this->createMock(originalClassName: DocumentCaseIds::class);
+		$user  = $this->createMock(IUser::class);
+		$store = $this->createMock(DocumentCaseIds::class);
 		$store->method('caseIdsOf')->willReturnCallback(
 			callback: static fn (string $recordId): array => [
 				'd1' => ['case-a', 'case-x', 'case-b'],
@@ -119,7 +118,7 @@ class DocumentCaseWriteGuardTest extends TestCase {
 			][$recordId]
 		);
 		$asked   = [];
-		$uploads = $this->createMock(originalClassName: DossierUploadHandler::class);
+		$uploads = $this->createMock(DossierUploadHandler::class);
 		$uploads->method('hasCaseUploadAccess')->willReturnCallback(
 			callback: static function (IUser $user, string $caseId) use (&$asked): bool {
 				$asked[] = $caseId;
@@ -141,7 +140,7 @@ class DocumentCaseWriteGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryRowCarriesTheChangeRight(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 
 		self::assertSame(
 			expected: [
@@ -163,13 +162,13 @@ class DocumentCaseWriteGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseIsCheckedOncePerListing(): void {
-		$store = $this->createMock(originalClassName: DocumentCaseIds::class);
+		$store = $this->createMock(DocumentCaseIds::class);
 		$store->method('caseIdsOf')->willReturn(['case-a']);
-		$uploads = $this->createMock(originalClassName: DossierUploadHandler::class);
+		$uploads = $this->createMock(DossierUploadHandler::class);
 		$uploads->expects(self::once())->method('hasCaseUploadAccess')->with(self::anything(), 'case-a')->willReturn(true);
 		$guard = new DocumentCaseWriteGuard(caseIds: $store, uploads: $uploads);
 
-		$rows = $guard->withChangeRight(user: $this->createMock(originalClassName: IUser::class), documents: [['id' => 'd1'], ['id' => 'd2']]);
+		$rows = $guard->withChangeRight(user: $this->createMock(IUser::class), documents: [['id' => 'd1'], ['id' => 'd2']]);
 
 		self::assertSame(expected: [true, true], actual: array_column($rows, 'canChangeAccess'));
 	}//end testACaseIsCheckedOncePerListing()

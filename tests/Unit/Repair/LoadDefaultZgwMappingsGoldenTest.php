@@ -26,18 +26,20 @@ use OCA\Dossiq\Repair\LoadDefaultZgwMappings;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every default mapping, per resource, matches the recording.
  *
- * @covers \OCA\Dossiq\Repair\LoadDefaultZgwMappings
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
- * @uses \OCA\Dossiq\Repair\Support\ZgwDefaultMappings
- * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
  */
+#[CoversClass(\OCA\Dossiq\Repair\LoadDefaultZgwMappings::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwDefaultMappings::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
 class LoadDefaultZgwMappingsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -84,15 +86,15 @@ class LoadDefaultZgwMappingsGoldenTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function mappings(?array $settings = null): array {
-		$service = $this->createMock(originalClassName: SettingsService::class);
+		$service = $this->createMock(SettingsService::class);
 		$service->method('getSettings')->willReturn(
 			($settings ?? ['register' => 'reg-1', 'case_schema' => 'case-s', 'case_type_schema' => 'ct-s', 'status_schema' => 'st-s'])
 		);
 
 		$repair = new LoadDefaultZgwMappings(
-			zgwMappingService: $this->createMock(originalClassName: ZgwMappingService::class),
+			zgwMappingService: $this->createMock(ZgwMappingService::class),
 			settingsService: $service,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		return $repair->getDefaultMappings(registerId: 'reg-1');

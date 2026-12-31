@@ -30,6 +30,9 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,13 +40,12 @@ use RuntimeException;
 
 /**
  * Tests for DrcDocumentDownload.
- *
- * @covers \OCA\Dossiq\Controller\Support\DrcDocumentDownload
- * @uses   \OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent
- * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
- * @uses \OCA\Dossiq\Http\RangeStreamResponse
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentDownload::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Http\RangeStreamResponse::class)]
 class DrcDocumentDownloadEdgesTest extends TestCase {
 
 	/**
@@ -97,18 +99,18 @@ class DrcDocumentDownloadEdgesTest extends TestCase {
 		parent::setUp();
 
 		$this->store     = new DrcFakeObjectService();
-		$this->documents = $this->createMock(originalClassName: ZgwDocumentServiceInterface::class);
-		$this->mappings  = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->documents = $this->createMock(ZgwDocumentServiceInterface::class);
+		$this->mappings  = $this->createMock(ZgwMappingServiceInterface::class);
+		$this->logger    = $this->createMock(LoggerInterface::class);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
-		$openRegister = $this->createMock(originalClassName: OpenRegisterBridge::class);
+		$openRegister = $this->createMock(OpenRegisterBridge::class);
 		$openRegister->method('objectService')->willReturn(value: $this->store);
 
 		$this->download = new DrcDocumentDownload(
-			zgwService: $this->createMock(originalClassName: ZgwServiceInterface::class),
+			zgwService: $this->createMock(ZgwServiceInterface::class),
 			documents: $this->documents,
 			l10n: $l10n,
 			objects: new MappedObjectCalls(),

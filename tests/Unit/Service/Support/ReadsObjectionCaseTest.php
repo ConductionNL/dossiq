@@ -15,12 +15,13 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReadsObjectionCase;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The objection's case with and without OpenRegister or configuration.
  *
- * @covers \OCA\Dossiq\Service\Support\ReadsObjectionCase
  */
+#[CoversTrait(\OCA\Dossiq\Service\Support\ReadsObjectionCase::class)]
 final class ReadsObjectionCaseTest extends TestCase {
 
 	/**

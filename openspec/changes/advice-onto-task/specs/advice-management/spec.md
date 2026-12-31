@@ -13,6 +13,16 @@ When the `advice_store` setting is `task`, asking for advice, opening a consulta
 - **THEN** one task of kind `advice` SHALL exist on the case, assigned to Welstand, due 20 November
 - **AND** the case's advice card SHALL show it as Open
 
+#### Scenario: A refused consultation writes nothing
+
+@e2e exclude covered by tests/Unit/Service/ConsultationServiceTest.php::testARefusedConsultationLeavesNoRowObligationOrTask and ::testARowThatCannotBeTakenBackStillHoldsTheCase (phpunit); the refusal needs decidiq switched off, which the e2e stack cannot do per test
+
+- **GIVEN** the decision app is not installed and `advice_store` is `task`
+- **WHEN** a handler posts a consultation to `POST /api/consultations`
+- **THEN** the call SHALL answer 400
+- **AND** the case SHALL have no new consultation and no new advice task
+- **AND** when the saved consultation cannot be deleted again, its mandatory obligation SHALL still be placed, so the case does not move on
+
 #### Scenario: An external advisor is not notified as a user
 
 @e2e exclude covered by tests/Unit/Service/Advice/AdviceTaskStoreTest.php::testAnExternalAdvisorIsNotTheAssignee (phpunit)
@@ -111,7 +121,7 @@ The `advice-request-overdue` attention condition SHALL read the advice requests 
 
 ### Requirement: The case's consultations read the store the setting names (REQ-ADV-TASK-05)
 
-`GET /api/consultations/case/{caseId}` SHALL answer the case's consultations from the task store when `advice_store` is `task`, and from the `consultation` rows otherwise or when the task engine cannot be asked. Only tasks standing for a `consultation` row SHALL be read, each carrying that row's id, its own task uuid, the case, subject, consultation number, advice authority, advisory body, whether it is mandatory, the assignee, the latest response date and its status: `open` while nobody took it, `in_handling` once taken, `advice_uitgebracht` when answered, `closed` once the case worker processed the advice and `withdrawn` when cancelled. The blocking guard SHALL keep reading the rows, since the obligations it settles are kept on them.
+`GET /api/consultations/case/{caseId}` SHALL answer the case's consultations from the task store when `advice_store` is `task`, and from the `consultation` rows otherwise or when the task engine cannot be asked. Only tasks standing for a `consultation` row SHALL be read, each carrying that row's id, its own task uuid, the case, subject, consultation number, advice authority, advisory body, whether it is mandatory, the assignee, the latest response date and its status: `open` while nobody took it, `in_handling` once taken, `advice_given` when answered, `closed` once the case worker processed the advice and `withdrawn` when cancelled. The blocking guard SHALL keep reading the rows, since the obligations it settles are kept on them.
 
 #### Scenario: The case's consultations come from the tasks under the task store
 
@@ -159,7 +169,7 @@ When `advice_store` is `task`, an advice whose advisor has no engine identity SH
 
 - **GIVEN** `advice_store` is `task` and a consultation of the Brandweer answered through the case link
 - **WHEN** the handler collects the answer
-- **THEN** the consultation SHALL read `advice_uitgebracht` and its task SHALL be completed with outcome `received` by `dossiq`, not by the handler
+- **THEN** the consultation SHALL read `advice_given` and its task SHALL be completed with outcome `received` by `dossiq`, not by the handler
 
 #### Scenario: A request body cannot claim an outside answer
 

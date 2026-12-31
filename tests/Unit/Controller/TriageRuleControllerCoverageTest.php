@@ -34,15 +34,17 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Coverage tests for TriageRuleController.
- *
- * @covers \OCA\Dossiq\Controller\TriageRuleController
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\TriageRuleController::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class TriageRuleControllerCoverageTest extends TestCase {
 
 	/**
@@ -56,7 +58,7 @@ class TriageRuleControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->rules = $this->createMock(originalClassName: TriageRulesInterface::class);
+		$this->rules = $this->createMock(TriageRulesInterface::class);
 	}//end setUp()
 
 	/**
@@ -68,14 +70,14 @@ class TriageRuleControllerCoverageTest extends TestCase {
 	 * @return TriageRuleController
 	 */
 	private function controller(bool $loggedIn = true, array $params = []): TriageRuleController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($loggedIn === true ? $this->createMock(originalClassName: IUser::class) : null);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($loggedIn === true ? $this->createMock(IUser::class) : null);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->method('allowsRead')->willReturn(true);
 		$guard->method('allowsHandle')->willReturn(true);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new TriageRuleController(
@@ -125,9 +127,8 @@ class TriageRuleControllerCoverageTest extends TestCase {
 	 * @param string $sentence The sentence it answers.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testARefusedApplyAnswersItsSentence(string $rule, string $sentence): void {
 		$this->rules->method('apply')->willThrowException(
 			new RefusedException(rule: $rule, sentence: 'internal', status: RefusedException::STATUS_UNPROCESSABLE)

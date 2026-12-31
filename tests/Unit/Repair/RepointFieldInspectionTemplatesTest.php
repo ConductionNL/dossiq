@@ -28,15 +28,16 @@ use OCA\Dossiq\Repair\RepointFieldInspectionTemplates;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see RepointFieldInspectionTemplates}.
- *
- * @covers \OCA\Dossiq\Repair\RepointFieldInspectionTemplates
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\RepointFieldInspectionTemplates::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class RepointFieldInspectionTemplatesTest extends TestCase {
 
 	/**
@@ -62,10 +63,10 @@ final class RepointFieldInspectionTemplatesTest extends TestCase {
 		);
 		$step = new RepointFieldInspectionTemplates(
 			settingsService: $this->settings(store: $store),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
-		$first = $this->createMock(originalClassName: IOutput::class);
+		$first = $this->createMock(IOutput::class);
 		$first->expects($this->never())->method('warning');
 		$first->expects($this->once())->method('info')->with(
 			'Field inspection repoint: 2 repointed, 1 already on a template, 0 left for a person to look at.'
@@ -82,7 +83,7 @@ final class RepointFieldInspectionTemplatesTest extends TestCase {
 		$this->assertSame(expected: 't-a', actual: $store->rows['fieldInspection'][0]['checklistTemplateRef']);
 		$this->assertSame(expected: 'case-1', actual: $store->rows['fieldInspection'][0]['caseRef'], message: 'only the reference is written');
 
-		$second = $this->createMock(originalClassName: IOutput::class);
+		$second = $this->createMock(IOutput::class);
 		$second->expects($this->once())->method('info')->with(
 			'Field inspection repoint: 0 repointed, 3 already on a template, 0 left for a person to look at.'
 		);
@@ -110,12 +111,12 @@ final class RepointFieldInspectionTemplatesTest extends TestCase {
 			]
 		);
 		$store->refuse = 'f-2';
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Field inspection repoint refused',
 			['fieldInspection' => 'f-2', 'exception' => 'store said no']
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$warnings = [];
 		$output->method('warning')->willReturnCallback(static function (string $message) use (&$warnings): void {
 			$warnings[] = $message;
@@ -143,14 +144,14 @@ final class RepointFieldInspectionTemplatesTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterTheStepSkips(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with($this->stringContains(string: 'Skipping'));
 		$output->expects($this->never())->method('info');
 
 		(
-			new RepointFieldInspectionTemplates(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class))
+			new RepointFieldInspectionTemplates(settingsService: $settings, logger: $this->createMock(LoggerInterface::class))
 		)->run($output);
 	}//end testWithoutOpenRegisterTheStepSkips()
 
@@ -162,7 +163,7 @@ final class RepointFieldInspectionTemplatesTest extends TestCase {
 	 * @return SettingsService The stub.
 	 */
 	private function settings(object $store): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', '7']]);
 

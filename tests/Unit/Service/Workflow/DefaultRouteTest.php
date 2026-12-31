@@ -11,8 +11,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
- *
- * @covers \OCA\Dossiq\Service\Workflow\DefaultRoute
  */
 
 declare(strict_types=1);
@@ -21,9 +19,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Workflow;
 
 use OCA\Dossiq\Service\Workflow\DefaultRoute;
 use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[CoversClass(\OCA\Dossiq\Service\Workflow\DefaultRoute::class)]
 class DefaultRouteTest extends TestCase {
 
 	/**
@@ -35,14 +35,14 @@ class DefaultRouteTest extends TestCase {
 	 * @return DefaultRoute
 	 */
 	private function routes(array $caseTypes, ?LoggerInterface $logger = null): DefaultRoute {
-		$repository = $this->createMock(originalClassName: WorkflowDefinitionRepository::class);
+		$repository = $this->createMock(WorkflowDefinitionRepository::class);
 		$repository->method('findCaseType')->willReturnCallback(
 			static fn (string $caseTypeId): ?array => ($caseTypes[$caseTypeId] ?? null)
 		);
 
 		return new DefaultRoute(
 			repository: $repository,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end routes()
 
@@ -96,7 +96,7 @@ class DefaultRouteTest extends TestCase {
 		$this->assertSame(expected: 'b-1', actual: $pinned->among(active: $active, caseTypeId: 'ct')['id']);
 		$this->assertSame(expected: 'a-1', actual: $pinned->among(active: [$active[1]], caseTypeId: 'ct')['id']);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains(string: 'no usable default route'),
 			$this->callback(

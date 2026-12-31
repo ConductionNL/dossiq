@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\SurfaceLink;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every property reads back what the constructor was given.
- *
- * @covers \OCA\Dossiq\Repair\SurfaceLink
  */
+#[CoversClass(\OCA\Dossiq\Repair\SurfaceLink::class)]
 class SurfaceLinkTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.
@@ -36,7 +36,7 @@ class SurfaceLinkTest extends TestCase {
 	 */
 	public function testEveryPropertyReadsBack(): void {
 		$objectService = new \stdClass();
-		$output = $this->createMock(originalClassName: \OCP\Migration\IOutput::class);
+		$output = $this->createMock(\OCP\Migration\IOutput::class);
 		$schemaSlug = 'schemaSlug-value';
 		$raise = static fn (array $obj): string => 'ref';
 

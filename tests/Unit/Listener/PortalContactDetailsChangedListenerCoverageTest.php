@@ -30,19 +30,20 @@ use OCA\Dossiq\Listener\PortalContactDetailsChangedListener;
 use OCA\Dossiq\Service\OrganisationLookup;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Rows that are not the subject's or carry no id are skipped; without a case schema nothing is searched.
- *
- * @covers \OCA\Dossiq\Listener\PortalContactDetailsChangedListener
- * @uses   \OCA\Dossiq\Service\OrganisationLookup
- * @uses   \OCA\Dossiq\Listener\ContactChannelChange
- * @uses   \OCA\Dossiq\Listener\RunningCaseStore
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Listener\PortalContactDetailsChangedListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
+#[UsesClass(\OCA\Dossiq\Listener\ContactChannelChange::class)]
+#[UsesClass(\OCA\Dossiq\Listener\RunningCaseStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PortalContactDetailsChangedListenerCoverageTest extends TestCase {
 
 	/**
@@ -90,7 +91,7 @@ class PortalContactDetailsChangedListenerCoverageTest extends TestCase {
 	 * @return SettingsServiceInterface The settings.
 	 */
 	private function settings(object $objects, string $schema): SettingsServiceInterface {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => $schema][$key] ?? $default)
@@ -156,7 +157,7 @@ class PortalContactDetailsChangedListenerCoverageTest extends TestCase {
 			]
 		);
 		$told     = [];
-		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
+		$timeline = $this->createMock(CaseTimelineInterface::class);
 		$timeline->method('record')->willReturnCallback(
 			static function (string $caseId, string $kind, string $message) use (&$told): string {
 				$told[] = [$caseId, $message];
@@ -164,14 +165,14 @@ class PortalContactDetailsChangedListenerCoverageTest extends TestCase {
 				return 'entry';
 			}
 		);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn([]);
 
 		$listener = new PortalContactDetailsChangedListener(
 			settingsService: $this->settings(objects: $objects, schema: 'case'),
 			timeline: $timeline,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			organisations: new OrganisationLookup(appManager: $appManager, container: $this->createMock(originalClassName: ContainerInterface::class)),
+			logger: $this->createMock(LoggerInterface::class),
+			organisations: new OrganisationLookup(appManager: $appManager, container: $this->createMock(ContainerInterface::class)),
 		);
 		$listener->handle(event: self::event());
 
@@ -185,13 +186,13 @@ class PortalContactDetailsChangedListenerCoverageTest extends TestCase {
 	 */
 	public function testWithoutACaseSchemaNothingIsSearched(): void {
 		$objects  = self::objects(rows: [['id' => 'case-run', 'portalSubject' => 'subj-anna']]);
-		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
+		$timeline = $this->createMock(CaseTimelineInterface::class);
 		$timeline->expects($this->never())->method('record');
 
 		(new PortalContactDetailsChangedListener(
 			settingsService: $this->settings(objects: $objects, schema: ''),
 			timeline: $timeline,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		))->handle(event: self::event());
 
 		self::assertSame(expected: 0, actual: $objects->searches);

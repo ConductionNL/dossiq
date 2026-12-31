@@ -1,14 +1,14 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The notices-of-default table reads its register and schema where the table
- * widget (CnObjectListWidget) looks for them: on the content itself. Nested
+ * The notices-of-default table reads its rows from the notices endpoint and
+ * names no register, schema or source (DqDeadlines "Ingebrekestellingen en
+ * dwangsom"). It once read a register and schema from its content; nested
  * under `source` the widget saw no schema, fetched nothing and drew its empty
- * state over three stored notices (DqDeadlines "Ingebrekestellingen en
- * dwangsom", r33).
+ * state over three stored notices (r33).
  *
- * @spec openspec/specs/notices-table-reads-its-schema/spec.md#requirement-the-notices-table-names-its-schema-where-the-table-reads-it
+ * @spec openspec/specs/notices-table-reads-its-schema/spec.md#requirement-the-notices-table-reads-its-rows-from-the-notices-endpoint
  */
 
 import fs from 'fs'

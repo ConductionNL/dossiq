@@ -32,6 +32,8 @@ use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The OpenRegister ObjectService shape this loader searches through.
@@ -46,10 +48,10 @@ interface RoutingObjectServiceStub {
 /**
  * Which workflow a case runs on.
  *
- * @covers \OCA\Dossiq\Service\WorkflowTemplateLoader
- * @uses \OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard
- * @uses \OCA\Dossiq\Service\Workflow\DefaultRoute
  */
+#[CoversClass(\OCA\Dossiq\Service\WorkflowTemplateLoader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefaultRoute::class)]
 class WorkflowTemplateLoaderVariantTest extends TestCase {
 
 	/**

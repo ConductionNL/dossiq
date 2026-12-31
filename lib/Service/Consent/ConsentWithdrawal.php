@@ -125,37 +125,90 @@ class ConsentWithdrawal {
 	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-consent-is-recorded-and-revoked-on-the-case-req-sdc-consent-01
 	 */
 	public function withdraw(string $caseId, string $consentId, string $userId, ?DateTimeImmutable $today = null): array {
-		if (trim($userId) === '') {
-			return ['outcome' => self::FORBIDDEN, 'consent' => null];
-		}
-
-		$caseId = trim($caseId);
+		$caseId    = trim($caseId);
 		$consentId = trim($consentId);
-		if ($caseId === '' || $consentId === '') {
-			return ['outcome' => self::NOT_FOUND, 'consent' => null];
+		$refusal   = self::refusedInput(ids: [$caseId, $consentId], userId: $userId);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		$register = new DossierRegister(settingsService: $this->settingsService);
-		[$objectService, $registerId] = $register->context();
-		$store = [$objectService, $registerId, $register->schema(key: 'consent_schema'), $consentId];
-
-		$read = $this->read(store: $store, caseId: $caseId);
+		$store = $this->storeFor(consentId: $consentId);
+		$read  = $this->read(store: $store, caseId: $caseId);
 		if ($read['outcome'] !== self::WITHDRAWN) {
 			return $read;
 		}
 
 		$consent = $read['consent'];
-		$changes = $this->changesFor(consent: $consent, today: ($today ?? new DateTimeImmutable('today'))->format('Y-m-d'));
-		if ($changes === null) {
-			return ['outcome' => self::NOT_WITHDRAWABLE, 'consent' => $consent];
-		}
-
-		if ($changes === []) {
-			return ['outcome' => self::WITHDRAWN, 'consent' => $consent];
+		$changes = $this->changesFor(consent: $consent, today: self::dayOf(today: $today));
+		if ($changes === null || $changes === []) {
+			return self::unchanged(consent: $consent, changes: $changes);
 		}
 
 		return $this->write(store: $store, consent: $consent, changes: $changes, userId: $userId);
 	}//end withdraw()
+
+	/**
+	 * Why a withdrawal is refused before anything is read: no signed-in user, or no case or consent id.
+	 *
+	 * @param array<int, string> $ids    The trimmed case and consent ids.
+	 * @param string             $userId The signed-in user.
+	 *
+	 * @return array{outcome: string, consent: null}|null FORBIDDEN, NOT_FOUND, or null to go on.
+	 */
+	private static function refusedInput(array $ids, string $userId): ?array {
+		if (trim($userId) === '') {
+			return ['outcome' => self::FORBIDDEN, 'consent' => null];
+		}
+
+		if (in_array('', $ids, true) === true) {
+			return ['outcome' => self::NOT_FOUND, 'consent' => null];
+		}
+
+		return null;
+	}//end refusedInput()
+
+	/**
+	 * The object service, register, consent schema and consent id the read and the write use.
+	 *
+	 * @param string $consentId The consent.
+	 *
+	 * @return array{0: object, 1: string, 2: string, 3: string} The store.
+	 *
+	 * @throws \RuntimeException When OpenRegister or the consent schema is not configured.
+	 */
+	private function storeFor(string $consentId): array {
+		$register = new DossierRegister(settingsService: $this->settingsService);
+		[$objectService, $registerId] = $register->context();
+
+		return [$objectService, $registerId, $register->schema(key: 'consent_schema'), $consentId];
+	}//end storeFor()
+
+	/**
+	 * The day a withdrawal takes effect, `YYYY-MM-DD`.
+	 *
+	 * @param DateTimeImmutable|null $today The day; today when null.
+	 *
+	 * @return string The date.
+	 */
+	private static function dayOf(?DateTimeImmutable $today): string {
+		return ($today ?? new DateTimeImmutable('today'))->format('Y-m-d');
+	}//end dayOf()
+
+	/**
+	 * The outcome when nothing is written: already withdrawn, or not withdrawable.
+	 *
+	 * @param array<string, mixed>      $consent The consent as read.
+	 * @param array<string, mixed>|null $changes [] when it already is withdrawn, null when it may not be.
+	 *
+	 * @return array{outcome: string, consent: array<string, mixed>} The outcome and the consent.
+	 */
+	private static function unchanged(array $consent, ?array $changes): array {
+		if ($changes === null) {
+			return ['outcome' => self::NOT_WITHDRAWABLE, 'consent' => $consent];
+		}
+
+		return ['outcome' => self::WITHDRAWN, 'consent' => $consent];
+	}//end unchanged()
 
 	/**
 	 * Read the consent as the caller, when it is one of this case.

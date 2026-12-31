@@ -31,12 +31,13 @@ use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A URL that names no resource is refused with the field's refusal.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
 class ZgwReferenceResolverCoverageTest extends TestCase {
 
 	/**
@@ -66,17 +67,17 @@ class ZgwReferenceResolverCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->results = $this->createMock(originalClassName: ZgwRuleResults::class);
+		$this->results = $this->createMock(ZgwRuleResults::class);
 		$this->results->method('fieldRefusal')->willReturnCallback(
 			static fn (string $fieldName, string $code, string $detail, string $reason): array => [$fieldName, $code, $reason]
 		);
-		$this->validator = $this->createMock(originalClassName: FieldValidator::class);
+		$this->validator = $this->createMock(FieldValidator::class);
 		$this->validator->method('isValidUrl')->willReturn(true);
 		$this->resolver = new ZgwReferenceResolver(
 			results: $this->results,
-			lookups: $this->createMock(originalClassName: ZgwRuleLookups::class),
+			lookups: $this->createMock(ZgwRuleLookups::class),
 			fieldValidator: $this->validator,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
 

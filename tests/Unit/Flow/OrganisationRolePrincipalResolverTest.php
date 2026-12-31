@@ -31,18 +31,19 @@ use OCP\EventDispatcher\Event;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The `role` type resolves an organisatieRol, by id or name, to its group's members now.
- *
- * @covers \OCA\Dossiq\Flow\OrganisationRolePrincipalResolver
- * @covers \OCA\Dossiq\Flow\DossiqPrincipalResolverListener
- * @covers \OCA\Dossiq\Flow\OrganisationRoleMembers
- * @uses \OCA\Dossiq\Service\Team\RoleTree
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Flow\OrganisationRolePrincipalResolver::class)]
+#[CoversClass(\OCA\Dossiq\Flow\DossiqPrincipalResolverListener::class)]
+#[CoversClass(\OCA\Dossiq\Flow\OrganisationRoleMembers::class)]
+#[UsesClass(\OCA\Dossiq\Service\Team\RoleTree::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class OrganisationRolePrincipalResolverTest extends TestCase {
 
 	/**
@@ -127,7 +128,7 @@ class OrganisationRolePrincipalResolverTest extends TestCase {
 	 * @return OrganisationRolePrincipalResolver The resolver.
 	 */
 	private function resolver(?object $store, string $schema = '12'): OrganisationRolePrincipalResolver {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -137,7 +138,7 @@ class OrganisationRolePrincipalResolverTest extends TestCase {
 			}
 		);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('get')->willReturnCallback(
 			function (string $gid): ?IGroup {
 				if (isset($this->members[$gid]) === false) {
@@ -146,12 +147,12 @@ class OrganisationRolePrincipalResolverTest extends TestCase {
 
 				$users = [];
 				foreach ($this->members[$gid] as $uid) {
-					$user = $this->createMock(originalClassName: IUser::class);
+					$user = $this->createMock(IUser::class);
 					$user->method('getUID')->willReturn($uid);
 					$users[] = $user;
 				}
 
-				$group = $this->createMock(originalClassName: IGroup::class);
+				$group = $this->createMock(IGroup::class);
 				$group->method('getUsers')->willReturn($users);
 
 				return $group;

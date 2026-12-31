@@ -233,25 +233,33 @@ class DecidiqBesluitRecords {
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function page(array $filters, int $offset, int $limit): array {
-		$params = array_merge(
-			$this->asDecisionFilters(filters: $filters),
-			[
-				'decisionType' => DecidiqDecisionStore::DECISION_TYPE,
-				'_limit' => max(1, $limit),
-				'_offset' => $offset,
-			]
-		);
+		$paging = ['decisionType' => DecidiqDecisionStore::DECISION_TYPE, '_limit' => max(1, $limit), '_offset' => $offset];
+		$params = array_merge($this->asDecisionFilters(filters: $filters), $paging);
 		$result = $this->search(params: $params);
 
 		$results = [];
 		if ($limit > 0) {
-			foreach (($result['results'] ?? []) as $decision) {
-				$results[] = $this->store->asBesluit(decision: self::serialised(object: $decision));
-			}
+			$results = $this->asBesluiten(decisions: ($result['results'] ?? []));
 		}
 
 		return ['results' => $results, 'total' => (int)($result['total'] ?? count($results))];
 	}//end page()
+
+	/**
+	 * The decisions as BRC besluiten.
+	 *
+	 * @param iterable<mixed> $decisions The decidiq decisions.
+	 *
+	 * @return array<int, array<string, mixed>> The besluiten.
+	 */
+	private function asBesluiten(iterable $decisions): array {
+		$besluiten = [];
+		foreach ($decisions as $decision) {
+			$besluiten[] = $this->store->asBesluit(decision: self::serialised(object: $decision));
+		}
+
+		return $besluiten;
+	}//end asBesluiten()
 
 	/**
 	 * One window over both stores: decidiq's besluiten first, then the local ones.
@@ -328,28 +336,69 @@ class DecidiqBesluitRecords {
 		$sources = [];
 		$offset  = 0;
 		do {
-			$result = $this->search(
-				params: [
-					'decisionType' => DecidiqDecisionStore::DECISION_TYPE,
-					'externalReference' => ['like' => self::MIGRATED_PREFIX],
-					'_limit' => self::SOURCE_PAGE,
-					'_offset' => $offset,
-				]
-			);
-			$rows = ($result['results'] ?? []);
-			foreach ($rows as $decision) {
-				$reference = (string)(self::serialised(object: $decision)['externalReference'] ?? '');
-				if (str_starts_with(haystack: $reference, needle: self::MIGRATED_PREFIX) === true) {
-					$sources[] = substr(string: $reference, offset: strlen(self::MIGRATED_PREFIX));
-				}
-			}
-
+			$rows = $this->migratedPage(offset: $offset);
+			$sources = array_merge($sources, $this->sourcesOf(decisions: $rows));
 			$offset += self::SOURCE_PAGE;
 			$full     = (count($rows) === self::SOURCE_PAGE);
 		} while ($full === true);
 
 		return array_values(array_unique($sources));
 	}//end migratedSources()
+
+	/**
+	 * The local UUIDs the migrated decisions of one page came from.
+	 *
+	 * @param array $decisions The decisions of the page
+	 *
+	 * @return array The sources, without the decisions that name none
+	 */
+	private function sourcesOf(array $decisions): array {
+		$sources = [];
+		foreach ($decisions as $decision) {
+			$source = $this->sourceOf(decision: $decision);
+			if ($source !== null) {
+				$sources[] = $source;
+			}
+		}
+
+		return $sources;
+	}//end sourcesOf()
+
+	/**
+	 * One page of the decisions stamped as migrated from the local store.
+	 *
+	 * @param int $offset The first row.
+	 *
+	 * @return array The decisions.
+	 */
+	private function migratedPage(int $offset): array {
+		$result = $this->search(
+			params: [
+				'decisionType' => DecidiqDecisionStore::DECISION_TYPE,
+				'externalReference' => ['like' => self::MIGRATED_PREFIX],
+				'_limit' => self::SOURCE_PAGE,
+				'_offset' => $offset,
+			]
+		);
+
+		return ($result['results'] ?? []);
+	}//end migratedPage()
+
+	/**
+	 * The local UUID a migrated decision was stamped with, or null.
+	 *
+	 * @param mixed $decision The decidiq decision.
+	 *
+	 * @return string|null The local UUID.
+	 */
+	private function sourceOf(mixed $decision): ?string {
+		$reference = (string)(self::serialised(object: $decision)['externalReference'] ?? '');
+		if (str_starts_with(haystack: $reference, needle: self::MIGRATED_PREFIX) === true) {
+			return substr(string: $reference, offset: strlen(self::MIGRATED_PREFIX));
+		}
+
+		return null;
+	}//end sourceOf()
 
 	/**
 	 * The decision decidiq holds under this UUID, when it is a ZGW besluit.
@@ -363,10 +412,8 @@ class DecidiqBesluitRecords {
 			return null;
 		}
 
-		$found = $this->objects()->find(
-			$uuid,
-			new ObjectFindOptions(register: self::REGISTER, schema: $this->schemaId())
-		);
+		$options = new ObjectFindOptions(register: self::REGISTER, schema: $this->schemaId());
+		$found = $this->objects()->find($uuid, $options);
 		if ($found === null) {
 			return null;
 		}

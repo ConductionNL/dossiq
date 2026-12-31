@@ -57,21 +57,21 @@ final class CaseFileChecksTest extends TestCase {
 		?DocumentWriteGateInterface $writeGate = null,
 		string $document = '',
 	): CaseFileChecks {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		if ($node instanceof \Throwable) {
 			$folder->method('getFirstNodeById')->willThrowException($node);
 		} else {
 			$folder->method('getFirstNodeById')->willReturn($node);
 		}
 
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->method('getUserFolder')->with(CaseFileChecks::STORE_USER)->willReturn($folder);
 
-		$documents = $this->createMock(originalClassName: FileDocumentLookupInterface::class);
+		$documents = $this->createMock(FileDocumentLookupInterface::class);
 		$documents->method('recordIdOfFile')->willReturn($document);
 
 		if ($container === null) {
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(ContainerInterface::class);
 			$container->method('get')->willReturn(new class {
 				/**
 				 * Every file is readable.
@@ -88,7 +88,7 @@ final class CaseFileChecksTest extends TestCase {
 
 		return new CaseFileChecks(
 			rootFolder: $root,
-			writeGate: ($writeGate ?? $this->createMock(originalClassName: DocumentWriteGateInterface::class)),
+			writeGate: ($writeGate ?? $this->createMock(DocumentWriteGateInterface::class)),
 			documents: $documents,
 			container: $container,
 		);
@@ -102,7 +102,7 @@ final class CaseFileChecksTest extends TestCase {
 	 * @return File
 	 */
 	private function file(string $path): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getPath')->willReturn($path);
 		return $file;
 	}//end file()
@@ -128,7 +128,7 @@ final class CaseFileChecksTest extends TestCase {
 
 		self::assertNull(actual: $this->checks(node: $file)->caseFile(caseId: self::CASE_ID, fileId: 0));
 		self::assertNull(actual: $this->checks(node: new RuntimeException('down'))->caseFile(caseId: self::CASE_ID, fileId: 42));
-		self::assertNull(actual: $this->checks(node: $this->createMock(originalClassName: Folder::class))->caseFile(caseId: self::CASE_ID, fileId: 42));
+		self::assertNull(actual: $this->checks(node: $this->createMock(Folder::class))->caseFile(caseId: self::CASE_ID, fileId: 42));
 	}//end testNoIdAFailingStoreAndAFolderFindNothing()
 
 	/**
@@ -137,10 +137,10 @@ final class CaseFileChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheRestrictionGuardTheFileIsRefused(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no openregister'));
 
-		$refusal = $this->checks(node: null, container: $container)->fileRefusal(user: $this->createMock(originalClassName: IUser::class), fileId: 42);
+		$refusal = $this->checks(node: null, container: $container)->fileRefusal(user: $this->createMock(IUser::class), fileId: 42);
 
 		self::assertNotNull(actual: $refusal);
 		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $refusal->getStatus());
@@ -152,13 +152,13 @@ final class CaseFileChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileOfADocumentAsksTheWriteGate(): void {
-		$writeGate = $this->createMock(originalClassName: DocumentWriteGateInterface::class);
+		$writeGate = $this->createMock(DocumentWriteGateInterface::class);
 		$writeGate->expects(self::once())->method('refusedWrite')
 			->with(self::anything(), 'doc-1')
 			->willReturn(null);
 
 		$checks = $this->checks(node: null, writeGate: $writeGate, document: 'doc-1');
 
-		self::assertNull(actual: $checks->fileRefusal(user: $this->createMock(originalClassName: IUser::class), fileId: 42));
+		self::assertNull(actual: $checks->fileRefusal(user: $this->createMock(IUser::class), fileId: 42));
 	}//end testAFileOfADocumentAsksTheWriteGate()
 }//end class

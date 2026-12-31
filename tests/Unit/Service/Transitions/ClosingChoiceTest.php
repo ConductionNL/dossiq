@@ -43,20 +43,19 @@ use OCA\Dossiq\Service\Transitions\FourEyesRule;
 use OCA\Dossiq\Service\Transitions\TransitionDeclarations;
 use OCA\Dossiq\Service\Transitions\TransitionPreconditions;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\TransitionDeclarations
- * @covers \OCA\Dossiq\Service\Transitions\CaseResultWriter
- * @uses \OCA\Dossiq\Service\Status\DerivedStatusEvaluator
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Transitions\TransitionPreconditions
  *
  * @spec openspec/specs/status-transition-engine/spec.md
- * @uses   \OCA\Dossiq\Service\Status\DerivedStatusEvaluator
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses   \OCA\Dossiq\Service\Transitions\TransitionPreconditions
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionDeclarations::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseResultWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\DerivedStatusEvaluator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionPreconditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 class ClosingChoiceTest extends TestCase {
 
 	/**
@@ -69,13 +68,13 @@ class ClosingChoiceTest extends TestCase {
 	private function declarations(CaseResultWriter $resultWriter): TransitionDeclarations {
 		return new TransitionDeclarations(
 			preconditions: new TransitionPreconditions(
-				obligations: $this->createMock(originalClassName: ObligationService::class),
+				obligations: $this->createMock(ObligationService::class),
 				declaration: new ObligationDeclaration(),
 				evaluator: new DerivedStatusEvaluator(declaration: new StatusDeclaration()),
 			),
 			fourEyes: new FourEyesRule(),
 			resultWriter: $resultWriter,
-			store: $this->createMock(originalClassName: CaseStatusStore::class),
+			store: $this->createMock(CaseStatusStore::class),
 		);
 	}//end declarations()
 
@@ -85,7 +84,7 @@ class ClosingChoiceTest extends TestCase {
 	 * @return CaseResultWriter
 	 */
 	private function resultWriter(): CaseResultWriter {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('resultTypesFor')->willReturnMap(
 			[
 				[
@@ -100,14 +99,14 @@ class ClosingChoiceTest extends TestCase {
 			]
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 
 		$writer = $this->getMockBuilder(className: CaseResultWriter::class)
 			->setConstructorArgs(
 				[
 					$settings,
 					$resolver,
-					$this->createMock(originalClassName: ArchivalNominationDeriver::class),
+					$this->createMock(ArchivalNominationDeriver::class),
 				]
 			)
 			->onlyMethods(methods: ['isFinalStatus'])

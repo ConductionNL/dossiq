@@ -44,6 +44,7 @@ namespace OCA\Dossiq\Listener;
 use OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
+use OCA\Dossiq\Listener\Support\QuietWrite;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -87,20 +88,8 @@ class AcknowledgementOnCreateListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		// A receipt is the create of a case that is not a draft, or the moment
-		// a draft is sent (decision 180). A draft owes nobody a confirmation.
-		$payload = $this->receipt->receivedObject(event: $event, for: self::class);
+		$payload = $this->receivedCase(event: $event);
 		if ($payload === null) {
-			return;
-		}
-
-		// 🔴 THE SCHEMA GUARD RESOLVES, IT DOES NOT READ. The payload carries
-		// the schema as an ID and `@self` has no `schemaSlug` key, so reading
-		// either straight off the payload short-circuits this guard on EVERY
-		// object. That is precisely how the sibling deadline listener bound no
-		// term for months, quietly. Resolution goes through the shared
-		// resolver, which is also what the unit tests drive.
-		if ($this->slugResolver->resolveFromPayload(payload: $payload) !== 'case') {
 			return;
 		}
 
@@ -113,9 +102,41 @@ class AcknowledgementOnCreateListener implements IEventListener {
 			return;
 		}
 
-		$this->jobList->add(
-			AcknowledgementDispatchJob::class,
-			['caseId' => $caseId, 'attempt' => 1]
-		);
+		$this->jobList->add(AcknowledgementDispatchJob::class, ['caseId' => $caseId, 'attempt' => 1]);
 	}//end handle()
+
+	/**
+	 * The created or sent case this event confirms receipt of, or null when it owes no confirmation.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return array<string, mixed>|null The case payload.
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md
+	 */
+	private function receivedCase(Event $event): ?array {
+		// A case a resync re-imports was received long ago; it owes nobody a confirmation now.
+		if ((new QuietWrite())->silences(event: $event) === true) {
+			return null;
+		}
+
+		// A receipt is the create of a case that is not a draft, or the moment
+		// a draft is sent (decision 180). A draft owes nobody a confirmation.
+		$payload = $this->receipt->receivedObject(event: $event, for: self::class);
+		if ($payload === null) {
+			return null;
+		}
+
+		// 🔴 THE SCHEMA GUARD RESOLVES, IT DOES NOT READ. The payload carries
+		// the schema as an ID and `@self` has no `schemaSlug` key, so reading
+		// either straight off the payload short-circuits this guard on EVERY
+		// object. That is precisely how the sibling deadline listener bound no
+		// term for months, quietly. Resolution goes through the shared
+		// resolver, which is also what the unit tests drive.
+		if ($this->slugResolver->resolveFromPayload(payload: $payload) !== 'case') {
+			return null;
+		}
+
+		return $payload;
+	}//end receivedCase()
 }//end class

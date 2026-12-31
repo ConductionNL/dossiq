@@ -13,12 +13,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\ReadsLooseValues;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Each reading answers the value in its plain type, and its fallback otherwise.
  *
- * @covers \OCA\Dossiq\Service\Support\ReadsLooseValues
  */
+#[CoversTrait(\OCA\Dossiq\Service\Support\ReadsLooseValues::class)]
 final class ReadsLooseValuesTest extends TestCase {
 
 	/**

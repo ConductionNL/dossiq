@@ -30,17 +30,27 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class RenamedRouteAliasesTest extends TestCase {
 
 	/**
-	 * Each renamed route: [controller#method, verb, new URL, old URL, call arguments].
+	 * The one renamed route whose old URL stays: the payment provider has it configured.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string, 3: string, 4: array<string, mixed>}>
+	 */
+	public static function keptAliases(): array {
+		return [
+			'payment callback' => ['payoutCallback#callback', 'POST', '/api/payments/callback', '/api/dossiq/openconnector/dwangsom-payment-callback', []],
+		];
+	}//end keptAliases()
+
+	/**
+	 * Each renamed route whose old URL is gone: [controller#method, verb, new URL, old URL, call arguments].
 	 *
 	 * @return array<string, array{0: string, 1: string, 2: string, 3: string, 4: array<string, mixed>}>
 	 */
@@ -68,7 +78,6 @@ class RenamedRouteAliasesTest extends TestCase {
 			'deadline resume'        => ['termijn#hervat', 'POST', '/api/deadlines/instances/{id}/resume', '/api/termijn/instances/{id}/hervat', $id],
 			'deadline extend'        => ['termijn#verleng', 'POST', '/api/deadlines/instances/{id}/extend', '/api/termijn/instances/{id}/verleng', $id],
 			'deadline complete'      => ['termijn#voltooi', 'POST', '/api/deadlines/instances/{id}/complete', '/api/termijn/instances/{id}/voltooi', $id],
-			'payment callback'       => ['payoutCallback#callback', 'POST', '/api/payments/callback', '/api/dossiq/openconnector/dwangsom-payment-callback', []],
 			'accruing amount show'   => ['accruingAmount#show', 'GET', '/api/accruing-amounts/{id}', '/api/termijn/dwangsom/{id}', $id],
 			'accruing amount settle' => ['accruingAmount#settle', 'POST', '/api/accruing-amounts/{id}/settle', '/api/termijn/dwangsom/{id}/beschikking', $id],
 			'accruing amount objection' => ['accruingAmount#objection', 'POST', '/api/accruing-amounts/{id}/objection', '/api/termijn/dwangsom/{id}/bezwaar', $id],
@@ -79,6 +88,37 @@ class RenamedRouteAliasesTest extends TestCase {
 			'document review throughput' => ['wooReport#throughput', 'GET', '/api/document-review/reports/throughput', '/api/woo/reports/throughput', []],
 		];
 	}//end renamedRoutes()
+
+	/**
+	 * The kept aliases without their call arguments, for the tests that only read the addresses.
+	 *
+	 * PHPUnit 13 refuses a data set with more values than the test method takes.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string, 3: string}>
+	 */
+	public static function keptAliasAddresses(): array {
+		return self::addressesOf(rows: self::keptAliases());
+	}//end keptAliasAddresses()
+
+	/**
+	 * The renamed routes without their call arguments, for the tests that only read the addresses.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string, 3: string}>
+	 */
+	public static function renamedRouteAddresses(): array {
+		return self::addressesOf(rows: self::renamedRoutes());
+	}//end renamedRouteAddresses()
+
+	/**
+	 * The first four values of each row: route, verb, new URL and old URL.
+	 *
+	 * @param array<string, array<int, mixed>> $rows The data sets.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string, 3: string}>
+	 */
+	private static function addressesOf(array $rows): array {
+		return array_map(static fn (array $row): array => array_slice($row, 0, 4), $rows);
+	}//end addressesOf()
 
 	/**
 	 * The route table, keyed by `VERB url`.
@@ -136,7 +176,7 @@ class RenamedRouteAliasesTest extends TestCase {
 	}//end aliasTarget()
 
 	/**
-	 * The new URL routes to the method, the old URL to its delegate.
+	 * The new URL still routes to the method, and the procedure-named old URL is gone.
 	 *
 	 * @param string $route  The new route name.
 	 * @param string $verb   The verb.
@@ -145,7 +185,25 @@ class RenamedRouteAliasesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('renamedRoutes')]
+	#[DataProvider('renamedRouteAddresses')]
+	public function testTheOldUrlIsGoneAndTheNewOneAnswers(string $route, string $verb, string $newUrl, string $oldUrl): void {
+		$routes = $this->routesByAddress();
+
+		self::assertSame($route, ($routes[$verb . ' ' . $newUrl] ?? null), $verb . ' ' . $newUrl . ' must route to ' . $route);
+		self::assertArrayNotHasKey(key: $verb . ' ' . $oldUrl, array: $routes, message: $verb . ' ' . $oldUrl . ' must no longer be routed');
+	}//end testTheOldUrlIsGoneAndTheNewOneAnswers()
+
+	/**
+	 * The payment callback answers on both URLs: the new one routes to the method, the old one to its delegate.
+	 *
+	 * @param string $route  The new route name.
+	 * @param string $verb   The verb.
+	 * @param string $newUrl The generic URL.
+	 * @param string $oldUrl The old URL.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('keptAliasAddresses')]
 	public function testBothUrlsAreRouted(string $route, string $verb, string $newUrl, string $oldUrl): void {
 		$routes = $this->routesByAddress();
 
@@ -164,7 +222,7 @@ class RenamedRouteAliasesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('renamedRoutes')]
+	#[DataProvider('keptAliasAddresses')]
 	public function testTheAliasHasTheSameAuthPosture(string $route, string $verb, string $newUrl, string $oldUrl): void {
 		[$class, $method] = $this->target(routeName: $route);
 		$original = new ReflectionMethod($class, $method);
@@ -196,7 +254,7 @@ class RenamedRouteAliasesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('renamedRoutes')]
+	#[DataProvider('keptAliases')]
 	public function testTheAliasCallsTheSameMethod(string $route, string $verb, string $newUrl, string $oldUrl, array $args): void {
 		[$class, $method] = $this->target(routeName: $route);
 		$returnType = (string)(new ReflectionMethod($class, $method))->getReturnType();

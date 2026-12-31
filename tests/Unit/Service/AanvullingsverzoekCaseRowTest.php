@@ -30,15 +30,16 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The case row is read when there is one, empty when there is none, and a failing store is not hidden.
  *
- * @covers \OCA\Dossiq\Service\AanvullingsverzoekService
- * @uses \OCA\Dossiq\Service\Support\PortalTaskOfRequest
- *
  * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
  */
+#[CoversClass(\OCA\Dossiq\Service\AanvullingsverzoekService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\PortalTaskOfRequest::class)]
 final class AanvullingsverzoekCaseRowTest extends TestCase {
 
 	/**
@@ -50,16 +51,16 @@ final class AanvullingsverzoekCaseRowTest extends TestCase {
 	 * @return AanvullingsverzoekService The service.
 	 */
 	private function service(?object $objectService, array $config = ['register' => 'dossiq', 'case_schema' => 'case']): AanvullingsverzoekService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
 		return new class(
-			act: $this->createMock(originalClassName: InformationRequestService::class),
+			act: $this->createMock(InformationRequestService::class),
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		) extends AanvullingsverzoekService {
 
 			/**
@@ -72,6 +73,18 @@ final class AanvullingsverzoekCaseRowTest extends TestCase {
 			public function rowOf(string $caseId): array {
 				return $this->caseRowOf(caseId: $caseId);
 			}//end rowOf()
+
+			public function subjectOf(string $caseId): string {
+				return $this->portalSubjectOf(caseId: $caseId);
+			}//end subjectOf()
+
+			public function themeOf(string $caseId): string {
+				return $this->portalThemeOf(caseId: $caseId);
+			}//end themeOf()
+
+			public function typeOf(string $caseId): string {
+				return $this->caseTypeOf(caseId: $caseId);
+			}//end typeOf()
 		};
 	}//end service()
 
@@ -107,6 +120,55 @@ final class AanvullingsverzoekCaseRowTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * The portal subject, the portal theme and the case type are read off the
+	 * case row itself, trimmed; the shared identifier wins over the version uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-sees-what-the-organisation-still-needs-from-them-req-srpd-001
+	 */
+	public function testThePortalFieldsAreReadOffTheCase(): void {
+		$store = new InMemoryRegister();
+		$store->seed(
+			schema: 'case',
+			uuid: 'case-1',
+			row: ['portalSubject' => ' subject:abc ', 'portalTheme' => ' parkeren ', 'caseType' => 'ct-uuid', 'caseTypeIdentifier' => 'woo-verzoek']
+		);
+		$service = $this->service(objectService: new EntityAnsweringRegister(register: $store));
+
+		$this->assertSame(expected: 'subject:abc', actual: $service->subjectOf(caseId: 'case-1'));
+		$this->assertSame(expected: 'parkeren', actual: $service->themeOf(caseId: 'case-1'));
+		$this->assertSame(expected: 'woo-verzoek', actual: $service->typeOf(caseId: 'case-1'));
+	}//end testThePortalFieldsAreReadOffTheCase()
+
+	/**
+	 * Without a case schema, or when the read fails, each reader answers ''.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-sees-what-the-organisation-still-needs-from-them-req-srpd-001
+	 */
+	public function testNoSchemaOrAFailingReadNamesNothing(): void {
+		$store = new InMemoryRegister();
+		$store->seed(schema: 'case', uuid: 'case-1', row: ['portalSubject' => 'subject:abc', 'portalTheme' => 'parkeren', 'caseType' => 'ct-uuid']);
+		$noSchema = $this->service(objectService: new EntityAnsweringRegister(register: $store), config: ['register' => 'dossiq']);
+		$failing  = $this->service(
+			objectService: new class {
+
+				public function find(mixed ...$arguments): never {
+					throw new RuntimeException(message: 'register down');
+				}//end find()
+			}
+		);
+
+		foreach ([$noSchema, $failing] as $service) {
+			$this->assertSame(expected: '', actual: $service->subjectOf(caseId: 'case-1'));
+			$this->assertSame(expected: '', actual: $service->themeOf(caseId: 'case-1'));
+			$this->assertSame(expected: '', actual: $service->typeOf(caseId: 'case-1'));
+		}
+	}//end testNoSchemaOrAFailingReadNamesNothing()
+
 	public function testAFailingStoreIsNotHidden(): void {
 		$failing = new class {
 

@@ -72,6 +72,8 @@ use OCP\Config\IUserConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A source answering a fixed list of items.
@@ -142,27 +144,25 @@ class LifecycleFakeSource implements QueueSource {
 /**
  * The queue asks the lifecycle, and closed work is gone from what it answers.
  *
- * @covers \OCA\Dossiq\Service\Queue\PersonalQueueService
- * @uses \OCA\Dossiq\Service\Queue\QueueItem
- * @uses \OCA\Dossiq\Service\Queue\QueueItemLifecycle
- * @uses \OCA\Dossiq\Service\Queue\QueueOrdering
- * @uses \OCA\Dossiq\Service\Queue\QueueUrgencySettings
- * @uses \OCA\Dossiq\Service\Queue\UrgencyProfile
- * @uses \OCA\Dossiq\Service\Queue\QueueSourceCatalogue
- * @uses \OCA\Dossiq\Service\Queue\QueueViewPreferences
- * @uses \OCA\Dossiq\Service\WorkQueueService
- * @uses \OCA\Dossiq\Service\Queue\UrgencyScorer
- * @uses \OCA\Dossiq\Service\Queue\QueueCaseFacts
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Queue\QueueSource
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Task\EngineTaskInbox
- * @uses \OCA\Dossiq\Service\Queue\JsonPreference
- * @uses \OCA\Dossiq\Service\Queue\PersonalQueueRun
- * @uses \OCA\Dossiq\Service\Queue\UrgencyScoreRun
- *
  * @spec openspec/specs/my-work/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\PersonalQueueService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItemLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueOrdering::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueUrgencySettings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyProfile::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueSourceCatalogue::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueViewPreferences::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkQueueService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyScorer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskInbox::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\PersonalQueueRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyScoreRun::class)]
 class QueueItemLifecycleIsConsultedTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -291,7 +291,7 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 			);
 
 			self::assertMatchesRegularExpression(
-				pattern: '/subject:\s*\$/',
+				pattern: '/\'subject\' =>\s*\$/',
 				string: $source,
 				message: 'The source has already read the row, so it passes it rather than leaving the queue to fetch it again.',
 			);
@@ -323,16 +323,18 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 	 */
 	private function item(string $id, array $subject, ?string $coveredFor = null): QueueItem {
 		return new QueueItem(
-			source: 'assignedCases',
-			subjectType: 'case',
-			subjectId: $id,
-			title: 'Dakkapel Prinsengracht 12',
-			priority: 'normal',
-			dueAt: null,
-			coveredFor: $coveredFor,
-			route: [],
-			waiting: [],
-			subject: $subject,
+			fields: [
+				'source' => 'assignedCases',
+				'subjectType' => 'case',
+				'subjectId' => $id,
+				'title' => 'Dakkapel Prinsengracht 12',
+				'priority' => 'normal',
+				'dueAt' => null,
+				'coveredFor' => $coveredFor,
+				'route' => [],
+				'waiting' => [],
+				'subject' => $subject,
+			]
 		);
 	}//end item()
 
@@ -350,7 +352,7 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 	private function queueOver(array $items): PersonalQueueService {
 		$source = new LifecycleFakeSource(items: $items);
 
-		$catalogue = new class($this->createMock(originalClassName: ContainerInterface::class), $source) extends QueueSourceCatalogue {
+		$catalogue = new class($this->createMock(ContainerInterface::class), $source) extends QueueSourceCatalogue {
 
 			/**
 			 * Constructor.
@@ -388,9 +390,9 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 			ordering: new QueueOrdering(scorer: $this->scorer()),
 			preferences: new QueueViewPreferences(
 				userConfig: $this->userConfig(),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end queueOver()
 
@@ -401,12 +403,12 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 	 */
 	private function scorer(): WorkQueueService {
 		return new WorkQueueService(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			engineTasks: $this->createMock(originalClassName: EngineTaskInbox::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			urgencySettings: new QueueUrgencySettings(settings: $this->createMock(originalClassName: SettingsService::class)),
+			settingsService: $this->createMock(SettingsService::class),
+			engineTasks: $this->createMock(EngineTaskInbox::class),
+			logger: $this->createMock(LoggerInterface::class),
+			urgencySettings: new QueueUrgencySettings(settings: $this->createMock(SettingsService::class)),
 			scorer: new UrgencyScorer(dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
-			caseFacts: new QueueCaseFacts(settingsService: $this->createMock(SettingsService::class), journal: $this->createMock(originalClassName: CaseJournal::class), dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
+			caseFacts: new QueueCaseFacts(settingsService: $this->createMock(SettingsService::class), journal: $this->createMock(CaseJournal::class), dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
 		);
 	}//end scorer()
 
@@ -416,7 +418,7 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 	 * @return IUserConfig The config.
 	 */
 	private function userConfig(): IUserConfig {
-		$config = $this->createMock(originalClassName: IUserConfig::class);
+		$config = $this->createMock(IUserConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $uid, string $app, string $key, string $default = ''): string
 				=> (string)($this->prefs[$uid . '|' . $key] ?? $default)

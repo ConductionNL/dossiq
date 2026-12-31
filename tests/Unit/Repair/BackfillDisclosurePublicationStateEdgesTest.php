@@ -29,19 +29,20 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Failure tallies and the completion key.
- *
- * @covers \OCA\Dossiq\Repair\BackfillDisclosurePublicationState
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
- * @uses \OCA\Dossiq\Repair\DisclosureBackfillStore
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\BackfillDisclosurePublicationState::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
+#[UsesClass(\OCA\Dossiq\Repair\DisclosureBackfillStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class BackfillDisclosurePublicationStateEdgesTest extends TestCase {
 
 	/**
@@ -85,13 +86,13 @@ class BackfillDisclosurePublicationStateEdgesTest extends TestCase {
 	 */
 	private function step(?LoggerInterface $logger = null): BackfillDisclosurePublicationState {
 		$keys = ['register' => 'dossiq', 'decision_schema' => 'decision', 'case_schema' => 'case'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($keys[$key] ?? $default)
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -105,7 +106,7 @@ class BackfillDisclosurePublicationStateEdgesTest extends TestCase {
 		return new BackfillDisclosurePublicationState(
 			settingsService: $settings,
 			appConfig: $appConfig,
-			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $logger ?? $this->createMock(LoggerInterface::class),
 		);
 	}//end step()
 
@@ -117,7 +118,7 @@ class BackfillDisclosurePublicationStateEdgesTest extends TestCase {
 	 * @return void
 	 */
 	private function runStep(BackfillDisclosurePublicationState $step): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(function (string $line): void {
 			$this->said[] = $line;
 		});
@@ -133,7 +134,7 @@ class BackfillDisclosurePublicationStateEdgesTest extends TestCase {
 	 */
 	public function testAnUnreadableDecisionPageLeavesTheBackfillUnmarked(): void {
 		$this->store->missingSchemas = ['decision'];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: the Woo publication state backfill could not read the decisions',
 			$this->callback(callback: static fn (array $context): bool => $context['app'] === 'dossiq' && str_contains($context['error'], 'decision'))
@@ -178,7 +179,7 @@ class BackfillDisclosurePublicationStateEdgesTest extends TestCase {
 		$this->store->seed(schema: 'decision', uuid: 'd-1', row: ['case' => 'c-1', 'wooSummary' => ['openbaar' => 1]]);
 		$this->store->refusedSchemas = ['case'];
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: the Woo publication state backfill could not write a case',
 			['app' => 'dossiq', 'caseId' => 'c-1', 'error' => 'Save refused for case']

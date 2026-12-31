@@ -71,14 +71,14 @@ class AdviceTimerListenerTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * The listener, with the adviesAanvraag schema configured as id 42.
+	 * The listener, with the adviceRequestRecord schema configured as id 42.
 	 *
 	 * @return AdviceTimerListener
 	 */
 	private function listener(): AdviceTimerListener {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')
-			->willReturnCallback(static fn (string $key): string => $key === 'advies_aanvraag_schema' ? '42' : '');
+			->willReturnCallback(static fn (string $key): string => $key === 'advice_request_record_schema' ? '42' : '');
 
 		return new AdviceTimerListener(
 			settingsService: $settings,
@@ -177,7 +177,7 @@ class AdviceTimerListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherSchemaIsNotSerialised(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('getSchema')->willReturn('7');
 		$entity->expects($this->never())->method('jsonSerialize');
 		$this->timer->expects($this->never())->method('sync');
@@ -211,7 +211,7 @@ class AdviceTimerListenerTest extends TestCase {
 			->with('Dossiq advice: the advice timer could not be synced: engine down');
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')
-			->willReturnCallback(static fn (string $key): string => $key === 'advies_aanvraag_schema' ? '42' : '');
+			->willReturnCallback(static fn (string $key): string => $key === 'advice_request_record_schema' ? '42' : '');
 
 		(new AdviceTimerListener(settingsService: $settings, timer: $this->timer, adviceService: $this->advice, logger: $logger))->handle(
 			event: new ObjectCreatedEvent($this->entity(data: ['status' => 'requested', 'deadline' => '2026-10-20']))

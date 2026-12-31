@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -46,6 +46,11 @@ describe('daysUntilDeadline', () => {
 
 	it('is null when there is nothing to count', () => {
 		expect(daysUntilDeadline(null, NOW)).toBeNull()
+	})
+
+	it('counts a timestamped deadline by the date it names, and nothing for no date', () => {
+		expect(daysUntilDeadline('2026-09-11T23:30:00-05:00', NOW)).toBe(3)
+		expect(daysUntilDeadline('not a date', NOW)).toBeNull()
 	})
 })
 

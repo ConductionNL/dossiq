@@ -27,17 +27,17 @@ use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Listener\CaseLegalHoldListener
- * @uses \OCA\Dossiq\Listener\ObjectionDecisionListener
- * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Support\OptionalService
- */
+#[CoversClass(\OCA\Dossiq\Listener\CaseLegalHoldListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\ObjectionDecisionListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Support\OptionalService::class)]
 class CaseLegalHoldListenerTest extends TestCase {
 
 	/**
@@ -94,7 +94,7 @@ class CaseLegalHoldListenerTest extends TestCase {
 		);
 
 		return new CaseLegalHoldListener(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $this->createMock(ContainerInterface::class),
 			slugResolver: $resolver,
 			logger: $logger
 		);
@@ -108,11 +108,11 @@ class CaseLegalHoldListenerTest extends TestCase {
 	public function testProceedingsPlaceAndReleaseHoldsOnTheirCase(): void {
 		$this->created(slug: 'objection', object: ['case' => 'case-1']);
 		$this->created(slug: 'objectionProceeding', object: ['case' => 'case-2']);
-		$this->created(slug: 'beroep', object: ['case' => 'case-3']);
+		$this->created(slug: 'appeal', object: ['case' => 'case-3']);
 		$this->created(slug: 'appealDecision', object: ['case' => 'case-4']);
 		$this->created(slug: 'hearing', object: ['case' => 'case-5']);
-		$this->created(slug: 'beroep', object: ['case' => '']);
-		$this->created(slug: 'beroep', object: []);
+		$this->created(slug: 'appeal', object: ['case' => '']);
+		$this->created(slug: 'appeal', object: []);
 
 		$this->assertSame(
 			[['case-1', true], ['case-2', true], ['case-3', true], ['case-4', false]],
@@ -126,8 +126,8 @@ class CaseLegalHoldListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnObjectionDecisionNeedsItsObjection(): void {
-		$this->created(slug: 'bezwaarDecision', object: ['case' => 'case-1']);
-		$this->created(slug: 'bezwaarDecision', object: ['objectionProceeding' => 'objection-1', 'case' => 'case-1']);
+		$this->created(slug: 'objectionDecision', object: ['case' => 'case-1']);
+		$this->created(slug: 'objectionDecision', object: ['objectionProceeding' => 'objection-1', 'case' => 'case-1']);
 
 		$this->assertSame([], $this->holds);
 	}//end testAnObjectionDecisionNeedsItsObjection()

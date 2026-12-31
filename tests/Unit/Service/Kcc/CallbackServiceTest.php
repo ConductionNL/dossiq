@@ -28,14 +28,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for CallbackService.
  *
- * @covers \OCA\Dossiq\Service\Kcc\CallbackService
- *
- * @uses \OCA\Dossiq\Service\Kcc\CallbackRetrySchedule
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\CallbackService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\CallbackRetrySchedule::class)]
 class CallbackServiceTest extends TestCase {
 
 	private CallbackService $service;

@@ -23,13 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\AnswersRefusedSteps;
 use OCA\Dossiq\Exception\RefusedException;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\AnswersRefusedSteps
- * @uses \OCA\Dossiq\Exception\RefusedException
- */
+#[CoversTrait(\OCA\Dossiq\Controller\Support\AnswersRefusedSteps::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class AnswersRefusedStepsTest extends TestCase {
 
 	/**

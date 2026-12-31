@@ -37,6 +37,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration;
 use OCA\Dossiq\Service\CaseTermsService;
+use OCA\Dossiq\Service\LeadTimeClock;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermDeclarationReader;
@@ -65,7 +66,7 @@ class RemedyTermBindingTest extends TestCase {
 	 * @return CaseRemedy The collaborator under test.
 	 */
 	private function remedyOver(array $remedy): CaseRemedy {
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturn(['id' => 'case-1', 'caseType' => 'ct-omgeving']);
 
 		$caseType = ['title' => 'Omgevingsvergunning'];
@@ -73,21 +74,21 @@ class RemedyTermBindingTest extends TestCase {
 			$caseType[RemedyClauseDeclaration::DECLARATION] = $remedy;
 		}
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturn($caseType);
 
-		$terms = $this->createMock(originalClassName: CaseTermsService::class);
+		$terms = $this->createMock(CaseTermsService::class);
 		$terms->method('bindLeadTime')->willReturnCallback(
-			function (string $caseId, string $kind, int $days, DateTimeImmutable $start, array $extra = []): array {
+			function (LeadTimeClock $clock): array {
 				$this->bound[] = [
-					'caseId' => $caseId,
-					'kind' => $kind,
-					'days' => $days,
-					'start' => $start->format('Y-m-d'),
-					'extra' => $extra,
+					'caseId' => $clock->caseId,
+					'kind' => $clock->kind,
+					'days' => $clock->days,
+					'start' => $clock->start->format('Y-m-d'),
+					'extra' => $clock->extra,
 				];
 
-				return ['id' => 'term-1', 'kind' => $kind];
+				return ['id' => 'term-1', 'kind' => $clock->kind];
 			}
 		);
 
@@ -107,7 +108,7 @@ class RemedyTermBindingTest extends TestCase {
 	 */
 	public function testSendingStampsTheDaySentOnTheCase(): void {
 		$saved = [];
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->with('case-1')->willReturn(['id' => 'case-1', 'caseType' => 'ct-omgeving']);
 		$store->expects($this->once())->method('saveCase')->willReturnCallback(
 			static function (array $case) use (&$saved): array {
@@ -161,19 +162,19 @@ class RemedyTermBindingTest extends TestCase {
 				return ['id' => 'case-1'];
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', 'dossiq'], ['case_schema', '', 'case']]);
 
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturn(['id' => 'case-1', 'caseType' => 'ct-omgeving']);
 		$store->expects($this->never())->method('saveCase');
 
 		(new CaseRemedy(
 			store: $store,
-			caseTypes: $this->createMock(originalClassName: CaseTypeResolver::class),
+			caseTypes: $this->createMock(CaseTypeResolver::class),
 			declaration: new RemedyClauseDeclaration(l10n: new SourceL10n()),
-			terms: $this->createMock(originalClassName: CaseTermsService::class),
+			terms: $this->createMock(CaseTermsService::class),
 			logger: new NullLogger(),
 			settings: $settings,
 		))->recordSent(caseId: 'case-1', sentOn: new DateTimeImmutable('2026-09-01 16:30'));
@@ -191,7 +192,7 @@ class RemedyTermBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoCaseIsStampedWithoutOne(): void {
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturn(null);
 		$store->expects($this->never())->method('saveCase');
 		$remedy = $this->remedyWithStore(store: $store);
@@ -210,9 +211,9 @@ class RemedyTermBindingTest extends TestCase {
 	private function remedyWithStore(CaseStatusStore $store): CaseRemedy {
 		return new CaseRemedy(
 			store: $store,
-			caseTypes: $this->createMock(originalClassName: CaseTypeResolver::class),
+			caseTypes: $this->createMock(CaseTypeResolver::class),
 			declaration: new RemedyClauseDeclaration(l10n: new SourceL10n()),
-			terms: $this->createMock(originalClassName: CaseTermsService::class),
+			terms: $this->createMock(CaseTermsService::class),
 			logger: new NullLogger(),
 		);
 	}//end remedyWithStore()
@@ -276,16 +277,16 @@ class RemedyTermBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCaseTypeIsNotReadAsNoRemedy(): void {
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturn(['id' => 'case-1', 'caseType' => 'ct-omgeving']);
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willThrowException(new \RuntimeException('register down'));
 
 		$remedy = new CaseRemedy(
 			store: $store,
 			caseTypes: $resolver,
 			declaration: new RemedyClauseDeclaration(l10n: new SourceL10n()),
-			terms: $this->createMock(originalClassName: CaseTermsService::class),
+			terms: $this->createMock(CaseTermsService::class),
 			logger: new NullLogger(),
 		);
 
@@ -306,7 +307,7 @@ class RemedyTermBindingTest extends TestCase {
 		$today = new DateTimeImmutable('2026-10-21');
 		$sent = $today->modify('-50 days');
 
-		$termService = $this->createMock(originalClassName: TermService::class);
+		$termService = $this->createMock(TermService::class);
 		$termService->method('instancesForCase')->willReturn([
 			[
 				'id' => 'term-remedy',
@@ -320,8 +321,8 @@ class RemedyTermBindingTest extends TestCase {
 		$terms = new CaseTermsService(
 			sources: new CaseTermSources(
 				termService: $termService,
-				declarations: $this->createMock(originalClassName: TermDeclarationReader::class),
-				timers: $this->createMock(originalClassName: TermTimerService::class),
+				declarations: $this->createMock(TermDeclarationReader::class),
+				timers: $this->createMock(TermTimerService::class),
 			),
 			logger: new NullLogger(),
 		);

@@ -94,21 +94,8 @@ class DeletionWindowReader {
 	public function windowFor(object $entity): ?array {
 		$service = $this->settingsService->getOpenRegisterClass(class: self::WINDOW_SERVICE);
 		$window = null;
-
-		if ($service !== null && method_exists($service, 'windowFor') === true) {
-			try {
-				$stated = $service->windowFor(object: $entity, schema: null);
-				if ($stated !== null && method_exists($stated, 'toArray') === true) {
-					$window = $stated->toArray();
-				}
-			} catch (Throwable $e) {
-				// Logged, not answered: the marker below is the fallback, and
-				// a `return null` here would skip it.
-				$this->logger->info(
-					'Dossiq: OpenRegister could not state the window, reading the marker instead',
-					['error' => $e->getMessage()]
-				);
-			}
+		if ($service !== null) {
+			$window = $this->statedWindow(service: $service, entity: $entity);
 		}
 
 		if ($window !== null) {
@@ -117,6 +104,47 @@ class DeletionWindowReader {
 
 		return $this->fromMarker(entity: $entity);
 	}//end windowFor()
+
+	/**
+	 * The window OpenRegister's service states for the entity, or null when it states none or fails (logged).
+	 *
+	 * @param object $service The OpenRegister window service.
+	 * @param object $entity  The object entity.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function statedWindow(object $service, object $entity): array|null {
+		if (method_exists($service, 'windowFor') === false) {
+			return null;
+		}
+
+		try {
+			return $this->asArray(stated: $service->windowFor(object: $entity, schema: null));
+		} catch (Throwable $e) {
+			// Logged, not answered: the caller falls back to the marker.
+			$this->logger->info(
+				'Dossiq: OpenRegister could not state the window, reading the marker instead',
+				['error' => $e->getMessage()]
+			);
+		}
+
+		return null;
+	}//end statedWindow()
+
+	/**
+	 * The stated window as an array, or null when the service stated none.
+	 *
+	 * @param mixed $stated The service's answer.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function asArray(mixed $stated): array|null {
+		if (is_object($stated) === true && method_exists($stated, 'toArray') === true) {
+			return $stated->toArray();
+		}
+
+		return null;
+	}//end asArray()
 
 	/**
 	 * The window read straight off the deletion marker.

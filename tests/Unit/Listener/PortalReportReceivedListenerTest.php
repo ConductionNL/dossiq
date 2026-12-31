@@ -26,14 +26,13 @@ use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Listener\PortalReportReceivedListener
- */
+#[CoversClass(\OCA\Dossiq\Listener\PortalReportReceivedListener::class)]
 class PortalReportReceivedListenerTest extends TestCase {
 
 	/**
@@ -59,9 +58,9 @@ class PortalReportReceivedListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->opener = $this->createMock(originalClassName: PortalReportCase::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$this->opener = $this->createMock(PortalReportCase::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturnCallback(
 			static fn (array $payload): string => (string)($payload['@self']['schema'] ?? '')
 		);
@@ -110,7 +109,7 @@ class PortalReportReceivedListenerTest extends TestCase {
 	 * @return ObjectEntity The entity.
 	 */
 	private function entity(array $record, string $schema): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(array_merge(['@self' => ['id' => 'report-1', 'schema' => $schema]], $record));
 
 		return $entity;

@@ -45,7 +45,7 @@ class SettingsServiceClearanceSaveTest extends TestCase {
 	 */
 	private function save(array $data, bool $projectorExists=true): int {
 		$runs      = 0;
-		$projector = $this->createMock(originalClassName: DocumentClearanceProjector::class);
+		$projector = $this->createMock(DocumentClearanceProjector::class);
 		$projector->method('reapply')->willReturnCallback(
 			static function () use (&$runs): bool {
 				$runs++;
@@ -53,20 +53,20 @@ class SettingsServiceClearanceSaveTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturnCallback(
 			static fn (string $id): bool => ($id === SettingsService::DOCUMENT_CLEARANCES && $projectorExists === true)
 		);
 		$container->method('get')->willReturn($projector);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 
 		$service = new SettingsService(
 			appConfig: $appConfig,
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			appManager: $this->createMock(IAppManager::class),
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 		$service->updateSettings(data: $data);
 
@@ -113,16 +113,16 @@ class SettingsServiceClearanceSaveTest extends TestCase {
 	 * @return void
 	 */
 	public function testReapplyAnswersWhatTheProjectorAnswers(): void {
-		$projector = $this->createMock(originalClassName: DocumentClearanceProjector::class);
+		$projector = $this->createMock(DocumentClearanceProjector::class);
 		$projector->method('reapply')->willReturn(true);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturnOnConsecutiveCalls(true, false);
 		$container->method('get')->willReturn($projector);
 		$service = new SettingsService(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			appConfig: $this->createMock(IAppConfig::class),
+			appManager: $this->createMock(IAppManager::class),
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertTrue(condition: $service->reapplyDocumentClearances());

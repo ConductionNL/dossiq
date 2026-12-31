@@ -31,11 +31,10 @@ use OCA\Dossiq\Repair\ProvisionAssignedGroups;
 use OCA\Dossiq\Service\Access\CaseTeamAccessRules;
 use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class WooCaseTypeHandlingTeamTest extends TestCase {
 	/**
 	 * The shipped Woo case type names a provisioned handling team, the case

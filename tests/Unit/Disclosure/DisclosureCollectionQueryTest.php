@@ -17,10 +17,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
- * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordReaders
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
  */
 
 declare(strict_types=1);
@@ -38,21 +34,23 @@ use OCA\Dossiq\Disclosure\DisclosureSources;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Disclosure\DisclosureCollectionQueries
- * @uses   \OCA\Dossiq\Disclosure\DisclosureCorpusRefused
- * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Dossiq\Disclosure\DisclosureSources
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
- * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCollectionQueries::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCorpusRefused::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DisclosureCollectionQueryTest extends TestCase {
 
 	use MakesCaseReviewerAccess;
@@ -115,7 +113,7 @@ class DisclosureCollectionQueryTest extends TestCase {
 			caseDocuments: new DisclosureCaseDocuments(
 				settingsService: $settings,
 				rootFolder: $root,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			access: $this->caseReviewerAccessOver($settings),
 		);
@@ -123,7 +121,7 @@ class DisclosureCollectionQueryTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->register = new InMemoryRegister();
-		$this->sources = $this->createMock(originalClassName: DisclosureSources::class);
+		$this->sources = $this->createMock(DisclosureSources::class);
 	}//end setUp()
 
 	/**

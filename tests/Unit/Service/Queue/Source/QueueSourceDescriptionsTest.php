@@ -40,10 +40,10 @@ class QueueSourceDescriptionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSourcesDescribeThemselves(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$approval = new ApprovalSource(settings: $settings, l10n: $this->l10n());
 		$consult  = new ConsultationSource(settings: $settings, l10n: $this->l10n());
-		$planned  = new PlannedActionSource(plannedActions: $this->createMock(originalClassName: PlannedActionService::class), l10n: $this->l10n());
+		$planned  = new PlannedActionSource(plannedActions: $this->createMock(PlannedActionService::class), l10n: $this->l10n());
 		$assigned = new AssignedCasesSource(settings: $settings, l10n: $this->l10n());
 
 		$this->assertSame(expected: 'approvals', actual: $approval->name());
@@ -76,7 +76,7 @@ class QueueSourceDescriptionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoUserHasNoPlannedActions(): void {
-		$service = $this->createMock(originalClassName: PlannedActionService::class);
+		$service = $this->createMock(PlannedActionService::class);
 		$service->expects($this->never())->method('ownedBy');
 
 		$this->assertSame(expected: [], actual: (new PlannedActionSource(plannedActions: $service, l10n: $this->l10n()))->itemsFor(userId: ''));
@@ -115,7 +115,7 @@ class QueueSourceDescriptionsTest extends TestCase {
 				];
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {

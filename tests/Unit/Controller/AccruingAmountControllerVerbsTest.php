@@ -35,6 +35,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -42,10 +44,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * An authorised caller on case-1, and what each verb answers.
- *
- * @covers \OCA\Dossiq\Controller\AccruingAmountController
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AccruingAmountController::class)]
 class AccruingAmountControllerVerbsTest extends TestCase {
 
 	/**
@@ -158,7 +159,7 @@ class AccruingAmountControllerVerbsTest extends TestCase {
 			['accruing_amount_schema', '', ''],
 		]);
 
-		$response = $this->controller()->showLegacyPath(id: 'calc-1');
+		$response = $this->controller()->show(id: 'calc-1');
 
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
 		$this->assertSame(['message' => 'Service unavailable'], $response->getData());
@@ -263,7 +264,7 @@ class AccruingAmountControllerVerbsTest extends TestCase {
 			->with('accruing_amount_schema', 'calc-1', 'gestopt-wegens-decision')
 			->willReturn(['id' => 'calc-1', 'status' => 'gestopt-wegens-decision']);
 
-		$response = $this->controller()->settleLegacyPath(id: 'calc-1');
+		$response = $this->controller()->settle(id: 'calc-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['id' => 'calc-1', 'status' => 'gestopt-wegens-decision'], $response->getData());
@@ -293,7 +294,7 @@ class AccruingAmountControllerVerbsTest extends TestCase {
 			->with('calc-1', 'AWB 7:1', '')
 			->willReturn(['id' => 'calc-1', 'objection' => 'open']);
 
-		$response = $this->controller()->objectionLegacyPath(id: 'calc-1');
+		$response = $this->controller()->objection(id: 'calc-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['id' => 'calc-1', 'objection' => 'open'], $response->getData());
@@ -322,7 +323,7 @@ class AccruingAmountControllerVerbsTest extends TestCase {
 	public function testReconsiderWithoutANewAmountIsABadRequest(): void {
 		$this->objection->expects($this->never())->method('resolveObjection');
 
-		$response = $this->controller()->reconsiderLegacyPath(id: 'calc-1');
+		$response = $this->controller()->reconsider(id: 'calc-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['message' => 'newBedragCents required and must be >= 0'], $response->getData());

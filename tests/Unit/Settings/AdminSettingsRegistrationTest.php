@@ -75,8 +75,8 @@ class AdminSettingsRegistrationTest extends TestCase {
 		$this->assertSame(expected: [SettingsSection::class], actual: $this->classes(nodes: $settings->{'admin-section'}));
 
 		$section = new SettingsSection(
-			l: $this->createMock(originalClassName: IL10N::class),
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class)
+			l: $this->createMock(IL10N::class),
+			urlGenerator: $this->createMock(IURLGenerator::class)
 		);
 		$settingsPage = (new \ReflectionClass(objectOrClass: AdminSettings::class))->newInstanceWithoutConstructor();
 

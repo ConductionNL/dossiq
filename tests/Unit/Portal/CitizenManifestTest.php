@@ -25,29 +25,30 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 use OCA\Dossiq\Portal\CitizenManifest;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Service\Intake\RequestCaseIntake;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-WDS-001 and REQ-WDS-003 through the contribution portaliq reads.
- *
- * @covers \OCA\Dossiq\Portal\CitizenManifest
- * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
- *
- * @uses \OCA\Dossiq\Portal\PortalContributionProvider
- * @uses \OCA\Dossiq\Portal\PortalPages
- * @uses \OCA\Dossiq\Portal\DeclaredRows
- * @uses \OCA\Dossiq\Portal\PortalConversation
- * @uses \OCA\Dossiq\Portal\OverviewWords
- * @uses \OCA\Dossiq\Portal\PortalStarts
- * @uses \OCA\Dossiq\Portal\PortalThemes
- * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
- * @uses \OCA\Dossiq\Portal\ResidentPortal
- * @uses \OCA\Dossiq\Portal\SharedCaseCollection
- * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\Dossiq\Portal\PageStartAction
- * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
+#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
+#[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
+#[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalStarts::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalThemes::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ResidentDocumentsPage::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ResidentPortal::class)]
+#[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PageStartAction::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class CitizenManifestTest extends TestCase {
 
 	/**

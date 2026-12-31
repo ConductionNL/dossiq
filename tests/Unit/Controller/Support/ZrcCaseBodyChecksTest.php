@@ -31,14 +31,13 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks::class)]
 class ZrcCaseBodyChecksTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -54,7 +53,7 @@ class ZrcCaseBodyChecksTest extends TestCase {
 	 * @return ZrcCaseBodyChecks
 	 */
 	private function checks(?array $body, ?LoggerInterface $logger = null): ZrcCaseBodyChecks {
-		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgw = $this->createMock(ZgwServiceInterface::class);
 		if ($body === null) {
 			$this->partsOf($zgw)->method('body')->willThrowException(new \RuntimeException('no body'));
 		} else {
@@ -65,10 +64,10 @@ class ZrcCaseBodyChecksTest extends TestCase {
 
 		return new ZrcCaseBodyChecks(
 			zgwService: $zgw,
-			request: $this->createMock(originalClassName: IRequest::class),
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class),
+			request: $this->createMock(IRequest::class),
+			l10n: $this->createMock(IL10N::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $logger ?? $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end checks()
@@ -119,7 +118,7 @@ class ZrcCaseBodyChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableBodyLetsTheWriteGoOn(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')->with('preValidateZaakBody: no body');
 
 		$this->assertNull(actual: $this->checks(body: null, logger: $logger)->bodyRefusal());
@@ -131,20 +130,20 @@ class ZrcCaseBodyChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testProductsAreCheckedAgainstTheNamedCaseType(): void {
-		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->partsOf($zgw)->method('body')->willReturn(
 			['productenOfDiensten' => ['https://p/1'], 'caseType' => 'https://zt/zaaktypen/0b1c2d3e-4f50-4a6b-8c9d-0e1f2a3b4c5d']
 		);
 		$this->bridgeOf($zgw)->method('objectService')->willReturn(new \stdClass());
-		$mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
+		$mappings = $this->createMock(ZgwMappingServiceInterface::class);
 		$mappings->expects($this->once())->method('getMapping')->with('caseType')->willReturn(null);
 
 		$checks = new ZrcCaseBodyChecks(
 			zgwService: $zgw,
-			request: $this->createMock(originalClassName: IRequest::class),
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			request: $this->createMock(IRequest::class),
+			l10n: $this->createMock(IL10N::class),
 			mappings: $mappings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgw)
 		);
 

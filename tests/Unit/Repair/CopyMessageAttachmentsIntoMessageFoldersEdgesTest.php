@@ -33,17 +33,17 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\CopyMessageAttachmentsIntoMessageFolders
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Repair\CopyMessageAttachmentsIntoMessageFolders::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CopyMessageAttachmentsIntoMessageFoldersEdgesTest extends TestCase {
 
 	/**
@@ -69,7 +69,7 @@ class CopyMessageAttachmentsIntoMessageFoldersEdgesTest extends TestCase {
 		IRootFolder $rootFolder,
 		LoggerInterface $logger
 	): CopyMessageAttachmentsIntoMessageFolders {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ([
@@ -77,7 +77,7 @@ class CopyMessageAttachmentsIntoMessageFoldersEdgesTest extends TestCase {
 				'portaal_bericht_schema' => 'portaalBericht',
 			][$key] ?? $default)
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -88,10 +88,10 @@ class CopyMessageAttachmentsIntoMessageFoldersEdgesTest extends TestCase {
 			}
 		);
 
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('getPath')->willReturn('/system/files/Open Registers/dossiq/msg-1');
 		$folder->method('nodeExists')->willReturn(false);
-		$projection = $this->createMock(originalClassName: DocumentProjectionServiceInterface::class);
+		$projection = $this->createMock(DocumentProjectionServiceInterface::class);
 		$projection->method('folderOf')->willReturn($folder);
 
 		return new CopyMessageAttachmentsIntoMessageFolders(
@@ -138,17 +138,17 @@ class CopyMessageAttachmentsIntoMessageFoldersEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterNothingIsCopiedAndTheKeyStaysUnset(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('Dossiq portal messages: OpenRegister unavailable; attachments stay where they are.');
-		$rootFolder = $this->createMock(originalClassName: IRootFolder::class);
+		$rootFolder = $this->createMock(IRootFolder::class);
 		$rootFolder->expects($this->never())->method('getById');
 
 		$this->step(
 			objects: null,
-			store: $this->createMock(originalClassName: DocumentRecordStoreInterface::class),
+			store: $this->createMock(DocumentRecordStoreInterface::class),
 			rootFolder: $rootFolder,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		)
 			->run($output);
 
@@ -163,33 +163,33 @@ class CopyMessageAttachmentsIntoMessageFoldersEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnresolvableAndUncopyableAttachmentsAreNamedAndTheRunCompletes(): void {
-		$store = $this->createMock(originalClassName: DocumentRecordStoreInterface::class);
+		$store = $this->createMock(DocumentRecordStoreInterface::class);
 		$store->method('findRecord')->willThrowException(new RuntimeException('record schema missing'));
 
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getName')->willReturn('besluit.pdf');
 		$file->expects($this->once())->method('copy')
 			->with('/system/files/Open Registers/dossiq/msg-1/besluit.pdf')
 			->willThrowException(new RuntimeException('quota exceeded'));
 
-		$rootFolder = $this->createMock(originalClassName: IRootFolder::class);
+		$rootFolder = $this->createMock(IRootFolder::class);
 		$rootFolder->method('getById')->willReturnCallback(
 			fn (int $id): array => match ($id) {
-				7 => [$this->createMock(originalClassName: Folder::class)],
+				7 => [$this->createMock(Folder::class)],
 				8 => [$file],
 				default => [],
 			}
 		);
 
 		$warnings = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message) use (&$warnings): void {
 				$warnings[] = $message;
 			}
 		);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with(
 			'Dossiq portal messages: copied 0 file(s) into their message, left 0 already there, 3 named in the log.'
 		);
@@ -220,9 +220,9 @@ class CopyMessageAttachmentsIntoMessageFoldersEdgesTest extends TestCase {
 			expected: 'Copy the attachments of every Dossiq portal message into the message folder',
 			actual: $this->step(
 				objects: null,
-				store: $this->createMock(originalClassName: DocumentRecordStoreInterface::class),
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				store: $this->createMock(DocumentRecordStoreInterface::class),
+				rootFolder: $this->createMock(IRootFolder::class),
+				logger: $this->createMock(LoggerInterface::class)
 			)->getName()
 		);
 	}//end testTheStepNamesItself()

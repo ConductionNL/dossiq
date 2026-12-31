@@ -36,14 +36,14 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 use OCA\Dossiq\Repair\ProvisionAssignedGroups;
 use OCA\Dossiq\Service\CitizenLookupGuard;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Every BSN and special-category field carries the extra-group read rule.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class SensitiveFieldsDeclaredTest extends TestCase {
 
 	/**

@@ -30,6 +30,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
@@ -37,17 +40,16 @@ use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 /**
  * Direct OpenRegister writes to the stopping rule, through the OpenRegister event classes.
  *
- * @covers \OCA\Dossiq\Listener\StoppingRuleGuard
- * @covers \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar
- *
  * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
- * @uses \OCA\Dossiq\Listener\LinkMarkerListener
- * @uses \OCA\Dossiq\Listener\Support\ReadsEventObjects
- * @uses \OCA\Dossiq\Review\DocumentRelevance
- * @uses \OCA\Dossiq\Review\StoppingRules
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\StoppingRuleGuard::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
+#[UsesTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesClass(\OCA\Dossiq\Review\StoppingRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class StoppingRuleGuardTest extends TestCase {
 
 	/**
@@ -82,7 +84,7 @@ class StoppingRuleGuardTest extends TestCase {
 			settingsService: $settings,
 			reviews: new DocumentRelevance(settingsService: $settings, logger: $logger),
 			logger: $logger,
-			writes: $this->createMock(originalClassName: \OCA\Dossiq\Review\ReviewWrites::class)
+			writes: $this->createMock(\OCA\Dossiq\Review\ReviewWrites::class)
 		);
 
 		return new StoppingRuleGuard(settingsService: $settings, rules: $rules, logger: $logger);

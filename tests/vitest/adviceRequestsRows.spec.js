@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -87,7 +87,7 @@ describe('DqCaseDecisions Adviezen as rows', () => {
 		expect(nl[ask.label]).toBe('Advies vragen')
 		expect(ask.action).toMatchObject({
 			type: 'open-form',
-			schema: 'adviesAanvraag',
+			schema: 'adviceRequestRecord',
 		})
 		expect(nl[advice.content.footnote]).toBe(
 			'Zolang een advies open staat, kan de zaak niet worden afgerond.',

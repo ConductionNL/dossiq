@@ -14,15 +14,11 @@ routed permanently.
 
 #### Scenario: An old address answers as the new one
 
-@e2e exclude covered by tests/Unit/AppInfo/RenamedRouteAliasesTest.php::testBothUrlsAreRouted and ::testTheAliasHasTheSameAuthPosture and ::testTheAliasCallsTheSameMethod (phpunit)
-
 - **GIVEN** a caller of `GET /api/termijn/reports/kwartaal?periode=2026-Q1`
 - **WHEN** it calls the old address
 - **THEN** it gets the same status and body as `GET /api/deadlines/reports/quarterly?period=2026-Q1`
 
 #### Scenario: A bookmarked page address lands on the renamed page
-
-@e2e exclude covered by tests/vitest/renamedUiNames.spec.js ('sends the earlier reports address to the document review reports page') (vitest)
 
 - **GIVEN** a bookmark of `/apps/dossiq/woo-reports`
 - **WHEN** a user opens it

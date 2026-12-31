@@ -26,18 +26,20 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\CaseDocuments\DocumentDefaults;
 use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
+use OCA\Dossiq\Service\CaseDocuments\ExecutableDropRefusal;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Files\File;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Without OpenRegister a projection runs as it is; a moved file without a record is projected afresh.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService::class)]
 class DocumentProjectionServiceCoverageTest extends TestCase {
 
 	/**
@@ -53,15 +55,16 @@ class DocumentProjectionServiceCoverageTest extends TestCase {
 	 * @return DocumentProjectionService
 	 */
 	private function service(): DocumentProjectionService {
-		$this->store = $this->createMock(originalClassName: DocumentRecordStore::class);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->store = $this->createMock(DocumentRecordStore::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 
 		return new DocumentProjectionService(
 			store: $this->store,
-			defaults: $this->createMock(originalClassName: DocumentDefaults::class),
+			defaults: $this->createMock(DocumentDefaults::class),
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class),
+			refusal: $this->createMock(ExecutableDropRefusal::class),
 		);
 	}//end service()
 
@@ -91,7 +94,7 @@ class DocumentProjectionServiceCoverageTest extends TestCase {
 	 */
 	public function testAnUnrecordedMoveIsProjectedAfresh(): void {
 		$service = $this->service();
-		$node = $this->createMock(originalClassName: File::class);
+		$node = $this->createMock(File::class);
 		$node->method('getId')->willReturn(42);
 		$node->method('getPath')->willReturn('/anouk/files/' . DocumentProjectionService::REGISTER_ROOT . '/Zaken/case-7/brief.pdf');
 		$this->store->expects($this->once())->method('findRecord')->with($this->anything(), 42)->willReturn(null);

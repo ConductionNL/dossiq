@@ -34,6 +34,9 @@ use OCA\OpenRegister\Event\FlowEmailSentEvent;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -41,15 +44,13 @@ use OCA\OpenRegister\Event\FlowEmailItem;
 use OCA\OpenRegister\Event\FlowEmailMessage;
 use OCA\OpenRegister\Event\FlowEmailOrigin;
 
-/**
- * @covers \OCA\Dossiq\Listener\FlowEmailSentListener
- * @covers \OCA\Dossiq\Service\CaseEmailService::recordSentEmail
- * @covers \OCA\Dossiq\Service\Email\OutboundMailRules
- * @uses \OCA\Dossiq\Service\CaseEmailService
- * @uses \OCA\Dossiq\Service\Support\CaseObjectReference
- * @uses \OCA\Dossiq\Service\Email\SentCaseMail
- * @uses \OCA\Dossiq\Service\Email\SentMailRecorder
- */
+#[CoversClass(\OCA\Dossiq\Listener\FlowEmailSentListener::class)]
+#[CoversMethod(\OCA\Dossiq\Service\CaseEmailService::class, 'recordSentEmail')]
+#[CoversClass(\OCA\Dossiq\Service\Email\OutboundMailRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseEmailService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseObjectReference::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SentCaseMail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SentMailRecorder::class)]
 class FlowEmailSentListenerTest extends TestCase {
 
 	/**
@@ -81,12 +82,12 @@ class FlowEmailSentListenerTest extends TestCase {
 
 		$repository = $this->createMock(CaseEmailRepository::class);
 		$repository->method('recordSentEmail')->willReturnCallback(
-			function (string $caseId, string $fromAddress, string $to, string $subject, string $body) use ($repositoryThrows): string {
+			function (array $mail) use ($repositoryThrows): string {
 				if ($repositoryThrows === true) {
 					throw new RuntimeException('store down');
 				}
 
-				$this->stored[] = ['caseId' => $caseId, 'fromAddress' => $fromAddress, 'to' => $to, 'subject' => $subject, 'body' => $body];
+				$this->stored[] = $mail;
 
 				return 'msg-1';
 			}
@@ -94,7 +95,9 @@ class FlowEmailSentListenerTest extends TestCase {
 
 		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->method('record')->willReturnCallback(
-			function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = ''): string {
+			function (string $caseId, string $kind, string $message, array $options = []): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? '';
 				$this->lines[] = ['caseId' => $caseId, 'kind' => $kind, 'message' => $message, 'fields' => $fields, 'visibility' => $visibility];
 
 				return 'line-1';
@@ -109,11 +112,11 @@ class FlowEmailSentListenerTest extends TestCase {
 		$emails = new CaseEmailService(
 			logger: new NullLogger(),
 			repository: $repository,
-			contactDirectory: $this->createMock(originalClassName: CaseContactDirectory::class),
+			contactDirectory: $this->createMock(CaseContactDirectory::class),
 			sending: new OutboundMailRules(
-				outbound: $this->createMock(originalClassName: OutboundCaseMail::class),
-				allowlist: $this->createMock(originalClassName: RecipientAllowlist::class),
-				optOut: $this->createMock(originalClassName: CaseMailOptOut::class),
+				outbound: $this->createMock(OutboundCaseMail::class),
+				allowlist: $this->createMock(RecipientAllowlist::class),
+				optOut: $this->createMock(CaseMailOptOut::class),
 			),
 			timeline: $timeline
 		);

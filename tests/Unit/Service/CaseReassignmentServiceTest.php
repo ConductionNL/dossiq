@@ -34,17 +34,18 @@ use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 
 /**
  * Unit tests for CaseReassignmentService.
  *
- * @covers \OCA\Dossiq\Service\CaseReassignmentService
- *
- * @uses \OCA\Dossiq\Service\Support\ReassignmentBatch
- * @covers \OCA\Dossiq\Service\CaseloadReleaseRun
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseReassignmentService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReassignmentBatch::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseloadReleaseRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseReassignmentServiceTest extends TestCase {
 
 	/**
@@ -90,10 +91,10 @@ class CaseReassignmentServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->handoff = $this->createMock(originalClassName: BulkJobHandoff::class);
-		$this->notificationManager = $this->createMock(originalClassName: IManager::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
+		$this->handoff = $this->createMock(BulkJobHandoff::class);
+		$this->notificationManager = $this->createMock(IManager::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->engineTasks = $this->getMockBuilder(EngineTaskInbox::class)
 			->disableOriginalConstructor()
 			->getMock();
@@ -184,7 +185,7 @@ class CaseReassignmentServiceTest extends TestCase {
 	 * @return \PHPUnit\Framework\MockObject\MockObject
 	 */
 	private function objectServiceMock() {
-		return $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		return $this->createMock(SubstitutionObjectServiceStub::class);
 	}//end objectServiceMock()
 
 	/**
@@ -358,7 +359,7 @@ class CaseReassignmentServiceTest extends TestCase {
 		// Only the VTH case's task moves; t2 (objection case) is never handed over.
 		$this->engineExpectsReassign(taskId: 't1', toUser: 'pieter', actor: 'coord');
 
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		foreach (['setApp', 'setUser', 'setDateTime', 'setObject', 'setSubject'] as $setter) {
 			$notification->method($setter)->willReturnSelf();
 		}
@@ -442,7 +443,7 @@ class CaseReassignmentServiceTest extends TestCase {
 		);
 		$this->engineExpectsReassign(taskId: 't1', toUser: 'pieter', actor: 'coord');
 
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();

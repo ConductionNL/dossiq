@@ -30,21 +30,25 @@ use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * A sweep that woke items says how many; a sweep that woke none says nothing.
- *
- * @covers \OCA\Dossiq\BackgroundJob\TriageWakeJob
- * @uses \OCA\Dossiq\Service\Intake\TriageSleep
- * @uses \OCA\Dossiq\Service\Email\IntakeLog
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\TriageWakeJob::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\TriageSleep::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Archival\ReadsConfiguredRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeLogStore::class)]
 class TriageWakeJobReportTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 	use MakesCaseDateNormaliser;

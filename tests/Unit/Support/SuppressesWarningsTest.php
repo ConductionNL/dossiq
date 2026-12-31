@@ -12,14 +12,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Support;
 
 use OCA\Dossiq\Support\SuppressesWarnings;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The warning-suppressing trait, through a minimal host class.
- *
- * @covers \OCA\Dossiq\Support\SuppressesWarnings
  */
+#[CoversTrait(\OCA\Dossiq\Support\SuppressesWarnings::class)]
 final class SuppressesWarningsTest extends TestCase {
 
 	/**

@@ -39,20 +39,21 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What one act moves, what it only names, and what it records.
  *
- * @covers \OCA\Dossiq\Service\People\LeaverHandoverService
- * @uses \OCA\Dossiq\Service\People\CaseSeats
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- *
  * @spec openspec/specs/people-on-the-case/spec.md
- * @uses \OCA\Dossiq\Service\People\HandoverAct
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\People\LeaverHandoverService::class)]
+#[UsesClass(\OCA\Dossiq\Service\People\CaseSeats::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\People\HandoverAct::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class LeaverHandoverTest extends TestCase {
 
 	/**
@@ -140,7 +141,7 @@ class LeaverHandoverTest extends TestCase {
 
 		self::assertSame(3, $result['coordinatorSeats'], 'Three seats the assignee walk cannot see.');
 
-		$seats = new CaseSeats(settingsService: $this->settings(), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$seats = new CaseSeats(settingsService: $this->settings(), logger: $this->createMock(LoggerInterface::class));
 		self::assertSame(
 			['case-c', 'case-d', 'case-e'],
 			$seats->casesCoordinatedBy(uid: 'karim'),
@@ -263,7 +264,7 @@ class LeaverHandoverTest extends TestCase {
 			}
 		});
 		$warnings = [];
-		$logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger   = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message, array $context) use (&$warnings): void {
 				$warnings[] = [$message, ($context['caseId'] ?? null)];
@@ -294,15 +295,15 @@ class LeaverHandoverTest extends TestCase {
 	public function testDraftsOfNobodyOrUnreadableAreNone(): void {
 		$this->assertSame(expected: [], actual: $this->service()->draftsOf(uid: ' '));
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willThrowException(new RuntimeException('OpenRegister is down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq leaver handover: the drafts could not be read',
 			['uid' => 'jan', 'exception' => 'OpenRegister is down']
 		);
 		$service = new LeaverHandoverService(
-			reassignment: $this->createMock(originalClassName: CaseReassignmentService::class),
+			reassignment: $this->createMock(CaseReassignmentService::class),
 			seats: new CaseSeats(settingsService: $settings, logger: $logger),
 			settings: $settings,
 			logger: $logger,
@@ -320,7 +321,7 @@ class LeaverHandoverTest extends TestCase {
 	 * @return LeaverHandoverService The service.
 	 */
 	private function service(?LoggerInterface $logger=null, array $caseIds=['case-a', 'case-b']): LeaverHandoverService {
-		$reassignment = $this->createMock(originalClassName: CaseReassignmentService::class);
+		$reassignment = $this->createMock(CaseReassignmentService::class);
 		$reassignment->method('preview')->willReturn(
 			[
 				'cases' => [['id' => 'case-a', 'title' => 'case-a'], ['id' => 'case-b', 'title' => 'case-b']],
@@ -342,9 +343,9 @@ class LeaverHandoverTest extends TestCase {
 
 		return new LeaverHandoverService(
 			reassignment: $reassignment,
-			seats: new CaseSeats(settingsService: $this->settings(), logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			seats: new CaseSeats(settingsService: $this->settings(), logger: $this->createMock(LoggerInterface::class)),
 			settings: $this->settings(),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 		);
 	}//end service()
 
@@ -354,7 +355,7 @@ class LeaverHandoverTest extends TestCase {
 	 * @return SettingsService&\PHPUnit\Framework\MockObject\MockObject The double.
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {

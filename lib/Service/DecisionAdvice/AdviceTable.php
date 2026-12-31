@@ -112,23 +112,9 @@ final class AdviceTable {
 	 * @return list<string>
 	 */
 	private function entries(array $rules, array $column): array {
-		['key' => $key, 'index' => $index] = $column;
 		$values = [];
 		foreach ($rules as $rule) {
-			$entry = null;
-			if (is_array($rule) === true) {
-				$entry = ($this->listOf(value: ($rule[$key] ?? null))[$index] ?? null);
-			}
-
-			if (is_scalar($entry) === false) {
-				continue;
-			}
-
-			$value = trim((string)$entry);
-			if (strlen($value) >= 2 && $value[0] === '"' && substr($value, -1) === '"') {
-				$value = substr($value, 1, -1);
-			}
-
+			$value = $this->cellOf(rule: $rule, column: $column);
 			if ($value === '' || $value === '-' || in_array($value, $values, true) === true) {
 				continue;
 			}
@@ -138,6 +124,42 @@ final class AdviceTable {
 
 		return $values;
 	}//end entries()
+
+	/**
+	 * One rule's entry in a column, trimmed and unquoted; '' when the rule or the entry is malformed.
+	 *
+	 * @param mixed                          $rule   One rule of the table.
+	 * @param array{key: string, index: int} $column `inputEntries` or `outputEntries`, and the column.
+	 *
+	 * @return string The entry, or ''.
+	 */
+	private function cellOf(mixed $rule, array $column): string {
+		$entry = null;
+		if (is_array($rule) === true) {
+			$entry = ($this->listOf(value: ($rule[$column['key']] ?? null))[$column['index']] ?? null);
+		}
+
+		if (is_scalar($entry) === false) {
+			return '';
+		}
+
+		return $this->unquoted(value: trim((string)$entry));
+	}//end cellOf()
+
+	/**
+	 * A value without the double quotes around it, if it has them.
+	 *
+	 * @param string $value The value.
+	 *
+	 * @return string The value, unquoted.
+	 */
+	private function unquoted(string $value): string {
+		if (strlen($value) >= 2 && $value[0] === '"' && substr($value, -1) === '"') {
+			return substr($value, 1, -1);
+		}
+
+		return $value;
+	}//end unquoted()
 
 	/**
 	 * The entered value of every input the table declares, and only those.

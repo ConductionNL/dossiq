@@ -24,16 +24,17 @@ namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 
 use OCA\Dossiq\Repair\Support\DefaultMappingTables;
 use OCA\Dossiq\Repair\Support\ZgwMappingFiles;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The four shipped files, and what a broken or incomplete file does.
  *
- * @covers \OCA\Dossiq\Repair\Support\ZgwMappingFiles
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
 class ZgwMappingFilesTest extends TestCase {
 
 	/**

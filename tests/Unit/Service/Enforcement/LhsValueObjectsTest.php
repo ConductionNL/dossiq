@@ -27,16 +27,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Enforcement;
 
 use OCA\Dossiq\Service\Enforcement\LhsOverride;
 use OCA\Dossiq\Service\Enforcement\LhsQuestion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A question names its matrix cell, and an override names its authority.
  *
- * @covers \OCA\Dossiq\Service\Enforcement\LhsQuestion
- * @covers \OCA\Dossiq\Service\Enforcement\LhsOverride
- *
  * @spec openspec/specs/enforcement-lhs/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Enforcement\LhsQuestion::class)]
+#[CoversClass(\OCA\Dossiq\Service\Enforcement\LhsOverride::class)]
 class LhsValueObjectsTest extends TestCase {
 
 	/**

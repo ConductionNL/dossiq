@@ -109,12 +109,12 @@ class MilestoneBoardTest extends TestCase {
 				return [['id' => 'c-1'], ['id' => 'c-2']];
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ['register' => '1', 'case_schema' => '2'][$key] ?? $default
 		);
-		$detector = $this->createMock(originalClassName: StalledCaseDetector::class);
+		$detector = $this->createMock(StalledCaseDetector::class);
 		$detector->method('waitingOn')->willReturnCallback(
 			fn (array $case): ?array => match ($case['id']) {
 				'c-1' => $this->waiting(identifier: 'received', label: 'Ontvangen', daysOverdue: 2),
@@ -135,9 +135,9 @@ class MilestoneBoardTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheObjectStoreTheBoardIsEmpty(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
-		$detector = $this->createMock(originalClassName: StalledCaseDetector::class);
+		$detector = $this->createMock(StalledCaseDetector::class);
 
 		$board = (new MilestoneBoard(settingsService: $settings, detector: $detector))->board();
 
@@ -151,10 +151,10 @@ class MilestoneBoardTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheControllerAnswersTheFigures(): void {
-		$board = $this->createMock(originalClassName: MilestoneBoardInterface::class);
+		$board = $this->createMock(MilestoneBoardInterface::class);
 		$board->method('board')->willReturn(['cases' => 3]);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$answer = (new MilestoneBoardController(request: $request, board: $board))->index();
 
 		$this->assertSame(expected: [Http::STATUS_OK, 3], actual: [$answer->getStatus(), $answer->getData()['cases']]);

@@ -73,6 +73,7 @@
 				v-model="reason"
 				data-testid="decision-advice-reason"
 				:label="t('dossiq', 'Reason for the deviation')"
+				required
 				resize="vertical" />
 		</div>
 
@@ -308,11 +309,10 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				this.decided = await decide(
-					String(this.advice.id ?? ''),
-					this.outcome,
-					this.deviates ? this.reason : '',
-				)
+				this.decided = await decide(String(this.advice.id ?? ''), {
+					outcome: this.outcome,
+					reason: this.deviates ? this.reason : '',
+				})
 			} catch (error) {
 				this.error = adviceRefusal(
 					error,

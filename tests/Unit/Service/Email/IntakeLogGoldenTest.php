@@ -41,16 +41,19 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for IntakeLog.
- *
- * @covers \OCA\Dossiq\Service\Email\IntakeLog
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
- * @uses \OCA\Dossiq\Service\Email\MailAddress
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\IntakeLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeLogStore::class)]
 class IntakeLogGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -145,7 +148,9 @@ class IntakeLogGoldenTest extends TestCase {
 		$timeline = [];
 		$caseTimeline = $this->createMock(CaseTimeline::class);
 		$caseTimeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = '') use (&$timeline): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$timeline): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? '';
 				$timeline[] = ['caseId' => $caseId, 'kind' => $kind, 'message' => $message, 'fields' => $fields, 'visibility' => $visibility];
 				return 't1';
 			}
@@ -170,12 +175,14 @@ class IntakeLogGoldenTest extends TestCase {
 			accountId: 7,
 			mailbox: 'INBOX',
 			uid: 42,
-			messageId: '<m1@b.nl>',
-			subject: $subject,
-			from: 'Anna <a@b.nl>',
-			to: 'Gemeente <post@gemeente.nl>',
-			sentAt: '2026-03-01T10:00:00+00:00',
-			source: $source,
+			fields: [
+				'messageId' => '<m1@b.nl>',
+				'subject' => $subject,
+				'from' => 'Anna <a@b.nl>',
+				'to' => 'Gemeente <post@gemeente.nl>',
+				'sentAt' => '2026-03-01T10:00:00+00:00',
+				'source' => $source,
+			],
 		);
 	}//end message()
 
@@ -189,28 +196,27 @@ class IntakeLogGoldenTest extends TestCase {
 		$results = ['spf' => 'pass', 'dkim' => 'fail', 'dmarc' => 'none', 'threading' => 'match'];
 		$record = static fn (string $caseId = 'case-1', ?InboundMessage $message = null, array $res = []): \Closure => static fn (IntakeLog $log): string => $log->record(
 			message: ($message ?? self::message()),
-			verdict: $verdict,
-			results: ($res === [] ? $results : $res),
-			outcome: IntakeLog::OUTCOME_CASE,
-			reason: 'Opened a case',
-			caseId: $caseId,
+			placed: [
+				'verdict' => $verdict,
+				'results' => ($res === [] ? $results : $res),
+				'outcome' => IntakeLog::OUTCOME_CASE,
+				'reason' => 'Opened a case',
+				'caseId' => $caseId,
+			]
 		);
 		$channel = static fn (string $caseId = 'case-1'): \Closure => static fn (IntakeLog $log): string => $log->recordChannelMessage(
-			channel: 'teams',
-			channelMessageId: 'msg-9',
-			sender: 'Bob',
-			subject: 'Vraag',
-			outcome: IntakeLog::OUTCOME_INBOX,
-			reason: 'Nothing matched',
-			caseId: $caseId,
+			message: ['channel' => 'teams', 'channelMessageId' => 'msg-9', 'sender' => 'Bob', 'subject' => 'Vraag'],
+			placed: ['outcome' => IntakeLog::OUTCOME_INBOX, 'reason' => 'Nothing matched', 'case' => $caseId],
 		);
 		$recordWith = static fn (array $res): \Closure => static fn (IntakeLog $log): string => $log->record(
 			message: self::message(),
-			verdict: $verdict,
-			results: $res,
-			outcome: IntakeLog::OUTCOME_CASE,
-			reason: 'Opened a case',
-			caseId: 'case-1',
+			placed: [
+				'verdict' => $verdict,
+				'results' => $res,
+				'outcome' => IntakeLog::OUTCOME_CASE,
+				'reason' => 'Opened a case',
+				'caseId' => 'case-1',
+			]
 		);
 		$saved = ['saveObject' => ['@self' => ['id' => 'e-self'], 'id' => 'e-plain']];
 		$long = str_repeat('x', IntakeLog::ORIGINAL_LIMIT_BYTES + 5);
@@ -240,12 +246,13 @@ class IntakeLogGoldenTest extends TestCase {
 			'channel, store answers nothing' => ['store' => ['saveObject' => null], 'call' => $channel()],
 			'channel, store fails' => ['store' => ['saveObject' => 'throw'], 'call' => $channel()],
 			'channel, long fields' => ['store' => $saved, 'call' => static fn (IntakeLog $log): string => $log->recordChannelMessage(
-				channel: str_repeat('c', 300),
-				channelMessageId: str_repeat('m', 300),
-				sender: str_repeat('s', 300),
-				subject: str_repeat('o', 300),
-				outcome: IntakeLog::OUTCOME_REFUSED,
-				reason: 'r',
+				message: [
+					'channel' => str_repeat('c', 300),
+					'channelMessageId' => str_repeat('m', 300),
+					'sender' => str_repeat('s', 300),
+					'subject' => str_repeat('o', 300),
+				],
+				placed: ['outcome' => IntakeLog::OUTCOME_REFUSED, 'reason' => 'r'],
 			)],
 			'amend, patched' => ['store' => ['patchObject' => ['id' => 'e1']], 'call' => static fn (IntakeLog $log): bool => $log->amend(entryId: 'e1', changes: ['outcome' => 'released'])],
 			'amend, patch answers nothing' => ['store' => ['patchObject' => null], 'call' => static fn (IntakeLog $log): bool => $log->amend(entryId: 'e1', changes: ['a' => 1])],
@@ -290,11 +297,13 @@ class IntakeLogGoldenTest extends TestCase {
 					'store' => ['saveObject' => ['id' => 'e1']],
 					'call' => static fn (IntakeLog $log): string => $log->record(
 						message: self::message(),
-						verdict: new FilterVerdict(outcome: 'accept', filterName: 'spam', reason: 'clean'),
-						results: $results,
-						outcome: IntakeLog::OUTCOME_CASE,
-						reason: 'Opened a case',
-						caseId: 'case-1',
+						placed: [
+							'verdict' => new FilterVerdict(outcome: 'accept', filterName: 'spam', reason: 'clean'),
+							'results' => $results,
+							'outcome' => IntakeLog::OUTCOME_CASE,
+							'reason' => 'Opened a case',
+							'caseId' => 'case-1',
+						]
 					),
 				]
 			);

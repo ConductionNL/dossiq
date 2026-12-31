@@ -30,6 +30,8 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\SubmissionClosingDateMarker;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,11 +39,11 @@ use RuntimeException;
 
 /**
  * A payload that cannot be read is let through; properties without the closing day mark nothing.
- *
- * @covers \OCA\Dossiq\Listener\SubmissionClosingDateMarker
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses   \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Listener\SubmissionClosingDateMarker::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Support\CaseFieldValue::class)]
 class SubmissionClosingDateMarkerCoverageTest extends TestCase {
 
 	/**
@@ -71,7 +73,7 @@ class SubmissionClosingDateMarkerCoverageTest extends TestCase {
 	 * @return SubmissionClosingDateMarker
 	 */
 	private function marker(): SubmissionClosingDateMarker {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnMap([['bid_schema', 'bid-schema-id']]);
 
 		return new SubmissionClosingDateMarker(settingsService: $settings, cases: $this->cases, dates: $this->dates, logger: $this->logger);
@@ -83,9 +85,9 @@ class SubmissionClosingDateMarkerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->cases = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->dates = $this->createMock(originalClassName: CaseDateNormaliserInterface::class);
+		$this->cases = $this->createMock(CaseObjectReaderInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->dates = $this->createMock(CaseDateNormaliserInterface::class);
 	}//end setUp()
 
 	/**
@@ -94,7 +96,7 @@ class SubmissionClosingDateMarkerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadablePayloadIsLetThrough(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willThrowException(new RuntimeException('corrupt bid'));
 		$this->cases->expects($this->never())->method('fetchCaseById');
 		$this->logger->expects($this->once())

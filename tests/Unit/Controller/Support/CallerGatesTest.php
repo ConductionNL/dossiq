@@ -68,7 +68,7 @@ final class CallerGatesTest extends TestCase {
 		self::assertInstanceOf(expected: JSONResponse::class, actual: $refusal);
 		self::assertSame(expected: 401, actual: $refusal->getStatus());
 		self::assertSame(expected: ['error' => 'Authentication required'], actual: $refusal->getData());
-		self::assertNull(actual: (new SignedIn())->refusal(session: $this->session(user: $this->createMock(originalClassName: IUser::class))));
+		self::assertNull(actual: (new SignedIn())->refusal(session: $this->session(user: $this->createMock(IUser::class))));
 	}//end testSignedInRefusesAnonymousCallers()
 
 	/**

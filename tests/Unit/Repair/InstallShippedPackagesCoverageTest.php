@@ -30,12 +30,12 @@ use OCA\Dossiq\Kernel\Contracts\PackageInstallerInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\InstallShippedPackages;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Repair\InstallShippedPackages
- * @uses   \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
- */
+#[CoversClass(\OCA\Dossiq\Repair\InstallShippedPackages::class)]
+#[UsesTrait(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
 class InstallShippedPackagesCoverageTest extends TestCase {
 
 	/**
@@ -46,17 +46,17 @@ class InstallShippedPackagesCoverageTest extends TestCase {
 	 * @return InstallShippedPackages The step.
 	 */
 	private function step(array $outcomes): InstallShippedPackages {
-		$installer = $this->createMock(originalClassName: PackageInstallerInterface::class);
+		$installer = $this->createMock(PackageInstallerInterface::class);
 		$installer->method('reloadInstalled')->willReturn($outcomes);
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->expects($this->never())->method('loadConfiguration');
 
 		return new InstallShippedPackages(
 			installer: $installer,
 			settings: $settings,
-			fieldRoles: $this->createMock(originalClassName: CaseFieldRoleProjectorInterface::class),
-			teamAccess: $this->createMock(originalClassName: CaseTeamAccessProjectorInterface::class),
+			fieldRoles: $this->createMock(CaseFieldRoleProjectorInterface::class),
+			teamAccess: $this->createMock(CaseTeamAccessProjectorInterface::class),
 		);
 	}//end step()
 
@@ -75,7 +75,7 @@ class InstallShippedPackagesCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingToInstall(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('No shipped package installs automatically or is installed here.');
 		$output->expects($this->never())->method('warning');
 
@@ -88,7 +88,7 @@ class InstallShippedPackagesCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusedPackageIsWarnedWithItsErrors(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->never())->method('info');
 		$output->expects($this->once())->method('warning')
 			->with('wmo 1.2.0: refused. The package is invalid. missing schema bad field');

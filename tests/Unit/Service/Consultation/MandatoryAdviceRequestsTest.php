@@ -28,12 +28,13 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\ConsultationServiceInterface;
 use OCA\Dossiq\Service\Consultation\MandatoryAdviceRequests;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for MandatoryAdviceRequests.
  *
- * @covers \OCA\Dossiq\Service\Consultation\MandatoryAdviceRequests
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\MandatoryAdviceRequests::class)]
 class MandatoryAdviceRequestsTest extends TestCase {
 
 	/**
@@ -62,10 +63,10 @@ class MandatoryAdviceRequestsTest extends TestCase {
 	 * @return MandatoryAdviceRequests
 	 */
 	private function requests(array $adviceTypes, array $onCase = []): MandatoryAdviceRequests {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		$resolver->method('effectiveCaseType')->willReturn(['id' => 'ct-1', 'adviceTypes' => $adviceTypes]);
 
-		$consultations = $this->createMock(originalClassName: ConsultationServiceInterface::class);
+		$consultations = $this->createMock(ConsultationServiceInterface::class);
 		$consultations->method('getConsultationsForCase')->willReturn(
 			array_map(static fn (string $subject): array => ['subject' => $subject], $onCase)
 		);
@@ -77,7 +78,7 @@ class MandatoryAdviceRequestsTest extends TestCase {
 			}
 		);
 
-		$bodies = $this->createMock(originalClassName: AdvisoryBodyServiceInterface::class);
+		$bodies = $this->createMock(AdvisoryBodyServiceInterface::class);
 		$bodies->method('findById')->willReturnCallback(
 			static fn (string $id): ?array => ['body-brandweer' => ['name' => 'Brandweer']][$id] ?? null
 		);
@@ -171,16 +172,16 @@ class MandatoryAdviceRequestsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAdviceTypesThatAreNotAListPlaceNothing(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		$resolver->method('effectiveCaseType')->with('ct-1')->willReturn(['id' => 'ct-1', 'adviceTypes' => 'Brandveiligheid']);
-		$consultations = $this->createMock(originalClassName: ConsultationServiceInterface::class);
+		$consultations = $this->createMock(ConsultationServiceInterface::class);
 		$consultations->expects($this->never())->method('getConsultationsForCase');
 		$consultations->expects($this->never())->method('createConsultation');
 
 		$requests = new MandatoryAdviceRequests(
 			resolver: $resolver,
 			consultations: $consultations,
-			bodies: $this->createMock(originalClassName: AdvisoryBodyServiceInterface::class)
+			bodies: $this->createMock(AdvisoryBodyServiceInterface::class)
 		);
 
 		self::assertSame(expected: [], actual: $requests->placeFor(caseId: 'case-1', caseTypeId: 'ct-1', today: new DateTimeImmutable('2026-12-07')));

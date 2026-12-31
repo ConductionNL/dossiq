@@ -30,18 +30,20 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins the ledger's answers: which decision a case publishes, and the state it writes back.
  *
- * @covers \OCA\Dossiq\Service\Publication\CasePublicationState
- *
- * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
- * @uses \OCA\Dossiq\Service\Publication\WithheldEntries
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\WithheldEntries::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CasePublicationStateTest extends TestCase {
 
 	/**
@@ -255,7 +257,7 @@ class CasePublicationStateTest extends TestCase {
 	public function testDeliverWithAWriterGoesThroughTheWriter(): void {
 		$items = [['documentRef' => 'doc-1', 'position' => 1]];
 		$send = static fn (): string => 'pub-9';
-		$writer = $this->createMock(originalClassName: DisclosureRecordedDeliveryInterface::class);
+		$writer = $this->createMock(DisclosureRecordedDeliveryInterface::class);
 		$writer->expects($this->once())->method('deliver')
 			->with(
 				$this->identicalTo(value: 'case-1'),
@@ -279,10 +281,10 @@ class CasePublicationStateTest extends TestCase {
 	 * @return void
 	 */
 	public function testMarkWithdrawnStampsTheSet(): void {
-		$writer = $this->createMock(originalClassName: DisclosureRecordedDeliveryInterface::class);
+		$writer = $this->createMock(DisclosureRecordedDeliveryInterface::class);
 		$writer->expects($this->once())->method('markWithdrawn')
 			->with($this->identicalTo(value: 'case-1'), $this->identicalTo(value: 'pub-1'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
 		(new CasePublicationState(settingsService: $this->settings(), logger: $logger, deliveredSets: $writer))
@@ -295,9 +297,9 @@ class CasePublicationStateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedWithdrawStampIsLoggedNotThrown(): void {
-		$writer = $this->createMock(originalClassName: DisclosureRecordedDeliveryInterface::class);
+		$writer = $this->createMock(DisclosureRecordedDeliveryInterface::class);
 		$writer->method('markWithdrawn')->willThrowException(new RuntimeException('set is frozen'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with(
 				$this->identicalTo(value: 'OutcomePublisher: the delivered set could not record the withdraw'),

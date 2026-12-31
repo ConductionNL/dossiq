@@ -29,13 +29,13 @@ use OCA\Dossiq\Service\CaseType\CaseTypeRightsByRole;
 use OCP\AppFramework\Http;
 use OCA\Dossiq\Kernel\Contracts\ReadableObjectsInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for CaseTypeRightsController.
- *
- * @covers \OCA\Dossiq\Controller\CaseTypeRightsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseTypeRightsController::class)]
 class CaseTypeRightsControllerTest extends TestCase {
 
 	/**

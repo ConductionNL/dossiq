@@ -48,6 +48,9 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -89,18 +92,17 @@ interface ZtcContractObjectServiceStub {
 /**
  * Wire-contract tests for the ZtcPublishController publish endpoints.
  *
- * @covers \OCA\Dossiq\Controller\ZtcPublishController
  *
  * ZtcPublishController extends ZgwController, which composes NormalisesObjectRows, so
  * exercising it necessarily runs code declared on both. CI runs phpunit.xml
  * with beStrictAboutCoverageMetadata="true" and failOnRisky="true", which marks
  * executed-but-unlisted code risky and fails the run.
- *
- * @uses \OCA\Dossiq\Controller\ZgwController
- * @uses \OCA\Dossiq\Support\NormalisesObjectRows
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZtcPublishController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
 class ZtcPublishControllerContractTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -143,7 +145,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 			appName: 'dossiq',
 			request: $this->request,
 			zgwService: $this->zgwService,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()
@@ -186,7 +188,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 	private function storedDraftZaaktype(?array $refusal, array &$saved): ZgwBusinessRulesService {
 		$this->acceptJwt();
 
-		$objectService = $this->createMock(originalClassName: ZtcContractObjectServiceStub::class);
+		$objectService = $this->createMock(ZtcContractObjectServiceStub::class);
 		$objectService->method('find')->willReturn(['id' => 'zt-1', 'isDraft' => true, 'title' => 'Melding']);
 		$objectService->method('saveObject')->willReturnCallback(
 			static function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$saved): array {
@@ -195,7 +197,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 			}
 		);
 
-		$guard = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
+		$guard = $this->createMock(ZgwBusinessRulesService::class);
 		$guard->method('guardPublishEndpoint')->willReturn($refusal);
 
 		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);

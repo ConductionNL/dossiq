@@ -122,7 +122,7 @@ class DocumentClearanceDeclarationTest extends TestCase {
 		$properties = $this->schema['properties'];
 		$levels     = $this->block['levels'];
 
-		$this->assertGreaterThanOrEqual(expected: 2, actual: count($levels));
+		$this->assertGreaterThanOrEqual(2, actual: count($levels));
 		$this->assertSame(expected: count($levels), actual: count(array_unique($levels)));
 		$this->assertArrayHasKey(key: $this->block['property'], array: $properties);
 		$this->assertContains(needle: $this->block['default'], haystack: $levels);

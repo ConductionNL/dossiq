@@ -27,14 +27,15 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\CaseTypeSchema;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which payloads are case types.
- *
- * @covers \OCA\Dossiq\Listener\CaseTypeSchema
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeSchema::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class CaseTypeSchemaTest extends TestCase {
 
 	/**

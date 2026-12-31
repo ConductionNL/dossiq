@@ -28,16 +28,19 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * createAanvraag() consults the co-financing validator only when both halves are declared.
  *
- * @covers \OCA\Dossiq\Service\Grant\GrantService
- * @uses   \OCA\Dossiq\Service\Grant\GrantSchemaLookup
- * @uses   \OCA\Dossiq\Service\Grant\CofinancieringValidator
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Support\RowList
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\CofinancieringValidator::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 class SubsidieCofinancieringIntakeTest extends TestCase {
 
 	/**
@@ -60,7 +63,7 @@ class SubsidieCofinancieringIntakeTest extends TestCase {
 	 * @return GrantService
 	 */
 	private function service(): GrantService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {

@@ -33,15 +33,17 @@ use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for PublicationService::publish(): the answer or the exception, every
  * settings, store and dispatch call, the dispatched delivery request and the logs.
  *
- * @covers \OCA\Dossiq\Service\PublicationService
- * @uses \OCA\Dossiq\Service\Publication\PublicationDateRule
- * @uses \OCA\Dossiq\Service\Publication\PublishedCase
  */
+#[CoversClass(\OCA\Dossiq\Service\PublicationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationDateRule::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublishedCase::class)]
 class PublicationServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -146,7 +148,7 @@ class PublicationServiceGoldenTest extends TestCase {
 		};
 
 		$config = ($world['config'] ?? []) + ['register' => 'dossiq', 'case_schema' => 'case', 'publication_template' => '', 'publication_date_rule' => ''];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturnCallback(
 			static function () use (&$calls, $world, $store): ?object {
 				$calls[] = ['getObjectService'];
@@ -165,7 +167,7 @@ class PublicationServiceGoldenTest extends TestCase {
 		);
 
 		$request = null;
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use (&$calls, &$request, $world): void {
 				$calls[] = ['dispatchTyped', get_class($event)];

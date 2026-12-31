@@ -29,12 +29,13 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An app manager that throws, and a recorded scan without a usable check time.
  *
- * @covers \OCA\Dossiq\Service\Documents\ScanVerdictReader
  */
+#[CoversClass(\OCA\Dossiq\Service\Documents\ScanVerdictReader::class)]
 class ScanVerdictReaderEdgesTest extends TestCase {
 
 	private function db(array $row): IDBConnection {

@@ -100,7 +100,7 @@ class DeadlineCaseCreatedListenerAfterCommitTest extends TestCase {
 	 * @return DeadlineCaseCreatedListener The subject.
 	 */
 	private function listener(AfterCommit $afterCommit, ?TermResolutionInterface $resolution = null, ?LoggerInterface $logger = null): DeadlineCaseCreatedListener {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('createTermijnInstance')->willReturnCallback(
 			function (string $caseId, string $caseType, ?DateTimeImmutable $start = null): array {
 				$this->bound[] = $caseId;
@@ -108,17 +108,17 @@ class DeadlineCaseCreatedListenerAfterCommitTest extends TestCase {
 			}
 		);
 
-		$schemaSlugs = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$schemaSlugs = $this->createMock(ObjectSchemaSlugResolver::class);
 		$schemaSlugs->method('resolveFromPayload')->willReturn('case');
-		$caseTypeSlugs = $this->createMock(originalClassName: CaseTypeSlugResolver::class);
+		$caseTypeSlugs = $this->createMock(CaseTypeSlugResolver::class);
 		$caseTypeSlugs->method('toSlug')->willReturn('omgevingsvergunning');
 
 		return new DeadlineCaseCreatedListener(
 			termService: $terms,
 			slugResolver: $schemaSlugs,
 			caseTypeSlugs: $caseTypeSlugs,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
-			caseTerms: $this->createMock(originalClassName: CaseTermsService::class),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
+			caseTerms: $this->createMock(CaseTermsService::class),
 			resolution: $resolution,
 			afterCommit: $afterCommit,
 		);
@@ -179,9 +179,9 @@ class DeadlineCaseCreatedListenerAfterCommitTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureAfterTheCommitIsLoggedNotThrown(): void {
-		$resolution = $this->createMock(originalClassName: TermResolutionInterface::class);
+		$resolution = $this->createMock(TermResolutionInterface::class);
 		$resolution->method('resolve')->willThrowException(new RuntimeException('store down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with($this->stringContains('could not be bound'), $this->callback(static fn (array $context): bool => $context['case'] === 'case-1'));

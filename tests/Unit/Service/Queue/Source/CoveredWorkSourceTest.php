@@ -18,12 +18,11 @@ use OCA\Dossiq\Service\SubstitutionService;
 use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Queue\Source\CoveredWorkSource
- *
- * @uses \OCA\Dossiq\Service\Queue\QueueItem
- */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\CoveredWorkSource::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
 class CoveredWorkSourceTest extends TestCase {
 	use PersonalSourcesL10n;
 
@@ -82,7 +81,7 @@ class CoveredWorkSourceTest extends TestCase {
 				],
 			]
 		);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('getDisplayName')->willReturnMap([['bob', 'Bob Jansen'], ['ghost', null]]);
 
 		$source = new CoveredWorkSource(substitutions: $this->substitutions, l10n: $this->l10n(), users: $users);
@@ -114,7 +113,7 @@ class CoveredWorkSourceTest extends TestCase {
 		$items  = $source->itemsFor(userId: 'alice');
 
 		$this->assertSame(expected: ['bob', null], actual: [$items[0]->coveredForName(), $items[0]->coveredUntil()]);
-		$own = (new \OCA\Dossiq\Service\Queue\QueueItem(source: 'cases', subjectType: 'case', subjectId: 'c', title: 'Own'))
+		$own = (new \OCA\Dossiq\Service\Queue\QueueItem(fields: ['source' => 'cases', 'subjectType' => 'case', 'subjectId' => 'c', 'title' => 'Own']))
 			->withCover(name: 'X', until: '2026-11-02')
 			->jsonSerialize();
 		$this->assertArrayNotHasKey(key: 'coveredForName', array: $own);

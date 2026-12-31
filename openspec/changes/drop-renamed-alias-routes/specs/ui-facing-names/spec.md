@@ -9,7 +9,8 @@ no longer be routed, except the payment callback's old URL, which SHALL stay rou
 
 - **GIVEN** dossiq 1.0 is installed
 - **WHEN** a caller calls `GET /api/termijn/reports/kwartaal?periode=2026-Q1`
-- **THEN** it gets 404, and `GET /api/deadlines/reports/quarterly?period=2026-Q1` still answers
+- **THEN** the API no longer answers it (the GET falls through to the app page, never a JSON answer), and
+  `GET /api/deadlines/reports/quarterly?period=2026-Q1` still answers
 
 #### Scenario: The payment callback keeps its old address
 

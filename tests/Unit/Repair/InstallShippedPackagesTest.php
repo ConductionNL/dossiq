@@ -44,10 +44,10 @@ class InstallShippedPackagesTest extends TestCase {
 	 * @return InstallShippedPackages The step.
 	 */
 	private function step(array $outcomes, array $import, int $imports): InstallShippedPackages {
-		$installer = $this->createMock(originalClassName: PackageInstaller::class);
+		$installer = $this->createMock(PackageInstaller::class);
 		$installer->method('reloadInstalled')->willReturn($outcomes);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->expects($this->exactly(count: $imports))->method('loadConfiguration')->with(false)->willReturn($import);
 
@@ -60,7 +60,7 @@ class InstallShippedPackagesTest extends TestCase {
 	 * @return CaseFieldRoleProjectorInterface The projector.
 	 */
 	private function fieldRoles(): CaseFieldRoleProjectorInterface {
-		$projector = $this->createMock(originalClassName: CaseFieldRoleProjectorInterface::class);
+		$projector = $this->createMock(CaseFieldRoleProjectorInterface::class);
 		$projector->method('reapply')->willReturn(false);
 
 		return $projector;
@@ -72,7 +72,7 @@ class InstallShippedPackagesTest extends TestCase {
 	 * @return CaseTeamAccessProjectorInterface The projector.
 	 */
 	private function teamAccess(): CaseTeamAccessProjectorInterface {
-		$projector = $this->createMock(originalClassName: CaseTeamAccessProjectorInterface::class);
+		$projector = $this->createMock(CaseTeamAccessProjectorInterface::class);
 		$projector->method('reapply')->willReturn(false);
 
 		return $projector;
@@ -88,14 +88,14 @@ class InstallShippedPackagesTest extends TestCase {
 	 * @return InstallShippedPackages The step.
 	 */
 	private function stepReapplying(string $status, array $import, int $reapplies): InstallShippedPackages {
-		$installer = $this->createMock(originalClassName: PackageInstaller::class);
+		$installer = $this->createMock(PackageInstaller::class);
 		$installer->method('reloadInstalled')->willReturn([$this->outcome(status: $status)]);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('loadConfiguration')->willReturn($import);
-		$fieldRoles = $this->createMock(originalClassName: CaseFieldRoleProjectorInterface::class);
+		$fieldRoles = $this->createMock(CaseFieldRoleProjectorInterface::class);
 		$fieldRoles->expects($this->exactly(count: $reapplies))->method('reapply')->willReturn(true);
-		$teamAccess = $this->createMock(originalClassName: CaseTeamAccessProjectorInterface::class);
+		$teamAccess = $this->createMock(CaseTeamAccessProjectorInterface::class);
 		$teamAccess->expects($this->exactly(count: $reapplies))->method('reapply')->willReturn(true);
 
 		return new InstallShippedPackages(installer: $installer, settings: $settings, fieldRoles: $fieldRoles, teamAccess: $teamAccess);
@@ -123,7 +123,7 @@ class InstallShippedPackagesTest extends TestCase {
 			import: ['success' => true, 'result' => ['failed' => ['objects' => []]]],
 			imports: 1
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->never())->method('warning');
 
 		$step->run($output);
@@ -138,16 +138,16 @@ class InstallShippedPackagesTest extends TestCase {
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testTheUpgradeUpdatesEveryInstalledPackage(): void {
-		$installer = $this->createMock(originalClassName: PackageInstaller::class);
+		$installer = $this->createMock(PackageInstaller::class);
 		$installer->expects($this->never())->method('installAutomatic');
 		$installer->expects($this->once())->method('reloadInstalled')->willReturn(
 			[['status' => PackageInstaller::INSTALLED, 'package' => 'jeugdwet', 'version' => '1.5.0', 'message' => 'ok']]
 		);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('loadConfiguration')->willReturn(['success' => true, 'result' => ['failed' => ['objects' => []]]]);
 		$lines = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			static function (string $line) use (&$lines): void {
 				$lines[] = $line;
@@ -168,7 +168,7 @@ class InstallShippedPackagesTest extends TestCase {
 	public function testCurrentPackagesImportNothing(): void {
 		$step = $this->step(outcomes: [$this->outcome(status: PackageInstaller::CURRENT)], import: [], imports: 0);
 
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(IOutput::class));
 	}//end testCurrentPackagesImportNothing()
 
 	/**
@@ -182,7 +182,7 @@ class InstallShippedPackagesTest extends TestCase {
 			import: ['success' => true, 'result' => ['failed' => ['objects' => [['slug' => 'woo-verzoek', 'error' => 'refused']]]]],
 			imports: 1
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with($this->stringContains(string: 'woo-verzoek'));
 
 		$step->run($output);
@@ -203,7 +203,7 @@ class InstallShippedPackagesTest extends TestCase {
 			reapplies: 1
 		);
 		$lines = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			static function (string $line) use (&$lines): void {
 				$lines[] = $line;
@@ -225,7 +225,7 @@ class InstallShippedPackagesTest extends TestCase {
 	 */
 	public function testAFailedSecondImportStillPutsTheAccessRulesBack(): void {
 		$step = $this->stepReapplying(status: PackageInstaller::INSTALLED, import: ['success' => false, 'message' => 'refused'], reapplies: 1);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with($this->stringContains(string: 'refused'));
 
 		$step->run($output);
@@ -241,6 +241,6 @@ class InstallShippedPackagesTest extends TestCase {
 	public function testNoSecondImportReappliesNothing(): void {
 		$step = $this->stepReapplying(status: PackageInstaller::CURRENT, import: [], reapplies: 0);
 
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(IOutput::class));
 	}//end testNoSecondImportReappliesNothing()
 }//end class

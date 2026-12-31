@@ -31,6 +31,7 @@ use OCA\Dossiq\Kernel\Contracts\ReusableProcessStepServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ShippedConfigurationServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
 
 /**
  * A domain copy that finds nothing or fails, a step lookup without a register, and a thrown action.
- *
- * @covers \OCA\Dossiq\Controller\StarterContentController
  */
+#[CoversClass(\OCA\Dossiq\Controller\StarterContentController::class)]
 class StarterContentControllerCoverageTest extends TestCase {
 
 	/**
@@ -77,17 +77,17 @@ class StarterContentControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnMap([['name', '', 'Copy of Wonen']]);
 
-		$this->domains = $this->createMock(originalClassName: DomainCopyServiceInterface::class);
-		$this->steps   = $this->createMock(originalClassName: ReusableProcessStepServiceInterface::class);
-		$this->logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->domains = $this->createMock(DomainCopyServiceInterface::class);
+		$this->steps   = $this->createMock(ReusableProcessStepServiceInterface::class);
+		$this->logger  = $this->createMock(LoggerInterface::class);
 
 		$this->controller = new StarterContentController(
 			request: $request,
-			shipped: $this->createMock(originalClassName: ShippedConfigurationServiceInterface::class),
-			retirement: $this->createMock(originalClassName: CaseTypeRetirementServiceInterface::class),
+			shipped: $this->createMock(ShippedConfigurationServiceInterface::class),
+			retirement: $this->createMock(CaseTypeRetirementServiceInterface::class),
 			domains: $this->domains,
 			steps: $this->steps,
 			logger: $this->logger,
@@ -157,15 +157,15 @@ class StarterContentControllerCoverageTest extends TestCase {
 	 * @return StarterContentController
 	 */
 	private function controllerWith(array $params): StarterContentController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 
 		return new StarterContentController(
 			request: $request,
-			shipped: $this->createMock(originalClassName: ShippedConfigurationServiceInterface::class),
-			retirement: $this->createMock(originalClassName: CaseTypeRetirementServiceInterface::class),
+			shipped: $this->createMock(ShippedConfigurationServiceInterface::class),
+			retirement: $this->createMock(CaseTypeRetirementServiceInterface::class),
 			domains: $this->domains,
 			steps: $this->steps,
 			logger: $this->logger,

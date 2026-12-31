@@ -35,14 +35,16 @@ use OCA\Dossiq\Service\Lifecycle\DraftCaseActs;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The state half of the act read.
  *
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseActsOverview
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseActSources
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseActsOverview::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseActSources::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseActsOverviewTest extends TestCase {
 
 	/**
@@ -80,22 +82,22 @@ class CaseActsOverviewTest extends TestCase {
 	 * @return CaseActsOverview The read model.
 	 */
 	private function overview(?CaseArchiveState $archiveState = null, ?CaseArchiveReadiness $readiness = null): CaseActsOverview {
-		$incompleteness = $this->createMock(originalClassName: CaseIncompleteness::class);
+		$incompleteness = $this->createMock(CaseIncompleteness::class);
 		$incompleteness->method('missingOn')->willReturn(['applicantAddress']);
 
-		$holds = $this->createMock(originalClassName: CaseHoldActs::class);
+		$holds = $this->createMock(CaseHoldActs::class);
 		$holds->method('isHeld')->willReturn(true);
 
-		$drafts = $this->createMock(originalClassName: DraftCaseActs::class);
+		$drafts = $this->createMock(DraftCaseActs::class);
 		$drafts->method('isDraft')->willReturn(false);
 
-		$endings = $this->createMock(originalClassName: CaseEndingActs::class);
+		$endings = $this->createMock(CaseEndingActs::class);
 		$endings->method('endingOf')->willReturn(['act' => 'abort', 'reason' => 'Ingetrokken']);
 		$endings->method('resultChoicesOn')->willReturnCallback(
 			static fn (array $case): array => (($case['caseType'] ?? '') === 'ct-1') ? [['id' => 'rt-1', 'name' => 'Deels toegewezen']] : []
 		);
 
-		$processStatus = $this->createMock(originalClassName: ProcessOwnedStatusRule::class);
+		$processStatus = $this->createMock(ProcessOwnedStatusRule::class);
 		$processStatus->method('allowsHandSet')->willReturn(false);
 
 		return new CaseActsOverview(
@@ -119,10 +121,10 @@ class CaseActsOverviewTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->store->method('loadCase')->willReturn(self::CASE);
 
-		$this->menu = $this->createMock(originalClassName: CaseActsMenu::class);
+		$this->menu = $this->createMock(CaseActsMenu::class);
 		$this->menu->method('forCase')->willReturn(
 			[
 				'acts' => [['act' => 'finish', 'allowed' => true, 'role' => '', 'reason' => '']],
@@ -182,7 +184,7 @@ class CaseActsOverviewTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-finishing-or-aborting-a-case-picks-its-result-from-the-case-type-req-cm-80
 	 */
 	public function testACaseTypeWithoutResultsReadsAnEmptyList(): void {
-		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->store->method('loadCase')->willReturn(array_merge(self::CASE, ['caseType' => 'ct-2']));
 
 		$answer = $this->overview()->overview(caseId: 'case-1');
@@ -201,7 +203,7 @@ class CaseActsOverviewTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnArchivedCaseSaysSoWithWhoAndWhen(): void {
-		$archiveState = $this->createMock(originalClassName: CaseArchiveState::class);
+		$archiveState = $this->createMock(CaseArchiveState::class);
 		$archiveState->method('markerOn')->willReturn(
 			['at' => '2026-09-01', 'by' => 'ahmed', 'reason' => 'Bewaartermijn gestart']
 		);
@@ -224,7 +226,7 @@ class CaseActsOverviewTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testWithoutAMarkerTheCaseReadsAsNotArchived(): void {
-		$archiveState = $this->createMock(originalClassName: CaseArchiveState::class);
+		$archiveState = $this->createMock(CaseArchiveState::class);
 		$archiveState->method('markerOn')->willReturn([]);
 
 		foreach ([$this->overview(archiveState: $archiveState), $this->overview()] as $overview) {
@@ -247,7 +249,7 @@ class CaseActsOverviewTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnknownCaseIsRefusedRatherThanAnsweredEmpty(): void {
-		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->store->method('loadCase')->willReturn(null);
 
 		try {
@@ -267,7 +269,7 @@ class CaseActsOverviewTest extends TestCase {
 	 */
 	public function testTheArchiveReadinessIsTheChecklistOfTheLoadedCase(): void {
 		$checklist = [['item' => 'result', 'ready' => true], ['item' => 'documents', 'ready' => false]];
-		$readiness = $this->createMock(originalClassName: CaseArchiveReadiness::class);
+		$readiness = $this->createMock(CaseArchiveReadiness::class);
 		$readiness->expects($this->once())->method('checklist')
 			->with('case-1', self::CASE)
 			->willReturn($checklist);
@@ -300,9 +302,9 @@ class CaseActsOverviewTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheArchiveReadinessOfAnUnknownCaseIsRefused(): void {
-		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->store->method('loadCase')->willReturn(null);
-		$readiness = $this->createMock(originalClassName: CaseArchiveReadiness::class);
+		$readiness = $this->createMock(CaseArchiveReadiness::class);
 		$readiness->expects($this->never())->method('checklist');
 
 		try {

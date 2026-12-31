@@ -72,41 +72,41 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The role check and the side effects, asked of one execute() call.
- *
- * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
- * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
- * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
- * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
- * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
- * @uses \OCA\Dossiq\Service\Transitions\CaseMoveLedger
- * @covers \OCA\Dossiq\Service\Transitions\TransitionAuthorizer
  *
  * `TransitionSpecReader` is a real collaborator here rather than a mock, so
  * `beStrictAboutCoverageMetadata` counts its execution and the test reports
  * RISKY without this line. `@uses`, not `@covers`: it is not the subject.
  *
- * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Transitions\OfferedTransitions
- *
  * @spec openspec/specs/status-transition-engine/spec.md#requirement-transition-execution
- * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
- * @uses \OCA\Dossiq\Lifecycle\EdgeJudgement
- * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Transitions\ActingUser
- * @uses \OCA\Dossiq\Service\Transitions\CaseStatusPanel
- * @uses \OCA\Dossiq\Service\Transitions\FreeFormMove
- * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
- * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
- * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
- * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
- * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\MoveOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionAsk::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionStep::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseMoveLedger::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionAuthorizer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\OfferedTransitions::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseEdgeGuard::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\EdgeJudgement::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActingUser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusPanel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\FreeFormMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionLabel::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveAftermath::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveNotes::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveStamp::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
 class StatusTransitionServiceEnforcementTest extends TestCase {
 
 	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
@@ -249,7 +249,7 @@ class StatusTransitionServiceEnforcementTest extends TestCase {
 			specReader: new TransitionSpecReader(),
 			userSession: $userSession,
 			logger: $this->createMock(LoggerInterface::class),
-			processOwnedStatus: $this->createMock(originalClassName: ProcessOwnedStatusRule::class),
+			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: new CaseDeclarations(
 				statuses: $this->undeclaredStatuses(),
 				moves: $this->undeclaredTransitions(),

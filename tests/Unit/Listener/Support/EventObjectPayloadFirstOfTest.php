@@ -25,18 +25,20 @@ namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 use JsonSerializable;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * firstOf() tries the getters in order, skipping one the event lacks and one
  * whose value reads as nothing, and answers null when none answers.
  *
- * @covers \OCA\Dossiq\Listener\Support\EventObjectPayload
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- *
  * @spec openspec/specs/bezwaar-hearing/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class EventObjectPayloadFirstOfTest extends TestCase {
 
 	/**

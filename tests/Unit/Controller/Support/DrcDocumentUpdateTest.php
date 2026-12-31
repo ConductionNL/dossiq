@@ -31,6 +31,9 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,20 +41,19 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Tests for DrcDocumentUpdate.
- *
- * @covers \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
- * @uses   \OCA\Dossiq\Controller\Support\DrcLockCheck
- * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses   \OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent
- * @uses   \OCA\Dossiq\Support\MapsZgwRows
- * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
- * @uses   \OCA\Dossiq\Controller\EioDocument
- * @uses   \OCA\Dossiq\Controller\EioUpdateRun
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentUpdate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent::class)]
+#[UsesTrait(\OCA\Dossiq\Support\MapsZgwRows::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Controller\EioDocument::class)]
+#[UsesClass(\OCA\Dossiq\Controller\EioUpdateRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
 class DrcDocumentUpdateTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -94,15 +96,15 @@ class DrcDocumentUpdateTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
 		$this->store = new DrcFakeObjectService();
 		$this->store->objects['doc-1'] = ['id' => 'doc-1', 'title' => 'old', 'locked' => true, 'lockId' => 'abc'];
 
-		$this->rules = $this->createMock(originalClassName: ZgwBusinessRulesServiceInterface::class);
+		$this->rules = $this->createMock(ZgwBusinessRulesServiceInterface::class);
 
-		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgwService = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn(value: $this->store);
 		$this->zgwService->method('loadMappingConfig')->willReturn(value: ['sourceRegister' => '5', 'sourceSchema' => '7']);
 		$this->resourcesOf($this->zgwService)->method('rules')->willReturn(value: $this->rules);
@@ -121,11 +123,11 @@ class DrcDocumentUpdateTest extends TestCase {
 
 		$this->update = new DrcDocumentUpdate(
 			zgwService: $this->zgwService,
-			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
-			request: $this->createMock(originalClassName: IRequest::class),
+			documents: $this->createMock(ZgwDocumentService::class),
+			request: $this->createMock(IRequest::class),
 			l10n: $l10n,
 			objects: new MappedObjectCalls(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()
@@ -211,17 +213,17 @@ class DrcDocumentUpdateTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAnObjectServiceTheUpdateIsUnavailable(): void {
-		$zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgwService = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf($zgwService)->method('objectService')->willReturn(value: null);
 		$this->answersOf($zgwService)->method('unavailable')->willReturn(value: new JSONResponse(data: [], statusCode: Http::STATUS_SERVICE_UNAVAILABLE));
 
 		$update = new DrcDocumentUpdate(
 			zgwService: $zgwService,
-			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
-			request: $this->createMock(originalClassName: IRequest::class),
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			documents: $this->createMock(ZgwDocumentService::class),
+			request: $this->createMock(IRequest::class),
+			l10n: $this->createMock(IL10N::class),
 			objects: new MappedObjectCalls(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgwService)
 		);
 

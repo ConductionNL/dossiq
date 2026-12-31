@@ -47,6 +47,9 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
@@ -58,8 +61,6 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 /**
  * Wire-contract tests for ZrcController.
  *
- * @covers \OCA\Dossiq\Controller\ZrcController
- * @covers \OCA\Dossiq\Controller\ZrcNestedController
  *
  * The ZGW controllers inherit from ZgwController, which in turn composes the
  * NormalisesObjectRows trait, so exercising this controller necessarily runs
@@ -67,18 +68,19 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
  * beStrictAboutCoverageMetadata="true" and failOnRisky="true", which marks
  * executed-but-unlisted code risky and fails the run — so both are declared as
  * used rather than covered.
- *
- * @uses \OCA\Dossiq\Controller\ZgwController
- * @uses \OCA\Dossiq\Support\NormalisesObjectRows
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseDecisions
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
- * @uses \OCA\Dossiq\Controller\Support\ZrcPermissionDenied
- * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
- * @uses \OCA\Dossiq\Controller\Support\ZrcRelatedCases
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ZrcNestedController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseDecisions::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcPermissionDenied::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcWriteParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseReadAccess::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcRelatedCases::class)]
 class ZrcControllerContractTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -150,16 +152,16 @@ class ZrcControllerContractTest extends TestCase {
 			l10n: $this->l10n,
 			caseRelationService: $this->caseRelationService,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
-			joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 		$this->nested = new ZrcNestedController(
 			request: $this->request,
 			zgwService: $this->zgwService,
 			zaken: $this->controller,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()

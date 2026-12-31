@@ -42,8 +42,8 @@ class WooVerzoekTemplateTest extends TestCase {
 	 */
 	private function library(): TemplateLibraryService {
 		return new TemplateLibraryService(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			settingsService: $this->createMock(SettingsService::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end library()
 
@@ -166,7 +166,7 @@ class WooVerzoekTemplateTest extends TestCase {
 				};
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -174,7 +174,7 @@ class WooVerzoekTemplateTest extends TestCase {
 				default => $key,
 			}
 		);
-		$library = new TemplateLibraryService(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$library = new TemplateLibraryService(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 		$before = $library->loadTemplate(templateId: 'woo-verzoek');
 
 		$first = $library->activateTemplate(templateId: 'woo-verzoek');

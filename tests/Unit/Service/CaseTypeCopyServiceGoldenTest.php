@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for CaseTypeCopyService.
@@ -45,19 +47,18 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Set GOLDEN_RECORD=1 to rewrite the golden file; a recording run compares
  * nothing, so run once more without it.
  *
- * @covers \OCA\Dossiq\Service\CaseTypeCopyService
- *
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeChildCopy
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeCopyTarget
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeDerivation
- * @uses \OCA\Dossiq\Service\CaseType\DerivedCaseTypePayload
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Service\CaseType\DerivedCaseTypeReferences
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Cases\CaseMergeStore
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\CaseType\CopiedTransitions
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypeCopyService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeChildCopy::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeCopyTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeDerivation::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\DerivedCaseTypePayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\DerivedCaseTypeReferences::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CopiedTransitions::class)]
 class CaseTypeCopyServiceGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/golden/case-type-copy.json';

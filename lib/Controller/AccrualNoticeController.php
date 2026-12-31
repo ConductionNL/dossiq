@@ -268,21 +268,6 @@ class AccrualNoticeController extends Controller {
 	}//end jsonBody()
 
 	/**
-	 * Deprecated alias of /api/notices-of-default, kept for clients of the old URL.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoAdminRequired
-	 *
-	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
-	 *
-	 * @contract exclude Deprecated path alias for register(); behaviour covered by the register() tests.
-	 */
-	public function registerLegacyPath(): JSONResponse {
-		return $this->register();
-	}//end registerLegacyPath()
-
-	/**
 	 * Get an ingebrekestelling by id.
 	 *
 	 * @param string $id Id.
@@ -318,21 +303,4 @@ class AccrualNoticeController extends Controller {
 
 		return new JSONResponse($row);
 	}//end show()
-
-	/**
-	 * Deprecated alias of /api/notices-of-default/{id}, kept for clients of the old URL.
-	 *
-	 * @param string $id Id.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoAdminRequired
-	 *
-	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
-	 *
-	 * @contract exclude Deprecated path alias for show(); behaviour covered by the show() tests.
-	 */
-	public function showLegacyPath(string $id): JSONResponse {
-		return $this->show(id: $id);
-	}//end showLegacyPath()
 }//end class

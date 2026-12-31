@@ -19,12 +19,11 @@ use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Queue\Source\EngineTaskSource
- *
- * @uses \OCA\Dossiq\Service\Queue\QueueItem
- */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\EngineTaskSource::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
 class EngineTaskSourceTest extends TestCase {
 	use PersonalSourcesL10n;
 
@@ -71,7 +70,7 @@ class EngineTaskSourceTest extends TestCase {
 
 		$ids = static fn (array $items): array => array_map(static fn ($item): string => $item->subjectId, $items);
 		foreach ([[true, ['t-1']], [false, ['t-1', 't-2']]] as [$tasks, $expected]) {
-			$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+			$store = $this->createMock(AdviceTaskStore::class);
 			$store->expects($this->any())->method(constraint: 'writesTasks')->willReturn(value: $tasks);
 
 			$source = new EngineTaskSource(inbox: $this->inbox, l10n: $this->l10n(), adviceTasks: $store);

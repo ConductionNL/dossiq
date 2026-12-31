@@ -95,7 +95,9 @@ class CaseMacroDeclarationTest extends TestCase {
 		$rules = $case['authorization'];
 		foreach (array_keys($this->configuration()['x-openregister-action']) as $key) {
 			$this->assertArrayHasKey($key, $rules, $key . ' carries a rule of its own, not OpenRegister\'s default');
-			$this->assertSame($rules['update'], $rules[$key], $key . ' follows the case\'s update rule');
+			// The sync group writes the case but runs no macro (sync-identity-rights).
+			$update = array_values(array_filter($rules['update'], static fn (mixed $rule): bool => $rule !== 'integriq-sync'));
+			$this->assertSame($update, $rules[$key], $key . ' follows the case\'s update rule');
 		}
 	}//end testWhoeverMayEditTheCaseMayRunItsMacros()
 

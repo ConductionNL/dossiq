@@ -133,8 +133,8 @@ class OrganisationLookupTest extends TestCase {
 		};
 
 		$lookup = new OrganisationLookup(
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			container: $this->createMock(originalClassName: ContainerInterface::class)
+			appManager: $this->createMock(IAppManager::class),
+			container: $this->createMock(ContainerInterface::class)
 		);
 
 		self::assertSame(expected: $organisation, actual: $lookup->byUuid(mapper: $found, uuid: 'org-1'));
@@ -187,8 +187,8 @@ class OrganisationLookupTest extends TestCase {
 		};
 
 		$lookup = new OrganisationLookup(
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			container: $this->createMock(originalClassName: ContainerInterface::class)
+			appManager: $this->createMock(IAppManager::class),
+			container: $this->createMock(ContainerInterface::class)
 		);
 
 		self::assertSame(expected: 'org-uuid', actual: $lookup->uuidOfSlug(mapper: $mapper, slug: 'gemeente'));

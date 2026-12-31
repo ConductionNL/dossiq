@@ -72,3 +72,6 @@ composer.phar
 /*.log
 /changed.tsv
 pr-body.md
+
+__pycache__/
+*.pyc

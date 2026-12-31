@@ -34,6 +34,8 @@ use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Psr\Log\LoggerInterface;
@@ -41,18 +43,18 @@ use Psr\Log\LoggerInterface;
 /**
  * The holder builds each helper once, and the helpers share what they shared in the controller.
  *
- * @covers \OCA\Dossiq\Controller\Support\DrcDocumentActs
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
- * @uses \OCA\Dossiq\Controller\Support\DrcChunkedUpload
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentCreate
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
- * @uses \OCA\Dossiq\Controller\Support\DrcLockCheck
- * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcChunkedUpload::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentCreate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentLocks::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentRemoval::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentUpdate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
 final class DrcDocumentActsTest extends TestCase {
 
 
@@ -105,12 +107,12 @@ final class DrcDocumentActsTest extends TestCase {
 	 */
 	private function acts(): DrcDocumentActs {
 		return new DrcDocumentActs(
-			zgwService: $this->createMock(originalClassName: ZgwServiceInterface::class),
-			request: $this->createMock(originalClassName: IRequest::class),
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			openRegister: $this->createMock(originalClassName: OpenRegisterBridge::class)
+			zgwService: $this->createMock(ZgwServiceInterface::class),
+			request: $this->createMock(IRequest::class),
+			l10n: $this->createMock(IL10N::class),
+			documents: $this->createMock(ZgwDocumentService::class),
+			logger: $this->createMock(LoggerInterface::class),
+			openRegister: $this->createMock(OpenRegisterBridge::class)
 		);
 	}//end acts()
 

@@ -26,13 +26,13 @@ use OCA\Dossiq\Repair\RestoreDeclaredBackgroundJobs;
 use OCP\App\IAppManager;
 use OCP\BackgroundJob\IJobList;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only the missing declared jobs are added; a job already listed keeps its schedule.
- *
- * @covers \OCA\Dossiq\Repair\RestoreDeclaredBackgroundJobs
  */
+#[CoversClass(\OCA\Dossiq\Repair\RestoreDeclaredBackgroundJobs::class)]
 final class RestoreDeclaredBackgroundJobsTest extends TestCase {
 
 	/**
@@ -45,10 +45,10 @@ final class RestoreDeclaredBackgroundJobsTest extends TestCase {
 	 * @return RestoreDeclaredBackgroundJobs
 	 */
 	private function step(array $declared, array $listed, array &$added): RestoreDeclaredBackgroundJobs {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppInfo')->with('dossiq')->willReturn(['id' => 'dossiq', 'background-jobs' => $declared]);
 
-		$jobs = $this->createMock(originalClassName: IJobList::class);
+		$jobs = $this->createMock(IJobList::class);
 		$jobs->method('has')->willReturnCallback(
 			static fn (string $class, mixed $argument): bool => ($argument === null && in_array($class, $listed, true) === true)
 		);
@@ -69,7 +69,7 @@ final class RestoreDeclaredBackgroundJobsTest extends TestCase {
 	 */
 	public function testOnlyTheMissingDeclaredJobsAreAdded(): void {
 		$added = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('Put 2 missing Dossiq background jobs back on the job list.');
 
 		$this->step(declared: ['A\\Listed', 'A\\Missing', 'B\\Missing'], listed: ['A\\Listed'], added: $added)->run(output: $output);
@@ -84,8 +84,8 @@ final class RestoreDeclaredBackgroundJobsTest extends TestCase {
 	 */
 	public function testNothingMissingAddsNothing(): void {
 		$added = [];
-		$this->step(declared: ['A\\Listed'], listed: ['A\\Listed'], added: $added)->run(output: $this->createMock(originalClassName: IOutput::class));
-		$this->step(declared: [], listed: [], added: $added)->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step(declared: ['A\\Listed'], listed: ['A\\Listed'], added: $added)->run(output: $this->createMock(IOutput::class));
+		$this->step(declared: [], listed: [], added: $added)->run(output: $this->createMock(IOutput::class));
 
 		self::assertSame(expected: [], actual: $added);
 	}//end testNothingMissingAddsNothing()

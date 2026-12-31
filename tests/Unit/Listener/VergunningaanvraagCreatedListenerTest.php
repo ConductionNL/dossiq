@@ -30,6 +30,8 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,11 +46,10 @@ use Psr\Log\LoggerInterface;
  * the real class when OpenRegister is installed, the stub when it is not. The
  * guards could therefore never fire, and a skip that cannot fire reads exactly
  * like a test that passed.
- *
- * @covers \OCA\Dossiq\Listener\VergunningaanvraagCreatedListener
- * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  */
+#[CoversClass(\OCA\Dossiq\Listener\VergunningaanvraagCreatedListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 class VergunningaanvraagCreatedListenerTest extends TestCase {
 
 	use MakesBackgroundServiceAccount;

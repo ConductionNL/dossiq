@@ -32,15 +32,16 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * decidiq first, then the mapped schema serialised; the ZGW service's answers when nothing is read.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwStoredObject
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwStoredObject::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 final class ZgwStoredObjectTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -90,7 +91,7 @@ final class ZgwStoredObjectTest extends TestCase {
 			}
 		};
 
-		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$zgw = $this->createMock(ZgwService::class);
 		$this->answersOf($zgw)->method('notFound')->willReturn(new JSONResponse(data: ['marker' => 'not found'], statusCode: 404));
 		$this->answersOf($zgw)->method('storeFailure')->willReturnCallback(
 			static fn (\Throwable $error, string $operation, string $object): JSONResponse => new JSONResponse(
@@ -110,7 +111,7 @@ final class ZgwStoredObjectTest extends TestCase {
 	 * @return array|JSONResponse The object, or the answer.
 	 */
 	private function read(string $uuid): array|JSONResponse {
-		$route = new ResourceRoute(request: $this->createMock(originalClassName: IRequest::class), api: 'zaken', resource: 'zaken', uuid: $uuid);
+		$route = new ResourceRoute(request: $this->createMock(IRequest::class), api: 'zaken', resource: 'zaken', uuid: $uuid);
 		return $this->reader()->read(
 			route: $route,
 			mappingConfig: ['sourceRegister' => 'r', 'sourceSchema' => 's'],
@@ -146,8 +147,8 @@ final class ZgwStoredObjectTest extends TestCase {
 	 * @return void
 	 */
 	public function testDecidiqIsReadFirst(): void {
-		$route   = new ResourceRoute(request: $this->createMock(originalClassName: IRequest::class), api: 'besluiten', resource: 'besluiten', uuid: 'b1');
-		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$route   = new ResourceRoute(request: $this->createMock(IRequest::class), api: 'besluiten', resource: 'besluiten', uuid: 'b1');
+		$records = $this->createMock(DecidiqBesluitRecords::class);
 		$records->method('find')->willReturn(['id' => 'b1', 'heldBy' => 'decidiq']);
 		$mapping = ['sourceRegister' => 'r', 'sourceSchema' => 's'];
 

@@ -15,16 +15,17 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\Support\ReadsCaseWrites;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The trait, through a minimal host class.
- *
- * @covers \OCA\Dossiq\Listener\Support\ReadsCaseWrites
- * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ReadsCaseWrites::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 final class ReadsCaseWritesTest extends TestCase {
 
 	/**

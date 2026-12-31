@@ -35,6 +35,8 @@ use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -42,18 +44,17 @@ use RuntimeException;
 
 /**
  * A new case binds its term only when it is a case with a resolvable type; failures are logged.
- *
- * @covers \OCA\Dossiq\Listener\DeadlineCaseCreatedListener
- * @uses   \OCA\Dossiq\Service\Intake\ReceiptMoment
- * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses   \OCA\Dossiq\Listener\ObjectionDecisionListener
- * @uses \OCA\Dossiq\Listener\CreatedCase
- * @uses \OCA\Dossiq\Listener\NewCaseIdentity
- * @uses \OCA\Dossiq\Listener\Support\NewCaseTermBinding
- * @uses \OCA\Dossiq\Service\Support\AfterCommit
- * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
  */
+#[CoversClass(\OCA\Dossiq\Listener\DeadlineCaseCreatedListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Listener\ObjectionDecisionListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CreatedCase::class)]
+#[UsesClass(\OCA\Dossiq\Listener\NewCaseIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\NewCaseTermBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\AfterCommit::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\NewCaseTermContext::class)]
 class DeadlineCaseCreatedListenerGuardsTest extends TestCase {
 
 	/**
@@ -83,7 +84,7 @@ class DeadlineCaseCreatedListenerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->terms = $this->createMock(originalClassName: TermService::class);
+		$this->terms = $this->createMock(TermService::class);
 		$this->caseTerms = $this->createMock(CaseTermsService::class);
 	}//end setUp()
 

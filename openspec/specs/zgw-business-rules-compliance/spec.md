@@ -112,6 +112,7 @@ Fix ~56 failing VNG Newman test suite assertions across ZRC, ZTC, DRC, and BRC b
 `OCA\Dossiq\Service\ZgwRulesBase` SHALL hold the cross-cutting helpers used by every per-API rules service: a per-request context (`setContext(ObjectService, mappingConfig)`), reusable cross-register lookups, mapping resolution by URL/UUID, error-shape construction for ZGW 400/409 validation errors, and the helpers for resolving slug references back to OpenRegister objects.
 
 #### Scenario: Per-request context propagation
+@e2e exclude covered by tests/Unit/Service/ZgwBusinessRulesServiceGuardsTest.php::testABesluitCreateIsContextedThenDispatchedAndItsRefusalSurfaced and tests/Unit/Service/Zgw/ZgwRulesDispatcherContextTest.php::testTheContextReachesEveryRuleGroup (phpunit: the context is set on every rules group before the write is dispatched; no UI)
 - **WHEN** a controller invokes a rules service for a write operation
 - **THEN** the controller SHALL call `ZgwRulesBase::setContext($objectService, $mappingConfig)` first so subsequent rule checks can resolve cross-register URL references against the same register stack
 
@@ -123,17 +124,19 @@ Notes
 `OCA\Dossiq\Service\ZgwBusinessRulesService` SHALL provide the single `validate(...)` entry point used by `ZgwService` to fan a write operation out to the correct per-API rule service (BRC, DRC, ZTC, ZRC). The facade SHALL collect per-API errors and return them as a single ZGW-shaped `invalidParams` array.
 
 #### Scenario: Validate a besluit before persistence
+@e2e exclude covered by tests/Unit/Service/ZgwBusinessRulesServiceGuardsTest.php::testABesluitCreateIsContextedThenDispatchedAndItsRefusalSurfaced and tests/Unit/Service/Zgw/ZgwRulesDispatcherGoldenTest.php::testEachRouteReachesItsRules (phpunit: a besluiten create reaches rulesBesluitenCreate and its refusal comes back as the 400; no UI)
 - **GIVEN** a controller about to persist a `besluit` POST body
 - **WHEN** it calls `ZgwBusinessRulesService::validate($body, $apiGroup='besluiten', $resource='besluiten', $operation='create')`
 - **THEN** the facade SHALL dispatch to `ZgwBrcRulesService::rulesBesluitenCreate()` and surface any returned validation errors as the ZGW 400 response
 
 ### REQ-003: ZgwBrcRulesService SHALL enforce BRC besluit validation rules
 
-`OCA\Dossiq\Service\ZgwBrcRulesService` SHALL validate BRC writes for `besluiten` (Create/Update/Patch) and `besluitinformatieobjecten` (Create) against the BRC v1.1.0 standard. Rules SHALL include: required-field presence, value-set conformance (vervalreden, beslissingstype), cross-reference integrity to ZTC besluittype, immutability of identifying fields on Update/Patch, and zaak-state preconditions.
+`OCA\Dossiq\Service\ZgwBrcRulesService` SHALL validate BRC writes for `besluiten` (Create/Update/Patch) and `besluitinformatieobjecten` (Create) against the BRC v1.1.0 standard. Rules SHALL include: required-field presence, value-set conformance (vervalreden, besluittype), cross-reference integrity to ZTC besluittype, immutability of identifying fields on Update/Patch, and zaak-state preconditions.
 
-#### Scenario: Reject besluit Create without required beslissingstype
-- **WHEN** `rulesBesluitenCreate()` receives a body missing `beslissingstype`
-- **THEN** it SHALL return an `invalidParams` entry with `code: required` and `name: beslissingstype`
+#### Scenario: Reject besluit Create without required besluittype
+@e2e exclude a backend rule answered before any screen; covered by tests/Unit/Service/ZgwBrcRulesServiceTest.php::testACreateWithoutBesluittypeIsRefusedAsRequired (phpunit)
+- **WHEN** `rulesBesluitenCreate()` receives a body whose `besluittype` is missing or empty
+- **THEN** it SHALL return an `invalidParams` entry with `code: required` and `name: besluittype`, and the API SHALL answer 400
 
 ### REQ-004: ZgwDrcRulesService SHALL enforce DRC document validation rules
 

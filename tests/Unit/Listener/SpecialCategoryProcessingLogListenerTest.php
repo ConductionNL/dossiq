@@ -33,15 +33,15 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The listener writes one row when a case gains or changes its special categories.
- *
- * @covers \OCA\Dossiq\Listener\SpecialCategoryProcessingLogListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\SpecialCategoryProcessingLogListener::class)]
 class SpecialCategoryProcessingLogListenerTest extends TestCase {
 
 	/**
@@ -79,7 +79,7 @@ class SpecialCategoryProcessingLogListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->rows = [];
-		$this->auditTrail = $this->createMock(originalClassName: TenantAuditLogServiceInterface::class);
+		$this->auditTrail = $this->createMock(TenantAuditLogServiceInterface::class);
 		$this->auditTrail->method('emit')->willReturnCallback(
 			function (array $payload): array {
 				$this->rows[] = $payload;
@@ -87,17 +87,17 @@ class SpecialCategoryProcessingLogListenerTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolverInterface::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolverInterface::class);
 		$resolver->method('resolveFromPayload')->willReturnCallback(
 			static fn (array $payload): string => (string) ($payload['@self']['schema'] ?? '')
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->listener = new SpecialCategoryProcessingLogListener(
 			auditTrail: $this->auditTrail,
 			slugResolver: $resolver,
@@ -169,13 +169,13 @@ class SpecialCategoryProcessingLogListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedRowIsWarnedAbout(): void {
-		$auditTrail = $this->createMock(originalClassName: TenantAuditLogServiceInterface::class);
+		$auditTrail = $this->createMock(TenantAuditLogServiceInterface::class);
 		$auditTrail->method('emit')->willThrowException(new RuntimeException(message: 'down'));
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolverInterface::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolverInterface::class);
 		$resolver->method('resolveFromPayload')->willReturn('case');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			'Dossiq: the special categories of a case could not be written to the processing log',
 			['caseId' => 'case-1', 'exception' => 'down']
@@ -194,7 +194,7 @@ class SpecialCategoryProcessingLogListenerTest extends TestCase {
 	 * @return ObjectEntity The entity.
 	 */
 	private function entity(array $record, string $schema = 'case'): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(
 			array_merge(['@self' => ['id' => 'case-1', 'schema' => $schema]], $record)
 		);

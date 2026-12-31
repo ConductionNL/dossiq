@@ -27,16 +27,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\DocumentSeries;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSetNumberer;
 use OCA\Dossiq\Service\DocumentSeries\SeriesDefinition;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of numbering a set: which stored numbers `keep` honours, the
  * secondary sort key, descending numeric order, keyed input, the prefix-less
  * format and the filename's extension handling.
  *
- * @covers \OCA\Dossiq\Service\DocumentSeries\DocumentSetNumberer
- *
- * @uses \OCA\Dossiq\Service\DocumentSeries\SeriesDefinition
  */
+#[CoversClass(\OCA\Dossiq\Service\DocumentSeries\DocumentSetNumberer::class)]
+#[UsesClass(\OCA\Dossiq\Service\DocumentSeries\SeriesDefinition::class)]
 class DocumentSetNumbererEdgeCasesTest extends TestCase {
 
 	/**
@@ -158,6 +159,26 @@ class DocumentSetNumbererEdgeCasesTest extends TestCase {
 
 		self::assertSame(['eleven', 'nine', 'empty', 'missing'], $this->ids($entries));
 	}//end testDescendingNumbersAndEmptyValuesSortLast()
+
+	/**
+	 * In ascending order an empty string still sorts last, not first as the empty text would.
+	 *
+	 * @return void
+	 */
+	public function testAscendingEmptyValuesSortLast(): void {
+		$definition = new SeriesDefinition(series: 'exhibit', order: [['field' => 'page', 'direction' => 'asc']]);
+
+		$entries = $this->numberer->number(
+			documents: [
+				['id' => 'empty', 'page' => ''],
+				['id' => 'two', 'page' => '2'],
+				['id' => 'one', 'page' => '1'],
+			],
+			definition: $definition,
+		);
+
+		self::assertSame(['one', 'two', 'empty'], $this->ids($entries));
+	}//end testAscendingEmptyValuesSortLast()
 
 	/**
 	 * Keyed input is numbered in its own order and a prefix-less series prints the bare padded number.

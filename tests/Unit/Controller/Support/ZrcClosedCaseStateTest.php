@@ -26,6 +26,8 @@ use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcClosedCaseState;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
@@ -35,12 +37,12 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * Open, closed, unmapped and unreadable resources.
  *
- * @covers \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcClosedCaseState::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwParentStateResolver::class)]
 final class ZrcClosedCaseStateTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -58,7 +60,7 @@ final class ZrcClosedCaseStateTest extends TestCase {
 
 		$this->assertSame(
 			expected: [null, true],
-			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)), logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
+			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(IRequest::class), parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(ZgwMappingServiceInterface::class), logger: $this->createMock(LoggerInterface::class)), logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
 				->resolveCaseClosedForExisting(resource: 'statussen', uuid: 'u-1')
 		);
 	}//end testAnUnmappedResourceIsUnknownAndAllowed()
@@ -71,13 +73,13 @@ final class ZrcClosedCaseStateTest extends TestCase {
 	public function testAnOpenZaakNeedsNoForcedScope(): void {
 		$zgw = $this->zgw(store: $this->store(row: ['id' => 'u-1']));
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '8']);
-		$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
+		$parentState = $this->createMock(ZgwParentStateResolver::class);
 		$parentState->method('resolveZaakClosed')->willReturn(false);
 		$this->authOf($zgw)->expects($this->never())->method('hasScope');
 
 		$this->assertSame(
 			expected: [false, true],
-			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), parentState: $parentState, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
+			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(IRequest::class), parentState: $parentState, logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
 				->resolveCaseClosedForExisting(resource: 'statussen', uuid: 'u-1')
 		);
 	}//end testAnOpenZaakNeedsNoForcedScope()
@@ -91,15 +93,15 @@ final class ZrcClosedCaseStateTest extends TestCase {
 		foreach ([true, false] as $holdsScope) {
 			$zgw = $this->zgw(store: $this->store(row: ['id' => 'u-1']));
 			$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '8']);
-			$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
+			$parentState = $this->createMock(ZgwParentStateResolver::class);
 			$parentState->method('resolveZaakClosed')->willReturn(true);
-			$request = $this->createMock(originalClassName: IRequest::class);
+			$request = $this->createMock(IRequest::class);
 			$this->authOf($zgw)->expects($this->once())->method('hasScope')
 				->with($request, 'zrc', 'zaken.geforceerd-bijwerken')->willReturn($holdsScope);
 
 			$this->assertSame(
 				expected: [true, $holdsScope],
-				actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $request, parentState: $parentState, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
+				actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $request, parentState: $parentState, logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
 					->resolveCaseClosedForExisting(resource: 'statussen', uuid: 'u-1')
 			);
 		}
@@ -116,7 +118,7 @@ final class ZrcClosedCaseStateTest extends TestCase {
 
 		$this->assertSame(
 			expected: [true, false],
-			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)), logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
+			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(IRequest::class), parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(ZgwMappingServiceInterface::class), logger: $this->createMock(LoggerInterface::class)), logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
 				->resolveCaseClosedForExisting(resource: 'statussen', uuid: 'u-1')
 		);
 	}//end testAnUnreadableResourceDenies()
@@ -129,7 +131,7 @@ final class ZrcClosedCaseStateTest extends TestCase {
 	 * @return ZgwServiceInterface&\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private function zgw(object $store): ZgwServiceInterface {
-		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf($zgw)->method('objectService')->willReturn($store);
 
 		return $zgw;

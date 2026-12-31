@@ -104,4 +104,16 @@ class CaseObjectReferenceTest extends TestCase {
 		$this->assertFalse($reference->isCase(register: '14', schema: 'case'));
 		$this->assertFalse($reference->isCase(register: 'dossiq', schema: 'zaak'));
 	}//end testWithoutConfigurationOnlyTheSlugsMatch()
+
+	/**
+	 * A blank reference never names a case, even when the setting it is compared to is blank too.
+	 *
+	 * @return void
+	 */
+	public function testABlankReferenceNeverMatchesABlankSetting(): void {
+		$reference = $this->reference(register: '', caseSchema: '');
+
+		$this->assertFalse($reference->isCase(register: '', schema: 'case'));
+		$this->assertFalse($reference->isCase(register: 'dossiq', schema: ' '));
+	}//end testABlankReferenceNeverMatchesABlankSetting()
 }//end class

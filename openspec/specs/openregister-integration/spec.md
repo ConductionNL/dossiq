@@ -78,7 +78,7 @@ The register MUST define schemas organized into two groups:
 | # | Schema | Purpose | CMMN/Schema.org | ZGW Equivalent |
 |---|--------|---------|-----------------|----------------|
 | 8 | `case` | Case instance | CasePlanModel / schema:Project | Zaak |
-| 9 | `task` | Task within a case | HumanTask / schema:Action | (Taak) |
+| 9 | (none) | A task within a case is an OpenRegister `Task` object, not a dossiq schema | | |
 | 10 | `role` | Role assignment on a case | schema:Role instance | Rol |
 | 11 | `result` | Case outcome record | Case result | Resultaat |
 | 12 | `decision` | Formal decision on a case | schema:ChooseAction instance | Besluit |
@@ -115,7 +115,7 @@ The system MUST define its register and all schemas in a JSON configuration file
 
 
 #### Scenario: Configuration file exists and is valid
-@e2e exclude a pure data rule (lib/Settings/dossiq_register.json is valid OpenAPI 3.0.0 JSON declaring the dossiq register and every schema) with no screen of its own; asserted by PHPUnit
+@e2e exclude covered by tests/Unit/Settings/RegisterConfigurationTest.php::testTheConfigurationFileIsValidOpenApiForTheDossiqApp (the file is OpenAPI 3.0.0 JSON for the dossiq app and declares schemas) (phpunit)
 
 - GIVEN the Dossiq app source code
 - THEN the file `lib/Settings/dossiq_register.json` MUST exist
@@ -125,36 +125,35 @@ The system MUST define its register and all schemas in a JSON configuration file
 - AND it MUST define all schemas as listed in the schema inventory
 
 #### Scenario: Schema defines required properties for case
-@e2e exclude a pure data rule (the case schema in dossiq_register.json declares title, caseType, status and startDate as required) with no screen of its own; asserted by PHPUnit
+@e2e exclude covered by tests/Unit/Settings/RegisterConfigurationTest.php::testTheCaseSchemaRequiresATitleAndACaseType (the case schema requires title and caseType and types its core fields) (phpunit)
 
 - GIVEN the `case` schema definition in `dossiq_register.json`
 - THEN it MUST define the following required properties:
   - `title` (string, max 255)
   - `caseType` (string, format: uuid, reference to caseType)
-  - `status` (string, format: uuid, reference to statusType)
-  - `startDate` (string, format: date)
 - AND it MUST define optional properties including:
-  - `description`, `identifier`, `result`, `endDate`, `plannedEndDate`, `deadline`, `confidentiality`, `assignee`, `priority`, `parentCase`, `relatedCases`, `geometry`
+  - `status` (reference to statusType), `startDate` (string, format: date), `description`, `identifier`, `result`, `endDate`, `plannedEndDate`, `deadline`, `confidentiality`, `assignee`, `priority`, `parentCase`, `relatedCases`, `geometry`
+- AND `status` and `startDate` MUST NOT be required, because creates that work today would be refused
 
-#### Scenario: Schema defines required properties for task
-@e2e exclude a pure data rule (the task schema in dossiq_register.json declares its properties and the status enum) with no screen of its own; asserted by PHPUnit
+#### Scenario: Tasks are OpenRegister Task objects
+@e2e exclude a pure data rule (dossiq_register.json declares no task schema) with no screen of its own; asserted by PHPUnit
 
-- GIVEN the `task` schema definition in `dossiq_register.json`
-- THEN it MUST define:
-  - `title` (string, required)
-  - `status` (string, enum: available, active, completed, terminated, disabled, required, default: "available")
-  - `case` (string, format: uuid, required)
-  - `description` (string, optional), `assignee` (string, optional), `dueDate` (string, format: date-time, optional), `priority` (string, enum, optional), `completedDate` (string, format: date-time, optional)
+- GIVEN the register in `dossiq_register.json`
+- THEN it MUST NOT define a `task` schema
+- AND a case task MUST be an OpenRegister `Task` object linked to its case
 
 #### Scenario: All schemas include type annotations
-@e2e exclude a pure data rule (every schema in dossiq_register.json carries x-schema-org and x-zgw-equivalent annotations) with no screen of its own; asserted by PHPUnit
+@e2e exclude covered by tests/Unit/Settings/RegisterConfigurationTest.php::testTheCaseSchemaIsAnnotatedWithItsStandards (the case schema carries x-schema-org and x-zgw-equivalent; other schemas still lack them) (phpunit)
 
 - GIVEN each schema definition
 - THEN each MUST include `x-schema-org` and `x-zgw-equivalent` annotations
+- AND a schema with no ZGW counterpart MAY omit `x-zgw-equivalent` when it is named in the exempt list below
 - AND the annotations MUST reference appropriate standards (e.g., case: `schema:Project` / `Zaak`, task: `schema:Action` / `(Taak)`)
 
+Schemas exempt from `x-zgw-equivalent` (a schema.org type, no ZGW counterpart): `caseIncident`, `workflowTemplate`, `automaticAction`, `appeal`, `mapLayer`, `wmsLayer`, `case-location`, `obligation`, `consultation`, `adviceResponse`, `advisoryBody`, `adviceRequestRecord`, `enforcementAction`, `lhsMatrix`, `lhsRecommendation`, `inspectionChecklistForm`, `inspectionReport`, `inspectionChecklistTemplate`, `inspectionChecklistRun`, `tenant`, `aiAuditEntry`, `caseShare`, `caseFederatedShare`, `caseFederatedActivity`, `partnerOrganization`, `caseTransfer`, `objectionAdvisoryCommittee`, `complaint`, `hearing`, `complaintDisposition`, `complaintCategory`, `tenantConfiguration`, `tenantQuota`, `tenantUser`, `tenantMandate`, `tenantBillingEvent`, `supplier`, `supplierUser`, `supplierTender`, `supplierContract`, `caseSupplierInvoice`, `caseBerichtenboxMessage`, `supplierMessage`, `supplierKpi`, `tenantOnboardingTask`, `emailTemplate`, `adviceRequest`, `checklistItem`, `inspectionChecklist`, `inspectionResult`, `lhsMatrixCell`, `caseCustody`, `caseTakeover`.
+
 #### Scenario: Schema count matches slug-to-config mapping
-@e2e exclude a PHP constant check (SettingsService::SLUG_TO_CONFIG_KEY maps every schema slug to a CONFIG_KEYS entry) with no screen of its own; asserted by PHPUnit
+@e2e exclude covered by tests/Unit/Settings/RegisterConfigurationTest.php::testTheCoreSchemasPersistUnderAnOwnedConfigKey (the core schemas persist under owned config keys; later schemas in SchemaSlugMap do not yet) (phpunit)
 
 - GIVEN the `SettingsService::SLUG_TO_CONFIG_KEY` constant
 - THEN every schema slug defined in `dossiq_register.json` MUST have a corresponding entry in the mapping
@@ -321,6 +320,7 @@ The frontend MUST use the `createObjectStore` pattern from `@conduction/nextclou
 - AND the store MUST include plugins: `filesPlugin()`, `auditTrailsPlugin()`, `relationsPlugin()`
 
 #### Scenario: Store tracks loading state
+@e2e exclude covered in part by tests/vitest/storeRequest.spec.js::'answers the work and leaves the store loaded without an error' (the store's loading flag is on while the call runs and off after it) and ::'records a failure on the store, tells the caller and answers null' (it is also cleared after a failure) (vitest); the loading indicator in the UI is not asserted
 
 - GIVEN any object fetch operation
 - WHEN the API call is in progress
@@ -329,6 +329,7 @@ The frontend MUST use the `createObjectStore` pattern from `@conduction/nextclou
 - AND the loading state MUST be cleared after the API call completes (success or failure)
 
 #### Scenario: Store tracks error state
+@e2e exclude covered in part by tests/vitest/storeRequest.spec.js::'records a failure on the store, tells the caller and answers null' (the failure is captured on the store with its reason, the loading flag is cleared and the caller is told) (vitest); a test with HTTP 500 and the message the UI shows have no test here
 
 - GIVEN an API call fails with HTTP 500
 - THEN the store MUST capture the error

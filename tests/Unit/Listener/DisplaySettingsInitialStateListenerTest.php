@@ -75,18 +75,18 @@ class DisplaySettingsInitialStateListenerTest extends TestCase {
 	 */
 	private function provided(array $stored, string $app): array {
 		$provided = [];
-		$state = $this->createMock(originalClassName: IInitialState::class);
+		$state = $this->createMock(IInitialState::class);
 		$state->method('provideInitialState')->willReturnCallback(
 			static function (string $key, mixed $value) use (&$provided): void {
 				$provided[] = [$key, $value];
 			}
 		);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($stored[$key] ?? $default));
 
-		$response = $this->createMock(originalClassName: TemplateResponse::class);
+		$response = $this->createMock(TemplateResponse::class);
 		$response->method('getApp')->willReturn($app);
-		$event = $this->createMock(originalClassName: BeforeTemplateRenderedEvent::class);
+		$event = $this->createMock(BeforeTemplateRenderedEvent::class);
 		$event->method('isLoggedIn')->willReturn(true);
 		$event->method('getResponse')->willReturn($response);
 

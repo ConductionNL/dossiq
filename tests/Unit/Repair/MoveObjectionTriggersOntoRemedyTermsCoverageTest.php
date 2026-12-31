@@ -30,17 +30,17 @@ use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\MoveObjectionTriggersOntoRemedyTerms
- * @uses   \OCA\Dossiq\Repair\Support\ObjectionTriggerRebind
- * @uses   \OCA\Dossiq\Service\Support\FlowTimerEngine
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses   \OCA\Dossiq\Service\TermKind
- */
+#[CoversClass(\OCA\Dossiq\Repair\MoveObjectionTriggersOntoRemedyTerms::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ObjectionTriggerRebind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\FlowTimerEngine::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 class MoveObjectionTriggersOntoRemedyTermsCoverageTest extends TestCase {
 
 	/**
@@ -52,18 +52,18 @@ class MoveObjectionTriggersOntoRemedyTermsCoverageTest extends TestCase {
 	 * @return MoveObjectionTriggersOntoRemedyTerms The step.
 	 */
 	private function step(object $objects, LoggerInterface $logger): MoveObjectionTriggersOntoRemedyTerms {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn(true);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => (['register' => 'dossiq', 'bezwaar_trigger_schema' => 'bezwaarTrigger'][$key] ?? '')
 		);
-		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->method('instancesForCase')->willReturn([]);
-		$decisions = $this->createMock(originalClassName: DecisionDocumentRepository::class);
+		$decisions = $this->createMock(DecisionDocumentRepository::class);
 		$decisions->method('find')->willReturnCallback(static fn (string $id): array => ['id' => $id, 'caseId' => 'case-1']);
-		$remedies = $this->createMock(originalClassName: CaseRemedy::class);
+		$remedies = $this->createMock(CaseRemedy::class);
 		$remedies->method('bindTerm')->willReturn(['id' => 'ti']);
 
 		return new MoveObjectionTriggersOntoRemedyTerms(
@@ -95,10 +95,10 @@ class MoveObjectionTriggersOntoRemedyTermsCoverageTest extends TestCase {
 				throw new RuntimeException('search down');
 			}//end searchObjectsBySlug()
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with('Dossiq: the objection-period triggers could not be read', ['error' => 'search down']);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('Remedy terms: 0 bound, 0 already bound, 0 triggers left on their own timer.');
 
@@ -136,16 +136,40 @@ class MoveObjectionTriggersOntoRemedyTermsCoverageTest extends TestCase {
 				throw new RuntimeException('write refused');
 			}//end patchObject()
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: a handed-over objection-period trigger could not be switched off',
 			['trigger' => 'trg-9', 'error' => 'write refused']
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->never())->method('warning');
 		$output->expects($this->once())->method('info')
 			->with('Remedy terms: 1 bound, 0 already bound, 0 triggers left on their own timer.');
 
 		$this->step(objects: $objects, logger: $logger)->run(output: $output);
 	}//end testAFailingSwitchOffIsLogged()
+
+	/**
+	 * Without a configured trigger schema the step warns and reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testWithoutATriggerSchemaNothingIsRead(): void {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('isOpenRegisterAvailable')->willReturn(true);
+		$settings->method('getObjectService')->willReturn(new \stdClass());
+		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => (['register' => 'dossiq'][$key] ?? ''));
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning');
+		$output->expects($this->never())->method('info');
+
+		$step = new MoveObjectionTriggersOntoRemedyTerms(
+			settingsService: $settings,
+			terms: $this->createMock(TermServiceInterface::class),
+			remedies: $this->createMock(CaseRemedy::class),
+			decisions: $this->createMock(DecisionDocumentRepository::class),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+		$step->run(output: $output);
+	}//end testWithoutATriggerSchemaNothingIsRead()
 }//end class

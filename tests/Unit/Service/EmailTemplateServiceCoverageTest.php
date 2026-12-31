@@ -17,6 +17,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\Email\EmailTemplateRepository;
 use OCA\Dossiq\Service\EmailTemplateService;
 use OCA\Dossiq\Service\IntegrationStatusService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -25,10 +26,9 @@ use RuntimeException;
 /**
  * Template CRUD and rendering edges.
  *
- * @covers \OCA\Dossiq\Service\EmailTemplateService
- *
  * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
  */
+#[CoversClass(\OCA\Dossiq\Service\EmailTemplateService::class)]
 class EmailTemplateServiceCoverageTest extends TestCase {
 
 	private EmailTemplateRepository&MockObject $repository;
@@ -45,9 +45,9 @@ class EmailTemplateServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->repository = $this->createMock(originalClassName: EmailTemplateRepository::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->status = $this->createMock(originalClassName: IntegrationStatusService::class);
+		$this->repository = $this->createMock(EmailTemplateRepository::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->status = $this->createMock(IntegrationStatusService::class);
 		$this->service = new EmailTemplateService(
 			repository: $this->repository,
 			logger: $this->logger,
@@ -157,4 +157,24 @@ class EmailTemplateServiceCoverageTest extends TestCase {
 		$this->assertSame('Beste {{ onbekend }}, jan', $draft['body']);
 		$this->assertSame(['onbekend'], $draft['unresolved']);
 	}//end testUnknownPlaceholderStaysAndIsReportedOnce()
+
+	/**
+	 * A template stored with the old placeholder name renders the assignee and leaves no placeholder behind.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 *
+	 * @return void
+	 */
+	public function testATemplateStoredBeforeTheRenameRendersWithNoPlaceholderLeft(): void {
+		$this->repository->method('findTemplate')->willReturn(
+			['subject' => 'Zaak {{zaakNummer}}', 'body' => 'Uw behandelaar is {{behandelaar}}.']
+		);
+		$this->repository->method('findCase')->willReturn(['identifier' => 'Z-7', 'assignee' => 'jan']);
+
+		$draft = $this->service->prefillDraft(caseId: 'c1', templateId: 'tpl-1');
+
+		$this->assertSame('Uw behandelaar is jan.', $draft['body']);
+		$this->assertStringNotContainsString('{{', $draft['subject'] . $draft['body']);
+		$this->assertSame([], $draft['unresolved']);
+	}//end testATemplateStoredBeforeTheRenameRendersWithNoPlaceholderLeft()
 }//end class

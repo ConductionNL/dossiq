@@ -28,17 +28,19 @@ use OCA\Dossiq\Tests\Support\SiblingOpenRegister;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * OpenRegister's real classes replace the stubs for the whole process once
  * loaded, so each test runs in a process of its own.
- *
- * @coversNothing
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
  */
+#[CoversNothing]
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 class SensitiveCaseAnswersAccessTest extends TestCase {
 	/**
 	 * Put OpenRegister's real source in front of the stubs, for this process only.
@@ -70,7 +72,7 @@ class SensitiveCaseAnswersAccessTest extends TestCase {
 	 * @return object The resolver.
 	 */
 	private function noStateRules(): object {
-		$resolver = $this->createMock(originalClassName: 'OCA\\OpenRegister\\Service\\Lifecycle\\StateFieldRuleResolver');
+		$resolver = $this->createMock('OCA\\OpenRegister\\Service\\Lifecycle\\StateFieldRuleResolver');
 		$rules = 'OCA\\OpenRegister\\Service\\Lifecycle\\StateFieldRules';
 		$resolver->method('resolve')->willReturn(new $rules());
 		return $resolver;
@@ -84,17 +86,17 @@ class SensitiveCaseAnswersAccessTest extends TestCase {
 	 * @return array<string, mixed> The readable case.
 	 */
 	private function readAs(array $groups): array {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('reader');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(false);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 		$groupManager->method('isInGroup')->willReturnCallback(static fn (string $uid, string $group): bool => in_array($group, $groups, true));
 
 		$handler = 'OCA\\OpenRegister\\Service\\PropertyRbacHandler';
-		$matcher = $this->createMock(originalClassName: 'OCA\\OpenRegister\\Service\\ConditionMatcher');
+		$matcher = $this->createMock('OCA\\OpenRegister\\Service\\ConditionMatcher');
 		// OpenRegister main takes the caller and the rules as two bundles.
 		$service = 'OCA\\OpenRegister\\Service\\';
 		if (class_exists(class: $service . 'PropertyRbacCaller') === true) {

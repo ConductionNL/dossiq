@@ -3,7 +3,7 @@
 /**
  * Dossiq Advice Repository.
  *
- * Every OpenRegister read and write against the `adviesAanvraag` schema.
+ * Every OpenRegister read and write against the `adviceRequestRecord` schema.
  * Split out of AdviceService so that service keeps only the workflow
  * orchestration: resolving the ObjectService, resolving the
  * register/schema config pair, guarding both against an unconfigured
@@ -48,7 +48,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Reads and writes adviesAanvraag records through OpenRegister.
+ * Reads and writes adviceRequestRecord records through OpenRegister.
  *
  * @spec openspec/specs/advice-management/spec.md
  */
@@ -88,38 +88,82 @@ class AdviceRepository {
 	 * @spec openspec/specs/advice-management/spec.md
 	 */
 	public function find(string $adviceId): ?array {
+		// The task is the store under `task` (advice-onto-task 4.10a); a request it does not hold is read from its row.
+		return $this->taskStore?->adviceRequest(adviceId: $adviceId) ?? $this->findRow(adviceId: $adviceId);
+	}//end find()
+
+	/**
+	 * The advice request read from its row, or null.
+	 *
+	 * @param string $adviceId The advice UUID.
+	 *
+	 * @return array<string, mixed>|null The normalized request, or null.
+	 */
+	private function findRow(string $adviceId): ?array {
 		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			return null;
-		}
-
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('advies_aanvraag_schema');
-
-		if (empty($register) === true || empty($schema) === true) {
+		$target        = $this->adviceTarget();
+		if ($objectService === null || $target === null) {
 			return null;
 		}
 
 		try {
-			$advice = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $adviceId);
+			$advice = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $target[0], schema: $target[1], id: $adviceId);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: failed to load advice: ' . $e->getMessage(),
-				['app' => AppIdentity::APP_ID]
-			);
+			$this->loadFailed(failure: $e);
 			return null;
 		}
 
-		// A row that is not there is null, never an empty array: every caller
-		// reads null as "no such request" and refuses, and an empty array
-		// passed the admin through the guard (a reminder for a made-up id
-		// answered "reminded").
+		return $this->normalizedOrNull(advice: $advice);
+	}//end findRow()
+
+	/**
+	 * The loaded advice request, normalised; null when it is not there.
+	 *
+	 * A row that is not there is null, never an empty array: every caller
+	 * reads null as "no such request" and refuses, and an empty array
+	 * passed the admin through the guard (a reminder for a made-up id
+	 * answered "reminded").
+	 *
+	 * @param array<string, mixed>|null $advice The loaded row.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function normalizedOrNull(?array $advice): ?array {
 		if ($advice === null) {
 			return null;
 		}
 
 		return $this->normalize(result: $advice);
-	}//end find()
+	}//end normalizedOrNull()
+
+	/**
+	 * The register and the advice request schema; null when either is not configured.
+	 *
+	 * @return array{0: string, 1: string}|null
+	 */
+	private function adviceTarget(): ?array {
+		$register = $this->settingsService->getConfigValue('register');
+		$schema = $this->settingsService->getConfigValue('advice_request_record_schema');
+		if (empty($register) === true || empty($schema) === true) {
+			return null;
+		}
+
+		return [$register, $schema];
+	}//end adviceTarget()
+
+	/**
+	 * Log an advice request that could not be loaded.
+	 *
+	 * @param Throwable $failure What the load threw.
+	 *
+	 * @return void
+	 */
+	private function loadFailed(Throwable $failure): void {
+		$this->logger->error(
+			'Dossiq: failed to load advice: ' . $failure->getMessage(),
+			['app' => AppIdentity::APP_ID]
+		);
+	}//end loadFailed()
 
 	/**
 	 * Get all advice requests linked to a case.
@@ -133,7 +177,7 @@ class AdviceRepository {
 	public function findForCase(string $caseId): array {
 		try {
 			return (new ConfiguredSchemaRows(settingsService: $this->settingsService))->search(
-				schemaKey: 'advies_aanvraag_schema',
+				schemaKey: 'advice_request_record_schema',
 				filters: ['case' => $caseId, '_limit' => 200],
 			);
 		} catch (Throwable $e) {
@@ -155,7 +199,7 @@ class AdviceRepository {
 	public function findOpen(): array {
 		try {
 			return (new ConfiguredSchemaRows(settingsService: $this->settingsService))->search(
-				schemaKey: 'advies_aanvraag_schema',
+				schemaKey: 'advice_request_record_schema',
 				filters: ['status' => 'requested', '_limit' => 500],
 			);
 		} catch (Throwable $e) {
@@ -181,25 +225,32 @@ class AdviceRepository {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function save(array $update, string $adviceId): array {
+		$onTask = $this->taskStore?->adviceRequest(adviceId: $adviceId);
+		if ($onTask !== null) {
+			return $this->followOnTask(request: $onTask, update: $update);
+		}
+
+		return $this->saveRow(update: $update, adviceId: $adviceId);
+	}//end save()
+
+	/**
+	 * Persist a patch onto the advice request's row and follow it onto its task.
+	 *
+	 * @param array<string, mixed> $update   The fields to write.
+	 * @param string               $adviceId The advice UUID.
+	 *
+	 * @return array<string, mixed> The normalized saved record.
+	 *
+	 * @throws RuntimeException When the store is unavailable or the write fails.
+	 */
+	private function saveRow(array $update, string $adviceId): array {
 		[$objectService, $register, $schema] = $this->adviceStore();
 
 		// Read and saved whole past the caller's rules: the guard already let
 		// the caller in, and OpenRegister's patchObject() looks its target up
 		// under the caller's read rules whatever the flags.
 		try {
-			$stored = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $adviceId);
-			if ($stored === null) {
-				throw new RuntimeException('Advice request not found');
-			}
-
-			unset($stored['@self'], $stored['id'], $stored['uuid']);
-			$advice = $this->saveObjectAsArrayUnscoped(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				object: array_merge($stored, $update),
-				uuid: $adviceId
-			);
+			$advice = $this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: $adviceId, changes: $update);
 		} catch (Throwable $e) {
 			$this->logTransitionFailed(error: $e);
 			throw new RuntimeException('Could not update advice request');
@@ -211,7 +262,26 @@ class AdviceRepository {
 		$this->taskStore?->followAdviceRequest(rowId: (string)$adviceId, update: $update, row: $saved);
 
 		return $saved;
-	}//end save()
+	}//end saveRow()
+
+	/**
+	 * Carry a transition onto the task a request lives on; the task is its only write (advice-onto-task 4.10a).
+	 *
+	 * @param array<string, mixed> $request The request, read from its task.
+	 * @param array<string, mixed> $update  The fields the transition writes.
+	 *
+	 * @return array<string, mixed> The request with the update applied.
+	 *
+	 * @throws RuntimeException When the task engine refuses the transition.
+	 */
+	private function followOnTask(array $request, array $update): array {
+		if ($this->taskStore->followAdviceRequest(rowId: (string)$request['id'], update: $update, row: $request) === false) {
+			$this->logTransitionFailed(error: new RuntimeException('The advice task refused the transition'));
+			throw new RuntimeException('Could not update advice request');
+		}
+
+		return array_merge($request, $update);
+	}//end followOnTask()
 
 	/**
 	 * The object service, register and advice schema advice requests are written to.
@@ -229,7 +299,7 @@ class AdviceRepository {
 		}
 
 		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('advies_aanvraag_schema');
+		$schema = $this->settingsService->getConfigValue('advice_request_record_schema');
 
 		if (empty($register) === true || empty($schema) === true) {
 			throw new RuntimeException('Advice schema is not configured');

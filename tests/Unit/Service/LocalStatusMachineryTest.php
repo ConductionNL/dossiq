@@ -56,11 +56,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversNothing Structural assertion over source files, not behaviour.
+ * Structural assertion over source files, not behaviour.
  */
+#[CoversNothing]
 class LocalStatusMachineryTest extends TestCase {
 
 	/**
@@ -96,7 +98,7 @@ class LocalStatusMachineryTest extends TestCase {
 		'lib/Service/CaseDocuments/InformatieobjectStatusLifecycle.php' => 'the ZGW/DRC-mandated document status canon; also declared on the document schema lifecycle. This file is the single definition.',
 		'lib/Service/CaseDocumentsService.php' => 're-exports of the InformatieobjectStatusLifecycle canon for existing callers; declares no machine of its own.',
 		'lib/Service/Consultation/ConsultationStatusRules.php' => 'moved out of ConsultationService (method-decomposition slice 8y); agrees with the consultation schema x-openregister-lifecycle; thinning onto OR TransitionEngine is staged in case-status-onto-engine-lifecycle tasks 5.1.',
-		'lib/Service/AdviceService.php' => 'membership check beside AdviceAuthorizationGuard (domain authz); the declared adviesAanvraag lifecycle agrees; thinning follows termijnbewaking-op-engine-timers 2.5 (the expiry timer) per case-status-onto-engine-lifecycle tasks 5.3.',
+		'lib/Service/AdviceService.php' => 'membership check beside AdviceAuthorizationGuard (domain authz); the declared adviceRequestRecord lifecycle agrees; thinning follows termijnbewaking-op-engine-timers 2.5 (the expiry timer) per case-status-onto-engine-lifecycle tasks 5.3.',
 		'lib/Service/Grant/GrantService.php' => 'subsidy process domain machine without a declared schema lifecycle yet;'
 			.' declaring one and thinning is staged in case-status-onto-engine-lifecycle tasks 5.2.',
 		'lib/Service/DecisionDocument/DecisionDocumentLifecycle.php' => 'the one generic decision-document lifecycle (C03, ADR-118): draft, approved, signed, sent, archived, fixed for every kind and returned as the fields to write. It is the single definition the R5 follow-up PRs move BeschikkingService and the other decision services onto, so it is the machine they stop declaring themselves; declaring it on a schema lifecycle follows once those callers use it.',

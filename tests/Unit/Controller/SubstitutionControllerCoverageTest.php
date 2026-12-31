@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,9 +38,8 @@ use RuntimeException;
 
 /**
  * Covers what the other SubstitutionController tests leave out.
- *
- * @covers \OCA\Dossiq\Controller\SubstitutionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\SubstitutionController::class)]
 class SubstitutionControllerCoverageTest extends TestCase {
 
 	/**
@@ -76,13 +76,13 @@ class SubstitutionControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->guard = $this->createMock(originalClassName: SubstitutionAccessGuard::class);
+		$this->guard = $this->createMock(SubstitutionAccessGuard::class);
 		$this->guard->method('forbidden')->willReturnCallback(
 			static fn (string $message = 'Forbidden'): JSONResponse => new JSONResponse(['error' => $message], Http::STATUS_FORBIDDEN)
 		);
-		$this->substitutions = $this->createMock(originalClassName: SubstitutionServiceInterface::class);
-		$this->audit = $this->createMock(originalClassName: SubstitutionAuditServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->substitutions = $this->createMock(SubstitutionServiceInterface::class);
+		$this->audit = $this->createMock(SubstitutionAuditServiceInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -92,11 +92,11 @@ class SubstitutionControllerCoverageTest extends TestCase {
 	 */
 	private function controller(): SubstitutionController {
 		return new SubstitutionController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			substitutionService: $this->substitutions,
 			auditService: $this->audit,
 			accessGuard: $this->guard,
-			reassignmentService: $this->createMock(originalClassName: CaseReassignmentServiceInterface::class),
+			reassignmentService: $this->createMock(CaseReassignmentServiceInterface::class),
 			logger: $this->logger,
 		);
 	}//end controller()

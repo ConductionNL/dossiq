@@ -29,8 +29,7 @@
             "title": "Decision tables",
             "description": "DMN decision tables a workflow transition can evaluate.",
             "order": 40,
-            "settingsUrl": "/settings/admin/dossiq?tab=advanced#section-dmn",
-            "requiredConfig": ["decision_table_schema"]
+            "settingsUrl": "/settings/admin/dossiq?tab=advanced#section-dmn"
         },
         {
             "key": "mailbox",

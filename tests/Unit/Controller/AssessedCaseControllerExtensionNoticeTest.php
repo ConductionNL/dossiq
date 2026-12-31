@@ -60,67 +60,68 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Dossiq\Controller\AssessedCaseController
- * @covers \OCA\Dossiq\Service\Term\CaseTypeTerm
- * @covers \OCA\Dossiq\Service\Term\ExtensionNotice
- * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
- * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
- * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
- * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
- * @uses \OCA\Dossiq\Controller\Support\PublicationActs
- * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
- * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
- * @uses \OCA\Dossiq\Service\Support\LetterDays
- * @uses \OCA\Dossiq\Tests\Support\DeclaredCaseAccess
- * @uses \OCA\Dossiq\Service\Notification\RequesterNoticeSender
- * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
- * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
- * @uses \OCA\Dossiq\Service\TermNotificationService
- * @uses \OCA\Dossiq\Service\Term\TermLetters
- * @uses \OCA\Dossiq\Service\Term\TermLetter
- * @uses \OCA\Dossiq\Service\Term\TermNoticeSender
- * @uses \OCA\Dossiq\Service\Email\OutboundCaseMail
- * @uses \OCA\Dossiq\Service\Email\OutboundMailPolicy
- * @uses \OCA\Dossiq\Service\Email\MailTransportPolicy
- * @uses \OCA\Dossiq\Service\Email\SenderIdentity
- * @uses \OCA\Dossiq\Service\Email\IntakeAccount
- * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
- * @uses \OCA\Dossiq\Service\Email\CaseMailOptOut
- * @uses \OCA\Dossiq\Service\OptOutGate
- * @uses \OCA\Dossiq\Service\CaseFieldWriter
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\TermService
- * @uses \OCA\Dossiq\Service\DeadlineExtensionService
- * @uses \OCA\Dossiq\Service\TermTimerService
- * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\Term\CaseDeadlineMirror
- * @uses \OCA\Dossiq\Service\Term\TermDefinitions
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermEndRoll
- * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Exception\NoticeNotSentException
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses   \OCA\Dossiq\Service\Support\ReadableDay
- * @uses \OCA\Dossiq\Service\Term\ThresholdShares
- * @uses \OCA\Dossiq\Service\Term\TermEndAsk
- * @uses \OCA\Dossiq\Service\ExtensionRun
- * @uses \OCA\Dossiq\Service\ExtensionLimits
- * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
- * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
- * @uses \OCA\Dossiq\Service\Term\TermStarts
- * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
- * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
- * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
- */
+#[CoversClass(\OCA\Dossiq\Controller\AssessedCaseController::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseTypeTerm::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\ExtensionNotice::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermNoticeSources::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AssessmentActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseChangeGate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DecisionAssembly::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\PublicationActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\RedactionAssistActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\TermExtensionActs::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LetterDays::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\RequesterNoticeSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\CaseNoticeLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\PortalInboxChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermNotificationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLetters::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLetter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNoticeSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\OutboundCaseMail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\OutboundMailPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailTransportPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SenderIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseMailOptOut::class)]
+#[UsesClass(\OCA\Dossiq\Service\OptOutGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseFieldWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DeadlineExtensionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermTimerService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermEndRoll::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\ThresholdShares::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermEndAsk::class)]
+#[UsesClass(\OCA\Dossiq\Service\ExtensionRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\ExtensionLimits::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\EmailNoticeChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\EngineTimerCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\NoticeTemplates::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\SettledTermMarks::class)]
 class AssessedCaseControllerExtensionNoticeTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MakesRealTermNoticeSender;
@@ -230,16 +231,16 @@ class AssessedCaseControllerExtensionNoticeTest extends TestCase {
 			c: [
 				'appName' => 'dossiq',
 				'request' => $request,
-				'assessmentService' => $this->createMock(originalClassName: DocumentAssessments::class),
+				'assessmentService' => $this->createMock(DocumentAssessments::class),
 				'deadlineService' => $deadlines,
-				'decisionService' => $this->createMock(originalClassName: AssessedDecision::class),
-				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
-				'anonymisationAssist' => $this->createMock(originalClassName: AnonymisationAssist::class),
+				'decisionService' => $this->createMock(AssessedDecision::class),
+				'publicationService' => $this->createMock(OutcomePublisher::class),
+				'anonymisationAssist' => $this->createMock(AnonymisationAssist::class),
 				'userSession' => $session,
 				'caseAccessGuard' => new DeclaredCaseAccess(settingsService: $settings, groupManager: $groups),
 				'logger' => $logger,
-				'l10n' => $this->createMock(originalClassName: IL10N::class),
-				'handlerActs' => $this->createMock(originalClassName: HandlerActsAsSystem::class),
+				'l10n' => $this->createMock(IL10N::class),
+				'handlerActs' => $this->createMock(HandlerActsAsSystem::class),
 				'extensionNotice' => $notice,
 			]
 		);

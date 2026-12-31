@@ -33,12 +33,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Seeding and resetting quotas when OpenRegister is missing or refuses the write.
  *
- * @covers \OCA\Dossiq\Service\TenantQuotaService
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantQuotaService::class)]
 class TenantQuotaServiceCoverageTest extends TestCase {
 
 	/**
@@ -64,12 +65,12 @@ class TenantQuotaServiceCoverageTest extends TestCase {
 	 * @return TenantQuotaService
 	 */
 	private function service(array $apps, ?object $objectService = null): TenantQuotaService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn($apps);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->limits = $this->createMock(originalClassName: OrganisationQuotaLimits::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->limits = $this->createMock(OrganisationQuotaLimits::class);
 		$this->limits->method('owns')->willReturnCallback(
 			static fn (string $quotaType): bool => array_key_exists($quotaType, OrganisationQuotaLimits::COLUMNS)
 		);
@@ -160,7 +161,7 @@ class TenantQuotaServiceCoverageTest extends TestCase {
 		);
 
 		$this->assertSame(expected: 0, actual: $reset['currentUsage']);
-		$this->assertGreaterThan(expected: time(), actual: strtotime($reset['resetAt']));
+		$this->assertGreaterThan(time(), actual: strtotime($reset['resetAt']));
 		$this->assertSame(expected: 1, actual: $store->attempts);
 	}//end testResetWhoseWriteFailsIsLoggedAndStillAnswered()
 }//end class

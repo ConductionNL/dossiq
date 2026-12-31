@@ -18,16 +18,16 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Queue\Source\ConsultationSource
- *
- * @uses \OCA\Dossiq\Service\Queue\Source\RegisterBackedSource
- * @uses \OCA\Dossiq\Service\Queue\QueueItem
- * @uses \OCA\Dossiq\Service\Queue\Source\WaitingRequestRows
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\ConsultationSource::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\Source\RegisterBackedSource::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\Source\WaitingRequestRows::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ConsultationSourceTest extends TestCase {
 	use PersonalSourcesL10n;
 
@@ -96,13 +96,13 @@ class ConsultationSourceTest extends TestCase {
 	private function taskSource(bool $tasks, array $rows, string $error='', ?object &$store=null): ConsultationSource {
 		// Only for the row store it leaves in $store: one waiting consultation.
 		$this->source(rows: [['id' => 'con-1', 'subject' => 'Row', 'status' => 'requested']], store: $store);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->any())->method(constraint: 'getObjectService')->willReturn(value: $store);
 		$config = static fn (string $key, string $default=''): string => ['register' => 'dossiq'][$key] ?? $default;
 		$settings->expects($this->any())->method(constraint: 'getConfigValue')->willReturnCallback(callback: $config);
-		$adviceTasks = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$adviceTasks = $this->createMock(AdviceTaskStore::class);
 		$adviceTasks->expects($this->any())->method(constraint: 'writesTasks')->willReturn(value: $tasks);
-		$inbox = $this->createMock(originalClassName: EngineTaskInbox::class);
+		$inbox = $this->createMock(EngineTaskInbox::class);
 		$inbox->expects($this->any())->method(constraint: 'openForAssignee')->willReturn(value: $rows);
 		$inbox->expects($this->any())->method(constraint: 'lastError')->willReturn(value: $error);
 

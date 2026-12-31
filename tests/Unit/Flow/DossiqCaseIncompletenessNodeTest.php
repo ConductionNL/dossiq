@@ -28,14 +28,14 @@ class DossiqCaseIncompletenessNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testItRecordsTheInputsFields(): void {
-		$incompleteness = $this->createMock(originalClassName: CaseIncompleteness::class);
+		$incompleteness = $this->createMock(CaseIncompleteness::class);
 		$incompleteness->expects($this->once())->method('record')
 			->with('case-1', ['bsn', 'adres'])
 			->willReturn(['incomplete' => true]);
 		$node = new DossiqCaseIncompletenessNode(
 			incompleteness: $incompleteness,
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			urls: $this->createMock(originalClassName: IURLGenerator::class),
+			l10n: $this->createMock(IL10N::class),
+			urls: $this->createMock(IURLGenerator::class),
 		);
 
 		$out = $node->execute(

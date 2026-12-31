@@ -29,15 +29,16 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Recycle\CaseRecycleService
- * @uses   \OCA\Dossiq\Service\Recycle\CaseStoreLocation
- * @uses   \OCA\Dossiq\Service\Recycle\DeletedCaseVisibility
- * @uses   \OCA\Dossiq\Service\Recycle\DeletionWindowReader
- * @uses   \OCA\Dossiq\Service\Recycle\LiveCaseReader
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\CaseRecycleService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\CaseStoreLocation::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\DeletedCaseVisibility::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\DeletionWindowReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\LiveCaseReader::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class CaseRecycleLiveCaseTest extends TestCase {
 
 	/**
@@ -74,7 +75,7 @@ class CaseRecycleLiveCaseTest extends TestCase {
 				return ['id' => $id, 'title' => 'Dakkapel'];
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		if ($answer === 'absent') {
 			$objectService = null;
 		}
@@ -87,12 +88,12 @@ class CaseRecycleLiveCaseTest extends TestCase {
 				default => $default,
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		return new CaseRecycleService(
 			settingsService: $settings,
 			windowReader: new DeletionWindowReader(settingsService: $settings, logger: $logger),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			logger: $logger
 		);
 	}//end service()

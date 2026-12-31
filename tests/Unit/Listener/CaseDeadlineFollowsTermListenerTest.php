@@ -27,25 +27,26 @@ use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener
- * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
- * @uses   \OCA\Dossiq\Service\Term\CaseDeadlineMirror
- * @uses   \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses   \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
- * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
- */
+#[CoversClass(\OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\SettledTermMarks::class)]
 class CaseDeadlineFollowsTermListenerTest extends TestCase {
 
 	/**

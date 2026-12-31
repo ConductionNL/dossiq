@@ -28,13 +28,15 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The gate a fleet-wide report asks before it answers.
  *
- * @covers \OCA\Dossiq\Service\Reporting\ReportingAudience
- * @uses \OCA\Dossiq\Controller\ProcessMiningController
  */
+#[CoversClass(\OCA\Dossiq\Service\Reporting\ReportingAudience::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ProcessMiningController::class)]
 class ReportingAudienceTest extends TestCase {
 
 	/**
@@ -46,7 +48,7 @@ class ReportingAudienceTest extends TestCase {
 	 * @return IGroupManager The double.
 	 */
 	private function manager(array $memberOf, bool $isAdmin = false): IGroupManager {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $gid): bool => in_array($gid, $memberOf, true)
 		);
@@ -63,7 +65,7 @@ class ReportingAudienceTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function caller(string $uid = 'sanne'): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;
@@ -139,7 +141,7 @@ class ReportingAudienceTest extends TestCase {
 	 * @spec openspec/specs/security-hardening/spec.md
 	 */
 	public function testAnUnanswerableGroupCheckRefuses(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willThrowException(new \RuntimeException('group backend down'));
 		$groups->expects($this->never())->method('isAdmin');
 

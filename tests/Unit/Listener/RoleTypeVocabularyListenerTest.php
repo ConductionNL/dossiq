@@ -55,15 +55,15 @@ class RoleTypeVocabularyListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['role_type_schema' => self::ROLE_TYPE_SCHEMA][$key] ?? $default)
 		);
-		$this->vocabulary = $this->createMock(originalClassName: CaseRoleVocabulary::class);
+		$this->vocabulary = $this->createMock(CaseRoleVocabulary::class);
 		$this->listener = new RoleTypeVocabularyListener(
 			settingsService: $settings,
 			vocabulary: $this->vocabulary,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()
 

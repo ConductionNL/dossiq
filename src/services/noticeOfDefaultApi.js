@@ -54,17 +54,38 @@ export async function preparePayout(accruingAmountId, account) {
 export function noticeRefusal(error, fallback) {
 	const data = error?.response?.data || {}
 	if (data.refusal === 'term-running') {
-		return data.termEnds
-			? t(
-					'dossiq',
-					'The decision term runs until {date}. A notice of default only counts once the term has passed.',
-					{ date: data.termEnds },
-				)
-			: t(
-					'dossiq',
-					'The decision term has not passed yet. A notice of default only counts once it has.',
-				)
+		return termRunningSentence(data.termEnds)
 	}
+	return saidByServer(data) || fallback
+}
+
+/**
+ * The sentence the server sent back, when it sent a usable one.
+ *
+ * @param {object} data The response body.
+ * @return {string} The sentence, or ''.
+ */
+function saidByServer(data) {
 	const said = data.message || data.error
-	return typeof said === 'string' && said !== '' ? said : fallback
+	return typeof said === 'string' ? said : ''
+}
+
+/**
+ * The sentence for a notice refused because the decision term still runs.
+ *
+ * @param {string} [termEnds] The date the term ends, when the server named it.
+ * @return {string} The sentence.
+ */
+function termRunningSentence(termEnds) {
+	if (termEnds) {
+		return t(
+			'dossiq',
+			'The decision term runs until {date}. A notice of default only counts once the term has passed.',
+			{ date: termEnds },
+		)
+	}
+	return t(
+		'dossiq',
+		'The decision term has not passed yet. A notice of default only counts once it has.',
+	)
 }

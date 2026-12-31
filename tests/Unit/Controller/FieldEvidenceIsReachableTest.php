@@ -61,21 +61,23 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The door onto the evidence validator and the transcription queue.
  *
- * @covers \OCA\Dossiq\Controller\FieldEvidenceController
- * @uses \OCA\Dossiq\Service\EvidenceMetadataService
- * @uses \OCA\Dossiq\Service\TranscriptionService
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
- * @uses \OCA\Dossiq\Service\SettingsService
- *
  * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
  */
+#[CoversClass(\OCA\Dossiq\Controller\FieldEvidenceController::class)]
+#[UsesClass(\OCA\Dossiq\Service\EvidenceMetadataService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TranscriptionService::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 class FieldEvidenceIsReachableTest extends TestCase {
 
 	/**
@@ -369,23 +371,23 @@ class FieldEvidenceIsReachableTest extends TestCase {
 		bool $signedIn = true,
 		bool $configured = true,
 	): FieldEvidenceController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($params): mixed {
 				return ($params[$key] ?? $default);
 			}
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('inspecteur');
 			$session->method('getUser')->willReturn($user);
 		} else {
 			$session->method('getUser')->willReturn(null);
 		}
 
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsHandle')->willReturn($mayWrite);
 
 		$settings = $this->settings(configured: $configured);
@@ -411,7 +413,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 * @return SettingsService The settings service.
 	 */
 	private function settings(bool $configured): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = '') use ($configured): string {

@@ -27,10 +27,9 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\Relation\LinkMarkerRule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Relation\LinkMarkerRule
- */
+#[CoversClass(\OCA\Dossiq\Service\Relation\LinkMarkerRule::class)]
 class LinkMarkerRuleTest extends TestCase {
 
 	/**

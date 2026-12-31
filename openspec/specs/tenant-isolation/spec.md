@@ -54,6 +54,8 @@ Operator documentation SHALL NOT name a signal that no code emits.
 - **THEN** none SHALL use the verb `DELETE`
 
 #### Scenario: The runbook names only real signals
+@e2e exclude covered by tests/vitest/flowsMenuEntry.spec.js::names no retired signal (vitest)
+@e2e exclude covered by tests/vitest/deploymentRunbookNamesRealSignals.spec.js (a document check, no browser) (vitest)
 - **GIVEN** `docs/leverancier-zaakportaal/deployment.md`
 - **WHEN** it is searched
 - **THEN** it SHALL NOT mention `TENANT_SCHEMA_DELETED` or `archiveAndDelete`
@@ -73,6 +75,7 @@ so tenant existence does not leak.
 - **AND** no `SET search_path` statement SHALL be issued for the request
 
 #### Scenario: Cross-tenant lookup returns 404
+@e2e exclude covered by tests/Unit/Controller/CaseApprovalRouteControllerCoverageTest.php::testShowUnreadableCaseIsNotFound and tests/Unit/Controller/CaseDocumentsDownloadControllerGuardTest.php::testCallerWithoutCaseAccessIsRefusedBeforeAnyDocumentIsRead (phpunit); a case the caller's organisation row filter does not return answers 404 and nothing of it is read. The case page's controllers and the dossier download share that pattern.
 - **GIVEN** a user whose active tenant is A and a case that belongs to tenant B
 - **WHEN** the user asks for that case
 - **THEN** OpenRegister's row filter SHALL return no row

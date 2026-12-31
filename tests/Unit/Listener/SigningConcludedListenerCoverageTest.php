@@ -29,16 +29,17 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\Signing\SigningConclusionRecorder;
 use OCA\Filinq\Event\SigningConcludedEvent;
 use OCA\Filinq\Event\SigningProvenance;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A conclusion without an id, a recorder that fails, and one no decision waits on.
- *
- * @covers \OCA\Dossiq\Listener\SigningConcludedListener
- * @uses   \OCA\Dossiq\Service\Signing\SigningConclusion
  */
+#[CoversClass(\OCA\Dossiq\Listener\SigningConcludedListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Signing\SigningConclusion::class)]
 final class SigningConcludedListenerCoverageTest extends TestCase {
 	/**
 	 * Filinq's conclusion event for dossiq.
@@ -68,7 +69,7 @@ final class SigningConcludedListenerCoverageTest extends TestCase {
 	 * @return SigningConcludedListener
 	 */
 	private function listener(SigningConclusionRecorder $recorder, LoggerInterface $logger): SigningConcludedListener {
-		$account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('runAs')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 
 		return new SigningConcludedListener(recorder: $recorder, serviceAccount: $account, logger: $logger);
@@ -80,9 +81,9 @@ final class SigningConcludedListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConclusionWithoutIdsRecordsNothing(): void {
-		$recorder = $this->createMock(originalClassName: SigningConclusionRecorder::class);
+		$recorder = $this->createMock(SigningConclusionRecorder::class);
 		$recorder->expects($this->never())->method('record');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method($this->anything());
 
 		$listener = $this->listener(recorder: $recorder, logger: $logger);
@@ -97,9 +98,9 @@ final class SigningConcludedListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingRecorderIsLoggedAndSwallowed(): void {
-		$recorder = $this->createMock(originalClassName: SigningConclusionRecorder::class);
+		$recorder = $this->createMock(SigningConclusionRecorder::class);
 		$recorder->expects($this->once())->method('record')->willThrowException(new RuntimeException('db down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('info');
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq: a signing conclusion could not be recorded',
@@ -115,9 +116,9 @@ final class SigningConcludedListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConclusionNoDecisionWaitsOnIsLoggedAtInfo(): void {
-		$recorder = $this->createMock(originalClassName: SigningConclusionRecorder::class);
+		$recorder = $this->createMock(SigningConclusionRecorder::class);
 		$recorder->expects($this->once())->method('record')->willReturn(false);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 		$logger->expects($this->once())->method('info')->with(
 			'Dossiq: a signing conclusion for a request no decision waits on was ignored',
@@ -133,9 +134,9 @@ final class SigningConcludedListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testATakenConclusionLogsNothing(): void {
-		$recorder = $this->createMock(originalClassName: SigningConclusionRecorder::class);
+		$recorder = $this->createMock(SigningConclusionRecorder::class);
 		$recorder->expects($this->once())->method('record')->willReturn(true);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method($this->anything());
 
 		$this->listener(recorder: $recorder, logger: $logger)->handle(self::concluded(subjectId: 'decision-1'));

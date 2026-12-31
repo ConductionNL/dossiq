@@ -27,17 +27,19 @@ use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Listener\CasePlanProjectionListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A CMMN case that started without a plan is reported.
- *
- * @covers \OCA\Dossiq\Listener\CasePlanProjectionListener
- * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Listener\CasePlanProjectionListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class CasePlanProjectionListenerCoverageTest extends TestCase {
 
 	/**
@@ -49,11 +51,11 @@ class CasePlanProjectionListenerCoverageTest extends TestCase {
 		$entity = new ObjectEntity();
 		$entity->setUuid('c1');
 		$entity->setObject(['id' => 'c1', 'caseType' => 'ct-1']);
-		$projection = $this->createMock(originalClassName: CasePlanProjectionServiceInterface::class);
+		$projection = $this->createMock(CasePlanProjectionServiceInterface::class);
 		$projection->method('projectForCase')->with('c1', 'ct-1')->willReturn(['projected' => false, 'reason' => 'case_model_missing']);
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolverInterface::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolverInterface::class);
 		$resolver->method('resolveFromPayload')->willReturn('case');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq case plan: a new case started without an OpenRegister case plan',
 			['case' => 'c1', 'caseType' => 'ct-1', 'reason' => 'case_model_missing']

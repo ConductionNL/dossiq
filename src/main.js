@@ -33,6 +33,7 @@ import App from './App.vue'
 import cellWidgets from './cellWidgets.js'
 import { servedLayoutDetailPage } from './components/case/ServedLayoutDetailPage.js'
 import appIcons from './icons.js'
+import { registerContractLinksLeaf } from './integrations/contractLinks.js'
 import logger from './logger.js'
 import bundledManifest from './manifest.json'
 import menuLayoutFull from './menu-layout.json'
@@ -141,7 +142,7 @@ try {
  */
 function tryLoadTranslations() {
 	try {
-		const result = loadTranslations('dossiq', () => {})
+		const result = loadTranslations('dossiq')
 		if (result && typeof result.then === 'function') {
 			result.then(
 				() => {},
@@ -185,6 +186,10 @@ registerIntegration({
 	...fieldInspectionIntegration,
 	offlineConfig: DOSSIQ_FIELD_INSPECTION_CONFIG,
 })
+
+// The case page's "Open in Jira / GitHub" rows, read from integriq's contracts.
+// @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-page-links-to-where-the-case-lives-outside
+registerContractLinksLeaf(registerIntegration)
 
 // Apply ADR-037 manifest fragments before routes/app consume the manifest.
 // `require.context` is a WEBPACK build-time API, not CommonJS `require`: the

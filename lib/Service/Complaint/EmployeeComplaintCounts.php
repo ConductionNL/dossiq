@@ -6,7 +6,8 @@
  * Counts the complaint cases per employee concerned over the trailing six
  * months, and names every employee at or past the threshold of three. The
  * employee is the case property `betrokkenMedewerker`; a signal carries only a
- * pseudonym of it, so the alert built from it names nobody. Pure: no I/O.
+ * pseudonym of it, keyed with the instance secret, so the alert built from it
+ * names nobody, also not to someone who knows the user list. Pure: no I/O.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Complaint
@@ -54,6 +55,29 @@ class EmployeeComplaintCounts {
 	public const WINDOW_MONTHS = 6;
 
 	/**
+	 * Constructor.
+	 *
+	 * @param string $secret The instance secret the employee keys and pseudonyms are keyed with.
+	 */
+	public function __construct(
+		private readonly string $secret = '',
+	) {
+	}//end __construct()
+
+	/**
+	 * The same counts, keyed with an instance secret.
+	 *
+	 * @param string $secret The instance secret.
+	 *
+	 * @return self The counts keyed with that secret.
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#scenario-employee-complaint-threshold-alert
+	 */
+	public function keyedWith(string $secret): self {
+		return new self(secret: $secret);
+	}//end keyedWith()
+
+	/**
 	 * The first day of the window that ends today.
 	 *
 	 * @param string $today The day, Y-m-d.
@@ -77,7 +101,7 @@ class EmployeeComplaintCounts {
 	 * @param list<array<string, mixed>> $cases The complaint cases.
 	 * @param string                     $today The day, Y-m-d.
 	 *
-	 * @return list<array{key: string, pseudonym: string, count: int, categories: list<string>, first: string, last: string}>
+	 * @return list<array{key: string, legacyKey: string, pseudonym: string, count: int, categories: list<string>, first: string, last: string}>
 	 *                                   One signal per employee, the highest count first.
 	 *
 	 * @spec openspec/specs/complaint-management/spec.md#scenario-employee-complaint-threshold-alert
@@ -86,7 +110,7 @@ class EmployeeComplaintCounts {
 		$signals = [];
 		foreach ($this->groupedByEmployee(cases: $cases, window: [$this->windowStart(today: $today), $today]) as $employee => $rows) {
 			if (count($rows) >= self::THRESHOLD) {
-				$signals[] = self::signalOf(employee: (string)$employee, rows: $rows);
+				$signals[] = $this->signalOf(employee: (string)$employee, rows: $rows);
 			}
 		}
 
@@ -96,16 +120,46 @@ class EmployeeComplaintCounts {
 	}//end signals()
 
 	/**
+	 * The key an employee's counts are kept under: an HMAC-SHA256 of the lowercased reference, keyed with the instance secret.
+	 *
+	 * @param string $employee The employee reference.
+	 * @param string $secret   The instance secret.
+	 *
+	 * @return string The key, 64 hex characters.
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#scenario-employee-complaint-threshold-alert
+	 */
+	public static function keyOf(string $employee, string $secret): string {
+		return hash_hmac('sha256', strtolower($employee), $secret);
+	}//end keyOf()
+
+	/**
+	 * The key counts were kept under before they were keyed with the instance secret: a plain SHA-256.
+	 *
+	 * Read only to move counts stored under it, so nobody is alerted twice for the same count.
+	 *
+	 * @param string $employee The employee reference.
+	 *
+	 * @return string The old key, 64 hex characters.
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#scenario-employee-complaint-threshold-alert
+	 */
+	public static function legacyKeyOf(string $employee): string {
+		return hash('sha256', strtolower($employee));
+	}//end legacyKeyOf()
+
+	/**
 	 * The pseudonym an alert shows for an employee: stable, and naming nobody.
 	 *
 	 * @param string $employee The employee reference.
+	 * @param string $secret   The instance secret.
 	 *
 	 * @return string The pseudonym, e.g. M-3FA2C1.
 	 *
 	 * @spec openspec/specs/complaint-management/spec.md#scenario-employee-complaint-threshold-alert
 	 */
-	public static function pseudonymOf(string $employee): string {
-		return 'M-'.strtoupper(substr(hash('sha256', strtolower($employee)), 0, 6));
+	public static function pseudonymOf(string $employee, string $secret): string {
+		return 'M-'.strtoupper(substr(self::keyOf(employee: $employee, secret: $secret), 0, 6));
 	}//end pseudonymOf()
 
 	/**
@@ -131,19 +185,20 @@ class EmployeeComplaintCounts {
 	/**
 	 * One signal from an employee's rows.
 	 *
-	 * @param string                                            $employee The employee reference.
-	 * @param list<array{day: string, category: string}>        $rows     The complaints.
+	 * @param string                                     $employee The employee reference.
+	 * @param list<array{day: string, category: string}> $rows     The complaints.
 	 *
-	 * @return array{key: string, pseudonym: string, count: int, categories: list<string>, first: string, last: string} The signal.
+	 * @return array{key: string, legacyKey: string, pseudonym: string, count: int, categories: list<string>, first: string, last: string} The signal.
 	 */
-	private static function signalOf(string $employee, array $rows): array {
+	private function signalOf(string $employee, array $rows): array {
 		$days = array_column($rows, 'day');
 		$categories = array_values(array_unique(array_filter(array_column($rows, 'category'), static fn (string $c): bool => $c !== '')));
 		sort($categories);
 
 		return [
-			'key' => hash('sha256', strtolower($employee)),
-			'pseudonym' => self::pseudonymOf(employee: $employee),
+			'key' => self::keyOf(employee: $employee, secret: $this->secret),
+			'legacyKey' => self::legacyKeyOf(employee: $employee),
+			'pseudonym' => self::pseudonymOf(employee: $employee, secret: $this->secret),
 			'count' => count($rows),
 			'categories' => $categories,
 			'first' => min($days),

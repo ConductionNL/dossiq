@@ -75,6 +75,22 @@ class IntakeFormBindings implements IntakeFormBindingsInterface {
 	 */
 	#[Override]
 	public function boundCaseTypes(): array {
+		$rows = $this->rowsOf(found: $this->listedCaseTypes());
+		if (count($rows) >= self::PAGE) {
+			$this->logger->warning('Dossiq intake: more case types than one read lists; forms bound to the rest are not judged', ['listed' => self::PAGE]);
+		}
+
+		return $this->publishedWithForm(rows: $rows);
+	}//end boundCaseTypes()
+
+	/**
+	 * One page of the case type register, as the search answers it.
+	 *
+	 * @return array<array-key, mixed> The search answer.
+	 *
+	 * @throws RuntimeException When the register is not configured or the read fails.
+	 */
+	private function listedCaseTypes(): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');
 		$schema = $this->settingsService->getConfigValue('case_type_schema');
@@ -87,18 +103,24 @@ class IntakeFormBindings implements IntakeFormBindingsInterface {
 			throw new RuntimeException('The case types could not be listed.');
 		}
 
-		$rows = $this->rowsOf(found: $found);
-		if (count($rows) >= self::PAGE) {
-			$this->logger->warning('Dossiq intake: more case types than one read lists; forms bound to the rest are not judged', ['listed' => self::PAGE]);
-		}
+		return $found;
+	}//end listedCaseTypes()
 
+	/**
+	 * The published case types that name a form.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The case types.
+	 *
+	 * @return array<int, array<string, mixed>> The ones a form opens.
+	 */
+	private function publishedWithForm(array $rows): array {
 		return array_values(
 			array_filter(
 				$rows,
 				fn (array $row): bool => ($row['isDraft'] ?? false) !== true && $this->binding->formRef(caseType: $row) !== ''
 			)
 		);
-	}//end boundCaseTypes()
+	}//end publishedWithForm()
 
 	/**
 	 * The rows of a search answer, each as an array.

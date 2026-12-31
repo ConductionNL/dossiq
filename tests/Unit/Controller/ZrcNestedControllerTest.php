@@ -39,6 +39,8 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -47,16 +49,15 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
-/**
- * @covers \OCA\Dossiq\Controller\ZrcNestedController
- * @uses   \OCA\Dossiq\Controller\ZrcController
- * @uses   \OCA\Dossiq\Controller\ZgwController
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
- * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
- * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
- */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcNestedController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ZrcController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcWriteParts::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class ZrcNestedControllerTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -139,8 +140,8 @@ class ZrcNestedControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAZaakeigenschapRunsTheZakenPath(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$request = $this->createMock(IRequest::class);
+		$zgw = $this->createMock(ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$list = new JSONResponse(data: ['list']);
 		$this->resourcesOf($zgw)->expects($this->once())->method('index')->with($request, 'zaken', 'zaakeigenschappen')->willReturn($list);
@@ -151,15 +152,15 @@ class ZrcNestedControllerTest extends TestCase {
 			zaken: ZrcControllerOver::build(
 				request: $request,
 				zgwService: $zgw,
-				l10n: $this->createMock(originalClassName: IL10N::class),
-				caseRelationService: $this->createMock(originalClassName: CaseRelationService::class),
-				statusEffects: $this->createMock(originalClassName: ZrcStatusEffects::class),
-				joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
-				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				l10n: $this->createMock(IL10N::class),
+				caseRelationService: $this->createMock(CaseRelationService::class),
+				statusEffects: $this->createMock(ZrcStatusEffects::class),
+				joinHoming: $this->createMock(DocumentJoinHoming::class),
+				mappings: $this->createMock(ZgwMappingServiceInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				openRegister: $this->bridgeOf($zgw),
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgw)
 		);
 
@@ -175,15 +176,15 @@ class ZrcNestedControllerTest extends TestCase {
 			zaken: ZrcControllerOver::build(
 				request: $request,
 				zgwService: $zgw,
-				l10n: $this->createMock(originalClassName: IL10N::class),
-				caseRelationService: $this->createMock(originalClassName: CaseRelationService::class),
-				statusEffects: $this->createMock(originalClassName: ZrcStatusEffects::class),
-				joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
-				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				l10n: $this->createMock(IL10N::class),
+				caseRelationService: $this->createMock(CaseRelationService::class),
+				statusEffects: $this->createMock(ZrcStatusEffects::class),
+				joinHoming: $this->createMock(DocumentJoinHoming::class),
+				mappings: $this->createMock(ZgwMappingServiceInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				openRegister: $this->bridgeOf($zgw),
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end nestedOver()
@@ -192,7 +193,7 @@ class ZrcNestedControllerTest extends TestCase {
 	 * A ZgwService mock that lets the caller in and shows zaakeigenschap `ze-1` of the given zaak.
 	 */
 	private function zgwShowing(IRequest $request, string $caseUuid): ZgwService {
-		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$zgw = $this->createMock(ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$this->resourcesOf($zgw)->method('show')->with($request, 'zaken', 'zaakeigenschappen', 'ze-1')->willReturn(
 			new JSONResponse(data: ['url' => 'https://x/zaken/v1/zaakeigenschappen/ze-1', 'zaak' => 'https://x/apps/dossiq/api/zgw/zaken/v1/zaken/' . $caseUuid])
@@ -206,7 +207,7 @@ class ZrcNestedControllerTest extends TestCase {
 	 * A zaakeigenschap is shown under its own zaak, and answers 404 under another one.
 	 */
 	public function testAZaakeigenschapIsShownOnlyUnderItsOwnZaak(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$nested = $this->nestedOver(request: $request, zgw: $this->zgwShowing(request: $request, caseUuid: 'zaak-1'));
 
 		$this->assertSame(expected: 200, actual: $nested->zaakeigenschappenShow(zaakUuid: 'zaak-1', uuid: 'ze-1')->getStatus());
@@ -217,7 +218,7 @@ class ZrcNestedControllerTest extends TestCase {
 	 * Writing a zaakeigenschap through another zaak's URL answers 404 and reaches no write path.
 	 */
 	public function testAZaakeigenschapOfAnotherZaakIsNotWritten(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$zgw = $this->zgwShowing(request: $request, caseUuid: 'zaak-1');
 		$this->resourcesOf($zgw)->expects($this->never())->method('update');
 		$this->resourcesOf($zgw)->expects($this->never())->method('destroy');
@@ -232,9 +233,9 @@ class ZrcNestedControllerTest extends TestCase {
 	 * A create whose body names another zaak than the URL answers 400 and creates nothing.
 	 */
 	public function testACreateForAnotherZaakIsRefused(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key): mixed => $key === 'zaak' ? 'https://x/apps/dossiq/api/zgw/zaken/v1/zaken/zaak-2' : null);
-		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$zgw = $this->createMock(ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$this->answersOf($zgw)->method('validationError')->willReturnCallback(static fn (array $rule): array => ['detail' => $rule['detail']]);
 		$this->resourcesOf($zgw)->expects($this->never())->method('create');

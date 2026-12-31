@@ -29,13 +29,13 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for PackageController.
- *
- * @covers \OCA\Dossiq\Controller\PackageController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PackageController::class)]
 class PackageControllerTest extends TestCase {
 
 	/**
@@ -56,7 +56,7 @@ class PackageControllerTest extends TestCase {
 		?PackageInstaller $installer = null,
 		bool $admin = true
 	): PackageController {
-		$installer = $installer ?? $this->createMock(originalClassName: PackageInstaller::class);
+		$installer = $installer ?? $this->createMock(PackageInstaller::class);
 		$installer->method('install')->willReturn($outcome);
 		$installer->method('reloadInstalled')->willReturn($reloaded);
 		$installer->method('catalogue')->willReturn(
@@ -181,7 +181,7 @@ class PackageControllerTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $attributes, message: 'the middleware refuses a non-admin before the controller runs');
 		$this->assertSame(expected: AdminSettings::class, actual: ($attributes[0]->getArguments()['settings'] ?? null));
 
-		$installer = $this->createMock(originalClassName: PackageInstaller::class);
+		$installer = $this->createMock(PackageInstaller::class);
 		$installer->expects($this->never())->method(constraint: 'reloadInstalled');
 		$response = $this->controller(loggedIn: false, installer: $installer)->reload();
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());

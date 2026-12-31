@@ -27,6 +27,8 @@ use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,11 +36,10 @@ use RuntimeException;
 
 /**
  * Edge paths of DerivedStatusTimelineListener.
- *
- * @covers \OCA\Dossiq\Listener\DerivedStatusTimelineListener
- * @uses   \OCA\Dossiq\Service\Status\DerivedStatusJournal
- * @uses   \OCA\Dossiq\Service\Timeline\StatusDisplayName
  */
+#[CoversClass(\OCA\Dossiq\Listener\DerivedStatusTimelineListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\DerivedStatusJournal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\StatusDisplayName::class)]
 class DerivedStatusTimelineListenerEdgesTest extends TestCase {
 
 	/**
@@ -156,8 +157,11 @@ class DerivedStatusTimelineListenerEdgesTest extends TestCase {
 			'case-1',
 			self::anything(),
 			'Status ging van Open naar Gereed omdat de zaak daaraan voldoet',
-			self::callback(static fn (array $fields): bool => $fields['from'] === 'st-open' && $fields['to'] === 'st-done'),
-			CaseTimelineInterface::INTERNAL,
+			self::callback(
+				static fn (array $options): bool => ($options['fields']['from'] ?? null) === 'st-open'
+					&& ($options['fields']['to'] ?? null) === 'st-done'
+					&& ($options['visibility'] ?? null) === CaseTimelineInterface::INTERNAL
+			),
 		);
 
 		$entity = self::saved(id: 'case-1', status: 'st-done');

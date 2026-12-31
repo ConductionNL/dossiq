@@ -94,49 +94,91 @@ class SigningConcludedListener implements IEventListener {
 	#[Override]
 	public function handle(Event $event): void {
 		// `instanceof` autoloads nothing: without filinq it is simply false.
-		if (($event instanceof SigningConcludedEvent) === false || $event->getSourceApp() !== Application::APP_ID) {
+		if (($event instanceof SigningConcludedEvent) === false) {
 			return;
 		}
 
-		$decisionId = (string)($event->getSubjectId() ?? '');
-		$requestId = $event->getSigningRequestId();
-		if ($decisionId === '' || $requestId === '') {
+		$ids = $this->idsOf(event: $event);
+		if ($ids === null) {
 			return;
 		}
 
-		try {
-			$taken = $this->serviceAccount->runAs(
-				operation: fn (): bool => $this->recorder->record(
-					conclusion: new SigningConclusion(
-						decisionId: $decisionId,
-						requestId: $requestId,
-						status: $event->getStatus(),
-						signedDocumentRef: $event->getSignedDocumentRef(),
-						signedAt: $event->getSignedAt(),
-					)
-				)
+		if ($this->record(event: $event, ids: $ids) === false) {
+			$this->logger->info(
+				'Dossiq: a signing conclusion for a request no decision waits on was ignored',
+				$ids
 			);
+		}
+	}//end handle()
+
+	/**
+	 * The decision and signing request a conclusion names, when dossiq raised it.
+	 *
+	 * @param SigningConcludedEvent $event Filinq's conclusion.
+	 *
+	 * @return array{decision: string, signingRequest: string}|null The ids, or null for another app's or an incomplete conclusion.
+	 *
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
+	 */
+	private function idsOf(SigningConcludedEvent $event): ?array {
+		if ($event->getSourceApp() !== Application::APP_ID) {
+			return null;
+		}
+
+		$ids = ['decision' => (string)($event->getSubjectId() ?? ''), 'signingRequest' => $event->getSigningRequestId()];
+		if ($ids['decision'] === '' || $ids['signingRequest'] === '') {
+			return null;
+		}
+
+		return $ids;
+	}//end idsOf()
+
+	/**
+	 * Record the conclusion as the background service account.
+	 *
+	 * @param SigningConcludedEvent                           $event The conclusion.
+	 * @param array{decision: string, signingRequest: string} $ids   The decision and the signing request.
+	 *
+	 * @return bool|null True when a decision took it, false when none waited on it, null when it could not be recorded.
+	 *
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
+	 */
+	private function record(SigningConcludedEvent $event, array $ids): ?bool {
+		try {
+			return $this->serviceAccount->runAs(
+				operation: fn (): bool => $this->recorder->record(conclusion: $this->conclusionOf(event: $event, ids: $ids))
+			) === true;
 		} catch (ServiceAccountUnavailableException $e) {
 			// The account's own refusal already told the administrators; this
 			// line names what is left to reconcile.
 			$this->logger->error(
 				'Dossiq: a signing conclusion was not recorded, because the background service account is not usable; the decision still reads requested',
-				['decision' => $decisionId, 'signingRequest' => $requestId, 'status' => $event->getStatus(), 'error' => $e->getMessage()]
+				$ids + ['status' => $event->getStatus(), 'error' => $e->getMessage()]
 			);
-			return;
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: a signing conclusion could not be recorded',
-				['decision' => $decisionId, 'signingRequest' => $requestId, 'error' => $e->getMessage()]
-			);
-			return;
-		}//end try
-
-		if ($taken !== true) {
-			$this->logger->info(
-				'Dossiq: a signing conclusion for a request no decision waits on was ignored',
-				['decision' => $decisionId, 'signingRequest' => $requestId]
-			);
+			$this->logger->error('Dossiq: a signing conclusion could not be recorded', $ids + ['error' => $e->getMessage()]);
 		}
-	}//end handle()
+
+		return null;
+	}//end record()
+
+	/**
+	 * The conclusion to record, from Filinq's event.
+	 *
+	 * @param SigningConcludedEvent                           $event The conclusion.
+	 * @param array{decision: string, signingRequest: string} $ids   The decision and the signing request.
+	 *
+	 * @return SigningConclusion The conclusion.
+	 *
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
+	 */
+	private function conclusionOf(SigningConcludedEvent $event, array $ids): SigningConclusion {
+		return new SigningConclusion(
+			decisionId: $ids['decision'],
+			requestId: $ids['signingRequest'],
+			status: $event->getStatus(),
+			signedDocumentRef: $event->getSignedDocumentRef(),
+			signedAt: $event->getSignedAt(),
+		);
+	}//end conclusionOf()
 }//end class

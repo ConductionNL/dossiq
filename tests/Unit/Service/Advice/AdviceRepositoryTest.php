@@ -25,17 +25,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 use OCA\Dossiq\Service\Advice\AdviceRepository;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Advice\AdviceRepository
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceRepository::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class AdviceRepositoryTest extends TestCase {
 	/**
 	 * A settings service with the given object service and config.
@@ -45,7 +47,7 @@ class AdviceRepositoryTest extends TestCase {
 	 *
 	 * @return SettingsService
 	 */
-	private function settings(?object $objectService, array $config = ['register' => '5', 'advies_aanvraag_schema' => '7']): SettingsService {
+	private function settings(?object $objectService, array $config = ['register' => '5', 'advice_request_record_schema' => '7']): SettingsService {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -105,6 +107,23 @@ class AdviceRepositoryTest extends TestCase {
 		$this->assertSame([['find', ['id' => 'a1', 'register' => '5', 'schema' => '7', '_rbac' => false, '_multitenancy' => false]]], $service->calls);
 	}//end testFindReturnsTheRecordFromTheConfiguredRegisterAndSchema()
 
+	public function testFindReadsTheTaskFirstWhenTheTaskHoldsTheRequest(): void {
+		$service = $this->objectService(['find' => static fn (): array => ['id' => 'a1', 'status' => 'requested']]);
+		$tasks   = $this->createMock(AdviceTaskStore::class);
+		$tasks->method('adviceRequest')->willReturnCallback(
+			static fn (string $adviceId): ?array => $adviceId === 'a1' ? ['id' => 'a1', 'task' => 't1', 'status' => 'received'] : null
+		);
+		$repository = new AdviceRepository($this->settings($service), $this->createMock(LoggerInterface::class), $tasks);
+
+		// The task answers, and no row is read (advice-onto-task 4.10a).
+		$this->assertSame(['id' => 'a1', 'task' => 't1', 'status' => 'received'], $repository->find('a1'));
+		$this->assertSame([], $service->calls);
+
+		// A request no task holds is read from its row.
+		$repository->find('a9');
+		$this->assertSame('find', $service->calls[0][0]);
+	}//end testFindReadsTheTaskFirstWhenTheTaskHoldsTheRequest()
+
 	public function testFindSerialisesAnEntityResult(): void {
 		$entity = new class implements \JsonSerializable {
 			public function jsonSerialize(): array {
@@ -139,17 +158,17 @@ class AdviceRepositoryTest extends TestCase {
 	 */
 	public static function incompleteConfig(): array {
 		return [
-			'no register' => [['advies_aanvraag_schema' => '7']],
+			'no register' => [['advice_request_record_schema' => '7']],
 			'no schema' => [['register' => '5']],
 			'neither' => [[]],
 		];
 	}//end incompleteConfig()
 
 	/**
-	 * @dataProvider incompleteConfig
 	 *
 	 * @param array<string, string> $config The config values.
 	 */
+	#[DataProvider('incompleteConfig')]
 	public function testReadsDegradeToEmptyWhenTheSchemaIsNotConfigured(array $config): void {
 		$service = $this->objectService([]);
 		$repository = new AdviceRepository($this->settings($service, $config), $this->createMock(LoggerInterface::class));
@@ -161,10 +180,10 @@ class AdviceRepositoryTest extends TestCase {
 	}//end testReadsDegradeToEmptyWhenTheSchemaIsNotConfigured()
 
 	/**
-	 * @dataProvider incompleteConfig
 	 *
 	 * @param array<string, string> $config The config values.
 	 */
+	#[DataProvider('incompleteConfig')]
 	public function testSaveRefusesWhenTheSchemaIsNotConfigured(array $config): void {
 		$repository = new AdviceRepository($this->settings($this->objectService([]), $config), $this->createMock(LoggerInterface::class));
 
@@ -205,7 +224,7 @@ class AdviceRepositoryTest extends TestCase {
 	public function testFindOpenSearchesRequestedAdviceOnTheSlugPath(): void {
 		$service = $this->objectService(['searchObjectsBySlug' => static fn (): array => [['id' => 'a3']]]);
 		$repository = new AdviceRepository(
-			$this->settings($service, ['register' => 'dossiq', 'advies_aanvraag_schema' => 'advies']),
+			$this->settings($service, ['register' => 'dossiq', 'advice_request_record_schema' => 'advies']),
 			$this->createMock(LoggerInterface::class)
 		);
 
@@ -258,11 +277,11 @@ class AdviceRepositoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testASavedTransitionFollowsOntoTheTask(): void {
-		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store = $this->createMock(AdviceTaskStore::class);
 		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'], ['id' => 'a1', 'status' => 'received'])->willReturn(true);
 
 		$service = $this->objectService(answers: ['find' => static fn (): array => ['id' => 'a1'], 'saveObject' => static fn (): array => ['id' => 'a1', 'status' => 'received']]);
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger  = $this->createMock(LoggerInterface::class);
 		(new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $logger, taskStore: $store))
 			->save(update: ['status' => 'received'], adviceId: 'a1');
 
@@ -271,7 +290,7 @@ class AdviceRepositoryTest extends TestCase {
 				throw new RuntimeException('constraint violated');
 			}]
 		);
-		$untouched = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$untouched = $this->createMock(AdviceTaskStore::class);
 		$untouched->expects($this->never())->method('followAdviceRequest');
 		try {
 			(new AdviceRepository(settingsService: $this->settings(objectService: $refusing), logger: $logger, taskStore: $untouched))
@@ -287,11 +306,11 @@ class AdviceRepositoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExternalRowFollowsAsExternal(): void {
-		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store = $this->createMock(AdviceTaskStore::class);
 		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'], ['id' => 'a1', 'type' => 'extern', 'status' => 'received'])->willReturn(true);
 
 		$service = $this->objectService(answers: ['find' => static fn (): array => ['id' => 'a1'], 'saveObject' => static fn (): array => ['id' => 'a1', 'type' => 'extern', 'status' => 'received']]);
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger  = $this->createMock(LoggerInterface::class);
 		$saved   = (new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $logger, taskStore: $store))
 			->save(update: ['status' => 'received'], adviceId: 'a1');
 
@@ -334,4 +353,51 @@ class AdviceRepositoryTest extends TestCase {
 		$this->assertSame([], $repository->normalize('text'));
 		$this->assertSame([], $repository->normalize(new \stdClass()));
 	}//end testNormalizeKeepsArraysSerialisesEntitiesAndEmptiesTheRest()
+
+	/**
+	 * A request that lives on its task is answered on the task: the row is neither read nor saved.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testARequestOnItsTaskIsAnsweredOnTheTaskAlone(): void {
+		$onTask = ['id' => 'a1', 'task' => 't1', 'advisor' => 'welstand', 'case' => 'c1', 'status' => 'requested'];
+		$store  = $this->createMock(AdviceTaskStore::class);
+		$store->method('adviceRequest')->with('a1')->willReturn($onTask);
+		$store->expects($this->once())->method('followAdviceRequest')
+			->with('a1', ['status' => 'received', 'adviceText' => 'Fine'], $onTask)->willReturn(true);
+		$service    = $this->objectService(answers: []);
+		$repository = new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $this->createMock(LoggerInterface::class), taskStore: $store);
+
+		$this->assertSame(expected: $onTask, actual: $repository->find(adviceId: 'a1'));
+		$saved = $repository->save(update: ['status' => 'received', 'adviceText' => 'Fine'], adviceId: 'a1');
+
+		$this->assertSame(expected: 'received', actual: $saved['status']);
+		$this->assertSame(expected: 'welstand', actual: $saved['advisor']);
+		$this->assertSame(expected: [], actual: $service->calls);
+	}//end testARequestOnItsTaskIsAnsweredOnTheTaskAlone()
+
+	/**
+	 * A task the engine refuses to complete fails the answer instead of lagging behind a row.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testATaskThatRefusesTheAnswerFailsTheTransition(): void {
+		$store = $this->createMock(AdviceTaskStore::class);
+		$store->method('adviceRequest')->willReturn(['id' => 'a1']);
+		$store->method('followAdviceRequest')->willReturn(false);
+		$service    = $this->objectService(answers: []);
+		$repository = new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $this->createMock(LoggerInterface::class), taskStore: $store);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Could not update advice request');
+		try {
+			$repository->save(update: ['status' => 'received'], adviceId: 'a1');
+		} finally {
+			$this->assertSame(expected: [], actual: $service->calls);
+		}
+	}//end testATaskThatRefusesTheAnswerFailsTheTransition()
 }//end class

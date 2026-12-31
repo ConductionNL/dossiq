@@ -51,6 +51,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The named-argument-free `findAll()` signature the lookups call.
@@ -83,13 +85,10 @@ interface TenantLookupObjectServiceStub {
 	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array;
 }
 
-/**
- * @covers \OCA\Dossiq\Service\TenantAuthenticationService
- * @uses \OCA\Dossiq\Service\Tenant\MandateMatrix
- * @covers \OCA\Dossiq\Service\TenantQuotaService
- *
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantAuthenticationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\MandateMatrix::class)]
+#[CoversClass(\OCA\Dossiq\Service\TenantQuotaService::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class TenantScopedLookupsTest extends TestCase {
 	/**
 	 * The config every `findAll()` call received, in order.

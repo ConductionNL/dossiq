@@ -31,11 +31,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Access\CaseTeamOnlyClassification
- * @uses   \OCA\Dossiq\Service\Access\CaseTeamOnlyScale
- */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseTeamOnlyClassification::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamOnlyScale::class)]
 class CaseTeamOnlyClassificationCoverageTest extends TestCase {
 
 	/**
@@ -92,10 +92,10 @@ class CaseTeamOnlyClassificationCoverageTest extends TestCase {
 				return $schema;
 			}//end update()
 		};
-		$baseline = $this->createMock(originalClassName: ShippedAnnotationBaseline::class);
+		$baseline = $this->createMock(ShippedAnnotationBaseline::class);
 		$baseline->method('withAnnotation')->willReturn(['other' => 1, 'scale' => ['x']]);
 		$baseline->expects($this->once())->method('align')->willThrowException(new RuntimeException('baseline locked'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: the case schema\'s shipped baseline was not aligned with the team-only classification',
 			['exception' => 'baseline locked']
@@ -105,7 +105,7 @@ class CaseTeamOnlyClassificationCoverageTest extends TestCase {
 			schemaMapper: $mapper,
 			schema: $schema,
 			caseTypes: [['id' => 'ct-wmo', 'teams' => ['wijkteam-noord'], 'teamOnly' => true]],
-			services: ['container' => $this->createMock(originalClassName: ContainerInterface::class), 'logger' => $logger]
+			services: ['container' => $this->createMock(ContainerInterface::class), 'logger' => $logger]
 		);
 
 		$this->assertTrue(condition: $changed);

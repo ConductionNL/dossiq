@@ -23,11 +23,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use JsonSerializable;
 use OCA\Dossiq\Service\Support\SerialisedResult;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Support\SerialisedResult
- * @covers \OCA\Dossiq\Service\Support\SearchesObjects
- */
+#[CoversClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class SerialisedResultTest extends TestCase {
 
 	/**

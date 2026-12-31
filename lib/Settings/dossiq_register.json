@@ -3444,7 +3444,9 @@
                                 "default": "defaultValue",
                                 "calculation": "calculation",
                                 "conceptScheme": "conceptScheme",
-                                "hideOnCreate": "hideOnCreate"
+                                "hideOnCreate": "hideOnCreate",
+                                "readOnlyWhen": "readOnlyWhen",
+                                "readOnlyHint": "readOnlyHint"
                             },
                             "values": {
                                 "mode": "array",
@@ -4186,9 +4188,9 @@
                         "inputControl": "date-range",
                         "type": "string",
                         "format": "date-time",
-                        "readOnly": true,
+                        "immutable": true,
                         "title": "First response sent",
-                        "description": "When the first response actually went out. Written once, by the act that sent it.",
+                        "description": "When the first response actually went out. Written once, by the act that sent it or by an import; once set it never changes.",
                         "order": 30
                     },
                     "mergedInto": {
@@ -5296,7 +5298,10 @@
                 "title": "Decision",
                 "description": "A formal decision on a case",
                 "type": "object",
-                "required": [],
+                "required": [
+                    "title",
+                    "case"
+                ],
                 "properties": {
                     "title": {
                         "type": "string",
@@ -5843,9 +5848,10 @@
             "caseProperty": {
                 "slug": "caseProperty",
                 "icon": "TagOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "x-zgw-equivalent": "ZaakEigenschap",
                 "title": "Case Property",
+                "x-schema-org": "schema:PropertyValue",
                 "description": "A property value on a specific case",
                 "type": "object",
                 "required": [
@@ -5879,8 +5885,9 @@
             "caseIncident": {
                 "slug": "caseIncident",
                 "icon": "AlertOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "title": "Case incident",
+                "x-schema-org": "schema:Event",
                 "description": "One dated event inside a case, with its own reporter, its own owner and its own outcome. NOT a sub-case: a deelzaak has its own number, its own term and its own decision, and giving every repeat report a beslistermijn it does not have is exactly the mistake this avoids (splitting-a-case-and-its-incidents D-4). The slug is qualified because slugs are global on a shared OpenRegister and hermiq owns the bare `incident`, which is an AI-agent lifecycle record and a different thing entirely.",
                 "type": "object",
                 "properties": {
@@ -5955,9 +5962,10 @@
                     }
                 },
                 "icon": "LinkVariant",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "x-zgw-equivalent": "ZaakInformatieObject",
                 "title": "Case Document Link",
+                "x-schema-org": "schema:DigitalDocument",
                 "description": "Links a document to a case",
                 "type": "object",
                 "required": [
@@ -6000,9 +6008,10 @@
             "caseObject": {
                 "slug": "caseObject",
                 "icon": "CubeOutline",
-                "version": "1.2.1",
+                "version": "1.2.2",
                 "x-zgw-equivalent": "ZaakObject",
                 "title": "Case Object",
+                "x-schema-org": "schema:Thing",
                 "description": "Links an external object to a case",
                 "type": "object",
                 "required": [
@@ -6083,9 +6092,10 @@
             "customerContact": {
                 "slug": "customerContact",
                 "icon": "AccountVoice",
-                "version": "1.1.0",
+                "version": "1.1.1",
                 "x-zgw-equivalent": "KlantContact",
                 "title": "Customer Contact",
+                "x-schema-org": "schema:CommunicateAction",
                 "description": "A customer contact moment for a case",
                 "type": "object",
                 "configuration": {
@@ -6137,10 +6147,11 @@
             "decisionDocument": {
                 "slug": "decisionDocument",
                 "icon": "LinkVariant",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "x-zgw-equivalent": "BesluitInformatieObject",
                 "title": "Decision Document Link",
+                "x-schema-org": "schema:DigitalDocument",
                 "description": "Links a document to a decision",
                 "type": "object",
                 "required": [
@@ -6167,9 +6178,10 @@
             "dispatch": {
                 "slug": "dispatch",
                 "icon": "Send",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "x-zgw-equivalent": "Verzending",
                 "title": "Dispatch",
+                "x-schema-org": "schema:SendAction",
                 "description": "A document dispatch record",
                 "type": "object",
                 "required": [
@@ -7339,10 +7351,10 @@
                     }
                 }
             },
-            "bezwaarDecision": {
-                "slug": "bezwaarDecision",
+            "objectionDecision": {
+                "slug": "objectionDecision",
                 "icon": "Gavel",
-                "version": "1.1.0",
+                "version": "1.2.0",
                 "x-schema-org": "schema:Action",
                 "x-zgw-equivalent": "BeslissingOpBezwaar",
                 "title": "Objection Decision",
@@ -7538,7 +7550,7 @@
                     "publishedAt": {
                         "type": "string",
                         "format": "date-time",
-                        "description": "Set on transition to published; once set the bezwaarDecision is immutable",
+                        "description": "Set on transition to published; once set the objectionDecision is immutable",
                         "title": "Published at"
                     },
                     "notifiedRecipients": {
@@ -7604,10 +7616,10 @@
                     }
                 }
             },
-            "beroep": {
-                "slug": "beroep",
+            "appeal": {
+                "slug": "appeal",
                 "icon": "ScaleBalance",
-                "version": "1.0.2",
+                "version": "1.1.0",
                 "x-schema-org": "schema:LegalAction",
                 "title": "Appeal",
                 "description": "Beroep escalation envelope: the municipality's tracking record around a citizen's appeal of a beslissing op bezwaar at the administrative court (rechtbank, Awb hoofdstuk 8). Dossiq does NOT run the court process; this schema captures filing window, court reference, chamber, file-inspection requests (Awb 8:42), judgment outcome, and cascade back into the bezwaar workflow. OpenRegister provides the per-save audit trail; the dwingend marker on the source bezwaar is set by the link marker rule the bezwaar-beroep package declares (link_marker_rules).",
@@ -7637,7 +7649,7 @@
                     "contestedDecision": {
                         "type": "string",
                         "format": "uuid",
-                        "$ref": "bezwaarDecision",
+                        "$ref": "objectionDecision",
                         "description": "The beslissing op bezwaar being contested: immutable after appellantFilingDate is set",
                         "title": "Contested Decision"
                     },
@@ -7778,9 +7790,10 @@
             "mapLayer": {
                 "slug": "mapLayer",
                 "icon": "LayersOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Map Layer",
+                "x-schema-org": "schema:Map",
                 "description": "GIS map layer configuration for case maps: defines tile, WMS, WFS, or GeoJSON layers that can be displayed on case map views",
                 "type": "object",
                 "required": [
@@ -7880,8 +7893,9 @@
             "wmsLayer": {
                 "slug": "wmsLayer",
                 "icon": "LayersOutline",
-                "version": "1.1.0",
+                "version": "1.1.1",
                 "title": "Map Layer",
+                "x-schema-org": "schema:Map",
                 "description": "Tenant-configurable overlay layer for case maps: an OGC WMS or WFS service, or an ArcGIS map service drawn from its cached tiles. A case type subscribes to it through caseType.layerIds. All outbound traffic runs through the GIS proxy.",
                 "type": "object",
                 "required": [
@@ -8266,7 +8280,7 @@
             "consultation": {
                 "slug": "consultation",
                 "icon": "CommentQuestionOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "x-schema-org": "schema:AskAction",
                 "title": "Consultation",
                 "description": "Inter-departmental consultation (adviesaanvraag): a first-class entity linked to a parent case with its own lifecycle, structured response, and deadline enforcement per Awb 3:5-3:9",
@@ -8335,7 +8349,7 @@
                             "open",
                             "received",
                             "in_handling",
-                            "advice_uitgebracht",
+                            "advice_given",
                             "closed",
                             "withdrawn"
                         ],
@@ -8408,6 +8422,17 @@
                         "type": "boolean",
                         "title": "Extension Approved",
                         "description": "Whether the deadline extension was approved"
+                    },
+                    "negativeAdviceAcknowledgedBy": {
+                        "type": "string",
+                        "title": "Negative advice acknowledged by",
+                        "description": "UID of the case worker who took note of a negative advice"
+                    },
+                    "negativeAdviceAcknowledgedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Negative advice acknowledged at",
+                        "description": "When the case worker took note of the negative advice; until then a mandatory request with a negative advice holds its case"
                     }
                 },
                 "configuration": {
@@ -8437,12 +8462,12 @@
                                 "from": [
                                     "in_handling"
                                 ],
-                                "to": "advice_uitgebracht",
+                                "to": "advice_given",
                                 "description": "Department submits their formal advice."
                             },
                             "close": {
                                 "from": [
-                                    "advice_uitgebracht"
+                                    "advice_given"
                                 ],
                                 "to": "closed",
                                 "description": "Case worker reviews and closes the consultation."
@@ -8474,106 +8499,13 @@
                     }
                 }
             },
-            "adviceResponse": {
-                "slug": "adviceResponse",
-                "icon": "CheckboxMarkedOutline",
-                "version": "1.0.1",
-                "searchable": false,
-                "title": "Advice Response",
-                "description": "Formal advice response linked to a consultation, with structured conclusion and optional conditions",
-                "type": "object",
-                "required": [
-                    "consultation",
-                    "advies"
-                ],
-                "properties": {
-                    "consultation": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "consultation",
-                        "description": "Reference to the parent consultation UUID",
-                        "title": "Consultation"
-                    },
-                    "advies": {
-                        "type": "string",
-                        "enum": [
-                            "positive",
-                            "positief_with_terms",
-                            "negative",
-                            "non_from_application"
-                        ],
-                        "description": "Formal advice conclusion",
-                        "title": "Advice"
-                    },
-                    "notes": {
-                        "type": "string",
-                        "description": "Explanation (mandatory except for niet_van_toepassing)",
-                        "title": "Explanation"
-                    },
-                    "terms": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "description": {
-                                    "type": "string",
-                                    "title": "Description",
-                                    "description": "Description of this condition or requirement"
-                                },
-                                "priority": {
-                                    "type": "string",
-                                    "enum": [
-                                        "high",
-                                        "normal",
-                                        "low"
-                                    ],
-                                    "title": "Priority",
-                                    "description": "Priority level of this condition (high, normal, or low)"
-                                },
-                                "addressed": {
-                                    "type": "boolean",
-                                    "default": false,
-                                    "title": "Addressed",
-                                    "description": "Whether this condition has been addressed by the case worker"
-                                }
-                            }
-                        },
-                        "description": "Conditions (required when advies is positief_met_voorwaarden)",
-                        "title": "Conditions"
-                    },
-                    "date": {
-                        "type": "string",
-                        "format": "date",
-                        "description": "Date the advice was given",
-                        "title": "Date"
-                    },
-                    "attachments": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        },
-                        "description": "Uploaded advice document UUIDs",
-                        "title": "Attachments"
-                    },
-                    "respondentUid": {
-                        "type": "string",
-                        "description": "UID of the advisor who submitted the response",
-                        "title": "Respondent UID"
-                    },
-                    "submittedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "title": "Submitted At",
-                        "description": "Timestamp when the advice response was submitted"
-                    }
-                }
-            },
             "advisoryBody": {
                 "slug": "advisoryBody",
                 "icon": "OfficeBuildingOutline",
-                "version": "1.1.1",
+                "version": "1.1.2",
                 "searchable": false,
                 "title": "Advisory body",
+                "x-schema-org": "schema:GovernmentOrganization",
                 "description": "Registry of departments and external advisory bodies that can receive consultations",
                 "type": "object",
                 "required": [
@@ -8623,8 +8555,8 @@
                     }
                 }
             },
-            "adviesAanvraag": {
-                "slug": "adviesAanvraag",
+            "adviceRequestRecord": {
+                "slug": "adviceRequestRecord",
                 "icon": "CommentQuestionOutline",
                 "version": "1.3.0",
                 "x-schema-org": "schema:AskAction",
@@ -8730,10 +8662,10 @@
                     }
                 }
             },
-            "handhavingsactie": {
-                "slug": "handhavingsactie",
+            "enforcementAction": {
+                "slug": "enforcementAction",
                 "icon": "Gavel",
-                "version": "1.1.0",
+                "version": "1.2.0",
                 "x-schema-org": "schema:LegalForceStatus",
                 "title": "Enforcement Action",
                 "description": "An enforcement action (handhavingsactie) on a case, classified per the Landelijke Handhavingsstrategie (LHS)",
@@ -9041,7 +8973,7 @@
                     "inspection": {
                         "type": "string",
                         "format": "uuid",
-                        "$ref": "inspectieRapport",
+                        "$ref": "inspectionReport",
                         "description": "Optional reference to the originating inspection rapport",
                         "title": "Inspection"
                     },
@@ -9142,8 +9074,8 @@
                     }
                 }
             },
-            "inspectieChecklist": {
-                "slug": "inspectieChecklist",
+            "inspectionChecklistForm": {
+                "slug": "inspectionChecklistForm",
                 "icon": "ClipboardCheckOutline",
                 "version": "1.1.1",
                 "searchable": false,
@@ -9270,8 +9202,8 @@
                     }
                 }
             },
-            "inspectieRapport": {
-                "slug": "inspectieRapport",
+            "inspectionReport": {
+                "slug": "inspectionReport",
                 "icon": "FileDocumentCheckOutline",
                 "version": "1.1.0",
                 "x-schema-org": "schema:Report",
@@ -9295,7 +9227,7 @@
                     "checklist": {
                         "type": "string",
                         "format": "uuid",
-                        "$ref": "inspectieChecklist",
+                        "$ref": "inspectionChecklistForm",
                         "description": "Reference to the inspectieChecklist used",
                         "title": "Checklist"
                     },
@@ -10485,10 +10417,10 @@
                     }
                 }
             },
-            "casetransfer": {
-                "slug": "casetransfer",
+            "caseTransfer": {
+                "slug": "caseTransfer",
                 "icon": "SwapHorizontal",
-                "version": "1.2.0",
+                "version": "1.3.0",
                 "x-schema-org": "schema:Action",
                 "title": "Case transfer",
                 "description": "Hand-off of a case, to another organisation or to another team inside this one (initiate / accept / reject). One record shape answers where a case has been.",
@@ -10709,10 +10641,10 @@
                     }
                 }
             },
-            "bezwaaradviescommissie": {
-                "slug": "bezwaaradviescommissie",
+            "objectionAdvisoryCommittee": {
+                "slug": "objectionAdvisoryCommittee",
                 "icon": "AccountGroupOutline",
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "x-schema-org": "schema:GovernmentOrganization",
                 "title": "Objection Advisory Committee",
                 "description": "Independent advisory committee (BAC, VKK or VTH) that reviews objections under Awb Art. 7:13 and issues a written advice to the council. Long-lived configuration entity owned by the council; member independence is enforced per case at advice-request assignment.",
@@ -10866,7 +10798,7 @@
                     "committee": {
                         "type": "string",
                         "format": "uuid",
-                        "$ref": "bezwaaradviescommissie",
+                        "$ref": "objectionAdvisoryCommittee",
                         "description": "The assigned bezwaaradviescommissie",
                         "title": "Committee"
                     },
@@ -11282,9 +11214,10 @@
             "hearing": {
                 "slug": "hearing",
                 "icon": "AccountVoice",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Hearing",
+                "x-schema-org": "schema:Event",
                 "description": "Hoorgesprek (hearing) linked to a complaint: captures scheduling, participants, outcome, and video/calendar integration.",
                 "type": "object",
                 "required": [
@@ -11369,9 +11302,10 @@
             "complaintDisposition": {
                 "slug": "complaintDisposition",
                 "icon": "ClipboardCheckOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Complaint Disposition",
+                "x-schema-org": "schema:Answer",
                 "description": "Formal disposition (oordeel) recording how a complaint was resolved per Awb chapter 9.",
                 "type": "object",
                 "required": [
@@ -11456,9 +11390,10 @@
             "complaintCategory": {
                 "slug": "complaintCategory",
                 "icon": "TagOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Complaint Category",
+                "x-schema-org": "schema:DefinedTerm",
                 "description": "Configurable complaint category per tenant: defines default handler, SLA override, and routing for complaints.",
                 "type": "object",
                 "required": [
@@ -11501,9 +11436,10 @@
             "tenantConfiguration": {
                 "slug": "tenantConfiguration",
                 "icon": "Cog",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Tenant Configuration",
+                "x-schema-org": "schema:PropertyValue",
                 "description": "Per-tenant configuration: branding, locale, and feature flags. 1:1 with Tenant.",
                 "type": "object",
                 "required": [
@@ -11591,9 +11527,10 @@
             "tenantQuota": {
                 "slug": "tenantQuota",
                 "icon": "GaugeFull",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Tenant Quota",
+                "x-schema-org": "schema:QuantitativeValue",
                 "description": "Per-tenant quota: one row per quota type. Tracks limit, current usage, and enforcement policy.",
                 "type": "object",
                 "required": [
@@ -11659,9 +11596,10 @@
             "tenantUser": {
                 "slug": "tenantUser",
                 "icon": "AccountOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Tenant User",
+                "x-schema-org": "schema:OrganizationRole",
                 "description": "Per-tenant user membership: maps a Nextcloud user to a tenant with role + eHerkenning level.",
                 "type": "object",
                 "required": [
@@ -11719,9 +11657,10 @@
             "tenantMandate": {
                 "slug": "tenantMandate",
                 "icon": "FileSign",
-                "version": "1.1.0",
+                "version": "1.1.1",
                 "searchable": false,
                 "title": "Tenant Mandate",
+                "x-schema-org": "schema:Permit",
                 "description": "Signed mandate authorising a tenant to act on behalf of the issuing authority: backs ketenmachtiging (chain-mandate) flows.",
                 "type": "object",
                 "required": [
@@ -11797,10 +11736,11 @@
             "tenantBillingEvent": {
                 "slug": "tenantBillingEvent",
                 "icon": "CashRegister",
-                "version": "1.1.0",
+                "version": "1.1.1",
                 "searchable": false,
                 "x-insert-only": true,
                 "title": "Tenant Billing Event",
+                "x-schema-org": "schema:Invoice",
                 "description": "Insert-only billing event: every billable action emits one row. Consumed by shillinq for invoicing.",
                 "type": "object",
                 "required": [
@@ -12017,9 +11957,10 @@
             "supplierUser": {
                 "slug": "supplierUser",
                 "icon": "AccountOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Supplier User",
+                "x-schema-org": "schema:Person",
                 "description": "Supplier-side portal user: eHerkenning-authenticated person acting on behalf of a supplier.",
                 "type": "object",
                 "required": [
@@ -12104,8 +12045,9 @@
             "supplierTender": {
                 "slug": "supplierTender",
                 "icon": "FileDocumentMultiple",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "title": "Supplier Tender",
+                "x-schema-org": "schema:Offer",
                 "description": "Tender submitted by a supplier in response to a municipal procurement procedure.",
                 "type": "object",
                 "required": [
@@ -12182,8 +12124,9 @@
             "supplierContract": {
                 "slug": "supplierContract",
                 "icon": "FileSign",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "title": "Supplier Contract",
+                "x-schema-org": "schema:DigitalDocument",
                 "description": "Contract between the municipality and a supplier.",
                 "type": "object",
                 "required": [
@@ -12257,9 +12200,10 @@
             "caseSupplierInvoice": {
                 "slug": "caseSupplierInvoice",
                 "icon": "Receipt",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Supplier Invoice",
+                "x-schema-org": "schema:Invoice",
                 "description": "Invoice submitted by a supplier.",
                 "type": "object",
                 "required": [
@@ -12343,8 +12287,9 @@
             "caseBerichtenboxMessage": {
                 "slug": "caseBerichtenboxMessage",
                 "icon": "EmailOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "title": "Berichtenbox Message",
+                "x-schema-org": "schema:Message",
                 "description": "One letter a handler sent to a citizen's Berichtenbox through integriq digital post, and what became of it: sent, delivered, read, failed, or refused (an opt-out, a missing digital post account, a provider error). A refused send is recorded too, so the handler sees why nothing went out.",
                 "type": "object",
                 "required": [
@@ -12421,10 +12366,11 @@
             "supplierMessage": {
                 "slug": "supplierMessage",
                 "icon": "MessageText",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "x-insert-only": true,
                 "title": "Supplier Message",
+                "x-schema-org": "schema:Message",
                 "description": "Write-once message between municipality and supplier: immutable audit trail.",
                 "type": "object",
                 "required": [
@@ -12497,9 +12443,10 @@
             "supplierKpi": {
                 "slug": "supplierKpi",
                 "icon": "ChartLine",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Supplier KPI",
+                "x-schema-org": "schema:QuantitativeValue",
                 "description": "Per-period KPI snapshot for a supplier.",
                 "type": "object",
                 "required": [
@@ -12554,9 +12501,10 @@
             "tenantOnboardingTask": {
                 "slug": "tenantOnboardingTask",
                 "icon": "CheckboxMarkedCircleOutline",
-                "version": "1.1.0",
+                "version": "1.1.1",
                 "searchable": false,
                 "title": "Tenant Onboarding Task",
+                "x-schema-org": "schema:Action",
                 "description": "Frozen record of a tenant onboarding step as it was before the steps moved onto OpenRegister's task engine (remove-casetask task 7.1). New steps are engine tasks; a tenant's rows here are carried onto the engine the first time an admin opens its onboarding, and are kept as written.",
                 "type": "object",
                 "required": [
@@ -12618,10 +12566,11 @@
             "emailTemplate": {
                 "slug": "emailTemplate",
                 "icon": "EmailOutline",
-                "version": "1.2.1",
+                "version": "1.2.2",
                 "searchable": false,
                 "x-equivalent": "schema:DigitalDocument",
                 "title": "Email template",
+                "x-schema-org": "schema:EmailMessage",
                 "description": "Per-zaaktype email template with placeholder variables; version-bumped on edit (case-email-integration spec).",
                 "type": "object",
                 "required": [
@@ -12685,82 +12634,13 @@
                     }
                 }
             },
-            "adviceRequest": {
-                "slug": "adviceRequest",
-                "icon": "MessageTextOutline",
-                "version": "1.1.0",
-                "title": "Advice request",
-                "description": "A request for advice from an internal or external adviser on a specific case. Tracks the full lifecycle from open to received or cancelled.",
-                "type": "object",
-                "required": [
-                    "case",
-                    "requestedBy",
-                    "advisor",
-                    "deadline",
-                    "status",
-                    "question"
-                ],
-                "properties": {
-                    "case": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "case",
-                        "description": "The case for which advice is requested.",
-                        "title": "Case"
-                    },
-                    "requestedBy": {
-                        "type": "string",
-                        "description": "UID of the user who submitted the advice request.",
-                        "title": "Requested by"
-                    },
-                    "advisor": {
-                        "type": "string",
-                        "description": "Name or UID of the adviser (person, team, or external party) being consulted.",
-                        "title": "Advisor"
-                    },
-                    "deadline": {
-                        "type": "string",
-                        "format": "date",
-                        "description": "Date by which the advice must be received.",
-                        "title": "Deadline"
-                    },
-                    "status": {
-                        "type": "string",
-                        "enum": [
-                            "open",
-                            "reminded",
-                            "received",
-                            "overdue",
-                            "cancelled"
-                        ],
-                        "default": "open",
-                        "description": "Lifecycle status of the advice request.",
-                        "title": "Status"
-                    },
-                    "question": {
-                        "type": "string",
-                        "description": "The question(s) put to the adviser.",
-                        "title": "Question"
-                    },
-                    "adviceText": {
-                        "type": "string",
-                        "description": "The advice text returned by the adviser once received.",
-                        "title": "Advice Text"
-                    },
-                    "addedToFile": {
-                        "type": "boolean",
-                        "default": false,
-                        "description": "Whether the received advice has been added to the case dossier.",
-                        "title": "Added to File"
-                    }
-                }
-            },
             "checklistItem": {
                 "slug": "checklistItem",
                 "icon": "CheckboxOutline",
-                "version": "1.1.1",
+                "version": "1.1.2",
                 "searchable": false,
                 "title": "Checklist item",
+                "x-schema-org": "schema:Question",
                 "description": "A single question or observation point within an inspection checklist. Supports boolean, enum, text, and photo answer types.",
                 "type": "object",
                 "required": [
@@ -12807,9 +12687,10 @@
             "inspectionChecklist": {
                 "slug": "inspectionChecklist",
                 "icon": "ClipboardCheckOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Inspection Checklist",
+                "x-schema-org": "schema:HowTo",
                 "description": "Reusable checklist template defining the inspection items for a given case type. A versioned master form that inspection runs are based on.",
                 "type": "object",
                 "required": [
@@ -12862,8 +12743,9 @@
             "inspectionResult": {
                 "slug": "inspectionResult",
                 "icon": "ClipboardTextOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "title": "Inspection Result",
+                "x-schema-org": "schema:Report",
                 "description": "The completed outcome of a single inspection run: which checklist was used, who completed it, and the recorded answers.",
                 "type": "object",
                 "required": [
@@ -12928,9 +12810,10 @@
             "lhsMatrixCell": {
                 "slug": "lhsMatrixCell",
                 "icon": "TableLarge",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "LHS Matrix Cell",
+                "x-schema-org": "schema:Intangible",
                 "description": "A single cell in the Landelijk Handhavingsbeleid Stedenbouw (LHS) intervention matrix, mapping a behaviour row and consequence column to a recommended intervention step.",
                 "type": "object",
                 "required": [
@@ -12964,8 +12847,9 @@
             "caseCustody": {
                 "slug": "caseCustody",
                 "icon": "AccountSwitchOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "title": "Case custody",
+                "x-schema-org": "schema:OrganizationRole",
                 "description": "One period a case was held by one organisation unit. The chain of these records answers who held a case on a given day, which the audit trail cannot: the audit says what changed, and reading a sequence of diffs back into a holding is a reconstruction, not a record. Exactly one holding per case is open at a time, and a move closes the open one and opens the next in the same act, so the chain has no gap by construction.",
                 "type": "object",
                 "required": [
@@ -13026,8 +12910,9 @@
             "caseTakeover": {
                 "slug": "caseTakeover",
                 "icon": "HandBackRightOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "title": "Case takeover request",
+                "x-schema-org": "schema:AskAction",
                 "description": "A colleague asking the current holder for a case. A case nobody holds is claimed rather than requested; a case somebody holds needs that person's answer, because the holder knows something the asker does not. The answer is accept or refuse, a refusal carries a reason, and a request nobody answers escalates to the holding unit rather than expiring in silence.",
                 "type": "object",
                 "required": [
@@ -13152,14 +13037,14 @@
                     "appealDecision",
                     "mapLayer",
                     "case-location",
-                    "inspectieRapport",
-                    "handhavingsactie",
+                    "inspectionReport",
+                    "enforcementAction",
                     "lhsMatrix",
                     "lhsRecommendation",
-                    "inspectieChecklist",
+                    "inspectionChecklistForm",
                     "inspectionChecklistTemplate",
                     "inspectionChecklistRun",
-                    "adviesAanvraag",
+                    "adviceRequestRecord",
                     "complaint",
                     "hearing",
                     "complaintDisposition",
@@ -13180,19 +13065,17 @@
                     "caseBerichtenboxMessage",
                     "supplierKpi",
                     "emailTemplate",
-                    "adviceRequest",
-                    "adviceResponse",
                     "advisoryBody",
                     "aiAuditEntry",
                     "automaticAction",
                     "bacAdviceRequest",
-                    "beroep",
-                    "bezwaarDecision",
-                    "bezwaaradviescommissie",
+                    "appeal",
+                    "objectionDecision",
+                    "objectionAdvisoryCommittee",
                     "caseFederatedActivity",
                     "caseFederatedShare",
                     "caseShare",
-                    "casetransfer",
+                    "caseTransfer",
                     "caseCustody",
                     "caseTakeover",
                     "checklistItem",

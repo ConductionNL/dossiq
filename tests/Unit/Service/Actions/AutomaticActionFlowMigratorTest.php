@@ -263,7 +263,7 @@ class AutomaticActionFlowMigratorTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => $this->appValues[$key] ?? (($key === 'register') ? '17' : '115')
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		return new AutomaticActionFlowMigrator(
 			$settings,
 			$container,
@@ -280,8 +280,8 @@ class AutomaticActionFlowMigratorTest extends TestCase {
 					syntax: $syntax,
 					documents: new RetiredDocumentSteps(syntax: $syntax),
 					webhooks: new RetiredWebhookSteps(
-						dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
-						userSession: $this->createMock(originalClassName: IUserSession::class),
+						dispatcher: $this->createMock(IEventDispatcher::class),
+						userSession: $this->createMock(IUserSession::class),
 						syntax: $syntax
 					)
 				),
@@ -793,7 +793,7 @@ class AutomaticActionFlowMigratorTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'register') ? '17' : '115'
 		);
 		$syntax = new RetiredTemplateSyntax();
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$migrator = new AutomaticActionFlowMigrator(
 			$settings,
 			$container,
@@ -806,12 +806,12 @@ class AutomaticActionFlowMigratorTest extends TestCase {
 				translator: new RetiredNodeTranslator(
 					settingsService: $settings,
 					container: $container,
-					l10n: $this->createMock(originalClassName: IL10N::class),
+					l10n: $this->createMock(IL10N::class),
 					syntax: $syntax,
 					documents: new RetiredDocumentSteps(syntax: $syntax),
 					webhooks: new RetiredWebhookSteps(
-						dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
-						userSession: $this->createMock(originalClassName: IUserSession::class),
+						dispatcher: $this->createMock(IEventDispatcher::class),
+						userSession: $this->createMock(IUserSession::class),
 						syntax: $syntax
 					)
 				),

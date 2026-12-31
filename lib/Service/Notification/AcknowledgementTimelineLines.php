@@ -30,9 +30,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Notification;
 
 use OCA\Dossiq\Exception\NoticeNotSentException;
+use OCA\Dossiq\Kernel\Contracts\ContactMomentServiceInterface;
 use OCA\Dossiq\Service\CaseTypeAcknowledgement;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
+use Throwable;
 
 /**
  * Writes the acknowledgement's sent and not-sent lines on the case timeline.
@@ -46,9 +48,11 @@ final class AcknowledgementTimelineLines {
 	 * Constructor.
 	 *
 	 * @param CaseTimeline $timeline The one seam that writes a timeline entry.
+	 * @param ContactMomentServiceInterface|null $contactMoments Writes the receipt's contact moment, flagged automatic; none, none is written.
 	 */
 	public function __construct(
 		private readonly CaseTimeline $timeline,
+		private readonly ?ContactMomentServiceInterface $contactMoments = null,
 	) {
 	}//end __construct()
 
@@ -74,15 +78,81 @@ final class AcknowledgementTimelineLines {
 			caseId: $caseId,
 			kind: TimelineKinds::ACKNOWLEDGEMENT,
 			message: 'Ontvangstbevestiging verzonden',
-			fields: [
-				'channel' => (string)$met['channel'],
-				'recipient' => (string)$met['recipient'],
-				'template' => CaseTypeAcknowledgement::TEMPLATE,
-				'sentAt' => $met['sentAt'],
-			],
-			visibility: CaseTimeline::PUBLIC_ENTRY,
+			options: ['fields' => self::sentFields(met: $met), 'visibility' => CaseTimeline::PUBLIC_ENTRY],
 		);
+
+		$this->recordContactMoment(caseId: $caseId, met: $met);
 	}//end sent()
+
+	/**
+	 * The fields of the public line: the transport, the recipient, the
+	 * template and the transport's own moment.
+	 *
+	 * @param array<string, mixed> $met The met duty (`channel`, `recipient`, `sentAt`).
+	 *
+	 * @return array<string, mixed> The line's fields.
+	 */
+	private static function sentFields(array $met): array {
+		return [
+			'channel' => (string)$met['channel'],
+			'recipient' => (string)$met['recipient'],
+			'template' => CaseTypeAcknowledgement::TEMPLATE,
+			'sentAt' => $met['sentAt'],
+		];
+	}//end sentFields()
+
+	/**
+	 * Write the receipt's contact moment, flagged as sent by the system.
+	 *
+	 * The flag keeps it out of the contact log while the conversation still shows it. A failure
+	 * here never undoes the receipt, which already went out.
+	 *
+	 * @param string               $caseId The case UUID.
+	 * @param array<string, mixed> $met    The met duty.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contact-log-skips-automatic/spec.md
+	 */
+	private function recordContactMoment(string $caseId, array $met): void {
+		if ($this->contactMoments === null) {
+			return;
+		}
+
+		try {
+			$this->contactMoments->createContactMoment($this->receiptMoment(caseId: $caseId, met: $met));
+		} catch (Throwable) {
+			// The receipt is sent and on the timeline; a missing contact moment must not fail it.
+			return;
+		}
+	}//end recordContactMoment()
+
+	/**
+	 * The receipt's contact moment, flagged as sent by the system.
+	 *
+	 * @param string               $caseId The case UUID.
+	 * @param array<string, mixed> $met    The met duty.
+	 *
+	 * @return array<string, mixed> The contact moment fields.
+	 *
+	 * @spec openspec/specs/contact-log-skips-automatic/spec.md
+	 */
+	private function receiptMoment(string $caseId, array $met): array {
+		$channel = 'webformulier';
+		if ((string)$met['channel'] === RequesterNoticeSender::CHANNEL_EMAIL) {
+			$channel = 'email';
+		}
+
+		return [
+			'case' => $caseId,
+			'notificationChannel' => $channel,
+			'direction' => 'outbound',
+			'kccEmployeeId' => 'system',
+			'nature' => 'informatieverzoek',
+			'summary' => 'Ontvangstbevestiging verzonden',
+			'automatic' => true,
+		];
+	}//end receiptMoment()
 
 	/**
 	 * The internal line: the acknowledgement went out through no transport.
@@ -100,18 +170,30 @@ final class AcknowledgementTimelineLines {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function notSent(string $caseId, NoticeNotSentException $notice): void {
-		$delivery = $notice->getDelivery();
-		$code = $notice->getReasonCode();
-
 		$this->timeline->record(
-			caseId: $caseId, kind: TimelineKinds::ACKNOWLEDGEMENT, message: 'Ontvangstbevestiging niet verzonden',
-			fields: [
-				'template' => CaseTypeAcknowledgement::TEMPLATE,
-				'reasonCode' => $code,
-				'reason' => $notice->getMessage(),
-				'channelsTried' => count((array)($delivery['channelsTried'] ?? [])),
-			],
-			visibility: CaseTimeline::INTERNAL,
+			caseId: $caseId,
+			kind: TimelineKinds::ACKNOWLEDGEMENT,
+			message: 'Ontvangstbevestiging niet verzonden',
+			options: ['fields' => self::notSentFields(notice: $notice), 'visibility' => CaseTimeline::INTERNAL],
 		);
 	}//end notSent()
+
+	/**
+	 * The fields of the internal line: the template, why the sender refused
+	 * and how many channels it tried.
+	 *
+	 * @param NoticeNotSentException $notice What the sender answered.
+	 *
+	 * @return array<string, mixed> The line's fields.
+	 */
+	private static function notSentFields(NoticeNotSentException $notice): array {
+		$delivery = $notice->getDelivery();
+
+		return [
+			'template' => CaseTypeAcknowledgement::TEMPLATE,
+			'reasonCode' => $notice->getReasonCode(),
+			'reason' => $notice->getMessage(),
+			'channelsTried' => count((array)($delivery['channelsTried'] ?? [])),
+		];
+	}//end notSentFields()
 }//end class

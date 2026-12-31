@@ -68,9 +68,9 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 		 * @return void
 		 */
 		public function testARefusedShareAnswersAnErrorAndIsLogged(): void {
-			$shareManager = $this->createMock(originalClassName: IShareManager::class);
+			$shareManager = $this->createMock(IShareManager::class);
 			$shareManager->expects(self::never())->method('getSharesBy');
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(ContainerInterface::class);
 			$container->method('get')->willReturnCallback(
 				function (string $id) use ($shareManager) {
 					if ($id === EditShare::SHARING_HANDLER) {
@@ -80,17 +80,17 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 					return $shareManager;
 				}
 			);
-			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger = $this->createMock(LoggerInterface::class);
 			$logger->expects(self::once())->method('warning');
 
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('pieter');
-			$file = $this->createMock(originalClassName: File::class);
+			$file = $this->createMock(File::class);
 			$file->method('getId')->willReturn(42);
 
 			$response = (new EditShare(
-				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-				appManager: $this->createMock(originalClassName: IAppManager::class),
+				urlGenerator: $this->createMock(IURLGenerator::class),
+				appManager: $this->createMock(IAppManager::class),
 				container: $container,
 				logger: $logger,
 			))->share(user: $user, node: $file);
@@ -124,9 +124,9 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 					$this->grants[] = $grant;
 				}
 			};
-			$shareManager = $this->createMock(originalClassName: IShareManager::class);
+			$shareManager = $this->createMock(IShareManager::class);
 			$shareManager->method('getSharesBy')->willReturn([]);
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(ContainerInterface::class);
 			$container->method('get')->willReturnCallback(
 				function (string $id) use ($handler, $shareManager) {
 					if ($id === EditShare::SHARING_HANDLER) {
@@ -136,20 +136,20 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 					return $shareManager;
 				}
 			);
-			$urls = $this->createMock(originalClassName: IURLGenerator::class);
+			$urls = $this->createMock(IURLGenerator::class);
 			$urls->method('linkToRoute')->with('files.View.showFile', ['fileid' => 7])->willReturn('/index.php/f/7');
 
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('anna');
-			$file = $this->createMock(originalClassName: File::class);
+			$file = $this->createMock(File::class);
 			$file->method('getId')->willReturn(7);
 			$file->method('getMimetype')->willReturn('text/plain');
 
 			$response = (new EditShare(
 				urlGenerator: $urls,
-				appManager: $this->createMock(originalClassName: IAppManager::class),
+				appManager: $this->createMock(IAppManager::class),
 				container: $container,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			))->share(user: $user, node: $file);
 
 			self::assertSame(expected: ['fileId' => 7, 'url' => '/index.php/f/7'], actual: $response->getData());

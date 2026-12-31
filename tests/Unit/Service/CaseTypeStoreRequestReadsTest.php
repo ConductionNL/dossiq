@@ -34,20 +34,22 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the store's request reads.
  *
- * @covers \OCA\Dossiq\Service\CaseTypeStore
- * @covers \OCA\Dossiq\Listener\RequestReadsForgetListener
- * @covers \OCA\Dossiq\Service\Transitions\StatusTypeLookup
- * @uses \OCA\Dossiq\Service\CaseType\AlwaysAvailableActs
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\CaseTypeResolver
- * @uses \OCA\Dossiq\Service\CaseType\RowOrigins
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[CoversClass(\OCA\Dossiq\Listener\RequestReadsForgetListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusTypeLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\AlwaysAvailableActs::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\RowOrigins::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class CaseTypeStoreRequestReadsTest extends TestCase {
 
 	/**
@@ -131,7 +133,7 @@ class CaseTypeStoreRequestReadsTest extends TestCase {
 	 * @return SettingsService
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => (['register' => '42'][$key] ?? '65'));
 
@@ -178,7 +180,7 @@ class CaseTypeStoreRequestReadsTest extends TestCase {
 	 */
 	public function testAnObjectChangeDropsTheKeptReads(): void {
 		$store = $this->store();
-		$statusTypes = $this->createMock(originalClassName: StatusTypeLookupInterface::class);
+		$statusTypes = $this->createMock(StatusTypeLookupInterface::class);
 		$statusTypes->expects($this->once())->method('forget');
 		$listener = new RequestReadsForgetListener(store: $store, statusTypes: $statusTypes);
 		$store->readCaseType(caseTypeId: 'ct-1');
@@ -199,7 +201,7 @@ class CaseTypeStoreRequestReadsTest extends TestCase {
 	public function testAStatusTypeIsReadOncePerRequest(): void {
 		$lookup = new StatusTypeLookup(
 			settingsService: $this->settings(),
-			caseTypeResolver: $this->createMock(originalClassName: CaseTypeResolver::class)
+			caseTypeResolver: $this->createMock(CaseTypeResolver::class)
 		);
 
 		$this->assertSame(expected: $lookup->rowFor(statusTypeId: 'st-1'), actual: $lookup->rowFor(statusTypeId: 'st-1'));
@@ -234,6 +236,6 @@ class CaseTypeStoreRequestReadsTest extends TestCase {
 
 		$lookup->forget();
 		$lookup->rowsOf(caseTypeId: 'ct-1');
-		$this->assertGreaterThan(expected: $searches, actual: $this->objects->searches);
+		$this->assertGreaterThan($searches, actual: $this->objects->searches);
 	}//end testForgettingTheStatusTypesForgetsTheStoresReads()
 }//end class

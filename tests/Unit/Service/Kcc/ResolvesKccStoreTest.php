@@ -15,12 +15,13 @@ use OCA\Dossiq\Service\Kcc\ResolvesKccStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A configured store answers its three parts; a missing part refuses.
  *
- * @covers \OCA\Dossiq\Service\Kcc\ResolvesKccStore
  */
+#[CoversTrait(\OCA\Dossiq\Service\Kcc\ResolvesKccStore::class)]
 final class ResolvesKccStoreTest extends TestCase {
 
 	/**
@@ -32,7 +33,7 @@ final class ResolvesKccStoreTest extends TestCase {
 	 * @return object
 	 */
 	private function subject(?object $objectService, string $schema): object {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', 'reg'], ['callback_request_schema', '', $schema]]);
 

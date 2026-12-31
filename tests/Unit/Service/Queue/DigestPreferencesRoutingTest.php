@@ -52,7 +52,7 @@ class DigestPreferencesRoutingTest extends TestCase {
 	 * @return array{0: DigestPreferences, 1: NotificationRouting} The settings and the routing double.
 	 */
 	private function build(?bool $routed, bool $local = true, int $hour = 8): array {
-		$routing = $this->createMock(originalClassName: NotificationRouting::class);
+		$routing = $this->createMock(NotificationRouting::class);
 		$routing->method('digestEnabledFor')->willReturn($routed);
 		$decided = ['source' => 'group-default', 'scope' => 'global'];
 		if ($routed === null) {
@@ -61,7 +61,7 @@ class DigestPreferencesRoutingTest extends TestCase {
 
 		$routing->method('digestDecidedBy')->willReturn($decided);
 
-		$userConfig = $this->createMock(originalClassName: IUserConfig::class);
+		$userConfig = $this->createMock(IUserConfig::class);
 		$userConfig->method('getValueBool')->willReturn($local);
 		$userConfig->method('getValueInt')->willReturn($hour);
 		$userConfig->method('getValueString')->willReturn('');
@@ -123,6 +123,27 @@ class DigestPreferencesRoutingTest extends TestCase {
 	}//end testTheLocalValueAnswersWhenNothingRoutes()
 
 	/**
+	 * A routed value whose deciding layer cannot be named keeps the local source and scope.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 */
+	public function testARoutedValueWithoutADecidingLayerKeepsTheLocalSource(): void {
+		$routing = $this->createMock(NotificationRouting::class);
+		$routing->method('digestEnabledFor')->willReturn(false);
+		$routing->method('digestDecidedBy')->willReturn(null);
+		$userConfig = $this->createMock(IUserConfig::class);
+		$userConfig->method('getValueBool')->willReturn(true);
+		$userConfig->method('getValueInt')->willReturn(8);
+
+		$read = (new DigestPreferences(userConfig: $userConfig, routing: $routing, logger: new NullLogger()))->forUser(userId: 'alice');
+
+		$this->assertFalse(condition: $read['enabled']);
+		$this->assertSame(expected: ['dossiq', 'global'], actual: [$read['source'], $read['scope']]);
+	}//end testARoutedValueWithoutADecidingLayerKeepsTheLocalSource()
+
+	/**
 	 * The deciding layer travels with the value.
 	 *
 	 * @return void
@@ -138,6 +159,29 @@ class DigestPreferencesRoutingTest extends TestCase {
 			message: 'The screen has to be able to say why the switch reads the way it does.'
 		);
 	}//end testTheDecidingLayerTravelsWithTheValue()
+
+	/**
+	 * The scope of the deciding layer travels with the value too.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 */
+	public function testTheDecidingScopeTravelsWithTheValue(): void {
+		$routing = $this->createMock(NotificationRouting::class);
+		$routing->method('digestEnabledFor')->willReturn(false);
+		$routing->method('digestDecidedBy')->willReturn(['source' => 'group-default', 'scope' => 'team']);
+		$userConfig = $this->createMock(IUserConfig::class);
+		$userConfig->method('getValueBool')->willReturn(true);
+		$userConfig->method('getValueInt')->willReturn(8);
+		$settings = new DigestPreferences(userConfig: $userConfig, routing: $routing, logger: new NullLogger());
+
+		$this->assertSame(
+			expected: 'team',
+			actual: $settings->forUser(userId: 'alice')['scope'],
+			message: 'A team default has to read as the team\'s, not as a global one.'
+		);
+	}//end testTheDecidingScopeTravelsWithTheValue()
 
 	/**
 	 * The background job is answered by the same precedence as the screen.

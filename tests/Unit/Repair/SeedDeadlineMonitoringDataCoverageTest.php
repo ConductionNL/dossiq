@@ -28,14 +28,14 @@ use OCA\Dossiq\Kernel\Contracts\DeadlineMonitoringSeedDataInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\SeedDeadlineMonitoringData;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\SeedDeadlineMonitoringData
- * @uses   \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
- */
+#[CoversClass(\OCA\Dossiq\Repair\SeedDeadlineMonitoringData::class)]
+#[UsesTrait(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
 class SeedDeadlineMonitoringDataCoverageTest extends TestCase {
 
 	/**
@@ -45,9 +45,9 @@ class SeedDeadlineMonitoringDataCoverageTest extends TestCase {
 	 */
 	public function testName(): void {
 		$step = new SeedDeadlineMonitoringData(
-			seedService: $this->createMock(originalClassName: DeadlineMonitoringSeedDataInterface::class),
-			settingsService: $this->createMock(originalClassName: SettingsServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			seedService: $this->createMock(DeadlineMonitoringSeedDataInterface::class),
+			settingsService: $this->createMock(SettingsServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: 'Seed demo TermijnDefinities for Dossiq termijnbewaking', actual: $step->getName());
@@ -59,14 +59,14 @@ class SeedDeadlineMonitoringDataCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterItSkips(): void {
-		$seed = $this->createMock(originalClassName: DeadlineMonitoringSeedDataInterface::class);
+		$seed = $this->createMock(DeadlineMonitoringSeedDataInterface::class);
 		$seed->expects($this->never())->method('seed');
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn(false);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with('OpenRegister is not available. Skipping termijnbewaking seed.');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		(new SeedDeadlineMonitoringData(seedService: $seed, settingsService: $settings, logger: $logger))->run(output: $output);
 	}//end testWithoutOpenRegisterItSkips()
 
@@ -76,14 +76,14 @@ class SeedDeadlineMonitoringDataCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingSeedIsReported(): void {
-		$seed = $this->createMock(originalClassName: DeadlineMonitoringSeedDataInterface::class);
+		$seed = $this->createMock(DeadlineMonitoringSeedDataInterface::class);
 		$seed->method('seed')->willThrowException(new RuntimeException('schema missing'));
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn(true);
 		$settings->method('getObjectService')->willReturn(null);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with('Could not seed termijnbewaking data: schema missing');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with('Dossiq termijnbewaking seed failed', ['exception' => 'schema missing']);
 

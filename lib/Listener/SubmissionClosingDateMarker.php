@@ -46,6 +46,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\Dossiq\Service\Support\ReferenceId;
+use OCA\Dossiq\Support\CaseFieldValue;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -190,33 +191,6 @@ class SubmissionClosingDateMarker implements IEventListener {
 			return null;
 		}
 
-		return $this->dates->toCalendarDateOrNull(value: $this->valueOf(case: $case, field: $field));
+		return $this->dates->toCalendarDateOrNull(value: (new CaseFieldValue())->valueOf(case: $case, field: $field));
 	}//end closingDayOf()
-
-	/**
-	 * The field's value on the case, or in its answered properties.
-	 *
-	 * @param array<string, mixed> $case  The case.
-	 * @param string               $field The field name.
-	 *
-	 * @return mixed The value, or null.
-	 */
-	private function valueOf(array $case, string $field): mixed {
-		if (isset($case[$field]) === true) {
-			return $case[$field];
-		}
-
-		$entries = ($case['properties'] ?? null);
-		if (is_array($entries) === false) {
-			return null;
-		}
-
-		foreach ($entries as $entry) {
-			if (is_array($entry) === true && (string)($entry['name'] ?? '') === $field) {
-				return ($entry['value'] ?? null);
-			}
-		}
-
-		return null;
-	}//end valueOf()
 }//end class

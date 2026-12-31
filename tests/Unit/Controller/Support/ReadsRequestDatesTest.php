@@ -26,12 +26,12 @@ use OCA\Dossiq\Controller\Support\ReadsJsonRequests;
 use OCA\Dossiq\Controller\Support\ReadsRequestDates;
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\ReadsRequestDates
- * @uses \OCA\Dossiq\Controller\Support\ReadsJsonRequests
- */
+#[CoversTrait(\OCA\Dossiq\Controller\Support\ReadsRequestDates::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\ReadsJsonRequests::class)]
 class ReadsRequestDatesTest extends TestCase {
 
 	/**

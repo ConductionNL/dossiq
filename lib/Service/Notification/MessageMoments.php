@@ -81,27 +81,55 @@ final class MessageMoments {
 	 */
 	public function reached(array $after, array $before, callable $isFinal): array {
 		$moments = [];
-		$status = $this->idOf(value: ($after['status'] ?? null));
-		if ($before !== [] && $status !== '' && $status !== $this->idOf(value: ($before['status'] ?? null))) {
-			$entered = $after['currentStatusEnteredAt'] ?? '';
-			$occurrence = $status;
-			if (is_scalar($entered) === true && (string)$entered !== '') {
-				$occurrence .= '@' . (string)$entered;
-			}
-
-			$moments[] = ['moment' => self::STATUS_CHANGED, 'occurrence' => $occurrence];
+		$status = $this->changedStatus(after: $after, before: $before);
+		if ($status !== '') {
+			$moments[] = ['moment' => self::STATUS_CHANGED, 'occurrence' => $this->statusOccurrence(after: $after, status: $status)];
 		}
 
 		foreach ($this->newDecisions(after: $after, before: $before) as $decision) {
 			$moments[] = ['moment' => self::DECISION_MADE, 'occurrence' => $decision];
 		}
 
-		if ($moments !== [] && $moments[0]['moment'] === self::STATUS_CHANGED && $isFinal($status) === true) {
+		if ($status !== '' && $isFinal($status) === true) {
 			$moments[] = ['moment' => self::CASE_CLOSED, 'occurrence' => ''];
 		}
 
 		return $moments;
 	}//end reached()
+
+	/**
+	 * The status the save moved the case to, or '' when it did not move (or the case is new).
+	 *
+	 * @param array<string, mixed> $after  The case after the save.
+	 * @param array<string, mixed> $before The case before it ([] when unknown).
+	 *
+	 * @return string The new status id, or ''.
+	 */
+	private function changedStatus(array $after, array $before): string {
+		$status = $this->idOf(value: ($after['status'] ?? null));
+		if ($before === [] || $status === $this->idOf(value: ($before['status'] ?? null))) {
+			return '';
+		}
+
+		return $status;
+	}//end changedStatus()
+
+	/**
+	 * The occurrence of a status change: the status, and when the case entered it if known.
+	 *
+	 * @param array<string, mixed> $after  The case after the save.
+	 * @param string               $status The status it moved to.
+	 *
+	 * @return string `<status>` or `<status>@<entered at>`.
+	 */
+	private function statusOccurrence(array $after, string $status): string {
+		$entered = ($after['currentStatusEnteredAt'] ?? '');
+		if (is_scalar($entered) === true && (string)$entered !== '') {
+			return $status . '@' . (string)$entered;
+		}
+
+		return $status;
+	}//end statusOccurrence()
 
 	/**
 	 * The decisions on the case after the save that were not on it before.

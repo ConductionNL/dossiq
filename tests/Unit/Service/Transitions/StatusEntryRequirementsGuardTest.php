@@ -28,6 +28,8 @@ use OCA\Dossiq\Service\Transitions\StatusEntryRequirementsGuard;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCA\Dossiq\Tests\Support\SiblingOpenRegister;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -111,15 +113,14 @@ class StatusEntryRequirementsGuardTest extends TestCase {
 	 * OpenRegister's autoloader stays registered once required, so this runs
 	 * in a process of its own.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testTheEvaluatorReadsTheCaseAsTheFilterDoes(): void {
 		require_once SiblingOpenRegister::path(relative: 'vendor/autoload.php');
 		require_once SiblingOpenRegister::path(relative: 'lib/Service/Flow/FlowExpression.php');
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn(value: new \OCA\OpenRegister\Service\Flow\FlowExpression());
 		$evaluator = new CaseConditionEvaluator(container: $container);
 		$condition = ['>' => [['var' => 'json.bouwkosten'], 100000]];

@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\Access\CaseFieldRoleProjector;
 use OCA\Dossiq\Service\Access\CaseTeamAccessProjector;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,9 +33,8 @@ use RuntimeException;
 /**
  * The order of the import and reconciliation calls, what each reports, and
  * how an absent OpenRegister or a failing step is handled.
- *
- * @covers \OCA\Dossiq\Repair\InitializeSettings
  */
+#[CoversClass(\OCA\Dossiq\Repair\InitializeSettings::class)]
 final class InitializeSettingsStepTest extends TestCase {
 	/** @var array<int, array{0: string, 1: string}> */
 	private array $out = [];
@@ -59,7 +59,7 @@ final class InitializeSettingsStepTest extends TestCase {
 	 * @param LoggerInterface|null   $logger       The logger, a silent one when null.
 	 */
 	private function initialise(bool $openRegister, array|RuntimeException $import, bool $fieldRoles = false, bool $teamAccess = false, ?LoggerInterface $logger = null): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn($openRegister);
 		$settings->method('loadConfiguration')->willReturnCallback(
 			function (bool $force) use ($import): array {
@@ -91,14 +91,14 @@ final class InitializeSettingsStepTest extends TestCase {
 				return $this->clearances;
 			}
 		);
-		$roles = $this->createMock(originalClassName: CaseFieldRoleProjector::class);
+		$roles = $this->createMock(CaseFieldRoleProjector::class);
 		$roles->method('reapply')->willReturnCallback(
 			function () use ($fieldRoles): bool {
 				$this->calls[] = 'roles';
 				return $fieldRoles;
 			}
 		);
-		$teams = $this->createMock(originalClassName: CaseTeamAccessProjector::class);
+		$teams = $this->createMock(CaseTeamAccessProjector::class);
 		$teams->method('reapply')->willReturnCallback(
 			function () use ($teamAccess): bool {
 				$this->calls[] = 'teams';
@@ -106,11 +106,11 @@ final class InitializeSettingsStepTest extends TestCase {
 			}
 		);
 		if ($logger === null) {
-			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger = $this->createMock(LoggerInterface::class);
 			$logger->expects($this->never())->method('error');
 		}
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(
 				function (string $line) use ($level): void {
@@ -158,7 +158,7 @@ final class InitializeSettingsStepTest extends TestCase {
 	}//end testAFailedImportStillReconcilesAndWarns()
 
 	public function testAThrowingImportStopsTheRestAndIsLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Dossiq initialization failed', ['exception' => 'register locked']);
 
 		$this->initialise(openRegister: true, import: new RuntimeException('register locked'), logger: $logger);
@@ -168,7 +168,7 @@ final class InitializeSettingsStepTest extends TestCase {
 	}//end testAThrowingImportStopsTheRestAndIsLogged()
 
 	public function testWithoutOpenRegisterNothingIsImported(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('Dossiq: OpenRegister not available, skipping register initialization');
 
 		$this->initialise(openRegister: false, import: ['success' => true], logger: $logger);

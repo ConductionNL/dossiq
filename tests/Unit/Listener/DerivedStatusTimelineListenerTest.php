@@ -39,6 +39,8 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -46,18 +48,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Unit tests for the post-persist derived-status timeline writer.
- *
- * @covers \OCA\Dossiq\Listener\DerivedStatusTimelineListener
- *
- * @uses \OCA\Dossiq\Service\Status\DerivedStatusJournal
- * @uses \OCA\Dossiq\Service\Timeline\TimelineKinds
- * @uses \OCA\Dossiq\Service\Transitions\StatusTypeLookup
- * @uses \OCA\Dossiq\Service\CaseTypeResolver
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
  */
+#[CoversClass(\OCA\Dossiq\Listener\DerivedStatusTimelineListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\DerivedStatusJournal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\TimelineKinds::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusTypeLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\StatusDisplayName::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 class DerivedStatusTimelineListenerTest extends TestCase {
 
 	/**
@@ -111,10 +111,11 @@ class DerivedStatusTimelineListenerTest extends TestCase {
 				string $caseId,
 				string $kind,
 				string $message,
-				array $fields = [],
-				string $visibility = 'internal',
-				array $relatedCaseIds = [],
+					array $options = [],
 			): string {
+					$fields         = $options['fields'] ?? [];
+					$visibility     = $options['visibility'] ?? 'internal';
+					$relatedCaseIds = $options['relatedCaseIds'] ?? [];
 				$this->seen = compact('caseId', 'kind', 'message', 'fields', 'visibility');
 				$this->writes++;
 

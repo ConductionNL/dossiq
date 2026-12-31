@@ -69,7 +69,7 @@ class EngineTimerCallsTest extends TestCase {
 			$engine = $this->engine;
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->with(TermTimerServiceInterface::ENGINE_CLASS)->willReturn($engine);
 
 		return new EngineTimerCalls(settingsService: $settings, logger: ($logger ?? new NullLogger()));
@@ -86,6 +86,21 @@ class EngineTimerCallsTest extends TestCase {
 		$this->assertSame(expected: 'timer-1', actual: $uuid);
 		$this->assertSame(expected: ['purpose' => 'due'], actual: $this->engine->calls['arm'][0]['config']);
 	}//end testArmingAnswersTheEnginesUuid()
+
+	/**
+	 * An armed timer is logged with its term kind, instance and uuid.
+	 *
+	 * @return void
+	 */
+	public function testAnArmedTimerIsLoggedWithItsTerm(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			$this->anything(),
+			['kind' => 'beslistermijn', 'instance' => 'ti-1', 'timer' => 'timer-1']
+		);
+
+		$this->calls(logger: $logger)->arm(config: [], term: ['kind' => 'beslistermijn', 'instance' => 'ti-1']);
+	}//end testAnArmedTimerIsLoggedWithItsTerm()
 
 	/**
 	 * Suspend, resume, extend and cancel reach the engine with what they were given.
@@ -133,7 +148,7 @@ class EngineTimerCallsTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnAbsentEngineIsLoggedOnceNamingIt(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains('timer engine unavailable'),
 			['engine' => TermTimerServiceInterface::ENGINE_CLASS]
@@ -153,7 +168,7 @@ class EngineTimerCallsTest extends TestCase {
 	 */
 	public function testARefusingEngineIsLoggedAndAnsweredAsNothingDone(): void {
 		$this->engine->refuse = true;
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->exactly(count: 5))->method('warning');
 		$calls = $this->calls(logger: $logger);
 

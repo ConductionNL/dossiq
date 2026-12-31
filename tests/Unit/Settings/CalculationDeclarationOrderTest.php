@@ -66,7 +66,7 @@ class CalculationDeclarationOrderTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $checked);
+		$this->assertGreaterThan(0, actual: $checked);
 		$this->assertSame(expected: [], actual: $late);
 	}//end testACalculationIsDeclaredAfterTheCalculationsItReads()
 
@@ -82,8 +82,8 @@ class CalculationDeclarationOrderTest extends TestCase {
 
 		$names = array_keys($merged['components']['schemas']['publicationNotice']['configuration']['x-openregister-calculations']);
 		$open = array_search('materialChangeOpen', $names, true);
-		$this->assertLessThan(expected: $open, actual: array_search('isMaterialChange', $names, true));
-		$this->assertLessThan(expected: $open, actual: array_search('materialChangeSummary', $names, true));
+		$this->assertLessThan($open, actual: array_search('isMaterialChange', $names, true));
+		$this->assertLessThan($open, actual: array_search('materialChangeSummary', $names, true));
 	}//end testMaterialChangeOpenFollowsIsMaterialChange()
 
 	/**

@@ -31,20 +31,22 @@ namespace OCA\Dossiq\Tests\Unit\Service\Lifecycle;
 use Error;
 use OCA\Dossiq\Service\CaseLifecycleService;
 use OCA\Dossiq\Service\Lifecycle\CaseJournal;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both read the same journal from the same case.
  *
- * @covers \OCA\Dossiq\Service\CaseLifecycleService
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseJournal
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\RowList
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseLifecycleService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 class CaseJournalReadingCopiesTest extends TestCase {
 	/**
 	 * Both readers, crossed with every kind of stored journal.
@@ -90,10 +92,9 @@ class CaseJournalReadingCopiesTest extends TestCase {
 	 * @param array<string, mixed>     $case     The case.
 	 * @param array<int, array<mixed>> $expected The entries.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheJournalGivesTheExpectedEntries(string $reader, array $case, array $expected): void {
 		self::assertSame(expected: $expected, actual: $this->read(reader: $reader, case: $case));
 	}//end testTheJournalGivesTheExpectedEntries()
@@ -103,10 +104,9 @@ class CaseJournalReadingCopiesTest extends TestCase {
 	 *
 	 * @param string $reader The reader, as Class::method.
 	 *
-	 * @dataProvider readers
-	 *
 	 * @return void
 	 */
+	#[DataProvider('readers')]
 	public function testAnObjectJournalFailsTheStringConversion(string $reader): void {
 		$this->expectException(exception: Error::class);
 		$this->read(reader: $reader, case: ['activity' => new stdClass()]);

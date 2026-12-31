@@ -1,9 +1,10 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The DqCaseType boards draw the case type's domain (VTH) as a teal pill.
  */
+
 import { describe, expect, it } from 'vitest'
 import simple from '../../src/menu-layout.simple.json'
 

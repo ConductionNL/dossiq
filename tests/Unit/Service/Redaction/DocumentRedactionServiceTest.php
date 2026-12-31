@@ -53,36 +53,36 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Redaction\DocumentRedactionService
- * @covers \OCA\Dossiq\Service\Redaction\RedactedCopyRecorder
- * @covers \OCA\Dossiq\Service\Redaction\RedactionEntities
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
- * @uses \OCA\Dossiq\Review\DocumentText
- * @uses \OCA\Dossiq\Review\OutstandingDocuments
- * @uses \OCA\Dossiq\Service\FilinqRedactionClient
- * @uses \OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader
- * @uses \OCA\Dossiq\Service\Redaction\AnonymisationAssist
- * @uses \OCA\Dossiq\Service\Redaction\RulesFloorProposal
- * @uses \OCA\Dossiq\Review\DocumentAssessments
- * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
- * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Redaction\FilinqRedaction
- * @uses \OCA\Dossiq\Service\Redaction\RedactedUpload
- * @uses \OCA\Dossiq\Service\Redaction\RedactionRun
- * @uses \OCA\Dossiq\Service\DisclosureAssessmentLocation
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
- * @uses \OCA\Dossiq\Service\Redaction\RedactionOriginal
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Redaction\DocumentRedactionService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Redaction\RedactedCopyRecorder::class)]
+#[CoversClass(\OCA\Dossiq\Service\Redaction\RedactionEntities::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentText::class)]
+#[UsesClass(\OCA\Dossiq\Review\OutstandingDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Service\FilinqRedactionClient::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\AnonymisationAssist::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RulesFloorProposal::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
+#[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\PartlyPublicRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\FilinqRedaction::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RedactedUpload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RedactionRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\DisclosureAssessmentLocation::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentBatchWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RedactionOriginal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DocumentRedactionServiceTest extends TestCase {
 
 	/**
@@ -112,6 +112,13 @@ class DocumentRedactionServiceTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private array $stored = [];
+
+	/**
+	 * The spans the deterministic rules floor finds.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $ruleSpans = [];
 
 	/**
 	 * Seed a case with one partly public and one public document.
@@ -180,7 +187,7 @@ class DocumentRedactionServiceTest extends TestCase {
 			]
 		);
 		$ai = $this->createMock(AiService::class);
-		$ai->method('detectDeterministicPiiSpans')->willReturn([]);
+		$ai->method('detectDeterministicPiiSpans')->willReturnCallback(fn (): array => $this->ruleSpans);
 
 		$rootFolder = $this->rootFolder();
 		$assessments = new DocumentAssessments(settingsService: $settings, userSession: $session, logger: new NullLogger());
@@ -198,7 +205,7 @@ class DocumentRedactionServiceTest extends TestCase {
 			text: new DocumentText(container: $this->extraction(), logger: new NullLogger()),
 			originals: new RedactionOriginal(
 				documents: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $rootFolder, logger: new NullLogger()),
-				zgw: $this->createMock(originalClassName: ZgwDocumentService::class),
+				zgw: $this->createMock(ZgwDocumentService::class),
 				l10n: new SourceL10n(),
 			),
 			copies: new RedactedCopyRecorder(store: new DocumentRecordStore(settingsService: $settings), rootFolder: $rootFolder),
@@ -250,7 +257,7 @@ class DocumentRedactionServiceTest extends TestCase {
 	private function fileService(): object {
 		$stored = &$this->stored;
 
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getId')->willReturn(7001);
 
 		return new class($stored, $file) {
@@ -302,7 +309,7 @@ class DocumentRedactionServiceTest extends TestCase {
 					return [];
 				}
 
-				$file = $this->createMock(originalClassName: File::class);
+				$file = $this->createMock(File::class);
 				$file->method('getId')->willReturn($id);
 				$file->method('getName')->willReturn($files[$id]);
 				$file->method('getSize')->willReturn(1234);
@@ -357,6 +364,28 @@ class DocumentRedactionServiceTest extends TestCase {
 		self::assertSame($entities, $this->assessment()['redaction']['entities']);
 		self::assertArrayNotHasKey('checkedBy', $this->assessment()['redaction']);
 	}//end testDetectMergesFilinqAndHermiqAndStoresAnUncheckedList()
+
+	/**
+	 * Sending a document for redaction stores filinq's entities, the rules floor's spans and
+	 * Hermiq's spans together, unchecked, on the assessment.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md
+	 */
+	public function testTheRulesFloorSpansAreStoredWithFilinqsAndHermiqs(): void {
+		$this->ruleSpans = [['start' => 8, 'end' => 13, 'category' => 'name']];
+
+		$detected = $this->service()->detect(caseId: 'case-1', documentRef: 'doc-1', userId: 'pjansen');
+
+		$stored = $this->assessment()['redaction'];
+		self::assertSame(expected: $detected['redaction']['entities'], actual: $stored['entities']);
+		self::assertSame(
+			expected: ['Sanne de Vries' => 'filinq', '06 1234 5678' => 'filinq', 'Sanne' => 'rule', 'P. Jansen' => 'hermiq'],
+			actual: array_column(array: $stored['entities'], column_key: 'source', index_key: 'value')
+		);
+		self::assertArrayNotHasKey(key: 'checkedBy', array: $stored, message: 'the list is stored unchecked');
+	}//end testTheRulesFloorSpansAreStoredWithFilinqsAndHermiqs()
 
 	/**
 	 * A public document is not redacted, and nothing is written.
@@ -426,6 +455,38 @@ class DocumentRedactionServiceTest extends TestCase {
 		self::assertSame('pjansen', $assessment['redaction']['redactedBy']);
 		self::assertSame('regex', $assessment['redaction']['detectionBackend']);
 	}//end testACheckedListIsRedactedAndTheCopyRecorded()
+
+	/**
+	 * The redacted copy is a document of the case beside the original, which stays as it was.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md
+	 */
+	public function testTheOriginalIsPreservedBesideTheCopy(): void {
+		$original = $this->register->row(schema: 'informatieobject', uuid: 'doc-1');
+		$service = $this->service();
+		$detected = $service->detect(caseId: 'case-1', documentRef: 'doc-1', userId: 'pjansen');
+		$service->check(caseId: 'case-1', documentRef: 'doc-1', entities: $detected['redaction']['entities'], userId: 'pjansen');
+
+		$copyId = $service->redact(caseId: 'case-1', documentRef: 'doc-1', userId: 'pjansen')['redactedDocumentRef'];
+
+		self::assertNotSame(expected: 'doc-1', actual: $copyId, message: 'the copy is a document of its own');
+		self::assertSame(
+			expected: $original,
+			actual: $this->register->row(schema: 'informatieobject', uuid: 'doc-1'),
+			message: 'the original record is unchanged'
+		);
+		$joined = array_map(
+			static fn (array $join): string => (string)$join['informatieobject'],
+			array_filter(
+				array: $this->register->all(schema: 'zaakinformatieobject'),
+				callback: static fn (array $join): bool => $join['case'] === 'case-1'
+			)
+		);
+		self::assertContains(needle: 'doc-1', haystack: $joined, message: 'the original stays on the case');
+		self::assertContains(needle: $copyId, haystack: $joined, message: 'the copy is on the case');
+	}//end testTheOriginalIsPreservedBesideTheCopy()
 
 	/**
 	 * A copy the case folder's listener already recorded is used, not recorded twice.

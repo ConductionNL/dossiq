@@ -35,14 +35,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Covers the branches SubstitutionServiceTest leaves out.
  *
- * @covers \OCA\Dossiq\Service\SubstitutionService
- *
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\SubstitutionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SubstitutionServiceCoverageTest extends TestCase {
 
 	/**
@@ -58,7 +59,7 @@ class SubstitutionServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -69,19 +70,19 @@ class SubstitutionServiceCoverageTest extends TestCase {
 	 * @return SubstitutionService
 	 */
 	private function makeService(?object $objectService): SubstitutionService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => 'dossiq', 'substitution_schema' => 'substitution'][$key] ?? ''
 		);
-		$leave = $this->createMock(originalClassName: HumaniqLeaveReader::class);
+		$leave = $this->createMock(HumaniqLeaveReader::class);
 		$leave->method('approvedLeaveCovering')->willReturn(null);
 
 		return new SubstitutionService(
 			settingsService: $settings,
 			logger: $this->logger,
-			validator: $this->createMock(originalClassName: SubstitutionValidator::class),
-			workResolver: $this->createMock(originalClassName: SubstitutedWorkResolver::class),
+			validator: $this->createMock(SubstitutionValidator::class),
+			workResolver: $this->createMock(SubstitutedWorkResolver::class),
 			leaveReader: $leave
 		);
 	}//end makeService()
@@ -92,7 +93,7 @@ class SubstitutionServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testRevokeUnknownReturnsNull(): void {
-		$os = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		$os = $this->createMock(SubstitutionObjectServiceStub::class);
 		$os->method('find')->willReturn(null);
 		$os->expects($this->never())->method('updateObject');
 
@@ -116,7 +117,7 @@ class SubstitutionServiceCoverageTest extends TestCase {
 				return ['id' => 'sub-1', 'status' => 'revoked', 'fromEntity' => true];
 			}//end jsonSerialize()
 		};
-		$os = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		$os = $this->createMock(SubstitutionObjectServiceStub::class);
 		$os->method('find')->willReturn(['id' => 'sub-1', 'status' => 'active']);
 		$os->expects($this->once())->method('updateObject')
 			->with('sub-1', ['id' => 'sub-1', 'status' => 'revoked'])
@@ -146,7 +147,7 @@ class SubstitutionServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testBlankUserHasNoActiveSubstitutions(): void {
-		$os = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		$os = $this->createMock(SubstitutionObjectServiceStub::class);
 		$os->expects($this->never())->method('searchObjectsBySlug');
 
 		$this->assertSame(expected: [], actual: $this->makeService(objectService: $os)->getActiveSubstitutionsFor('   '));
@@ -170,7 +171,7 @@ class SubstitutionServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testExpiredRowWithoutIdIsNotPersisted(): void {
-		$os = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		$os = $this->createMock(SubstitutionObjectServiceStub::class);
 		$os->method('searchObjectsBySlug')->willReturn(
 			[['substitute' => 'marieke', 'absentee' => 'jan', 'status' => 'active', 'startDate' => '2026-07-01', 'endDate' => '2026-07-05']]
 		);
@@ -188,7 +189,7 @@ class SubstitutionServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailedLazyEndIsLogged(): void {
-		$os = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		$os = $this->createMock(SubstitutionObjectServiceStub::class);
 		$os->method('searchObjectsBySlug')->willReturn(
 			[['uuid' => 'sub-9', 'substitute' => 'marieke', 'absentee' => 'jan', 'status' => 'active', 'startDate' => '2026-07-01', 'endDate' => '2026-07-05']]
 		);

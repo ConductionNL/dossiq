@@ -62,24 +62,24 @@ class HouseholdCasesControllerTest extends TestCase {
 	 * @return array{0: HouseholdCasesController, 1: HouseholdCases}
 	 */
 	private function controller(bool $sensitive = true, bool $readable = true, string $ground = '', ?CitizenLookupGuard $guard = null): array {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnMap([['ground', '', $ground]]);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('fatma');
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
-		$session = $this->createMock(originalClassName: ISession::class);
+		$session = $this->createMock(ISession::class);
 		$session->method('get')->willReturnCallback(fn (string $key): mixed => ($this->sessionData[$key] ?? null));
 		$session->method('set')->willReturnCallback(function (string $key, mixed $value): void {
 			$this->sessionData[$key] = $value;
 		});
-		$caseAccess = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$caseAccess = $this->createMock(CaseAccessQuestion::class);
 		$caseAccess->method('allowsRead')->willReturn($readable);
 		if ($guard === null) {
-			$guard = $this->createMock(originalClassName: CitizenLookupGuard::class);
+			$guard = $this->createMock(CitizenLookupGuard::class);
 			$guard->method('maySeeSensitiveFields')->willReturn($sensitive);
 		}
-		$household = $this->createMock(originalClassName: HouseholdCases::class);
+		$household = $this->createMock(HouseholdCases::class);
 		$household->method('readCase')->willReturn(['id' => 'case-1', 'gezinsplanId' => 'plan-1']);
 		$household->method('householdBsns')->willReturn(['111222333']);
 
@@ -118,7 +118,7 @@ class HouseholdCasesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdministratorOutsideTheSensitiveGroupIsRefused(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(true);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $group): bool => $group === 'admin'

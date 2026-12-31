@@ -26,14 +26,14 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Portal\OverviewWords;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A timeline that cannot be read costs the history, not the page; a column that is not a field is left alone.
- *
- * @covers \OCA\Dossiq\Portal\OverviewWords
  */
+#[CoversClass(\OCA\Dossiq\Portal\OverviewWords::class)]
 class OverviewWordsCoverageTest extends TestCase {
 
 	/**
@@ -42,7 +42,7 @@ class OverviewWordsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableTimelineAnswersNoEntries(): void {
-		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
+		$timeline = $this->createMock(CaseTimelineInterface::class);
 		$timeline->expects($this->once())
 			->method('publicEntries')
 			->with('case-1')

@@ -29,18 +29,18 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
-/**
- * @covers \OCA\Dossiq\Controller\ZrcController
- * @covers \OCA\Dossiq\Controller\Support\ZrcRelatedCases
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
- * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
- */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcRelatedCases::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcWriteParts::class)]
 class ZrcRelatedCasesTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -121,8 +121,8 @@ class ZrcRelatedCasesTest extends TestCase {
 			caseRelationService: $service,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end controller()
@@ -137,7 +137,7 @@ class ZrcRelatedCasesTest extends TestCase {
 	 * @return mixed
 	 */
 	private function call(ZrcController $controller, string $method, array $args): mixed {
-		if (in_array($method, ['enrichCasesListRelevanteAndereCases', 'applyInboundRelevanteAndereCases'], true) === true) {
+		if (in_array($method, ['enrichCaseRelevanteAndereCases', 'enrichCasesListRelevanteAndereCases', 'applyInboundRelevanteAndereCases'], true) === true) {
 			// The controller now calls these on its related-cases helper straight away (method-decomposition 8gt).
 			return $this->call(controller: $controller, method: 'caseParts', args: [])->relatedCases()->$method(...$args);
 		}
@@ -186,6 +186,25 @@ class ZrcRelatedCasesTest extends TestCase {
 		$this->assertSame([strtoupper(self::UUID_A), 'plain-id', self::UUID_B], $this->listed);
 		$this->assertSame(2, $this->baseUrls);
 	}//end testOutboundRelationsNameTheirTargetsByUrl()
+
+	/**
+	 * A case without peer relations answers `relevanteAndereZaken` as an empty list, neither omitted nor null.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md#scenario-empty-relations-map-to-an-empty-array
+	 */
+	public function testACaseWithoutRelationsAnswersAnEmptyList(): void {
+		$controller = $this->controller(relations: [self::UUID_A => [['caseId' => 't', 'aardRelatie' => 'vervolg']]]);
+
+		$response = new JSONResponse(['uuid' => self::UUID_B, 'identificatie' => 'ZAAK-1']);
+		$this->call($controller, 'enrichCaseRelevanteAndereCases', ['response' => $response]);
+
+		$data = $response->getData();
+		$this->assertArrayHasKey('relevanteAndereZaken', $data);
+		$this->assertSame([], $data['relevanteAndereZaken']);
+		$this->assertSame('ZAAK-1', $data['identificatie']);
+	}//end testACaseWithoutRelationsAnswersAnEmptyList()
 
 	/**
 	 * A list response gets the relations on every result that is an object, and anything else is left alone.

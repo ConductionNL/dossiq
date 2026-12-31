@@ -32,6 +32,8 @@ use OCA\Dossiq\Service\ZgwBrcRulesService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The ObjectService shape the BRC rules call with named arguments.
@@ -47,17 +49,16 @@ interface BrcObjectServiceStub {
 /**
  * Characterisation tests for the BRC rules.
  *
- * @covers \OCA\Dossiq\Service\ZgwBrcRulesService
- * @covers \OCA\Dossiq\Service\ZgwRulesBase
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- *
- * @uses \OCA\Dossiq\Service\FieldValidator
- * @uses \OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules
- * @uses \OCA\Dossiq\Service\Zgw\BrcImmutabilityRules
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwBrcRulesService::class)]
+#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BrcImmutabilityRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
 class ZgwBrcRulesServiceTest extends TestCase {
 
 	private const CASE_UUID = '10000000-1111-2222-3333-444455556666';
@@ -154,6 +155,26 @@ class ZgwBrcRulesServiceTest extends TestCase {
 		);
 
 	}//end createBesluit()
+
+	/**
+	 * A create without a besluittype, or with an empty one, is refused as required (BRC 1.1.0).
+	 *
+	 * @return void
+	 */
+	public function testACreateWithoutBesluittypeIsRefusedAsRequired(): void {
+		foreach ([[], ['besluittype' => ''], ['besluittype' => null]] as $body) {
+			foreach ([null, $this->caseWorld(besluittype: [])] as $objects) {
+				$result = $this->buildService(objects: $objects)->rulesBesluitenCreate(body: $body + ['zaak' => 'https://zaken.example.com/zaken/'.self::CASE_UUID]);
+
+				$this->assertFalse($result['valid']);
+				$this->assertSame(400, $result['status']);
+				$this->assertSame(
+					[['name' => 'besluittype', 'code' => 'required', 'reason' => 'Dit veld is vereist.']],
+					$result['invalidParams']
+				);
+			}
+		}
+	}//end testACreateWithoutBesluittypeIsRefusedAsRequired()
 
 	/**
 	 * Brc-007: the besluittype listing the zaak's zaaktype passes.

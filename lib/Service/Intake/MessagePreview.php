@@ -107,18 +107,7 @@ class MessagePreview {
 		}
 
 		if (str_starts_with($type, 'multipart/') === true) {
-			if ($depth >= self::MAX_DEPTH) {
-				return $found;
-			}
-
-			foreach ($this->children(body: $part['body'], type: $part['headers']['content-type']) as $child) {
-				[$headers, $body] = $this->split(part: $child);
-				$inner = $this->walk(part: ['headers' => $headers, 'body' => $body], depth: ($depth + 1));
-				$found['texts'] = array_merge($found['texts'], $inner['texts']);
-				$found['attachments'] = array_merge($found['attachments'], $inner['attachments']);
-			}
-
-			return $found;
+			return $this->walkChildren(part: $part, depth: $depth);
 		}
 
 		if (str_starts_with($type, 'text/plain') === true) {
@@ -127,6 +116,31 @@ class MessagePreview {
 
 		return $found;
 	}//end walk()
+
+	/**
+	 * The texts and attachment names of a multipart part's children, walked
+	 * one level deeper; nothing past MAX_DEPTH.
+	 *
+	 * @param array{headers: array<string, string>, body: string} $part  The multipart part.
+	 * @param int                                                 $depth Its depth.
+	 *
+	 * @return array{texts: array<int, string>, attachments: array<int, string>}
+	 */
+	private function walkChildren(array $part, int $depth): array {
+		$found = ['texts' => [], 'attachments' => []];
+		if ($depth >= self::MAX_DEPTH) {
+			return $found;
+		}
+
+		foreach ($this->children(body: $part['body'], type: $part['headers']['content-type']) as $child) {
+			[$headers, $body] = $this->split(part: $child);
+			$inner = $this->walk(part: ['headers' => $headers, 'body' => $body], depth: ($depth + 1));
+			$found['texts'] = array_merge($found['texts'], $inner['texts']);
+			$found['attachments'] = array_merge($found['attachments'], $inner['attachments']);
+		}
+
+		return $found;
+	}//end walkChildren()
 
 	/**
 	 * Split a part into its headers (lower-case names, folded lines joined) and its body.
@@ -145,18 +159,27 @@ class MessagePreview {
 			$body = substr($normalised, ($cut + 2));
 		}
 
+		return [$this->headersOf(head: $head), $body];
+	}//end split()
+
+	/**
+	 * The headers of a part's head: lower-case names, folded lines joined.
+	 *
+	 * @param string $head The head, newline-normalised.
+	 *
+	 * @return array<string, string>
+	 */
+	private function headersOf(string $head): array {
 		$headers = [];
 		foreach (explode("\n", (string)preg_replace('/\n[ \t]+/', ' ', $head)) as $line) {
 			$colon = strpos($line, ':');
-			if ($colon === false) {
-				continue;
+			if ($colon !== false) {
+				$headers[strtolower(trim(substr($line, 0, $colon)))] = trim(substr($line, ($colon + 1)));
 			}
-
-			$headers[strtolower(trim(substr($line, 0, $colon)))] = trim(substr($line, ($colon + 1)));
 		}
 
-		return [$headers, $body];
-	}//end split()
+		return $headers;
+	}//end headersOf()
 
 	/**
 	 * The parts of a multipart body.
@@ -204,7 +227,17 @@ class MessagePreview {
 			return '';
 		}
 
-		$name = trim($match[1]);
+		return $this->decodedName(name: trim($match[1]));
+	}//end filename()
+
+	/**
+	 * A file name with its RFC 2231 or RFC 2047 encoding undone.
+	 *
+	 * @param string $name The name as the header carries it.
+	 *
+	 * @return string
+	 */
+	private function decodedName(string $name): string {
 		if (preg_match("/^[\w-]+''(.*)$/", $name, $encoded) === 1) {
 			$name = rawurldecode($encoded[1]);
 		}
@@ -215,7 +248,7 @@ class MessagePreview {
 		}
 
 		return $decoded;
-	}//end filename()
+	}//end decodedName()
 
 	/**
 	 * A text body in plain characters.

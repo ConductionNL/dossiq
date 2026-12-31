@@ -44,13 +44,12 @@ use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseSharingService
- *
- * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShares
- * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShareRecord
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseSharingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\CaseLinkShares::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\CaseLinkShareRecord::class)]
 class CaseShareMintRollsBackTest extends TestCase {
 
 	/**
@@ -144,9 +143,11 @@ class CaseShareMintRollsBackTest extends TestCase {
 			);
 
 		$result = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: 'Inzage',
-			createdBy: 'alice',
+			request: [
+				'caseId' => 'case-1',
+				'label' => 'Inzage',
+				'createdBy' => 'alice',
+			]
 		);
 
 		$this->assertSame(4711, $revoked['link']['id']);
@@ -168,9 +169,11 @@ class CaseShareMintRollsBackTest extends TestCase {
 		$this->linkShares->method('revokeMinted')->willReturn([4711]);
 
 		$result = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: 'Inzage',
-			createdBy: 'alice',
+			request: [
+				'caseId' => 'case-1',
+				'label' => 'Inzage',
+				'createdBy' => 'alice',
+			]
 		);
 
 		$this->assertSame([4711], $result['linksNotRevoked']);
@@ -191,9 +194,11 @@ class CaseShareMintRollsBackTest extends TestCase {
 		$this->linkShares->expects($this->never())->method('revokeMinted');
 
 		$result = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: 'Inzage',
-			createdBy: 'alice',
+			request: [
+				'caseId' => 'case-1',
+				'label' => 'Inzage',
+				'createdBy' => 'alice',
+			]
 		);
 
 		$this->assertSame('https://example.test/s/anchor', $result['url']);

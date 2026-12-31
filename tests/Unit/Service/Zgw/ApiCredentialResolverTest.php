@@ -43,10 +43,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\ApiCredentialResolver
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ApiCredentialResolver::class)]
 class ApiCredentialResolverTest extends TestCase {
 
 	private const FINGERPRINT = 'ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12';
@@ -202,8 +201,8 @@ class ApiCredentialResolverTest extends TestCase {
 			ipFactory: $this->ipFactory(),
 			userManager: $users,
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			container: $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
+			container: $this->createMock(\Psr\Container\ContainerInterface::class),
 			consumerMapper: $mapper,
 		);
 	}

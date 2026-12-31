@@ -37,14 +37,15 @@ use OCA\Dossiq\Portal\PortalSubmissionLedger;
 use OCA\Dossiq\Portal\PortalWooAnswer;
 use OCA\Dossiq\Portal\ResidentQuestionTask;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Portal\PortalContractRegistrar
- * @covers \OCA\Dossiq\Portal\PortalResidentActsContractRegistrar
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalContractRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalResidentActsContractRegistrar::class)]
 class PortalContractRegistrarTest extends TestCase {
 
 	/**
@@ -106,7 +107,7 @@ class PortalContractRegistrarTest extends TestCase {
 	 */
 	private function aliasesOf(PortalContractRegistrar|PortalResidentActsContractRegistrar $registrar): array {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->any())->method(constraint: 'registerServiceAlias')->willReturnCallback(
 			callback: function (string $alias, string $target) use (&$aliases): void {
 				$aliases[] = [$alias, $target];

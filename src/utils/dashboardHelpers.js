@@ -25,13 +25,13 @@ function todayString() {
 /**
  * Compute dashboard KPI values from raw data arrays.
  *
- * @param {object[]} openCases Cases with non-final status
- * @param {object[]} completedCases Cases completed this month
- * @param {object[]} myTasks Tasks assigned to current user (available/active)
+ * @param {{openCases: object[], completedCases: object[], myTasks: object[]}} data Cases with
+ *   non-final status, cases completed this month, and the tasks assigned to the current user
+ *   (available/active).
  * @return {object} KPI values
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-dashboard/tasks.md
  */
-export function computeKpis(openCases, completedCases, myTasks) {
+export function computeKpis({ openCases, completedCases, myTasks }) {
 	const today = todayString()
 
 	return {
@@ -239,13 +239,13 @@ function activityEntry(entry, c) {
 /**
  * Merge cases and tasks into unified My Work items, sorted by priority then deadline.
  *
- * @param {object[]} cases Cases assigned to current user (non-final)
- * @param {object[]} tasks Tasks assigned to current user (available/active)
+ * @param {{cases: object[], tasks: object[]}} work Cases (non-final) and tasks (available/active)
+ *   assigned to the current user.
  * @param {number} limit Max items to return
  * @return {Array<{ type, id, title, reference, deadline, daysText, isOverdue, priority }>}
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-dashboard/tasks.md
  */
-export function getMyWorkItems(cases, tasks, limit = 5) {
+export function getMyWorkItems({ cases, tasks }, limit = 5) {
 	const items = [...cases.map(caseWorkItem), ...tasks.map(taskWorkItem)]
 
 	items.sort(byPriorityThenDeadline)

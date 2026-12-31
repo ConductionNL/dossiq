@@ -40,15 +40,15 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests that a caller unrelated to the case cannot download its dossier.
- *
- * @covers \OCA\Dossiq\Controller\CaseDocumentsDownloadController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentsDownloadController::class)]
 class CaseDocumentsDownloadControllerGuardTest extends TestCase {
 	/**
 	 * @var DossierZipExporter|MockObject
@@ -106,8 +106,9 @@ class CaseDocumentsDownloadControllerGuardTest extends TestCase {
 	}//end controller()
 
 	/**
-	 * A caller who is neither assignee nor admin is refused, and no document is
-	 * even collected — the refusal precedes every read.
+	 * A caller who is neither assignee nor admin is refused with 404 and the body of a
+	 * case that does not exist, so the answer does not reveal the case exists, and no
+	 * document is even collected — the refusal precedes every read.
 	 *
 	 * @return void
 	 */
@@ -119,7 +120,8 @@ class CaseDocumentsDownloadControllerGuardTest extends TestCase {
 		$response = $this->controller()->downloadZip('someone-elses-case');
 
 		$this->assertInstanceOf(JSONResponse::class, $response);
-		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Case not found'], $response->getData());
 	}//end testCallerWithoutCaseAccessIsRefusedBeforeAnyDocumentIsRead()
 
 	/**

@@ -31,13 +31,13 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for dropping the kept rights rows.
- *
- * @covers \OCA\Dossiq\Listener\CaseTypeRightsSourcesListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeRightsSourcesListener::class)]
 class CaseTypeRightsSourcesListenerTest extends TestCase {
 
 	/**
@@ -48,7 +48,7 @@ class CaseTypeRightsSourcesListenerTest extends TestCase {
 	 * @return CaseTypeRightsSourcesListener
 	 */
 	private function listener(CaseTypeRightsRowsCache $cache): CaseTypeRightsSourcesListener {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['case_type_schema' => '65', 'organisatie_rol_schema' => '210'][$key] ?? ''
 		);
@@ -76,7 +76,7 @@ class CaseTypeRightsSourcesListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASourceChangeDropsTheRows(): void {
-		$cache = $this->createMock(originalClassName: CaseTypeRightsRowsCache::class);
+		$cache = $this->createMock(CaseTypeRightsRowsCache::class);
 		$cache->expects($this->exactly(count: 3))->method('forget');
 		$listener = $this->listener(cache: $cache);
 
@@ -91,7 +91,7 @@ class CaseTypeRightsSourcesListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyOtherChangeLeavesTheRows(): void {
-		$cache = $this->createMock(originalClassName: CaseTypeRightsRowsCache::class);
+		$cache = $this->createMock(CaseTypeRightsRowsCache::class);
 		$cache->expects($this->never())->method('forget');
 		$listener = $this->listener(cache: $cache);
 

@@ -49,7 +49,7 @@ trait MakesStatusDeclarations {
 	 * @return StatusDeclarations
 	 */
 	private function undeclaredStatuses(): StatusDeclarations {
-		$declarations = $this->createMock(originalClassName: StatusDeclarations::class);
+		$declarations = $this->createMock(StatusDeclarations::class);
 		$declarations->method('panelFor')->willReturn(
 			[
 				'waitingOn' => 'us',

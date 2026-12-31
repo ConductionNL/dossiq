@@ -35,18 +35,18 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Pins the answer and the service calls of each term-instance route, reached through routes.php.
- *
- * @covers \OCA\Dossiq\Controller\TermijnController
- * @covers \OCA\Dossiq\Controller\DeadlineInstanceLegacyPathController
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Tests\Support\PhpInputStream
  */
+#[CoversClass(\OCA\Dossiq\Controller\TermijnController::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class TermijnRoutesGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MatchesGoldenFiles;
@@ -115,9 +115,8 @@ class TermijnRoutesGoldenTest extends TestCase {
 	 * @param string $body     The request body.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testTheRouteAnswersAsRecorded(string $address, string $scenario, string $body): void {
 		$routeName = self::termRoutes()[$address];
 		[$controllerName, $method] = explode('#', $routeName);
@@ -192,7 +191,7 @@ class TermijnRoutesGoldenTest extends TestCase {
 			return ['id' => 'inst-1', 'answeredBy' => $method];
 		};
 
-		$term = $this->createMock(originalClassName: TermService::class);
+		$term = $this->createMock(TermService::class);
 		foreach (['createTermijnInstance', 'getTermijnInstance', 'markTermijnCompleted'] as $method) {
 			$term->method($method)->willReturnCallback(fn (...$args) => $answer('term', $method, $args));
 		}

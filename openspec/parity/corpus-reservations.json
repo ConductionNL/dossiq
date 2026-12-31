@@ -268,7 +268,7 @@
 			"openzaak": "unread",
 			"spec": [
 				"openspec/specs/multi-tenancy",
-				"openspec/specs/tenant-crud-lifecycle",
+				"openspec/specs/tenant-organisation-boundary",
 				"openspec/specs/tenant-lifecycle",
 				"openspec/specs/tenant-quotas",
 				"openspec/specs/tenant-billing",

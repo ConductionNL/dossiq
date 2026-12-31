@@ -1,4 +1,4 @@
-/**
+/*!
  * The parties on a case, in their roles, and what their indicators refuse.
  *
  * 🔴 EVERY LINE BELOW IS A READ, AND IT READS OPENREGISTER DIRECTLY. The party
@@ -35,6 +35,7 @@
  *
  * @spec openspec/specs/roles-decisions/spec.md
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { CASE_REGISTER, CASE_SCHEMA } from './caseAccessApi.js'
@@ -85,14 +86,32 @@ export async function resolvePartyByAddress(address) {
 			generateUrl('/apps/openregister/api/parties/resolve'),
 			{ params: { address: value } },
 		)
-		if (!data || typeof data !== 'object') {
-			return null
-		}
-		// The endpoint answers the party itself; an instance that answers a
-		// wrapper is read through `party` rather than guessed at.
-		const party = data.party || data
-		return party && (party.id || party['@self']?.id || party.uuid) ? party : null
+		return partyOf(data)
 	} catch {
 		return null
 	}
+}
+
+/**
+ * The party an answer holds, or null when the answer holds none.
+ *
+ * The endpoint answers the party itself; an instance that answers a wrapper is
+ * read through `party` rather than guessed at.
+ *
+ * @param {unknown} data The response body.
+ * @return {object|null} The party, if it has an id.
+ */
+function partyOf(data) {
+	const party = data?.party || data
+	return holdsPartyId(party) ? party : null
+}
+
+/**
+ * Whether a value is a party record carrying an id, in any of the three places one is kept.
+ *
+ * @param {unknown} party The candidate record.
+ * @return {boolean} True when it is an object with an id.
+ */
+function holdsPartyId(party) {
+	return Boolean(party) && typeof party === 'object' && Boolean(party.id || party['@self']?.id || party.uuid)
 }

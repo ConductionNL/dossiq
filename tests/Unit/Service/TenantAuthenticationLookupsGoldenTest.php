@@ -36,15 +36,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden tests for TenantAuthenticationService's lookups.
  *
- * @covers \OCA\Dossiq\Service\TenantAuthenticationService
- * @uses \OCA\Dossiq\Service\Tenant\MandateMatrix
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- * @uses \OCA\Dossiq\Service\Tenant\TenantMembershipCache
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantAuthenticationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\MandateMatrix::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\TenantMembershipCache::class)]
 class TenantAuthenticationLookupsGoldenTest extends TestCase {
 
 	/**
@@ -138,7 +140,7 @@ class TenantAuthenticationLookupsGoldenTest extends TestCase {
 	 */
 	private function memberships(): TenantMembershipCache {
 		$store = &$this->kept;
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturnCallback(static function (string $key) use (&$store) {
 			return ($store[$key] ?? null);
 		});
@@ -150,7 +152,7 @@ class TenantAuthenticationLookupsGoldenTest extends TestCase {
 			unset($store[$key]);
 			return true;
 		});
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
 
 		return new TenantMembershipCache(cacheFactory: $factory);

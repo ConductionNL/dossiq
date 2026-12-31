@@ -35,7 +35,7 @@ class DependencyAppsTest extends TestCase {
 	 * @return array<string, array<string, mixed>> The rows by product name.
 	 */
 	private function rows(array $installed): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			static fn (string $appId): bool => in_array($appId, $installed, true)
 		);

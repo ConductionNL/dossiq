@@ -26,18 +26,20 @@ use OCA\Dossiq\Tests\Support\EntityAnsweringRegister;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RecordingAuditTrailMapper;
 use OCA\Dossiq\Disclosure\DisclosureReportReadLog;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A throughput read is written on the audit trail of each case it counted, or refused.
  *
- * @covers \OCA\Dossiq\Disclosure\DisclosureReportReadLog
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportReadLog::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 class DisclosureReportReadLogTest extends TestCase {
 
 	/**
@@ -61,7 +63,7 @@ class DisclosureReportReadLogTest extends TestCase {
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)
 		);
 
-		return new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end readLog()
 
 	/**

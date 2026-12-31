@@ -34,15 +34,16 @@ use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\AppFramework\Http;
 use OCP\ICacheFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for SubmissionMadeOnce.
- *
- * @covers \OCA\Dossiq\Controller\Support\SubmissionMadeOnce
- * @uses \OCA\Dossiq\Portal\PortalSubmissionLedger
- * @uses \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\SubmissionMadeOnce::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalSubmissionLedger::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
 final class SubmissionMadeOnceTest extends TestCase {
 
 	/**
@@ -56,9 +57,9 @@ final class SubmissionMadeOnceTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutALedgerEverySendOpensACase(): void {
-		$intake = $this->createMock(originalClassName: DisclosureRequestIntakeInterface::class);
+		$intake = $this->createMock(DisclosureRequestIntakeInterface::class);
 		$intake->expects($this->exactly(count: 2))->method('start')->willReturn(['caseId' => 'case-1']);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn(self::KEY);
 		$once = new SubmissionMadeOnce(intake: $intake);
 
@@ -74,10 +75,10 @@ final class SubmissionMadeOnceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAResendGetsTheFirstAnswerBack(): void {
-		$intake = $this->createMock(originalClassName: DisclosureRequestIntakeInterface::class);
+		$intake = $this->createMock(DisclosureRequestIntakeInterface::class);
 		$intake->expects($this->once())->method('start')->willReturn(['caseId' => 'case-1']);
 		$once = $this->overALedger(intake: $intake);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn(' ' . self::KEY . ' ');
 		$key = $once->key(request: $request);
 
@@ -96,7 +97,7 @@ final class SubmissionMadeOnceTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedSendLetsItsKeyGo(): void {
-		$intake = $this->createMock(originalClassName: DisclosureRequestIntakeInterface::class);
+		$intake = $this->createMock(DisclosureRequestIntakeInterface::class);
 		$intake->method('start')->willThrowException(
 			new DisclosureRequestRefused(reason: DisclosureRequestRefused::INVALID, detail: 'Fill in the subject.', field: 'onderwerp')
 		);
@@ -123,7 +124,7 @@ final class SubmissionMadeOnceTest extends TestCase {
 	 * @return SubmissionMadeOnce
 	 */
 	private function overALedger(DisclosureRequestIntakeInterface $intake): SubmissionMadeOnce {
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn(new InMemoryMemcache());
 
 		return new SubmissionMadeOnce(intake: $intake, ledger: new PortalSubmissionLedger(cacheFactory: $factory));

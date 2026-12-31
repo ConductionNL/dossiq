@@ -40,14 +40,16 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\Form\FormDestination;
 use OCA\Dossiq\Tests\Support\SchemaRow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unbound mappings and unreadable schemas.
  *
- * @covers \OCA\Dossiq\Service\Intake\IntakeFormBindingCheck
- * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBinding
- * @uses   \OCA\Dossiq\Service\Intake\IntakeRequirements
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFormBindingCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeFormBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeRequirements::class)]
 class IntakeFormBindingCheckMappingTest extends TestCase {
 
 	/**
@@ -99,7 +101,7 @@ class IntakeFormBindingCheckMappingTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['case_schema' => $schemaId][$key] ?? $default)
 		);
@@ -113,7 +115,7 @@ class IntakeFormBindingCheckMappingTest extends TestCase {
 			}
 		);
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		return new IntakeFormBindingCheck($settings, new IntakeFormBinding(), $this->logger);
 	}//end check()

@@ -29,12 +29,13 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A caller without a uid, or whose group check fails, sees no sensitive fields; rows that are not records pass through.
  *
- * @covers \OCA\Dossiq\Service\CitizenLookupGuard
  */
+#[CoversClass(\OCA\Dossiq\Service\CitizenLookupGuard::class)]
 class CitizenLookupGuardCoverageTest extends TestCase {
 
 	/**
@@ -45,7 +46,7 @@ class CitizenLookupGuardCoverageTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function user(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;
@@ -57,7 +58,7 @@ class CitizenLookupGuardCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUserWithoutAUidSeesNothingSensitive(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->expects($this->never())->method('isInGroup');
 
 		self::assertFalse(condition: (new CitizenLookupGuard(groupManager: $groups))->maySeeSensitiveFields(user: $this->user(uid: '')));
@@ -69,7 +70,7 @@ class CitizenLookupGuardCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingGroupCheckRedacts(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willThrowException(new RuntimeException('LDAP down'));
 		$guard = new CitizenLookupGuard(groupManager: $groups);
 

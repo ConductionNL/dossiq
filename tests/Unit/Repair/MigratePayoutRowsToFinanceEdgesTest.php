@@ -29,17 +29,17 @@ use OCA\Dossiq\Repair\MigratePayoutRowsToFinance;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\MigratePayoutRowsToFinance
- *
- * @uses \OCA\Dossiq\Repair\PayoutRowStore
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Repair\MigratePayoutRowsToFinance::class)]
+#[UsesClass(\OCA\Dossiq\Repair\PayoutRowStore::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class MigratePayoutRowsToFinanceEdgesTest extends TestCase {
 
 	/**
@@ -111,7 +111,7 @@ final class MigratePayoutRowsToFinanceEdgesTest extends TestCase {
 		LoggerInterface $logger,
 		string $schema = 'dwangsomUitbetaling'
 	): MigratePayoutRowsToFinance {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -130,15 +130,15 @@ final class MigratePayoutRowsToFinanceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAPayoutSchemaNothingHappens(): void {
-		$payouts = $this->createMock(originalClassName: PayoutServiceInterface::class);
+		$payouts = $this->createMock(PayoutServiceInterface::class);
 		$payouts->expects($this->never())->method('raiseRowInFinance');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->never())->method('info');
 
 		$this->step(
 			store: $this->store(rows: []),
 			payouts: $payouts,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			schema: ''
 		)->run($output);
 	}//end testWithoutAPayoutSchemaNothingHappens()
@@ -149,14 +149,14 @@ final class MigratePayoutRowsToFinanceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableRowsAreLoggedAndNothingIsRaised(): void {
-		$payouts = $this->createMock(originalClassName: PayoutServiceInterface::class);
+		$payouts = $this->createMock(PayoutServiceInterface::class);
 		$payouts->expects($this->never())->method('raiseRowInFinance');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: the payout rows could not be read for the move to finance',
 			['error' => 'payout table is locked']
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->never())->method('info');
 
 		$this->step(store: $this->store(rows: null), payouts: $payouts, logger: $logger)->run($output);
@@ -177,7 +177,7 @@ final class MigratePayoutRowsToFinanceEdgesTest extends TestCase {
 		];
 		$store = $this->store(rows: $rows);
 
-		$payouts = $this->createMock(originalClassName: PayoutServiceInterface::class);
+		$payouts = $this->createMock(PayoutServiceInterface::class);
 		$payouts->expects($this->exactly(count: 3))->method('raiseRowInFinance')->willReturnCallback(
 			static function (array $row, array $history): array {
 				return match ($row['id']) {
@@ -188,12 +188,12 @@ final class MigratePayoutRowsToFinanceEdgesTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: the finance app refused penalty payout {reference}; it stays for the next run',
 			['reference' => 'DWS-REF-0001', 'error' => 'no account holder']
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('Handed 1 penalty payout(s) to the finance app.');
 
 		$this->step(store: $store, payouts: $payouts, logger: $logger)->run($output);
@@ -211,8 +211,8 @@ final class MigratePayoutRowsToFinanceEdgesTest extends TestCase {
 			expected: 'Hand the penalty payouts dossiq kept to the finance app',
 			actual: $this->step(
 				store: null,
-				payouts: $this->createMock(originalClassName: PayoutServiceInterface::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				payouts: $this->createMock(PayoutServiceInterface::class),
+				logger: $this->createMock(LoggerInterface::class)
 			)->getName()
 		);
 	}//end testTheStepNamesItself()

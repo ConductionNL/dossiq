@@ -17,11 +17,11 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DocumentListingLabelsTest extends TestCase {
 
 	/** @var object The stub object service, counting its searches. */
@@ -60,7 +60,7 @@ class DocumentListingLabelsTest extends TestCase {
 			'register' => 'dossiq',
 			'dossier_informatieobjecttype_schema' => 'informatieobjecttype',
 		];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
@@ -129,7 +129,7 @@ class DocumentListingLabelsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutACatalogueTypesReadAsStored(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturn('');
 
 		$rows = (new DocumentListingLabels(settingsService: $settings))->label(documents: [['informatieobjecttype' => 'Besluit']]);
@@ -144,7 +144,7 @@ class DocumentListingLabelsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterTheListingFails(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('informatieobjecttype');
 

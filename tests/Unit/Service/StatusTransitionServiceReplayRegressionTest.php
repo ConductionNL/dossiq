@@ -49,6 +49,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Minimal OpenRegister ObjectService shape used by StatusTransitionService.
@@ -63,31 +65,30 @@ interface ReplayObjectServiceStub {
 /**
  * Regression tests for StatusTransitionService::replay().
  *
- * @covers \OCA\Dossiq\Service\Transitions\CaseStatusPanel
- * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
- * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
- * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
- * @uses \OCA\Dossiq\Service\Transitions\CaseMoveLedger
- * @uses \OCA\Dossiq\Service\Archival\ArchivalBaseDateResolver
- * @uses \OCA\Dossiq\Service\Archival\ArchivalNominationDeriver
- * @uses \OCA\Dossiq\Service\CaseTypeResolver
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- *
- * @uses \OCA\Dossiq\Service\Transitions\CaseResultWriter
- * @uses \OCA\Dossiq\Service\Transitions\CaseStatusStore
- * @uses \OCA\Dossiq\Service\Transitions\TransitionAuthorizer
- * @uses \OCA\Dossiq\Service\Transitions\StatusTypeLookup
- * @uses \OCA\Dossiq\Service\Transitions\OfferedTransitions
- * @uses   \OCA\Dossiq\Service\Transitions\TransitionSpecReader
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
- * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
- * @uses \OCA\Dossiq\Service\Transitions\ActingUser
- * @uses \OCA\Dossiq\Service\Transitions\FreeFormMove
- * @uses \OCA\Dossiq\Service\Transitions\GuardedMove
- * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusPanel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionAsk::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionStep::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseMoveLedger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Archival\ArchivalBaseDateResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Archival\ArchivalNominationDeriver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseResultWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionAuthorizer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusTypeLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\OfferedTransitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseEdgeGuard::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActingUser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\FreeFormMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionLabel::class)]
 class StatusTransitionServiceReplayRegressionTest extends TestCase {
 
 	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
@@ -128,12 +129,12 @@ class StatusTransitionServiceReplayRegressionTest extends TestCase {
 			specReader: new TransitionSpecReader(),
 			userSession: $this->createMock(IUserSession::class),
 			logger: $this->logger,
-			processOwnedStatus: $this->createMock(originalClassName: ProcessOwnedStatusRule::class),
+			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: new CaseDeclarations(
 				statuses: $this->undeclaredStatuses(),
 				moves: $this->undeclaredTransitions(),
 				offered: $this->offeredTransitions(
-					guards: $this->createMock(originalClassName: GuardRegistry::class),
+					guards: $this->createMock(GuardRegistry::class),
 					reader: new TransitionSpecReader(),
 					statuses: $this->undeclaredStatuses(),
 				),

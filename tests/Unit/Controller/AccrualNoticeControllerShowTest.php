@@ -33,6 +33,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,9 +42,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * The show endpoint and the register branches the happy-path test leaves out.
- *
- * @covers \OCA\Dossiq\Controller\AccrualNoticeController
  */
+#[CoversClass(\OCA\Dossiq\Controller\AccrualNoticeController::class)]
 class AccrualNoticeControllerShowTest extends TestCase {
 
 	/**
@@ -228,7 +228,7 @@ class AccrualNoticeControllerShowTest extends TestCase {
 	public function testAnEmptyRequestBodyIsIncomplete(): void {
 		$this->signIn();
 
-		$response = $this->controller()->registerLegacyPath();
+		$response = $this->controller()->register();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(
@@ -360,7 +360,7 @@ class AccrualNoticeControllerShowTest extends TestCase {
 			}
 		));
 
-		$response = $this->controller()->showLegacyPath(id: 'n-1');
+		$response = $this->controller()->show(id: 'n-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['id' => 'n-1', 'notificationChannel' => 'post'], $response->getData());

@@ -23,12 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notice;
 use OCA\Dossiq\Service\Notice\CaseActNotices;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Each notice, exactly, with the translation seen as the call it makes.
  *
- * @covers \OCA\Dossiq\Service\Notice\CaseActNotices
  */
+#[CoversClass(\OCA\Dossiq\Service\Notice\CaseActNotices::class)]
 class CaseActNoticesTest extends TestCase {
 
 	private function notices(): CaseActNotices {

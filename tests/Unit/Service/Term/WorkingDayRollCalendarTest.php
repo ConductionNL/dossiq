@@ -30,15 +30,17 @@ use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the calendar questions and failure paths of WorkingDayRoll.
  *
- * @covers \OCA\Dossiq\Service\Term\WorkingDayRoll
- * @uses   \OCA\Dossiq\Service\SettingsService
- * @uses   \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Term\CalendarDay
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\WorkingDayRoll::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CalendarDay::class)]
 class WorkingDayRollCalendarTest extends TestCase {
 
 	/**
@@ -74,7 +76,7 @@ class WorkingDayRollCalendarTest extends TestCase {
 	 * @return WorkingDayRoll The roll.
 	 */
 	private function roll(?object $calculator, ?object $calendars, ?int $lookups = null): WorkingDayRoll {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$expect   = $this->any();
 		if ($lookups !== null) {
 			$expect = $this->exactly(count: $lookups);
@@ -90,7 +92,7 @@ class WorkingDayRollCalendarTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->warnings[] = [$message, $context];

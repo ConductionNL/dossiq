@@ -16,6 +16,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -23,12 +25,11 @@ use Psr\Log\NullLogger;
  * A status type, result type or role type that cases use is not deleted
  * (Ruben's decision of 8 Dec 2026 on dossiq#6410; CT-04e, CT-07d).
  *
- * @covers \OCA\Dossiq\Listener\CaseTypePartDeleteGuard
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- *
  * @spec openspec/specs/case-types/spec.md
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypePartDeleteGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class CaseTypePartDeleteGuardTest extends TestCase {
 
 	/**
@@ -40,6 +41,11 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 	 * @var bool Whether OpenRegister answers.
 	 */
 	private bool $reachable = true;
+
+	/**
+	 * @var array<int, string> Config keys the guard finds unset.
+	 */
+	private array $unset = [];
 
 	/**
 	 * @return void
@@ -84,13 +90,17 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 			'result_type_schema' => 'resultType',
 			'role_type_schema'   => 'roleType',
 		];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		foreach ($this->unset as $key) {
+			unset($config[$key]);
+		}
+
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 		$settings->method('getObjectService')->willReturnCallback(fn (): ?InMemoryRegister => $this->reachableStore());
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('en');
 		$l10n->method('t')->willReturnCallback(static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters));
 		$l10n->method('n')->willReturnCallback(
@@ -256,6 +266,35 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 		$this->assertTrue(condition: $event->isPropagationStopped());
 		$this->assertSame(expected: 'result-type-unchecked', actual: $event->getErrors()['error']);
 	}//end testAnUncheckableDeleteIsRefused()
+
+	/**
+	 * A part without an id cannot be checked, so its delete is refused rather than let through.
+	 *
+	 * @return void
+	 */
+	public function testAPartWithoutAnIdIsRefusedAsUnchecked(): void {
+		$event = $this->deleteOf(schema: 'statusType', uuid: '', name: 'Nieuw');
+
+		$this->guard()->handle($event);
+
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: 'status-type-unchecked', actual: $event->getErrors()['error']);
+	}//end testAPartWithoutAnIdIsRefusedAsUnchecked()
+
+	/**
+	 * Without the schema of the objects that use a part, its delete is refused rather than let through.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheUsersSchemaTheDeleteIsRefusedAsUnchecked(): void {
+		$this->unset = ['case_schema'];
+		$event = $this->deleteOf(schema: 'statusType', uuid: 'st-9', name: 'Nieuw');
+
+		$this->guard()->handle($event);
+
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: 'status-type-unchecked', actual: $event->getErrors()['error']);
+	}//end testWithoutTheUsersSchemaTheDeleteIsRefusedAsUnchecked()
 
 	/**
 	 * When the search for users fails, the delete is refused as unchecked.

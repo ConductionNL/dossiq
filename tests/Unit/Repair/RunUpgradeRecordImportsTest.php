@@ -13,12 +13,11 @@ use OCA\Dossiq\Repair\RunUpgradeRecordImports;
 use OCA\Dossiq\Service\Import\CaseRecordImport;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\RunUpgradeRecordImports
- */
+#[CoversClass(\OCA\Dossiq\Repair\RunUpgradeRecordImports::class)]
 class RunUpgradeRecordImportsTest extends TestCase {
 	/**
 	 * The step, with the import answering what it is given.
@@ -29,14 +28,14 @@ class RunUpgradeRecordImportsTest extends TestCase {
 	 * @return RunUpgradeRecordImports
 	 */
 	private function step(array|RuntimeException $answers, bool $openRegister = true): RunUpgradeRecordImports {
-		$import = $this->createMock(originalClassName: CaseRecordImport::class);
+		$import = $this->createMock(CaseRecordImport::class);
 		if ($answers instanceof RuntimeException) {
 			$import->method('runOnUpgrade')->willThrowException($answers);
 		} else {
 			$import->method('runOnUpgrade')->willReturn($answers);
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn($openRegister);
 
 		return new RunUpgradeRecordImports(import: $import, settings: $settings);
@@ -48,7 +47,7 @@ class RunUpgradeRecordImportsTest extends TestCase {
 	 * @return void
 	 */
 	public function testItReportsTheCountsAndWarnsPerFailure(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects(self::once())->method('info')->with(
 			'Record import trajectories (case type type-1): 2 imported, 1 already imported, 1 not moved.'
 		);
@@ -73,7 +72,7 @@ class RunUpgradeRecordImportsTest extends TestCase {
 	 */
 	public function testItNeverAbortsTheUpgrade(): void {
 		foreach ([[[], false], [new RuntimeException('boom'), true]] as [$answers, $openRegister]) {
-			$output = $this->createMock(originalClassName: IOutput::class);
+			$output = $this->createMock(IOutput::class);
 			$output->expects(self::once())->method('warning');
 			$this->step(answers: $answers, openRegister: $openRegister)->run($output);
 		}
@@ -85,7 +84,7 @@ class RunUpgradeRecordImportsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoUpgradeImportIsReportedAsSuch(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects(self::once())->method('info')->with('No case type imports records on upgrade.');
 		$output->expects(self::never())->method('warning');
 

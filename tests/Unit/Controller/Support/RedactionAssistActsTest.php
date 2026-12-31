@@ -41,11 +41,11 @@ final class RedactionAssistActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedProposalIsALogged400(): void {
-		$assist = $this->createMock(originalClassName: AnonymisationAssistServiceInterface::class);
+		$assist = $this->createMock(AnonymisationAssistServiceInterface::class);
 		$assist->method('proposeSpans')->willThrowException(new RuntimeException('model unavailable'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('reviewer');
 
 		$response = (new RedactionAssistActs(anonymisationAssist: $assist, logger: $logger))

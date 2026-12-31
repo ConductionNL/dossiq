@@ -44,9 +44,9 @@ final class CaseHandlerGateTest extends TestCase {
 	 * @return CaseHandlerGate
 	 */
 	private function gate(?IUser $user, bool $mayEdit): CaseHandlerGate {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		if ($mayEdit === false) {
 			$guard->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException('nope'));
 		}
@@ -60,7 +60,7 @@ final class CaseHandlerGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheGateAnswersEachCaller(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 
 		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->gate(user: null, mayEdit: true)->handlerOf(caseId: 'c-1')->getStatus());
 		self::assertSame(

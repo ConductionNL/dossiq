@@ -10,6 +10,7 @@ A contact moment says when the system sent it by itself, so the contact log coun
 The contactmoment schema SHALL have a boolean `automatic`, true on a message the system sent without a person, and absent on a contact a person recorded.
 
 #### Scenario: the receipt
+@e2e exclude a server-side flag on a stored record; covered by tests/Unit/Service/Notification/AcknowledgementTimelineLinesTest.php (testTheReceiptContactMomentIsFlaggedAutomatic) and tests/Unit/Service/ContactMomentActivityTest.php (testTheSystemMaySetTheAutomaticFlag) (phpunit)
 - GIVEN the automatic receipt on a case
 - THEN its contact moment carries `automatic: true`
 

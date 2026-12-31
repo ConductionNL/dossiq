@@ -34,13 +34,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A durable audit row that cannot be written is reported, never thrown.
  *
- * @covers \OCA\Dossiq\Service\TenantAuditTrailService
- * @uses   \OCA\Dossiq\Service\Support\ObjectAuditEvents
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantAuditTrailService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 class TenantAuditTrailServiceCoverageTest extends TestCase {
 
 	/**
@@ -53,13 +55,14 @@ class TenantAuditTrailServiceCoverageTest extends TestCase {
 	/**
 	 * The service over a container answering `$mapper` (or throwing when it is null).
 	 *
-	 * @param object|null $mapper The audit trail mapper, or null to fail resolving it.
+	 * @param object|null $mapper            The audit trail mapper, or null to fail resolving it.
+	 * @param bool        $withObjectService Whether the container resolves OpenRegister's object service.
 	 *
 	 * @return TenantAuditTrailService
 	 */
-	private function service(?object $mapper): TenantAuditTrailService {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+	private function service(?object $mapper, bool $withObjectService=true): TenantAuditTrailService {
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
 
 		$objectService = new class {
@@ -80,10 +83,10 @@ class TenantAuditTrailServiceCoverageTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($mapper, $objectService): object {
-				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
+			static function (string $id) use ($mapper, $objectService, $withObjectService): object {
+				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService' && $withObjectService === true) {
 					return $objectService;
 				}
 
@@ -148,4 +151,40 @@ class TenantAuditTrailServiceCoverageTest extends TestCase {
 
 		$this->assertFalse(condition: $service->auditSinkAvailable());
 	}//end testAnUnresolvableMapperMakesTheSinkUnavailable()
+
+	/**
+	 * An anchor that cannot be read is logged with its schema, id and cause, and no row is written.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableAnchorIsLoggedWithItsCause(): void {
+		$mapper = new class {
+			/**
+			 * Never reached: there is no anchor to write on.
+			 *
+			 * @param ObjectAuditEvent $event The event.
+			 *
+			 * @return object
+			 */
+			public function recordObjectEvent(ObjectAuditEvent $event): object {
+				throw new RuntimeException('must not be written for ' . $event->action);
+			}
+		};
+		$service = $this->service(mapper: $mapper, withObjectService: false);
+		$logged = [];
+		$this->logger->method('error')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$logged): void {
+				$logged[$message] = $context;
+			}
+		);
+
+		$entry = $service->emit(payload: ['action' => 'case.create', 'tenantId' => 'tenant-1']);
+
+		$this->assertFalse(condition: $entry['persisted']);
+		$messages = array_keys($logged);
+		$this->assertStringStartsWith('Dossiq AUDIT: could not resolve ', $messages[0]);
+		$this->assertSame('tenant-1', $logged[$messages[0]]['id']);
+		$this->assertSame('no service OCA\\OpenRegister\\Service\\ObjectService', $logged[$messages[0]]['exception']);
+		$this->assertNotSame('', $logged[$messages[0]]['schema']);
+	}//end testAnUnreadableAnchorIsLoggedWithItsCause()
 }//end class

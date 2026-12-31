@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\ApplicatieDirectory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\ApplicatieDirectory
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ApplicatieDirectory::class)]
 class ApplicatieDirectoryTest extends TestCase {
 
 	/**

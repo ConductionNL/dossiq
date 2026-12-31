@@ -143,10 +143,12 @@ class MoveAction implements MoveActionInterface {
 
 		return $this->log->record(
 			message: $message,
-			verdict: new FilterVerdict(outcome: FilterOutcome::ACCEPT, filterName: self::NAME, reason: $note),
-			results: $entry['results'],
-			outcome: IntakeLog::OUTCOME_MOVED,
-			reason: $reason
+			placed: [
+				'verdict' => new FilterVerdict(outcome: FilterOutcome::ACCEPT, filterName: self::NAME, reason: $note),
+				'results' => $entry['results'],
+				'outcome' => IntakeLog::OUTCOME_MOVED,
+				'reason' => $reason,
+			]
 		);
 	}//end recordMove()
 

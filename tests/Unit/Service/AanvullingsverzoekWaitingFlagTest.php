@@ -61,7 +61,7 @@ class AanvullingsverzoekWaitingFlagTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnMap(
 			[
@@ -73,7 +73,7 @@ class AanvullingsverzoekWaitingFlagTest extends TestCase {
 		$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)
 			->setConstructorArgs(
 				[
-					'act' => $this->createMock(originalClassName: InformationRequestService::class),
+					'act' => $this->createMock(InformationRequestService::class),
 					'settingsService' => $settings,
 					'logger' => new NullLogger(),
 				]

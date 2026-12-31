@@ -58,6 +58,9 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -329,16 +332,15 @@ class DsoContractRequestStub implements IRequest {
 
 /**
  * Wire-contract tests for DsoController's dashboard/doorsturen/respond endpoints.
- *
- * @covers \OCA\Dossiq\Controller\DsoController
- * @uses \OCA\Dossiq\Controller\Support\SignedInCaller
- * @uses \OCA\Dossiq\Controller\Support\KeepsReadableCaseRows
- * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
- * @uses \OCA\Dossiq\Controller\Support\RequestBodyFields
- * @uses \OCA\Dossiq\Controller\Support\CooperationRequestActions
- * @uses \OCA\Dossiq\Controller\Support\GuardedCaseActions
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SignedInCaller::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CooperationRequestActions::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\GuardedCaseActions::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class DsoControllerContractTest extends TestCase {
 
 	/**
@@ -658,7 +660,7 @@ class DsoControllerContractTest extends TestCase {
 			'zaak-1',
 			'bericht',
 			'Forwarded through the DSO to gm0518: niet bevoegd',
-			['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Forwarded to another competent authority', 'counterpart' => 'gm0518'],
+			['fields' => ['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Forwarded to another competent authority', 'counterpart' => 'gm0518']],
 		);
 
 		$response = $this->controllerWith(content: '{"targetBevoegdGezag":"gm0518","reason":"niet bevoegd"}')
@@ -684,7 +686,7 @@ class DsoControllerContractTest extends TestCase {
 			'zaak-1',
 			'bericht',
 			'Collaboration requested through the DSO from Waterschap Amstel',
-			['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Collaboration requested', 'counterpart' => 'Waterschap Amstel'],
+			['fields' => ['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Collaboration requested', 'counterpart' => 'Waterschap Amstel']],
 		);
 
 		$response = $this->controllerWith(content: '{"requestedCompetentAuthority":"Waterschap Amstel","rationale":"Waterdeel"}')

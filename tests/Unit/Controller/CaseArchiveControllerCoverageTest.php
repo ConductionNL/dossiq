@@ -29,13 +29,13 @@ use OCA\Dossiq\Controller\Support\CaseActCalls;
 use OCA\Dossiq\Kernel\Contracts\CaseActsInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unarchive runs the act through the guard with the requested reason.
- *
- * @covers \OCA\Dossiq\Controller\CaseArchiveController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseArchiveController::class)]
 class CaseArchiveControllerCoverageTest extends TestCase {
 
 	/**
@@ -44,15 +44,15 @@ class CaseArchiveControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnarchiveRunsTheActWithTheReason(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->with('reason', '')->willReturn('Reopened on appeal');
 
-		$acts = $this->createMock(originalClassName: CaseActsInterface::class);
+		$acts = $this->createMock(CaseActsInterface::class);
 		$acts->expects($this->once())->method('unarchive')
 			->with('case-7', 'Reopened on appeal')
 			->willReturn(['id' => 'case-7', 'archived' => false]);
 
-		$calls = $this->createMock(originalClassName: CaseActCalls::class);
+		$calls = $this->createMock(CaseActCalls::class);
 		$calls->method('acts')->willReturn($acts);
 		$calls->expects($this->once())->method('guarded')->willReturnCallback(
 			static function (string $caseId, callable $run): JSONResponse {

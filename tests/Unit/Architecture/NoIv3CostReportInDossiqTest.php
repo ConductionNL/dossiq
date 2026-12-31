@@ -28,13 +28,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * No Iv3 route, taakveld list or case cost field in dossiq; the field and the card point at Shillinq.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class NoIv3CostReportInDossiqTest extends TestCase {
 	/**
 	 * The repository root.

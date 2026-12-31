@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -71,7 +71,7 @@ describe('initiatorSearch (brp-kvk-register-sets)', () => {
 		expect(result.type).toBe('person')
 		expect(result.sourceId).toBe('999990627')
 		expect(result.displayName).toBe('Stephan Janssen')
-		expect(result.detail).toContain('BSN 999990627')
+		expect(result.detail).not.toContain('BSN')
 		expect(result.detail).toContain('1975-04-06')
 	})
 
@@ -122,6 +122,17 @@ describe('initiatorSearch (brp-kvk-register-sets)', () => {
 				surname: 'Cuykelaer',
 			}),
 		).toBe('Jan de Cuykelaer')
+	})
+
+	it('lists a person with the birth date and no BSN, in full or masked', () => {
+		const result = personResult({
+			displayName: 'Jan de Cuykelaer',
+			birth: { date: '1980-02-03' },
+			citizenServiceNumber: '999990792',
+		})
+		expect(result.detail).toBe('1980-02-03')
+		expect(result.detail).not.toContain('BSN')
+		expect(result.detail).not.toContain('999990792')
 	})
 
 	it('carries the secrecy indication onto the result', () => {

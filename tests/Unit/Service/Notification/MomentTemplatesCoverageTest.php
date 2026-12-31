@@ -28,12 +28,13 @@ use OCA\Dossiq\Kernel\Contracts\EmailTemplateServiceInterface;
 use OCA\Dossiq\Service\Notification\InstanceNoticeFallback;
 use OCA\Dossiq\Service\Notification\MomentTemplates;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for MomentTemplates.
  *
- * @covers \OCA\Dossiq\Service\Notification\MomentTemplates
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\MomentTemplates::class)]
 class MomentTemplatesCoverageTest extends TestCase
 {
 
@@ -44,7 +45,7 @@ class MomentTemplatesCoverageTest extends TestCase
      */
     public function testOnMomentFiltersByMomentAndId(): void
     {
-        $templates = $this->createMock(originalClassName: EmailTemplateServiceInterface::class);
+        $templates = $this->createMock(EmailTemplateServiceInterface::class);
         $templates->expects($this->once())
             ->method('listTemplates')
             ->with('ct-1')
@@ -58,7 +59,7 @@ class MomentTemplatesCoverageTest extends TestCase
                 ]
             );
 
-        $subject = new MomentTemplates(templates: $templates, fallback: $this->createMock(originalClassName: InstanceNoticeFallback::class));
+        $subject = new MomentTemplates(templates: $templates, fallback: $this->createMock(InstanceNoticeFallback::class));
         $result  = $subject->onMoment(caseTypeId: 'ct-1', moment: 'case.created');
 
         $this->assertSame(expected: ['t1', 't2'], actual: array_column($result, 'id'));
@@ -74,10 +75,10 @@ class MomentTemplatesCoverageTest extends TestCase
      */
     public function testOnMomentEmpty(): void
     {
-        $templates = $this->createMock(originalClassName: EmailTemplateServiceInterface::class);
+        $templates = $this->createMock(EmailTemplateServiceInterface::class);
         $templates->method('listTemplates')->willReturn([]);
 
-        $subject = new MomentTemplates(templates: $templates, fallback: $this->createMock(originalClassName: InstanceNoticeFallback::class));
+        $subject = new MomentTemplates(templates: $templates, fallback: $this->createMock(InstanceNoticeFallback::class));
 
         $this->assertSame(expected: [], actual: $subject->onMoment(caseTypeId: 'ct-1', moment: 'x'));
 
@@ -91,13 +92,13 @@ class MomentTemplatesCoverageTest extends TestCase
      */
     public function testSendInstanceTextDelegates(): void
     {
-        $fallback = $this->createMock(originalClassName: InstanceNoticeFallback::class);
+        $fallback = $this->createMock(InstanceNoticeFallback::class);
         $fallback->expects($this->once())
             ->method('send')
             ->with(['id' => 'c1'], 'case.created', 'occ-1')
             ->willReturn(true);
 
-        $subject = new MomentTemplates(templates: $this->createMock(originalClassName: EmailTemplateServiceInterface::class), fallback: $fallback);
+        $subject = new MomentTemplates(templates: $this->createMock(EmailTemplateServiceInterface::class), fallback: $fallback);
 
         $this->assertTrue(condition: $subject->sendInstanceText(case: ['id' => 'c1'], moment: 'case.created', occurrence: 'occ-1'));
 

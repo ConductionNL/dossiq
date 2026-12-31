@@ -31,11 +31,11 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentCopier
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentCopy
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentCopier::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentCopy::class)]
 class DocumentCopierTest extends TestCase {
 
 	/**
@@ -51,7 +51,7 @@ class DocumentCopierTest extends TestCase {
 	 * @return DocumentCopier
 	 */
 	private function copier(): DocumentCopier {
-		$reader = $this->createMock(originalClassName: InformatieobjectReader::class);
+		$reader = $this->createMock(InformatieobjectReader::class);
 		$reader->method('guardReadable')->willReturnCallback(
 			callback: static function (string $infoObjectId): ?JSONResponse {
 				if ($infoObjectId === 'secret') {
@@ -66,24 +66,24 @@ class DocumentCopierTest extends TestCase {
 			'doc-2' => ['id' => 'doc-2', 'fileId' => 12, 'fileName' => 'Notitie.docx'],
 			'secret' => ['id' => 'secret', 'fileId' => 13, 'fileName' => 'Geheim.pdf'],
 		];
-		$fileService = $this->createMock(originalClassName: CaseDocumentsService::class);
+		$fileService = $this->createMock(CaseDocumentsService::class);
 		$fileService->method('getInformatieobject')->willReturnCallback(
 			callback: static fn (string $infoObjectId): ?array => $records[$infoObjectId] ?? null
 		);
 
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('getFirstNodeById')->willReturnCallback(
 			callback: function (int $fileId): ?File {
-				$file = $this->createMock(originalClassName: File::class);
+				$file = $this->createMock(File::class);
 				$file->method('getContent')->willReturn(value: 'bytes-'.$fileId);
 				$file->method('getMimeType')->willReturn(value: 'application/pdf');
 				return $file;
 			}
 		);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->method('getUserFolder')->willReturn(value: $folder);
 
-		$collector = $this->createMock(originalClassName: CaseFileCollector::class);
+		$collector = $this->createMock(CaseFileCollector::class);
 		$collector->method('collect')->willReturnCallback(
 			callback: function (string $caseId, string $fileName, string $content, array $provenance, string $mimeType = ''): string {
 				$this->collected[] = ['caseId' => $caseId, 'fileName' => $fileName, 'content' => $content, 'provenance' => $provenance];
@@ -100,7 +100,7 @@ class DocumentCopierTest extends TestCase {
 	 * @return IUser
 	 */
 	private function user(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn(value: 'handler-1');
 		return $user;
 	}//end user()

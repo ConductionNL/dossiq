@@ -124,14 +124,14 @@ class ConsultationTermsTest extends TestCase {
 			$list[] = [
 				'adviceAuthority' => 'Welstandscommissie',
 				'createdAt' => '2026-10-10T09:00:00+00:00',
-				'status' => ($late === true ? 'open' : 'advice_uitgebracht'),
+				'status' => ($late === true ? 'open' : 'advice_given'),
 				'latestResponseDate' => ($late === true ? '2026-10-20' : '2026-11-10'),
 			];
 		}
 
 		$list[] = ['adviceAuthority' => 'Brandweer', 'createdAt' => '2026-10-12T09:00:00+00:00', 'status' => 'open', 'latestResponseDate' => '2026-11-10'];
 		$list[] = ['adviceAuthority' => 'Brandweer', 'createdAt' => '2026-08-01T09:00:00+00:00', 'status' => 'open', 'latestResponseDate' => '2026-08-20'];
-		$list[] = ['adviceAuthority' => 'Brandweer', 'createdAt' => '2026-10-01T09:00:00+00:00', 'status' => 'advice_uitgebracht', 'latestResponseDate' => '2026-10-05', 'closedAt' => '2026-10-07T10:00:00+00:00'];
+		$list[] = ['adviceAuthority' => 'Brandweer', 'createdAt' => '2026-10-01T09:00:00+00:00', 'status' => 'advice_given', 'latestResponseDate' => '2026-10-05', 'closedAt' => '2026-10-07T10:00:00+00:00'];
 
 		$report = $this->terms()->bottlenecks(consultations: $list);
 		$this->assertSame(0.2, $report['threshold']);
@@ -151,7 +151,7 @@ class ConsultationTermsTest extends TestCase {
 	public function testARequestWithoutADeadlineIsNeverLate(): void {
 		$list = [
 			['adviceAuthority' => 'Brandweer', 'createdAt' => '2026-10-01T09:00:00+00:00', 'status' => 'open'],
-			['adviceAuthority' => 'Brandweer', 'createdAt' => '2026-10-02T09:00:00+00:00', 'status' => 'advice_uitgebracht', 'latestResponseDate' => '', 'closedAt' => '2026-10-20'],
+			['adviceAuthority' => 'Brandweer', 'createdAt' => '2026-10-02T09:00:00+00:00', 'status' => 'advice_given', 'latestResponseDate' => '', 'closedAt' => '2026-10-20'],
 		];
 
 		$body = $this->terms()->bottlenecks(consultations: $list)['bodies'][0];

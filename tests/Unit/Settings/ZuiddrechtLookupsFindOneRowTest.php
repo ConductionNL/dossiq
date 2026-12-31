@@ -54,7 +54,7 @@ class ZuiddrechtLookupsFindOneRowTest extends TestCase {
 		$counts = $this->counts(rows: $this->shippedRows(), set: $set);
 
 		self::assertGreaterThan(
-			expected: 1,
+			1,
 			actual: $counts[0]['count'],
 			message: 'The packages ship more than one "Gemachtigde" role type; this test reads them wrongly if it finds one or none.'
 		);
@@ -75,7 +75,7 @@ class ZuiddrechtLookupsFindOneRowTest extends TestCase {
 		self::assertNotSame(expected: [], actual: $counts, message: 'The set looks up dossiq rows; finding none means this test reads it wrongly.');
 		foreach ($counts as $count) {
 			self::assertLessThanOrEqual(
-				expected: 1,
+				1,
 				actual: $count['count'],
 				message: $count['label'] . ' matches ' . $count['count'] . ' shipped rows; the installer needs exactly one. Add a key only one row holds.'
 			);

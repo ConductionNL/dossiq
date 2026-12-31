@@ -33,13 +33,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Saves a term through an object service that refuses an anonymous create.
  *
- * @covers \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class TermInstanceStoreSystemWriteTest extends TestCase {
 
 	/**
@@ -171,12 +173,12 @@ class TermInstanceStoreSystemWriteTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEventIsRecordedForTheSignedInUser(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$settings = $this->createMock(SettingsService::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$signedIn = $this->createMock(originalClassName: IUserSession::class);
+		$signedIn = $this->createMock(IUserSession::class);
 		$signedIn->method('getUser')->willReturn($user);
-		$nobody = $this->createMock(originalClassName: IUserSession::class);
+		$nobody = $this->createMock(IUserSession::class);
 		$nobody->method('getUser')->willReturn(null);
 
 		$store = new TermInstanceStore(settingsService: $settings, logger: new NullLogger(), userSession: $signedIn);

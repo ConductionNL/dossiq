@@ -28,14 +28,14 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\TermSaveMovesCaseDeadlineListener
- * @covers \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
- * @uses   \OCA\Dossiq\Service\Support\SystemOperation
- */
+#[CoversClass(\OCA\Dossiq\Listener\TermSaveMovesCaseDeadlineListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SystemOperation::class)]
 class TermSaveMovesCaseDeadlineListenerTest extends TestCase {
 	/**
 	 * A term instance (schema 17) or another object, as it is being saved.

@@ -29,15 +29,15 @@ use OCA\Dossiq\Kernel\Contracts\CaseStageDatesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypePublishServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A stage bar whose dates cannot be read still shows the steps, without dates.
- *
- * @covers \OCA\Dossiq\Controller\CaseTypeController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseTypeController::class)]
 class CaseTypeControllerCoverageTest extends TestCase {
 
 	/**
@@ -46,18 +46,18 @@ class CaseTypeControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableStageDatesLeaveTheBarUndated(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->with('case', '')->willReturn('case-1');
 
 		$statusTypes = [['id' => 'st-1', 'name' => 'Ontvangen'], ['id' => 'st-2', 'name' => 'Afgehandeld']];
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		$resolver->method('blueprintFor')->with('ct-1')->willReturn(['caseType' => ['id' => 'ct-1'], 'statusTypes' => $statusTypes]);
 
-		$stageDates = $this->createMock(originalClassName: CaseStageDatesServiceInterface::class);
+		$stageDates = $this->createMock(CaseStageDatesServiceInterface::class);
 		$stageDates->expects($this->once())->method('reachedDatesFor')->with('case-1', $statusTypes)
 			->willThrowException(new RuntimeException('audit trail offline'));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'[CaseTypeController] The status moves of a case could not be read for its stage bar',
 			['caseId' => 'case-1', 'exception' => 'audit trail offline']
@@ -67,7 +67,7 @@ class CaseTypeControllerCoverageTest extends TestCase {
 			appName: 'dossiq',
 			request: $request,
 			resolver: $resolver,
-			publishService: $this->createMock(originalClassName: CaseTypePublishServiceInterface::class),
+			publishService: $this->createMock(CaseTypePublishServiceInterface::class),
 			stageDates: $stageDates,
 			logger: $logger,
 		);

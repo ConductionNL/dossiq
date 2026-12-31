@@ -287,7 +287,8 @@ class ContractDecisionRequesterTest extends TestCase {
 
 		$delegation = $this->createMock(ContractDecisionDelegationInterface::class);
 		$delegation->method('raiseContractDecision')->willReturnCallback(
-			function (string $caseRef, string $contractRef, string $decisionType, array $subject, array $mandateContext): string {
+			function (array $refs, array $subject, array $mandateContext): string {
+				['caseRef' => $caseRef, 'contractRef' => $contractRef, 'decisionType' => $decisionType] = $refs;
 				if ($this->decidiqAnswers === false) {
 					throw new RuntimeException('decidiq is not installed');
 				}

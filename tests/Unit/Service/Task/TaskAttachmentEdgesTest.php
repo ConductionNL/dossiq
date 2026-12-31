@@ -30,6 +30,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An object service fake that holds one case and records every write.
@@ -80,6 +83,15 @@ class AttachmentCaseStore {
 		$register = $options->target->register;
 		$schema = $options->target->schema;
 		$uuid = $options->uuid;
+		if ($uuid !== null) {
+			// The hold is written past the caller's rules as a whole-object save under the case's id.
+			$data = array_diff_key($object, ['id' => 1]);
+			$this->patches[] = [$uuid, array_intersect_key($data, [TaskAttachmentService::HOLD => 1]), $register, $schema];
+			$this->case = $object;
+
+			return $this->case;
+		}
+
 		if ($this->failSave === true) {
 			throw new RuntimeException('disk full');
 		}
@@ -90,11 +102,9 @@ class AttachmentCaseStore {
 	}//end saveObject()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\Task\TaskAttachmentService
- * @covers \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Task\CaseTask
- */
+#[CoversClass(\OCA\Dossiq\Service\Task\TaskAttachmentService::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\CaseTask::class)]
 class TaskAttachmentEdgesTest extends TestCase {
 
 	/**
@@ -238,7 +248,7 @@ class TaskAttachmentEdgesTest extends TestCase {
 			['task' => 't-1', 'file' => '44', 'title' => 'Kapot.pdf', 'link' => 'not a url'],
 		];
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			callback: static fn (string $route, array $params): string => 'https://cloud.example/index.php/f/' . $params['fileid'] . '#' . $route
 		);

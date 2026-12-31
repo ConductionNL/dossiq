@@ -16,15 +16,16 @@ use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A done step does nothing, a missing OpenRegister is reported, otherwise the
  * work runs with the object service.
- *
- * @covers \OCA\Dossiq\Repair\Support\RunsOnceWithObjectService
- * @uses \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
  */
+#[CoversTrait(\OCA\Dossiq\Repair\Support\RunsOnceWithObjectService::class)]
+#[UsesTrait(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
 final class RunsOnceWithObjectServiceTest extends TestCase {
 
 	/**
@@ -36,9 +37,9 @@ final class RunsOnceWithObjectServiceTest extends TestCase {
 	 * @return object
 	 */
 	private function subject(string $done, ?object $objectService): object {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($done);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 
 		return new class($appConfig, $settings) {
@@ -75,7 +76,7 @@ final class RunsOnceWithObjectServiceTest extends TestCase {
 	public function testDoneStepRunsNothing(): void {
 		$ran = false;
 		$this->subject(done: '2', objectService: new \stdClass())->onceWithObjectService(
-			output: $this->createMock(originalClassName: IOutput::class),
+			output: $this->createMock(IOutput::class),
 			work: function () use (&$ran): void {
 				$ran = true;
 			}
@@ -90,7 +91,7 @@ final class RunsOnceWithObjectServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingObjectServiceIsReported(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('unavailable');
 		$ran = false;
 		$this->subject(done: '', objectService: null)->onceWithObjectService(
@@ -112,7 +113,7 @@ final class RunsOnceWithObjectServiceTest extends TestCase {
 		$service = new \stdClass();
 		$received = null;
 		$this->subject(done: '1', objectService: $service)->onceWithObjectService(
-			output: $this->createMock(originalClassName: IOutput::class),
+			output: $this->createMock(IOutput::class),
 			work: function (object $objectService) use (&$received): void {
 				$received = $objectService;
 			}

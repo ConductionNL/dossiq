@@ -69,7 +69,7 @@ class AssessmentRecordsTest extends TestCase {
 	 * @return AssessmentRecords The records.
 	 */
 	private function records(array $config = self::CONFIG, ?CaseReviewerAccess $access = null, bool $withOr = true): AssessmentRecords {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$objectService = null;
 		if ($withOr === true) {
 			$objectService = $this->register;
@@ -79,9 +79,9 @@ class AssessmentRecordsTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('reviewer-1');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new AssessmentRecords(settingsService: $settings, userSession: $session, reviewerAccess: $access);
@@ -153,7 +153,7 @@ class AssessmentRecordsTest extends TestCase {
 			uuid: 'a-1',
 			row: ['caseRef' => 'case-1', 'documentRef' => 'doc-1', 'classification' => 'deels_openbaar']
 		);
-		$access = $this->createMock(originalClassName: CaseReviewerAccess::class);
+		$access = $this->createMock(CaseReviewerAccess::class);
 		$access->expects($this->once())->method('assertMayChange')
 			->with('case-1', $this->callback(callback: static fn (array $record): bool => $record['id'] === 'a-1'), 'reviewer-1');
 
@@ -171,7 +171,7 @@ class AssessmentRecordsTest extends TestCase {
 	 */
 	public function testARefusedReviewerChangesNothing(): void {
 		$this->register->seed(schema: self::SCHEMA, uuid: 'a-1', row: ['caseRef' => 'case-1', 'documentRef' => 'doc-1']);
-		$access = $this->createMock(originalClassName: CaseReviewerAccess::class);
+		$access = $this->createMock(CaseReviewerAccess::class);
 		$refusal = new RefusedException(rule: 'owned-by-another-reviewer', sentence: 'Not yours.', status: RefusedException::STATUS_FORBIDDEN);
 		$access->method('assertMayChange')->willThrowException($refusal);
 

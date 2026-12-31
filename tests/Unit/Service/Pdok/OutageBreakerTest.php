@@ -26,10 +26,9 @@ use OCA\Dossiq\Service\Pdok\OutageBreaker;
 use OCP\ICache;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Pdok\OutageBreaker
- */
+#[CoversClass(\OCA\Dossiq\Service\Pdok\OutageBreaker::class)]
 class OutageBreakerTest extends TestCase {
 
 	/**
@@ -45,7 +44,7 @@ class OutageBreakerTest extends TestCase {
 	 * @return OutageBreaker The breaker.
 	 */
 	private function breaker(): OutageBreaker {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturnCallback(fn (string $key): mixed => ($this->cached[$key] ?? null));
 		$cache->method('set')->willReturnCallback(
 			function (string $key, mixed $value): bool {
@@ -60,7 +59,7 @@ class OutageBreakerTest extends TestCase {
 			}
 		);
 
-		return new OutageBreaker(cache: $cache, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new OutageBreaker(cache: $cache, logger: $this->createMock(LoggerInterface::class));
 	}//end breaker()
 
 	/**

@@ -27,6 +27,8 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -37,14 +39,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Dry run by default, writes with --apply, exits 0 only when nothing is pending.
  *
- * @covers \OCA\Dossiq\Command\DrainIntakeObjectsCommand
- * @uses \OCA\Dossiq\Service\Intake\IntakeObjectDrain
- *
  * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
- * @uses \OCA\Dossiq\Command\PortalDrainCalls
- * @uses \OCA\Dossiq\Command\PortalDrainSetup
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Command\DrainIntakeObjectsCommand::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeObjectDrain::class)]
+#[UsesClass(\OCA\Dossiq\Command\PortalDrainCalls::class)]
+#[UsesClass(\OCA\Dossiq\Command\PortalDrainSetup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DrainIntakeObjectsCommandTest extends TestCase {
 
 	/**

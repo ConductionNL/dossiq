@@ -24,12 +24,13 @@ use OCA\Dossiq\Service\Tenant\OnboardingStepGuide;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Notes, actions and order per step.
  *
- * @covers \OCA\Dossiq\Service\Tenant\OnboardingStepGuide
  */
+#[CoversClass(\OCA\Dossiq\Service\Tenant\OnboardingStepGuide::class)]
 class OnboardingStepGuideStepsTest extends TestCase {
 
 	private const STEPS = ['contract', 'mandate_import', 'sso_setup', 'branding', 'zaaktype_selection', 'first_user', 'go_live'];

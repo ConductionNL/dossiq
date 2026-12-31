@@ -33,6 +33,8 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,11 +42,9 @@ use RuntimeException;
 
 /**
  * An acceptance with no store to stamp it in, and one whose stamp fails.
- *
- * @covers \OCA\Dossiq\Listener\RoutedCaseAcceptanceListener
- *
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
+#[CoversClass(\OCA\Dossiq\Listener\RoutedCaseAcceptanceListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class RoutedCaseAcceptanceListenerCoverageTest extends TestCase {
 
 	/**
@@ -69,19 +69,19 @@ class RoutedCaseAcceptanceListenerCoverageTest extends TestCase {
 	 * @return RoutedCaseAcceptanceListener
 	 */
 	private function listener(?object $objectService): RoutedCaseAcceptanceListener {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => (['register' => 'dossiq', 'case_schema' => '3'][$key] ?? '')
 		);
 		$settings->method('getObjectService')->willReturn($objectService);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('aad');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-10-13T08:30:00+02:00'));
-		$this->window = $this->createMock(originalClassName: TakeBackWindowInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->window = $this->createMock(TakeBackWindowInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		return new RoutedCaseAcceptanceListener(
 			settingsService: $settings,

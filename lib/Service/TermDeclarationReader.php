@@ -70,23 +70,35 @@ class TermDeclarationReader {
 	private array $caseTypeRows = [];
 
 	/**
+	 * A translatable title or name as one string.
+	 *
+	 * @var LanguageMapText
+	 */
+	private readonly LanguageMapText $text;
+
+	/**
+	 * Says whether OpenRegister's system operation is running.
+	 *
+	 * @var SystemOperation
+	 */
+	private readonly SystemOperation $systemOperation;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Bridge to OpenRegister and the configured schemas.
-	 * @param LanguageMapText $text A translatable title or name as one string.
 	 * @param CaseTypeResolverInterface|null $types The statuses a derived case type inherits from its parent.
 	 * @param IUserSession|null $userSession Who reads, so a kept row is only handed to the same reader.
 	 * @param bool $keepsReads Keep case type rows for the rest of the request; off in a CLI process.
-	 * @param SystemOperation $systemOperation Says whether OpenRegister's system operation is running.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly LanguageMapText $text = new LanguageMapText(),
 		private readonly ?CaseTypeResolverInterface $types = null,
 		private readonly ?IUserSession $userSession = null,
 		private readonly bool $keepsReads = PHP_SAPI !== 'cli',
-		private readonly SystemOperation $systemOperation = new SystemOperation(),
 	) {
+		$this->text = new LanguageMapText();
+		$this->systemOperation = new SystemOperation();
 	}//end __construct()
 
 	/**

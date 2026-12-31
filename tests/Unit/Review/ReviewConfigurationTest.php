@@ -23,16 +23,18 @@ namespace OCA\Dossiq\Tests\Unit\Review;
 use OCA\Dossiq\Review\ReviewConfiguration;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The case type's `documentReview` block, read for a case.
  *
- * @covers \OCA\Dossiq\Review\ReviewConfiguration
- * @uses \OCA\Dossiq\Review\ReviewDepth
  *
  * @spec openspec/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
  */
+#[CoversClass(\OCA\Dossiq\Review\ReviewConfiguration::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewDepth::class)]
 class ReviewConfigurationTest extends TestCase {
 
 	/**
@@ -136,7 +138,7 @@ class ReviewConfigurationTest extends TestCase {
 	 * @return ReviewConfiguration The subject.
 	 */
 	private function configured(?InMemoryRegister $store, array $config): ReviewConfiguration {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			callback: static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)

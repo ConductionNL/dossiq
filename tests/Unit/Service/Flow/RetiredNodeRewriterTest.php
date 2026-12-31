@@ -17,14 +17,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 use OCA\Dossiq\Service\Flow\RetiredNodeMap;
 use OCA\Dossiq\Service\Flow\RetiredNodeRewriter;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Flow\RetiredNodeRewriter
- * @uses \OCA\Dossiq\Service\Flow\EdgeEndpoints
- * @uses \OCA\Dossiq\Service\External\RegisterValues
- * @covers \OCA\Dossiq\Service\Flow\RetiredNodeMap
- * @uses \OCA\Dossiq\Service\Flow\RemovedStep
- */
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredNodeRewriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\EdgeEndpoints::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredNodeMap::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RemovedStep::class)]
 class RetiredNodeRewriterTest extends TestCase {
 
 	/**

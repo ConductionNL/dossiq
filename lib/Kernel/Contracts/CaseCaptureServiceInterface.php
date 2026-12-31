@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
+use OCA\Dossiq\Service\Conversation\CaptureFiling;
 use RuntimeException;
 
 /**
@@ -54,12 +55,7 @@ interface CaseCaptureServiceInterface {
 	/**
 	 * Attach a capture to a case, optionally carried by a task.
 	 *
-	 * @param string      $caseId   Case UUID.
-	 * @param string      $fileName The file the recorder produced.
-	 * @param string      $mimeType Its media type.
-	 * @param string      $content  Its bytes, base64 encoded.
-	 * @param string|null $taskId   The task it was captured for, when there is one.
-	 * @param string|null $author   The user that captured it.
+	 * @param CaptureFiling $capture The capture: case, file, media type, bytes and, when known, the task and the author.
 	 *
 	 * @return array{ok: bool, reason?: string, document?: array<string, mixed>}
 	 *         The case document, or a refusal naming its reason.
@@ -68,12 +64,5 @@ interface CaseCaptureServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	public function attachCapture(
-		string $caseId,
-		string $fileName,
-		string $mimeType,
-		string $content,
-		?string $taskId = null,
-		?string $author = null,
-	): array;
+	public function attachCapture(CaptureFiling $capture): array;
 }//end interface

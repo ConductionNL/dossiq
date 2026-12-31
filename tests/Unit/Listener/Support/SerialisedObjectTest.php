@@ -26,14 +26,14 @@ namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
 use OCA\Dossiq\Listener\Support\SerialisedObject;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Unit tests for SerialisedObject.
- *
- * @covers \OCA\Dossiq\Listener\Support\SerialisedObject
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\SerialisedObject::class)]
 class SerialisedObjectTest extends TestCase {
 
 	/**

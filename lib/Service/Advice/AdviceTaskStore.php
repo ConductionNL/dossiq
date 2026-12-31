@@ -114,7 +114,7 @@ class AdviceTaskStore {
 	 * @var array<string, array<string, array{0: string, 1: string|null}>>
 	 */
 	private const MOVED_STATES = [
-		'adviesAanvraag' => [
+		'adviceRequestRecord' => [
 			'requested' => ['available', null],
 			'received' => ['done', 'received'],
 			'expired' => ['done', 'expired'],
@@ -123,7 +123,7 @@ class AdviceTaskStore {
 			'open' => ['available', null],
 			'received' => ['active', null],
 			'in_handling' => ['active', null],
-			'advice_uitgebracht' => ['done', 'received'],
+			'advice_given' => ['done', 'received'],
 			'closed' => ['done', 'received'],
 			'withdrawn' => ['cancelled', null],
 		],
@@ -148,18 +148,18 @@ class AdviceTaskStore {
 	/**
 	 * Which store advice requests are written to: `schema` or `task`.
 	 *
-	 * An unset or empty setting reads as `task`, the default since
-	 * advice-onto-task design decision 7 flipped it. An explicit `schema` keeps
-	 * the schemas, and so does any other value: a typo keeps the store every
-	 * reader still reads.
+	 * Only an explicit `task` selects the task store. An unset or empty setting
+	 * reads as `schema` until a consultation keeps its question, extension and
+	 * response on its task (dossiq#10899); any other value keeps the schemas
+	 * too, so a typo keeps the store every reader still reads.
 	 *
 	 * @return string The store.
 	 *
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advice-request-runs-as-an-openregister-task-req-adv-task-01
 	 */
 	public function store(): string {
-		$value = strtolower(trim($this->settings->getConfigValue(self::SETTING, self::STORE_TASK)));
-		if ($value === self::STORE_TASK || $value === '') {
+		$value = strtolower(trim($this->settings->getConfigValue(self::SETTING, self::STORE_SCHEMA)));
+		if ($value === self::STORE_TASK) {
 			return self::STORE_TASK;
 		}
 
@@ -180,7 +180,7 @@ class AdviceTaskStore {
 	/**
 	 * The advice requests on a case, read from its advice tasks (advice-onto-task 4.3).
 	 *
-	 * Rows in the shape a reader of `adviesAanvraag` knows: `id`, `subject`,
+	 * Rows in the shape a reader of `adviceRequestRecord` knows: `id`, `subject`,
 	 * `deadline` and `status` (`requested` while open; once finished
 	 * `expired`, `withdrawn` for a cancelled task, else `received`). Null
 	 * when the schemas are the store or the engine cannot be asked: the
@@ -202,6 +202,17 @@ class AdviceTaskStore {
 			return null;
 		}
 
+		return self::adviceRequestsIn(tasks: $tasks);
+	}//end adviceRequestsOn()
+
+	/**
+	 * The advice requests among a case's tasks, as rows.
+	 *
+	 * @param array<int, array<string, mixed>> $tasks The tasks on the case.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function adviceRequestsIn(array $tasks): array {
 		$requests = [];
 		$rows     = new AdviceTaskRow();
 		foreach ($tasks as $task) {
@@ -213,12 +224,12 @@ class AdviceTaskStore {
 		}
 
 		return $requests;
-	}//end adviceRequestsOn()
+	}//end adviceRequestsIn()
 
 	/**
-	 * Write the task for an advice request on the case (`adviesAanvraag`, design D2 stack A).
+	 * Write the task for an advice request on the case (`adviceRequestRecord`, design D2 stack A).
 	 *
-	 * @param array<string, mixed> $request The saved adviesAanvraag payload.
+	 * @param array<string, mixed> $request The saved adviceRequestRecord payload.
 	 * @param string               $rowId   The saved row's uuid.
 	 *
 	 * @return string The task uuid, or '' when none was written.
@@ -231,7 +242,8 @@ class AdviceTaskStore {
 		}
 
 		// In the row's state: a request whose deadline had already passed was expired on its first save.
-		return $this->write(...$this->inRowState(slug: 'adviesAanvraag', built: $this->adviceRequestTask(request: $request, rowId: $rowId), row: $request));
+		$built = $this->adviceRequestTask(request: $request, rowId: $rowId);
+		return $this->write(...$this->inRowState(slug: 'adviceRequestRecord', built: $built, row: $request));
 	}//end fileAdviceRequest()
 
 	/**
@@ -247,7 +259,7 @@ class AdviceTaskStore {
 	 * the schema store, or a row written before `advice_store` was `task`
 	 * (no keyed task) leaves the engine alone.
 	 *
-	 * @param string               $rowId  The adviesAanvraag uuid.
+	 * @param string               $rowId  The adviceRequestRecord uuid.
 	 * @param array<string, mixed> $update The patch the transition wrote on the row.
 	 * @param array<string, mixed> $row    The row as saved; `type: extern` asks an external advisor.
 	 *
@@ -257,43 +269,31 @@ class AdviceTaskStore {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-external-advice-answered-outside-closes-its-task-req-adv-task-07
 	 */
 	public function followAdviceRequest(string $rowId, array $update, array $row = []): bool {
-		$status = (string)($update['status'] ?? '');
-		if (in_array($status, ['received', 'expired'], true) === false || $this->writesTasks() === false) {
-			return false;
-		}
+		$follower = new AdviceRequestTaskFollower(tasks: $this->tasks, store: $this, actor: $this->session?->getUser()?->getUID());
 
-		$taskId = $this->tasks->keyedTaskId(key: 'dossiq:adviesAanvraag/' . trim($rowId));
-		if ($taskId === '') {
-			return false;
-		}
-
-		if ($status === 'expired') {
-			return $this->tasks->closeAsExpired(taskId: $taskId, reason: 'The advice deadline passed.');
-		}
-
-		if (($row['type'] ?? '') === 'extern') {
-			return $this->tasks->closeBySystem(
-				taskId: $taskId,
-				outcome: 'received',
-				reason: 'The external advice was recorded as received by the handler.'
-			);
-		}
-
-		// The advice text is the answer's result. The conclusion and the
-		// conditions are not sent: the engine refuses answer fields a task
-		// does not declare, and an advice task declares no form yet.
-		$resultText = null;
-		if (is_string($update['adviceText'] ?? null) === true && trim($update['adviceText']) !== '') {
-			$resultText = $update['adviceText'];
-		}
-
-		return $this->tasks->completeWithResult(
-			taskId: $taskId,
-			outcome: 'received',
-			resultText: $resultText,
-			actor: $this->session?->getUser()?->getUID()
-		);
+		return $follower->follow(rowId: $rowId, transition: ['update' => $update, 'row' => $row]);
 	}//end followAdviceRequest()
+
+	/**
+	 * The advice request with this id, read from its task, or null when the schemas answer.
+	 *
+	 * Null under `schema`, and when no task carries the request's key or the
+	 * engine cannot be asked, so the caller reads the row instead
+	 * (advice-onto-task 4.10a).
+	 *
+	 * @param string $adviceId The advice request id.
+	 *
+	 * @return array<string, mixed>|null The request row, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function adviceRequest(string $adviceId): ?array {
+		if ($this->writesTasks() === false) {
+			return null;
+		}
+
+		return (new AdviceTaskLookup(tasks: $this->tasks))->find(adviceId: $adviceId);
+	}//end adviceRequest()
 
 	/**
 	 * The follower that ends a consultation's task as its row ends (advice-onto-task 4.3).
@@ -353,15 +353,8 @@ class AdviceTaskStore {
 			return '';
 		}
 
-		$metadata = $this->metadata(route: self::ROUTE_OBJECTION, legacyRef: 'bacAdviceRequest/' . $rowId);
-		foreach (['bezwaar', 'committee'] as $field) {
-			$value = trim((string)($request[$field] ?? ''));
-			if ($value !== '') {
-				$metadata[$field] = $value;
-			}
-		}
-
-		$task = [
+		$metadata = $this->objectionMetadata(request: $request, rowId: $rowId);
+		$task     = [
 			'title'         => 'Advies van de bezwaaradviescommissie',
 			'description'   => 'Het advies van de commissie over dit bezwaar (Awb art. 7:13).',
 			'dueDate'       => (string)($request['deadline'] ?? ''),
@@ -373,13 +366,33 @@ class AdviceTaskStore {
 	}//end fileObjectionReferral()
 
 	/**
+	 * The metadata of an objection referral: its route and legacy row, and the objection and committee it names.
+	 *
+	 * @param array<string, mixed> $request The referral.
+	 * @param string               $rowId   The legacy row id.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectionMetadata(array $request, string $rowId): array {
+		$metadata = $this->metadata(route: self::ROUTE_OBJECTION, legacyRef: 'bacAdviceRequest/' . $rowId);
+		foreach (['bezwaar', 'committee'] as $field) {
+			$value = trim((string)($request[$field] ?? ''));
+			if ($value !== '') {
+				$metadata[$field] = $value;
+			}
+		}
+
+		return $metadata;
+	}//end objectionMetadata()
+
+	/**
 	 * Move one existing row to its advice task, once (advice-onto-task 4.6).
 	 *
 	 * Idempotent on the row: a row whose keyed task exists is `present`. The
 	 * task is written in the state the row is in, through the engine's
 	 * trusted import, which accepts a task born completed.
 	 *
-	 * @param string               $slug `adviesAanvraag` or `consultation`.
+	 * @param string               $slug `adviceRequestRecord` or `consultation`.
 	 * @param array<string, mixed> $row  The stored row.
 	 *
 	 * @return string `moved`, `present`, `failed`, or `skipped` (unknown slug, no id or no case).
@@ -387,25 +400,16 @@ class AdviceTaskStore {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function move(string $slug, array $row): string {
-		$rowId = trim((string)($row['id'] ?? ($row['uuid'] ?? '')));
+		$rowId = self::rowIdOf(row: $row);
 		if (isset(self::MOVED_STATES[$slug]) === false || $rowId === '') {
 			return 'skipped';
 		}
 
-		if ($this->tasks->keyedTaskId(key: 'dossiq:' . $slug . '/' . $rowId) !== '') {
+		if ($this->tasks->keyedTaskId(key: 'dossiq:' . self::keyedName(slug: $slug) . '/' . $rowId) !== '') {
 			return 'present';
 		}
 
-		$built = $this->consultationTask(consultation: $row, rowId: $rowId);
-		if ($slug === 'adviesAanvraag') {
-			$built = $this->adviceRequestTask(request: $row, rowId: $rowId);
-		}
-
-		$built = $this->inRowState(slug: $slug, built: $built, row: $row);
-		if (($row['status'] ?? '') === 'closed') {
-			$built['metadata']['processedAt'] = (string)($row['closedAt'] ?? '');
-		}
-
+		$built = $this->builtFromRow(slug: $slug, row: $row);
 		if (trim($built['caseId']) === '') {
 			return 'skipped';
 		}
@@ -418,9 +422,58 @@ class AdviceTaskStore {
 	}//end move()
 
 	/**
+	 * A stored row's uuid.
+	 *
+	 * @param array<string, mixed> $row The stored row.
+	 *
+	 * @return string The uuid, or an empty string.
+	 */
+	private static function rowIdOf(array $row): string {
+		return trim((string)($row['id'] ?? ($row['uuid'] ?? '')));
+	}//end rowIdOf()
+
+	/**
+	 * The name a moved row's task is keyed by: the schema's old Dutch name, which is stored data.
+	 *
+	 * @param string $slug `adviceRequestRecord` or `consultation`.
+	 *
+	 * @return string The key name.
+	 */
+	private static function keyedName(string $slug): string {
+		if ($slug === 'adviceRequestRecord') {
+			return 'adviesAanvraag';
+		}
+
+		return $slug;
+	}//end keyedName()
+
+	/**
+	 * The task a stored row becomes, in the state the row is in.
+	 *
+	 * @param string               $slug `adviceRequestRecord` or `consultation`.
+	 * @param array<string, mixed> $row  The stored row.
+	 *
+	 * @return array{task: array<string, mixed>, metadata: array<string, mixed>, caseId: string, rowId: string}
+	 */
+	private function builtFromRow(string $slug, array $row): array {
+		$rowId = self::rowIdOf(row: $row);
+		$built = $this->consultationTask(consultation: $row, rowId: $rowId);
+		if ($slug === 'adviceRequestRecord') {
+			$built = $this->adviceRequestTask(request: $row, rowId: $rowId);
+		}
+
+		$built = $this->inRowState(slug: $slug, built: $built, row: $row);
+		if (($row['status'] ?? '') === 'closed') {
+			$built['metadata']['processedAt'] = (string)($row['closedAt'] ?? '');
+		}
+
+		return $built;
+	}//end builtFromRow()
+
+	/**
 	 * A built task set to the state and outcome its row's status maps to (design D2, D4).
 	 *
-	 * @param string                                                                                         $slug  `adviesAanvraag` or `consultation`.
+	 * @param string $slug  `adviceRequestRecord` or `consultation`.
 	 * @param array{task: array<string, mixed>, metadata: array<string, mixed>, caseId: string, rowId: string} $built The built task.
 	 * @param array<string, mixed>                                                                           $row   The row, with its status.
 	 *
@@ -437,9 +490,9 @@ class AdviceTaskStore {
 	}//end inRowState()
 
 	/**
-	 * The task an adviesAanvraag row becomes (design D2 stack A), its metadata and its case.
+	 * The task an adviceRequestRecord row becomes (design D2 stack A), its metadata and its case.
 	 *
-	 * @param array<string, mixed> $request The adviesAanvraag row or payload.
+	 * @param array<string, mixed> $request The adviceRequestRecord row or payload.
 	 * @param string               $rowId   The row's uuid.
 	 *
 	 * @return array{task: array<string, mixed>, metadata: array<string, mixed>, caseId: string, rowId: string}
@@ -449,14 +502,7 @@ class AdviceTaskStore {
 		$external = (($request['type'] ?? '') === 'extern');
 		$metadata = $this->metadata(route: self::ROUTE_CASE, legacyRef: 'adviesAanvraag/' . $rowId);
 
-		$task = [
-			'title'         => (string)($request['subject'] ?? ''),
-			'description'   => (string)($request['questions'] ?? ''),
-			'dueDate'       => (string)($request['deadline'] ?? ''),
-			'requester'     => (string)($request['requestedBy'] ?? ''),
-			'performerType' => 'user',
-			'assignee'      => $advisor,
-		];
+		$task = self::requestedTask(request: $request, advisor: $advisor);
 		if ($external === true) {
 			// An organisation is never anybody's assignee: nobody is notified.
 			unset($task['assignee']);
@@ -468,6 +514,25 @@ class AdviceTaskStore {
 	}//end adviceRequestTask()
 
 	/**
+	 * The task an advice request asks of a user advisor.
+	 *
+	 * @param array<string, mixed> $request The advice request.
+	 * @param string               $advisor The advisor, trimmed.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function requestedTask(array $request, string $advisor): array {
+		return [
+			'title'         => (string)($request['subject'] ?? ''),
+			'description'   => (string)($request['questions'] ?? ''),
+			'dueDate'       => (string)($request['deadline'] ?? ''),
+			'requester'     => (string)($request['requestedBy'] ?? ''),
+			'performerType' => 'user',
+			'assignee'      => $advisor,
+		];
+	}//end requestedTask()
+
+	/**
 	 * The task a consultation row becomes (design D2 stack B), its metadata and its case.
 	 *
 	 * @param array<string, mixed> $consultation The consultation row or data.
@@ -477,7 +542,7 @@ class AdviceTaskStore {
 	 */
 	private function consultationTask(array $consultation, string $rowId): array {
 		$metadata = $this->metadata(route: self::ROUTE_CONSULTATION, legacyRef: 'consultation/' . $rowId);
-		foreach (['consultationNumber', 'adviceAuthority', 'advisoryBodyId'] as $field) {
+		foreach (['consultationNumber', 'adviceAuthority', 'advisoryBodyId', 'decisionRef'] as $field) {
 			$value = trim((string)($consultation[$field] ?? ''));
 			if ($value !== '') {
 				$metadata[$field] = $value;

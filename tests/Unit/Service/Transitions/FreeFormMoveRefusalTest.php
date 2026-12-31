@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
+use OCA\Dossiq\Lifecycle\CaseMoveNotes;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Service\Transitions\ActingUser;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
@@ -33,6 +34,7 @@ use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A free-form close OpenRegister refuses leaves no ending and no result behind.
@@ -42,10 +44,9 @@ use RuntimeException;
  * lifecycle-off-edge-refused, yet the case kept the end date and the result
  * the close had saved before the move, and the result object stayed.
  *
- * @covers \OCA\Dossiq\Service\Transitions\FreeFormMove
- *
  * @spec openspec/specs/status-transition-engine/spec.md#REQ-STE-12
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\FreeFormMove::class)]
 class FreeFormMoveRefusalTest extends TestCase {
 
 	/**
@@ -84,15 +85,16 @@ class FreeFormMoveRefusalTest extends TestCase {
 	/**
 	 * Build the move over doubles; OpenRegister refuses every move off the edges.
 	 *
-	 * @param bool $removeFails Whether removing the written result fails.
+	 * @param bool               $removeFails Whether removing the written result fails.
+	 * @param CaseMoveNotes|null $notes       The notes the move is handed to the listener through.
 	 *
 	 * @return FreeFormMove
 	 */
-	private function move(bool $removeFails = false): FreeFormMove {
-		$authorizer = $this->createMock(originalClassName: TransitionAuthorizer::class);
+	private function move(bool $removeFails = false, ?CaseMoveNotes $notes = null): FreeFormMove {
+		$authorizer = $this->createMock(TransitionAuthorizer::class);
 		$authorizer->method('isAdmin')->willReturn(true);
 
-		$ledger = $this->createMock(originalClassName: CaseMoveLedger::class);
+		$ledger = $this->createMock(CaseMoveLedger::class);
 		// The stored case after the save, plus a note a listener wrote in between.
 		$ledger->method('load')->willReturnOnConsecutiveCalls(
 			self::BEFORE,
@@ -108,16 +110,16 @@ class FreeFormMoveRefusalTest extends TestCase {
 			}
 		);
 
-		$declarations = $this->createMock(originalClassName: CaseDeclarations::class);
+		$declarations = $this->createMock(CaseDeclarations::class);
 		$declarations->method('stamp')->willReturnArgument(0);
 
-		$moves = $this->createMock(originalClassName: OpenRegisterCaseMovesInterface::class);
+		$moves = $this->createMock(OpenRegisterCaseMovesInterface::class);
 		$moves->method('moveOffTheEdges')->willThrowException(new RuntimeException('lifecycle-off-edge-refused'));
 
-		$actingUser = $this->createMock(originalClassName: ActingUser::class);
+		$actingUser = $this->createMock(ActingUser::class);
 		$actingUser->method('uid')->willReturn('admin');
 
-		$results = $this->createMock(originalClassName: ClosingResultRemover::class);
+		$results = $this->createMock(ClosingResultRemover::class);
 		$results->method('remove')->willReturnCallback(
 			function (string $resultId) use ($removeFails): void {
 				if ($removeFails === true) {
@@ -128,7 +130,7 @@ class FreeFormMoveRefusalTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message): void {
 				$this->warnings[] = $message;
@@ -137,12 +139,13 @@ class FreeFormMoveRefusalTest extends TestCase {
 
 		return new FreeFormMove(
 			authorizer: $authorizer,
-			processOwnedStatus: $this->createMock(originalClassName: ProcessOwnedStatusRule::class),
+			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: $declarations,
 			ledger: $ledger,
 			moves: $moves,
 			actingUser: $actingUser,
 			logger: $logger,
+			notes: $notes,
 			results: $results,
 		);
 	}//end move()
@@ -184,6 +187,31 @@ class FreeFormMoveRefusalTest extends TestCase {
 		self::assertSame(expected: 'van de listener', actual: $restored['note']);
 		self::assertSame(expected: ['result-9'], actual: $this->removed);
 	}//end testARefusedCloseIsPutBack()
+
+	/**
+	 * The listener is handed the move as recorded: from the case's status, to the target, by the administrator.
+	 *
+	 * @return void
+	 */
+	public function testTheListenerIsHandedTheMoveFromTheCasesStatus(): void {
+		$kept  = [];
+		$notes = $this->createMock(CaseMoveNotes::class);
+		$notes->method('keepMove')->willReturnCallback(
+			static function (string $caseId, array $move) use (&$kept): void {
+				$kept[] = [$caseId, $move];
+			}
+		);
+
+		$this->refusedClose(move: $this->move(notes: $notes));
+
+		self::assertCount(expectedCount: 1, haystack: $kept);
+		[$caseId, $move] = $kept[0];
+		self::assertSame(expected: 'case-1', actual: $caseId);
+		self::assertSame(expected: 'st-open', actual: $move['fromStatus']);
+		self::assertSame(expected: 'st-closed', actual: $move['toStatus']);
+		self::assertSame(expected: 'admin', actual: $move['actor']);
+		self::assertNull(actual: $move['comment']);
+	}//end testTheListenerIsHandedTheMoveFromTheCasesStatus()
 
 	/**
 	 * A result that cannot be removed is logged, and the caller still hears the refusal.

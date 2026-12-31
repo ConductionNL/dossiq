@@ -254,19 +254,15 @@ class LifecycleCasesAction implements StepBulkActionInterface {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	private function refusalCode(string $gesture, array $state): string {
-		if (($state['isFinalStatus'] ?? false) === true && $gesture !== 'resume') {
+		if (self::isClosedFor(gesture: $gesture, state: $state) === true) {
 			return 'case_closed';
 		}
 
-		if ($gesture === 'suspend' && ($state['suspended'] ?? false) === true) {
+		if (self::isSuspendedFor(gesture: $gesture, state: $state) === true) {
 			return 'already_suspended';
 		}
 
-		// The case type allows an extension and this case used all of them:
-		// that is its own refusal, not "this case type allows none".
-		if ($gesture === 'extend' && is_int($state['maxExtensions'] ?? null) === true
-			&& (int)($state['extensionCount'] ?? 0) >= $state['maxExtensions']
-		) {
+		if (self::extensionsUsedUp(gesture: $gesture, state: $state) === true) {
 			return 'extension_limit_reached';
 		}
 
@@ -276,4 +272,44 @@ class LifecycleCasesAction implements StepBulkActionInterface {
 			default => 'extension_not_allowed',
 		};
 	}//end refusalCode()
+
+	/**
+	 * Whether the case is in a final status and the gesture is not a resume.
+	 *
+	 * @param string               $gesture The gesture asked for.
+	 * @param array<string, mixed> $state   The case's lifecycle state.
+	 *
+	 * @return bool
+	 */
+	private static function isClosedFor(string $gesture, array $state): bool {
+		return ($state['isFinalStatus'] ?? false) === true && $gesture !== 'resume';
+	}//end isClosedFor()
+
+	/**
+	 * Whether the gesture is a suspend and the case is already suspended.
+	 *
+	 * @param string               $gesture The gesture asked for.
+	 * @param array<string, mixed> $state   The case's lifecycle state.
+	 *
+	 * @return bool
+	 */
+	private static function isSuspendedFor(string $gesture, array $state): bool {
+		return $gesture === 'suspend' && ($state['suspended'] ?? false) === true;
+	}//end isSuspendedFor()
+
+	/**
+	 * Whether the case type allows an extension and this case used all of them.
+	 *
+	 * That is its own refusal, not "this case type allows none".
+	 *
+	 * @param string               $gesture The gesture asked for.
+	 * @param array<string, mixed> $state   The case's lifecycle state.
+	 *
+	 * @return bool
+	 */
+	private static function extensionsUsedUp(string $gesture, array $state): bool {
+		return $gesture === 'extend'
+			&& is_int($state['maxExtensions'] ?? null) === true
+			&& (int)($state['extensionCount'] ?? 0) >= $state['maxExtensions'];
+	}//end extensionsUsedUp()
 }//end class

@@ -92,30 +92,13 @@ class PortalContactDetailsChangedListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (method_exists($event, 'getSubjectRef') === false || method_exists($event, 'getChannel') === false) {
-			return;
-		}
-
-		$subject = trim((string)$event->getSubjectRef());
-		$channel = trim((string)$event->getChannel());
-		$organisation = '';
-		if (method_exists($event, 'getOrganisation') === true) {
-			$organisation = trim((string)$event->getOrganisation());
-		}
-
-		if ($subject === '' || ($channel !== self::PHONE && isset(self::CHANNELS[$channel]) === false)) {
+		$change = $this->changeOf(event: $event);
+		if ($change === null) {
 			return;
 		}
 
 		try {
-			$this->follow(
-				change: new ContactChannelChange(
-					subject: $subject,
-					organisation: $organisation,
-					channel: $channel,
-					owners: $this->ownerNames(organisation: $organisation)
-				)
-			);
+			$this->follow(change: $change);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'PortalContactDetailsChangedListener: the contact channel could not reach the running cases',
@@ -123,6 +106,56 @@ class PortalContactDetailsChangedListener implements IEventListener {
 			);
 		}
 	}//end handle()
+
+	/**
+	 * The change the event announces, or null when it names no subject or no channel a case can carry.
+	 *
+	 * @param Event $event The portaliq event.
+	 *
+	 * @return ContactChannelChange|null The change.
+	 */
+	private function changeOf(Event $event): ContactChannelChange|null {
+		if (method_exists($event, 'getSubjectRef') === false || method_exists($event, 'getChannel') === false) {
+			return null;
+		}
+
+		$subject = trim((string)$event->getSubjectRef());
+		$channel = trim((string)$event->getChannel());
+		if ($this->carries(subject: $subject, channel: $channel) === false) {
+			return null;
+		}
+
+		$organisation = $this->organisationOf(event: $event);
+		$owners = $this->ownerNames(organisation: $organisation);
+		return new ContactChannelChange(subject: $subject, organisation: $organisation, channel: $channel, owners: $owners);
+	}//end changeOf()
+
+	/**
+	 * Whether the event names a subject and a channel a case can carry.
+	 *
+	 * @param string $subject The resident's reference.
+	 * @param string $channel The channel.
+	 *
+	 * @return bool
+	 */
+	private function carries(string $subject, string $channel): bool {
+		return $subject !== '' && ($channel === self::PHONE || isset(self::CHANNELS[$channel]) === true);
+	}//end carries()
+
+	/**
+	 * The organisation the event names, '' when it names none.
+	 *
+	 * @param Event $event The portaliq event.
+	 *
+	 * @return string The organisation slug.
+	 */
+	private function organisationOf(Event $event): string {
+		if (method_exists($event, 'getOrganisation') === false) {
+			return '';
+		}
+
+		return trim((string)$event->getOrganisation());
+	}//end organisationOf()
 
 	/**
 	 * Every name a case's owning organisation may carry for the organisation the event names.
@@ -306,8 +339,10 @@ class PortalContactDetailsChangedListener implements IEventListener {
 			caseId: $note['caseId'],
 			kind: TimelineKindsInterface::APPLICANT_RESPONSE,
 			message: $note['message'],
-			fields: ['act' => 'contact-channel', 'channel' => $note['channel']],
-			visibility: CaseTimelineInterface::INTERNAL,
+			options: [
+				'fields' => ['act' => 'contact-channel', 'channel' => $note['channel']],
+				'visibility' => CaseTimelineInterface::INTERNAL,
+			],
 		);
 	}//end tell()
 }//end class

@@ -111,17 +111,7 @@ class TermDefinitions {
 			return $this->cache[$caseType];
 		}
 
-		// STATUTORY ONLY. Every caller of this method means the term the Awb
-		// sets: the start on case creation, the rearm on a case-type change,
-		// the status clock and the Woo term. A case type whose only definition
-		// is a service norm (`kind: planned`) used to have that norm armed as
-		// its statutory term through the fallback in createTermijnInstance().
-		$active = array_values(
-			array_filter(
-				$this->allActiveFor(caseType: $caseType),
-				static fn (array $row): bool => (new TermDefinitionReadings())->isStatutory(definitie: $row)
-			)
-		);
+		$active = $this->statutoryOf(rows: $this->allActiveFor(caseType: $caseType));
 		if (count($active) === 0) {
 			return null;
 		}
@@ -129,6 +119,28 @@ class TermDefinitions {
 		$this->cache[$caseType] = $active[0];
 		return $active[0];
 	}//end activeFor()
+
+	/**
+	 * Keep only the statutory definitions.
+	 *
+	 * Every caller of activeFor() means the term the Awb sets: the start on
+	 * case creation, the rearm on a case-type change, the status clock and the
+	 * Woo term. A case type whose only definition is a service norm
+	 * (`kind: planned`) used to have that norm armed as its statutory term
+	 * through the fallback in createTermijnInstance().
+	 *
+	 * @param array<int, array<string, mixed>> $rows The active definitions.
+	 *
+	 * @return array<int, array<string, mixed>> The statutory ones.
+	 */
+	private function statutoryOf(array $rows): array {
+		return array_values(
+			array_filter(
+				$rows,
+				static fn (array $row): bool => (new TermDefinitionReadings())->isStatutory(definitie: $row)
+			)
+		);
+	}//end statutoryOf()
 
 	/**
 	 * EVERY active TermijnDefinitie for a zaaktype, newest validFrom first.
@@ -147,10 +159,7 @@ class TermDefinitions {
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function allActiveFor(string $caseType): array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = (string)$this->settingsService->getConfigValue('register');
-		$schema = (string)$this->settingsService->getConfigValue('termijn_definitie_schema');
-		if ($objectService === null || $register === '' || $schema === '') {
+		if ($this->configured() === false) {
 			return [];
 		}
 
@@ -158,17 +167,7 @@ class TermDefinitions {
 			return $this->activeNewestFirst(rows: $this->rows[$caseType]);
 		}
 
-		try {
-			$rows = $this->searchObjectsAsArraysUnscoped(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				filters: ['caseType' => $caseType]
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning('TermDefinitions.allActiveFor lookup failed', ['caseType' => $caseType, 'error' => $e->getMessage()]);
-			return [];
-		}
+		$rows = $this->storedRows(caseType: $caseType);
 
 		// Only a web request keeps them, and only when there are any: a CLI
 		// process (cron, occ) runs for minutes and sees other processes'
@@ -180,6 +179,39 @@ class TermDefinitions {
 
 		return $this->activeNewestFirst(rows: $rows);
 	}//end allActiveFor()
+
+	/**
+	 * Whether OpenRegister and the definition schema are configured.
+	 *
+	 * @return bool
+	 */
+	private function configured(): bool {
+		$register = (string)$this->settingsService->getConfigValue('register');
+		$schema = (string)$this->settingsService->getConfigValue('termijn_definitie_schema');
+
+		return $this->settingsService->getObjectService() !== null && $register !== '' && $schema !== '';
+	}//end configured()
+
+	/**
+	 * The stored definitions of a case type; empty when the read fails.
+	 *
+	 * @param string $caseType The zaaktype slug.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function storedRows(string $caseType): array {
+		try {
+			return $this->searchObjectsAsArraysUnscoped(
+				objectService: $this->settingsService->getObjectService(),
+				register: (string)$this->settingsService->getConfigValue('register'),
+				schema: (string)$this->settingsService->getConfigValue('termijn_definitie_schema'),
+				filters: ['caseType' => $caseType]
+			);
+		} catch (\Throwable $e) {
+			$this->logger->warning('TermDefinitions.allActiveFor lookup failed', ['caseType' => $caseType, 'error' => $e->getMessage()]);
+			return [];
+		}
+	}//end storedRows()
 
 	/**
 	 * Forget the definitions kept in this request when their schema was written.

@@ -40,16 +40,18 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for FieldEvidenceController.
- *
- * @covers \OCA\Dossiq\Controller\FieldEvidenceController
- * @uses   \OCA\Dossiq\Controller\EvidenceCaptureRun
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[UsesClass(\OCA\Dossiq\Controller\EvidenceCaptureRun::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[CoversClass(\OCA\Dossiq\Controller\FieldEvidenceController::class)]
 class FieldEvidenceControllerTest extends TestCase {
 
 	/**
@@ -158,7 +160,7 @@ class FieldEvidenceControllerTest extends TestCase {
 	 */
 	public function testTagsTravelWithTheCapture(): void {
 		$this->metadata->expects($this->once())->method('buildEvidencePayload')
-			->with('insp-1', 'photo', ['byteSize' => 1200, 'tags' => ['gevel', 'scheur']], null, null)
+			->with('insp-1', 'photo', ['byteSize' => 1200, 'tags' => ['gevel', 'scheur']], ['caseAddress' => null, 'gpsReading' => null])
 			->willReturn(['type' => 'photo', 'inspectionRef' => 'insp-1']);
 		$this->transcription->expects($this->never())->method('queue');
 
@@ -175,7 +177,7 @@ class FieldEvidenceControllerTest extends TestCase {
 	 */
 	public function testTagsThatAreNotAListAreLeftOut(): void {
 		$this->metadata->expects($this->once())->method('buildEvidencePayload')
-			->with('insp-1', 'photo', [], null, null)
+			->with('insp-1', 'photo', [], ['caseAddress' => null, 'gpsReading' => null])
 			->willReturn(['type' => 'photo']);
 
 		$this->controller(params: ['type' => 'photo', 'tags' => 'gevel'])->capture('insp-1');

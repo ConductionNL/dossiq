@@ -35,6 +35,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,10 +44,9 @@ use RuntimeException;
 
 /**
  * A signed-in caller with read and change access; each service in turn refuses or breaks.
- *
- * @covers \OCA\Dossiq\Controller\CaseTermsController
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseTermsController::class)]
 class CaseTermsControllerFailuresTest extends TestCase {
 
 	/**
@@ -223,7 +224,10 @@ class CaseTermsControllerFailuresTest extends TestCase {
 	 */
 	public function testAFailingInformationRequestIsABadRequest(): void {
 		$this->aanvullingen->expects($this->once())->method('ask')
-			->with('case-1', [], '', 14, 'sofie', '', '', '', null)
+			->with(
+				['caseId' => 'case-1', 'items' => [], 'recipient' => '', 'durationDays' => 14, 'userId' => 'sofie', 'pauseReason' => '', 'rationale' => '', 'party' => ''],
+				null
+			)
 			->willThrowException(new RuntimeException('no recipient'));
 		$this->logger->expects($this->once())->method('warning')
 			->with('CaseTerms information request failed: no recipient');
@@ -317,7 +321,7 @@ class CaseTermsControllerFailuresTest extends TestCase {
 		});
 		$this->logger->expects($this->once())->method('warning')->with('CaseTerms workload age failed: index missing');
 
-		$ok = $this->controller()->workloadAgeLegacyPath();
+		$ok = $this->controller()->workloadAge();
 		$refused = $this->controller()->workloadAge();
 		$broken = $this->controller()->workloadAge();
 

@@ -25,11 +25,10 @@ use OCA\Dossiq\Notification\Notifier;
 use OCA\Dossiq\Service\Stuf\NeedsInputDispatcher;
 use OCA\Integriq\Event\StufZdsCaseConcludedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\StufZdsCaseConcludedListener
- */
+#[CoversClass(\OCA\Dossiq\Listener\StufZdsCaseConcludedListener::class)]
 class StufZdsCaseConcludedListenerTest extends TestCase {
 
 	/**

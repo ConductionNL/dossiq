@@ -36,28 +36,7 @@ export async function openNewCaseDialog(context) {
 	if (!action) {
 		throw new Error('dossiq has no New case action')
 	}
-	// The case type's questions, the form's schema and the case type itself
-	// are read side by side: the dialog's own open reads the schema from the
-	// store and names the case type from the store's copy, so it no longer
-	// waits for the questions first or reads the case type again.
-	const caseType = context?.initialData?.caseType
-	const store = useObjectStore(pinia)
-	const [{ answers, definitions }] = await Promise.all([
-		readMailQuestions(caseType, context?.mail?.values),
-		prefetchFormSchema(store, action),
-		prefetchReferencedObject(store, action.register, 'caseType', caseType),
-	])
-	const opened = actionFromMail(action, {
-		...(context?.initialData || {}),
-		...answers,
-	})
-	// The questions were read for the case type the form opens on: the
-	// dialog shows them instead of reading them a second time.
-	if (definitions) {
-		opened.preloadedDefinitions = {
-			caseType: { value: caseType, records: definitions },
-		}
-	}
+	const opened = await formFromMail(context, action)
 	// The library mounts the action's dialog without its button bar and
 	// resolves with the created case, or null when it closes without one.
 	const created = await openActionForm(opened, { setup: installPageContext })
@@ -65,6 +44,64 @@ export async function openNewCaseDialog(context) {
 		await fileTheMail(context, created)
 	}
 	return created || null
+}
+
+/**
+ * The question definitions of a case type, in the shape the dialog preloads.
+ *
+ * @param {string} caseType The case type the form opens on.
+ * @param {Array<object>} definitions The question definitions read for it.
+ * @return {object} The preloaded definitions.
+ */
+function preloadedCaseType(caseType, definitions) {
+	return { caseType: { value: caseType, records: definitions } }
+}
+
+/**
+ * The New case action, filled from the mail, with the case type's questions
+ * it read on the way.
+ *
+ * @param {{initialData: object, mail: {values: object}}} context What the Mail panel passes.
+ * @param {object} action The New case action.
+ * @return {Promise<object>} The action to open.
+ */
+async function formFromMail(context, action) {
+	const { answers, definitions } = await readFormInputs(context, action)
+	const opened = actionFromMail(action, {
+		...(context?.initialData || {}),
+		...answers,
+	})
+	// The questions were read for the case type the form opens on: the
+	// dialog shows them instead of reading them a second time.
+	if (definitions) {
+		opened.preloadedDefinitions = preloadedCaseType(
+			context?.initialData?.caseType,
+			definitions,
+		)
+	}
+	return opened
+}
+
+/**
+ * Read the case type's questions, the form's schema and the case type itself side by side.
+ *
+ * The dialog's own open reads the schema from the store and names the case
+ * type from the store's copy, so it no longer waits for the questions first
+ * or reads the case type again.
+ *
+ * @param {{initialData: object, mail: {values: object}}} context What the Mail panel passes.
+ * @param {object} action The New case action.
+ * @return {Promise<{answers: object, definitions: object|undefined}>} What the questions read.
+ */
+async function readFormInputs(context, action) {
+	const caseType = context?.initialData?.caseType
+	const store = useObjectStore(pinia)
+	const [read] = await Promise.all([
+		readMailQuestions(caseType, context?.mail?.values),
+		prefetchFormSchema(store, action),
+		prefetchReferencedObject(store, action.register, 'caseType', caseType),
+	])
+	return read
 }
 
 /**
@@ -99,12 +136,7 @@ export function installPageContext(app) {
 export async function fileTheMail(context, created) {
 	const target = caseTarget(context, created)
 	const messageId = context?.mail?.messageId
-	if (
-		!target
-		|| messageId === undefined
-		|| messageId === null
-		|| messageId === ''
-	) {
+	if (!target || !hasMessageId(messageId)) {
 		return
 	}
 	try {
@@ -117,4 +149,14 @@ export async function fileTheMail(context, created) {
 			),
 		)
 	}
+}
+
+/**
+ * Whether the panel named the mail by an id.
+ *
+ * @param {string|number|null|undefined} messageId The mail's id as the panel passed it.
+ * @return {boolean} True for an id.
+ */
+function hasMessageId(messageId) {
+	return messageId !== undefined && messageId !== null && messageId !== ''
 }

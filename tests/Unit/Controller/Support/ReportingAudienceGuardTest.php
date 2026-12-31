@@ -28,13 +28,13 @@ use OCA\Dossiq\Kernel\Contracts\ReportingAudienceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the ReportingAudienceGuard trait.
- *
- * @covers \OCA\Dossiq\Controller\Support\ReportingAudienceGuard
  */
+#[CoversTrait(\OCA\Dossiq\Controller\Support\ReportingAudienceGuard::class)]
 final class ReportingAudienceGuardTest extends TestCase {
 	/**
 	 * Run the guard on a host using the trait.

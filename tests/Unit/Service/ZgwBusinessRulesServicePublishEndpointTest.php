@@ -33,17 +33,18 @@ use OCA\Dossiq\Service\ZgwZtcRulesService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What the publish endpoint's guard answers per stored type and per verdict of the publish check.
  *
- * @covers \OCA\Dossiq\Service\ZgwBusinessRulesService
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses \OCA\Dossiq\Service\Zgw\LookupNotCompleted
- *
  * @spec openspec/changes/archive/2026-11-25-zgw-publish-endpoint-guard/specs/zgw-business-rules-compliance/spec.md
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwBusinessRulesService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\LookupNotCompleted::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
 class ZgwBusinessRulesServicePublishEndpointTest extends TestCase {
 	/**
 	 * The ZTC rules, whose publish check the guard asks.
@@ -67,11 +68,11 @@ class ZgwBusinessRulesServicePublishEndpointTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->ztc = $this->createMock(originalClassName: ZgwZtcRulesService::class);
+		$this->ztc = $this->createMock(ZgwZtcRulesService::class);
 		$this->service = new ZgwBusinessRulesService(
 			ztcRules: $this->ztc,
-			dispatcher: $this->createMock(originalClassName: ZgwRulesDispatcher::class),
-			results: new ZgwRuleResults(logger: $this->createMock(originalClassName: LoggerInterface::class))
+			dispatcher: $this->createMock(ZgwRulesDispatcher::class),
+			results: new ZgwRuleResults(logger: $this->createMock(LoggerInterface::class))
 		);
 	}//end setUp()
 

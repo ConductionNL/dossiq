@@ -39,6 +39,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -261,7 +262,7 @@ final class DrcGebruiksrechtScopeTest extends TestCase {
 		$store = $this->store;
 		$this->resourcesOf($zgwService)->method('destroy')->willReturnCallback(
 			static function (...$args) use ($store): JSONResponse {
-				unset($store->objects[(string)$args[3]]);
+				unset($store->objects[$args[0]->uuid]);
 
 				return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
 			}
@@ -276,8 +277,8 @@ final class DrcGebruiksrechtScopeTest extends TestCase {
 			zgwService: $zgwService,
 			l10n: $l10n,
 			documents: $this->createMock(ZgwDocumentService::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgwService)
 		);
 	}//end controllerWith()

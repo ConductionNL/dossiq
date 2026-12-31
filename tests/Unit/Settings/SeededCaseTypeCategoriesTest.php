@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\AuthoredText;
 
@@ -33,9 +34,8 @@ use OCA\Dossiq\Tests\Support\AuthoredText;
  * free word, so nothing but the shipped data can make the folder pane show
  * anything on a fresh install; a seeded type without one lands under "All"
  * and the pane stands empty beside the table.
- *
- * @covers \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class SeededCaseTypeCategoriesTest extends TestCase {
 
 	private const SETTINGS = __DIR__ . '/../../../lib/Settings';
@@ -126,6 +126,6 @@ class SeededCaseTypeCategoriesTest extends TestCase {
 		$category = $caseType['category'] ?? null;
 		$this->assertIsString(actual: $category, message: "case type \"{$title}\" in {$where} has no category");
 		$this->assertNotSame(expected: '', actual: trim($category), message: "case type \"{$title}\" in {$where} has an empty category");
-		$this->assertLessThanOrEqual(expected: 255, actual: mb_strlen($category), message: "case type \"{$title}\" in {$where}");
+		$this->assertLessThanOrEqual(255, actual: mb_strlen($category), message: "case type \"{$title}\" in {$where}");
 	}//end assertCategory()
 }//end class

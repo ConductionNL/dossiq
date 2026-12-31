@@ -79,7 +79,7 @@ class CaseTypeStoreAnonymousReadTest extends TestCase {
 	 * @return CaseTypeStore The store.
 	 */
 	private function store(?IUserSession $session): CaseTypeStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => (['register' => '42'][$key] ?? '65'));
 
@@ -94,7 +94,7 @@ class CaseTypeStoreAnonymousReadTest extends TestCase {
 	 * @return IUserSession The session.
 	 */
 	private function session(?IUser $user): IUserSession {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return $session;
@@ -122,7 +122,7 @@ class CaseTypeStoreAnonymousReadTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-read-or-write-with-nobody-signed-in-runs-as-the-system-req-cm-83
 	 */
 	public function testASignedInCallerIsNeverElevated(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 
 		$row = $this->store(session: $this->session(user: $user))->readCaseType(caseTypeId: 'ct-woo');
 

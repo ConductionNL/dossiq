@@ -51,7 +51,7 @@ class DashboardEndpointsControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/termijn-reporting/spec.md#requirement-the-term-dashboard-lists-the-terms-that-end-first
 	 */
 	public function testEndingFirstAnswersTheTerms(): void {
-		$terms = $this->createMock(originalClassName: TermsEndingFirst::class);
+		$terms = $this->createMock(TermsEndingFirst::class);
 		$terms->expects($this->once())->method('list')->with(7)->willReturn(['available' => true, 'terms' => []]);
 
 		$response = $this->endingFirst(terms: $terms, inAudience: true)->index(limit: '7');
@@ -70,7 +70,7 @@ class DashboardEndpointsControllerTest extends TestCase {
 	 */
 	public function testEndingFirstReadsTheLimitAsText(): void {
 		$asked = [];
-		$terms = $this->createMock(originalClassName: TermsEndingFirst::class);
+		$terms = $this->createMock(TermsEndingFirst::class);
 		$terms->method('list')->willReturnCallback(
 			static function (int $limit) use (&$asked): array {
 				$asked[] = $limit;
@@ -92,7 +92,7 @@ class DashboardEndpointsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testEndingFirstRefusesOutsideTheAudience(): void {
-		$terms = $this->createMock(originalClassName: TermsEndingFirst::class);
+		$terms = $this->createMock(TermsEndingFirst::class);
 		$terms->expects($this->never())->method('list');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->endingFirst(terms: $terms, inAudience: false)->index()->getStatus());
@@ -104,7 +104,7 @@ class DashboardEndpointsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testEndingFirstMasksAReadFailure(): void {
-		$terms = $this->createMock(originalClassName: TermsEndingFirst::class);
+		$terms = $this->createMock(TermsEndingFirst::class);
 		$terms->method('list')->willThrowException(new RuntimeException('register offline'));
 
 		$response = $this->endingFirst(terms: $terms, inAudience: true)->index();
@@ -121,7 +121,7 @@ class DashboardEndpointsControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
 	 */
 	public function testPatternsRefuseOutsideTheAudience(): void {
-		$patterns = $this->createMock(originalClassName: ComplaintPatterns::class);
+		$patterns = $this->createMock(ComplaintPatterns::class);
 		$patterns->expects($this->never())->method('forQuarter');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->patterns(patterns: $patterns, inAudience: false)->index()->getStatus());
@@ -137,15 +137,15 @@ class DashboardEndpointsControllerTest extends TestCase {
 	 * @spec openspec/specs/process-mining-bottlenecks/spec.md#requirement-report-endpoint-authorization
 	 */
 	public function testPatternsAskTheProcessAnalysisAudience(): void {
-		$patterns = $this->createMock(originalClassName: ComplaintPatterns::class);
+		$patterns = $this->createMock(ComplaintPatterns::class);
 		$patterns->method('forQuarter')->willReturn(['available' => false]);
 
-		$coordinator = $this->createMock(originalClassName: ReportingAudience::class);
+		$coordinator = $this->createMock(ReportingAudience::class);
 		$coordinator->method('isInAudience')->willReturn(false);
 		$coordinator->method('isInProcessAnalysisAudience')->willReturn(true);
 		$this->assertSame(expected: Http::STATUS_OK, actual: $this->patternsFor(patterns: $patterns, audience: $coordinator)->index(quarter: '2026-Q3')->getStatus());
 
-		$outside = $this->createMock(originalClassName: ReportingAudience::class);
+		$outside = $this->createMock(ReportingAudience::class);
 		$outside->method('isInAudience')->willReturn(true);
 		$outside->method('isInProcessAnalysisAudience')->willReturn(false);
 		$refused = $this->patternsFor(patterns: $patterns, audience: $outside)->index(quarter: '2026-Q3');
@@ -159,7 +159,7 @@ class DashboardEndpointsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPatternsRefuseAMalformedQuarter(): void {
-		$patterns = $this->createMock(originalClassName: ComplaintPatterns::class);
+		$patterns = $this->createMock(ComplaintPatterns::class);
 		$patterns->expects($this->never())->method('forQuarter');
 
 		$this->assertSame(
@@ -174,7 +174,7 @@ class DashboardEndpointsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPatternsAnswerTheNamedQuarter(): void {
-		$patterns = $this->createMock(originalClassName: ComplaintPatterns::class);
+		$patterns = $this->createMock(ComplaintPatterns::class);
 		$patterns->expects($this->once())->method('forQuarter')
 			->with($this->callback(callback: static fn ($period): bool => $period->year === 2026 && $period->quarter === 3))
 			->willReturn(['available' => true, 'quarterLabel' => 'Third quarter 2026']);
@@ -191,9 +191,9 @@ class DashboardEndpointsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPatternsAnswerAPdfDownload(): void {
-		$patterns = $this->createMock(originalClassName: ComplaintPatterns::class);
+		$patterns = $this->createMock(ComplaintPatterns::class);
 		$patterns->method('forQuarter')->willReturn(['available' => true]);
-		$pdf = $this->createMock(originalClassName: ComplaintPatternsPdf::class);
+		$pdf = $this->createMock(ComplaintPatternsPdf::class);
 		$pdf->expects($this->once())->method('render')->willReturn('%PDF-1.4');
 
 		$response = $this->patterns(patterns: $patterns, inAudience: true, pdf: $pdf)->index(quarter: '2026-Q3', format: 'pdf');
@@ -211,7 +211,7 @@ class DashboardEndpointsControllerTest extends TestCase {
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
 	public function testSourcesReadTheReadersOwnQueue(): void {
-		$status = $this->createMock(originalClassName: QueueSourceStatus::class);
+		$status = $this->createMock(QueueSourceStatus::class);
 		$status->expects($this->once())->method('forReader')->with('anouk')->willReturn([
 			'available' => true,
 			'unavailable' => [],
@@ -220,9 +220,9 @@ class DashboardEndpointsControllerTest extends TestCase {
 
 		$response = new WorkQueueSourcesController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $this->session(uid: 'anouk'),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			status: $status
 		);
 
@@ -235,14 +235,14 @@ class DashboardEndpointsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSourcesRefuseAnAnonymousCaller(): void {
-		$status = $this->createMock(originalClassName: QueueSourceStatus::class);
+		$status = $this->createMock(QueueSourceStatus::class);
 		$status->expects($this->never())->method('forReader');
 
 		$controller = new WorkQueueSourcesController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $this->session(uid: null),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			status: $status
 		);
 
@@ -293,9 +293,9 @@ class DashboardEndpointsControllerTest extends TestCase {
 	private function endingFirst(TermsEndingFirst $terms, bool $inAudience): DeadlineEndingFirstController {
 		return new DeadlineEndingFirstController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $this->session(uid: 'ctrl'),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			audience: $this->audience(inAudience: $inAudience),
 			terms: $terms
 		);
@@ -313,12 +313,12 @@ class DashboardEndpointsControllerTest extends TestCase {
 	private function patterns(ComplaintPatterns $patterns, bool $inAudience, ?ComplaintPatternsPdf $pdf = null): ComplaintPatternsController {
 		return new ComplaintPatternsController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $this->session(uid: 'ctrl'),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			audience: $this->audience(inAudience: $inAudience),
 			patterns: $patterns,
-			pdf: ($pdf ?? $this->createMock(originalClassName: ComplaintPatternsPdf::class))
+			pdf: ($pdf ?? $this->createMock(ComplaintPatternsPdf::class))
 		);
 	}//end patterns()
 
@@ -333,12 +333,12 @@ class DashboardEndpointsControllerTest extends TestCase {
 	private function patternsFor(ComplaintPatterns $patterns, ReportingAudience $audience): ComplaintPatternsController {
 		return new ComplaintPatternsController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $this->session(uid: 'pieter'),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			audience: $audience,
 			patterns: $patterns,
-			pdf: $this->createMock(originalClassName: ComplaintPatternsPdf::class)
+			pdf: $this->createMock(ComplaintPatternsPdf::class)
 		);
 	}//end patternsFor()
 
@@ -350,10 +350,10 @@ class DashboardEndpointsControllerTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(?string $uid): IUserSession {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -370,7 +370,7 @@ class DashboardEndpointsControllerTest extends TestCase {
 	 * @return ReportingAudience
 	 */
 	private function audience(bool $inAudience): ReportingAudience {
-		$audience = $this->createMock(originalClassName: ReportingAudience::class);
+		$audience = $this->createMock(ReportingAudience::class);
 		$audience->method('isInAudience')->willReturn($inAudience);
 		$audience->method('isInProcessAnalysisAudience')->willReturn($inAudience);
 

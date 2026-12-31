@@ -22,14 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Command;
 
 use OCA\Dossiq\Command\MigratePartnersCommand;
 use OCA\Dossiq\Service\PartnerMigrationService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\Dossiq\Command\MigratePartnersCommand
- */
+#[CoversClass(\OCA\Dossiq\Command\MigratePartnersCommand::class)]
 class MigratePartnersCommandTest extends TestCase {
 
 	/**

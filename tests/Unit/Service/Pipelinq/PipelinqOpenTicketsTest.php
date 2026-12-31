@@ -30,7 +30,7 @@ class PipelinqOpenTicketsTest extends TestCase {
 	 * @return PipelinqGateway The gateway under test.
 	 */
 	private function gateway(?object $leaf): PipelinqGateway {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($leaf): object {
 				if ($leaf === null || $id !== PipelinqGateway::TICKETS) {
@@ -41,7 +41,7 @@ class PipelinqOpenTicketsTest extends TestCase {
 			}
 		);
 
-		return new PipelinqGateway(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new PipelinqGateway(container: $container, logger: $this->createMock(LoggerInterface::class));
 	}//end gateway()
 
 	/**

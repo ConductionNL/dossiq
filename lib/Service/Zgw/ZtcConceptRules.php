@@ -160,13 +160,8 @@ class ZtcConceptRules {
 		}
 
 		$detail = 'Het is niet toegestaan om typen van een gepubliceerd zaaktype aan te passen.';
-		return $this->results->error(
-			status: 400,
-			detail: $detail,
-			invalidParams: [
-				$this->results->fieldError(fieldName: 'nonFieldErrors', code: 'non-concept-zaaktype', reason: $detail),
-			]
-		);
+
+		return $this->nonFieldRefusal(code: 'non-concept-zaaktype', detail: $detail);
 	}//end publishedParentRefusal()
 
 	/**
@@ -258,14 +253,23 @@ class ZtcConceptRules {
 
 		$resourceLabel = rtrim($change->resource, 'n');
 		$detail = "Het is niet toegestaan om een {$resourceLabel} met concept=false " . $this->actionLabel(action: $change->action) . '.';
-		return $this->results->error(
-			status: 400,
-			detail: $detail,
-			invalidParams: [
-				$this->results->fieldError(fieldName: 'nonFieldErrors', code: 'non-concept-object', reason: $detail),
-			]
-		);
+
+		return $this->nonFieldRefusal(code: 'non-concept-object', detail: $detail);
 	}//end checkDirectDraftProtection()
+
+	/**
+	 * A 400 refusal on the non-field errors with the detail as its reason.
+	 *
+	 * @param string $code   The error code
+	 * @param string $detail The error detail
+	 *
+	 * @return array The refusal
+	 */
+	private function nonFieldRefusal(string $code, string $detail): array {
+		$field = $this->results->fieldError(fieldName: 'nonFieldErrors', code: $code, reason: $detail);
+
+		return $this->results->error(status: 400, detail: $detail, invalidParams: [$field]);
+	}//end nonFieldRefusal()
 
 	/**
 	 * Whether a stored type is published: its draft flag, else its concept flag, reads false.

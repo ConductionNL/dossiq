@@ -39,18 +39,18 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\PayoutCallbackController
- * @covers \OCA\Dossiq\Controller\PayoutCallbackFields
- * @covers \OCA\Dossiq\Service\Money\SignedPayoutCallback
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Money\PayoutReader
- */
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutReader::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PayoutCallbackController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PayoutCallbackFields::class)]
+#[CoversClass(\OCA\Dossiq\Service\Money\SignedPayoutCallback::class)]
 class PayoutCallbackControllerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -72,9 +72,9 @@ class PayoutCallbackControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: PayoutService::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->service = $this->createMock(PayoutService::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -94,7 +94,7 @@ class PayoutCallbackControllerTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($stored[$key] ?? $default)
 		);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static fn (string $name): string => ($headers[$name] ?? '')
 		);

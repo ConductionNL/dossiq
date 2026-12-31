@@ -29,13 +29,13 @@ use OCA\Dossiq\Controller\Support\AdminCaller;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for AdminCaller.
- *
- * @covers \OCA\Dossiq\Controller\Support\AdminCaller
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
 final class AdminCallerTest extends TestCase {
 
 	/**
@@ -46,13 +46,13 @@ final class AdminCallerTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(?string $uid): IUserSession {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 			return $session;
 		}
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session->method('getUser')->willReturn($user);
 		return $session;
@@ -64,7 +64,7 @@ final class AdminCallerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNobodySignedInIsNoAdmin(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->expects($this->never())->method('isAdmin');
 
 		$caller = new AdminCaller(userSession: $this->session(uid: null), groupManager: $groups);
@@ -78,7 +78,7 @@ final class AdminCallerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASignedInAdministratorIsAnAdmin(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->expects($this->once())->method('isAdmin')->with('beheerder')->willReturn(true);
 
 		$caller = new AdminCaller(userSession: $this->session(uid: 'beheerder'), groupManager: $groups);
@@ -92,7 +92,7 @@ final class AdminCallerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASignedInUserWhoIsNoAdministratorIsNoAdmin(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->with('behandelaar')->willReturn(false);
 
 		$caller = new AdminCaller(userSession: $this->session(uid: 'behandelaar'), groupManager: $groups);
@@ -106,7 +106,7 @@ final class AdminCallerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheUserIsTheSessions(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->expects($this->never())->method('isAdmin');
 
 		$signedIn = (new AdminCaller(userSession: $this->session(uid: 'behandelaar'), groupManager: $groups))->getUser();

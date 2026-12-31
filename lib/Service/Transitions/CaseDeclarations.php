@@ -142,17 +142,31 @@ class CaseDeclarations {
 
 		$guard = ['type' => self::RULE_HANDLED_ELSEWHERE, 'passed' => false, 'failureMessage' => $elsewhere];
 		foreach ($sorted['transitions'] as $index => $entry) {
-			$failed = $entry['failedGuards'] ?? [];
-			if (is_array($failed) === false) {
-				$failed = [];
-			}
-
-			$sorted['transitions'][$index]['guardsPassed'] = false;
-			$sorted['transitions'][$index]['failedGuards'] = array_merge([$guard], array_values($failed));
+			$sorted['transitions'][$index] = self::blockedBy(entry: $entry, guard: $guard);
 		}
 
 		return $sorted;
 	}//end blockedWhenHandledElsewhere()
+
+	/**
+	 * An offered move with a failed guard put first.
+	 *
+	 * @param array<string, mixed> $entry The offered move.
+	 * @param array<string, mixed> $guard The failed guard.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function blockedBy(array $entry, array $guard): array {
+		$failed = $entry['failedGuards'] ?? [];
+		if (is_array($failed) === false) {
+			$failed = [];
+		}
+
+		$entry['guardsPassed'] = false;
+		$entry['failedGuards'] = array_merge([$guard], array_values($failed));
+
+		return $entry;
+	}//end blockedBy()
 
 	/**
 	 * Refuse a move its own declaration withholds: a case handled elsewhere, an open dependency, four eyes, then the payment rule.

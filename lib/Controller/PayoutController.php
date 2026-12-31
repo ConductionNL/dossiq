@@ -139,21 +139,4 @@ class PayoutController extends Controller {
 		return $user === null || $caseId === null
 			|| $this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false;
 	}//end isDenied()
-
-	/**
-	 * Deprecated alias of /api/accruing-amounts/{id}/payout, kept for clients of the old URL.
-	 *
-	 * @param string $id Id.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoAdminRequired
-	 *
-	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
-	 *
-	 * @contract exclude Deprecated path alias for prepare(); behaviour covered by the prepare() tests.
-	 */
-	public function prepareLegacyPath(string $id): JSONResponse {
-		return $this->prepare(id: $id);
-	}//end prepareLegacyPath()
 }//end class

@@ -33,6 +33,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,9 +41,8 @@ use RuntimeException;
 
 /**
  * Covers the failure paths and the deprecated aliases of the reporting controller.
- *
- * @covers \OCA\Dossiq\Controller\DeadlineReportingController
  */
+#[CoversClass(\OCA\Dossiq\Controller\DeadlineReportingController::class)]
 class DeadlineReportingControllerCoverageTest extends TestCase {
 
 	/**
@@ -73,9 +73,9 @@ class DeadlineReportingControllerCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: DeadlineReportingServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->service = $this->createMock(DeadlineReportingServiceInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->request = $this->createMock(IRequest::class);
 	}//end setUp()
 
 	/**
@@ -90,9 +90,9 @@ class DeadlineReportingControllerCoverageTest extends TestCase {
 		?FirstResponseOutcomeInterface $firstResponse = null,
 		?PenaltyPaymentRowsInterface $penaltyPayments = null,
 	): DeadlineReportingController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
-		$audience = $this->createMock(originalClassName: ReportingAudienceInterface::class);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$audience = $this->createMock(ReportingAudienceInterface::class);
 		$audience->method('isInAudience')->willReturn(true);
 
 		return new DeadlineReportingController(
@@ -113,7 +113,7 @@ class DeadlineReportingControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFirstResponseFailureAnswers500(): void {
-		$first = $this->createMock(originalClassName: FirstResponseOutcomeInterface::class);
+		$first = $this->createMock(FirstResponseOutcomeInterface::class);
 		$first->method('report')->willThrowException(new RuntimeException('boom'));
 		$this->logger->expects(self::once())->method('error')->with('First-response report failed', ['error' => 'boom']);
 
@@ -129,7 +129,7 @@ class DeadlineReportingControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testPenaltyPaymentFailureAnswers500(): void {
-		$penalty = $this->createMock(originalClassName: PenaltyPaymentRowsInterface::class);
+		$penalty = $this->createMock(PenaltyPaymentRowsInterface::class);
 		$penalty->method('forYear')->with(2026)->willThrowException(new RuntimeException('down'));
 		$this->logger->expects(self::once())->method('error')->with('Penalty payment report failed', ['error' => 'down']);
 
@@ -138,62 +138,4 @@ class DeadlineReportingControllerCoverageTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $response->getStatus());
 		self::assertSame(expected: ['message' => 'Internal error'], actual: $response->getData());
 	}//end testPenaltyPaymentFailureAnswers500()
-
-	/**
-	 * The legacy dashboard path answers what the dashboard answers.
-	 *
-	 * @return void
-	 */
-	public function testDashboardLegacyPathDelegates(): void {
-		$this->service->expects(self::once())->method('getTermijnKpi')->willReturn(['onTime' => 3]);
-
-		$response = $this->controller()->dashboardLegacyPath();
-
-		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
-		self::assertSame(expected: ['onTime' => 3], actual: $response->getData());
-	}//end testDashboardLegacyPathDelegates()
-
-	/**
-	 * The legacy quarterly path passes the period and department through.
-	 *
-	 * @return void
-	 */
-	public function testQuarterlyLegacyPathDelegates(): void {
-		$this->service->expects(self::once())->method('generateQuarterlyReport')
-			->with('2026-Q2', 'vergunningen')->willReturn(['period' => '2026-Q2']);
-
-		$response = $this->controller()->quarterlyReportLegacyPath('2026-Q2', 'vergunningen');
-
-		self::assertSame(expected: ['period' => '2026-Q2'], actual: $response->getData());
-	}//end testQuarterlyLegacyPathDelegates()
-
-	/**
-	 * The legacy annual path passes the year through.
-	 *
-	 * @return void
-	 */
-	public function testAnnualLegacyPathDelegates(): void {
-		$this->service->expects(self::once())->method('generateDwangsomAuditReport')
-			->with(2025)->willReturn(['year' => 2025]);
-
-		$response = $this->controller()->annualStatementLegacyPath(2025);
-
-		self::assertSame(expected: ['year' => 2025], actual: $response->getData());
-	}//end testAnnualLegacyPathDelegates()
-
-	/**
-	 * The legacy first-response path passes both filters through.
-	 *
-	 * @return void
-	 */
-	public function testFirstResponseLegacyPathDelegates(): void {
-		$first = $this->createMock(originalClassName: FirstResponseOutcomeInterface::class);
-		$first->expects(self::once())->method('report')
-			->with(['caseType' => 'ct-1', 'competentAuthority' => 'org-1'])
-			->willReturn(['rows' => []]);
-
-		$response = $this->controller(firstResponse: $first)->firstResponseReportLegacyPath('ct-1', 'org-1');
-
-		self::assertSame(expected: ['rows' => []], actual: $response->getData());
-	}//end testFirstResponseLegacyPathDelegates()
 }//end class

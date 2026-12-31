@@ -3,7 +3,7 @@
 /**
  * Dossiq Advice Controller.
  *
- * Workflow endpoints for advice requests (adviesAanvraag). CRUD is delegated
+ * Workflow endpoints for advice requests (adviceRequestRecord). CRUD is delegated
  * to the manifest renderer (OpenRegister); this controller exposes only the
  * domain operations that need server-side side-effects: status transitions
  * (which trigger notifications) and manual reminder dispatch.
@@ -216,46 +216,6 @@ class AdviceController extends Controller {
 		$advice = $this->adviceService->getAdviceForCase(caseId: $id);
 		return new JSONResponse(data: $advice, statusCode: Http::STATUS_OK);
 	}//end getForCase()
-
-	/**
-	 * createForCase() on its old address.
-	 *
-	 * Deprecated alias of POST /api/cases/{id}/advice-requests; remove after the next release.
-	 *
-	 * @param string $id UUID of the case
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoAdminRequired
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-advice-and-consultation-on-the-case/specs/advice-management/spec.md#requirement-a-handler-asks-for-advice-from-the-case-req-adv-case-01
-	 *
-	 * @contract exclude Deprecated path alias for createForCase(); behaviour covered by the createForCase() tests.
-	 */
-	#[NoAdminRequired]
-	public function createForCaseLegacyPath(string $id): JSONResponse {
-		return $this->createForCase(id: $id);
-	}//end createForCaseLegacyPath()
-
-	/**
-	 * getForCase() on its old address.
-	 *
-	 * Deprecated alias of GET /api/cases/{id}/advice-requests; remove after the next release.
-	 *
-	 * @param string $id UUID of the case
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoAdminRequired
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-advice-and-consultation-on-the-case/specs/advice-management/spec.md#requirement-a-handler-asks-for-advice-from-the-case-req-adv-case-01
-	 *
-	 * @contract exclude Deprecated path alias for getForCase(); behaviour covered by the getForCase() tests.
-	 */
-	#[NoAdminRequired]
-	public function getForCaseLegacyPath(string $id): JSONResponse {
-		return $this->getForCase(id: $id);
-	}//end getForCaseLegacyPath()
 
 	/**
 	 * Decode a JSON request body safely.

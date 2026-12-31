@@ -32,13 +32,15 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Refused without the right to change the case, never acting as anyone else, and only on a case the caller reads.
  *
- * @covers \OCA\Dossiq\Service\Mcp\TaskTools
- * @uses   \OCA\Dossiq\Service\Transitions\ActionResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Mcp\TaskTools::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
 final class TaskToolsTest extends TestCase {
 
 	/**
@@ -62,24 +64,24 @@ final class TaskToolsTest extends TestCase {
 	private function tools(?string $uid = 'bob', bool $mayEdit = true, bool $readable = true, bool $writes = true, array $editable = ['case-1']): TaskTools {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$cases = $this->createMock(originalClassName: CaseStatusStore::class);
+		$cases = $this->createMock(CaseStatusStore::class);
 		$cases->method('loadCase')->willReturnCallback(
 			static fn (string $caseId): ?array => (($readable === true && in_array($caseId, ['case-1', 'case-2'], true) === true) ? ['id' => $caseId, 'assignee' => 'bob'] : null)
 		);
 
-		$access = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$access = $this->createMock(CaseAccessQuestion::class);
 		$access->method('allowsHandle')->willReturnCallback(
 			static fn (string $caseId, IUser $caller): bool => ($mayEdit === true && $caller->getUID() === $uid && in_array($caseId, $editable, true) === true)
 		);
 
-		$handler = $this->createMock(originalClassName: CreateTaskHandler::class);
+		$handler = $this->createMock(CreateTaskHandler::class);
 		$handler->method('handle')->willReturnCallback(
 			function (array $actionConfig, array $case, array $transitionContext) use ($writes): ActionResult {
 				$this->handled[] = [$actionConfig, $case, $transitionContext];

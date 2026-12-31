@@ -28,13 +28,13 @@ use OCA\Dossiq\Search\CaseSearchProvider;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The provider has a stable id and leads the results inside dossiq only.
- *
- * @covers \OCA\Dossiq\Search\CaseSearchProvider
  */
+#[CoversClass(\OCA\Dossiq\Search\CaseSearchProvider::class)]
 class CaseSearchProviderCoverageTest extends TestCase {
 
 	/**
@@ -44,9 +44,9 @@ class CaseSearchProviderCoverageTest extends TestCase {
 	 */
 	private function provider(): CaseSearchProvider {
 		return new CaseSearchProvider(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			urls: $this->createMock(originalClassName: IURLGenerator::class)
+			settingsService: $this->createMock(SettingsService::class),
+			l10n: $this->createMock(IL10N::class),
+			urls: $this->createMock(IURLGenerator::class)
 		);
 	}//end provider()
 

@@ -27,13 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\BulkAction;
 use OCA\Dossiq\BulkAction\MoveCaseTypeVersionAction;
 use OCA\Dossiq\Kernel\Contracts\CaseVersionMoveInterface;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The action's label and description are translated.
- *
- * @covers \OCA\Dossiq\BulkAction\MoveCaseTypeVersionAction
  */
+#[CoversClass(\OCA\Dossiq\BulkAction\MoveCaseTypeVersionAction::class)]
 class MoveCaseTypeVersionActionCoverageTest extends TestCase {
 
 	/**
@@ -42,12 +42,12 @@ class MoveCaseTypeVersionActionCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLabelAndDescriptionAreTranslated(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->expects($this->exactly(count: 2))
 			->method('t')
 			->willReturnCallback(static fn (string $text): string => 'NL: ' . $text);
 
-		$action = new MoveCaseTypeVersionAction(move: $this->createMock(originalClassName: CaseVersionMoveInterface::class), l10n: $l10n);
+		$action = new MoveCaseTypeVersionAction(move: $this->createMock(CaseVersionMoveInterface::class), l10n: $l10n);
 
 		$this->assertSame(expected: 'NL: Move the cases to another version of their case type', actual: $action->getLabel());
 		$this->assertStringStartsWith(prefix: 'NL: Moves every selected case onto the named version', string: $action->getDescription());

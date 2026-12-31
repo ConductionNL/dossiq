@@ -29,6 +29,8 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,14 +38,13 @@ use RuntimeException;
 
 /**
  * An unreadable or empty case type fills nothing; a blank field the writer sent is filled.
- *
- * @covers \OCA\Dossiq\Listener\CaseOpeningDefaultsListener
- * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses   \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
- * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses   \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseOpeningDefaultsListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseOpeningDefaults::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 class CaseOpeningDefaultsListenerCoverageTest extends TestCase {
 
 	/**
@@ -59,7 +60,7 @@ class CaseOpeningDefaultsListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -71,7 +72,7 @@ class CaseOpeningDefaultsListenerCoverageTest extends TestCase {
 	 * @return array<string, mixed> The modified data.
 	 */
 	private function create(CaseTypeResolverInterface $resolver, array $payload): array {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['case_schema' => 'case-schema-id'][$key] ?? $default)
 		);
@@ -93,7 +94,7 @@ class CaseOpeningDefaultsListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCaseTypeFillsNothing(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		$resolver->method('effectiveCaseType')->with('woo')->willThrowException(new RuntimeException('gone'));
 		$this->logger->expects($this->once())->method('debug')->with(
 			'Dossiq: the case type of a new case could not be read for its opening defaults',
@@ -109,7 +110,7 @@ class CaseOpeningDefaultsListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyCaseTypeFillsNothing(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		$resolver->expects($this->once())->method('effectiveCaseType')->with('woo')->willReturn([]);
 
 		self::assertSame(expected: [], actual: $this->create(resolver: $resolver, payload: ['caseType' => 'woo', 'assignedGroup' => '']));
@@ -121,7 +122,7 @@ class CaseOpeningDefaultsListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankFieldIsFilled(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		$resolver->method('effectiveCaseType')->willReturn(['id' => 'woo', 'confidentiality' => 'intern']);
 
 		self::assertSame(

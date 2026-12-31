@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Trimmingapp\Dossiq;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+
 /**
  * Declares case types with padding and a stray non-array entry.
  */
@@ -62,6 +64,7 @@ class CaseTypeContributionProvider {
 
 namespace OCA\Explodingapp\Dossiq;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use RuntimeException;
 
 /**
@@ -107,9 +110,8 @@ use RuntimeException;
 
 /**
  * Normalisation of declarations, and the log line each kind of failure leaves.
- *
- * @covers \OCA\Dossiq\Contribution\CaseTypeContributionRegistry
  */
+#[CoversClass(\OCA\Dossiq\Contribution\CaseTypeContributionRegistry::class)]
 class CaseTypeContributionRegistryLoggingTest extends TestCase {
 
 	/**

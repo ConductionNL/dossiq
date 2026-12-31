@@ -404,12 +404,14 @@ class MessageReceivedListener implements IEventListener {
 	 */
 	private function file(string $caseId, array $message): void {
 		$this->cases->recordReceivedEmail(
-			caseId: $caseId,
-			from: $this->correspondent(message: $message),
-			recipient: trim((string)($message['to'] ?? $message['recipient'] ?? '')),
-			subject: trim((string)($message['subject'] ?? '')),
-			body: trim((string)($message['body'] ?? $message['content'] ?? '')),
-			inReplyTo: trim((string)($message['inReplyTo'] ?? ''))
+			email: [
+				'caseId' => $caseId,
+				'from' => $this->correspondent(message: $message),
+				'recipient' => trim((string)($message['to'] ?? $message['recipient'] ?? '')),
+				'subject' => trim((string)($message['subject'] ?? '')),
+				'body' => trim((string)($message['body'] ?? $message['content'] ?? '')),
+				'inReplyTo' => trim((string)($message['inReplyTo'] ?? '')),
+			]
 		);
 	}//end file()
 
@@ -424,13 +426,13 @@ class MessageReceivedListener implements IEventListener {
 	 */
 	private function record(MessageFiling $filing): void {
 		$this->log->recordChannelMessage(
-			channel: self::CHANNEL,
-			channelMessageId: $filing->messageUuid,
-			sender: $this->correspondent(message: $filing->message),
-			subject: trim((string)($filing->message['subject'] ?? '')),
-			outcome: $filing->logOutcome,
-			reason: $filing->reason,
-			caseId: $filing->caseId
+			message: [
+				'channel' => self::CHANNEL,
+				'channelMessageId' => $filing->messageUuid,
+				'sender' => $this->correspondent(message: $filing->message),
+				'subject' => trim((string)($filing->message['subject'] ?? '')),
+			],
+			placed: ['outcome' => $filing->logOutcome, 'reason' => $filing->reason, 'case' => $filing->caseId]
 		);
 	}//end record()
 

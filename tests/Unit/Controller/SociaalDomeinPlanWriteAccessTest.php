@@ -39,16 +39,17 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every plan write checks the plan's case first.
- *
- * @covers \OCA\Dossiq\Controller\SociaalDomeinPlanController
- * @covers \OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess
- * @uses \OCA\Dossiq\Controller\Support\TranslatesRefusals
  */
+#[UsesTrait(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SociaalDomeinPlanController::class)]
+#[CoversClass(\OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess::class)]
 class SociaalDomeinPlanWriteAccessTest extends TestCase {
 
 	/**
@@ -115,18 +116,18 @@ class SociaalDomeinPlanWriteAccessTest extends TestCase {
 	 * @return SociaalDomeinPlanController The controller.
 	 */
 	private function controller(array $mayChange, array $params = [], bool $loggedIn = true): SociaalDomeinPlanController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
 
 		$user = null;
 		if ($loggedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('consulent');
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$rows = [
@@ -144,13 +145,13 @@ class SociaalDomeinPlanWriteAccessTest extends TestCase {
 				self::OTHER_INTERVENTION_ID => ['id' => self::OTHER_INTERVENTION_ID, 'plan' => self::OTHER_PLAN_ID],
 			],
 		];
-		$store = $this->createMock(originalClassName: SociaalDomeinStore::class);
+		$store = $this->createMock(SociaalDomeinStore::class);
 		$store->method('read')->willReturnCallback(
 			static fn (string $schema, string $id): ?array => ($rows[$schema][$id] ?? null)
 		);
 		$store->expects($this->never())->method('write');
 
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsHandle')->willReturnCallback(
 			function (string $caseId, IUser $user) use ($mayChange): bool {
 				$this->checked[] = $caseId;
@@ -158,7 +159,7 @@ class SociaalDomeinPlanWriteAccessTest extends TestCase {
 			}
 		);
 
-		$goals = $this->createMock(originalClassName: CasePlanGoals::class);
+		$goals = $this->createMock(CasePlanGoals::class);
 		$goals->method('save')->willReturnCallback(
 			function (array $goal): array {
 				$this->writes[] = 'goal.save';
@@ -172,7 +173,7 @@ class SociaalDomeinPlanWriteAccessTest extends TestCase {
 			}
 		);
 
-		$interventions = $this->createMock(originalClassName: CasePlanInterventions::class);
+		$interventions = $this->createMock(CasePlanInterventions::class);
 		$interventions->method('save')->willReturnCallback(
 			function (array $intervention): array {
 				$this->writes[] = 'intervention.save';
@@ -180,7 +181,7 @@ class SociaalDomeinPlanWriteAccessTest extends TestCase {
 			}
 		);
 
-		$review = $this->createMock(originalClassName: CasePlanReview::class);
+		$review = $this->createMock(CasePlanReview::class);
 		$review->method('record')->willReturnCallback(
 			function (string $planId): array {
 				$this->writes[] = 'review.record';
@@ -195,9 +196,9 @@ class SociaalDomeinPlanWriteAccessTest extends TestCase {
 			goals: $goals,
 			interventions: $interventions,
 			review: $review,
-			existence: $this->createMock(originalClassName: CrossDomainExistence::class),
+			existence: $this->createMock(CrossDomainExistence::class),
 			planAccess: new FamilyPlanAccess(store: $store, caseAccessGuard: $guard, userSession: $session),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end controller()
 

@@ -31,19 +31,20 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Golden test for CustodyCaseCreatedListener::handle.
- *
- * @covers \OCA\Dossiq\Listener\CustodyCaseCreatedListener
- * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
- * @uses \OCA\Dossiq\Listener\ObjectionDecisionListener
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Support\AfterCommit
  */
+#[CoversClass(\OCA\Dossiq\Listener\CustodyCaseCreatedListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
+#[UsesClass(\OCA\Dossiq\Listener\ObjectionDecisionListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\AfterCommit::class)]
 class CustodyCaseCreatedListenerGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -109,7 +110,9 @@ class CustodyCaseCreatedListenerGoldenTest extends TestCase {
 	private function listenerFor(array $world): CustodyCaseCreatedListener {
 		$custody = $this->createMock(CaseCustodyChain::class);
 		$custody->method('begin')->willReturnCallback(
-			function (string $caseId, string $organisationUnit, string $handler, string $from, string $reason, string $movedBy) use ($world): ?array {
+			function (string $caseId, array $holder, array $credit) use ($world): ?array {
+				['organisationUnit' => $organisationUnit, 'handler' => $handler] = $holder;
+				['from' => $from, 'reason' => $reason, 'movedBy' => $movedBy] = $credit;
 				$this->events[] = 'begin ' . json_encode([$caseId, $organisationUnit, $handler, $from, $reason, $movedBy]);
 				if ($world['begin'] === 'throw') {
 					throw new RuntimeException('register offline');

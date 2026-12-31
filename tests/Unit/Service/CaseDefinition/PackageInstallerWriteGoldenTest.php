@@ -39,14 +39,16 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for PackageInstaller::install() and installOverLocalChanges().
  *
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageInstaller
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageInstallRun
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageExamples
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstaller::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstallRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageExamples::class)]
 class PackageInstallerWriteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -68,7 +70,7 @@ class PackageInstallerWriteGoldenTest extends TestCase {
 	 * @return object The double.
 	 */
 	private function double(string $class, array $behaviour): object {
-		$mock = $this->createMock(originalClassName: $class);
+		$mock = $this->createMock($class);
 		foreach ($behaviour as $method => $answer) {
 			$params = (new ReflectionMethod($class, $method))->getParameters();
 			$mock->method($method)->willReturnCallback(
@@ -215,7 +217,7 @@ class PackageInstallerWriteGoldenTest extends TestCase {
 				behaviour: [
 					'isPackageCurrent' => false,
 					'ledgerAvailable' => ($world['ledger'] ?? true),
-					'stamp' => static fn (mixed ...$named): bool => in_array($named['targetObject'], ($world['stampFails'] ?? []), true) === false,
+					'stamp' => static fn (mixed ...$named): bool => in_array($named['row']['targetObject'], ($world['stampFails'] ?? []), true) === false,
 					'stateOf' => static fn (mixed ...$named): array => ['set' => ($world['stateSets'][$named['targetObject']] ?? 'other')],
 					'recordPackage' => ($world['recordPackage'] ?? true),
 					'refreshRows' => ($world['refresh'] ?? ['refreshed' => ['h1'], 'kept' => ['h2', 'h3']]),

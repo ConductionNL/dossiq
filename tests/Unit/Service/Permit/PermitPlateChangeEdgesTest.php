@@ -28,21 +28,25 @@ use OCA\Dossiq\Service\Permit\PermitChangeRefused;
 use OCA\Dossiq\Service\Permit\PermitPlateChange;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The paths of PermitPlateChange the main test does not take.
  *
- * @covers \OCA\Dossiq\Service\Permit\PermitPlateChange
- * @covers \OCA\Dossiq\Service\Permit\PermitChangeRefused
- * @uses   \OCA\Dossiq\Service\Permit\PermitRegister
- * @uses   \OCA\Dossiq\Service\Permit\PlateChange
- * @uses   \OCA\Dossiq\Service\Permit\PlateChangeRequest
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Permit\PermitPlateChange::class)]
+#[CoversClass(\OCA\Dossiq\Service\Permit\PermitChangeRefused::class)]
+#[UsesClass(\OCA\Dossiq\Service\Permit\PermitRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Permit\PlateChange::class)]
+#[UsesClass(\OCA\Dossiq\Service\Permit\PlateChangeRequest::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PermitPlateChangeEdgesTest extends TestCase {
 
 	/**
@@ -250,9 +254,8 @@ class PermitPlateChangeEdgesTest extends TestCase {
 	 * @param mixed $answer What the write answers.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider answersWithoutAnId
 	 */
+	#[DataProvider('answersWithoutAnId')]
 	public function testAWriteWithoutAnIdIsNotWritten(mixed $answer): void {
 		$this->objects->saveAnswer = $answer;
 

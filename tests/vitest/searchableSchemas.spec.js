@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -28,7 +28,7 @@ const REGISTER_PATH = path.resolve(
 // table, outside the object index this opt-in feeds. That gap belongs to
 // OpenRegister, and `/tasks/:id` is asserted below so the page is ready the
 // day a provider exists.
-const EXPECTED_SEARCHABLE_SLUGS = ['case', 'objectionProceeding', 'beroep']
+const EXPECTED_SEARCHABLE_SLUGS = ['case', 'objectionProceeding', 'appeal']
 
 const loadJson = (filePath) => JSON.parse(fs.readFileSync(filePath, 'utf8'))
 
@@ -198,7 +198,7 @@ describe('every hit opens a dossiq page or is not a hit (design D5)', () => {
 		expect(deepLinksBySlug.objectionProceeding.urlTemplate).toBe(
 			'/apps/dossiq/bezwaren/{uuid}',
 		)
-		expect(deepLinksBySlug.beroep.urlTemplate).toBe(
+		expect(deepLinksBySlug.appeal.urlTemplate).toBe(
 			'/apps/dossiq/beroepen/{uuid}',
 		)
 

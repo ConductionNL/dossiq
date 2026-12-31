@@ -29,15 +29,15 @@ use OCA\Dossiq\Repair\SeedVerwerkingsactiviteiten;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * An activity entity without an organisation column is refreshed unbound; one without any known column is refused.
- *
- * @covers \OCA\Dossiq\Repair\SeedVerwerkingsactiviteiten
  */
+#[CoversClass(\OCA\Dossiq\Repair\SeedVerwerkingsactiviteiten::class)]
 class SeedVerwerkingsactiviteitenCoverageTest extends TestCase {
 
 	/**
@@ -50,9 +50,9 @@ class SeedVerwerkingsactiviteitenCoverageTest extends TestCase {
 	 * @return SeedVerwerkingsactiviteiten The step.
 	 */
 	private function step(object $mapper, LoggerInterface $logger, IAppConfig $appConfig): SeedVerwerkingsactiviteiten {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn(true);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($mapper);
 
 		return new SeedVerwerkingsactiviteiten(settingsService: $settings, container: $container, logger: $logger, appConfig: $appConfig);
@@ -66,8 +66,8 @@ class SeedVerwerkingsactiviteitenCoverageTest extends TestCase {
 	public function testName(): void {
 		$step = $this->step(
 			mapper: new \stdClass(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class)
+			logger: $this->createMock(LoggerInterface::class),
+			appConfig: $this->createMock(IAppConfig::class)
 		);
 
 		self::assertSame(expected: 'Seed dossiq verwerkingsactiviteiten catalogue into OpenRegister (draft, upsert-by-code)', actual: $step->getName());
@@ -193,7 +193,7 @@ class SeedVerwerkingsactiviteitenCoverageTest extends TestCase {
 			}
 		};
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq: failed to seed verwerkingsactiviteit',
 			[
@@ -201,10 +201,10 @@ class SeedVerwerkingsactiviteitenCoverageTest extends TestCase {
 				'exception' => 'The deployed Verwerkingsactiviteit entity declares none of: name, naam',
 			]
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->expects($this->never())->method('getValueString');
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with($this->stringContains(string: '1 REFUSED (zaakafhandeling)'));
 
 		$this->step(mapper: $mapper, logger: $logger, appConfig: $appConfig)->run(output: $output);
@@ -232,19 +232,19 @@ class SeedVerwerkingsactiviteitenCoverageTest extends TestCase {
 	public function testAnUnreadableOrEmptyCatalogueSeedsNothing(): void {
 		foreach ([false, '{"version": 1}', 'not json'] as $content) {
 			FunctionShadow::override('file_get_contents', static fn (string $path): string|false => $content);
-			$output = $this->createMock(originalClassName: IOutput::class);
+			$output = $this->createMock(IOutput::class);
 			$output->expects($this->once())->method('warning')
 				->with('Dossiq verwerkingsactiviteiten catalogue is empty or unreadable; nothing seeded.');
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(ContainerInterface::class);
 			$container->expects($this->never())->method('get');
-			$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+			$settings = $this->createMock(SettingsServiceInterface::class);
 			$settings->method('isOpenRegisterAvailable')->willReturn(true);
 
 			(new SeedVerwerkingsactiviteiten(
 				settingsService: $settings,
 				container: $container,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
-				appConfig: $this->createMock(originalClassName: IAppConfig::class),
+				logger: $this->createMock(LoggerInterface::class),
+				appConfig: $this->createMock(IAppConfig::class),
 			))->run($output);
 		}
 	}//end testAnUnreadableOrEmptyCatalogueSeedsNothing()
@@ -277,11 +277,11 @@ class SeedVerwerkingsactiviteitenCoverageTest extends TestCase {
 				return null;
 			}
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
-		$this->step(mapper: $mapper, logger: $logger, appConfig: $this->createMock(originalClassName: IAppConfig::class))
-			->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(mapper: $mapper, logger: $logger, appConfig: $this->createMock(IAppConfig::class))
+			->run($this->createMock(IOutput::class));
 
 		self::assertSame(expected: [], actual: $mapper->calls);
 	}//end testAnActivityWithoutACodeIsSkipped()

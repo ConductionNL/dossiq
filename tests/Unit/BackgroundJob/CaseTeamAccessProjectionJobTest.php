@@ -26,14 +26,15 @@ namespace OCA\Dossiq\Tests\Unit\BackgroundJob;
 use OCA\Dossiq\BackgroundJob\CaseTeamAccessProjectionJob;
 use OCA\Dossiq\Kernel\Contracts\CaseTeamAccessProjectorInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\Dossiq\BackgroundJob\CaseTeamAccessProjectionJob
  *
  * @spec openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\CaseTeamAccessProjectionJob::class)]
 class CaseTeamAccessProjectionJobTest extends TestCase {
 	/**
 	 * A run asks the projector to write the rules again.
@@ -41,10 +42,10 @@ class CaseTeamAccessProjectionJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunReappliesTheProjection(): void {
-		$projector = $this->createMock(originalClassName: CaseTeamAccessProjectorInterface::class);
+		$projector = $this->createMock(CaseTeamAccessProjectorInterface::class);
 		$projector->expects($this->once())->method('reapply')->willReturn(true);
 
-		$job = new CaseTeamAccessProjectionJob(time: $this->createMock(originalClassName: ITimeFactory::class), projector: $projector);
+		$job = new CaseTeamAccessProjectionJob(time: $this->createMock(ITimeFactory::class), projector: $projector);
 		$run = new ReflectionMethod(objectOrMethod: $job, method: 'run');
 		$run->invoke($job, null); // phpcs:ignore
 	}//end testARunReappliesTheProjection()
@@ -55,10 +56,10 @@ class CaseTeamAccessProjectionJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunWithNothingToWriteEndsQuietly(): void {
-		$projector = $this->createMock(originalClassName: CaseTeamAccessProjectorInterface::class);
+		$projector = $this->createMock(CaseTeamAccessProjectorInterface::class);
 		$projector->expects($this->once())->method('reapply')->willReturn(false);
 
-		$job = new CaseTeamAccessProjectionJob(time: $this->createMock(originalClassName: ITimeFactory::class), projector: $projector);
+		$job = new CaseTeamAccessProjectionJob(time: $this->createMock(ITimeFactory::class), projector: $projector);
 		$run = new ReflectionMethod(objectOrMethod: $job, method: 'run');
 		$run->invoke($job, null); // phpcs:ignore
 	}//end testARunWithNothingToWriteEndsQuietly()
@@ -70,8 +71,8 @@ class CaseTeamAccessProjectionJobTest extends TestCase {
 	 */
 	public function testItRunsEveryQuarterOfAnHourAndIsRegistered(): void {
 		$job = new CaseTeamAccessProjectionJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			projector: $this->createMock(originalClassName: CaseTeamAccessProjectorInterface::class)
+			time: $this->createMock(ITimeFactory::class),
+			projector: $this->createMock(CaseTeamAccessProjectorInterface::class)
 		);
 		$this->assertSame(expected: 900, actual: $job->getInterval());
 

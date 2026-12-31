@@ -12,11 +12,11 @@
 // @spec openspec/specs/case-bulk-status-transition/spec.md
 
 import { emit } from '@nextcloud/event-bus'
-import { createApp } from 'vue'
 import BulkTransitionDialog from '../dialogs/BulkTransitionDialog.vue'
 import ReassignSelectionDialog from '../dialogs/ReassignSelectionDialog.vue'
 import { countMatchingCases } from '../services/bulkJobApi.js'
 import { announceCasesChanged } from './casesChanged.js'
+import { mountDialog } from './mountedDialog.js'
 import { readLocationFilters } from './selectionScope.js'
 
 /**
@@ -68,18 +68,14 @@ export async function reassignSelection({ selectedIds }) {
 
 	const { filters, total } = await listScope(ids)
 
-	const host = document.createElement('div')
-	document.body.appendChild(host)
-
-	const app = createApp(ReassignSelectionDialog, {
+	mountDialog(ReassignSelectionDialog, (close) => ({
 		open: true,
 		selectedIds: ids,
 		filters,
 		matchingTotal: total,
 		'onUpdate:open': (open) => {
 			if (open === false) {
-				app.unmount()
-				host.remove()
+				close()
 			}
 		},
 		onReassigned: () => {
@@ -88,8 +84,7 @@ export async function reassignSelection({ selectedIds }) {
 			// reassignment of cases that already moved.
 			announceCasesChanged()
 		},
-	})
-	app.mount(host)
+	}))
 }
 
 /**
@@ -146,22 +141,7 @@ async function openBulkDialog(mode, selectedIds) {
 
 	const { filters, total } = await listScope(ids)
 
-	const host = document.createElement('div')
-	document.body.appendChild(host)
-
-	let app = null
-
-	/**
-	 * Tear the mounted dialog down.
-	 *
-	 * @return {void}
-	 */
-	function close() {
-		app.unmount()
-		host.remove()
-	}
-
-	app = createApp(BulkTransitionDialog, {
+	mountDialog(BulkTransitionDialog, (close) => ({
 		caseIds: ids,
 		mode,
 		filters,
@@ -175,8 +155,7 @@ async function openBulkDialog(mode, selectedIds) {
 			announceCasesChanged()
 			raiseJobNotice(job)
 		},
-	})
-	app.mount(host)
+	}))
 }
 
 /**

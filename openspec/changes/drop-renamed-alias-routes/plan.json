@@ -10,17 +10,17 @@
     {
       "id": 1,
       "title": "1 Remove every `*LegacyPath` route except `payoutCallback#callbackLegacyPath`, and the delegates they call.",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 2,
       "title": "2 `RenamedRouteAliasesTest` asserts the old addresses are gone and the callback alias stays.",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 3,
       "title": "3 Release note names the removed addresses and their generic replacements.",
-      "status": "pending"
+      "status": "done"
     }
   ]
 }

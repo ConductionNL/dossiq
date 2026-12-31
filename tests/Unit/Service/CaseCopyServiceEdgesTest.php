@@ -36,13 +36,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Failures of the store, and the shapes it may answer in.
  *
- * @covers \OCA\Dossiq\Service\CaseCopyService
- * @uses   \OCA\Dossiq\Service\DocumentLinkStore
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseCopyService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DocumentLinkStore::class)]
 class CaseCopyServiceEdgesTest extends TestCase {
 
 	/**

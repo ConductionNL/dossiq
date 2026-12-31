@@ -7,7 +7,9 @@
  * templates. Installs that predate {@see \OCA\Dossiq\Listener\TemplatesConnectionListener}
  * have a Document templates row that was never reported and reads "Not checked
  * yet" while the mock renders every beschikking (dossiq#7413). The upgrade
- * sends the report once, so that row says what is true.
+ * sends the report once, so that row says what is true. It reports the
+ * Decision tables row too: since the decisionTable schema was retired
+ * (dossiq#10473) that row comes from a probe of OpenRegister's register.
  *
  * Not an install step: on a fresh install integriq creates dossiq's rows on
  * the AppEnableEvent that follows the install steps, and the listener reports
@@ -84,17 +86,17 @@ class ReportTemplatesConnection implements IRepairStep {
 	#[Override]
 	public function run(IOutput $output): void {
 		try {
-			$sent = $this->status->recordTemplates();
+			$sent = $this->status->recordReportedCards();
 		} catch (Throwable $e) {
 			$this->logger->warning(
-				'Dossiq: could not report the Document templates connection: {reason}',
+				'Dossiq: could not report the Document templates and Decision tables connections: {reason}',
 				['app' => 'dossiq', 'reason' => $e->getMessage()]
 			);
 			return;
 		}
 
 		if ($sent === true) {
-			$output->info('Dossiq: reported the Document templates connection to Integriq.');
+			$output->info('Dossiq: reported the Document templates and Decision tables connections to Integriq.');
 		}
 	}//end run()
 }//end class

@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden test for createCaseWithDuplicateCheck: what is asked, what is saved and
  * what is thrown, for every path, recorded before it was split into steps.
  *

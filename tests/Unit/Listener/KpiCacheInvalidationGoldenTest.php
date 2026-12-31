@@ -35,15 +35,15 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Golden test for KpiCacheInvalidationListener::handle.
- *
- * @covers \OCA\Dossiq\Listener\KpiCacheInvalidationListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\KpiCacheInvalidationListener::class)]
 class KpiCacheInvalidationGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

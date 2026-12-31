@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -34,6 +34,15 @@ const steps = (manifest.walkthrough?.tours ?? []).flatMap((tour) =>
 )
 
 describe('tour step titles', () => {
+	it('names step 3 of the getting-started tour "All cases", and reads "Alle zaken" in Dutch', () => {
+		const tour = (manifest.walkthrough?.tours ?? []).find(
+			(entry) => entry.id === 'dossiq:getting-started',
+		)
+		expect(tour.steps[2].title).toBe('All cases')
+		expect(en['All cases']).toBe('All cases')
+		expect(nl['All cases']).toBe('Alle zaken')
+	})
+
 	it('finds the steps to check, which is the control', () => {
 		expect(steps.length).toBeGreaterThan(5)
 	})
@@ -54,4 +63,14 @@ describe('tour step titles', () => {
 			}
 		},
 	)
+})
+
+describe('the getting-started tour', () => {
+	// @e2e openspec/specs/notification-labels/spec.md#step-3-of-the-getting-started-tour
+	it('titles step 3 "All cases", in Dutch "Alle zaken"', () => {
+		const step = steps.filter((entry) => entry.tour === 'dossiq:getting-started')[2]
+		expect(step.title).toBe('All cases')
+		expect(en[step.title]).toBe('All cases')
+		expect(nl[step.title]).toBe('Alle zaken')
+	})
 })

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
 use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlinePauseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PauseChaseServiceInterface;
@@ -32,6 +33,8 @@ use OCA\Dossiq\Listener\Support\TermPauseFollowUp;
 use OCA\Dossiq\Listener\Support\TermRungActions;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,11 +44,10 @@ use RuntimeException;
 
 /**
  * TermRungActions: the breach, the threshold, the reminder and the expired pause.
- *
- * @covers \OCA\Dossiq\Listener\Support\TermRungActions
- * @uses   \OCA\Dossiq\Listener\TermRungFire
- * @uses   \OCA\Dossiq\Listener\Support\TermPauseFollowUp
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\TermRungActions::class)]
+#[UsesClass(\OCA\Dossiq\Listener\TermRungFire::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\TermPauseFollowUp::class)]
 class TermRungActionsTest extends TestCase {
 
 	/**
@@ -76,9 +78,9 @@ class TermRungActionsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms = $this->createMock(originalClassName: TermServiceInterface::class);
-		$this->escalation = $this->createMock(originalClassName: DeadlineEscalationServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->terms = $this->createMock(TermServiceInterface::class);
+		$this->escalation = $this->createMock(DeadlineEscalationServiceInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -90,7 +92,7 @@ class TermRungActionsTest extends TestCase {
 		$fresh = ['id' => 'ti-1', 'status' => 'exceeded', 'notificatiesVerstuurd' => [7]];
 		$this->terms->expects(self::once())->method('updateTermijnInstance')->with('ti-1', ['status' => 'exceeded']);
 		$this->terms->expects(self::once())->method('recordEvent')
-			->with('ti-1', 'exceeded', 'AWB 4:13', 'Termijn overschreden zonder beschikking', 0);
+			->with(TermEventArgs::starting('ti-1', 'exceeded', 'AWB 4:13', 'Termijn overschreden zonder beschikking', 0));
 		$this->terms->method('getTermijnInstance')->with('ti-1')->willReturn($fresh);
 		$this->escalation->expects(self::once())->method('notifyThreshold')->with($fresh, 0);
 
@@ -111,7 +113,7 @@ class TermRungActionsTest extends TestCase {
 	 */
 	public function testARemedyTermRunningOutIsMarkedSilently(): void {
 		$this->terms->expects(self::once())->method('updateTermijnInstance')->with('ti-r', ['status' => 'exceeded']);
-		$this->terms->expects(self::once())->method('recordEvent')->with('ti-r', 'exceeded', 'Awb 6:7', 'Rechtsmiddeltermijn verstreken', 0);
+		$this->terms->expects(self::once())->method('recordEvent')->with(TermEventArgs::starting('ti-r', 'exceeded', 'Awb 6:7', 'Rechtsmiddeltermijn verstreken', 0));
 		$this->escalation->expects(self::never())->method('notifyThreshold');
 		$remedy = ['kind' => 'remedy'];
 
@@ -150,9 +152,9 @@ class TermRungActionsTest extends TestCase {
 	 */
 	public function testAHersteltermijnReminderChasesAndAResumedTermIsLeftAlone(): void {
 		$paused = ['id' => 'ti-1', 'case' => 'case-1', 'status' => 'paused'];
-		$chases = $this->createMock(originalClassName: PauseChaseServiceInterface::class);
+		$chases = $this->createMock(PauseChaseServiceInterface::class);
 		$chases->expects(self::once())->method('chaseIfDue')->with($paused);
-		$pauses = $this->createMock(originalClassName: DeadlinePauseServiceInterface::class);
+		$pauses = $this->createMock(DeadlinePauseServiceInterface::class);
 		$pauses->expects(self::never())->method('resumeAfterExpiry');
 		$this->terms->expects(self::never())->method('recordEvent');
 		$this->escalation->expects(self::never())->method('notifyThreshold');
@@ -175,12 +177,12 @@ class TermRungActionsTest extends TestCase {
 	 */
 	public function testAnExpiredPauseIsRecordedAndResumedAndAFailingResumeIsLogged(): void {
 		$this->terms->expects(self::exactly(count: 2))->method('recordEvent')
-			->with('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0);
+			->with(TermEventArgs::starting('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0));
 
-		$cases = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
+		$cases = $this->createMock(CaseObjectReaderInterface::class);
 		$cases->method('fetchCaseById')->with('case-1')->willReturn(['title' => ' Dakkapel ', 'assignee' => 'handler-1']);
 
-		$pauses = $this->createMock(originalClassName: DeadlinePauseServiceInterface::class);
+		$pauses = $this->createMock(DeadlinePauseServiceInterface::class);
 		$pauses->expects(self::exactly(count: 2))->method('resumeAfterExpiry')
 			->with('ti-1', ['notify' => 'handler-1', 'caseTitle' => 'Dakkapel'])
 			->willReturnOnConsecutiveCalls([], self::throwException(exception: new RuntimeException('busy')));

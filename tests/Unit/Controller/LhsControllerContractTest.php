@@ -51,15 +51,15 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Wire-contract tests for LhsController.
- *
- * @covers \OCA\Dossiq\Controller\LhsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\LhsController::class)]
 class LhsControllerContractTest extends TestCase {
 
 	/**
@@ -314,20 +314,16 @@ class LhsControllerContractTest extends TestCase {
 			->method('recommend')
 			->willReturnCallback(
 				static function (
-					string $caseId,
-					string $severity,
-					string $behaviour,
-					string $actorType,
+					array $question,
 					?int $lhsVersion = null,
-					?string $inspection = null,
 				) use (&$captured): array {
 					$captured = [
-						'caseId' => $caseId,
-						'severity' => $severity,
-						'behaviour' => $behaviour,
-						'actorType' => $actorType,
+						'caseId' => $question['caseId'],
+						'severity' => $question['severity'],
+						'behaviour' => $question['behaviour'],
+						'actorType' => $question['actorType'],
 						'lhsVersion' => $lhsVersion,
-						'inspection' => $inspection,
+						'inspection' => $question['inspection'],
 					];
 
 					return ['id' => 'rec-1', 'intervention' => 'waarschuwing'];

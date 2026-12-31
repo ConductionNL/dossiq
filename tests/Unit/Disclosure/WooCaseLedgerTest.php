@@ -18,19 +18,19 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Publication\CasePublicationState;
 use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
-/**
- * @covers \OCA\Dossiq\Service\Publication\CasePublicationState
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class WooCaseLedgerTest extends TestCase {
 
 	private SettingsService&MockObject $settings;
@@ -197,7 +197,7 @@ class WooCaseLedgerTest extends TestCase {
 	}//end testWithoutADeliveredSetWriterTheSendAloneAnswers()
 
 	public function testWithADeliveredSetWriterDeliveryAndWithdrawalGoThroughIt(): void {
-		$sets = $this->createMock(originalClassName: DisclosureDeliveredSetWriter::class);
+		$sets = $this->createMock(DisclosureDeliveredSetWriter::class);
 		$send = static fn (): string => 'pub-1';
 		$sets->expects($this->once())->method('deliver')
 			->with('case-1', 'dec-1', [['id' => 'f-1']], $send)

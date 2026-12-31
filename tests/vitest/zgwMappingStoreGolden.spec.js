@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden test for the ZGW mapping store: the request each action makes, the
  * state it leaves and what it answers, recorded before they were split.
  *

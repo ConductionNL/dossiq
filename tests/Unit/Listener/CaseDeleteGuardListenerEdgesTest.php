@@ -33,17 +33,16 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Listener\CaseDeleteGuardListener
- *
- * @uses \OCA\Dossiq\Exception\CaseHeldException
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Listener\CaseDeleteGuardListener::class)]
+#[UsesClass(\OCA\Dossiq\Exception\CaseHeldException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseDeleteGuardListenerEdgesTest extends TestCase {
 
 	/**
@@ -64,7 +63,7 @@ class CaseDeleteGuardListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -73,7 +72,7 @@ class CaseDeleteGuardListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherEventIsIgnored(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->never())->method('getConfigValue');
 
 		$this->listener(settings: $settings)->handle(new Event());
@@ -295,7 +294,7 @@ class CaseDeleteGuardListenerEdgesTest extends TestCase {
 	 */
 	private function settings(array $config = [], ?object $objectService = null): SettingsService {
 		$values = $config + ['register' => 'dossiq', 'case_schema' => 'case', 'termijn_instance_schema' => 'deadlineInstance'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($values[$key] ?? $default)
 		);
@@ -342,7 +341,7 @@ class CaseDeleteGuardListenerEdgesTest extends TestCase {
 	 * @return CaseDeleteGuardListener
 	 */
 	private function listener(SettingsService $settings): CaseDeleteGuardListener {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new CaseDeleteGuardListener(settingsService: $settings, l10n: $l10n, logger: $this->logger);

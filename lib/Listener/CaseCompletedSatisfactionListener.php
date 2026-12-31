@@ -38,6 +38,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\ProgrammeConsumerInterface;
 use OCA\Dossiq\Service\Support\ReferenceId;
+use OCA\Dossiq\Listener\Support\QuietWrite;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
@@ -104,7 +105,8 @@ class CaseCompletedSatisfactionListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatedEvent) === false) {
+		// A case a resync closes was closed elsewhere; its requester is not surveyed again.
+		if (($event instanceof ObjectUpdatedEvent) === false || (new QuietWrite())->silences(event: $event) === true) {
 			return;
 		}
 

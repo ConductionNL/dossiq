@@ -13,15 +13,15 @@ namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
 use OCA\Dossiq\Kernel\Contracts\CaseRoleVocabularyInterface;
 use OCA\Dossiq\Listener\Support\ResyncsRoleVocabulary;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A sync that works and one that fails.
- *
- * @covers \OCA\Dossiq\Listener\Support\ResyncsRoleVocabulary
  */
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ResyncsRoleVocabulary::class)]
 final class ResyncsRoleVocabularyTest extends TestCase {
 
 	/**

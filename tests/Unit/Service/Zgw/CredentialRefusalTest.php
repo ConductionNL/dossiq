@@ -26,12 +26,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\CredentialRefusal;
 use OCA\Dossiq\Service\ZgwAuthValidationException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\CredentialRefusal
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\CredentialRefusal::class)]
 class CredentialRefusalTest extends TestCase {
 
 	/**
@@ -59,9 +59,8 @@ class CredentialRefusalTest extends TestCase {
 	 * @param string $answered The text the caller is answered with.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testARefusalNamesTheCredentialKindAndNeverWhichIssuersExist(string $raised, string $answered): void {
 		$failure = new ZgwAuthValidationException(message: $raised);
 		$this->assertSame(expected: $answered, actual: (new CredentialRefusal())->messageFor(failure: $failure));

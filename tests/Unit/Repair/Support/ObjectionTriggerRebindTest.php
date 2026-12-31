@@ -28,18 +28,20 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\FlowTimerEngine;
 use OCA\Dossiq\Service\TermKind;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * One objection-period trigger handed to the remedy term of its decision.
  *
- * @covers \OCA\Dossiq\Repair\Support\ObjectionTriggerRebind
- * @uses   \OCA\Dossiq\Service\Support\FlowTimerEngine
- * @uses   \OCA\Dossiq\Service\TermKind
  *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\ObjectionTriggerRebind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\FlowTimerEngine::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 final class ObjectionTriggerRebindTest extends TestCase {
 	/**
 	 * A decision without a remedy term gets one from the announcement day.

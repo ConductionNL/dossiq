@@ -134,7 +134,7 @@ class ShippedFlowsLeaveTheInitialStatusTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 10, actual: $checked, message: 'Most shipped flows name a shipped case type.');
+		$this->assertGreaterThan(10, actual: $checked, message: 'Most shipped flows name a shipped case type.');
 		$this->assertSame(
 			expected: [],
 			actual: $stuck,

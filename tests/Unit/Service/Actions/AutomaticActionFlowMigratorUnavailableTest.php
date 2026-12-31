@@ -33,20 +33,22 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Without OpenRegister, or without its FlowService, the migration says why and
  * neither reads an action nor runs as the user.
  *
- * @covers \OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator
- * @uses   \OCA\Dossiq\Service\Flow\FlowMigrationSummary
- * @uses   \OCA\Dossiq\Service\Flow\RetiredDocumentSteps
- * @uses   \OCA\Dossiq\Service\Flow\RetiredNodeMap
- * @uses   \OCA\Dossiq\Service\Flow\RetiredNodeTranslator
- * @uses   \OCA\Dossiq\Service\Flow\RetiredTemplateSyntax
- * @uses   \OCA\Dossiq\Service\Flow\RetiredWebhookSteps
- * @uses \OCA\Dossiq\Service\Actions\ActionFlowSteps
  */
+#[CoversClass(\OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\FlowMigrationSummary::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredDocumentSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredNodeMap::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredNodeTranslator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredTemplateSyntax::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredWebhookSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Actions\ActionFlowSteps::class)]
 class AutomaticActionFlowMigratorUnavailableTest extends TestCase {
 
 	/**
@@ -89,12 +91,12 @@ class AutomaticActionFlowMigratorUnavailableTest extends TestCase {
 				translator: new RetiredNodeTranslator(
 					settingsService: $settings,
 					container: $container,
-					l10n: $this->createMock(originalClassName: IL10N::class),
+					l10n: $this->createMock(IL10N::class),
 					syntax: $syntax,
 					documents: new RetiredDocumentSteps(syntax: $syntax),
 					webhooks: new RetiredWebhookSteps(
-						dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
-						userSession: $this->createMock(originalClassName: IUserSession::class),
+						dispatcher: $this->createMock(IEventDispatcher::class),
+						userSession: $this->createMock(IUserSession::class),
 						syntax: $syntax
 					)
 				),

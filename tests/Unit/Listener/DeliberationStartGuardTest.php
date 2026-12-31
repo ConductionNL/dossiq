@@ -28,6 +28,7 @@ use OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar;
 use OCA\Dossiq\Listener\DeliberationStartGuard;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
+use OCA\Dossiq\Service\Audit\RecordEntryCommand;
 use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\InternalWriteMarker;
@@ -39,6 +40,8 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -47,22 +50,20 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Writes and creates of an advice request, through the listeners the app registers on OpenRegister's pre-save events.
- *
- * @covers \OCA\Dossiq\Listener\DeliberationStartGuard
- * @covers \OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar
- *
- * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
- * @uses \OCA\Dossiq\Service\Audit\RecordEntryTrail
- * @uses \OCA\Dossiq\Service\Audit\EntryNotWrittenException
- * @uses \OCA\Dossiq\Service\Objection\PanelIndependenceChecker
- * @uses \OCA\Dossiq\Service\InternalWriteMarker
- * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
- * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
- * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
  */
+#[CoversClass(\OCA\Dossiq\Listener\DeliberationStartGuard::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Objection\AdvisoryCommitteeService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryTrail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\EntryNotWrittenException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Objection\PanelIndependenceChecker::class)]
+#[UsesClass(\OCA\Dossiq\Service\InternalWriteMarker::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryCommand::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionWriter::class)]
 class DeliberationStartGuardTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 
@@ -141,12 +142,12 @@ class DeliberationStartGuardTest extends TestCase {
 	 */
 	public function testACheckThatFailsRefusesTheWrite(): void {
 		$this->seedRequest(row: ['status' => 'assigned', 'panel' => ['a.bakker']]);
-		$independence = $this->createMock(originalClassName: PanelIndependenceChecker::class);
+		$independence = $this->createMock(PanelIndependenceChecker::class);
 		$independence->method('check')->willThrowException(exception: new \TypeError('checker broke'));
 		$service = new AdvisoryCommitteeService(
 			settingsService: $this->bezwaarSettings(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			adviceDelegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			logger: $this->createMock(LoggerInterface::class),
+			adviceDelegation: $this->createMock(AdviceDelegationService::class),
 			auditTrail: $this->bezwaarAuditTrail(),
 			independence: $independence,
 		);
@@ -191,7 +192,7 @@ class DeliberationStartGuardTest extends TestCase {
 	public function testTheCheckReadsTheRequestAsItWillBeSaved(): void {
 		$this->seedRequest(row: ['status' => 'assigned', 'panel' => ['a.bakker']]);
 		$asked = [];
-		$independence = $this->createMock(originalClassName: PanelIndependenceChecker::class);
+		$independence = $this->createMock(PanelIndependenceChecker::class);
 		$independence->method('check')->willReturnCallback(
 			static function (string $objectionId, array $panel) use (&$asked): array {
 				$asked[] = [$objectionId, $panel];
@@ -199,17 +200,17 @@ class DeliberationStartGuardTest extends TestCase {
 			}
 		);
 		$recorded = [];
-		$trail = $this->createMock(originalClassName: RecordEntryTrail::class);
+		$trail = $this->createMock(RecordEntryTrail::class);
 		$trail->method('recordRefusal')->willReturnCallback(
-			static function (string $register, string $schema, string $objectUuid, string $event) use (&$recorded): bool {
-				$recorded[] = [$register, $schema, $objectUuid, $event];
+			static function (RecordEntryCommand $command) use (&$recorded): bool {
+				$recorded[] = [$command->register, $command->schema, $command->objectUuid, $command->event];
 				return true;
 			}
 		);
 		$service = new AdvisoryCommitteeService(
 			settingsService: $this->bezwaarSettings(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			adviceDelegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			logger: $this->createMock(LoggerInterface::class),
+			adviceDelegation: $this->createMock(AdviceDelegationService::class),
 			auditTrail: $trail,
 			independence: $independence,
 		);
@@ -307,12 +308,12 @@ class DeliberationStartGuardTest extends TestCase {
 		$refusal = $this->createRequest(service: $service, row: ['status' => 'in-deliberation']);
 		$this->assertSame(expected: 'Panel must be set before deliberation can start', actual: $refusal?->getMessage());
 
-		$independence = $this->createMock(originalClassName: PanelIndependenceChecker::class);
+		$independence = $this->createMock(PanelIndependenceChecker::class);
 		$independence->method('check')->willThrowException(exception: new \TypeError('checker broke'));
 		$broken = new AdvisoryCommitteeService(
 			settingsService: $this->bezwaarSettings(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			adviceDelegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			logger: $this->createMock(LoggerInterface::class),
+			adviceDelegation: $this->createMock(AdviceDelegationService::class),
 			auditTrail: $this->bezwaarAuditTrail(),
 			independence: $independence,
 		);
@@ -409,7 +410,7 @@ class DeliberationStartGuardTest extends TestCase {
 	public function testAnObjectionChangeDuringDeliberationRunsTheCheckAgain(): void {
 		$this->seedRequest(row: ['status' => 'in-deliberation', 'panel' => ['a.bakker']]);
 		$asked = [];
-		$independence = $this->createMock(originalClassName: PanelIndependenceChecker::class);
+		$independence = $this->createMock(PanelIndependenceChecker::class);
 		$independence->method('check')->willReturnCallback(
 			static function (string $objectionId) use (&$asked): array {
 				$asked[] = $objectionId;
@@ -436,7 +437,7 @@ class DeliberationStartGuardTest extends TestCase {
 	 */
 	public function testAPanelChangeWhoseCheckFailsIsRefused(): void {
 		$this->seedRequest(row: ['status' => 'in-deliberation', 'panel' => ['a.bakker']]);
-		$independence = $this->createMock(originalClassName: PanelIndependenceChecker::class);
+		$independence = $this->createMock(PanelIndependenceChecker::class);
 		$independence->method('check')->willThrowException(exception: new \TypeError('checker broke'));
 
 		$refusal = $this->writeRequest(service: $this->advisoryService(independence: $independence), changes: ['panel' => ['p.janssen']]);
@@ -608,7 +609,7 @@ class DeliberationStartGuardTest extends TestCase {
 			}
 		};
 		$this->store = $guarded;
-		$this->store->seed('bezwaaradviescommissie', 'committee-1', ['chair' => 'chair-1']);
+		$this->store->seed('objectionAdvisoryCommittee', 'committee-1', ['chair' => 'chair-1']);
 		$this->seedRequest(row: ['status' => 'in-deliberation', 'panel' => ['a.bakker'], 'committee' => 'committee-1']);
 		$service = $this->realAdvisoryService(trail: $this->bezwaarAuditTrail(uid: 'chair-1'));
 		$saves = 0;
@@ -708,7 +709,7 @@ class DeliberationStartGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRegistrarSharesOneWriteMarker(): void {
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$services = [];
 		$context->method('registerService')->willReturnCallback(
 			callback: static function (string $name, \Closure $factory, bool $shared = true) use (&$services): void {
@@ -779,8 +780,8 @@ class DeliberationStartGuardTest extends TestCase {
 	private function advisoryService(PanelIndependenceChecker $independence): AdvisoryCommitteeService {
 		return new AdvisoryCommitteeService(
 			settingsService: $this->bezwaarSettings(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			adviceDelegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			logger: $this->createMock(LoggerInterface::class),
+			adviceDelegation: $this->createMock(AdviceDelegationService::class),
 			auditTrail: $this->bezwaarAuditTrail(),
 			independence: $independence,
 			internalWrites: $this->internalWrites,
@@ -796,7 +797,7 @@ class DeliberationStartGuardTest extends TestCase {
 		return $this->advisoryService(
 			independence: new PanelIndependenceChecker(
 				settingsService: $this->bezwaarSettings(),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			)
 		);
 	}//end advisoryServiceWithTheRealCheck()
@@ -874,7 +875,7 @@ class DeliberationStartGuardTest extends TestCase {
 		return new DeliberationStartGuard(
 			settingsService: $this->bezwaarSettings(),
 			advisoryCommittee: $service,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			internalWrites: $this->internalWrites,
 		);
 	}//end guard()
@@ -903,7 +904,7 @@ class DeliberationStartGuardTest extends TestCase {
 	 * @return array<string, array<int, string>> Listener classes per event class.
 	 */
 	private function boundListeners(): array {
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$bound = [];
 		$context->method('registerEventListener')->willReturnCallback(
 			callback: static function (string $event, string $listener) use (&$bound): void {

@@ -98,6 +98,18 @@ class CaseTypeTerms implements CaseTypeTermsInterface {
 			return $term;
 		}
 
+		return $this->withExtension(term: $term, caseType: $caseType);
+	}//end decisionTerm()
+
+	/**
+	 * The term followed by the extension the case type allows, when it names one.
+	 *
+	 * @param string               $term     The processing term.
+	 * @param array<string, mixed> $caseType The effective case type.
+	 *
+	 * @return string The sentence.
+	 */
+	private function withExtension(string $term, array $caseType): string {
 		$extension = $this->words(iso: (string) ($caseType['extensionPeriod'] ?? ''));
 		if ($extension === '') {
 			return $term;
@@ -113,7 +125,7 @@ class CaseTypeTerms implements CaseTypeTermsInterface {
 		}
 
 		return $this->l10n->t('%1$s, extendable by %2$s', [$term, $extension]);
-	}//end decisionTerm()
+	}//end withExtension()
 
 	/**
 	 * Whether a late decision costs a penalty (Wet dwangsom bij niet tijdig

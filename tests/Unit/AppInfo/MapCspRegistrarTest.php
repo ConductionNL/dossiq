@@ -41,7 +41,7 @@ class MapCspRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testPdokMapLayersMayLoadTheirImages(): void {
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(ContainerInterface::class);
 		$server->method('get')->willThrowException(new \RuntimeException('no layer hosts'));
 
 		$imageSources = $this->directive(policy: $this->policyAddedOnAPage(server: $server)->buildPolicy(), directive: 'img-src');
@@ -56,9 +56,9 @@ class MapCspRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testConfiguredLayerHostsMayLoadTheirImages(): void {
-		$hosts = $this->createMock(originalClassName: MapLayerHosts::class);
+		$hosts = $this->createMock(MapLayerHosts::class);
 		$hosts->method('hosts')->willReturn(['https://gis.example.nl', 'https://services.arcgis.com']);
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(ContainerInterface::class);
 		$server->method('get')->with(MapLayerHosts::class)->willReturn($hosts);
 
 		$imageSources = $this->directive(policy: $this->policyAddedOnAPage(server: $server)->buildPolicy(), directive: 'img-src');
@@ -74,7 +74,7 @@ class MapCspRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableLayerHostsLeaveTheBasePolicy(): void {
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(ContainerInterface::class);
 		$server->method('get')->willThrowException(new \RuntimeException('no config'));
 
 		$imageSources = $this->directive(policy: $this->policyAddedOnAPage(server: $server)->buildPolicy(), directive: 'img-src');
@@ -89,11 +89,11 @@ class MapCspRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegisteringReadsNothing(): void {
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(ContainerInterface::class);
 		$server->expects($this->never())->method('get');
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->once())->method('addListener')
-			->with(AddContentSecurityPolicyEvent::class, $this->isType('callable'));
+			->with(AddContentSecurityPolicyEvent::class, $this->callback('is_callable'));
 
 		(new MapCspRegistrar())->register(dispatcher: $dispatcher, server: $server);
 	}//end testRegisteringReadsNothing()
@@ -104,9 +104,9 @@ class MapCspRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingPolicyAddDoesNotFailThePage(): void {
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(ContainerInterface::class);
 		$server->method('get')->willThrowException(new \RuntimeException('no layer hosts'));
-		$event = $this->createMock(originalClassName: AddContentSecurityPolicyEvent::class);
+		$event = $this->createMock(AddContentSecurityPolicyEvent::class);
 		$event->expects($this->once())->method('addPolicy')->willThrowException(new \RuntimeException('no CSP manager'));
 
 		$this->listenerFor(server: $server)($event);
@@ -121,7 +121,7 @@ class MapCspRegistrarTest extends TestCase {
 	 */
 	private function listenerFor(ContainerInterface $server): callable {
 		$listener   = null;
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('addListener')->willReturnCallback(
 			static function (string $event, callable $added) use (&$listener): void {
 				$listener = $added;
@@ -143,7 +143,7 @@ class MapCspRegistrarTest extends TestCase {
 	 */
 	private function policyAddedOnAPage(ContainerInterface $server): ContentSecurityPolicy {
 		$policy = null;
-		$event  = $this->createMock(originalClassName: AddContentSecurityPolicyEvent::class);
+		$event  = $this->createMock(AddContentSecurityPolicyEvent::class);
 		$event->method('addPolicy')->willReturnCallback(
 			static function (ContentSecurityPolicy $added) use (&$policy): void {
 				$policy = $added;

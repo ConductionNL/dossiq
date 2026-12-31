@@ -24,14 +24,14 @@ use OCA\Dossiq\Repair\SeedIntakeSources;
 use OCA\Dossiq\Service\Intake\IntakeSourceSeeder;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * No OpenRegister, no register yet, refusals and a clean seed.
- *
- * @covers \OCA\Dossiq\Repair\SeedIntakeSources
  */
+#[CoversClass(\OCA\Dossiq\Repair\SeedIntakeSources::class)]
 final class SeedIntakeSourcesTest extends TestCase {
 	/** @var array<int, array{0: string, 1: string}> */
 	private array $out = [];
@@ -44,23 +44,23 @@ final class SeedIntakeSourcesTest extends TestCase {
 	 * @param array|null $logged       Expected logger warning context, or null for none.
 	 */
 	private function seed(bool $openRegister, ?array $result, ?array $logged = null): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn($openRegister);
-		$seeder = $this->createMock(originalClassName: IntakeSourceSeeder::class);
+		$seeder = $this->createMock(IntakeSourceSeeder::class);
 		if ($result === null) {
 			$seeder->expects($this->never())->method('seed');
 		} else {
 			$seeder->expects($this->once())->method('seed')->willReturn($result);
 		}
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		if ($logged === null) {
 			$logger->expects($this->never())->method('warning');
 		} else {
 			$logger->expects($this->once())->method('warning')->with('Dossiq: intake-source seed refused rows', $logged);
 		}
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(
 				function (string $line) use ($level): void {

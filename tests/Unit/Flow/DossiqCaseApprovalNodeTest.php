@@ -34,16 +34,16 @@ class DossiqCaseApprovalNodeTest extends TestCase {
 	 * @return DossiqCaseApprovalNode The node.
 	 */
 	private function node(ApprovalRequestInterface $approvals): DossiqCaseApprovalNode {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new DossiqCaseApprovalNode(
 			approvals: $approvals,
 			userSession: $session,
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			urls: $this->createMock(originalClassName: IURLGenerator::class),
+			l10n: $this->createMock(IL10N::class),
+			urls: $this->createMock(IURLGenerator::class),
 		);
 	}//end node()
 
@@ -53,7 +53,7 @@ class DossiqCaseApprovalNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testItRaisesTheInputsActAsTheSignedInPerson(): void {
-		$approvals = $this->createMock(originalClassName: ApprovalRequestInterface::class);
+		$approvals = $this->createMock(ApprovalRequestInterface::class);
 		$approvals->expects($this->once())->method('raise')
 			->with('case-1', 'besluit', 'anna')
 			->willReturn(['act' => 'besluit', 'decisionRef' => 'd-1', 'raisedAt' => '2026-12-05']);
@@ -71,7 +71,7 @@ class DossiqCaseApprovalNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedRequestFailsTheStep(): void {
-		$approvals = $this->createMock(originalClassName: ApprovalRequestInterface::class);
+		$approvals = $this->createMock(ApprovalRequestInterface::class);
 		$approvals->method('raise')->willThrowException(
 			new RefusedException(rule: 'act-not-gated', sentence: 'This act needs no approval.', status: RefusedException::STATUS_REFUSED)
 		);

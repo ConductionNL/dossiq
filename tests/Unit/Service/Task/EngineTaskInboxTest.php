@@ -57,18 +57,20 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Task\EngineTaskInbox
  *
  * `@uses` is not decoration. `beStrictAboutCoverageMetadata` makes a test RISKY
  * when it executes a class this block does not name, and `failOnRisky` turns that
  * into a red suite. No local run can show it: the check only fires with a
  * coverage driver, and neither pcov nor xdebug is installed here.
  *
- * @uses \OCA\Dossiq\Service\Task\EngineInboxQuery
- * @uses \OCA\Dossiq\Service\Task\InboxCriteria
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskInbox::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineInboxQuery::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\InboxCriteria::class)]
 class EngineTaskInboxTest extends TestCase {
 
 	/**

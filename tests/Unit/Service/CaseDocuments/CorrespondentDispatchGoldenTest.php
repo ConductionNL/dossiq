@@ -139,7 +139,7 @@ class CorrespondentDispatchGoldenTest extends TestCase {
 	}//end testNoDispatchSchemaWritesNothing()
 
 	private function writer(): CorrespondentWriter {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$config = $this->config;
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -148,7 +148,7 @@ class CorrespondentDispatchGoldenTest extends TestCase {
 
 		return new CorrespondentWriter(
 			rules: new DocumentCorrespondents(),
-			people: $this->createMock(originalClassName: PersonLinkReader::class),
+			people: $this->createMock(PersonLinkReader::class),
 			settingsService: $settings,
 			store: new DocumentRecordStore(settingsService: $settings),
 			labels: new DocumentListingLabels(settingsService: $settings),

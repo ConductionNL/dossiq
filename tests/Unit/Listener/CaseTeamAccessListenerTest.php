@@ -36,20 +36,23 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Listener\CaseTeamAccessListener
- * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
  *
  * @spec openspec/specs/case-access-control/spec.md
- * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTeamAccessListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class CaseTeamAccessListenerTest extends TestCase {
 
 	/**
@@ -229,9 +232,8 @@ class CaseTeamAccessListenerTest extends TestCase {
 	 * @param array<string, mixed> $after  The case type after the save.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider changedFacts
 	 */
+	#[DataProvider('changedFacts')]
 	public function testAnUpdateThatChangesTheFactsProjects(array $before, array $after): void {
 		$this->listener(runs: 1)->handle(new ObjectUpdatedEvent($this->caseType(object: $after), $this->caseType(object: $before)));
 	}//end testAnUpdateThatChangesTheFactsProjects()

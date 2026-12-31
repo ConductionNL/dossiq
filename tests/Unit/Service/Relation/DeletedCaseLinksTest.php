@@ -11,10 +11,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
- *
- * @covers \OCA\Dossiq\Service\Relation\DeletedCaseLinks
- * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
 
 declare(strict_types=1);
@@ -24,8 +20,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Relation;
 use OCA\Dossiq\Service\Relation\CaseRelationCodec;
 use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCA\Dossiq\Service\Relation\DeletedCaseLinks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\Relation\DeletedCaseLinks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationCodec::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 class DeletedCaseLinksTest extends TestCase {
 
 	/**
@@ -45,7 +46,7 @@ class DeletedCaseLinksTest extends TestCase {
 	 */
 	private function links(array $cases, array $incoming = []): DeletedCaseLinks {
 		$this->written = [];
-		$store = $this->createMock(originalClassName: CaseRelationStore::class);
+		$store = $this->createMock(CaseRelationStore::class);
 		$store->method('fetchCase')->willReturnCallback(
 			static fn (string $caseUuid): ?array => ($cases[$caseUuid] ?? null)
 		);

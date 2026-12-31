@@ -50,19 +50,47 @@ final class DsoUnmappedActivities {
 	public function named(array $record, bool $nothingMaps): array {
 		$names = [];
 		foreach ($this->entries(record: $record) as $entry) {
-			if (is_array($entry) === false || ($nothingMaps === false && ($entry['mapped'] ?? true) !== false)) {
+			if ($this->counts(entry: $entry, nothingMaps: $nothingMaps) === false) {
 				continue;
 			}
 
 			$names[] = $this->nameOf(activity: $entry);
 		}
 
-		if ($names === [] && ($nothingMaps === true || ($record['activityUnmapped'] ?? false) === true)) {
+		if ($names === [] && $this->flagsUnmapped(record: $record, nothingMaps: $nothingMaps) === true) {
 			return [self::UNNAMED];
 		}
 
 		return $names;
 	}//end named()
+
+	/**
+	 * Whether an entry counts as unmapped: every entry when nothing maps, else one marked `mapped: false`.
+	 *
+	 * @param mixed $entry       The activity entry.
+	 * @param bool  $nothingMaps Whether no case type of the record resolves.
+	 *
+	 * @return bool True when the entry is unmapped.
+	 */
+	private function counts(mixed $entry, bool $nothingMaps): bool {
+		if (is_array($entry) === false) {
+			return false;
+		}
+
+		return $nothingMaps === true || ($entry['mapped'] ?? true) === false;
+	}//end counts()
+
+	/**
+	 * Whether the record is unmapped as a whole, so it names the unnamed activity when no entry does.
+	 *
+	 * @param array<string, mixed> $record      The intake record.
+	 * @param bool                 $nothingMaps Whether no case type of the record resolves.
+	 *
+	 * @return bool True when the record is unmapped.
+	 */
+	private function flagsUnmapped(array $record, bool $nothingMaps): bool {
+		return $nothingMaps === true || ($record['activityUnmapped'] ?? false) === true;
+	}//end flagsUnmapped()
 
 	/**
 	 * The record's activity entries: the mapped list, else the raw activities.

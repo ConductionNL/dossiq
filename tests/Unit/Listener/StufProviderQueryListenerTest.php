@@ -33,18 +33,18 @@ use OCA\Integriq\Event\StufCaseMutationEvent;
 use OCA\Integriq\Event\StufCaseQueryEvent;
 use OCA\Integriq\Event\StufDocumentMutationEvent;
 use OCA\Integriq\Event\StufPersonQueryEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
-/**
- * @covers \OCA\Dossiq\Listener\StufProviderQueryListener
- * @uses \OCA\Dossiq\Service\SubCase\CaseObjectReader
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Listener\DependentTermListener
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- */
+#[CoversClass(\OCA\Dossiq\Listener\StufProviderQueryListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\SubCase\CaseObjectReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Listener\DependentTermListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class StufProviderQueryListenerTest extends TestCase {
 
 	/**

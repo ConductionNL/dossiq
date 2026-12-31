@@ -30,15 +30,16 @@ use OCA\Dossiq\Listener\LocationBagValidationListener;
 use OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar;
 use OCA\Dossiq\Listener\SpecialCategoryProcessingLogListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * Unit tests for IntakeValidationListenerRegistrar.
- *
- * @covers \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar::class)]
 final class IntakeValidationListenerRegistrarTest extends TestCase {
 
 	/**
@@ -48,7 +49,7 @@ final class IntakeValidationListenerRegistrarTest extends TestCase {
 	 */
 	public function testEachListenerIsOnItsEvents(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[$event][] = $listener;

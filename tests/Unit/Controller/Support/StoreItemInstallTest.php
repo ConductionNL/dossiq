@@ -37,10 +37,10 @@ final class StoreItemInstallTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnItemWithoutComponentsIsNoSuccess(): void {
-		$registry = $this->createMock(originalClassName: ConfiguredRegistryServiceInterface::class);
+		$registry = $this->createMock(ConfiguredRegistryServiceInterface::class);
 		$registry->expects($this->never())->method('save');
 
-		$report = (new StoreItemInstall(registry: $registry, logger: $this->createMock(originalClassName: LoggerInterface::class)))
+		$report = (new StoreItemInstall(registry: $registry, logger: $this->createMock(LoggerInterface::class)))
 			->install(item: ['components' => 'not json']);
 
 		self::assertSame(expected: ['success' => false, 'components' => []], actual: $report);
@@ -53,7 +53,7 @@ final class StoreItemInstallTest extends TestCase {
 	 */
 	public function testAConfigurationComponentIsWrittenAsANewObject(): void {
 		$written = [];
-		$registry = $this->createMock(originalClassName: ConfiguredRegistryServiceInterface::class);
+		$registry = $this->createMock(ConfiguredRegistryServiceInterface::class);
 		$registry->method('save')->willReturnCallback(
 			static function (string $schemaConfigKey, array $data) use (&$written): array {
 				$written[] = [$schemaConfigKey, $data];
@@ -61,7 +61,7 @@ final class StoreItemInstallTest extends TestCase {
 			}
 		);
 
-		$report = (new StoreItemInstall(registry: $registry, logger: $this->createMock(originalClassName: LoggerInterface::class)))
+		$report = (new StoreItemInstall(registry: $registry, logger: $this->createMock(LoggerInterface::class)))
 			->install(item: ['components' => [['schema' => 'statusType', 'object' => ['id' => 'remote', 'name' => 'Open']]]]);
 
 		self::assertSame(

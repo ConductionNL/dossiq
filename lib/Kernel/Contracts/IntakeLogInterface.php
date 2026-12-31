@@ -128,27 +128,16 @@ interface IntakeLogInterface {
 	 * `mailMessageId` and a `channel` is how a reader tells the two kinds of
 	 * entry apart without a second schema.
 	 *
-	 * @param string $channel          The channel id, as integriq's adapter names it.
-	 * @param string $channelMessageId The channel's own id for the message.
-	 * @param string $sender           The correspondent, as the channel gave it.
-	 * @param string $subject          A one-line description of the message.
-	 * @param string $outcome          What became of it, one of the OUTCOME_ values.
-	 * @param string $reason           Why, in a sentence a handler can read.
-	 * @param string $caseId           The case it became, or ''.
+	 * @param array<string, string> $message The `channel` id (as integriq's adapter names it), the channel's own
+	 *                                       `channelMessageId`, the `sender` as the channel gave it and a one-line `subject`.
+	 * @param array<string, string> $placed  What became of it: the `outcome` (one of the OUTCOME_ values), the `reason`
+	 *                                       in a sentence a handler can read, and the `case` it became (absent or '' for none).
 	 *
 	 * @return string The entry id, or '' when nothing was stored.
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
-	public function recordChannelMessage(
-		string $channel,
-		string $channelMessageId,
-		string $sender,
-		string $subject,
-		string $outcome,
-		string $reason,
-		string $caseId = '',
-	): string;
+	public function recordChannelMessage(array $message, array $placed): string;
 
 	/**
 	 * The entries matching a search.

@@ -136,7 +136,7 @@ class CaseRelationStoreTest extends TestCase {
 	 * @return CaseRelationStore The store.
 	 */
 	private function store(object $objectService): CaseRelationStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnMap([
 			['register', '', 'dossiq'],
@@ -145,7 +145,7 @@ class CaseRelationStoreTest extends TestCase {
 
 		return new CaseRelationStore(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end store()
 

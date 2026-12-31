@@ -25,20 +25,22 @@ use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCP\IL10N;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for DocumentReferenceRules: the usage rights half (drc-006, drc-008).
- *
- * @covers \OCA\Dossiq\Controller\Support\DocumentReferenceRules
- * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses   \OCA\Dossiq\Service\Zgw\DocumentReferences
- * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
- * @uses   \OCA\Dossiq\Controller\EioDocument
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScope
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Controller\EioDocument::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
 class DocumentReferenceRulesUsageRightsTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -68,7 +70,7 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 		$this->store = new DrcFakeObjectService();
 		$this->store->objects[self::DOC] = ['id' => self::DOC, 'title' => 'Besluit', 'usageRightsIndication' => true];
 
-		$zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgwService = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf($zgwService)->method('objectService')->willReturn(value: $this->store);
 		$zgwService->method('loadMappingConfig')->willReturnCallback(
 			callback: static fn (string $api, string $resource): array => match ($resource) {
@@ -79,9 +81,9 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 
 		return new DocumentReferenceRules(
 			zgwService: $zgwService,
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 			objects: new MappedObjectCalls(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgwService)
 		);
 	}//end usageRights()

@@ -226,11 +226,13 @@ class CaseEmailService implements CaseEmailServiceInterface {
 		// only, because Mail builds its own headers.
 		$delivery = $this->sending->outbound->send(
 			sender: $send->sender,
-			to: $send->recipient,
-			subject: $send->subject,
-			body: $send->body,
-			unsubscribe: $send->decision['unsubscribe'],
-			attachments: $send->attachments,
+			mail: [
+				'to' => $send->recipient,
+				'subject' => $send->subject,
+				'body' => $send->body,
+				'unsubscribe' => $send->decision['unsubscribe'],
+				'attachments' => $send->attachments,
+			],
 		);
 
 		$send->state = $delivery['state'];
@@ -246,11 +248,13 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	private function recordOnCase(CaseMailSend $send): string {
 		return $this->recordSentEmail(
 			caseId: $send->caseId,
-			fromAddress: $send->fromAddress,
-			to: $send->recipient,
-			subject: $send->subject,
-			body: $send->body,
-			delivery: $send->state,
+			sent: [
+				'fromAddress' => $send->fromAddress,
+				'to' => $send->recipient,
+				'subject' => $send->subject,
+				'body' => $send->body,
+				'delivery' => $send->state,
+			],
 		);
 	}//end recordOnCase()
 
@@ -286,12 +290,10 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 * about a dossiq case ({@see \OCA\Dossiq\Listener\FlowEmailSentListener}),
 	 * so the case reads the same whichever way the mail left.
 	 *
-	 * @param string $caseId      The case UUID.
-	 * @param string $fromAddress The envelope sender, or empty when it is not known here.
-	 * @param string $to          The recipient.
-	 * @param string $subject     The subject, as sent.
-	 * @param string $body        The body, as sent.
-	 * @param string $delivery    What became of it: an OutboundState value (sent, sent-not-filed or queued).
+	 * @param string               $caseId The case UUID.
+	 * @param array<string, mixed> $sent   The mail as sent: fromAddress (the envelope sender, or empty when it is
+	 *                                     not known here), to, subject, body, and optionally delivery (what became
+	 *                                     of it: an OutboundState value, sent by default, sent-not-filed or queued).
 	 *
 	 * @return string The stored message id.
 	 *
@@ -299,17 +301,16 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function recordSentEmail(
-		string $caseId,
-		string $fromAddress,
-		string $to,
-		string $subject,
-		string $body,
-		string $delivery = 'sent',
-	): string {
+	public function recordSentEmail(string $caseId, array $sent): string {
 		return $this->recorder->record(
 			caseId: $caseId,
-			sent: ['fromAddress' => $fromAddress, 'to' => $to, 'subject' => $subject, 'body' => $body, 'delivery' => $delivery],
+			sent: [
+				'fromAddress' => $sent['fromAddress'],
+				'to' => $sent['to'],
+				'subject' => $sent['subject'],
+				'body' => $sent['body'],
+				'delivery' => ($sent['delivery'] ?? 'sent'),
+			],
 		);
 	}//end recordSentEmail()
 
@@ -539,25 +540,49 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	private function substituteVariables(string $template, array $data, string $escaping): string {
+		$values = $this->scalarValues(data: $data, escaping: $escaping);
 		return preg_replace_callback(
 			'/\{\{(\w+)\}\}/',
-			static function (array $matches) use ($data, $escaping): string {
-				$key = $matches[1];
-				if (isset($data[$key]) === true && is_scalar($data[$key]) === true) {
-					$value = (string)$data[$key];
-					if ($escaping === self::ESCAPE_HTML) {
-						return htmlspecialchars($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-					}
-
-					return $value;
-				}
-
-				return $matches[0];
-				// Leave unresolved variables as-is.
-			},
+			fn (array $matches): string => $this->resolveVariable(match: $matches, values: $values),
 			$template,
 		) ?? $template;
 	}//end substituteVariables()
+
+	/**
+	 * The scalar values of the data as text, HTML-escaped when asked; other values stay unresolved.
+	 *
+	 * @param array<string, mixed> $data     Available data for resolution
+	 * @param string               $escaping One of self::ESCAPE_HTML or self::ESCAPE_NONE
+	 *
+	 * @return array<string, string> The text per variable name
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function scalarValues(array $data, string $escaping): array {
+		$values = [];
+		foreach (array_filter($data, 'is_scalar') as $key => $value) {
+			$values[$key] = (string)$value;
+			if ($escaping === self::ESCAPE_HTML) {
+				$values[$key] = htmlspecialchars($values[$key], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+			}
+		}
+
+		return $values;
+	}//end scalarValues()
+
+	/**
+	 * The replacement for one {{variable}} match; unresolved variables stay as written.
+	 *
+	 * @param array<int, string>    $match  The regex match
+	 * @param array<string, string> $values The text per resolvable variable name
+	 *
+	 * @return string The replacement
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function resolveVariable(array $match, array $values): string {
+		return ($values[$match[1]] ?? $match[0]);
+	}//end resolveVariable()
 
 	/**
 	 * Find unresolved variables in a template string.
@@ -673,18 +698,17 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 */
 	private function linkToCase(ReceivedEmail $email, string $caseId): array {
 		$messageId = $this->repository->recordReceivedEmail(
-			caseId: $caseId,
-			from: $email->from,
-			recipient: $email->to,
-			subject: $email->subject,
-			body: $email->body,
-			inReplyTo: $email->inReplyTo,
+			email: [
+				'caseId' => $caseId,
+				'from' => $email->from,
+				'recipient' => $email->to,
+				'subject' => $email->subject,
+				'body' => $email->body,
+				'inReplyTo' => $email->inReplyTo,
+			]
 		);
 
-		$this->logger->info(
-			'Inbound email auto-linked to case ' . $caseId,
-			['app' => AppIdentity::APP_ID],
-		);
+		$this->logger->info('Inbound email auto-linked to case ' . $caseId, ['app' => AppIdentity::APP_ID]);
 
 		return ['linked' => true, 'caseId' => $caseId, 'messageId' => $messageId, 'method' => 'auto'];
 	}//end linkToCase()

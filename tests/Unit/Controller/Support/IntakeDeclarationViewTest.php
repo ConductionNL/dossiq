@@ -49,20 +49,20 @@ final class IntakeDeclarationViewTest extends TestCase {
 	 * @return IntakeDeclarationView
 	 */
 	private function view(array $caseType, CaseClassificationInterface $classification): IntakeDeclarationView {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		$resolver->method('effectiveCaseType')->willReturn($caseType);
 
 		return new IntakeDeclarationView(
 			caseTypeResolver: $resolver,
 			form: new IntakeFormDeclarations(
-				requirements: $this->createMock(originalClassName: IntakeRequirementsInterface::class),
+				requirements: $this->createMock(IntakeRequirementsInterface::class),
 				classification: $classification,
-				schemes: $this->createMock(originalClassName: ClassificationSchemesInterface::class),
+				schemes: $this->createMock(ClassificationSchemesInterface::class),
 			),
 			routing: new IntakeRoutingDeclarations(
-				narrowing: $this->createMock(originalClassName: AssigneeNarrowingInterface::class),
-				duplicates: $this->createMock(originalClassName: DuplicatePolicyInterface::class),
-				refusal: $this->createMock(originalClassName: RefusalOutcomeInterface::class),
+				narrowing: $this->createMock(AssigneeNarrowingInterface::class),
+				duplicates: $this->createMock(DuplicatePolicyInterface::class),
+				refusal: $this->createMock(RefusalOutcomeInterface::class),
 			),
 		);
 	}//end view()
@@ -73,12 +73,12 @@ final class IntakeDeclarationViewTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownCaseTypeHasNoDeclaration(): void {
-		$classification = $this->createMock(originalClassName: CaseClassificationInterface::class);
+		$classification = $this->createMock(CaseClassificationInterface::class);
 		$classification->expects($this->never())->method('declarationFor');
 
 		self::assertNull(
 			actual: $this->view(caseType: [], classification: $classification)
-				->declarationOf(caseTypeId: 'unknown', user: $this->createMock(originalClassName: IUser::class))
+				->declarationOf(caseTypeId: 'unknown', user: $this->createMock(IUser::class))
 		);
 	}//end testAnUnknownCaseTypeHasNoDeclaration()
 
@@ -88,11 +88,11 @@ final class IntakeDeclarationViewTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeclarationKeepsItsKeysInOrder(): void {
-		$classification = $this->createMock(originalClassName: CaseClassificationInterface::class);
+		$classification = $this->createMock(CaseClassificationInterface::class);
 		$classification->method('declarationFor')->willReturn(['scheme' => '']);
 
 		$declaration = $this->view(caseType: ['id' => 'ct-1'], classification: $classification)
-			->declarationOf(caseTypeId: 'ct-1', user: $this->createMock(originalClassName: IUser::class));
+			->declarationOf(caseTypeId: 'ct-1', user: $this->createMock(IUser::class));
 
 		self::assertSame(
 			expected: [

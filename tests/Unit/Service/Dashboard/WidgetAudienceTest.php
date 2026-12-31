@@ -33,20 +33,22 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for {@see WidgetAudience}.
  *
- * @covers \OCA\Dossiq\Service\Dashboard\WidgetAudience
- * @uses   \OCA\Dossiq\Dashboard\DashboardPageWidget
- * @uses   \OCA\Dossiq\Dashboard\CasesOverviewWidget
- * @uses   \OCA\Dossiq\Dashboard\DashboardWidgetList
- * @uses \OCA\Dossiq\Dashboard\DeadlineAlertsWidget
- * @uses \OCA\Dossiq\Dashboard\MyOpenWorkWidget
- * @uses \OCA\Dossiq\Dashboard\StalledCasesWidget
- * @uses \OCA\Dossiq\Dashboard\StartCaseWidget
- * @uses \OCA\Dossiq\Dashboard\TaskRemindersWidget
  */
+#[CoversClass(\OCA\Dossiq\Service\Dashboard\WidgetAudience::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\DashboardPageWidget::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\CasesOverviewWidget::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\DashboardWidgetList::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\DeadlineAlertsWidget::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\MyOpenWorkWidget::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\StalledCasesWidget::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\StartCaseWidget::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\TaskRemindersWidget::class)]
 final class WidgetAudienceTest extends TestCase {
 
 	/**
@@ -58,14 +60,14 @@ final class WidgetAudienceTest extends TestCase {
 	 * @return WidgetAudience The audience.
 	 */
 	private function audience(string $configured, array $members = []): WidgetAudience {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {
 				WidgetAudience::SETTING => $configured,
 				default => $default,
 			}
 		);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $userId, string $groupId): bool => in_array($groupId, ($members[$userId] ?? []), true)
 		);
@@ -147,13 +149,13 @@ final class WidgetAudienceTest extends TestCase {
 		);
 
 		foreach (['anna' => true, 'admin' => false] as $uid => $expected) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
-			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session = $this->createMock(IUserSession::class);
 			$session->method('getUser')->willReturn($user);
 			$widget = new CasesOverviewWidget(
-				l10n: $this->createMock(originalClassName: IL10N::class),
-				url: $this->createMock(originalClassName: IURLGenerator::class),
+				l10n: $this->createMock(IL10N::class),
+				url: $this->createMock(IURLGenerator::class),
 				audience: $audience,
 				userSession: $session
 			);
@@ -168,7 +170,7 @@ final class WidgetAudienceTest extends TestCase {
 	 */
 	public function testSaveStoresTheShippedWidgetsOnly(): void {
 		$stored   = '{"procest_stalled_cases_widget": ["teamleiders"]}';
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = '') use (&$stored): string {
 				if ($key === WidgetAudience::SETTING) {
@@ -183,7 +185,7 @@ final class WidgetAudienceTest extends TestCase {
 				$stored = $value;
 			}
 		);
-		$audience = new WidgetAudience(settings: $settings, groups: $this->createMock(originalClassName: IGroupManager::class));
+		$audience = new WidgetAudience(settings: $settings, groups: $this->createMock(IGroupManager::class));
 
 		$saved = $audience->save(
 			audiences: [
@@ -207,7 +209,7 @@ final class WidgetAudienceTest extends TestCase {
 	 */
 	public function testSavingAnEmptyTextOpensTheWidget(): void {
 		$stored   = '{"procest_start_case_widget": ["kcc"]}';
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = '') use (&$stored): string {
 				if ($key === WidgetAudience::SETTING) {
@@ -222,7 +224,7 @@ final class WidgetAudienceTest extends TestCase {
 				$stored = $value;
 			}
 		);
-		$audience = new WidgetAudience(settings: $settings, groups: $this->createMock(originalClassName: IGroupManager::class));
+		$audience = new WidgetAudience(settings: $settings, groups: $this->createMock(IGroupManager::class));
 
 		$saved = $audience->save(audiences: ['procest_start_case_widget' => '']);
 

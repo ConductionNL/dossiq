@@ -30,6 +30,8 @@ use OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,11 +40,10 @@ use RuntimeException;
 /**
  * Every failure is logged and answered as a 500; a refusal keeps its own rule.
  *
- * @covers \OCA\Dossiq\Controller\CaseVersionController
- * @uses \OCA\Dossiq\Exception\RefusedException
- *
  * @spec openspec/specs/zaaktype-versioning/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseVersionController::class)]
 class CaseVersionControllerCoverageTest extends TestCase {
 
 	/**
@@ -72,11 +73,11 @@ class CaseVersionControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->moves = $this->createMock(originalClassName: CaseVersionMoves::class);
-		$this->window = $this->createMock(originalClassName: CaseTypeVersionWindow::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->moves = $this->createMock(CaseVersionMoves::class);
+		$this->window = $this->createMock(CaseTypeVersionWindow::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('jan');
 		$this->moves->method('writer')->willReturn($user);
 	}//end setUp()
@@ -172,7 +173,7 @@ class CaseVersionControllerCoverageTest extends TestCase {
 	 * @return CaseVersionController
 	 */
 	private function controller(array $body = []): CaseVersionController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($body[$key] ?? $default)
 		);
@@ -180,7 +181,7 @@ class CaseVersionControllerCoverageTest extends TestCase {
 		return new CaseVersionController(
 			appName: 'dossiq',
 			request: $request,
-			chain: $this->createMock(originalClassName: CaseTypeVersionChain::class),
+			chain: $this->createMock(CaseTypeVersionChain::class),
 			moves: $this->moves,
 			window: $this->window,
 			logger: $this->logger,

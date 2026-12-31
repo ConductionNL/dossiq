@@ -149,7 +149,7 @@ class PackagePartRules {
 	 * @return bool
 	 */
 	private function isCaseTypeShape(mixed $value): bool {
-		if (is_array($value) === false || $value === []) {
+		if ($this->isFilledArray(value: $value) === false) {
 			return false;
 		}
 
@@ -158,13 +158,35 @@ class PackagePartRules {
 		}
 
 		foreach ($value as $caseType) {
-			if (is_array($caseType) === false || $caseType === [] || array_is_list($caseType) === true) {
+			if ($this->isObject(value: $caseType) === false) {
 				return false;
 			}
 		}
 
 		return true;
 	}//end isCaseTypeShape()
+
+	/**
+	 * Whether a decoded value is one non-empty JSON object.
+	 *
+	 * @param mixed $value The decoded value.
+	 *
+	 * @return bool True for a non-empty associative array.
+	 */
+	private function isObject(mixed $value): bool {
+		return $this->isFilledArray(value: $value) === true && array_is_list($value) === false;
+	}//end isObject()
+
+	/**
+	 * Whether a decoded value is a non-empty array.
+	 *
+	 * @param mixed $value The decoded value.
+	 *
+	 * @return bool True for a non-empty array.
+	 */
+	private function isFilledArray(mixed $value): bool {
+		return is_array($value) === true && $value !== [];
+	}//end isFilledArray()
 
 	/**
 	 * Check a directory of files that are one row each.

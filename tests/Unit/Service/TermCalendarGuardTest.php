@@ -33,13 +33,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The calendar a term names must resolve.
  *
- * @covers \OCA\Dossiq\Service\TermCalendarGuard
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\TermCalendarGuard::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class TermCalendarGuardTest extends TestCase {
 
 	/**

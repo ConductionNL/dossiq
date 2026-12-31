@@ -26,15 +26,15 @@ use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener
- * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Listener\Registrar\DeadlineTimerRegistrar
- * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
- */
+#[CoversClass(\OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\DeadlineTimerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
 class OneStatutoryTermPerCaseListenerTest extends TestCase {
 
 	/**
@@ -62,7 +62,7 @@ class OneStatutoryTermPerCaseListenerTest extends TestCase {
 	 * @return OneStatutoryTermPerCaseListener
 	 */
 	private function listener(TermService $terms): OneStatutoryTermPerCaseListener {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnMap([['termijn_instance_schema', '', '17']]);
 
 		return new OneStatutoryTermPerCaseListener(settingsService: $settings, terms: $terms, logger: new NullLogger());
@@ -74,7 +74,7 @@ class OneStatutoryTermPerCaseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewStatutoryTermWithdrawsTheOneRunningBeforeIt(): void {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('instancesForCase')->willReturn([
 			['id' => 'set-term', 'case' => 'case-1', 'kind' => 'statutory', 'status' => 'lopend'],
 			['id' => 'engine-term', 'case' => 'case-1', 'kind' => 'statutory', 'status' => 'lopend', 'deadlineDefinition' => 'def-1'],
@@ -93,7 +93,7 @@ class OneStatutoryTermPerCaseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACompletedTermStopsTheOneStillRunning(): void {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('instancesForCase')->willReturn([
 			['id' => 'engine-term', 'case' => 'case-2', 'status' => 'lopend'],
 			['id' => 'set-term', 'case' => 'case-2', 'kind' => 'statutory', 'status' => 'completed'],
@@ -110,7 +110,7 @@ class OneStatutoryTermPerCaseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherKindOrObjectLeavesTheStatutoryTermAlone(): void {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('instancesForCase')->willReturn([['id' => 'engine-term', 'case' => 'case-1', 'status' => 'lopend']]);
 		$terms->expects($this->never())->method('updateTermijnInstance');
 
@@ -128,7 +128,7 @@ class OneStatutoryTermPerCaseListenerTest extends TestCase {
 	 */
 	public function testItIsRegisteredAfterCreate(): void {
 		$registered = [];
-		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context    = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener, int $priority = 0) use (&$registered): void {
 				$registered[] = [$event, $listener];

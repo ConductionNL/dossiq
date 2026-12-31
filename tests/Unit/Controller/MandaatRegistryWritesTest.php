@@ -33,6 +33,8 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,11 +42,10 @@ use RuntimeException;
 
 /**
  * Create and update of every registry object the two controllers write.
- *
- * @covers \OCA\Dossiq\Controller\MandaatRegistryController
- * @covers \OCA\Dossiq\Controller\OrganisatieRolController
- * @covers \OCA\Dossiq\Controller\Support\RegistryObjectWrite
  */
+#[CoversClass(\OCA\Dossiq\Controller\MandaatRegistryController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\OrganisatieRolController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\RegistryObjectWrite::class)]
 class MandaatRegistryWritesTest extends TestCase {
 
 	/**
@@ -109,10 +110,9 @@ class MandaatRegistryWritesTest extends TestCase {
 	 * @param string $update The update action.
 	 * @param string $key    The schema config key.
 	 *
-	 * @dataProvider writes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writes')]
 	public function testACreateAnswers201(string $class, string $create, string $update, string $key): void {
 		$this->registry->expects($this->once())->method('save')
 			->with($key, ['naam' => 'Wethouder', 'actief' => true], null)
@@ -132,10 +132,9 @@ class MandaatRegistryWritesTest extends TestCase {
 	 * @param string $update The update action.
 	 * @param string $key    The schema config key.
 	 *
-	 * @dataProvider writes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writes')]
 	public function testAnUpdateAnswers200(string $class, string $create, string $update, string $key): void {
 		$this->registry->method('list')->with($key)->willReturn(
 			[['@self' => ['id' => 'other'], 'naam' => 'Ander'], ['@self' => ['id' => 'obj-1'], 'id' => 'obj-1', 'naam' => 'Burgemeester', 'niveau' => 3]]
@@ -157,10 +156,9 @@ class MandaatRegistryWritesTest extends TestCase {
 	 * @param string $class  The controller class.
 	 * @param string $create The create action.
 	 *
-	 * @dataProvider writes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writes')]
 	public function testARefusedSaveIs422(string $class, string $create): void {
 		$this->registry->method('save')->willThrowException(new RuntimeException('naam is required'));
 		$this->logger->expects($this->never())->method('error');
@@ -179,10 +177,9 @@ class MandaatRegistryWritesTest extends TestCase {
 	 * @param string $update The update action.
 	 * @param string $key    The schema config key.
 	 *
-	 * @dataProvider writes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writes')]
 	public function testAnyOtherFailureIsALogged500(string $class, string $create, string $update, string $key): void {
 		$this->registry->method('list')->willReturn([['@self' => ['id' => 'obj-1']]]);
 		$this->registry->method('save')->willThrowException(new LogicException('db gone'));
@@ -201,8 +198,6 @@ class MandaatRegistryWritesTest extends TestCase {
 	 *
 	 * The save upserts: without this check a made-up id was created under that id.
 	 *
-	 * @dataProvider writes
-	 *
 	 * @param string $class   Controller class.
 	 * @param string $create  Create method.
 	 * @param string $update  Update method.
@@ -210,6 +205,7 @@ class MandaatRegistryWritesTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('writes')]
 	public function testAnUpdateOfAnUnknownIdIs404(string $class, string $create, string $update, string $key): void {
 		$this->registry->method('list')->with($key)->willReturn([['@self' => ['id' => 'obj-2']]]);
 		$this->registry->expects($this->never())->method('save');
@@ -223,13 +219,12 @@ class MandaatRegistryWritesTest extends TestCase {
 	/**
 	 * A body the schema refuses answers 422 with the reason, and is not logged as a failure.
 	 *
-	 * @dataProvider writes
-	 *
 	 * @param string $class  Controller class.
 	 * @param string $create Create method.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('writes')]
 	public function testASchemaRefusalIs422(string $class, string $create): void {
 		$this->registry->method('save')->willThrowException(
 			new ValidationException('The required property (roleName) is missing.')

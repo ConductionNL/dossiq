@@ -29,6 +29,7 @@ use OCA\Dossiq\Listener\RoleHandoverListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
@@ -113,4 +114,27 @@ class RoleHandoverListenerTest extends TestCase {
 		$assignments->handle(new ObjectCreatedEvent($this->entity(['userId' => 'frank', 'roleId' => '  '])));
 		$assignments->handle(new Event());
 	}//end testOtherObjectsAndEventsQueueNothing()
+
+	/**
+	 * An assignment moved to another role queues both roles; a deleted assignment queues the role it held.
+	 *
+	 * @return void
+	 */
+	public function testAMovedOrDeletedAssignmentQueuesTheRoleItLeft(): void {
+		$queued  = [];
+		$jobList = $this->createMock(IJobList::class);
+		$jobList->method('add')->willReturnCallback(
+			static function (string $job, mixed $argument) use (&$queued): void {
+				$queued[] = $argument['roleId'];
+			}
+		);
+		$listener = $this->listener(slug: 'medewerkerRolToewijzing', jobList: $jobList);
+
+		$listener->handle(new ObjectUpdatedEvent($this->entity(['userId' => 'carol', 'roleId' => 'rol-hoofd-vv']), $this->entity(['userId' => 'carol', 'roleId' => 'rol-manager'])));
+		self::assertSame(['rol-hoofd-vv', 'rol-manager'], $queued);
+
+		$queued = [];
+		$listener->handle(new ObjectDeletedEvent($this->entity(['userId' => 'carol', 'roleId' => 'rol-manager'])));
+		self::assertSame(['rol-manager'], $queued);
+	}//end testAMovedOrDeletedAssignmentQueuesTheRoleItLeft()
 }//end class

@@ -28,18 +28,19 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A new case type without an identifier gets one from its title (CT-01a).
- *
- * @covers \OCA\Dossiq\Listener\CaseTypeIdentifierListener
- * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeIdentifierListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class CaseTypeIdentifierListenerTest extends TestCase {
 
 	/**
@@ -51,10 +52,10 @@ class CaseTypeIdentifierListenerTest extends TestCase {
 	 * @return CaseTypeIdentifierListener The listener.
 	 */
 	private function listener(array $taken = [], bool $broken = false): CaseTypeIdentifierListener {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnMap([['case_type_schema', 'case-type-schema-id']]);
 
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->method('versionsWithIdentifier')->willReturnCallback(
 			static function (string $identifier) use ($taken, $broken): array {
 				if ($broken === true) {
@@ -70,7 +71,7 @@ class CaseTypeIdentifierListenerTest extends TestCase {
 		return new CaseTypeIdentifierListener(
 			settingsService: $settings,
 			store: $store,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end listener()
 

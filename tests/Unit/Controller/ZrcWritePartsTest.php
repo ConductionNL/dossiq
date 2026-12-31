@@ -53,12 +53,12 @@ class ZrcWritePartsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingScopeIsAnsweredForbidden(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$zgw     = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$request = $this->createMock(IRequest::class);
+		$zgw     = $this->createMock(ZgwServiceInterface::class);
 		$this->authOf($zgw)->expects($this->exactly(count: 2))->method('hasScope')
 			->with($request, 'zrc', 'zaken.verwijderen')
 			->willReturnOnConsecutiveCalls(true, false);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$parts = new ZrcWriteParts(
@@ -66,13 +66,13 @@ class ZrcWritePartsTest extends TestCase {
 				zgwService: $zgw,
 				request: $request,
 				l10n: $l10n,
-				caseRelationService: $this->createMock(originalClassName: CaseRelationServiceInterface::class),
-				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				caseRelationService: $this->createMock(CaseRelationServiceInterface::class),
+				mappings: $this->createMock(ZgwMappingServiceInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				openRegister: $this->bridgeOf($zgw)
 			),
-			statusEffects: $this->createMock(originalClassName: ZrcStatusEffectsInterface::class),
-			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class)
+			statusEffects: $this->createMock(ZrcStatusEffectsInterface::class),
+			joinHoming: $this->createMock(DocumentJoinHomingInterface::class)
 		);
 
 		$this->assertNull(actual: $parts->scopeDenial(scope: 'zaken.verwijderen'));

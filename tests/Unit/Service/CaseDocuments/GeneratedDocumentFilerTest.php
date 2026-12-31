@@ -30,11 +30,11 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler
- * @uses \OCA\Dossiq\Service\Support\OwnedFileFinder
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\OwnedFileFinder::class)]
 class GeneratedDocumentFilerTest extends TestCase {
 
 	/**

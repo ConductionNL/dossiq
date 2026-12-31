@@ -29,6 +29,10 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,12 +43,11 @@ use RuntimeException;
  *
  * The request body is read from php://input; the tests swap the php:// stream wrapper for one
  * that answers a body they choose, and restore the built-in wrapper afterwards.
- *
- * @covers \OCA\Dossiq\Controller\Support\DrcChunkedUpload
- * @uses   \OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent
- * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcChunkedUpload::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 class DrcChunkedUploadReceiveTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -114,21 +117,21 @@ class DrcChunkedUploadReceiveTest extends TestCase {
 		parent::setUp();
 
 		$this->store      = new DrcFakeObjectService();
-		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->documents  = $this->createMock(originalClassName: ZgwDocumentServiceInterface::class);
-		$this->request    = $this->createMock(originalClassName: IRequest::class);
-		$this->logger     = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->zgwService = $this->createMock(ZgwServiceInterface::class);
+		$this->documents  = $this->createMock(ZgwDocumentServiceInterface::class);
+		$this->request    = $this->createMock(IRequest::class);
+		$this->logger     = $this->createMock(LoggerInterface::class);
 
 		$this->partsOf($this->zgwService)->method('baseUrl')->willReturnCallback(
 			static fn (IRequest $request, string $api, string $resource): string => 'https://nc/api/' . $api . '/v1/' . $resource
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $params=[]): string => vsprintf($text, $params)
 		);
 
-		$openRegister = $this->createMock(originalClassName: OpenRegisterBridge::class);
+		$openRegister = $this->createMock(OpenRegisterBridge::class);
 		$openRegister->method('objectService')->willReturn(value: $this->store);
 
 		$this->upload = new DrcChunkedUpload(
@@ -321,10 +324,9 @@ class DrcChunkedUploadReceiveTest extends TestCase {
 	 * @param mixed  $sequenceNumber The volgnummer sent.
 	 * @param string $detail         The expected reason.
 	 *
-	 * @dataProvider refusedChunks
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedChunks')]
 	public function testAChunkThatDoesNotFitIsRefused(mixed $fileParts, mixed $sequenceNumber, string $detail): void {
 		$this->documentWith(fileParts: $fileParts);
 		$this->sequenceIs(sequenceNumber: $sequenceNumber);

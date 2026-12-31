@@ -80,6 +80,23 @@ class ConfigKeys {
 		'usage_rights_schema',
 		'kanaal_schema',
 		'abonnement_schema',
+		// Schemas SchemaSlugMap writes a key for; the allowlist carries them so
+		// the settings read and write them too (openregister-integration).
+		'inspection_schema',
+		'inspection_checklist_template_schema',
+		'inspection_checklist_run_schema',
+		'notice_template_schema',
+		'milestone_definition_schema',
+		'milestone_record_schema',
+		'woo_refusal_ground_schema',
+		'woo_search_plan_schema',
+		'woo_request_configuration_schema',
+		'woo_exclusion_schema',
+		'woo_collection_query_schema',
+		'woo_delivered_set_schema',
+		'case_model_schema',
+		'supervision_plan_schema',
+		'supervision_plan_category_schema',
 		'map_layer_schema',
 		// WMS/WFS overlay layers (wms-wfs-layers spec REQ-WMS-1).
 		'wms_layer_schema',
@@ -93,10 +110,10 @@ class ConfigKeys {
 		'advisory_report_schema',
 		'appeal_decision_schema',
 		'portal_filing_case_types',
-		'inspectie_checklist_schema',
-		'inspectie_rapport_schema',
-		'handhavingsactie_schema',
-		'advies_aanvraag_schema',
+		'inspection_checklist_form_schema',
+		'inspection_report_schema',
+		'enforcement_action_schema',
+		'advice_request_record_schema',
 		'advice_reminder_days',
 		// The complaint targets the process analysis page holds a quarter against
 		// (ComplaintPatterns); empty reads the default.
@@ -128,13 +145,13 @@ class ConfigKeys {
 		// Bezwaar (lifecycle) — Awb Hoofdstuk 7.
 		'bezwaar_schema',
 		// Bezwaar advisory committee (BAC) — Awb Art. 7:13.
-		'bezwaaradviescommissie_schema',
+		'objection_advisory_committee_schema',
 		'bac_advice_request_schema',
 		'bac_default_committee',
 		// Beroep escalation (beroep-escalation spec) — Awb hoofdstuk 8.
-		'beroep_schema',
+		'appeal_schema',
 		// Bezwaar decision (bezwaar-decision spec) — Awb art. 7:11/7:12.
-		'bezwaar_decision_schema',
+		'objection_decision_schema',
 		// Beschikking lifecycle (beschikking-generatie spec) — Awb besluit.
 		'beschikking_schema',
 		'state_machine_log_schema',
@@ -310,7 +327,6 @@ class ConfigKeys {
 		// Consultation management (consultation-management spec).
 		'consultation_schema',
 		'obligation_schema',
-		'advice_response_schema',
 		'advisory_body_schema',
 		// Consultation behaviour knobs edited by ConsultationSettingsTab.vue.
 		// ⚠️ Registered here because updateSettings() is an ALLOWLIST: a key
@@ -475,5 +491,6 @@ class ConfigKeys {
 		'notification_text_stuf_permanent_error',
 		'notification_text_background_service_account_missing',
 		'notification_text_employee_complaint_threshold',
+		'notification_text_executable_refused',
 	];
 }//end class

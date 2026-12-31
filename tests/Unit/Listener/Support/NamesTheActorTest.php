@@ -21,11 +21,10 @@ namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 use OCA\Dossiq\Listener\Support\NamesTheActor;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\Support\NamesTheActor
- */
+#[CoversTrait(\OCA\Dossiq\Listener\Support\NamesTheActor::class)]
 class NamesTheActorTest extends TestCase {
 
 	/**

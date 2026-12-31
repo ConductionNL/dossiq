@@ -32,13 +32,15 @@ use OCA\Dossiq\Service\TermTimerService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Status feedback, a new case, a complaint, a call back, and what each refuses.
  *
- * @covers \OCA\Dossiq\Service\QuickActionService
- * @uses   \OCA\Dossiq\Service\Support\CastArray
  */
+#[CoversClass(\OCA\Dossiq\Service\QuickActionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
 final class QuickActionServiceActsTest extends TestCase {
 
 	/**

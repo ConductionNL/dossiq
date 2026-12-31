@@ -144,10 +144,10 @@ class DeclaredLifecycleMovesTest extends TestCase {
 				return [['action' => 'send', 'to' => 'sent']];
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->once())->method('get')->with(DeclaredLifecycleMoves::PORT)->willReturn($port);
 
-		$moves = new DeclaredLifecycleMoves(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$moves = new DeclaredLifecycleMoves(container: $container, logger: $this->createMock(LoggerInterface::class));
 		$actions = (new \ReflectionMethod($moves, 'actions'))->invoke($moves, 'b-7');
 
 		$this->assertSame(expected: [['action' => 'send', 'to' => 'sent']], actual: $actions);
@@ -193,7 +193,7 @@ class DeclaredLifecycleMovesTest extends TestCase {
 				return [['action' => 'close', 'to' => 'closed']];
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
 				[DeclaredLifecycleMoves::PORT, $port],
@@ -201,7 +201,7 @@ class DeclaredLifecycleMovesTest extends TestCase {
 			]
 		);
 
-		$moves = new DeclaredLifecycleMoves(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$moves = new DeclaredLifecycleMoves(container: $container, logger: $this->createMock(LoggerInterface::class));
 		$actions = (new \ReflectionMethod($moves, 'actions'))->invoke($moves, 'b-9');
 
 		$this->assertSame(expected: [['action' => 'close', 'to' => 'closed']], actual: $actions);

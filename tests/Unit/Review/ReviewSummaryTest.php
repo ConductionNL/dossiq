@@ -26,16 +26,18 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A case's review summary: verdicts counted over the case's own documents only.
- *
- * @covers \OCA\Dossiq\Review\ReviewSummary
- * @uses   \OCA\Dossiq\Review\CaseAssessmentRows
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\ReviewSummary::class)]
+#[UsesClass(\OCA\Dossiq\Review\CaseAssessmentRows::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class ReviewSummaryTest extends TestCase {
 
 	/**
@@ -75,7 +77,7 @@ final class ReviewSummaryTest extends TestCase {
 	 * @return ReviewSummary
 	 */
 	private function summary(array $configuration = ['enabled' => true]): ReviewSummary {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => [
@@ -84,22 +86,22 @@ final class ReviewSummaryTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		$documents = $this->createMock(originalClassName: DisclosureCaseDocuments::class);
+		$documents = $this->createMock(DisclosureCaseDocuments::class);
 		$documents->method('idsFor')->with('case-1')->willReturn(['d1', 'd2', 'd3']);
 
-		$pages = $this->createMock(originalClassName: PagesSeen::class);
+		$pages = $this->createMock(PagesSeen::class);
 		$pages->method('unseenInCase')->with('case-1')->willReturn(['d3' => [2, 4]]);
-		$reviews = $this->createMock(originalClassName: DocumentRelevance::class);
+		$reviews = $this->createMock(DocumentRelevance::class);
 		$reviews->method('forCase')->with('case-1')->willReturn(['d1' => ['inScope' => true]]);
 		$reviews->expects($this->any())->method('count')
 			->with(['d1', 'd2', 'd3'], ['d1' => ['inScope' => true]])
 			->willReturn(['unmarked' => 2, 'inScope' => 1, 'outOfScope' => 0]);
 		$reviews->method('pages')->willReturn($pages);
 
-		$assessments = $this->createMock(originalClassName: DocumentAssessments::class);
+		$assessments = $this->createMock(DocumentAssessments::class);
 		$assessments->method('getOutstanding')->with('case-1')->willReturn(['count' => 1, 'documents' => ['d3']]);
 
-		$config = $this->createMock(originalClassName: ReviewConfiguration::class);
+		$config = $this->createMock(ReviewConfiguration::class);
 		$config->method('forCase')->with('case-1')->willReturn($configuration);
 
 		return new ReviewSummary(

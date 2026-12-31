@@ -76,7 +76,7 @@ class ApprovalRequestTest extends TestCase {
 	 * @return ApprovalRequest The service.
 	 */
 	private function requestOver(?string $answer, string $body = 'body-ops-1', ?string $known = null): ApprovalRequest {
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturn(['id' => 'case-1', 'title' => 'Dakkapel', 'caseType' => 'ct-omgeving']);
 		$store->method('saveCase')->willReturnCallback(
 			function (array $case): array {
@@ -86,14 +86,14 @@ class ApprovalRequestTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturn([
 			ApprovalGateDeclaration::DECLARATION => [
 				['act' => 'send-besluit', 'decisionType' => 'besluit-approval', 'label' => 'Approval by the teamleider', 'governanceBody' => $body],
 			],
 		]);
 
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event) use ($answer, $known): void {
 				if ($known !== null && $event instanceof GovernanceBodyStateRequestedEvent) {
@@ -116,7 +116,7 @@ class ApprovalRequestTest extends TestCase {
 			}
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturn('x');
 
 		return new ApprovalRequest(

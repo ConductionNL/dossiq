@@ -41,7 +41,7 @@ class TransitionLabelTest extends TestCase {
 	 * @return TransitionLabel The reader.
 	 */
 	private function labels(string $language): TransitionLabel {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn($language);
 
 		return new TransitionLabel(reader: new TranslatedText(l10n: $l10n), text: new LanguageMapText());

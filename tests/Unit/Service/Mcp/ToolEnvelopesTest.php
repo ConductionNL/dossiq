@@ -21,11 +21,11 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Mcp\ToolEnvelopes;
 use PHPUnit\Framework\TestCase;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Mcp\ToolEnvelopes
- * @uses   \OCA\Dossiq\Exception\RefusedException
- */
+#[CoversTrait(\OCA\Dossiq\Service\Mcp\ToolEnvelopes::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class ToolEnvelopesTest extends TestCase {
 
 	/**

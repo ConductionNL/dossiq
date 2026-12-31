@@ -62,8 +62,8 @@ final class CaseReadStateTriggersListenerTest extends TestCase {
 	private CaseTypeResolverInterface&MockObject $caseTypes;
 
 	protected function setUp(): void {
-		$this->settings  = $this->createMock(originalClassName: SettingsServiceInterface::class);
-		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$this->settings  = $this->createMock(SettingsServiceInterface::class);
+		$this->caseTypes = $this->createMock(CaseTypeResolverInterface::class);
 		$this->settings->method('getConfigValue')->willReturnMap([['case_schema', '', '12']]);
 	}//end setUp()
 

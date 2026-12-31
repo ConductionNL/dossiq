@@ -111,13 +111,13 @@ class ConsentWithdrawalTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'consent_schema' => 'toestemming'][$key] ?? $default)
 		);
 
-		return new ConsentWithdrawal(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new ConsentWithdrawal(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end withdrawal()
 
 	/**
@@ -134,6 +134,34 @@ class ConsentWithdrawalTest extends TestCase {
 		$this->assertSame(expected: [['k1', ['withdrawn' => true, 'validTo' => '2026-11-29']]], actual: $this->store->patches);
 		$this->assertTrue(condition: $result['consent']['withdrawn']);
 	}//end testAConsentWithoutAnEndIsWithdrawnToday()
+
+	/**
+	 * Case and consent ids are read without surrounding spaces.
+	 *
+	 * @return void
+	 */
+	public function testPaddedIdsAreTrimmed(): void {
+		$service = $this->withdrawal(consents: ['k1' => ['id' => 'k1', 'caseId' => 'case-1']]);
+
+		$result = $service->withdraw(caseId: ' case-1 ', consentId: ' k1 ', userId: 'pieter', today: new DateTimeImmutable('2026-11-29'));
+
+		$this->assertSame(expected: ConsentWithdrawal::WITHDRAWN, actual: $result['outcome']);
+		$this->assertSame(expected: [['k1', ['withdrawn' => true, 'validTo' => '2026-11-29']]], actual: $this->store->patches);
+	}//end testPaddedIdsAreTrimmed()
+
+	/**
+	 * An empty consent id is not found, even when the store would answer for it.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyConsentIdIsNotFound(): void {
+		$service = $this->withdrawal(consents: ['' => ['id' => '', 'caseId' => 'case-1']]);
+
+		$result = $service->withdraw(caseId: 'case-1', consentId: '  ', userId: 'pieter');
+
+		$this->assertSame(expected: ['outcome' => ConsentWithdrawal::NOT_FOUND, 'consent' => null], actual: $result);
+		$this->assertSame(expected: [], actual: $this->store->patches);
+	}//end testAnEmptyConsentIdIsNotFound()
 
 	/**
 	 * An end date later than today moves to today; an earlier one stays.
@@ -191,18 +219,18 @@ class ConsentWithdrawalTest extends TestCase {
 	 */
 	public function testWithdrawAsSignedInUserUsesTheSessionUser(): void {
 		$this->withdrawal(consents: ['k1' => ['id' => 'k1', 'caseId' => 'case-1']]);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'consent_schema' => 'toestemming'][$key] ?? $default)
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$signedIn = $this->createMock(originalClassName: IUserSession::class);
+		$signedIn = $this->createMock(IUserSession::class);
 		$signedIn->method('getUser')->willReturn($user);
-		$signedOut = $this->createMock(originalClassName: IUserSession::class);
+		$signedOut = $this->createMock(IUserSession::class);
 		$signedOut->method('getUser')->willReturn(null);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$anonymous = new ConsentWithdrawal(settingsService: $settings, logger: $logger, userSession: $signedOut);
 		$this->assertSame(expected: ConsentWithdrawal::FORBIDDEN, actual: $anonymous->withdrawForCurrentUser(caseId: 'case-1', consentId: 'k1')['outcome']);

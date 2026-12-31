@@ -21,12 +21,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Pipelinq\PartyRefusalReader
- *
- * @uses \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
- */
+#[CoversClass(\OCA\Dossiq\Service\Pipelinq\PartyRefusalReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
 class PartyRefusalReaderTest extends TestCase {
 
 	private PartyIndicatorReader&MockObject $openRegister;
