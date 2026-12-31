@@ -30,12 +30,14 @@ namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\CaseMailConnectedListener;
 use OCA\Dossiq\Listener\LinkMarkerListener;
+use OCA\Dossiq\Listener\RegisterContractLinksLeafListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Event\RegisterLeafProvidersEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
- * Registers the link marker listener and the listener that files a connected mail.
+ * Registers the link marker listener, the listener that files a connected mail and the contract-links leaf listener.
  *
  * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-a-marker-rule-derives-a-flag-on-the-referenced-object-req-lcr-4
  */
@@ -56,5 +58,12 @@ class CaseLinkListenerRegistrar {
 
 		// A mail connected to a case from Nextcloud Mail is filed on it, after the save.
 		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: CaseMailConnectedListener::class);
+
+		// The server half of the contract-links leaf the case page's Linked card reads.
+		// `::class` is a compile-time string, so an instance without OpenRegister still boots.
+		$context->registerEventListener(
+			event: RegisterLeafProvidersEvent::class,
+			listener: RegisterContractLinksLeafListener::class
+		);
 	}//end register()
 }//end class

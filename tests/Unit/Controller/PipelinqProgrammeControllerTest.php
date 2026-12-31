@@ -35,14 +35,14 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for PipelinqProgrammeController.
- *
- * @covers \OCA\Dossiq\Controller\PipelinqProgrammeController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PipelinqProgrammeController::class)]
 class PipelinqProgrammeControllerTest extends TestCase {
 
 	/**

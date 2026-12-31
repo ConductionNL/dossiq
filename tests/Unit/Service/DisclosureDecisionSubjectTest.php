@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\DisclosureDecisionSubject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
  *
- * @covers \OCA\Dossiq\Service\DisclosureDecisionSubject
  */
+#[CoversClass(\OCA\Dossiq\Service\DisclosureDecisionSubject::class)]
 class DisclosureDecisionSubjectTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

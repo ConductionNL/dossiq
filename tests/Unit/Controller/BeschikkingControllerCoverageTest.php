@@ -36,6 +36,9 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,13 +46,12 @@ use RuntimeException;
 
 /**
  * Coverage tests for BeschikkingController.
- *
- * @covers \OCA\Dossiq\Controller\BeschikkingController
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
- * @uses \OCA\Dossiq\Controller\Support\ComposeRequestBody
- * @uses \OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals
  */
+#[CoversClass(\OCA\Dossiq\Controller\BeschikkingController::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ComposeRequestBody::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals::class)]
 class BeschikkingControllerCoverageTest extends TestCase {
 	/**
 	 * The beschikking service double.

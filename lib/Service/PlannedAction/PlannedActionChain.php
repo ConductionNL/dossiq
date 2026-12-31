@@ -231,23 +231,40 @@ class PlannedActionChain {
 	 */
 	public function isCyclic(array $types): array {
 		foreach (array_keys($types) as $start) {
-			$seen = [];
-			$current = (string)$start;
-			for ($step = 0; $step < self::MAX_CHAIN_LENGTH; $step++) {
-				if (isset($seen[$current]) === true) {
-					return array_keys($seen);
-				}
-
-				$seen[$current] = true;
-				$next = trim((string)($types[$current]['successor'] ?? ''));
-				if ($next === '' || isset($types[$next]) === false) {
-					break;
-				}
-
-				$current = $next;
+			$loop = $this->loopFrom(types: $types, start: (string)$start);
+			if ($loop !== []) {
+				return $loop;
 			}
 		}
 
 		return [];
 	}//end isCyclic()
+
+	/**
+	 * The loop the successor chain from one action type runs into.
+	 *
+	 * @param array<string, array<string, mixed>> $types The action types, by identifier.
+	 * @param string                              $start The identifier the chain starts at.
+	 *
+	 * @return string[] The identifiers walked until the loop closed, or [] when the chain ends.
+	 *
+	 * @spec openspec/specs/task-management/spec.md
+	 */
+	private function loopFrom(array $types, string $start): array {
+		$seen    = [];
+		$current = $start;
+		for ($step = 0; $step < self::MAX_CHAIN_LENGTH; $step++) {
+			if (isset($seen[$current]) === true) {
+				return array_keys($seen);
+			}
+
+			$seen[$current] = true;
+			$current        = (self::successorOf(completed: ['actionType' => $current], types: $types) ?? '');
+			if ($current === '') {
+				return [];
+			}
+		}
+
+		return [];
+	}//end loopFrom()
 }//end class

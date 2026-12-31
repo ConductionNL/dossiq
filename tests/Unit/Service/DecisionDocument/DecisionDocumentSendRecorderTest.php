@@ -19,13 +19,12 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
- *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
- * @uses \OCA\Dossiq\Exception\RefusedException
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class DecisionDocumentSendRecorderTest extends TestCase {
 
 	private CaseTimeline&MockObject $timeline;
@@ -55,8 +54,7 @@ class DecisionDocumentSendRecorderTest extends TestCase {
 			'case-1',
 			'beschikking-verzonden',
 			'Beschikking verzonden',
-			['channel' => 'mijnoverheid', 'sentOn' => '2026-11-12', 'decisionType' => 'toekenning', 'reference' => 'B-42', 'beschikkingId' => 'dec-1'],
-			'public'
+			['fields' => ['channel' => 'mijnoverheid', 'sentOn' => '2026-11-12', 'decisionType' => 'toekenning', 'reference' => 'B-42', 'beschikkingId' => 'dec-1'], 'visibility' => 'public'],
 		);
 
 		(new DecisionDocumentSendRecorder(timeline: $this->timeline))->delivered(
@@ -76,8 +74,7 @@ class DecisionDocumentSendRecorderTest extends TestCase {
 			'case-1',
 			'beschikking-verzonden',
 			'Beschikking niet verzonden',
-			['reasonCode' => 'transport-down', 'reason' => 'The post service did not answer.', 'channelsTried' => 2, 'reference' => 'B-42', 'beschikkingId' => 'dec-1'],
-			'internal'
+			['fields' => ['reasonCode' => 'transport-down', 'reason' => 'The post service did not answer.', 'channelsTried' => 2, 'reference' => 'B-42', 'beschikkingId' => 'dec-1'], 'visibility' => 'internal'],
 		);
 
 		$refusal = (new DecisionDocumentSendRecorder(timeline: $this->timeline))->notSent(

@@ -147,6 +147,11 @@ export function shareInView(entry) {
 }
 
 /**
+ * What watchPages uses for a share or margin the caller leaves out: half a page, no margin.
+ */
+const WATCH_DEFAULTS = Object.freeze({ share: 0.5, margin: '0px' })
+
+/**
  * Watch page elements and call back once a page is far enough in view.
  *
  * With the default share, a page counts as displayed when at least half of
@@ -155,30 +160,22 @@ export function shareInView(entry) {
  * tells a viewer which pages are about to come into view, to draw them.
  *
  * @param {Element}  root      The scroll area.
- * @param {(page: number) => void} onDisplayed Called with the page number (from `data-page`).
- * @param {{share?: number, margin?: string}} [options] The share of a page that must be in view, and a margin around the area.
+ * @param {{onDisplayed: (page: number) => void, share?: number, margin?: string}} watch
+ *   Called with the page number (from `data-page`); the share of a page that must be in view, and a margin around the area.
  * @return {{observe: (element: Element) => void, disconnect: () => void}} The watcher.
  *
  * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  */
-export function watchPages(root, onDisplayed, { share = 0.5, margin = '0px' } = {}) {
+export function watchPages(root, watch) {
 	if (typeof IntersectionObserver === 'undefined') {
 		return { observe: () => {}, disconnect: () => {} }
 	}
+	const settings = { ...WATCH_DEFAULTS, ...watch }
 	const observer = new IntersectionObserver(
-		(entries) => {
-			for (const entry of entries) {
-				if (
-					entry.isIntersecting
-					&& (share === 0 || shareInView(entry) >= share)
-				) {
-					onDisplayed(Number(entry.target.dataset.page))
-				}
-			}
-		},
+		(entries) => reportDisplayed(entries, settings),
 		{
 			root,
-			rootMargin: margin,
+			rootMargin: settings.margin,
 			threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
 		},
 	)
@@ -186,4 +183,30 @@ export function watchPages(root, onDisplayed, { share = 0.5, margin = '0px' } = 
 		observe: (element) => observer.observe(element),
 		disconnect: () => observer.disconnect(),
 	}
+}
+
+/**
+ * Call back for every observed page that is far enough in view.
+ *
+ * @param {IntersectionObserverEntry[]} entries The observer's entries.
+ * @param {{onDisplayed: (page: number) => void, share: number}} settings The callback and the share.
+ * @return {void}
+ */
+function reportDisplayed(entries, settings) {
+	for (const entry of entries) {
+		if (farEnoughInView(entry, settings.share)) {
+			settings.onDisplayed(Number(entry.target.dataset.page))
+		}
+	}
+}
+
+/**
+ * Whether an entry is in view, by at least the share (any part with share 0).
+ *
+ * @param {IntersectionObserverEntry} entry The entry.
+ * @param {number} share The share that must be in view.
+ * @return {boolean} True when far enough in view.
+ */
+function farEnoughInView(entry, share) {
+	return entry.isIntersecting && (share === 0 || shareInView(entry) >= share)
 }

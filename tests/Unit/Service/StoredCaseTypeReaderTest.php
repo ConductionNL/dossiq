@@ -115,6 +115,28 @@ class StoredCaseTypeReaderTest extends TestCase {
 	}//end testASecondReadIsServedFromTheFirst()
 
 	/**
+	 * An empty id, or a missing register or case type setting, asks OpenRegister nothing and answers null.
+	 *
+	 * @return void
+	 */
+	public function testNothingIsAskedWithoutAnIdOrTheSettings(): void {
+		$reader = new StoredCaseTypeReader($this->settings);
+		$this->assertNull($reader->read(''));
+
+		foreach (['register', 'case_type_schema'] as $missing) {
+			$settings = $this->createMock(SettingsService::class);
+			$settings->method('getObjectService')->willReturn($this->objects);
+			$settings->method('getConfigValue')->willReturnCallback(
+				static fn (string $key): string => ($key === $missing) ? '' : 'set'
+			);
+
+			$this->assertNull((new StoredCaseTypeReader($settings))->read(self::CASE_TYPE));
+		}
+
+		$this->assertSame([], $this->objects->finds);
+	}//end testNothingIsAskedWithoutAnIdOrTheSettings()
+
+	/**
 	 * A case type that is not there is asked for once.
 	 *
 	 * @return void

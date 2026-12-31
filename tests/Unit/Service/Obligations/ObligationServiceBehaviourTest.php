@@ -36,6 +36,9 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The in-memory register, updating the row an object's own id names, as
@@ -74,14 +77,13 @@ class ObligationRegister extends InMemoryRegister {
  * Obligations are placed open, settled as met or withdrawn, and read back per
  * case and per source; every failure to read or write answers empty and is logged.
  *
- * @covers \OCA\Dossiq\Service\Obligations\ObligationService
- * @uses   \OCA\Dossiq\Service\Obligations\ObligationDeclaration
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- *
  * @spec openspec/specs/consultation-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ObligationServiceBehaviourTest extends TestCase {
 
 	use MakesCaseDateNormaliser;

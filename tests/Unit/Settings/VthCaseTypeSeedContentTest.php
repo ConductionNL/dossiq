@@ -15,11 +15,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing Content assertions over a shipped JSON file, not behaviour.
- */
+#[CoversNothing]
 class VthCaseTypeSeedContentTest extends TestCase {
 
 	/**

@@ -23,11 +23,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Service\Intake\ClassificationSchemes;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Intake\ClassificationSchemes
- * @uses \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
- */
+#[CoversClass(\OCA\Dossiq\Service\Intake\ClassificationSchemes::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
 class ClassificationSchemesAdministeredTest extends TestCase {
 
 	/**

@@ -72,11 +72,19 @@ class JointFilingAction {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
 	 */
 	public function declaration(array $filing, array $base): array {
-		$nameLabel = $filing['nameLabel'];
-		if ($nameLabel === '') {
-			$nameLabel = self::DEFAULT_NAME_LABEL;
-		}
+		return $this->head(filing: $filing) + [...$base, ...$this->form(filing: $filing)];
+	}//end declaration()
 
+	/**
+	 * The action's id, type, label and, when it has one, its summary.
+	 *
+	 * @param array<string, string> $filing The joint filing.
+	 *
+	 * @return array<string, string> The head of the action.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
+	 */
+	private function head(array $filing): array {
 		$action = [
 			'id' => $this->idOf(filing: $filing),
 			'type' => 'create',
@@ -86,20 +94,26 @@ class JointFilingAction {
 			$action['summary'] = $filing['summary'];
 		}
 
-		return $action + [
-			...$base,
+		return $action;
+	}//end head()
+
+	/**
+	 * The form: who signs, which fields, the named co-applicant, the defaults and the success message.
+	 *
+	 * @param array<string, string> $filing The joint filing.
+	 *
+	 * @return array<string, mixed> The form keys, which win over the base action's.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
+	 */
+	private function form(array $filing): array {
+		return [
 			// Naming another person shares the case with them, so the
 			// applicant signs in at DigiD substantial, as for a fee.
 			'minTrust' => 'substantial',
 			'fields' => ['title', 'description', 'attachments', self::BSN_FIELD, CoApplicantSeat::NAME_FIELD],
 			'requiredFields' => ['title', 'description', self::BSN_FIELD],
-			'fieldConfigs' => [
-				'title' => ['label' => 'Waar gaat uw aanvraag over?'],
-				'description' => ['label' => 'Vertel ons meer over uw aanvraag', 'size' => 'large'],
-				'attachments' => ['label' => 'Stukken die u meestuurt'],
-				self::BSN_FIELD => ['label' => 'Burgerservicenummer van de mede-aanvrager'],
-				CoApplicantSeat::NAME_FIELD => ['label' => $nameLabel],
-			],
+			'fieldConfigs' => $this->fieldConfigs(filing: $filing),
 			'namedResident' => [
 				'bsnField' => self::BSN_FIELD,
 				'subjectField' => CoApplicantSeat::SUBJECT_FIELD,
@@ -109,7 +123,31 @@ class JointFilingAction {
 			'defaults' => ['caseType' => $filing['caseType'], 'intakeChannel' => 'website'],
 			'successMessage' => 'Uw aanvraag is ontvangen. De mede-aanvrager ziet de zaak na het inloggen met DigiD onder Gedeelde zaken.',
 		];
-	}//end declaration()
+	}//end form()
+
+	/**
+	 * The field labels; the co-applicant's name field takes the filing's label, else the default.
+	 *
+	 * @param array<string, string> $filing The joint filing.
+	 *
+	 * @return array<string, array<string, string>> The field configs.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
+	 */
+	private function fieldConfigs(array $filing): array {
+		$nameLabel = $filing['nameLabel'];
+		if ($nameLabel === '') {
+			$nameLabel = self::DEFAULT_NAME_LABEL;
+		}
+
+		return [
+			'title' => ['label' => 'Waar gaat uw aanvraag over?'],
+			'description' => ['label' => 'Vertel ons meer over uw aanvraag', 'size' => 'large'],
+			'attachments' => ['label' => 'Stukken die u meestuurt'],
+			self::BSN_FIELD => ['label' => 'Burgerservicenummer van de mede-aanvrager'],
+			CoApplicantSeat::NAME_FIELD => ['label' => $nameLabel],
+		];
+	}//end fieldConfigs()
 
 	/**
 	 * The action id: the prefix and the case type's identifier in camel case, else its id.

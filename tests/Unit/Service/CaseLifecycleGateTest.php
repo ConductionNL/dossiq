@@ -37,13 +37,15 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The per-act, per-case-type role gate.
  *
- * @covers \OCA\Dossiq\Service\Lifecycle\LifecycleActorGate
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\LifecycleActorGate::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseLifecycleGateTest extends TestCase {
 
 	/**

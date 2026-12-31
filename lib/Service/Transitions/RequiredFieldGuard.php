@@ -131,11 +131,7 @@ class RequiredFieldGuard implements GuardEvaluatorInterface {
 		}
 
 		foreach ($entries as $entry) {
-			if (is_array($entry) === false || (string)($entry['name'] ?? '') !== $field) {
-				continue;
-			}
-
-			$value = trim((string)($entry['value'] ?? ''));
+			$value = self::answerIn(entry: $entry, field: $field);
 			if ($value !== '') {
 				return $value;
 			}
@@ -143,4 +139,20 @@ class RequiredFieldGuard implements GuardEvaluatorInterface {
 
 		return null;
 	}//end answeredProperty()
+
+	/**
+	 * The trimmed answer one property entry gives for the field, or '' when it is another field or empty.
+	 *
+	 * @param mixed  $entry The property entry.
+	 * @param string $field The property name the guard requires.
+	 *
+	 * @return string
+	 */
+	private static function answerIn(mixed $entry, string $field): string {
+		if (is_array($entry) === false || (string)($entry['name'] ?? '') !== $field) {
+			return '';
+		}
+
+		return trim((string)($entry['value'] ?? ''));
+	}//end answerIn()
 }//end class

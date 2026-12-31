@@ -273,13 +273,24 @@ class RetiredWebhookSteps {
 			$base .= ':' . (int)$parts['port'];
 		}
 
+		return [$base, self::endpointOf(parts: $parts)];
+	}//end baseAndEndpoint()
+
+	/**
+	 * The path and query of a parsed URL, as an endpoint starting with a slash.
+	 *
+	 * @param array<string, mixed> $parts The parse_url() parts.
+	 *
+	 * @return string The endpoint.
+	 */
+	private static function endpointOf(array $parts): string {
 		$endpoint = '/' . ltrim((string)($parts['path'] ?? ''), '/');
 		if (isset($parts['query']) === true) {
 			$endpoint .= '?' . $parts['query'];
 		}
 
-		return [$base, $endpoint];
-	}//end baseAndEndpoint()
+		return $endpoint;
+	}//end endpointOf()
 
 	/**
 	 * The uuid of Integriq's Source for a base URL, found or created on request.

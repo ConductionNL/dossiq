@@ -29,13 +29,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The demo dossier rows and the document templates beside them.
- *
- * @covers \OCA\Dossiq\Service\TemplateLibraryService
  */
+#[CoversClass(\OCA\Dossiq\Service\TemplateLibraryService::class)]
 class DemoDossierSeedTest extends TestCase {
 
 	/**

@@ -40,6 +40,7 @@ namespace OCA\Dossiq\Service\DecisionDocument;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseTermsService;
+use OCA\Dossiq\Service\LeadTimeClock;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CaseReadAndPatch;
@@ -166,7 +167,7 @@ class CaseRemedy {
 			return null;
 		}
 
-		$bound = $this->terms->bindLeadTime(
+		$bound = $this->terms->bindLeadTime(clock: new LeadTimeClock(
 			caseId: $caseId,
 			kind: TermKind::REMEDY,
 			days: $days,
@@ -175,14 +176,28 @@ class CaseRemedy {
 			// a remedy term that named none would answer "still open" without
 			// saying open against what.
 			extra: ['decision' => $decisionId],
-		);
+		));
+
+		return $this->armed(bound: $bound, days: $days);
+	}//end bindTerm()
+
+	/**
+	 * Arm a bound remedy term on its engine timer, which is what runs the case type's onExpiry.
+	 *
+	 * @param array<string, mixed>|null $bound The bound instance, or null.
+	 * @param int                       $days  The term's length in days.
+	 *
+	 * @return array<string, mixed>|null The armed instance, or the bound one when there is nothing to arm.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-sending-a-decision-starts-the-remedy-term-req-dec-04
+	 */
+	private function armed(?array $bound, int $days): ?array {
 		if ($bound === null || $this->timer === null) {
 			return $bound;
 		}
 
-		// A remedy term runs out on its engine timer, which is what runs the case type's onExpiry.
 		return $this->timer->arm(instance: $bound, days: $days);
-	}//end bindTerm()
+	}//end armed()
 
 	/**
 	 * Write the day a decision went out on its case.

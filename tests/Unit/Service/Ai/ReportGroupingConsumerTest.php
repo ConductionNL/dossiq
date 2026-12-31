@@ -34,16 +34,15 @@ use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Ai\ReportGroupingConsumer
- *
- * @uses \OCA\Dossiq\Service\Ai\CaseTypeAiFeatures
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
- * @uses \OCA\Dossiq\Repair\RetiredActionReport
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- */
+#[CoversClass(\OCA\Dossiq\Service\Ai\ReportGroupingConsumer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\CaseTypeAiFeatures::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
+#[UsesClass(\OCA\Dossiq\Repair\RetiredActionReport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class ReportGroupingConsumerTest extends TestCase {
 
 	/**

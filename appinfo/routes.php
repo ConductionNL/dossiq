@@ -468,7 +468,7 @@ $extra = [
     ['name' => 'dashboard#filesSurfaces', 'url' => '/files-surfaces',              'verb' => 'GET'],
 
 
-        // ── Advice Management (adviesAanvraag) ──────────────────────────
+        // ── Advice Management (adviceRequestRecord) ──────────────────────────
         // CRUD is handled by the manifest renderer via OpenRegister. Only
         // workflow operations live on this controller.
     ['name' => 'advice#transitionStatus',  'url' => '/api/advice/{id}/transition', 'verb' => 'POST'],
@@ -816,6 +816,9 @@ $extra = [
     ['name' => 'consultation#delete',              'url' => '/api/consultations/{id}',                         'verb' => 'DELETE'],
     ['name' => 'consultation#updateStatus',        'url' => '/api/consultations/{id}/status',                  'verb' => 'POST'],
     ['name' => 'consultation#submitResponse',      'url' => '/api/consultations/{id}/response',                'verb' => 'POST'],
+    ['name' => 'negativeAdvice#acknowledge', 'url' => '/api/consultations/{id}/acknowledge-negative-advice', 'verb' => 'POST'],
+    ['name' => 'negativeAdvice#onCase', 'url' => '/api/cases/{caseId}/negative-advice', 'verb' => 'GET'],
+    ['name' => 'negativeAdvice#acknowledgeOnCase', 'url' => '/api/cases/{caseId}/negative-advice/acknowledge', 'verb' => 'POST'],
     ['name' => 'consultation#requestExtension',    'url' => '/api/consultations/{id}/extension',               'verb' => 'POST'],
     ['name' => 'consultation#approveExtension',    'url' => '/api/consultations/{id}/extension/approve',       'verb' => 'POST'],
     ['name' => 'consultationLink#externalLink',     'url' => '/api/consultations/{id}/external-link',           'verb' => 'POST'],

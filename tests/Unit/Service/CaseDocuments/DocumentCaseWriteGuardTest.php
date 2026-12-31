@@ -23,11 +23,10 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentCaseWriteGuard;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds;
 use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentCaseWriteGuard
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentCaseWriteGuard::class)]
 class DocumentCaseWriteGuardTest extends TestCase {
 
 	/**

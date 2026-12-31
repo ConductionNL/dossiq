@@ -107,22 +107,50 @@ class ContactMomentTimelineListener implements IEventListener {
 			return;
 		}
 
+		$this->recordContact(payload: $payload);
+	}//end handle()
+
+	/**
+	 * Write the contact on its case's timeline.
+	 *
+	 * @param array<string, mixed> $payload The contact.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	private function recordContact(array $payload): void {
 		$caseId = trim((string)$payload['case']);
 
 		$this->timeline->record(
 			caseId: $caseId,
 			kind: TimelineKindsInterface::CONTACTMOMENT,
 			message: $this->message(payload: $payload),
-			fields: [
-				'channel' => (string)($payload['notificationChannel'] ?? ''),
-				'direction' => (string)($payload['direction'] ?? 'inbound'),
-				'nature' => (string)($payload['nature'] ?? ''),
-				'contactmomentId' => $this->identifier(payload: $payload),
+			options: [
+				'fields' => $this->fieldsOf(payload: $payload),
+				'visibility' => $this->visibility(payload: $payload),
+				'relatedCaseIds' => $this->relatedCaseIds(payload: $payload, caseId: $caseId),
 			],
-			visibility: $this->visibility(payload: $payload),
-			relatedCaseIds: $this->relatedCaseIds(payload: $payload, caseId: $caseId),
 		);
-	}//end handle()
+	}//end recordContact()
+
+	/**
+	 * The timeline fields of a contact: its channel, direction, nature and identifier.
+	 *
+	 * @param array<string, mixed> $payload The contact.
+	 *
+	 * @return array<string, string> The fields.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	private function fieldsOf(array $payload): array {
+		return [
+			'channel' => (string)($payload['notificationChannel'] ?? ''),
+			'direction' => (string)($payload['direction'] ?? 'inbound'),
+			'nature' => (string)($payload['nature'] ?? ''),
+			'contactmomentId' => $this->identifier(payload: $payload),
+		];
+	}//end fieldsOf()
 
 	/**
 	 * Which side of the counter this contact belongs on.

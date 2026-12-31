@@ -63,7 +63,7 @@ For `audience: 'citizen'`, `getContribution()` MUST return `mijnZaken` (`case`) 
 ### Requirement: REQ-PORTAL-003 — The inspector audience MUST expose an external field inspector's assigned inspections, scoped by a non-NC-account reference
 
 For `audience: 'inspector'`, `getContribution()` MUST return the read collections
-`inspectieRapporten` (`inspectieRapport`) and `checklistRuns`
+`inspectieRapporten` (`inspectionReport`) and `checklistRuns`
 (`inspectionChecklistRun`), both scoped by `assignedInspectorRef` — the external
 inspector's pseudonymous portal reference, distinct from the internal `inspector`
 NC-user-UID column — and both field-projected to the inspector's own result-level
@@ -801,11 +801,13 @@ The citizen manifest SHALL declare an endpoint action `beantwoordVraag` on the c
 - **AND** the handler's notification names the documents with the answer
 
 #### Scenario: Somebody else's question is not answerable
+@e2e exclude covered by tests/Unit/Portal/PortalWooAnswerTest.php::testAnotherSubjectsRequestIsRefused and tests/Unit/Portal/PortalWooAnswerOutcomesTest.php::testARequestTheResidentMayNotAnswerIsNotFound (phpunit)
 - **GIVEN** an open request whose `portalSubject` is not the caller's
 - **WHEN** `beantwoordVraag` names it
 - **THEN** the answer is 404 and nothing on the request or the case changes
 
 #### Scenario: An answered request is not answered twice
+@e2e exclude covered by tests/Unit/Portal/PortalWooAnswerOutcomesTest.php::testARequestTheResidentMayNotAnswerIsNotFound (phpunit)
 - **GIVEN** a request the handler closed as complete
 - **WHEN** `beantwoordVraag` names it
 - **THEN** the answer is 404 and nothing is written
@@ -982,6 +984,7 @@ request form for (portaliq `operate-show-per-case-type`, portaliq#907).
 A portal action endpoint that creates a record SHALL read the `Idempotency-Key` header portaliq relays, and SHALL treat a value that is not 16 to 128 characters of `A-Z`, `a-z`, `0-9`, `_` and `-` as no key. With a key, the endpoint SHALL keep it per action and per resident (the verified `sub`, never the body). A send whose key belongs to a send that made a record SHALL answer that send's status and body and SHALL make nothing; a send whose key belongs to a send that is still being made SHALL answer 409 `{error: submission_processing}` and SHALL make nothing; a send that was refused SHALL let its key go. The same key from another resident or for another action SHALL be a key of its own. Without a key every send SHALL be a first send.
 
 #### Scenario: The resident sends again after a slow answer
+<!-- @e2e exclude covered by tests/Unit/Controller/PortalWooRequestSubmissionKeyTest.php::testASecondSendWithTheSameKeyGetsTheFirstCase (phpunit) -->
 
 - **GIVEN** a Woo request sent with key K that made case 2026-0115
 - **WHEN** the resident sends the same answers again with key K

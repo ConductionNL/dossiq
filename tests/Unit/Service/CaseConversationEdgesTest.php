@@ -31,12 +31,12 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Conversation\CaseConversationService
- * @uses   \OCA\Dossiq\Service\Conversation\CaseRecordStore
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- */
+#[CoversClass(\OCA\Dossiq\Service\Conversation\CaseConversationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Conversation\CaseRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 class CaseConversationEdgesTest extends TestCase {
 
 	/**

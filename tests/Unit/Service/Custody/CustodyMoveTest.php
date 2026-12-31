@@ -18,12 +18,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Custody;
 
 use OCA\Dossiq\Service\Custody\CustodyMove;
 use OCA\Dossiq\Service\Custody\StoredInstant;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Custody\CustodyMove
- * @covers \OCA\Dossiq\Service\Custody\StoredInstant
- */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CustodyMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Custody\StoredInstant::class)]
 class CustodyMoveTest extends TestCase {
 
 	public function testOpenHoldingTrimsTheMoveAndOpensFromTheGivenMoment(): void {

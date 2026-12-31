@@ -34,13 +34,12 @@ use OCA\Dossiq\Tests\Support\MakesRecordedCaseShares;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\CaseSharingController
- * @covers \OCA\Dossiq\Service\CaseSharingService
- * @covers \OCA\Dossiq\Service\CaseShare\ShareStore
- */
+#[CoversClass(\OCA\Dossiq\Controller\CaseSharingController::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseSharingService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseShare\ShareStore::class)]
 class CaseShareActingUserTest extends TestCase {
 	use MakesRecordedCaseShares;
 

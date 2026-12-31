@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Routing;
 
 use OCA\Dossiq\Service\Routing\Strategy\HierarchicalStrategy;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Routing\Strategy\HierarchicalStrategy
- */
+#[CoversClass(\OCA\Dossiq\Service\Routing\Strategy\HierarchicalStrategy::class)]
 class HierarchicalStrategyTest extends TestCase {
 
 	/**

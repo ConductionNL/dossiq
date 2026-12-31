@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An object service whose search may answer anything, as OpenRegister's may.
@@ -47,8 +48,8 @@ interface LoaderCoverageObjectServiceStub {
 /**
  * Coverage tests for WorkflowTemplateLoader.
  *
- * @covers \OCA\Dossiq\Service\WorkflowTemplateLoader
  */
+#[CoversClass(\OCA\Dossiq\Service\WorkflowTemplateLoader::class)]
 class WorkflowTemplateLoaderCoverageTest extends TestCase {
 
 	private SettingsService&MockObject $settingsService;

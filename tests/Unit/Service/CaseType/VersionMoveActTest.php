@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\VersionMoveAct;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for VersionMoveAct.
  *
- * @covers \OCA\Dossiq\Service\CaseType\VersionMoveAct
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\VersionMoveAct::class)]
 class VersionMoveActTest extends TestCase {
 
 	/**

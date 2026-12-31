@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -307,10 +308,9 @@ class TaskCompletionEffectsListenerTest extends TestCase {
 	 * @param array<string, mixed> $overrides The task's fields.
 	 * @param boolean              $committed Whether the event committed.
 	 *
-	 * @dataProvider ignored
-	 *
 	 * @return void
 	 */
+	#[DataProvider('ignored')]
 	public function testNothingHappens(array $overrides, bool $committed): void {
 		$this->effects->expects($this->never())->method('declaredOn');
 		$this->attachments->expects($this->never())->method('publish');
@@ -364,10 +364,9 @@ class TaskCompletionEffectsListenerTest extends TestCase {
 	 *
 	 * @param int|null $schema The task's schema id.
 	 *
-	 * @dataProvider onACase
-	 *
 	 * @return void
 	 */
+	#[DataProvider('onACase')]
 	public function testATaskOnTheCaseSchemaStillActs(?int $schema): void {
 		$this->caseSchema = '50';
 		$this->effects->method('declaredOn')->willReturn([]);

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
-import { createApp } from 'vue'
 import PayoutPrepareDialog from '../dialogs/PayoutPrepareDialog.vue'
+import { mountDialog } from './mountedDialog.js'
 
 /**
  * The notice row a row-action dispatch carries.
@@ -17,12 +17,22 @@ import PayoutPrepareDialog from '../dialogs/PayoutPrepareDialog.vue'
 export function noticeRowOf(args) {
 	let row = null
 	for (const arg of args) {
-		if (arg === null || typeof arg !== 'object') {
-			continue
+		if (arg !== null && typeof arg === 'object') {
+			row = rowOfArgument(arg)
 		}
-		row = arg.item && typeof arg.item === 'object' ? arg.item : arg
 	}
 	return row
+}
+
+/**
+ * The row one handler argument carries: its `item`, or the argument itself.
+ *
+ * @param {object} arg The argument.
+ * @return {object} The row.
+ * @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md#requirement-a-definitive-penalty-is-prepared-for-payout-from-its-notice-req-ing-case-02
+ */
+function rowOfArgument(arg) {
+	return arg.item && typeof arg.item === 'object' ? arg.item : arg
 }
 
 /**
@@ -47,15 +57,8 @@ export function prepareNoticePayout(...args) {
 		return
 	}
 
-	const host = document.createElement('div')
-	document.body.appendChild(host)
-
-	const app = createApp(PayoutPrepareDialog, {
+	mountDialog(PayoutPrepareDialog, (close) => ({
 		notice: row,
-		onClose: () => {
-			app.unmount()
-			host.remove()
-		},
-	})
-	app.mount(host)
+		onClose: close,
+	}))
 }

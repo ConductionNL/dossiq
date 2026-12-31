@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -52,6 +52,11 @@ describe('a consent form', () => {
 	it('is complete with a BSN, a party, a purpose and a start date', () => {
 		expect(consentFormProblem(complete)).toBe('')
 		expect(consentFormProblem({ ...complete, until: '' })).toBe('')
+	})
+
+	it('accepts an end day equal to the start day and a BSN with spaces around it', () => {
+		expect(consentFormProblem({ ...complete, until: complete.from })).toBe('')
+		expect(consentFormProblem({ ...complete, grantedByBsn: ` ${complete.grantedByBsn} ` })).toBe('')
 	})
 
 	it('names the first missing piece', () => {

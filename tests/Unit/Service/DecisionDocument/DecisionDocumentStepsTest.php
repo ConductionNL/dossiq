@@ -25,16 +25,15 @@ use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\DecisionMoves;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
- *
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Exception\InvalidTransitionException
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun::class)]
 class DecisionDocumentStepsTest extends TestCase {
 
 	/**

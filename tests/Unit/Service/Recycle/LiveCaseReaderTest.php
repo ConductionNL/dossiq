@@ -27,12 +27,13 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Recycle\LiveCaseReader
- * @uses   \OCA\Dossiq\Service\Recycle\CaseStoreLocation
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\LiveCaseReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\CaseStoreLocation::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class LiveCaseReaderTest extends TestCase {
 
 	/**

@@ -109,13 +109,23 @@ class RoleGuard implements GuardEvaluatorInterface {
 			return new GuardResult(passed: true, details: ['matchedRole' => $groupRole, 'via' => 'group']);
 		}
 
-		// Role mismatch — silent so the UI hides the transition entirely.
+		return $this->silentRefusal(allowed: $allowed);
+	}//end roleResult()
+
+	/**
+	 * A role mismatch, silent so the UI hides the transition entirely.
+	 *
+	 * @param array<mixed> $allowed The roles the transition allows.
+	 *
+	 * @return GuardResult
+	 */
+	private function silentRefusal(array $allowed): GuardResult {
 		return new GuardResult(
 			passed: false,
 			failureMessage: $this->l10n->t('Insufficient permissions'),
 			details: ['silent' => true, 'allowedRoles' => array_values($allowed)],
 		);
-	}//end roleResult()
+	}//end silentRefusal()
 
 	/**
 	 * Find an allowed role assigned to the user directly on the case.
@@ -126,31 +136,47 @@ class RoleGuard implements GuardEvaluatorInterface {
 	 * @return string|null The matched role, or null when no entry matches
 	 */
 	private function matchCaseRole(array $case, array $actor): ?string {
-		$userId = $actor['userId'];
-		$allowed = $actor['allowed'];
 		$caseRoles = $case['roles'] ?? ($case['participants'] ?? []);
 		if (is_array($caseRoles) === false) {
 			return null;
 		}
 
 		foreach ($caseRoles as $entry) {
-			if (is_array($entry) === false) {
-				continue;
-			}
-
-			$entryUser = (string)($entry['userId'] ?? ($entry['user'] ?? ''));
-			if ($entryUser !== $userId) {
-				continue;
-			}
-
-			$entryRole = (string)($entry['role'] ?? ($entry['roleType'] ?? ''));
-			if (in_array($entryRole, $allowed, true) === true) {
+			$entryRole = self::allowedRoleOf(entry: $entry, actor: $actor);
+			if ($entryRole !== null) {
 				return $entryRole;
 			}
-		}//end foreach
+		}
 
 		return null;
 	}//end matchCaseRole()
+
+	/**
+	 * The role a case role entry gives the user, when it is one of the allowed roles.
+	 *
+	 * @param mixed        $entry   One entry of case.roles[].
+	 * @param array{userId: string, allowed: array<mixed>} $actor The current user UID and the allowed role identifiers.
+	 *
+	 * @return string|null
+	 */
+	private static function allowedRoleOf(mixed $entry, array $actor): ?string {
+		['userId' => $userId, 'allowed' => $allowed] = $actor;
+		if (is_array($entry) === false) {
+			return null;
+		}
+
+		$entryUser = (string)($entry['userId'] ?? ($entry['user'] ?? ''));
+		if ($entryUser !== $userId) {
+			return null;
+		}
+
+		$entryRole = (string)($entry['role'] ?? ($entry['roleType'] ?? ''));
+		if (in_array($entryRole, $allowed, true) === true) {
+			return $entryRole;
+		}
+
+		return null;
+	}//end allowedRoleOf()
 
 	/**
 	 * Find an allowed role the user holds through Nextcloud group membership.
@@ -170,20 +196,34 @@ class RoleGuard implements GuardEvaluatorInterface {
 				return null;
 			}
 
-			foreach ($allowed as $role) {
-				$groupId = strtolower((string)$role);
-				if ($groupId === '') {
-					continue;
-				}
-
-				if ($this->groupManager->isInGroup($userId, $groupId) === true) {
-					return (string)$role;
-				}
-			}//end foreach
+			return $this->firstGroupRole(userId: $userId, allowed: $allowed);
 		} catch (\Throwable $e) {
 			$this->logger->error('RoleGuard: group lookup failed', ['exception' => $e->getMessage()]);
 		}//end try
 
 		return null;
 	}//end matchGroupRole()
+
+	/**
+	 * The first allowed role whose Nextcloud group the user is in.
+	 *
+	 * @param string            $userId  Current user UID.
+	 * @param array<int, mixed> $allowed Allowed role identifiers.
+	 *
+	 * @return string|null
+	 */
+	private function firstGroupRole(string $userId, array $allowed): ?string {
+		foreach ($allowed as $role) {
+			$groupId = strtolower((string)$role);
+			if ($groupId === '') {
+				continue;
+			}
+
+			if ($this->groupManager->isInGroup($userId, $groupId) === true) {
+				return (string)$role;
+			}
+		}
+
+		return null;
+	}//end firstGroupRole()
 }//end class

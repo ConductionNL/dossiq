@@ -26,15 +26,15 @@ use OCA\Dossiq\Repair\RepairDemoDataSchemaFork;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\RepairDemoDataSchemaFork
- * @uses   \OCA\Dossiq\Repair\ForkedSchemaRetirement
- */
+#[CoversClass(\OCA\Dossiq\Repair\RepairDemoDataSchemaFork::class)]
+#[UsesClass(\OCA\Dossiq\Repair\ForkedSchemaRetirement::class)]
 class RepairDemoDataSchemaForkCoverageTest extends TestCase {
 
 	/**

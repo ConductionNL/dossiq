@@ -55,171 +55,8 @@
           }
         }
       },
-      "adviceRequest": {
-        "slug": "adviceRequest",
-        "icon": "MessageTextOutline",
-        "version": "1.0.0",
-        "title": "Advice Request",
-        "description": "A request for advice from an internal or external adviser on a specific case. Tracks the full lifecycle from open to received or cancelled.",
-        "type": "object",
-        "required": [
-          "case",
-          "requestedBy",
-          "advisor",
-          "deadline",
-          "status",
-          "question"
-        ],
-        "properties": {
-          "case": {
-            "type": "string",
-            "format": "uuid",
-            "$ref": "case",
-            "description": "The case for which advice is requested.",
-            "title": "Case"
-          },
-          "requestedBy": {
-            "type": "string",
-            "description": "UID of the user who submitted the advice request.",
-            "title": "Requested By"
-          },
-          "advisor": {
-            "type": "string",
-            "description": "Name or UID of the adviser (person, team, or external party) being consulted.",
-            "title": "Advisor"
-          },
-          "deadline": {
-            "type": "string",
-            "format": "date",
-            "description": "Date by which the advice must be received.",
-            "title": "Deadline"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "open",
-              "reminded",
-              "received",
-              "overdue",
-              "cancelled"
-            ],
-            "default": "open",
-            "description": "Lifecycle status of the advice request.",
-            "title": "Status"
-          },
-          "question": {
-            "type": "string",
-            "description": "The question(s) put to the adviser.",
-            "title": "Question"
-          },
-          "adviceText": {
-            "type": "string",
-            "description": "The advice text returned by the adviser once received.",
-            "title": "Advice Text"
-          },
-          "addedToFile": {
-            "type": "boolean",
-            "default": false,
-            "description": "Whether the received advice has been added to the case dossier.",
-            "title": "Added to File"
-          }
-        }
-      },
-      "adviceResponse": {
-        "slug": "adviceResponse",
-        "icon": "CheckboxMarkedOutline",
-        "version": "1.0.0",
-        "title": "Advice Response",
-        "description": "Formal advice response linked to a consultation, with structured conclusion and optional conditions",
-        "type": "object",
-        "required": [
-          "consultation",
-          "advies"
-        ],
-        "properties": {
-          "consultation": {
-            "type": "string",
-            "format": "uuid",
-            "$ref": "consultation",
-            "description": "Reference to the parent consultation UUID",
-            "title": "Consultation"
-          },
-          "advies": {
-            "type": "string",
-            "enum": [
-              "positive",
-              "positief_with_terms",
-              "negative",
-              "non_from_application"
-            ],
-            "description": "Formal advice conclusion",
-            "title": "Advice"
-          },
-          "notes": {
-            "type": "string",
-            "description": "Explanation (mandatory except for niet_van_toepassing)",
-            "title": "Explanation"
-          },
-          "terms": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "description": {
-                  "type": "string",
-                  "title": "Description",
-                  "description": "Description of this condition or requirement"
-                },
-                "priority": {
-                  "type": "string",
-                  "enum": [
-                    "high",
-                    "normal",
-                    "low"
-                  ],
-                  "title": "Priority",
-                  "description": "Priority level of this condition (high, normal, or low)"
-                },
-                "addressed": {
-                  "type": "boolean",
-                  "default": false,
-                  "title": "Addressed",
-                  "description": "Whether this condition has been addressed by the case worker"
-                }
-              }
-            },
-            "description": "Conditions (required when advies is positief_met_voorwaarden)",
-            "title": "Conditions"
-          },
-          "date": {
-            "type": "string",
-            "format": "date",
-            "description": "Date the advice was given",
-            "title": "Date"
-          },
-          "attachments": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Uploaded advice document UUIDs",
-            "title": "Attachments"
-          },
-          "respondentUid": {
-            "type": "string",
-            "description": "UID of the advisor who submitted the response",
-            "title": "Respondent UID"
-          },
-          "submittedAt": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Submitted At",
-            "description": "Timestamp when the advice response was submitted"
-          }
-        }
-      },
-      "adviesAanvraag": {
-        "slug": "adviesAanvraag",
+      "adviceRequestRecord": {
+        "slug": "adviceRequestRecord",
         "icon": "CommentQuestionOutline",
         "version": "1.1.0",
         "x-schema-org": "schema:AskAction",
@@ -858,7 +695,7 @@
           "committee": {
             "type": "string",
             "format": "uuid",
-            "$ref": "bezwaaradviescommissie",
+            "$ref": "objectionAdvisoryCommittee",
             "description": "The assigned bezwaaradviescommissie",
             "title": "Committee"
           },
@@ -1062,10 +899,10 @@
           }
         }
       },
-      "beroep": {
-        "slug": "beroep",
+      "appeal": {
+        "slug": "appeal",
         "icon": "ScaleBalance",
-        "version": "1.0.2",
+        "version": "1.1.0",
         "x-schema-org": "schema:LegalAction",
         "title": "Appeal",
         "description": "Beroep escalation envelope: the municipality's tracking record around a citizen's appeal of a beslissing op bezwaar at the administrative court (rechtbank, Awb hoofdstuk 8). Dossiq does NOT run the court process; this schema captures filing window, court reference, chamber, file-inspection requests (Awb 8:42), judgment outcome, and cascade back into the bezwaar workflow. OpenRegister provides the per-save audit trail; the dwingend marker on the source bezwaar is set by the link marker rule the bezwaar-beroep package declares (link_marker_rules).",
@@ -1095,7 +932,7 @@
           "contestedDecision": {
             "type": "string",
             "format": "uuid",
-            "$ref": "bezwaarDecision",
+            "$ref": "objectionDecision",
             "description": "The beslissing op bezwaar being contested: immutable after appellantFilingDate is set",
             "title": "Contested Decision"
           },
@@ -1814,10 +1651,10 @@
           }
         }
       },
-      "bezwaarDecision": {
-        "slug": "bezwaarDecision",
+      "objectionDecision": {
+        "slug": "objectionDecision",
         "icon": "Gavel",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "x-schema-org": "schema:Action",
         "x-zgw-equivalent": "BeslissingOpBezwaar",
         "title": "Objection Decision",
@@ -2013,7 +1850,7 @@
           "publishedAt": {
             "type": "string",
             "format": "date-time",
-            "description": "Set on transition to published; once set the bezwaarDecision is immutable",
+            "description": "Set on transition to published; once set the objectionDecision is immutable",
             "title": "Published At"
           },
           "notifiedRecipients": {
@@ -2036,10 +1873,10 @@
           }
         }
       },
-      "bezwaaradviescommissie": {
-        "slug": "bezwaaradviescommissie",
+      "objectionAdvisoryCommittee": {
+        "slug": "objectionAdvisoryCommittee",
         "icon": "AccountGroupOutline",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "x-schema-org": "schema:GovernmentOrganization",
         "title": "Objection Advisory Committee",
         "description": "Independent advisory committee (BAC, VKK or VTH) that reviews objections under Awb Art. 7:13 and issues a written advice to the council. Long-lived configuration entity owned by the council; member independence is enforced per case at advice-request assignment.",
@@ -4283,10 +4120,10 @@
           }
         }
       },
-      "casetransfer": {
-        "slug": "casetransfer",
+      "caseTransfer": {
+        "slug": "caseTransfer",
         "icon": "SwapHorizontal",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "x-schema-org": "schema:Action",
         "title": "Case transfer",
         "description": "Hand-off of a case from one organisation to another (initiate / accept / reject)",
@@ -4844,7 +4681,7 @@
       "consultation": {
         "slug": "consultation",
         "icon": "CommentQuestionOutline",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "x-schema-org": "schema:AskAction",
         "title": "Consultation",
         "description": "Inter-departmental consultation (adviesaanvraag): a first-class entity linked to a parent case with its own lifecycle, structured response, and deadline enforcement per Awb 3:5-3:9",
@@ -4913,7 +4750,7 @@
               "open",
               "received",
               "in_handling",
-              "advice_uitgebracht",
+              "advice_given",
               "closed",
               "withdrawn"
             ],
@@ -5015,12 +4852,12 @@
                 "from": [
                   "in_handling"
                 ],
-                "to": "advice_uitgebracht",
+                "to": "advice_given",
                 "description": "Department submits their formal advice."
               },
               "close": {
                 "from": [
-                  "advice_uitgebracht"
+                  "advice_given"
                 ],
                 "to": "closed",
                 "description": "Case worker reviews and closes the consultation."
@@ -6736,10 +6573,10 @@
           }
         }
       },
-      "handhavingsactie": {
-        "slug": "handhavingsactie",
+      "enforcementAction": {
+        "slug": "enforcementAction",
         "icon": "Gavel",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "x-schema-org": "schema:LegalForceStatus",
         "title": "Enforcement Action",
         "description": "An enforcement action (handhavingsactie) on a case, classified per the Landelijke Handhavingsstrategie (LHS)",
@@ -7476,8 +7313,8 @@
           }
         }
       },
-      "inspectieChecklist": {
-        "slug": "inspectieChecklist",
+      "inspectionChecklistForm": {
+        "slug": "inspectionChecklistForm",
         "icon": "ClipboardCheckOutline",
         "version": "1.1.0",
         "x-schema-org": "schema:HowTo",
@@ -7603,8 +7440,8 @@
           }
         }
       },
-      "inspectieRapport": {
-        "slug": "inspectieRapport",
+      "inspectionReport": {
+        "slug": "inspectionReport",
         "icon": "FileDocumentCheckOutline",
         "version": "1.1.0",
         "x-schema-org": "schema:Report",
@@ -7628,7 +7465,7 @@
           "checklist": {
             "type": "string",
             "format": "uuid",
-            "$ref": "inspectieChecklist",
+            "$ref": "inspectionChecklistForm",
             "description": "Reference to the inspectieChecklist used",
             "title": "Checklist"
           },
@@ -9212,7 +9049,7 @@
           "inspection": {
             "type": "string",
             "format": "uuid",
-            "$ref": "inspectieRapport",
+            "$ref": "inspectionReport",
             "description": "Optional reference to the originating inspection rapport",
             "title": "Inspection"
           },
@@ -15297,127 +15134,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "adviceRequest",
-          "slug": "advicerequest-advicerequest-1-1",
-          "id": "c38414f2-e88b-40a7-b99f-b32ffa2d1521"
-        },
-        "case": "550ec5f7-08b2-4df7-a072-8a06e7c9efdb",
-        "requestedBy": "Voorbeeld Requestedby 1",
-        "advisor": "Voorbeeld Advisor 1",
-        "deadline": "2026-03-01",
-        "status": "open",
-        "question": "Voorbeeld Question 1",
-        "adviceText": "Voorbeeld Advicetext 1",
-        "addedToFile": false
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "adviceRequest",
-          "slug": "advicerequest-advicerequest-2-2",
-          "id": "f84f51c8-edfa-4129-b03f-aec484818ec2"
-        },
-        "case": "a611dd46-f7be-4adb-970e-e098f07567f5",
-        "requestedBy": "Voorbeeld Requestedby 2",
-        "advisor": "Voorbeeld Advisor 2",
-        "deadline": "2026-03-02",
-        "status": "reminded",
-        "question": "Voorbeeld Question 2",
-        "adviceText": "Voorbeeld Advicetext 2",
-        "addedToFile": false
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "adviceRequest",
-          "slug": "advicerequest-advicerequest-3-3",
-          "id": "5f0fdd07-1c30-415d-8714-fa2fb5832e7b"
-        },
-        "case": "72cd0b02-18c7-4df2-aa5c-c70da9fd8495",
-        "requestedBy": "Voorbeeld Requestedby 3",
-        "advisor": "Voorbeeld Advisor 3",
-        "deadline": "2026-03-03",
-        "status": "received",
-        "question": "Voorbeeld Question 3",
-        "adviceText": "Voorbeeld Advicetext 3",
-        "addedToFile": false
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "adviceResponse",
-          "slug": "adviceresponse-adviceresponse-1-1",
-          "id": "f50a47b8-0649-4f2d-b0bb-0c21cba559bb"
-        },
-        "consultation": "7469134a-eb38-496e-85b6-821bbd4238b9",
-        "advies": "positive",
-        "notes": "Voorbeeld Notes 1",
-        "terms": [
-          {
-            "description": "Voorbeeld Description 1",
-            "priority": "high",
-            "addressed": false
-          }
-        ],
-        "date": "2026-03-01",
-        "attachments": [
-          "Voorbeeld Attachments 1"
-        ],
-        "respondentUid": "Voorbeeld Respondentuid 1",
-        "submittedAt": "2026-03-01T09:00:00+00:00"
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "adviceResponse",
-          "slug": "adviceresponse-adviceresponse-2-2",
-          "id": "3de6d407-c71e-48d5-b631-8d5f4db32c39"
-        },
-        "consultation": "7469134a-eb38-496e-85b6-821bbd4238b9",
-        "advies": "positief_with_terms",
-        "notes": "Voorbeeld Notes 2",
-        "terms": [
-          {
-            "description": "Voorbeeld Description 2",
-            "priority": "normal",
-            "addressed": false
-          }
-        ],
-        "date": "2026-03-02",
-        "attachments": [
-          "Voorbeeld Attachments 2"
-        ],
-        "respondentUid": "Voorbeeld Respondentuid 2",
-        "submittedAt": "2026-03-02T09:00:00+00:00"
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "adviceResponse",
-          "slug": "adviceresponse-adviceresponse-3-3",
-          "id": "8ed08d95-cf56-4703-b85d-474b6cb0d865"
-        },
-        "consultation": "af46a0aa-8393-4c94-a1ac-c2dccbecbac0",
-        "advies": "negative",
-        "notes": "Voorbeeld Notes 3",
-        "terms": [
-          {
-            "description": "Voorbeeld Description 3",
-            "priority": "low",
-            "addressed": false
-          }
-        ],
-        "date": "2026-03-03",
-        "attachments": [
-          "Voorbeeld Attachments 3"
-        ],
-        "respondentUid": "Voorbeeld Respondentuid 3",
-        "submittedAt": "2026-03-03T09:00:00+00:00"
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "adviesAanvraag",
+          "schema": "adviceRequestRecord",
           "slug": "adviesaanvraag-adviesaanvraag-1-1",
           "id": "2416f85b-5f6f-4183-aaed-38917fe81e46"
         },
@@ -15435,7 +15152,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "adviesAanvraag",
+          "schema": "adviceRequestRecord",
           "slug": "adviesaanvraag-adviesaanvraag-2-2",
           "id": "9dc91da0-0a9a-4e6b-9083-05ce74f1e2f8"
         },
@@ -15453,7 +15170,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "adviesAanvraag",
+          "schema": "adviceRequestRecord",
           "slug": "adviesaanvraag-adviesaanvraag-3-3",
           "id": "1a051754-ecf3-45eb-9ca1-97e8efa38a6b"
         },
@@ -15984,7 +15701,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "beroep",
+          "schema": "appeal",
           "slug": "beroep-beroep-1-1",
           "id": "1c593e34-e17b-41dd-a054-304b1e6e2316"
         },
@@ -16015,7 +15732,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "beroep",
+          "schema": "appeal",
           "slug": "beroep-beroep-2-2",
           "id": "08f58c1d-affb-4322-a484-9dd1f468ad2c"
         },
@@ -16046,7 +15763,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "beroep",
+          "schema": "appeal",
           "slug": "beroep-beroep-3-3",
           "id": "87b24b33-0c8c-4476-ab4d-33fc64f00376"
         },
@@ -16380,7 +16097,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "bezwaarDecision",
+          "schema": "objectionDecision",
           "slug": "bezwaardecision-bezwaardecision-1-1",
           "id": "be13946c-0b1b-43e8-baee-493225b9a3a1"
         },
@@ -16425,7 +16142,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "bezwaarDecision",
+          "schema": "objectionDecision",
           "slug": "bezwaardecision-bezwaardecision-2-2",
           "id": "352c2ecc-e8c5-4c5a-ba86-67a623e33b38"
         },
@@ -16470,7 +16187,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "bezwaarDecision",
+          "schema": "objectionDecision",
           "slug": "bezwaardecision-bezwaardecision-3-3",
           "id": "34061a77-3d91-4dc6-a1f6-beedcaaef929"
         },
@@ -16515,7 +16232,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "bezwaaradviescommissie",
+          "schema": "objectionAdvisoryCommittee",
           "slug": "bezwaaradviescommissie-voorbeeld-name-1-1",
           "id": "c969a0a0-781e-48b1-82bf-fb272b8065ea"
         },
@@ -16542,7 +16259,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "bezwaaradviescommissie",
+          "schema": "objectionAdvisoryCommittee",
           "slug": "bezwaaradviescommissie-voorbeeld-name-2-2",
           "id": "59c6f03b-adde-4f3e-aaad-6e393b7bcd62"
         },
@@ -16569,7 +16286,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "bezwaaradviescommissie",
+          "schema": "objectionAdvisoryCommittee",
           "slug": "bezwaaradviescommissie-voorbeeld-name-3-3",
           "id": "ff736e0f-9b82-4205-a98b-686983c77cdc"
         },
@@ -17325,7 +17042,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "casetransfer",
+          "schema": "caseTransfer",
           "slug": "casetransfer-casetransfer-1-1",
           "id": "50d6932d-707a-4023-b6f1-0532d782b4de"
         },
@@ -17354,7 +17071,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "casetransfer",
+          "schema": "caseTransfer",
           "slug": "casetransfer-casetransfer-2-2",
           "id": "a2097fc2-c712-4a2d-bfdd-16a4944175c8"
         },
@@ -17383,7 +17100,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "casetransfer",
+          "schema": "caseTransfer",
           "slug": "casetransfer-casetransfer-3-3",
           "id": "b6bff547-5ba6-4e74-8111-f82312085b67"
         },
@@ -18908,7 +18625,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "handhavingsactie",
+          "schema": "enforcementAction",
           "slug": "handhavingsactie-handhavingsactie-1-1",
           "id": "f20c28d6-c887-4206-bc08-641b90b1730f"
         },
@@ -18927,7 +18644,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "handhavingsactie",
+          "schema": "enforcementAction",
           "slug": "handhavingsactie-handhavingsactie-2-2",
           "id": "f0255246-c811-466c-9cfc-ec11c13b44fa"
         },
@@ -18946,7 +18663,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "handhavingsactie",
+          "schema": "enforcementAction",
           "slug": "handhavingsactie-handhavingsactie-3-3",
           "id": "0f624899-5eaa-4577-9e8b-04964cf80bd9"
         },
@@ -19337,7 +19054,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "inspectieChecklist",
+          "schema": "inspectionChecklistForm",
           "slug": "inspectiechecklist-voorbeeld-name-1-1",
           "id": "b7734824-86b4-44ce-aadf-958498b7cdcd"
         },
@@ -19362,7 +19079,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "inspectieChecklist",
+          "schema": "inspectionChecklistForm",
           "slug": "inspectiechecklist-voorbeeld-name-2-2",
           "id": "cccc40a9-23fd-4b63-8448-732c0e7470ff"
         },
@@ -19387,7 +19104,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "inspectieChecklist",
+          "schema": "inspectionChecklistForm",
           "slug": "inspectiechecklist-voorbeeld-name-3-3",
           "id": "f316dd56-6753-4b7c-9636-af4dfd06b397"
         },
@@ -19412,7 +19129,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "inspectieRapport",
+          "schema": "inspectionReport",
           "slug": "inspectierapport-inspectierapport-1-1",
           "id": "2c7af7b8-6cc6-4d90-87db-f299a873e6fe"
         },
@@ -19444,7 +19161,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "inspectieRapport",
+          "schema": "inspectionReport",
           "slug": "inspectierapport-inspectierapport-2-2",
           "id": "b3ca79c6-47ce-4f59-8e70-2e3ea6e4394a"
         },
@@ -19476,7 +19193,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "inspectieRapport",
+          "schema": "inspectionReport",
           "slug": "inspectierapport-inspectierapport-3-3",
           "id": "b78dcc04-9508-4628-9c85-d022dd85292b"
         },

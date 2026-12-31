@@ -29,11 +29,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\ConfiguredRegistryServiceInterface;
 use OCA\Dossiq\Service\Cases\PublicRestrictionRequests;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Cases\PublicRestrictionRequests
- */
+#[CoversClass(\OCA\Dossiq\Service\Cases\PublicRestrictionRequests::class)]
 class PublicRestrictionRequestsTest extends TestCase {
 
 	/**

@@ -49,15 +49,4 @@ export function walkBidTransition(bidId, action) {
 	)
 }
 
-/**
- * The message a refused call carries, else the fallback.
- *
- * @param {Error} e The axios error.
- * @param {string} fallback What to say when the server said nothing.
- * @return {string}
- *
- * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
- */
-export function refusalOf(e, fallback) {
-	return e?.response?.data?.message || e?.response?.data?.error || fallback
-}
+export { refusalOf } from '../utils/refusalSentence.js'

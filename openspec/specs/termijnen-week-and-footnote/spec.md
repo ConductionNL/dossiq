@@ -23,6 +23,8 @@ DqDeadlines SHALL draw it under the quarterly table as "Kwartaal {quarter} van {
 The TermijnDashboard description SHALL read "{today|week} · all teams" ("Week 43 · alle teams", as board DqDeadlines draws it).
 
 #### Scenario: the deadline page in week 43
+@e2e exclude covered by tests/vitest/reportDashboardsDeclaration.spec.js::names the week and the quarter's decided terms, as board DqDeadlines does (vitest)
+
 
 - **GIVEN** today falls in ISO week 43
 - **WHEN** the deadline page opens

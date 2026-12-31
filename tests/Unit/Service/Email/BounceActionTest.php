@@ -43,20 +43,22 @@ use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the bounce and move acts.
  *
- * @covers \OCA\Dossiq\Service\Email\BounceAction
- * @covers \OCA\Dossiq\Service\Email\MoveAction
- * @uses \OCA\Dossiq\Service\Email\AuthenticationVerdict
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
- * @uses \OCA\Dossiq\Service\Email\Bounce
- * @uses \OCA\Dossiq\Service\Email\BounceSender
- * @uses \OCA\Dossiq\Service\Email\MailAddress
- * @uses \OCA\Dossiq\Service\Email\MailMove
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\BounceAction::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\MoveAction::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\AuthenticationVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Bounce::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\BounceSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailMove::class)]
 class BounceActionTest extends TestCase {
 
 	/**
@@ -65,6 +67,13 @@ class BounceActionTest extends TestCase {
 	 * @var array<int, array<int, string>>
 	 */
 	private array $sentTo = [];
+
+	/**
+	 * Every sender the mailer was asked to send as, address to name.
+	 *
+	 * @var array<int, array<string, string>>
+	 */
+	private array $sentFrom = [];
 
 	/**
 	 * Everything the log was asked to record.
@@ -87,14 +96,17 @@ class BounceActionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->sentTo = [];
+		$this->sentFrom = [];
 		$this->recorded = [];
 		$this->message = (new InboundMessage(
 			accountId: 7,
 			mailbox: 'INBOX',
 			uid: 12,
-			messageId: 'verkeerd@voorbeeld.nl',
-			subject: 'Aanvraag rijbewijs',
-			from: 'Aanvrager <aanvrager@voorbeeld.nl>',
+			fields: [
+				'messageId' => 'verkeerd@voorbeeld.nl',
+				'subject' => 'Aanvraag rijbewijs',
+				'from' => 'Aanvrager <aanvrager@voorbeeld.nl>',
+			],
 		))->withSource(
 			source: "From: Aanvrager <aanvrager@voorbeeld.nl>\r\nSubject: Aanvraag rijbewijs\r\n\r\ntekst"
 		);
@@ -113,7 +125,12 @@ class BounceActionTest extends TestCase {
 				return $outbound;
 			}
 		);
-		$outbound->method('setFrom')->willReturn($outbound);
+		$outbound->method('setFrom')->willReturnCallback(
+			function (array $senders) use ($outbound): IMessage {
+				$this->sentFrom[] = $senders;
+				return $outbound;
+			}
+		);
 		$outbound->method('setSubject')->willReturn($outbound);
 		$outbound->method('setPlainBody')->willReturn($outbound);
 		$outbound->method('attach')->willReturn($outbound);
@@ -134,20 +151,13 @@ class BounceActionTest extends TestCase {
 	private function recordingLog(): IntakeLog {
 		$log = $this->createMock(IntakeLog::class);
 		$log->method('record')->willReturnCallback(
-			function (
-				InboundMessage $message,
-				FilterVerdict $verdict,
-				array $results,
-				string $outcome,
-				string $reason,
-				string $caseId = '',
-			): string {
-				unset($message, $results);
+			function (InboundMessage $message, array $placed): string {
+				unset($message);
 				$this->recorded[] = [
-					'outcome' => $outcome,
-					'reason' => $reason,
-					'caseId' => $caseId,
-					'verdict' => $verdict,
+					'outcome' => $placed['outcome'],
+					'reason' => $placed['reason'],
+					'caseId' => ($placed['caseId'] ?? ''),
+					'verdict' => $placed['verdict'],
 				];
 				return 'entry-1';
 			}
@@ -203,6 +213,7 @@ class BounceActionTest extends TestCase {
 
 		self::assertTrue($result['sent']);
 		self::assertSame([['info@anderegemeente.nl']], $this->sentTo);
+		self::assertSame([['zaken@gemeente.nl' => 'Gemeente Voorbeeld']], $this->sentFrom);
 		self::assertCount(1, $this->recorded);
 		self::assertSame(IntakeLog::OUTCOME_FORWARDED, $this->recorded[0]['outcome']);
 		self::assertStringContainsString('info@anderegemeente.nl', $this->recorded[0]['reason']);

@@ -419,12 +419,16 @@ class PackageWriter {
 	private function matched(array $placement, array $caseTypes): ?array {
 		$target = $placement['target'];
 
-		return $this->matcher->find(
+		$run = new RowMatchRun(
 			objectService: $target->objectService,
 			register: $target->register,
 			schema: $target->schema,
 			schemaKey: $placement['group']['schemaKey'],
 			row: $placement['row'],
+		);
+
+		return $this->matcher->find(
+			run: $run,
 			caseTypes: $caseTypes,
 			match: (array)($placement['group']['match'] ?? []),
 		);

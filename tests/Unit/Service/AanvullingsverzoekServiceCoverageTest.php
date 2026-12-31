@@ -37,16 +37,18 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for AanvullingsverzoekService.
  *
- * @covers \OCA\Dossiq\Service\AanvullingsverzoekService
- * @uses   \OCA\Dossiq\Service\Support\AskedItems
- * @uses   \OCA\Dossiq\Service\Support\PortalTaskOfRequest
- * @uses   \OCA\Dossiq\Service\Term\DayCount
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\AanvullingsverzoekService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\AskedItems::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\PortalTaskOfRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class AanvullingsverzoekServiceCoverageTest extends TestCase {
 
 	/**

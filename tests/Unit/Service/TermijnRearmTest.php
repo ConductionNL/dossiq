@@ -34,23 +34,25 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Re-arming a running term against another case type's definition.
  *
- * @covers \OCA\Dossiq\Service\Term\TermRearm
- * @uses \OCA\Dossiq\Service\TermService
- * @uses \OCA\Dossiq\Service\Term\TermDefinitions
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Term\TermRebind
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Term\TermStarts
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermRearm::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermRebind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
 class TermijnRearmTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

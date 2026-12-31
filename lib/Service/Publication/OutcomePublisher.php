@@ -289,10 +289,23 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-the-publication-carries-the-woo-journey-fields-req-wpi-007
 	 */
 	public function buildPayload(array $case, array $decision): array {
+		$payload = $this->basePayload(case: $case, decision: $decision);
+		return array_merge($payload, self::sourceFields(case: $case, caseId: $payload['caseReference']));
+	}//end buildPayload()
+
+	/**
+	 * The fields every publication carries.
+	 *
+	 * @param array<string, mixed> $case     The case.
+	 * @param array<string, mixed> $decision The decision.
+	 *
+	 * @return array<string, mixed> The fields, `caseReference` among them.
+	 */
+	private function basePayload(array $case, array $decision): array {
 		$category = $this->publicationCategory->forDecision(decision: $decision);
 		$caseId = (string)($case['id'] ?? $case['uuid'] ?? $decision['case'] ?? '');
 
-		$payload = [
+		return [
 			'title' => (string)($case['title'] ?? $decision['title'] ?? self::UNTITLED_PREFIX . $caseId),
 			'summary' => (string)($decision['description'] ?? ''),
 			'description' => (string)($decision['explanation'] ?? $decision['description'] ?? ''),
@@ -307,30 +320,57 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 			'soortHandeling' => self::DOCUMENT_HANDLING,
 			'caseReference' => $caseId,
 		];
+	}//end basePayload()
 
+	/**
+	 * The fields only some publications carry: the case as source, the publishing organisation and the requested period.
+	 *
+	 * @param array<string, mixed> $case   The case.
+	 * @param string               $caseId The case's id, '' when unknown.
+	 *
+	 * @return array<string, mixed> The fields that apply.
+	 */
+	private static function sourceFields(array $case, string $caseId): array {
+		$fields = [];
 		// The case is the publication's source: OpenCatalogi keeps it among the
 		// publication's source identifiers, not public (opencatalogi
 		// publication-relations-place-and-source-ids 3.1, REQ-PRS-002).
 		if ($caseId !== '') {
-			$payload['sourceIdentifiers'] = [['system' => 'dossiq', 'identifier' => $caseId, 'public' => false]];
+			$fields['sourceIdentifiers'] = [['system' => 'dossiq', 'identifier' => $caseId, 'public' => false]];
 		}
 
 		// The organisation that publishes is the one that owns the case. OpenCatalogi
 		// requires it on a published publication and reads its DiWoo publisher from it.
 		$organisation = (string)($case['@self']['organisation'] ?? ($case['organisation'] ?? ''));
 		if ($organisation !== '') {
-			$payload['organization'] = $organisation;
+			$fields['organization'] = $organisation;
 		}
 
+		$period = self::periodOf(case: $case);
+		if ($period !== null) {
+			$fields['period'] = $period;
+		}
+
+		return $fields;
+	}//end sourceFields()
+
+	/**
+	 * The period the request asks about, or null when it names neither end.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return array{from: string, to: string}|null The period.
+	 */
+	private static function periodOf(array $case): array|null {
 		$request = $case[self::CASE_REQUEST] ?? [];
 		$from = (string)($request[self::REQUEST_PERIOD_FROM] ?? '');
 		$to = (string)($request[self::REQUEST_PERIOD_TO] ?? '');
-		if ($from !== '' || $to !== '') {
-			$payload['period'] = ['from' => $from, 'to' => $to];
+		if ($from === '' && $to === '') {
+			return null;
 		}
 
-		return $payload;
-	}//end buildPayload()
+		return ['from' => $from, 'to' => $to];
+	}//end periodOf()
 
 	/**
 	 * Publish (or republish) a case's decision to OpenCatalogi.
@@ -364,23 +404,37 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 			return $source['refusal'];
 		}
 
-		$payload = $this->buildPayload(case: $source['case'], decision: $source['decision']);
-
-		// The delivered set is written before anything goes out (REQ-WDS-001).
-		$delivered = $this->transport->deliver(
-			caseId: $caseId,
-			decisionId: $decisionId,
-			items: $source['delivery']['items'],
-			payload: $payload,
-			disclosable: $source['delivery']['documents'],
-			existingId: (string)($source['decision'][self::DECISION_PUBLICATION]['publicationId'] ?? ''),
-		);
+		$source    = ['caseId' => $caseId, 'payload' => $this->buildPayload(case: $source['case'], decision: $source['decision'])] + $source;
+		$delivered = $this->delivered(source: $source, decisionId: $decisionId);
 		if (isset($delivered['reason']) === true) {
 			return ['available' => false, 'reason' => $delivered['reason']];
 		}
 
-		return $this->recordPublication(source: ['caseId' => $caseId, 'payload' => $payload] + $source, delivered: $delivered);
+		return $this->recordPublication(source: $source, delivered: $delivered);
 	}//end publish()
+
+	/**
+	 * Deliver the decision's publication; the delivered set is written before anything goes out (REQ-WDS-001).
+	 *
+	 * @param array<string, mixed> $source     The case id, the payload, the decision and what to deliver.
+	 * @param string               $decisionId The decision UUID.
+	 *
+	 * @return array<string, mixed> The transport's answer, with `reason` when nothing went out.
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
+	 */
+	private function delivered(array $source, string $decisionId): array {
+		return $this->transport->deliver(
+			caseId: $source['caseId'],
+			decisionId: $decisionId,
+			items: $source['delivery']['items'],
+			publication: [
+				'payload' => $source['payload'],
+				'disclosable' => $source['delivery']['documents'],
+				'existingId' => (string)($source['decision'][self::DECISION_PUBLICATION]['publicationId'] ?? ''),
+			],
+		);
+	}//end delivered()
 
 	/**
 	 * The decision to publish, or the refusal when publishing cannot start.
@@ -432,10 +486,8 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 
 		[$case, $decision] = $this->sources->caseAndDecision(
 			objectService: $objectService,
-			register: $register,
-			decisionSchema: $decisionSchema,
-			caseId: $caseId,
-			decisionId: $decisionId,
+			from: ['register' => $register, 'decisionSchema' => $decisionSchema],
+			ids: ['case' => $caseId, 'decision' => $decisionId],
 		);
 
 		$delivery = $this->sources->delivery(objectService: $objectService, register: $register, caseId: $caseId);

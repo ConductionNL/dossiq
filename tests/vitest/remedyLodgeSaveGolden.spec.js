@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden test for lodging a remedy: what is asked, kept, announced and said,
  * recorded before save was split.
  *

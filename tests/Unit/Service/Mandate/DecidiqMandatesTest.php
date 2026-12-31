@@ -115,6 +115,8 @@ class DecidiqMandatesTest extends TestCase {
 						'readable'    => true,
 						'authorities' => [
 							['allocation' => 'a-1', 'acts' => ['woo-decision'], 'financialCeiling' => 25000.5, 'validTo' => '2026-12-31', 'delegateGroup' => null],
+							['allocation' => 'a-2', 'acts' => ['subsidy-decision', 7], 'validTo' => null, 'delegateGroup' => 'vergunningverleners'],
+							'not-an-authority',
 						],
 					],
 					holdersOf: null
@@ -123,7 +125,10 @@ class DecidiqMandatesTest extends TestCase {
 		);
 
 		self::assertSame(
-			[['allocation' => 'a-1', 'acts' => ['woo-decision'], 'ceilingCents' => 2500050, 'validTo' => '2026-12-31', 'delegateGroup' => null]],
+			[
+				['allocation' => 'a-1', 'acts' => ['woo-decision'], 'ceilingCents' => 2500050, 'validTo' => '2026-12-31', 'delegateGroup' => null],
+				['allocation' => 'a-2', 'acts' => ['subsidy-decision'], 'ceilingCents' => null, 'validTo' => null, 'delegateGroup' => 'vergunningverleners'],
+			],
 			$mandates->heldBy(actor: 'pieter')
 		);
 		self::assertSame([['heldBy' => 'pieter']], $this->asked);

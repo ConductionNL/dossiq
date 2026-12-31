@@ -64,29 +64,22 @@ class CaseAssigneeWriter implements CaseAssigneeWriterInterface {
 	/**
 	 * Move one case to another handler.
 	 *
-	 * @param string               $caseId  The case uuid.
-	 * @param array<string, mixed> $case    The stored case, as the job read it.
-	 * @param string               $toUser  The receiving handler.
-	 * @param string               $actorId Who ordered it.
-	 * @param string               $batchId The id shared by every case in this act.
+	 * @param string                                                 $caseId The case uuid.
+	 * @param array<string, mixed>                                   $case   The stored case, as the job read it.
+	 * @param array{toUser: string, actorId: string, batchId: string} $act    The receiving handler, who ordered it, and the id
+	 *                                                                       shared by every case in this act.
 	 *
 	 * @return bool Whether the write succeeded.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	#[Override]
-	public function reassignOne(
-		string $caseId,
-		array $case,
-		string $toUser,
-		string $actorId,
-		string $batchId,
-	): bool {
+	public function reassignOne(string $caseId, array $case, array $act): bool {
 		$batch = new ReassignmentBatch(
 			fromUser: trim((string)($case['assignee'] ?? '')),
-			toUser: $toUser,
-			actorId: $actorId,
-			batchId: $batchId,
+			toUser: $act['toUser'],
+			actorId: $act['actorId'],
+			batchId: $act['batchId'],
 			now: (new DateTimeImmutable())->format('Y-m-d\TH:i:sP'),
 		);
 

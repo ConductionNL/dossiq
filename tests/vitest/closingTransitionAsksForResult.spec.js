@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -140,6 +140,7 @@ describe('the menu copies what the engine says about a closing move', () => {
 		expect(inputsFor(close).result).toBe(true)
 		expect(inputsFor(start).result).toBe(false)
 		expect(inputsFor(noResults).result).toBe(false)
+		expect(inputsFor({ ...close, closesCase: false }).result).toBe(false)
 	})
 })
 

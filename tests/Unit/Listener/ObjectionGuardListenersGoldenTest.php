@@ -29,6 +29,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -41,9 +44,9 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @spec openspec/specs/bezwaar-decision/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Listener\ObjectionDecisionListener::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Listener\ObjectionObject::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\SerialisedObject::class)]
@@ -99,16 +102,15 @@ class ObjectionGuardListenersGoldenTest extends TestCase {
 	 * @param array<string, mixed>|null $old      The old payload.
 	 * @param bool                      $store    Whether a store is there.
 	 *
-	 * @dataProvider worlds
-	 *
 	 * @return void
 	 */
+	#[DataProvider('worlds')]
 	public function testTheListenerMatchesTheRecording(string $listener, string $kind, array $new, ?array $old, bool $store): void {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			function (string $key): string {
 				$this->log[] = ['getConfigValue' => $key];
-				return ['register' => 'reg', 'bezwaar_schema' => 'objection', 'beroep_schema' => 'appeal', 'bezwaar_decision_schema' => 'decision'][$key] ?? $key;
+				return ['register' => 'reg', 'bezwaar_schema' => 'objection', 'appeal_schema' => 'appeal', 'objection_decision_schema' => 'decision'][$key] ?? $key;
 			}
 		);
 		$objects = null;

@@ -40,7 +40,7 @@ class DecisionStatusMoves {
 	/**
 	 * The kind's name on the core.
 	 */
-	public const KIND = 'bezwaarDecision';
+	public const KIND = 'objectionDecision';
 
 	/**
 	 * The decision on an objection as a kind on the decision-document core (T08 path 3).

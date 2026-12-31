@@ -29,6 +29,8 @@ use OCA\Dossiq\Service\Zgw\ZgwRuleLookups;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The search half of the ObjectService, as the relations call it.
@@ -42,13 +44,12 @@ interface DrcRelationSearchStub {
 /**
  * The stored relations of a document: which exist, and whether a pair is linked already.
  *
- * @covers \OCA\Dossiq\Service\Zgw\DrcDocumentRelations
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses \OCA\Dossiq\Service\FieldValidator
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DrcDocumentRelations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
 class DrcDocumentRelationsTest extends TestCase {
 	private const DOCUMENT = '71000000-1111-4222-8333-444455556666';
 

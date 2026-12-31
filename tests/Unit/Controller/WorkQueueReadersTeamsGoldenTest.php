@@ -29,15 +29,15 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Golden test for the workload's narrowing to the reader's teams (WorkloadScope: teamGroupIds, then ofTeams).
- *
- * @covers \OCA\Dossiq\Controller\Support\WorkloadScope
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\WorkloadScope::class)]
 class WorkQueueReadersTeamsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

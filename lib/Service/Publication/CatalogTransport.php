@@ -67,18 +67,18 @@ class CatalogTransport {
 	 * @param string                           $caseId      The case UUID.
 	 * @param string                           $decisionId  The decision UUID.
 	 * @param array<int, array<string, mixed>> $items       What the delivered set records of each document.
-	 * @param array<string, mixed>             $payload     The publication payload.
-	 * @param array<int, array<string, mixed>> $disclosable The disclosable documents.
-	 * @param string                           $existingId  A prior publication id, or '' to create new.
+	 * @param array<string, mixed>             $publication What goes out: `payload` (the publication payload),
+	 *                                                      `disclosable` (the disclosable documents) and
+	 *                                                      `existingId` (a prior publication id, or '' to create new).
 	 *
 	 * @return array{publicationId: string, setId: string}|array{reason: string} The publication and set, or why not.
 	 *
 	 * @spec openspec/specs/woo-delivered-set/spec.md#requirement-every-delivery-writes-a-set-with-its-own-identity-and-manifest-req-wds-001
 	 */
-	public function deliver(string $caseId, string $decisionId, array $items, array $payload, array $disclosable, string $existingId): array {
+	public function deliver(string $caseId, string $decisionId, array $items, array $publication): array {
 		$set = ['caseId' => $caseId, 'decisionId' => $decisionId, 'items' => $items];
 		try {
-			$delivered = $this->deliverSet(set: $set, publication: ['payload' => $payload, 'disclosable' => $disclosable, 'existingId' => $existingId]);
+			$delivered = $this->deliverSet(set: $set, publication: $publication);
 		} catch (Throwable $e) {
 			return $this->notDelivered(
 				error: $e,
@@ -228,12 +228,9 @@ class CatalogTransport {
 
 		$title = (string)($document['title'] ?? $document['fileName'] ?? 'document');
 		$this->apiClient->attachFile(
-			register: $target['register'],
-			schema: $target['schema'],
 			objectId: $target['id'],
 			fileName: (string)($document['fileName'] ?? $title),
 			base64Content: (string)$content,
-			mimeType: (string)($document['format'] ?? 'application/octet-stream'),
 		);
 	}//end attachDisclosableFile()
 }//end class

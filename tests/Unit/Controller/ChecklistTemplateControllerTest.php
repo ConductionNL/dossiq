@@ -29,14 +29,14 @@ use OCA\Dossiq\Service\Checklist\ChecklistTemplateStore;
 use OCA\OpenRegister\Exception\ValidationException as OpenRegisterValidationException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for ChecklistTemplateController.
- *
- * @covers \OCA\Dossiq\Controller\ChecklistTemplateController
  */
+#[CoversClass(\OCA\Dossiq\Controller\ChecklistTemplateController::class)]
 class ChecklistTemplateControllerTest extends TestCase {
 
 	/**

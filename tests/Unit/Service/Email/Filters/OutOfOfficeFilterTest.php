@@ -28,15 +28,17 @@ use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\OutOfOfficeFilter;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Absence notices are refused; ordinary subjects pass.
  *
- * @covers \OCA\Dossiq\Service\Email\Filters\OutOfOfficeFilter
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterOutcome
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\Filters\OutOfOfficeFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
 class OutOfOfficeFilterTest extends TestCase {
 
 	/**
@@ -53,9 +55,11 @@ class OutOfOfficeFilterTest extends TestCase {
 			accountId: 1,
 			mailbox: 'INBOX',
 			uid: 1,
-			subject: $subject,
-			from: $from,
-			headers: $headers,
+			fields: [
+				'subject' => $subject,
+				'from' => $from,
+				'headers' => $headers,
+			],
 		);
 	}//end message()
 

@@ -23,12 +23,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Bulk;
 
 use OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException
- */
+#[CoversClass(\OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException::class)]
 class MixedCaseTypeVersionsExceptionTest extends TestCase {
 
 	/**

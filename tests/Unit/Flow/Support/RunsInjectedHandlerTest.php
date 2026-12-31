@@ -18,13 +18,13 @@ namespace OCA\Dossiq\Tests\Unit\Flow\Support;
 
 use OCA\Dossiq\Flow\Support\RunsInjectedHandler;
 use OCA\Dossiq\Service\Transitions\ActionHandlerInterface;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The node runs exactly the handler it was given.
- *
- * @covers \OCA\Dossiq\Flow\Support\RunsInjectedHandler
  */
+#[CoversTrait(\OCA\Dossiq\Flow\Support\RunsInjectedHandler::class)]
 class RunsInjectedHandlerTest extends TestCase {
 
 	public function testTheInjectedHandlerIsTheOneRun(): void {

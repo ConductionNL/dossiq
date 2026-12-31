@@ -92,6 +92,7 @@ DqAssignedToMe draws it.
 rendering is data-dependent.
 
 #### Scenario: Row fields
+@e2e exclude covered in part by tests/e2e/spec-coverage/my-work.spec.ts 'a card shows the identifier and title of the case' (playwright: the card carries the identifier and the title; it is skipped as `fixme` until the view overrides are applied). No test reads the case-type name, requester, status name, deadline date, urgency, the "Te laat" heading or the stand-in line
 - GIVEN an assigned case with a caseType and a status
 - THEN the row MUST display:
   - The identifier (e.g. "2026-0118")
@@ -116,6 +117,7 @@ Opening a case from My Work MUST navigate to that case's detail view.
 
 
 #### Scenario: Open a case
+@e2e exclude covered in part by tests/e2e/case-list-next-and-previous.spec.ts 'a handler walks a filtered queue @spec REQ-CPL-02' (playwright: clicking a row link of the Cases list opens `/cases/<id>` and the case heading). "Assigned to me" is a saved view of that same list, but no test opens a case from that view, or asserts the route name `CaseDetail`
 - GIVEN case 2026-0118 appears in My Work
 - WHEN the user clicks the row
 - THEN the system MUST navigate to the `CaseDetail` route for that case id
@@ -141,6 +143,7 @@ widgets that summarise the user's workload at a glance.
 covered by PHPUnit + smoke tests, not Playwright browser assertions.
 
 #### Scenario: My Tasks / Overdue widgets
+@e2e exclude covered in part by tests/Unit/Dashboard/MyOpenWorkWidgetTest.php::testSummarisesCasesAndTasks (phpunit: two open cases on the user's name and three open tasks with "1 late, 1 today", linking to My work) and ::testDeclaresTheItemApiAndTheButton (phpunit: one button to My work, "Go to My work" in English). No test asserts the red colouring of late rows, the cases in the user's queue or the archive reviews, which the Nextcloud item widget does not draw
 - GIVEN the Nextcloud dashboard is displayed
 - THEN the Dossiq "Mijn werk" widget MUST summarise the user's open work in
   one widget, as the board `DqNextcloudDashboard` draws it: open cases on the
@@ -148,11 +151,6 @@ covered by PHPUnit + smoke tests, not Playwright browser assertions.
   and archive reviews, read from the same source as My Work
 - AND late cases and tasks MUST be shown in red
 - AND "Naar Mijn werk" MUST navigate into the app
-
-#### Scenario: Dashboard preview panel
-- GIVEN the user opens the Dossiq app dashboard (home view)
-- THEN `src/views/dashboard/MyWorkPreview.vue` MUST show a summary of the
-  user's assigned work
 
 ### Requirement: Lenses on the Cases index [V1]
 
@@ -317,6 +315,7 @@ SHALL show no time field.
 - **THEN** it SHALL be written through humaniq's hours leaf
 
 #### Scenario: no humaniq, no time field
+@e2e exclude covered by tests/vitest/endOfDayScreen.spec.js::places humaniq's hours leaf per row and offers no time field of its own (vitest): asserts the manifest declares only the leaf and no time field, so an install without humaniq registers no leaf; it does not run the screen without humaniq
 
 - **GIVEN** an instance without humaniq
 - **WHEN** the end-of-day screen is opened
@@ -345,6 +344,7 @@ NOT appear in any case report.
 - **THEN** it SHALL be in neither
 
 #### Scenario: a planned item is removed where it lives
+@e2e exclude covered in part by tests/Unit/Service/Queue/PersonalAgendaPlanTest.php::testAPlannedItemIsWrittenToTheFirstWritableCalendar (phpunit: the answer names the calendar it was written to and its CalDAV path, `calendars/els/personal/abc-123.ics`) and tests/Unit/Architecture/PlannedItemHasNoRemoveRouteTest.php::testNoRouteRemovesAPlannedItem and ::testTheControllerHasNoRemoveAction (phpunit: no route and no controller action removes or changes a planned item). That the person removes it in the Calendar app is not tested here
 
 - **GIVEN** a planned item was written
 - **THEN** the answer SHALL name the calendar it was written to and its CalDAV path
@@ -431,6 +431,7 @@ The Deadline column of Your team's queue and of Cases you follow SHALL show the
 deadline as a date in the reader's locale, not as the stored ISO string.
 
 #### Scenario: The team queue shows a date
+@e2e exclude covered in part by tests/vitest/teamQueueDeadlineDate.spec.js 'draws the date widget, so the reader sees a date and not the ISO string' (vitest: the team queue's Deadline column is declared with the `date` widget, which the library formats in the reader's locale). No test renders the column and reads "7 dec. 2026"
 
 - **GIVEN** an unassigned case of the reader's team with deadline 2026-12-07
 - **WHEN** the reader opens My work, My team
@@ -450,6 +451,7 @@ change it before planning.
 - THEN "Wanneer" reads Monday 12 October 2026 10:00
 
 #### Scenario: Before a closure day
+@e2e exclude covered by tests/Unit/Service/Queue/PlannedItemDefaultsTest.php::testAnAdministeredClosureDayIsSkipped (phpunit: with an administered closure on Tuesday 1 September 2026, a Monday is followed by Wednesday 10:00, and by Tuesday without the closure)
 
 - GIVEN today is Monday and the organisation is closed on Tuesday
 - THEN "Wanneer" reads Wednesday 10:00
@@ -512,9 +514,8 @@ component SHALL subtract dates for this itself.
   urgency chip, sourced from `GET /api/work-queue`. This is deliberately
   narrower than the retired board below — the list itself stays a plain
   `CnIndexPage`; only the ordering signal and the chip are new.
-- **Dashboard widgets** (unchanged, still present): `lib/Dashboard/MyTasksWidget.php`,
-  `lib/Dashboard/OverdueCasesWidget.php`, `lib/Dashboard/CasesOverviewWidget.php`
-  + `src/views/dashboard/MyWorkPreview.vue`.
+- **Dashboard widgets**: `lib/Dashboard/MyOpenWorkWidget.php` (the "Mijn werk" summary) and
+  `lib/Dashboard/CasesOverviewWidget.php`.
 
 **Deliberately dropped (was the old werkvoorraad board):**
 - Task aggregation, All/Cases/Tasks filter tabs, client-side urgency grouping
@@ -542,6 +543,7 @@ A case past its deadline SHALL be marked overdue on its case page and on its row
 Rows: `8.2` (dossiq matrix).
 
 #### Scenario: One late, one due today
+@e2e exclude covered in part by tests/vitest/caseHelpersDueDates.spec.js 'reads deadline %s as overdue %s, today %s, tomorrow %s' (vitest: yesterday's deadline is overdue and today's deadline is due today and not overdue). No test opens the case list and checks which row carries the overdue mark
 - **GIVEN** a case one day past its deadline and a case due today
 - **WHEN** you open the case list
 - **THEN** only the first row is marked overdue

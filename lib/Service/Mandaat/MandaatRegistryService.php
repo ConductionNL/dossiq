@@ -160,31 +160,59 @@ class MandaatRegistryService implements MandaatRegistryServiceInterface {
 	public function findRoleReferences(string $roleId): array {
 		$blockers = [];
 
-		$byMandate = 0;
-		foreach ($this->list(schemaConfigKey: self::SCHEMA_MANDAAT) as $mandate) {
-			if ($this->referencesRole(row: $mandate, roleId: $roleId) === true) {
-				$byMandate++;
-			}
-		}
-
+		$byMandate = $this->countMandateReferences(roleId: $roleId);
 		if ($byMandate > 0) {
 			$blockers[] = $byMandate . ' mandate(s)';
 		}
 
-		$active = 0;
-		foreach ($this->list(schemaConfigKey: self::SCHEMA_TOEWIJZING) as $toewijzing) {
-			$matches = $this->referencesRole(row: $toewijzing, roleId: $roleId);
-			if ($matches === true && $this->isAssignmentActive(row: $toewijzing) === true) {
-				$active++;
-			}
-		}
-
+		$active = $this->countActiveAssignments(roleId: $roleId);
 		if ($active > 0) {
 			$blockers[] = $active . ' active role assignment(s)';
 		}
 
 		return $blockers;
 	}//end findRoleReferences()
+
+	/**
+	 * Count the mandates that reference a role.
+	 *
+	 * @param string $roleId The OrganisatieRol id.
+	 *
+	 * @return int The number of mandates naming the role.
+	 *
+	 * @spec openspec/specs/mandaat-matrix/spec.md
+	 */
+	private function countMandateReferences(string $roleId): int {
+		$count = 0;
+		foreach ($this->list(schemaConfigKey: self::SCHEMA_MANDAAT) as $mandate) {
+			if ($this->referencesRole(row: $mandate, roleId: $roleId) === true) {
+				$count++;
+			}
+		}
+
+		return $count;
+	}//end countMandateReferences()
+
+	/**
+	 * Count the role assignments that reference a role and are still in force.
+	 *
+	 * @param string $roleId The OrganisatieRol id.
+	 *
+	 * @return int The number of active assignments naming the role.
+	 *
+	 * @spec openspec/specs/mandaat-matrix/spec.md
+	 */
+	private function countActiveAssignments(string $roleId): int {
+		$count = 0;
+		foreach ($this->list(schemaConfigKey: self::SCHEMA_TOEWIJZING) as $assignment) {
+			$matches = $this->referencesRole(row: $assignment, roleId: $roleId);
+			if ($matches === true && $this->isAssignmentActive(row: $assignment) === true) {
+				$count++;
+			}
+		}
+
+		return $count;
+	}//end countActiveAssignments()
 
 	/**
 	 * Decide whether a row points at a given role through any known field.

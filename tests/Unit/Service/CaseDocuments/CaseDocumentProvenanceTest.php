@@ -33,16 +33,17 @@ use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
- * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseDocumentProvenanceTest extends TestCase {
 
 	private const CASE_ID = '22222222-2222-4222-8222-222222222222';
@@ -213,6 +214,9 @@ class CaseDocumentProvenanceTest extends TestCase {
 		self::assertFalse($plain['known']);
 		self::assertSame('', $plain['senderDomain']);
 		self::assertTrue($this->provenance->mailOf(caseId: self::CASE_ID, documentId: 'mail-u')['unreadable']);
+
+		$this->copied(id: 'mail-n', provenance: ['mail' => ['from' => 'Afdeling Post']]);
+		self::assertSame('', $this->provenance->mailOf(caseId: self::CASE_ID, documentId: 'mail-n')['senderDomain'], 'A sender without @ has no domain.');
 	}//end testADocumentWithoutMailHeadersAnswersUnknown()
 
 	/**

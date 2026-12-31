@@ -25,6 +25,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A host exposing the trait's projection seams.
@@ -68,7 +70,7 @@ class FlowProjectionHost {
 	 * @return array<string, string> The outcome row.
 	 */
 	public function write(object $flowService, array $document, string $marker, ?string $uuid): array {
-		return $this->writeFlow(flowService: $flowService, document: $document, marker: $marker, uuid: $uuid);
+		return $this->writeFlow(flowService: $flowService, write: ['document' => $document, 'marker' => $marker, 'uuid' => $uuid]);
 	}//end write()
 
 	/**
@@ -238,10 +240,8 @@ class PagingFlowService {
 	}//end save()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\Support\ProjectsOntoFlows
- * @uses \OCA\Dossiq\Service\Support\RowList
- */
+#[CoversTrait(\OCA\Dossiq\Service\Support\ProjectsOntoFlows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 class ProjectsOntoFlowsTest extends TestCase {
 
 	/**

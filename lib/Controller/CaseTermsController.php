@@ -210,14 +210,16 @@ class CaseTermsController extends Controller {
 	 */
 	private function askForInformation(string $caseId, array $body): array {
 		return $this->aanvullingen->ask(
-			caseId: $caseId,
-			items: (array)($body['items'] ?? []),
-			recipient: (string)($body['recipient'] ?? ''),
-			durationDays: (int)($body['durationDays'] ?? 14),
-			userId: $this->currentUserId(),
-			pauseReason: (string)($body['pauseReason'] ?? ''),
-			rationale: (string)($body['rationale'] ?? ''),
-			party: (string)($body['party'] ?? ''),
+			request: [
+				'caseId' => $caseId,
+				'items' => (array)($body['items'] ?? []),
+				'recipient' => (string)($body['recipient'] ?? ''),
+				'durationDays' => (int)($body['durationDays'] ?? 14),
+				'userId' => $this->currentUserId(),
+				'pauseReason' => (string)($body['pauseReason'] ?? ''),
+				'rationale' => (string)($body['rationale'] ?? ''),
+				'party' => (string)($body['party'] ?? ''),
+			],
 			question: $this->clarificationOf(body: $body),
 		);
 	}//end askForInformation()

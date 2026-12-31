@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The `findAll`/`saveObject` seam this test drives.
@@ -69,11 +71,8 @@ interface QuotaWritePathObjectServiceStub {
 	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array;
 }
 
-/**
- * @covers \OCA\Dossiq\Service\TenantQuotaService
- *
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantQuotaService::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class TenantQuotaWritePathsTest extends TestCase {
 	/**
 	 * Every saveObject() payload, in order.
@@ -329,6 +328,31 @@ class TenantQuotaWritePathsTest extends TestCase {
 		$this->quotaService(rows: [$row])->setLimit(tenantId: 'tenant-a', quotaType: 'cases_per_month', limit: 800);
 
 		$this->assertSame([['rbac' => true, 'multitenancy' => false]], $this->saveAccess);
+	}
+
+	/**
+	 * A tier upgrade raises the limit at once: the row is written with the new limit and the next decision uses it.
+	 *
+	 * Pins the scenario "Tier upgrade takes effect immediately" of tenant-quotas: a basic tenant
+	 * (100 cases a month) that upgrades to standard (1000) stops being blocked at 100.
+	 *
+	 * @return void
+	 */
+	public function testAnUpgradedTierLimitDecidesTheNextCaseAtOnce(): void {
+		$row = new ObjectEntity();
+		$row->setUuid('quota-5');
+		$row->setObject(['tenantRef' => 'tenant-a', 'quotaType' => 'cases_per_month', 'limit' => 100, 'currentUsage' => 100, 'enforcement' => 'block']);
+		$service = $this->quotaService(rows: [$row]);
+		$standard = TenantQuotaService::TIER_DEFAULTS['standard']['cases_per_month']['limit'];
+
+		$before = $service->decide(quota: ['limit' => 100, 'currentUsage' => 100, 'enforcement' => 'block']);
+		$upgraded = $service->setLimit(tenantId: 'tenant-a', quotaType: 'cases_per_month', limit: $standard);
+		$after = $service->decide(quota: $upgraded);
+
+		$this->assertSame(TenantQuotaService::DECISION_BLOCK, $before['decision']);
+		$this->assertSame(1000, $upgraded['limit']);
+		$this->assertSame(1000, $this->saves[0]['limit'], 'the new limit is stored, so enforcement reads it on its next request');
+		$this->assertSame(TenantQuotaService::DECISION_ALLOW, $after['decision']);
 	}
 
 	/**

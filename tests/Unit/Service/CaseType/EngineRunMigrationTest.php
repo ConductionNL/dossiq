@@ -23,17 +23,21 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseType\EngineRunMigration;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for EngineRunMigration.
  *
- * @covers \OCA\Dossiq\Service\CaseType\EngineRunMigration
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\EngineRunMigration::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class EngineRunMigrationTest extends TestCase {
 
 	/**
@@ -146,11 +150,10 @@ class EngineRunMigrationTest extends TestCase {
 	/**
 	 * A container that cannot build the service is logged and asks nothing.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAServiceTheContainerCannotBuildAsksNothing(): void {
 		self::shipTheMigrationService();
 		$container = $this->createMock(ContainerInterface::class);
@@ -174,11 +177,10 @@ class EngineRunMigrationTest extends TestCase {
 	/**
 	 * A service without the verb is a moved capability: logged, nothing asked.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAServiceWithoutTheVerbAsksNothing(): void {
 		self::shipTheMigrationService();
 		$logger = $this->createMock(LoggerInterface::class);
@@ -193,11 +195,10 @@ class EngineRunMigrationTest extends TestCase {
 	/**
 	 * A true answer, or an array saying it migrated, moves the run.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAMigratedAnswerMovesTheRun(): void {
 		self::shipTheMigrationService();
 		$engine    = $this->engine(true);
@@ -220,11 +221,10 @@ class EngineRunMigrationTest extends TestCase {
 	/**
 	 * The engine's own refusal sentence travels, with the engine error kept.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testTheEnginesExceptionTravelsAsTheRefusal(): void {
 		self::shipTheMigrationService();
 		$cause     = new RuntimeException('This run is suspended awaiting an advice.');
@@ -244,11 +244,10 @@ class EngineRunMigrationTest extends TestCase {
 	/**
 	 * An answer that does not say the run moved is a refusal, with its reason or a default one.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAnAnswerThatDoesNotSayMigratedIsRefused(): void {
 		self::shipTheMigrationService();
 		$answers = [
@@ -277,11 +276,10 @@ class EngineRunMigrationTest extends TestCase {
 	 * openregister and still lacks the class is waiting on a release, and the
 	 * container is never asked for a class that does not exist.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testOpenRegisterWithoutTheServiceAsksNothing(): void {
 		$this->assertFalse(class_exists(EngineRunMigration::MIGRATION_SERVICE));
 		$container = $this->createMock(ContainerInterface::class);

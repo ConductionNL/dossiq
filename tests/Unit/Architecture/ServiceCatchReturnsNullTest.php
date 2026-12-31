@@ -45,8 +45,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Counts and ratchets the catch-and-return-nothing sites (REQ-QG-CRN-1).
- *
- * @covers \OCA\Dossiq\Tests\Unit\Architecture\CatchReturnNullScanner
  */
 class ServiceCatchReturnsNullTest extends TestCase {
 	/**

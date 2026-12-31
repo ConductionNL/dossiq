@@ -68,9 +68,11 @@ class ZgwNotifications {
 	public function publish(string $zgwApi, string $resource, string $resourceUrl, string $action): void {
 		$this->notificationService->publish(
 			channel: $zgwApi,
-			hoofdObject: $resourceUrl,
-			resource: ($this->resourceKeys[$zgwApi][$resource] ?? $resource),
-			resourceUrl: $resourceUrl,
+			target: [
+				'hoofdObject' => $resourceUrl,
+				'resource' => ($this->resourceKeys[$zgwApi][$resource] ?? $resource),
+				'resourceUrl' => $resourceUrl,
+			],
 			action: $action
 		);
 	}//end publish()

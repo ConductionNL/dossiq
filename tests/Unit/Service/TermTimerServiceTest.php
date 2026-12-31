@@ -35,21 +35,21 @@ use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\TermTimerService
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Term\ThresholdShares
- * @uses \OCA\Dossiq\Service\TermService
- * @uses \OCA\Dossiq\Service\Term\TermDefinitions
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermEndRoll
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\TermTimerFields
- * @uses \OCA\Dossiq\Service\TimerArmRun
- * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
- * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
- */
+#[CoversClass(\OCA\Dossiq\Service\TermTimerService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\ThresholdShares::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermEndRoll::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermTimerFields::class)]
+#[UsesClass(\OCA\Dossiq\Service\TimerArmRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\EngineTimerCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
 class TermTimerServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -37,14 +37,14 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Golden test for DocumentAccessExceptionController update and destroy.
- *
- * @covers \OCA\Dossiq\Controller\DocumentAccessExceptionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\DocumentAccessExceptionController::class)]
 class DocumentAccessExceptionGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

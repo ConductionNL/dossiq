@@ -76,17 +76,28 @@ class ZgwRequestParts {
 			return $this->body;
 		}
 
-		$routeParams = $request->getParams();
+		$this->body = $this->withRouteKeys(decoded: $decoded, routeParams: $request->getParams());
+
+		return $this->body;
+	}//end body()
+
+	/**
+	 * The decoded JSON body with the route parameters laid over it, so a body field cannot override the route.
+	 *
+	 * @param array $decoded     The decoded JSON body
+	 * @param array $routeParams The request parameters
+	 *
+	 * @return array The body
+	 */
+	private function withRouteKeys(array $decoded, array $routeParams): array {
 		foreach (self::ROUTE_KEYS as $key) {
 			if (isset($routeParams[$key]) === true) {
 				$decoded[$key] = $routeParams[$key];
 			}
 		}
 
-		$this->body = $decoded;
-
 		return $decoded;
-	}//end body()
+	}//end withRouteKeys()
 
 	/**
 	 * Replace a field in the body already read; before the body is read this changes nothing.

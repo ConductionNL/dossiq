@@ -137,6 +137,26 @@ class PaymentScheduleRaiser implements PaymentScheduleRaiserInterface {
 			return null;
 		}
 
+		$payableId = $this->raiseNext(next: $next, today: $today);
+		$raised    = ['payableId' => $payableId, 'raisedAt' => $today->format('Y-m-d')];
+		$this->saveSchedule(objectService: $objectService, decision: $this->markRaised(next: $next, raised: $raised));
+
+		return $this->advanced(next: $next, payableId: $payableId);
+	}//end advanceNext()
+
+	/**
+	 * Raise the next open instalment with finance, due today, and answer its payable id.
+	 *
+	 * @param array{0: array<string, mixed>, 1: int|string} $next  The decision and the instalment's position.
+	 * @param DateTimeImmutable                           $today The day the advance counts as.
+	 *
+	 * @return string The payable id finance answered.
+	 *
+	 * @throws RuntimeException When no finance app answers the payout.
+	 *
+	 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	 */
+	private function raiseNext(array $next, DateTimeImmutable $today): string {
 		[$decision, $index] = $next;
 		$schedule   = (array)$decision['paymentSchedule'];
 		$instalment = (array)$schedule['instalments'][$index];
@@ -150,10 +170,42 @@ class PaymentScheduleRaiser implements PaymentScheduleRaiserInterface {
 			throw new RuntimeException('No finance app answered the payout.');
 		}
 
-		$schedule['instalments'][$index]['payableId'] = $payable['payableId'];
-		$schedule['instalments'][$index]['raisedAt']  = $today->format('Y-m-d');
+		return (string)$payable['payableId'];
+	}//end raiseNext()
+
+	/**
+	 * The decision with the advanced instalment marked raised.
+	 *
+	 * @param array{0: array<string, mixed>, 1: int|string} $next   The decision and the instalment's position.
+	 * @param array{payableId: string, raisedAt: string}  $raised The payable id and the day it was raised.
+	 *
+	 * @return array<string, mixed> The decision.
+	 *
+	 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	 */
+	private function markRaised(array $next, array $raised): array {
+		[$decision, $index] = $next;
+		$schedule = (array)$decision['paymentSchedule'];
+		$schedule['instalments'][$index]['payableId'] = $raised['payableId'];
+		$schedule['instalments'][$index]['raisedAt']  = $raised['raisedAt'];
 		$decision['paymentSchedule'] = $schedule;
-		$this->saveSchedule(objectService: $objectService, decision: $decision);
+
+		return $decision;
+	}//end markRaised()
+
+	/**
+	 * What the advance answers: the decision, the instalment as planned, and its payable.
+	 *
+	 * @param array{0: array<string, mixed>, 1: int|string} $next      The decision and the instalment's position.
+	 * @param string                                      $payableId The payable id finance answered.
+	 *
+	 * @return array{decisionId: string, instalment: int, label: string, amountCents: int, plannedOn: string, payableId: string}
+	 *
+	 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	 */
+	private function advanced(array $next, string $payableId): array {
+		[$decision, $index] = $next;
+		$instalment = (array)$decision['paymentSchedule']['instalments'][$index];
 
 		return [
 			'decisionId'  => (string)($decision['id'] ?? $decision['uuid'] ?? ''),
@@ -161,9 +213,9 @@ class PaymentScheduleRaiser implements PaymentScheduleRaiserInterface {
 			'label'       => (string)($instalment['label'] ?? ''),
 			'amountCents' => (int)$instalment['amountCents'],
 			'plannedOn'   => substr((string)($instalment['dueOn'] ?? ''), 0, 10),
-			'payableId'   => (string)$payable['payableId'],
+			'payableId'   => $payableId,
 		];
-	}//end advanceNext()
+	}//end advanced()
 
 	/**
 	 * The case's open instalment with the earliest due date, with its decision.

@@ -28,6 +28,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -37,7 +38,7 @@ use Psr\Log\NullLogger;
  * REQ-WRG-002 through OpenRegister's delete event.
  */
 #[CoversClass(\OCA\Dossiq\Listener\CitedRecordDeleteGuard::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CitedRecordDeleteGuardTest extends TestCase {
 

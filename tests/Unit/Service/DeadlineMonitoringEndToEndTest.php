@@ -284,12 +284,7 @@ class DeadlineMonitoringEndToEndTest extends TestCase {
 		$this->objects->store['penaltyPaymentCalculation'][$calculationId]['cumulativeAmount'] = 11500;
 
 		// Beschikking arrives: the settler stops the clock and locks the amount.
-		$stopped = $this->settler->settle(
-			schemaConfigKey: 'accruing_amount_schema',
-			id: $calculationId,
-			status: 'gestopt-wegens-decision',
-			stopAt: new DateTimeImmutable('2026-04-03 10:00'),
-		);
+		$stopped = $this->settler->settle(schemaConfigKey: 'accruing_amount_schema', id: $calculationId, status: 'gestopt-wegens-decision', options: ['stopAt' => new DateTimeImmutable('2026-04-03 10:00')]);
 		self::assertSame('gestopt-wegens-decision', $stopped['status']);
 		self::assertSame('2026-04-03', $stopped['stoppedOn']);
 		self::assertSame(11500, $stopped['definitiveAmount']);

@@ -20,13 +20,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 use OCA\Dossiq\Service\Email\CompoundFileStreams;
 use OCA\Dossiq\Service\Email\MessageThreadReader;
 use OCA\Dossiq\Tests\Support\CompoundFileBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\MessageThreadReader
- * @covers \OCA\Dossiq\Service\Email\MessageThreadHeaders
- * @covers \OCA\Dossiq\Service\Email\CompoundFileStreams
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\MessageThreadReader::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\MessageThreadHeaders::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\CompoundFileStreams::class)]
 class MessageThreadReaderTest extends TestCase {
 
 	/**
@@ -110,6 +109,20 @@ class MessageThreadReaderTest extends TestCase {
 		self::assertSame('', $headers->rootId());
 		self::assertSame('', $headers->sentAt);
 	}//end testAMailWithoutThreadingHeadersIsEmpty()
+
+	/**
+	 * A header-shaped line in the body is body text: the block ends at the first empty line.
+	 *
+	 * @return void
+	 */
+	public function testAHeaderLineInTheBodyIsNotAHeader(): void {
+		$eml = "From: a@x\r\nSubject: Vraag\r\n\r\nIn-Reply-To: <eerder@voorbeeld.nl>\r\nMessage-ID: <citaat@voorbeeld.nl>\r\n";
+
+		$headers = $this->reader()->read(fileName: 'citaat.eml', bytes: $eml);
+
+		self::assertTrue($headers->isEmpty());
+		self::assertSame('', $headers->messageId);
+	}//end testAHeaderLineInTheBodyIsNotAHeader()
 
 	/**
 	 * An `.msg` is read from its message-level property streams, never from a nested attachment's.

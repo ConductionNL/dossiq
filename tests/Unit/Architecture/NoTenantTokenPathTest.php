@@ -32,15 +32,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
  * None of the three token classes, and no TenantController, under lib/.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class NoTenantTokenPathTest extends TestCase {
 	/**
 	 * The repository root.

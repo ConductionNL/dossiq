@@ -43,12 +43,14 @@ class ConsultationAccess {
 	 *
 	 * @param JSONResponse|null $error The denial response, or null when authorized.
 	 * @param array<string, mixed> $consultation The resolved consultation when authorized.
+	 * @param string $uid The authorized caller's user id, empty when refused.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		public readonly ?JSONResponse $error = null,
 		public readonly array $consultation = [],
+		public readonly string $uid = '',
 	) {
 	}//end __construct()
 }//end class

@@ -29,18 +29,21 @@ use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Who may run the act, at which step, and as whom it runs.
  *
- * @covers \OCA\Dossiq\Service\Cases\HandlerActsAsSystem
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- *
  * @spec openspec/specs/case-access-control/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\HandlerActsAsSystem::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class HandlerActsAsSystemTest extends TestCase {
 
 	/**
@@ -139,10 +142,9 @@ class HandlerActsAsSystemTest extends TestCase {
 	 *
 	 * @param array<string, mixed>|null $case The stored case.
 	 *
-	 * @dataProvider notAtStepProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('notAtStepProvider')]
 	public function testACaseNotAtTheStepIsRefused(?array $case): void {
 		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->store->expects($this->once())->method('loadCase')->with('case-1')->willReturn($case);

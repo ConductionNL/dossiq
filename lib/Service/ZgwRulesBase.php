@@ -513,29 +513,23 @@ abstract class ZgwRulesBase {
 	/**
 	 * Check unique combination of two fields (identificatie + organisatie).
 	 *
-	 * @param string $field1Value First field value (e.g. identificatie)
-	 * @param string $field1Search OpenRegister field name to search
-	 * @param string $field2Value Second field value (e.g. organisatie)
-	 * @param string $field2Search OpenRegister field name to search
-	 * @param string $errorField Field name for error reporting
+	 * @param array{value: string, search: string} $first  The first field: its value (e.g. identificatie)
+	 *                                                     and the OpenRegister field name to search.
+	 * @param array{value: string, search: string} $second The second field: its value (e.g. organisatie)
+	 *                                                     and the OpenRegister field name to search.
+	 * @param string                               $errorField Field name for error reporting
 	 *
 	 * @return array|null Validation error if duplicate found, null if unique
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	protected function checkFieldUniqueness(
-		string $field1Value,
-		string $field1Search,
-		string $field2Value,
-		string $field2Search,
-		string $errorField,
-	): ?array {
+	protected function checkFieldUniqueness(array $first, array $second, string $errorField): ?array {
 		$taken = $this->lookups->fieldPairExists(
-			field1Value: $field1Value,
-			field1Search: $field1Search,
-			field2Value: $field2Value,
-			field2Search: $field2Search
+			field1Value: $first['value'],
+			field1Search: $first['search'],
+			field2Value: $second['value'],
+			field2Search: $second['search']
 		);
 		if ($taken === false) {
 			return null;

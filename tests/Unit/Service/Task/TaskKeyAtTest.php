@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
 use OCA\Dossiq\Service\Task\TaskKeyAt;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Task\TaskKeyAt
- */
+#[CoversClass(\OCA\Dossiq\Service\Task\TaskKeyAt::class)]
 class TaskKeyAtTest extends TestCase {
 
 	/**

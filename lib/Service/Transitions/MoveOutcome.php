@@ -72,10 +72,7 @@ final class MoveOutcome {
 		$status = 'ok';
 		if ($failed !== []) {
 			$status = 'partial';
-			$this->logger->warning(
-				'Dossiq status move: the status moved but {count} of its actions did not run',
-				['count' => count($failed), 'case' => $caseId, 'failed' => $failed],
-			);
+			$this->warnFailed(caseId: $caseId, failed: $failed);
 		}
 
 		return [
@@ -85,6 +82,21 @@ final class MoveOutcome {
 			'failedActions' => $failed,
 		];
 	}//end answer()
+
+	/**
+	 * Log that the status moved while some of its actions did not run.
+	 *
+	 * @param string            $caseId The case UUID.
+	 * @param array<int, mixed> $failed The failed action rows.
+	 *
+	 * @return void
+	 */
+	private function warnFailed(string $caseId, array $failed): void {
+		$this->logger->warning(
+			'Dossiq status move: the status moved but {count} of its actions did not run',
+			['count' => count($failed), 'case' => $caseId, 'failed' => $failed],
+		);
+	}//end warnFailed()
 
 	/**
 	 * The dispatched actions that did not run, in dispatch order.

@@ -113,14 +113,7 @@ final class AccruingAmountSettlerTest extends TestCase {
 		$settler = $this->settler();
 		$this->objects->seed('lateFee', ['id' => 'f1', 'startDate' => '2026-03-01', 'status' => 'running']);
 
-		$row = $settler->settle(
-			schemaConfigKey: 'late_fee_schema',
-			id: 'f1',
-			status: 'stopped',
-			stopAt: new DateTimeImmutable('2026-03-08 15:00'),
-			amountField: 'accrued',
-			lockField: 'finalAmount',
-		);
+		$row = $settler->settle(schemaConfigKey: 'late_fee_schema', id: 'f1', status: 'stopped', options: ['stopAt' => new DateTimeImmutable('2026-03-08 15:00'), 'amountField' => 'accrued', 'lockField' => 'finalAmount']);
 
 		self::assertSame('2026-03-08', $row['stoppedOn']);
 		self::assertSame('stopped', $row['status']);
@@ -138,7 +131,7 @@ final class AccruingAmountSettlerTest extends TestCase {
 		$settler = $this->settler();
 		$this->objects->seed('lateFee', ['id' => 'f1', 'startDate' => '2026-03-01', 'stoppedOn' => '2026-03-04', 'status' => 'frozen']);
 
-		$row = $settler->settle(schemaConfigKey: 'late_fee_schema', id: 'f1', status: 'stopped', stopAt: new DateTimeImmutable('2026-03-20'), amountField: 'accrued', lockField: 'finalAmount');
+		$row = $settler->settle(schemaConfigKey: 'late_fee_schema', id: 'f1', status: 'stopped', options: ['stopAt' => new DateTimeImmutable('2026-03-20'), 'amountField' => 'accrued', 'lockField' => 'finalAmount']);
 
 		self::assertSame('2026-03-04', $row['stoppedOn']);
 		self::assertSame(300, $row['finalAmount']);
@@ -167,12 +160,12 @@ final class AccruingAmountSettlerTest extends TestCase {
 		$this->objects->seed('lateFee', ['id' => 'f1', 'startDate' => '2026-03-01', 'stoppedOn' => '2026-03-04', 'status' => 'stopped', 'finalAmount' => 300]);
 		$this->objects->seed('lateFee', ['id' => 'f2', 'startDate' => '2026-03-01', 'stoppedOn' => '2026-03-04', 'status' => 'decided', 'finalAmount' => 250]);
 
-		$row = $settler->settle(schemaConfigKey: 'late_fee_schema', id: 'f1', status: 'stopped', stopAt: new DateTimeImmutable('2026-03-20'), amountField: 'accrued', lockField: 'finalAmount');
+		$row = $settler->settle(schemaConfigKey: 'late_fee_schema', id: 'f1', status: 'stopped', options: ['stopAt' => new DateTimeImmutable('2026-03-20'), 'amountField' => 'accrued', 'lockField' => 'finalAmount']);
 		self::assertSame(300, $row['finalAmount']);
 		self::assertSame('2026-03-04', $row['stoppedOn']);
 
 		try {
-			$settler->settle(schemaConfigKey: 'late_fee_schema', id: 'f2', status: 'stopped', amountField: 'accrued', lockField: 'finalAmount');
+			$settler->settle(schemaConfigKey: 'late_fee_schema', id: 'f2', status: 'stopped', options: ['amountField' => 'accrued', 'lockField' => 'finalAmount']);
 			self::fail('a decided amount is not settled again');
 		} catch (RefusedException $e) {
 			self::assertSame('amount-already-locked', $e->getRule());
@@ -193,14 +186,7 @@ final class AccruingAmountSettlerTest extends TestCase {
 		$settler = $this->settler();
 		$this->objects->seed('lateFee', ['id' => 'p1', 'startDate' => '2026-03-24', 'status' => 'running']);
 
-		$row = $settler->settle(
-			schemaConfigKey: 'late_fee_schema',
-			id: 'p1',
-			status: 'gestopt-wegens-decision',
-			stopAt: new DateTimeImmutable('2026-04-03'),
-			amountField: 'accrued',
-			lockField: 'definitiveAmount',
-		);
+		$row = $settler->settle(schemaConfigKey: 'late_fee_schema', id: 'p1', status: 'gestopt-wegens-decision', options: ['stopAt' => new DateTimeImmutable('2026-04-03'), 'amountField' => 'accrued', 'lockField' => 'definitiveAmount']);
 
 		self::assertSame('gestopt-wegens-decision', $row['status']);
 		self::assertSame('2026-04-03', $row['stoppedOn']);
@@ -220,7 +206,7 @@ final class AccruingAmountSettlerTest extends TestCase {
 		$this->objects->seed('lateFee', ['id' => 'p2', 'startDate' => '2026-03-01', 'stoppedOn' => '2026-03-04', 'status' => 'completed', 'definitiveAmount' => 30000]);
 
 		try {
-			$settler->settle(schemaConfigKey: 'late_fee_schema', id: 'p2', status: 'gestopt-wegens-decision', amountField: 'accrued', lockField: 'definitiveAmount');
+			$settler->settle(schemaConfigKey: 'late_fee_schema', id: 'p2', status: 'gestopt-wegens-decision', options: ['amountField' => 'accrued', 'lockField' => 'definitiveAmount']);
 			self::fail('a reconsidered amount is not settled again');
 		} catch (RefusedException $e) {
 			self::assertSame('amount-already-locked', $e->getRule());

@@ -107,30 +107,8 @@ class PublicCaseSurvivorController extends Controller {
 	#[AnonRateLimit(limit: 10, period: 60)]
 	public function survivor(string $token): JSONResponse {
 		$view = new PublicSurvivorView(settingsService: $this->settingsService, logger: $this->logger);
-		$resolved = $this->resolveToken(token: $token);
-		$objectId = (string)($resolved['object']['id'] ?? '');
-		$link = null;
-		if ($objectId === '') {
-			$link = $view->linkTo(anchor: $token);
-			$objectId = (string)($link?->getSubjectId() ?? '');
-		}
-
-		if ($objectId === '') {
-			return $this->notFound();
-		}
-
-		$survivorId = $this->mergeService->resolveSurvivor(caseId: $objectId);
-		if ($survivorId === '' || $survivorId === $objectId) {
-			// Not a merged case. There is nothing here the public token
-			// endpoint did not already answer.
-			return $this->notFound();
-		}
-
-		$rendered = match ($link) {
-			null => $view->survivorSeenPublicly(caseId: $survivorId),
-			default => $view->survivorSeenThrough(link: $link, caseId: $survivorId),
-		};
-
+		$subject = $this->subjectOf(view: $view, token: $token);
+		$rendered = $this->renderedSurvivor(view: $view, subject: $subject);
 		if ($rendered === null) {
 			return $this->notFound();
 		}
@@ -138,11 +116,55 @@ class PublicCaseSurvivorController extends Controller {
 		return new JSONResponse(
 			[
 				'token' => $token,
-				'mergedFrom' => $objectId,
+				'mergedFrom' => $subject['id'],
 				'object' => $rendered,
 			]
 		);
 	}//end survivor()
+
+	/**
+	 * The case the token names: through OpenRegister's token first, else a public link.
+	 *
+	 * @param PublicSurvivorView $view  How the public sees a case.
+	 * @param string             $token The public "track your case" token.
+	 *
+	 * @return array{id: string, link: object|null} The case id ('' when none) and the link it came through.
+	 */
+	private function subjectOf(PublicSurvivorView $view, string $token): array {
+		$objectId = (string)($this->resolveToken(token: $token)['object']['id'] ?? '');
+		if ($objectId !== '') {
+			return ['id' => $objectId, 'link' => null];
+		}
+
+		$link = $view->linkTo(anchor: $token);
+		return ['id' => (string)($link?->getSubjectId() ?? ''), 'link' => $link];
+	}//end subjectOf()
+
+	/**
+	 * The survivor of a merged case as the public may see it, or null for the uniform 404.
+	 *
+	 * @param PublicSurvivorView                    $view    How the public sees a case.
+	 * @param array{id: string, link: object|null} $subject The case the token names.
+	 *
+	 * @return array<string, mixed>|null The survivor's public projection.
+	 */
+	private function renderedSurvivor(PublicSurvivorView $view, array $subject): array|null {
+		if ($subject['id'] === '') {
+			return null;
+		}
+
+		$survivorId = $this->mergeService->resolveSurvivor(caseId: $subject['id']);
+		if ($survivorId === '' || $survivorId === $subject['id']) {
+			// Not a merged case. There is nothing here the public token
+			// endpoint did not already answer.
+			return null;
+		}
+
+		return match ($subject['link']) {
+			null => $view->survivorSeenPublicly(caseId: $survivorId),
+			default => $view->survivorSeenThrough(link: $subject['link'], caseId: $survivorId),
+		};
+	}//end renderedSurvivor()
 
 	/**
 	 * Resolve the token through OpenRegister, or answer nothing.

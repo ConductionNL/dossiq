@@ -61,23 +61,54 @@ final class SupervisionPlannedMapRead {
 	 */
 	public function read(string $asked): array {
 		$month = self::monthOf(asked: $asked);
+		$plan = $this->planOf(month: $month);
+		if ($plan['status'] === SupervisionPlanReader::NOT_FOUND) {
+			return $this->found(map: $this->map->place(inspections: [], categories: [], locations: [], month: $month));
+		}
+
+		if ($plan['status'] !== SupervisionPlanReader::FOUND) {
+			return ['status' => $plan['status']];
+		}
+
+		return $this->found(map: $this->wordedMap(read: $plan, month: $month));
+	}//end read()
+
+	/**
+	 * A found answer around a map.
+	 *
+	 * @param array<string, mixed> $map The map.
+	 *
+	 * @return array{status: int, map: array<string, mixed>} The answer.
+	 */
+	private function found(array $map): array {
+		return ['status' => SupervisionPlanReader::FOUND, 'map' => $map];
+	}//end found()
+
+	/**
+	 * The plan of the month's year, read with its inspections.
+	 *
+	 * @param DateTimeImmutable $month The month shown.
+	 *
+	 * @return array<string, mixed> The reader's answer: its status, and the plan when found.
+	 */
+	private function planOf(DateTimeImmutable $month): array {
 		$found = $this->reader->idForYear(year: (int)$month->format('Y'));
-		if ($found['status'] === SupervisionPlanReader::NOT_FOUND) {
-			return [
-				'status' => SupervisionPlanReader::FOUND,
-				'map'    => $this->map->place(inspections: [], categories: [], locations: [], month: $month),
-			];
-		}
-
 		if ($found['status'] !== SupervisionPlanReader::FOUND) {
-			return ['status' => $found['status']];
+			return $found;
 		}
 
-		$read = $this->reader->read(id: (string)($found['id'] ?? ''), withInspections: true);
-		if ($read['status'] !== SupervisionPlanReader::FOUND) {
-			return ['status' => $read['status']];
-		}
+		return $this->reader->read(id: (string)($found['id'] ?? ''), withInspections: true);
+	}//end planOf()
 
+	/**
+	 * The map of one read plan, with its cluster names in words.
+	 *
+	 * @param array<string, mixed> $read  The plan as the reader returned it.
+	 * @param DateTimeImmutable    $month The month shown.
+	 *
+	 * @return array<string, mixed> The map.
+	 */
+	private function wordedMap(array $read, DateTimeImmutable $month): array {
 		$inspections = ($read['inspections'] ?? []);
 		$categories  = ($read['categories'] ?? []);
 		$map         = $this->map->place(
@@ -87,11 +118,8 @@ final class SupervisionPlannedMapRead {
 			month: $month
 		);
 
-		return [
-			'status' => SupervisionPlanReader::FOUND,
-			'map'    => (new SupervisionClusterWords(l10n: $this->l10n))->wordMap(map: $map),
-		];
-	}//end read()
+		return (new SupervisionClusterWords(l10n: $this->l10n))->wordMap(map: $map);
+	}//end wordedMap()
 
 	/**
 	 * The points of the cases whose inspections have no place of their own.

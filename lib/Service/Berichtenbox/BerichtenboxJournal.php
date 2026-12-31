@@ -133,14 +133,28 @@ class BerichtenboxJournal {
 			caseId: $caseId,
 			kind: TimelineKinds::PORTAL_MESSAGE,
 			message: $sentence,
-			fields: [
-				'subject' => $subject,
-				'messageId' => (string)($result['messageId'] ?? ''),
-				'status' => (string)($sent['messageData']['status']),
+			options: [
+				'fields' => $this->sendFields(subject: $subject, sent: $sent),
+				'visibility' => $visibility,
 			],
-			visibility: $visibility,
 		);
 	}//end recordSendOnCase()
+
+	/**
+	 * The fields of the timeline entry for a sent message.
+	 *
+	 * @param string               $subject The subject.
+	 * @param array<string, mixed> $sent    The sent message: its `result` and its `messageData`.
+	 *
+	 * @return array<string, string> The subject, the message id and the status.
+	 */
+	private function sendFields(string $subject, array $sent): array {
+		return [
+			'subject' => $subject,
+			'messageId' => (string)($sent['result']['messageId'] ?? ''),
+			'status' => (string)($sent['messageData']['status']),
+		];
+	}//end sendFields()
 
 	/**
 	 * Write the status change on the case timeline, when the message names a case.
@@ -185,17 +199,31 @@ class BerichtenboxJournal {
 			caseId: (string)$data['caseId'],
 			kind: TimelineKinds::PORTAL_MESSAGE,
 			message: $this->statusSentence(subject: (string)($data['subject'] ?? ''), outcome: ['status' => $status, 'lastError' => $outcome['lastError']]),
-			fields: [
-				'subject' => (string)($data['subject'] ?? ''),
-				'messageId' => $outcome['messageId'],
-				'status' => $status,
+			options: [
+				'fields' => $this->statusFields(data: $data, outcome: $outcome),
+				// INTERNAL: a delivery receipt is about our sending, not about what
+				// the citizen was told, and the portal already shows them the
+				// message itself.
+				'visibility' => CaseTimeline::INTERNAL,
 			],
-			// INTERNAL: a delivery receipt is about our sending, not about what
-			// the citizen was told, and the portal already shows them the
-			// message itself.
-			visibility: CaseTimeline::INTERNAL,
 		);
 	}//end recordStatusOnCase()
+
+	/**
+	 * The fields of the timeline entry for a status change.
+	 *
+	 * @param array<string, mixed>  $data    The stored message.
+	 * @param array<string, string> $outcome The `messageId` and the `status` it moved to.
+	 *
+	 * @return array<string, string> The subject, the message id and the status.
+	 */
+	private function statusFields(array $data, array $outcome): array {
+		return [
+			'subject' => (string)($data['subject'] ?? ''),
+			'messageId' => $outcome['messageId'],
+			'status' => $outcome['status'],
+		];
+	}//end statusFields()
 
 	/**
 	 * The sentence and the visibility the timeline entry gets.

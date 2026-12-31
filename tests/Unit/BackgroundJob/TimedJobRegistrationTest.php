@@ -34,13 +34,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\BackgroundJob;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every timed job is scheduled, or documented as not scheduled.
  *
- * @coversNothing This asserts a repository invariant, not one class's behaviour.
+ * This asserts a repository invariant, not one class's behaviour.
  */
+#[CoversNothing]
 class TimedJobRegistrationTest extends TestCase {
 
 	/**

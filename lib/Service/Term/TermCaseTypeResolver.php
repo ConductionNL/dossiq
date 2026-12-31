@@ -155,14 +155,7 @@ class TermCaseTypeResolver {
 		$case       = ($lookups->cases[$this->ref(value: ($row['case'] ?? null))] ?? null);
 		$caseTypeId = $this->ref(value: ($case['caseType'] ?? null));
 		if ($caseTypeId !== '' && isset($lookups->caseTypes[$caseTypeId]) === true) {
-			$caseType = $lookups->caseTypes[$caseTypeId];
-			$key      = $this->caseTypeKey(caseType: $caseType);
-			return [
-				'key' => $key,
-				'title' => $this->text->textOf(value: ($caseType['title'] ?? null)),
-				'department' => trim((string)($caseType['responsibleUnit'] ?? '')),
-				'via' => 'case',
-			];
+			return $this->viaCase(caseType: $lookups->caseTypes[$caseTypeId]);
 		}
 
 		$slug = trim((string)($lookups->definitions[$this->ref(value: ($row['deadlineDefinition'] ?? null))]['caseType'] ?? ''));
@@ -172,6 +165,22 @@ class TermCaseTypeResolver {
 
 		return ['key' => self::UNRESOLVED, 'title' => '', 'department' => '', 'via' => 'none'];
 	}//end resolvedRow()
+
+	/**
+	 * The answer for a row resolved through its case's case type.
+	 *
+	 * @param array<string, mixed> $caseType The case type row.
+	 *
+	 * @return array{key: string, title: string, department: string, via: string}
+	 */
+	private function viaCase(array $caseType): array {
+		return [
+			'key' => $this->caseTypeKey(caseType: $caseType),
+			'title' => $this->text->textOf(value: ($caseType['title'] ?? null)),
+			'department' => trim((string)($caseType['responsibleUnit'] ?? '')),
+			'via' => 'case',
+		];
+	}//end viaCase()
 
 	/**
 	 * The key a case type is reported under: its identifier, then its slug, then its id.
@@ -248,16 +257,27 @@ class TermCaseTypeResolver {
 
 		$titles = [];
 		foreach ($this->search(configKey: 'case_type_schema', filters: ($filter + ['_limit' => self::TITLE_SEARCH_LIMIT])) as $caseType) {
-			$slug = trim((string)($caseType[$field] ?? ''));
-			if ($field === 'slug') {
-				$slug = trim((string)($caseType['@self']['slug'] ?? ''));
-			}
-
-			$titles[$slug] = $this->text->textOf(value: ($caseType['title'] ?? null));
+			$titles[self::slugIn(caseType: $caseType, field: $field)] = $this->text->textOf(value: ($caseType['title'] ?? null));
 		}
 
 		return $titles;
 	}//end titlesWhere()
+
+	/**
+	 * The value a case type carries in the searched field: its identifier, or its metadata slug.
+	 *
+	 * @param array<string, mixed> $caseType The case type row.
+	 * @param string               $field    `identifier`, or `slug` for the metadata slug.
+	 *
+	 * @return string
+	 */
+	private static function slugIn(array $caseType, string $field): string {
+		if ($field === 'slug') {
+			return trim((string)($caseType['@self']['slug'] ?? ''));
+		}
+
+		return trim((string)($caseType[$field] ?? ''));
+	}//end slugIn()
 
 	/**
 	 * Read the rows with these ids from one schema, in one search.

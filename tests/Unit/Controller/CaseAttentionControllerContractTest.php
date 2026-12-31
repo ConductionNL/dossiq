@@ -46,6 +46,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -53,9 +54,8 @@ use RuntimeException;
 
 /**
  * Raise, clear and read, behind their guards and with their slugs intact.
- *
- * @covers \OCA\Dossiq\Controller\CaseAttentionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseAttentionController::class)]
 class CaseAttentionControllerContractTest extends TestCase {
 
 	/**

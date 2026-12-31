@@ -28,15 +28,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
  * The Newman folder and the test-to-source ratio.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class TestSuiteShapeTest extends TestCase {
 	/**
 	 * The repository root.

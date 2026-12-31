@@ -194,8 +194,25 @@ class DerivedStatusService implements DerivedStatusServiceInterface {
 	#[Override]
 	public function statusFor(array $case): ?string {
 		$currentId = (string)($case['status'] ?? '');
-		$verdicts = $this->verdictsFor(case: $case);
+		$target    = $this->lastSatisfied(verdicts: $this->verdictsFor(case: $case));
+		if ($target === null
+			|| $target['statusId'] === $currentId
+			|| $this->orderOf(case: $case, statusId: $currentId) > $target['order']
+		) {
+			return null;
+		}
 
+		return $target['statusId'];
+	}//end statusFor()
+
+	/**
+	 * The last satisfied verdict: the furthest status the case's documents reach.
+	 *
+	 * @param array<int, array{statusId: string, order: int, satisfied: bool}> $verdicts The verdicts, in status order.
+	 *
+	 * @return array{statusId: string, order: int, satisfied: bool}|null The verdict, or null when none is satisfied.
+	 */
+	private function lastSatisfied(array $verdicts): array|null {
 		$target = null;
 		foreach ($verdicts as $verdict) {
 			if ($verdict['satisfied'] === true) {
@@ -203,16 +220,8 @@ class DerivedStatusService implements DerivedStatusServiceInterface {
 			}
 		}
 
-		if ($target === null || $target['statusId'] === $currentId) {
-			return null;
-		}
-
-		if ($this->orderOf(case: $case, statusId: $currentId) > $target['order']) {
-			return null;
-		}
-
-		return $target['statusId'];
-	}//end statusFor()
+		return $target;
+	}//end lastSatisfied()
 
 	/**
 	 * What is missing for the earliest derived status that has not fired.

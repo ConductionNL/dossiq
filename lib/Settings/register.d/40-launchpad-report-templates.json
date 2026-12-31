@@ -1,0 +1,85 @@
+{
+    "x-dossiq-fragment": "launchpad-report-templates",
+    "x-notes": "The two case reports launchpad computed itself from its lib/Settings/reports.json, as report templates of OpenRegister's engine in the app that owns the cases (launchpad openspec/changes/report-definitions-to-templates, story ConductionNL/launchpad#4749). dossiq-open-cases-by-handler: the cases that have not reached a final status, counted per assignee, of any age. dossiq-cases-per-area: the cases started in the period (startDate), in total and per district; a case without a district counts in the total and in the group 'No location', and every area carries its share of the total (emptyLabel and share, ConductionNL/openregister#22266).",
+    "components": {
+        "objects": [
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "dossiq-open-cases-by-handler"
+                },
+                "name": "Open cases by handler",
+                "slug": "dossiq-open-cases-by-handler",
+                "app": "dossiq",
+                "description": "How many cases that have not reached a final status each handler holds.",
+                "parameters": [],
+                "dataSource": {
+                    "register": "dossiq",
+                    "schema": "case",
+                    "filters": {
+                        "isFinalStatus": false
+                    }
+                },
+                "sections": [
+                    {
+                        "key": "openCasesByHandler",
+                        "title": "Open cases by handler",
+                        "type": "grouped",
+                        "groupBy": "assignee",
+                        "metric": "count",
+                        "emptyLabel": "Unassigned"
+                    }
+                ],
+                "formats": [
+                    "pdf",
+                    "xlsx",
+                    "ods",
+                    "csv",
+                    "html"
+                ]
+            },
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "dossiq-cases-per-area"
+                },
+                "name": "Cases per area",
+                "slug": "dossiq-cases-per-area",
+                "app": "dossiq",
+                "description": "Cases started in a period per area, with the share of each and the cases without a location counted apart.",
+                "parameters": [],
+                "dataSource": {
+                    "register": "dossiq",
+                    "schema": "case"
+                },
+                "dateField": "startDate",
+                "sections": [
+                    {
+                        "key": "casesStarted",
+                        "title": "Cases started",
+                        "type": "total",
+                        "metric": "count"
+                    },
+                    {
+                        "key": "casesPerArea",
+                        "title": "Cases per area",
+                        "type": "grouped",
+                        "groupBy": "district",
+                        "metric": "count",
+                        "emptyLabel": "No location",
+                        "share": true
+                    }
+                ],
+                "formats": [
+                    "pdf",
+                    "xlsx",
+                    "ods",
+                    "csv",
+                    "html"
+                ]
+            }
+        ]
+    }
+}

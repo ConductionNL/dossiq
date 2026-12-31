@@ -26,13 +26,15 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Lifecycle\LifecycleCaseTypeRules;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The hand-set refusal, and the one case type that still accepts one.
  *
- * @covers \OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class ProcessOwnedStatusTest extends TestCase {
 
 	/**

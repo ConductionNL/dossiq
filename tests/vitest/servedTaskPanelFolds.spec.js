@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * The case page's task list, served beside the tabs and collapsed, is drawn
  * folded to its header by the library's detail page, and opens on a click.
  *

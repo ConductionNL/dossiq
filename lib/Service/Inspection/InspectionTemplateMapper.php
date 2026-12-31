@@ -6,7 +6,7 @@
  * Pure: no storage. Three shapes come in and one goes out (design D1 of
  * inspection-checklists-onto-task):
  *
- *  - stack A, `inspectieChecklist`: flat items answered by label;
+ *  - stack A, `inspectionChecklistForm`: flat items answered by label;
  *  - stack C, `inspectionChecklist` with `checklistItem` rows (or the editor's
  *    inline items), answered by item uuid;
  *  - the settings editor's flat view, which keeps its shape so the admin tab
@@ -70,7 +70,7 @@ class InspectionTemplateMapper {
 	];
 
 	/**
-	 * Stack A (`inspectieChecklist`) onto a template.
+	 * Stack A (`inspectionChecklistForm`) onto a template.
 	 *
 	 * Stack A's reports name an item by its label (`InspectionPanel` sets
 	 * `itemId: item.label`), so the label is the item id.

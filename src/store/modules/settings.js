@@ -41,10 +41,7 @@ export const useSettingsStore = defineStore('settings', {
 						answer && typeof answer === 'object'
 							? answer
 							: await readSettings()
-					this.config = data.config || data
-					this.openRegisters = data.openRegisters ?? false
-					this.isAdmin = data.isAdmin ?? false
-					this.initialized = true
+					keepSettings(this, data)
 
 					return this.config
 				},
@@ -77,6 +74,21 @@ export const useSettingsStore = defineStore('settings', {
 		},
 	},
 })
+
+/**
+ * Keep a settings answer in the store and mark it read.
+ *
+ * @param {object} store The settings store.
+ * @param {object} data The settings answer.
+ * @return {void}
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
+ */
+function keepSettings(store, data) {
+	store.config = data.config || data
+	store.openRegisters = data.openRegisters ?? false
+	store.isAdmin = data.isAdmin ?? false
+	store.initialized = true
+}
 
 /**
  * GET dossiq's settings through the shared in-flight read; a refused answer

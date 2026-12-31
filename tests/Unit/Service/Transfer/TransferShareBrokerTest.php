@@ -25,12 +25,13 @@ use OCA\Dossiq\Service\Transfer\TransferShareBroker;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The share the broker asks for, and which shares it accepts back.
  *
- * @covers \OCA\Dossiq\Service\Transfer\TransferShareBroker
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\TransferShareBroker::class)]
 class TransferShareBrokerTest extends TestCase {
 
 	private function broker(?object $shareService = null, ?object $mapper = null, ?LoggerInterface $logger = null): TransferShareBroker {

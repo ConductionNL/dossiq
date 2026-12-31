@@ -374,23 +374,38 @@ class IntakeObligations {
 			return ($refusal ?? ['status' => 404, 'body' => ['error' => 'not_found']]);
 		}
 
+		return $this->recordAnswer(target: ['case' => $case, 'caseId' => $caseId, 'kind' => $kind], answer: ['answer' => $answer, 'holder' => $holder]);
+	}//end settleAs()
+
+	/**
+	 * Settle the obligation and write the answer onto the case entry, see settleAs().
+	 *
+	 * @param array{case: array<string, mixed>, caseId: string, kind: string}                    $target The case, its id and the obligation kind.
+	 * @param array{answer: string, holder: array{subject: string, trust: string, code: string}} $answer The answer, and the holder who gave it.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}
+	 *
+	 * @spec exclude one step of settleAs(), which carries the requirement
+	 */
+	private function recordAnswer(array $target, array $answer): array {
+		['case' => $case, 'caseId' => $caseId, 'kind' => $kind] = $target;
 		$obligationId = $this->obligations->idForSource(source: self::sourceFor(caseId: $caseId, kind: $kind));
 		if ($obligationId === '') {
 			return ['status' => 503, 'body' => ['error' => 'try_again_later']];
 		}
 
-		$state = [self::STATE_SIGNED, self::STATE_REFUSED][(int)($answer === self::ANSWER_REFUSE)];
-		$done  = $this->settleObligation(case: $case, kind: $kind, obligationId: $obligationId, answer: ['answer' => $answer, 'holder' => $holder]);
+		$state = [self::STATE_SIGNED, self::STATE_REFUSED][(int)($answer['answer'] === self::ANSWER_REFUSE)];
+		$done  = $this->settleObligation(case: $case, kind: $kind, obligationId: $obligationId, answer: $answer);
 
 		// An entry claimed by its code is bound to this subject now, and its digest is spent.
-		$bound = $this->holders->bound(entry: $this->cases->entryOf(case: $case, kind: $kind), subjectRef: $holder['subject']);
+		$bound = $this->holders->bound(entry: $this->cases->entryOf(case: $case, kind: $kind), subjectRef: $answer['holder']['subject']);
 
 		if ($done === false || $this->cases->writeState(case: $case, kind: $kind, state: $state, fields: $bound) === false) {
 			return ['status' => 503, 'body' => ['error' => 'try_again_later']];
 		}
 
 		return ['status' => 200, 'body' => ['case' => $caseId, 'kind' => $kind, 'state' => $state]];
-	}//end settleAs()
+	}//end recordAnswer()
 
 	/**
 	 * Settle the obligation the way the holder answered: a refusal applies the unmet rule, a signature meets it.
@@ -426,12 +441,12 @@ class IntakeObligations {
 	 * @return array{status: int, body: array<string, mixed>}|null
 	 */
 	private function refusalFor(?array $case, string $kind, array $holder): ?array {
-		$state = null;
-		if ($case !== null) {
-			$state = $this->cases->stateOf(case: $case, kind: $kind);
+		if ($case === null) {
+			return ['status' => 404, 'body' => ['error' => 'not_found']];
 		}
 
-		if ($case === null || $state === null) {
+		$state = $this->cases->stateOf(case: $case, kind: $kind);
+		if ($state === null) {
 			return ['status' => 404, 'body' => ['error' => 'not_found']];
 		}
 

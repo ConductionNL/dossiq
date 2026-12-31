@@ -80,12 +80,13 @@ class DerivedCaseTypeReferences {
 	 * is unconfigured, and in both of those the honest answer is no default
 	 * route.
 	 *
-	 * @param object                $objectService The OpenRegister ObjectService.
-	 * @param string                $register      The register slug.
-	 * @param string                $schema        The case type schema id.
-	 * @param array<string, mixed>  $caseType      The freshly created case type.
-	 * @param array<string, string> $statusMap     Old status id to new status id.
-	 * @param array<string, string> $templateMap   Old template id to new template id.
+	 * @param object                                                               $objectService The OpenRegister ObjectService.
+	 * @param string                                                               $register      The register slug.
+	 * @param string                                                               $schema        The case type schema id.
+	 * @param array<string, mixed>                                                 $caseType      The freshly created case type.
+	 * @param array{status: array<string, string>, template: array<string, string>} $maps          Old status id to new status
+	 *                                                                                             id, and old template id to
+	 *                                                                                             new template id.
 	 *
 	 * @return array<string, mixed> The case type, repointed when it needed it.
 	 *
@@ -96,10 +97,9 @@ class DerivedCaseTypeReferences {
 		string $register,
 		string $schema,
 		array $caseType,
-		array $statusMap,
-		array $templateMap,
+		array $maps,
 	): array {
-		[$caseType, $changed] = $this->repointedReferences(caseType: $caseType, maps: ['status' => $statusMap, 'template' => $templateMap]);
+		[$caseType, $changed] = $this->repointedReferences(caseType: $caseType, maps: $maps);
 
 		if ($changed === false) {
 			return $caseType;

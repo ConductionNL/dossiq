@@ -28,13 +28,13 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 use OCA\Dossiq\Service\Scoring\FormulaScorer;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Scoring\FormulaScorer
- * @uses \OCA\Dossiq\Service\Scoring\FormulaTokens
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- */
+#[CoversClass(\OCA\Dossiq\Service\Scoring\FormulaScorer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Scoring\FormulaTokens::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class TenderRecordsSchemasTest extends TestCase {
 
 	private const TENDER = 'b84067ac-35ec-55b5-bf17-975206ce32f2';

@@ -66,7 +66,7 @@ interface AdviceTimerInterface {
 	/**
 	 * Bring the request's timer in step with the request.
 	 *
-	 * @param array<string, mixed> $advice The adviesAanvraag object.
+	 * @param array<string, mixed> $advice The adviceRequestRecord object.
 	 *
 	 * @return string One of the outcome constants.
 	 *

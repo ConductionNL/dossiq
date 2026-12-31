@@ -20,6 +20,8 @@ vi.mock('@nextcloud/event-bus', () => ({ emit: (...a) => mockEmit(...a) }))
 
 const { default: Dialog } =
 	await import('../../src/dialogs/DocumentAssessDialog.vue')
+const { documentAssessmentReads } =
+	await import('../../src/mixins/documentAssessmentReads.js')
 
 /**
  * A stand-in for the dialog instance, carrying every method.
@@ -29,6 +31,7 @@ const { default: Dialog } =
  */
 function instance(state = {}) {
 	const vm = {
+		...documentAssessmentReads.methods,
 		...Dialog.methods,
 		fields: null,
 		needsGrounds: false,

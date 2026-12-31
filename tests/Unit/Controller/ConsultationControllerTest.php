@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\AppInfo\Application;
 use OCA\Dossiq\Controller\AdvisoryBodyController;
 use OCA\Dossiq\Controller\ConsultationController;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\AdvisoryBodyService;
 use OCA\Dossiq\Service\Consultation\ConsultationAccessGuard;
 use OCA\Dossiq\Service\ConsultationService;
@@ -36,17 +37,17 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for ConsultationController.
- *
- * @covers \OCA\Dossiq\Controller\ConsultationController
- * @covers \OCA\Dossiq\Controller\AdvisoryBodyController
- *
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationAccessGuard
  */
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationAccessGuard::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ConsultationController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AdvisoryBodyController::class)]
 class ConsultationControllerTest extends TestCase {
 
 	/**
@@ -85,6 +86,13 @@ class ConsultationControllerTest extends TestCase {
 	private IGroupManager $groupManager;
 
 	/**
+	 * Mocked case read check behind the guard's list filter.
+	 *
+	 * @var CaseAccessQuestion|MockObject
+	 */
+	private CaseAccessQuestion $caseAccess;
+
+	/**
 	 * Controller under test.
 	 *
 	 * @var ConsultationController
@@ -113,13 +121,14 @@ class ConsultationControllerTest extends TestCase {
 		$this->advisoryBodyService = $this->createMock(AdvisoryBodyService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->caseAccess = $this->createMock(CaseAccessQuestion::class);
 
 		$accessGuard = new ConsultationAccessGuard(
 			request: $this->request,
 			consultationService: $this->consultationService,
 			userSession: $this->userSession,
 			groupManager: $this->groupManager,
-			caseAccess: $this->createMock(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class),
+			caseAccess: $this->caseAccess,
 			serviceAccount: $this->createMock(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class),
 		);
 
@@ -164,20 +173,42 @@ class ConsultationControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 
 		$consultations = [
-			['id' => 'c1', 'status' => 'open'],
-			['id' => 'c2', 'status' => 'in_handling'],
+			['id' => 'c1', 'parentCase' => 'zaak-uuid', 'status' => 'open'],
+			['id' => 'c2', 'parentCase' => 'zaak-uuid', 'status' => 'in_handling'],
 		];
 		$this->consultationService->method('getConsultationsForCase')
 			->with(caseId: 'zaak-uuid')
 			->willReturn($consultations);
+		$this->caseAccess->method('allowsRead')->with(caseId: 'zaak-uuid', user: $user)->willReturn(true);
 
 		$response = $this->controller->index(caseId: 'zaak-uuid');
 		$data = $response->getData();
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertCount(2, $data['results']);
+		$this->assertSame($consultations, $data['results']);
 
 	}//end testIndexReturnsConsultations()
+
+	/**
+	 * index lists none of a case's consultations to a caller who may not read the case.
+	 *
+	 * @return void
+	 */
+	public function testIndexListsNoneToACallerWhoMayNotReadTheCase(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('outsider');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->consultationService->method('getConsultationsForCase')->willReturn([
+			['id' => 'c1', 'parentCase' => 'zaak-uuid', 'status' => 'open'],
+		]);
+		$this->caseAccess->method('allowsRead')->willReturn(false);
+
+		$response = $this->controller->index(caseId: 'zaak-uuid');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['results' => []], $response->getData());
+
+	}//end testIndexListsNoneToACallerWhoMayNotReadTheCase()
 
 	/**
 	 * create returns 401 when user is not authenticated.

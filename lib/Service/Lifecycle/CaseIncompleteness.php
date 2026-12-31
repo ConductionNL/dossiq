@@ -101,13 +101,7 @@ class CaseIncompleteness {
 	public function record(string $caseId, array $missing): array {
 		$case = $this->load(caseId: $caseId);
 
-		$named = [];
-		foreach ($missing as $field) {
-			$field = trim((string)$field);
-			if ($field !== '' && in_array($field, $named, true) === false) {
-				$named[] = $field;
-			}
-		}
+		$named = array_values(array_unique($this->cleanNames(fields: $missing)));
 
 		$this->refuseUndeclared(case: $case, named: $named);
 
@@ -119,12 +113,26 @@ class CaseIncompleteness {
 		);
 		$this->store->saveCase(case: $case);
 
+		return $this->answerOf(caseId: $caseId, named: $named);
+	}//end record()
+
+	/**
+	 * How the case now reads.
+	 *
+	 * @param string       $caseId The case.
+	 * @param list<string> $named  The fields it is missing.
+	 *
+	 * @return array<string, mixed> The answer.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	private function answerOf(string $caseId, array $named): array {
 		return [
 			'caseId' => $caseId,
 			'incomplete' => ($named !== []),
 			'missingFields' => $named,
 		];
-	}//end record()
+	}//end answerOf()
 
 	/**
 	 * Refuse a field name the case does not declare (400).
@@ -153,13 +161,24 @@ class CaseIncompleteness {
 
 		$unknown = array_values(array_diff($named, $known));
 		if ($unknown !== []) {
-			throw new RefusedException(
-				rule: 'field-not-declared',
-				sentence: 'Name only fields this case has.',
-				status: 400,
-			);
+			throw $this->undeclaredRefusal();
 		}
 	}//end refuseUndeclared()
+
+	/**
+	 * The refusal for naming a field the case does not have.
+	 *
+	 * @return RefusedException The refusal.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	private function undeclaredRefusal(): RefusedException {
+		return new RefusedException(
+			rule: 'field-not-declared',
+			sentence: 'Name only fields this case has.',
+			status: 400,
+		);
+	}//end undeclaredRefusal()
 
 	/**
 	 * The fields a case is missing.
@@ -181,16 +200,29 @@ class CaseIncompleteness {
 			return [];
 		}
 
-		$fields = [];
-		foreach ($decoded as $field) {
+		return $this->cleanNames(fields: $decoded);
+	}//end missingOn()
+
+	/**
+	 * The field names, trimmed, without the empty ones.
+	 *
+	 * @param array<mixed> $fields The raw names.
+	 *
+	 * @return list<string> The names, in their order.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	private function cleanNames(array $fields): array {
+		$names = [];
+		foreach ($fields as $field) {
 			$field = trim((string)$field);
 			if ($field !== '') {
-				$fields[] = $field;
+				$names[] = $field;
 			}
 		}
 
-		return $fields;
-	}//end missingOn()
+		return $names;
+	}//end cleanNames()
 
 	/**
 	 * Refuse an act that needs data the case does not have.

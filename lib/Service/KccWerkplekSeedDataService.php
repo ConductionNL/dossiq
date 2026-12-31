@@ -160,28 +160,7 @@ class KccWerkplekSeedDataService implements KccWerkplekSeedDataServiceInterface 
 		$this->runAsSystemIfAvailable(
 			objectService: $targets['objectService'],
 			operation: function () use ($targets, $data, &$counts): void {
-				$outcomes = array_merge(
-					$this->seedRows(
-						target: new KccSeedTarget(
-							objectService: $targets['objectService'],
-							register: $targets['register'],
-							schema: $targets['quickActionSchema'],
-							counterKey: 'quickActions'
-						),
-						rows: (array)($data['kccQuickActions'] ?? []),
-					),
-					$this->seedRows(
-						target: new KccSeedTarget(
-							objectService: $targets['objectService'],
-							register: $targets['register'],
-							schema: $targets['belplanSchema'],
-							counterKey: 'belplannen'
-						),
-						rows: (array)($data['belplannen'] ?? []),
-					)
-				);
-
-				foreach ($outcomes as $outcome) {
+				foreach ($this->seedBoth(targets: $targets, data: $data) as $outcome) {
 					$counts[$outcome]++;
 				}
 			}
@@ -189,6 +168,39 @@ class KccWerkplekSeedDataService implements KccWerkplekSeedDataServiceInterface 
 
 		return $counts;
 	}//end seedAsSystem()
+
+	/**
+	 * Seed the quick-actions, then the belplannen, and list each row's outcome.
+	 *
+	 * @param array<string, mixed> $targets `objectService`, `register`, `quickActionSchema` and `belplanSchema`.
+	 * @param array<mixed>         $data    The decoded seed file.
+	 *
+	 * @return array<int, string> One counter key per row.
+	 */
+	private function seedBoth(array $targets, array $data): array {
+		return array_merge(
+			$this->seedRows(target: $this->seedTarget(targets: $targets, kind: 'quickActions'), rows: (array)($data['kccQuickActions'] ?? [])),
+			$this->seedRows(target: $this->seedTarget(targets: $targets, kind: 'belplannen'), rows: (array)($data['belplannen'] ?? []))
+		);
+	}//end seedBoth()
+
+	/**
+	 * Where one kind of seed row goes.
+	 *
+	 * @param array<string, mixed> $targets `objectService`, `register`, `quickActionSchema` and `belplanSchema`.
+	 * @param string               $kind    `quickActions` or `belplannen`, also the counter key.
+	 *
+	 * @return KccSeedTarget The target.
+	 */
+	private function seedTarget(array $targets, string $kind): KccSeedTarget {
+		$schemaKeys = ['quickActions' => 'quickActionSchema', 'belplannen' => 'belplanSchema'];
+		return new KccSeedTarget(
+			objectService: $targets['objectService'],
+			register: $targets['register'],
+			schema: $targets[$schemaKeys[$kind]],
+			counterKey: $kind
+		);
+	}//end seedTarget()
 
 	/**
 	 * The seed result, failed when any row was refused.

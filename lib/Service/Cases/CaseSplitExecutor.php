@@ -47,9 +47,6 @@ namespace OCA\Dossiq\Service\Cases;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseSplitExecutorInterface;
-use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -62,8 +59,6 @@ use Override;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseSplitExecutor implements CaseSplitExecutorInterface {
-
-	use SearchesObjects;
 
 	/**
 	 * Which schema each divisible part lives on, and the field naming the case.
@@ -280,23 +275,14 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-type-declares-what-a-split-may-divide-req-cm-52
 	 */
 	private function refuseSelection(array $chosen, ?array $caseType): void {
-		$selected = array_values(
-			array_filter(
-				CaseSplitPolicy::PARTS,
-				fn (string $part): bool => $this->idsFor(chosen: $chosen, part: $part) !== []
-			)
-		);
+		$selected = $this->selectedParts(chosen: $chosen);
 
 		// THE POLICY'S OWN SENTENCE, not a second one written here. It names
 		// what is still possible as well as what is not, and a refusal written
 		// twice is a refusal that will eventually say two different things.
 		$refusal = $this->policy->whyRefused(selected: $selected, caseType: $caseType);
 		if ($refusal !== '') {
-			throw new RefusedException(
-				rule: self::FORBIDDEN,
-				sentence: $refusal,
-				status: RefusedException::STATUS_REFUSED,
-			);
+			throw new RefusedException(rule: self::FORBIDDEN, sentence: $refusal, status: RefusedException::STATUS_REFUSED);
 		}
 
 		if (array_diff($selected, array_keys(self::PART_SOURCES)) !== []) {
@@ -304,7 +290,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 				rule: self::UNMOVABLE,
 				sentence: 'A task cannot be moved to another case yet: the engine has no verb for it, '
 					. 'so nothing was split rather than the task being silently left behind.',
-				status: RefusedException::STATUS_REFUSED,
+				status: RefusedException::STATUS_REFUSED
 			);
 		}
 	}//end refuseSelection()
@@ -370,17 +356,8 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 	 * @return array<int, array<string, mixed>> The rows, or none when the register cannot be read.
 	 */
 	private function rowsForPart(string $caseId, string $part): array {
-		$source = self::PART_SOURCES[$part];
-
 		try {
-			[$objectService, $register] = $this->store->context();
-
-			return $this->searchObjectsAsArrays(
-				objectService: $objectService,
-				register: $register,
-				schema: $this->store->schema(key: $source['schema']),
-				filters: [$source['key'] => $caseId, '_limit' => self::PAGE_SIZE],
-			);
+			return $this->store->rowsOfPart(source: self::PART_SOURCES[$part], caseId: $caseId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq split: the children of a case could not be read',
@@ -444,17 +421,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 		unset($payload['@self'], $payload['id'], $payload['uuid']);
 
 		try {
-			[$objectService, $register] = $this->store->context();
-			$objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(
-							register: $register,
-							schema: $this->store->schema(key: self::PART_SOURCES[$move['part']]['schema'])
-						),
-					uuid: $move['id']
-				)
-			);
+			$this->store->writeRow(payload: $payload, at: ['schema' => self::PART_SOURCES[$move['part']]['schema'], 'uuid' => $move['id']]);
 
 			return true;
 		} catch (Throwable $e) {
@@ -484,14 +451,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 		unset($payload['@self'], $payload['id'], $payload['uuid']);
 
 		try {
-			[$objectService, $register] = $this->store->context();
-			$objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(
-						register: $register,
-						schema: $this->store->schema(key: self::PART_SOURCES['parties']['schema'])
-					))
-			);
+			$this->store->writeRow(payload: $payload, at: ['schema' => self::PART_SOURCES['parties']['schema']]);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq split: a party relevant to both halves reached only one of them',
@@ -544,19 +504,10 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 			return $newCase;
 		}
 
-		$origin = trim((string)($source['identifier'] ?? $this->store->uuidOf(row: $source)));
 		try {
-			return $this->store->enterStatus(
-				case: $newCase,
-				move: ['toStatus' => $status, 'label' => 'Split from ' . $origin, 'actor' => (string)$move['actor']],
-			);
+			return $this->store->enterStatus(case: $newCase, move: $this->store->statusMove(move: $move, status: $status));
 		} catch (Throwable $e) {
-			throw new RefusedException(
-				rule: self::UNWRITABLE,
-				sentence: $this->store->undoSecondCase(newCase: $newCase),
-				status: RefusedException::STATUS_INDETERMINATE,
-				previous: $e,
-			);
+			throw $this->unwritable(sentence: $this->store->undoSecondCase(newCase: $newCase), previous: $e);
 		}
 	}//end takeOverStatus()
 
@@ -572,24 +523,13 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 	private function saveSecondCase(array $payload): array {
 		$failure = null;
 		try {
-			[$objectService, $register] = $this->store->context();
-			$saved = $this->saveObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $this->store->schema(key: 'case_schema'),
-				object: $payload,
-			);
+			$saved = $this->store->writeCase(payload: $payload);
 		} catch (Throwable $e) {
 			[$saved, $failure] = [null, $e];
 		}
 
 		if ($saved === null) {
-			throw new RefusedException(
-				rule: self::UNWRITABLE,
-				sentence: 'The second case could not be opened, so nothing was moved.',
-				status: RefusedException::STATUS_INDETERMINATE,
-				previous: $failure,
-			);
+			throw $this->unwritable(sentence: 'The second case could not be opened, so nothing was moved.', previous: $failure);
 		}
 
 		return $saved;
@@ -633,14 +573,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 	 */
 	private function saveOriginal(array $payload, string $caseId): void {
 		try {
-			[$objectService, $register] = $this->store->context();
-			$objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $this->store->schema(key: 'case_schema')),
-					uuid: $caseId
-				)
-			);
+			$this->store->writeRow(payload: $payload, at: ['schema' => 'case_schema', 'uuid' => $caseId]);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq split: the reference to what moved could not be written',
@@ -648,6 +581,36 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 			);
 		}
 	}//end saveOriginal()
+
+	/**
+	 * The parts of a split the handler picked at least one id of.
+	 *
+	 * @param array<string, mixed> $chosen What the handler picked.
+	 *
+	 * @return array<int, string> The parts.
+	 */
+	private function selectedParts(array $chosen): array {
+		$parts = array_filter(CaseSplitPolicy::PARTS, fn (string $part): bool => $this->idsFor(chosen: $chosen, part: $part) !== []);
+
+		return array_values($parts);
+	}//end selectedParts()
+
+	/**
+	 * The refusal for a write that could not be made, whose outcome is not known.
+	 *
+	 * @param string         $sentence What the handler is told.
+	 * @param Throwable|null $previous The failure behind it.
+	 *
+	 * @return RefusedException The refusal, ready to throw.
+	 */
+	private function unwritable(string $sentence, ?Throwable $previous): RefusedException {
+		return new RefusedException(
+			rule: self::UNWRITABLE,
+			sentence: $sentence,
+			status: RefusedException::STATUS_INDETERMINATE,
+			previous: $previous
+		);
+	}//end unwritable()
 
 	/**
 	 * The chosen ids of one part.
@@ -719,14 +682,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 		}
 
 		try {
-			[$objectService, $register] = $this->store->context();
-
-			return $this->findObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $this->store->schema(key: 'case_type_schema'),
-				id: $caseTypeId,
-			);
+			return $this->store->caseType(caseTypeId: $caseTypeId);
 		} catch (Throwable $e) {
 			return null;
 		}

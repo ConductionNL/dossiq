@@ -69,26 +69,17 @@ interface CaseEmailServiceInterface {
 	 * about a dossiq case ({@see \OCA\Dossiq\Listener\FlowEmailSentListener}),
 	 * so the case reads the same whichever way the mail left.
 	 *
-	 * @param string $caseId      The case UUID.
-	 * @param string $fromAddress The envelope sender, or empty when it is not known here.
-	 * @param string $to          The recipient.
-	 * @param string $subject     The subject, as sent.
-	 * @param string $body        The body, as sent.
-	 * @param string $delivery    What became of it: an OutboundState value (sent, sent-not-filed or queued).
+	 * @param string               $caseId The case UUID.
+	 * @param array<string, mixed> $sent   The mail as sent: fromAddress (the envelope sender, or empty when it is
+	 *                                     not known here), to, subject, body, and optionally delivery (what became
+	 *                                     of it: an OutboundState value, sent by default, sent-not-filed or queued).
 	 *
 	 * @return string The stored message id.
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
 	 */
-	public function recordSentEmail(
-		string $caseId,
-		string $fromAddress,
-		string $to,
-		string $subject,
-		string $body,
-		string $delivery = 'sent',
-	): string;
+	public function recordSentEmail(string $caseId, array $sent): string;
 
 	/**
 	 * Resolve template variables in a string, HTML-escaping every value.

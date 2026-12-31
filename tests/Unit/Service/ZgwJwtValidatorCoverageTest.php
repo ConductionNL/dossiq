@@ -28,12 +28,13 @@ use OCA\Dossiq\Service\ZgwJwtValidator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The validator's construction and its issuer lookup failing.
  *
- * @covers \OCA\Dossiq\Service\ZgwJwtValidator
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwJwtValidator::class)]
 final class ZgwJwtValidatorCoverageTest extends TestCase {
 
 	/**

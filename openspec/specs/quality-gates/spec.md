@@ -122,6 +122,7 @@ go down.
 - **AND** the mock register SHALL hold no seed with that schema
 
 #### Scenario: A schema promised by a shipped spec is surfaced, not retired
+@e2e exclude covered by tests/Unit/Architecture/TriagedSchemasWereSurfacedTest.php::testNoTriagedSchemaWasRetired (phpunit)
 
 - **GIVEN** a schema with no surface whose owning change shipped its storage
   and its seeds
@@ -241,8 +242,11 @@ Every property of every schema in this app's register SHALL carry an English `ti
 A class SHALL be named, and SHALL live in a namespace named, after what it does. A procedure stays configuration: a case type, a flow, a schema, seed data (decision 182).
 
 #### Scenario: A case's number is read for a letter
+@e2e exclude covered by tests/Unit/Service/TermNotificationServiceTest.php::testALetterHandedTheCaseUuidNamesTheCaseNumber (phpunit)
 
 - **GIVEN** a letter that has to name the case it is about
 - **WHEN** it asks for the number behind a case UUID
 - **THEN** it asks `OCA\Dossiq\Service\CaseNumberReader`, which names the job and no procedure
 - **AND** the gate-119 count of procedure-named files does not grow
+
+@e2e exclude the lookup is covered by tests/Unit/Service/TermNotificationServiceTest.php::testALetterHandedTheCaseUuidNamesTheCaseNumber and tests/Unit/Service/CaseNumberReaderTest.php::testNumberOfReadsTheIdentifierAsTheSystem (phpunit); the gate-119 count is the quality gate's own check, not a runtime behaviour.

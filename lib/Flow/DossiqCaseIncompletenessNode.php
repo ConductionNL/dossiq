@@ -125,11 +125,7 @@ class DossiqCaseIncompletenessNode implements ICallFlowNode {
 		$out = [];
 		foreach ($call->items as $item) {
 			$case   = (array)($item['json'] ?? []);
-			$caseId = trim((string)($case['id'] ?? ($case['uuid'] ?? '')));
-			if ($caseId === '') {
-				throw new UnexpectedValueException($this->l10n->t('The step needs a case.'));
-			}
-
+			$caseId = (new FlowItemCaseId(l10n: $this->l10n))->caseIdOf(case: $case);
 			$answer       = $this->incompleteness->record(caseId: $caseId, missing: array_values($fields));
 			$item['json'] = array_merge($case, ['incompleteness' => $answer]);
 			$out[]        = $item;

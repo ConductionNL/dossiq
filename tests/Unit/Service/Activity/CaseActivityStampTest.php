@@ -34,12 +34,13 @@ use RuntimeException;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for the case activity stamp.
  *
- * @covers \OCA\Dossiq\Service\Activity\CaseActivityStamp
  */
+#[CoversClass(\OCA\Dossiq\Service\Activity\CaseActivityStamp::class)]
 class CaseActivityStampTest extends TestCase {
 
 	/**

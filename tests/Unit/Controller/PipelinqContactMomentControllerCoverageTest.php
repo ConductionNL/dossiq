@@ -33,14 +33,14 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A signed-out caller is refused 401 and one without handle access 403, before Pipelinq is asked.
- *
- * @covers \OCA\Dossiq\Controller\PipelinqContactMomentController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PipelinqContactMomentController::class)]
 class PipelinqContactMomentControllerCoverageTest extends TestCase {
 
 	/**

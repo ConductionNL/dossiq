@@ -30,15 +30,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Approving a finding and writing its letter answer with the right status.
- *
- * @covers \OCA\Dossiq\Controller\CaseFindingFollowUpController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseFindingFollowUpController::class)]
 class CaseFindingFollowUpControllerTest extends TestCase {
 
 	/** @var FindingApproval&MockObject */

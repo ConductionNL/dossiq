@@ -55,13 +55,15 @@ class PlannedSeriesStopTest extends TestCase {
 	 */
 	private static function flowOf(string $uuid, string $caseId): object {
 		$nodes = (new PlannedFollowUpDocument())->build(
-			caseId: $caseId,
-			caseTypeId: 'type-controle',
-			due: new DateTimeImmutable('2026-10-15'),
-			title: 'Controle',
-			uid: 'behandelaar',
-			recurrence: 'yearly',
-			count: 3
+			followUp: [
+				'caseId' => $caseId,
+				'caseTypeId' => 'type-controle',
+				'due' => new DateTimeImmutable('2026-10-15'),
+				'title' => 'Controle',
+				'uid' => 'behandelaar',
+				'recurrence' => 'yearly',
+				'count' => 3,
+			]
 		)['nodes'];
 
 		return new class ($uuid, (array)$nodes) {

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * The admin form answers the page's settings reads in its own request
  * (lib/Settings/AdminSettingsReads.php); the page reads them from its initial
  * state, the settings store takes the settings answer without a GET, and the

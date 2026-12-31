@@ -33,6 +33,7 @@ use OCP\Files\File;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,9 +41,8 @@ use RuntimeException;
 
 /**
  * The starting documents a case offers, and making one on the case.
- *
- * @covers \OCA\Dossiq\Controller\CaseStartingDocumentController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseStartingDocumentController::class)]
 class CaseStartingDocumentControllerTest extends TestCase {
 
 	/**

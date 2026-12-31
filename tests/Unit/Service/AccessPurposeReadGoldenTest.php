@@ -36,19 +36,21 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The shared read of record() and check(), and its refusals.
  *
- * @covers \OCA\Dossiq\Service\CaseAccessPurposeService
- *
  * @spec openspec/specs/case-access-purpose/spec.md#requirement-opening-a-sensitive-case-records-its-purpose
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseAccessPurposeService::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class AccessPurposeReadGoldenTest extends TestCase {
 	/**
 	 * The audit events written.
@@ -71,10 +73,9 @@ class AccessPurposeReadGoldenTest extends TestCase {
 	 *
 	 * @param string $gesture The gesture.
 	 *
-	 * @dataProvider gestures
-	 *
 	 * @return void
 	 */
+	#[DataProvider('gestures')]
 	public function testAnUnconfiguredInstanceRefusesBeforeReading(string $gesture): void {
 		foreach (['objectService', 'mapper', 'register', 'case_schema', 'case_type_schema'] as $missing) {
 			$reads = 0;
@@ -94,10 +95,9 @@ class AccessPurposeReadGoldenTest extends TestCase {
 	 *
 	 * @param string $gesture The gesture.
 	 *
-	 * @dataProvider gestures
-	 *
 	 * @return void
 	 */
+	#[DataProvider('gestures')]
 	public function testAnUnreadableCaseIsNotFound(string $gesture): void {
 		$reads = 0;
 		try {
@@ -115,10 +115,9 @@ class AccessPurposeReadGoldenTest extends TestCase {
 	 *
 	 * @param string $gesture The gesture.
 	 *
-	 * @dataProvider gestures
-	 *
 	 * @return void
 	 */
+	#[DataProvider('gestures')]
 	public function testAnUnreadableCaseTypeIsIndeterminate(string $gesture): void {
 		$reads = 0;
 		try {

@@ -34,15 +34,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for ChecklistTemplateStore.
  *
- * @covers \OCA\Dossiq\Service\Checklist\ChecklistTemplateStore
- * @uses \OCA\Dossiq\Service\Inspection\InspectionTemplateMapper
- * @uses \OCA\Dossiq\Service\Inspection\TemplateIdentity
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Checklist\ChecklistTemplateStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionTemplateMapper::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\TemplateIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ChecklistTemplateStoreTest extends TestCase {
 
 	/**

@@ -144,20 +144,13 @@ class ZgwRulesDispatcher {
 		}
 
 		return match (true) {
-			$call->matches('zaken', 'create')
-				=> $this->zrcRules->rulesZakenCreate($call->body),
-			$call->matches('zaken', 'update')
-				=> $this->zrcRules->rulesZakenUpdate($call->body, $call->existingObject),
-			$call->matches('zaken', 'patch')
-				=> $this->zrcRules->rulesZakenPatch($call->body, $call->existingObject),
-			$call->matches('statussen', 'create')
-				=> $this->zrcRules->rulesStatussenCreate($call->body),
-			$call->matches('resultaten', 'create')
-				=> $this->zrcRules->rulesResultatenCreate($call->body),
-			$call->matches('rollen', 'create')
-				=> $this->zrcRules->rulesRollenCreate($call->body),
-			$call->matches('zaakeigenschappen', 'create')
-				=> $this->zrcRules->rulesZaakeigenschappenCreate($call->body),
+			$call->matches('zaken', 'create') => $this->zrcRules->rulesZakenCreate($call->body),
+			$call->matches('zaken', 'update') => $this->zrcRules->rulesZakenUpdate($call->body, $call->existingObject),
+			$call->matches('zaken', 'patch') => $this->zrcRules->rulesZakenPatch($call->body, $call->existingObject),
+			$call->matches('statussen', 'create') => $this->zrcRules->rulesStatussenCreate($call->body),
+			$call->matches('resultaten', 'create') => $this->zrcRules->rulesResultatenCreate($call->body),
+			$call->matches('rollen', 'create') => $this->zrcRules->rulesRollenCreate($call->body),
+			$call->matches('zaakeigenschappen', 'create') => $this->zrcRules->rulesZaakeigenschappenCreate($call->body),
 			default => $this->isValid(body: $call->body),
 		};
 	}//end dispatchZrc()

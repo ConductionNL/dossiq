@@ -113,6 +113,7 @@ Every dossiq route on these records SHALL also check access through `CaseAccessG
 - **AND** when a coordinator then runs the reconcile for X, R SHALL read it
 
 #### Scenario: A change of hands moves the grants on every record
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testAChangeOfHandsMovesTheGrantsOnEveryRecord and tests/Unit/Service/Access/ObjectReadGrantsTest.php::testAFormerReaderIsRevokedAndAGroupOrInheritedGrantIsLeftAlone (phpunit): the reconcile grants the new assignee read and update on every record and drops the former one, whose grant is revoked; OpenRegister's enforcement of those grants is not run here
 - **GIVEN** Woo case X with a search plan, two triage rules and a batch, and assignee `j.devries`
 - **WHEN** a coordinator sets the assignee to `a.smit` (REQ-WSA-005)
 - **THEN** `a.smit` SHALL read and update those records and `j.devries` SHALL read none of them

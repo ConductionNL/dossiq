@@ -16,13 +16,13 @@ Richt de workflow-engine van Dossiq in voor VTH (Vergunningen, Toezicht, Handhav
 | Schema | Doel |
 |--------|---------|
 | `inspectieChecklist` | Checklist per inspectiefase, op basis van een sjabloon |
-| `inspectieRapport` | Afgerond inspectierapport, gekoppeld aan een zaak |
+| `inspectionReport` | Afgerond inspectierapport, gekoppeld aan een zaak |
 | `handhavingsactie` | Record van een handhavingsactie (waarschuwing, dwangsom, bestuursdwang) |
 | `adviesAanvraag` | Adviesaanvraag aan interne of externe adviseurs |
 
 **Nieuwe configuratiesleutels** in `SettingsService`:
 - `inspectie_checklist_schema`: UUID van het schema inspectieChecklist
-- `inspectie_rapport_schema`: UUID van het schema inspectieRapport
+- `inspection_report_schema`: UUID van het schema inspectionReport
 - `handhavingsactie_schema`: UUID van het schema handhavingsactie
 - `advies_aanvraag_schema`: UUID van het schema adviesAanvraag
 - `lhsMatrix`: JSON-string van de 4×4-matrix van de Landelijke Handhavingsstrategie

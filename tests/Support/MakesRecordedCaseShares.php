@@ -129,6 +129,14 @@ trait MakesRecordedCaseShares {
 						$shown[$names[$index]] = is_object($value) ? ('<' . get_class($value) . '>') : $value;
 					}
 
+					if ($short === 'CaseLinkShares' && $method === 'store') {
+						// The record carries more than the share row; the golden file keeps the six fields.
+						$shown = array_intersect_key(
+							array_replace(array_flip(['caseId', 'label', 'createdBy', 'link', 'documents', 'extra']), $shown['record']),
+							array_flip(['caseId', 'label', 'createdBy', 'link', 'documents', 'extra'])
+						);
+					}
+
 					$this->calls[] = [$short . '.' . $method => $shown];
 					if ($answer instanceof Closure) {
 						return $answer($named);

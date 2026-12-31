@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Consultation;
 
+use OCA\Dossiq\Service\Advice\ConsultationTaskListing;
+use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\Consultation\ConsultationRepository;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
@@ -28,34 +30,45 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each query, its scope, and the answers without OpenRegister or configuration.
  *
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationRepository
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
- * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
- * @uses \OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaKeyReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\ConfigurationImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaKeyReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ConsultationRepositoryTest extends TestCase {
+
+	/**
+	 * The app config of the repository last built.
+	 *
+	 * @var IAppConfig|null
+	 */
+	private ?IAppConfig $appConfig = null;
 
 	/**
 	 * A repository over the given stand-in, or over no OpenRegister at all.
 	 *
 	 * @param array<string, string> $config App config values.
 	 */
-	private function repository(?FakeConsultationStore $objects, array $config = ['register' => '5', 'consultation_schema' => '7'], ?LoggerInterface $logger = null): ConsultationRepository {
+	private function repository(?FakeConsultationStore $objects, array $config = ['register' => '5', 'consultation_schema' => '7'], ?LoggerInterface $logger = null, ?ConsultationTaskReader $taskReader = null, ?ConsultationTaskListing $taskListing = null): ConsultationRepository {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturn($objects !== null);
 		$apps->method('isEnabledForUser')->willReturn($objects !== null);
 
 		$appConfig = $this->createMock(IAppConfig::class);
+		$this->appConfig = $appConfig;
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -66,7 +79,7 @@ class ConsultationRepositoryTest extends TestCase {
 
 		$logger ??= $this->createMock(LoggerInterface::class);
 
-		return new ConsultationRepository(new SettingsService($appConfig, $apps, $container, $logger), $logger);
+		return new ConsultationRepository(new SettingsService($appConfig, $apps, $container, $logger), $logger, $taskReader, null, $taskListing);
 	}
 
 	public function testTheConsultationsOfACaseAreSearchedInTheConfiguredScope(): void {
@@ -87,6 +100,22 @@ class ConsultationRepositoryTest extends TestCase {
 		$this->assertSame(['id' => 'a'], $repository->getConsultation('a'));
 		$this->assertSame(['id' => 'b'], $repository->getConsultation('b'));
 		$this->assertNull($repository->getConsultation('gone'));
+	}
+
+	public function testAConsultationWithoutARowIsReadFromItsTask(): void {
+		$reader = $this->createMock(ConsultationTaskReader::class);
+		$reader->expects($this->once())->method('consultationById')->with('t-1')->willReturn(['id' => 't-1', 'status' => 'open']);
+		$objects = new FakeConsultationStore(byId: []);
+
+		$this->assertSame(['id' => 't-1', 'status' => 'open'], $this->repository($objects, taskReader: $reader)->getConsultation('t-1'));
+	}
+
+	public function testARowAnswersBeforeItsTask(): void {
+		$reader = $this->createMock(ConsultationTaskReader::class);
+		$reader->expects($this->never())->method('consultationById');
+		$objects = new FakeConsultationStore(byId: ['a' => ['id' => 'a']]);
+
+		$this->assertSame(['id' => 'a'], $this->repository($objects, taskReader: $reader)->getConsultation('a'));
 	}
 
 	public function testOneConsultationIsReadPastTheCallersReadRules(): void {
@@ -168,6 +197,31 @@ class ConsultationRepositoryTest extends TestCase {
 		$this->assertSame(['late'], array_column($this->repository($objects)->getOverdueConsultations(), 'id'));
 	}
 
+	public function testOverdueIsReadFromTheTasksWhenTheTaskStoreAnswers(): void {
+		$listing = $this->createMock(ConsultationTaskListing::class);
+		$listing->method('waiting')->willReturn(
+			[
+				['id' => 'late-task', 'status' => 'open', 'latestResponseDate' => date('Y-m-d', strtotime('-3 days')) . 'T09:00:00+00:00'],
+				['id' => 'due-today', 'status' => 'in_handling', 'latestResponseDate' => date('Y-m-d') . 'T23:59:00+00:00'],
+				['id' => 'no-deadline', 'status' => 'open', 'latestResponseDate' => null],
+			]
+		);
+		$objects = new FakeConsultationStore([['id' => 'late-row', 'status' => 'open', 'latestResponseDate' => '2000-01-01']]);
+
+		$overdue = $this->repository($objects, taskListing: $listing)->getOverdueConsultations();
+
+		$this->assertSame(['late-task'], array_column($overdue, 'id'));
+		$this->assertSame([], $objects->calls, 'Under the task store no consultation row is read.');
+	}
+
+	public function testOverdueFallsBackToTheRowsWhenTheTaskStoreDoesNotAnswer(): void {
+		$listing = $this->createMock(ConsultationTaskListing::class);
+		$listing->method('waiting')->willReturn(null);
+		$objects = new FakeConsultationStore([['id' => 'late-row', 'status' => 'open', 'latestResponseDate' => '2000-01-01']]);
+
+		$this->assertSame(['late-row'], array_column($this->repository($objects, taskListing: $listing)->getOverdueConsultations(), 'id'));
+	}
+
 	public function testRecentKeepsTheRequestsCreatedWithinTheWindow(): void {
 		$objects = new FakeConsultationStore(
 			[
@@ -198,5 +252,15 @@ class ConsultationRepositoryTest extends TestCase {
 		$this->assertSame(['_limit' => 10000, '@self' => ['register' => 5, 'schema' => 7]], $objects->calls[0][1]);
 		$this->assertSame(['_rbac' => false], $objects->scopes[0]);
 		$this->assertSame($prefix.'0001', $this->repository($objects)->nextConsultationNumber(new FakeConsultationStore(), '5', '7'));
+	}
+
+	public function testTheNumberKeepsCountingWhenNoRowCarriesIt(): void {
+		// A consultation filed only as a task leaves no row: the kept counter holds the last number given out.
+		$year = date('Y');
+		$objects = new FakeConsultationStore([['consultationNumber' => 'ADV-' . $year . '-0003']]);
+		$repository = $this->repository($objects, ['register' => '5', 'consultation_schema' => '7', 'consultation_sequence_' . $year => '12']);
+		$this->appConfig->expects($this->once())->method('setValueString')->with('dossiq', 'consultation_sequence_' . $year, '13');
+
+		$this->assertSame('ADV-' . $year . '-0013', $repository->nextConsultationNumber($objects, '5', '7'));
 	}
 }

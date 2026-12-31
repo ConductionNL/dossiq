@@ -192,6 +192,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import { caseIdLoader } from '../../mixins/caseIdLoader.js'
 import {
 	acceptTakeover,
 	readChain,
@@ -212,13 +213,7 @@ export default {
 		NcTextField,
 	},
 
-	props: {
-		/** The case this panel belongs to, bound by CnTabsWidget. */
-		objectId: {
-			type: [String, Number],
-			default: '',
-		},
-	},
+	mixins: [caseIdLoader],
 
 	data() {
 		return {
@@ -238,41 +233,6 @@ export default {
 			/** The request whose reason field is open. */
 			keepingId: null,
 		}
-	},
-
-	computed: {
-		/**
-		 * The case this panel is about.
-		 *
-		 * @return {string} The case uuid, or the empty string.
-		 *
-		 * @spec openspec/specs/case-management/spec.md
-		 */
-		caseId() {
-			return String(this.objectId || this.$route?.params?.id || '')
-		},
-	},
-
-	watch: {
-		caseId: {
-			immediate: true,
-
-			/**
-			 * Read the chain of whichever case this panel is now about.
-			 *
-			 * `immediate`, and a watcher rather than `mounted()`, because the
-			 * tab host mounts this panel before the route has settled on some
-			 * paths: read once at mount and the id can still be empty, and the
-			 * panel would then draw "no recorded holdings" for a case whose
-			 * chain was never asked for.
-			 *
-			 * @return {void}
-			 * @spec openspec/specs/case-management/spec.md
-			 */
-			handler() {
-				this.load()
-			},
-		},
 	},
 
 	methods: {

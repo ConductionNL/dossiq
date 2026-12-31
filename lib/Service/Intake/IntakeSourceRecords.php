@@ -126,37 +126,55 @@ final class IntakeSourceRecords {
 	 */
 	public function syncPermitApplicationStatus(array $change): void {
 		try {
-			$requestSchema = $this->config(key: 'dso_vergunningaanvraag_schema');
-			if ($requestSchema === '') {
-				return;
-			}
-
-			$request = $this->findObjectAsArray(
-				objectService: $this->objectService,
-				register: 'dso',
-				schema: $requestSchema,
-				id: $change['requestRef']
-			);
-			if ($request === null) {
-				return;
-			}
-
-			$request['status'] = $change['newStatus'];
-			if ($change['besluitdatum'] !== null) {
-				$request['besluitdatum'] = $change['besluitdatum'];
-			}
-
-			$this->objectService->saveObject(
-				object: $request,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'dso', schema: $requestSchema))
-			);
+			$this->writePermitStatus(change: $change);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Dossiq DsoCaseService: could not sync vergunningaanvraag status: ' . $e->getMessage(),
 				['app' => AppIdentity::APP_ID, 'permitApplicationRef' => $change['requestRef']]
 			);
-		}//end try
+		}
 	}//end syncPermitApplicationStatus()
+
+	/**
+	 * Write the new status, and the decision date when given, onto the permit application.
+	 *
+	 * Nothing happens when no permit application schema is configured or the application is not found.
+	 *
+	 * @param array<string, string|null> $change The vergunningaanvraag UUID (requestRef), newStatus and the optional besluitdatum
+	 *
+	 * @return void
+	 */
+	private function writePermitStatus(array $change): void {
+		$requestSchema = $this->config(key: 'dso_vergunningaanvraag_schema');
+		if ($requestSchema === '') {
+			return;
+		}
+
+		$request = $this->findObjectAsArray(objectService: $this->objectService, register: 'dso', schema: $requestSchema, id: $change['requestRef']);
+		if ($request === null) {
+			return;
+		}
+
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: 'dso', schema: $requestSchema));
+		$this->objectService->saveObject(object: self::withStatus(request: $request, change: $change), options: $options);
+	}//end writePermitStatus()
+
+	/**
+	 * The permit application with its new status, and its decision date when given.
+	 *
+	 * @param array<string, mixed>       $request The permit application.
+	 * @param array<string, string|null> $change  The newStatus and the optional besluitdatum.
+	 *
+	 * @return array<string, mixed> The updated application.
+	 */
+	private static function withStatus(array $request, array $change): array {
+		$request['status'] = $change['newStatus'];
+		if ($change['besluitdatum'] !== null) {
+			$request['besluitdatum'] = $change['besluitdatum'];
+		}
+
+		return $request;
+	}//end withStatus()
 
 	/**
 	 * One of this app's config values.

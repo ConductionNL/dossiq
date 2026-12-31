@@ -35,6 +35,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,9 +43,8 @@ use RuntimeException;
 
 /**
  * Copy, Start and Plan follow-up behind their guards.
- *
- * @covers \OCA\Dossiq\Controller\CaseActionsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseActionsController::class)]
 class CaseActionsControllerTest extends TestCase {
 
 	/**
@@ -285,10 +285,10 @@ class CaseActionsControllerTest extends TestCase {
 		$this->guard->method('allowsHandle')->willReturn(true);
 		$seen = '';
 		$this->flowActions->method('plan')->willReturnCallback(
-			function (string $caseId, string $caseTypeId, string $date, string $title, string $uid) use (&$seen): array {
-				$seen = $uid;
+			function (array $request) use (&$seen): array {
+				$seen = $request['uid'];
 
-				return ['id' => 'flow-1', 'title' => $title, 'date' => $date, 'caseType' => $caseTypeId];
+				return ['id' => 'flow-1', 'title' => $request['title'], 'date' => $request['date'], 'caseType' => $request['caseTypeId']];
 			}
 		);
 

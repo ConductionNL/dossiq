@@ -41,24 +41,26 @@ use Psr\Log\AbstractLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for CaseRelationService.
  *
- * @covers \OCA\Dossiq\Service\CaseRelationService
- * @uses \OCA\Dossiq\Service\Relation\CaseHierarchyOverlapGuard
- * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
- * @uses \OCA\Dossiq\Service\Relation\CaseRelationLabels
- * @uses \OCA\Dossiq\Service\Relation\CaseRelationStore
- * @uses \OCA\Dossiq\Service\Relation\DeletedCaseLinks
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Notice\CaseActNotices
- * @uses \OCA\Dossiq\Service\Relation\RelationLabelRun
- * @uses \OCA\Dossiq\Service\Relation\SubjectLinkRule
- * @uses \OCA\Dossiq\Service\Cases\CaseMergeStore
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseRelationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\CaseHierarchyOverlapGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationCodec::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\DeletedCaseLinks::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notice\CaseActNotices::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\RelationLabelRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\SubjectLinkRule::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class CaseRelationServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

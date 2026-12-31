@@ -41,7 +41,7 @@ final class InspectorPortalContribution {
 	 */
 	private const COLLECTIONS = [
 		'inspectieRapporten' => [
-			'schema' => 'inspectieRapport',
+			'schema' => 'inspectionReport',
 			'label' => 'Mijn inspecties',
 			'fields' => [
 				'case',
@@ -107,7 +107,7 @@ final class InspectorPortalContribution {
 	 * `templateSnapshot`, raw per-item `responses`, `photos` blobs — are
 	 * dropped):
 	 *
-	 *  - `inspectieRapporten` (`inspectieRapport`, scope `assignedInspectorRef`)
+	 *  - `inspectieRapporten` (`inspectionReport`, scope `assignedInspectorRef`)
 	 *    — the inspector's assigned/completed inspection reports.
 	 *  - `checklistRuns` (`inspectionChecklistRun`, scope `assignedInspectorRef`)
 	 *    — their checklist runs and lifecycle/result state.

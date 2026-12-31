@@ -32,16 +32,18 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the case e-mail repository.
  *
- * @covers \OCA\Dossiq\Service\Email\CaseEmailRepository
- *
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseEmailRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseEmailRepositoryTest extends TestCase {
 
 	/**
@@ -229,8 +231,8 @@ class CaseEmailRepositoryTest extends TestCase {
 	}//end testAnEmptyCaseGivesNoVariables()
 
 	public function testASentOrReceivedMessageGetsAnIdAndIsNotCopied(): void {
-		$sent = $this->repository()->recordSentEmail(caseId: 'case-1', fromAddress: 'zaken@gemeente.nl', to: 'jan@example.nl', subject: 'Ontvangst', body: 'Beste Jan');
-		$received = $this->repository()->recordReceivedEmail(caseId: 'case-1', from: 'jan@example.nl', recipient: 'zaken@gemeente.nl', subject: 'Re: Ontvangst', body: 'Dank', inReplyTo: $sent);
+		$sent = $this->repository()->recordSentEmail(mail: ['caseId' => 'case-1', 'fromAddress' => 'zaken@gemeente.nl', 'to' => 'jan@example.nl', 'subject' => 'Ontvangst', 'body' => 'Beste Jan']);
+		$received = $this->repository()->recordReceivedEmail(email: ['caseId' => 'case-1', 'from' => 'jan@example.nl', 'recipient' => 'zaken@gemeente.nl', 'subject' => 'Re: Ontvangst', 'body' => 'Dank', 'inReplyTo' => $sent]);
 
 		$this->assertMatchesRegularExpression('/^msg-[0-9a-f]+$/', $sent);
 		$this->assertMatchesRegularExpression('/^msg-[0-9a-f]+$/', $received);
@@ -241,10 +243,10 @@ class CaseEmailRepositoryTest extends TestCase {
 	public function testWithoutAMessageSchemaOrOpenRegisterAnIdIsStillGivenButNothingIsWritten(): void {
 		$withoutSchema = $this->repository(config: ['email_message_schema' => '']);
 
-		$sent = $withoutSchema->recordSentEmail(caseId: 'c', fromAddress: 'a', to: 'b', subject: 's', body: 'b');
-		$received = $withoutSchema->recordReceivedEmail(caseId: 'c', from: 'a', recipient: 'b', subject: 's', body: 'b', inReplyTo: '');
-		$offline = $this->repository(withObjects: false)->recordSentEmail(caseId: 'c', fromAddress: 'a', to: 'b', subject: 's', body: 'b');
-		$offlineIn = $this->repository(withObjects: false)->recordReceivedEmail(caseId: 'c', from: 'a', recipient: 'b', subject: 's', body: 'b', inReplyTo: '');
+		$sent = $withoutSchema->recordSentEmail(mail: ['caseId' => 'c', 'fromAddress' => 'a', 'to' => 'b', 'subject' => 's', 'body' => 'b']);
+		$received = $withoutSchema->recordReceivedEmail(email: ['caseId' => 'c', 'from' => 'a', 'recipient' => 'b', 'subject' => 's', 'body' => 'b', 'inReplyTo' => '']);
+		$offline = $this->repository(withObjects: false)->recordSentEmail(mail: ['caseId' => 'c', 'fromAddress' => 'a', 'to' => 'b', 'subject' => 's', 'body' => 'b']);
+		$offlineIn = $this->repository(withObjects: false)->recordReceivedEmail(email: ['caseId' => 'c', 'from' => 'a', 'recipient' => 'b', 'subject' => 's', 'body' => 'b', 'inReplyTo' => '']);
 
 		$this->assertSame([], $this->objects->saved);
 		foreach ([$sent, $received, $offline, $offlineIn] as $id) {

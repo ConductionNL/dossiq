@@ -4,7 +4,7 @@
             "getConfigValue": "register"
         },
         {
-            "getConfigValue": "advies_aanvraag_schema"
+            "getConfigValue": "advice_request_record_schema"
         },
         {
             "saveObject": {
@@ -19,13 +19,13 @@
                     "questions": "Is de kap nodig?"
                 },
                 "register": "dossiq",
-                "schema": "adviesAanvraag",
+                "schema": "adviceRequestRecord",
                 "uuid": null
             }
         },
         {
             "raiseAdviceDecision": {
-                "subjectSchema": "adviesAanvraag",
+                "subjectSchema": "adviceRequestRecord",
                 "subjectId": "advice-2",
                 "payload": {
                     "subjectRegister": "dossiq",
@@ -37,7 +37,7 @@
             }
         },
         {
-            "getConfigValue": "advies_aanvraag_schema"
+            "getConfigValue": "advice_request_record_schema"
         },
         {
             "saveObject": {
@@ -46,7 +46,7 @@
                     "decisionRef": "decision-9"
                 },
                 "register": "dossiq",
-                "schema": "adviesAanvraag",
+                "schema": "adviceRequestRecord",
                 "uuid": "advice-2"
             }
         },

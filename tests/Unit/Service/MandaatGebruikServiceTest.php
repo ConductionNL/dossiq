@@ -28,16 +28,19 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every use of a mandate is logged as a row, the rows of a case or a mandate
  * are read back, a mandate's rows can be narrowed to a date range, and an
  * unconfigured or failing store never breaks the decision.
  *
- * @covers \OCA\Dossiq\Service\MandaatGebruikService
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\MandaatGebruikService::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MandaatGebruikServiceTest extends TestCase {
 
 	/**
@@ -166,8 +169,7 @@ class MandaatGebruikServiceTest extends TestCase {
 			decisionId: 'dec-1',
 			mandateId: 'man-1',
 			userId: 'alice',
-			roleSnapshot: ['role' => 'behandelaar'],
-			conditionsApplied: ['max' => 5000]
+			snapshots: ['roleSnapshot' => ['role' => 'behandelaar'], 'conditionsApplied' => ['max' => 5000]]
 		);
 
 		$this->assertSame(['id' => 'mg-1'], $result);

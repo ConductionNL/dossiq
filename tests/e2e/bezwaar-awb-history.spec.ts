@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -158,7 +158,7 @@ test.describe('The advice request History tab shows the bezwaar entries', () => 
 			// so one is recorded before the case is purged with the run. It
 			// goes with the proceeding (`bezwaar` cascades on delete).
 			if (bezwaar !== '') {
-				const decided = await admin.post(`${OBJECTS}/bezwaarDecision`, {
+				const decided = await admin.post(`${OBJECTS}/objectionDecision`, {
 					data: {
 						bezwaar,
 						dispositionType: 'dismissed',

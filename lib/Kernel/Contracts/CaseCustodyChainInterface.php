@@ -44,12 +44,11 @@ interface CaseCustodyChainInterface {
 	 * rather than from the moment the backfill ran: a chain that begins when
 	 * somebody remembered to write it is a chain with a hole at the front.
 	 *
-	 * @param string $caseId           The case.
-	 * @param string $organisationUnit The unit that has held it since the start.
-	 * @param string $handler          The person on the seat, or an empty string.
-	 * @param string $from             The moment the holding began, in ISO 8601.
-	 * @param string $reason           Why this holding exists.
-	 * @param string $movedBy          Who is credited with it.
+	 * @param string                $caseId The case.
+	 * @param array<string, string> $holder The unit that has held it since the start as `organisationUnit`,
+	 *                                      and the person on the seat (or an empty string) as `handler`.
+	 * @param array<string, string> $credit The moment the holding began in ISO 8601 as `from`, why this holding
+	 *                                      exists as `reason`, and who is credited with it as `movedBy`.
 	 *
 	 * @return array<string, mixed>|null The holding, or null when one was already open.
 	 *
@@ -57,14 +56,7 @@ interface CaseCustodyChainInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
-	public function begin(
-		string $caseId,
-		string $organisationUnit,
-		string $handler,
-		string $from,
-		string $reason,
-		string $movedBy,
-	): ?array;
+	public function begin(string $caseId, array $holder, array $credit): ?array;
 
 	/**
 	 * Every holding of a case, oldest first.

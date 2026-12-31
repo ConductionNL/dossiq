@@ -123,13 +123,21 @@ class PersonalQueueService implements PersonalQueueServiceInterface {
 			$this->logger->warning(
 				'Dossiq: the queue source ' . $source->name() . ' could not be read: ' . $e->getMessage()
 			);
-			$run->unavailable[] = [
-				'source' => $source->name(),
-				'label' => $source->label(),
-				'reason' => $e->getMessage(),
-			];
+			$run->unavailable[] = self::unavailableEntry(source: $source, reason: $e->getMessage());
 		}
 	}//end readSource()
+
+	/**
+	 * How a source that could not be read is listed.
+	 *
+	 * @param QueueSource $source The source.
+	 * @param string      $reason Why it could not be read.
+	 *
+	 * @return array{source: string, label: string, reason: string} The entry.
+	 */
+	private static function unavailableEntry(QueueSource $source, string $reason): array {
+		return ['source' => $source->name(), 'label' => $source->label(), 'reason' => $reason];
+	}//end unavailableEntry()
 
 	/**
 	 * Add the source's items that still stand for this person.
@@ -228,20 +236,31 @@ class PersonalQueueService implements PersonalQueueServiceInterface {
 
 		foreach ($items as $item) {
 			$key = $this->groupKeyOf(item: $item, groupBy: $groupBy);
-			if (isset($groups[$key]) === false) {
-				$groups[$key] = [
-					'key' => $key,
-					'label' => ($closings[$key]['label'] ?? $key),
-					'closesWhen' => ($closings[$key]['closesWhen'] ?? ''),
-					'items' => [],
-				];
-			}
-
+			$groups[$key] = ($groups[$key] ?? self::emptyGroup(key: $key, closings: $closings));
 			$groups[$key]['items'][] = $item;
 		}
 
 		return array_values($groups);
 	}//end group()
+
+	/**
+	 * A group with no items yet, labelled by its source's closing condition when known.
+	 *
+	 * @param string                               $key      The group key.
+	 * @param array<string, array<string, string>> $closings Source name to its label and closing sentence.
+	 *
+	 * @return array<string, mixed> The group.
+	 *
+	 * @spec openspec/specs/my-work/spec.md
+	 */
+	private static function emptyGroup(string $key, array $closings): array {
+		return [
+			'key' => $key,
+			'label' => ($closings[$key]['label'] ?? $key),
+			'closesWhen' => ($closings[$key]['closesWhen'] ?? ''),
+			'items' => [],
+		];
+	}//end emptyGroup()
 
 	/**
 	 * Which group one item lands in.

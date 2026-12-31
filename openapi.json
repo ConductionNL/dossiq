@@ -16152,6 +16152,129 @@
                 }
             }
         },
+        "/consultations/{id}/acknowledge-negative-advice": {
+            "post": {
+                "operationId": "negative-advice-acknowledge",
+                "summary": "Acknowledge a negative advice",
+                "description": "A case worker takes note of a negative advice, which releases the case it held. Records who and when. Refused when the request holds no unacknowledged negative advice. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "consultation"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The consultation UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/negative-advice": {
+            "get": {
+                "operationId": "negative-advice-on-case",
+                "summary": "Negative advice waiting on a case",
+                "description": "The count of requests on the case holding a negative advice nobody has taken note of, and the advisory bodies that gave it (`advisors`, empty when nothing waits). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "consultation"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/negative-advice/acknowledge": {
+            "post": {
+                "operationId": "negative-advice-acknowledge-on-case",
+                "summary": "Acknowledge the negative advice on a case",
+                "description": "A case worker takes note of every negative advice waiting on the case, which releases the case. Records who and when on each request. Refused when none waits. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "consultation"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/consultations/{id}/advice": {
             "post": {
                 "operationId": "consultation-link-collect-advice",
@@ -27706,815 +27829,6 @@
                 }
             }
         },
-        "/termijn/calendar": {
-            "get": {
-                "operationId": "termijn-definitie-calendar-legacy-path",
-                "summary": "calendar() on its old address",
-                "description": "calendar() on its old address. Deprecated alias of /api/deadlines/calendar; remove after the next major. Needs an administrator, or a user the matching admin setting is delegated to.",
-                "tags": [
-                    "termijn-definitie"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            }
-        },
-        "/termijn/dashboard/kpi": {
-            "get": {
-                "operationId": "deadline-reporting-dashboard-legacy-path",
-                "summary": "dashboard() on its old address",
-                "description": "dashboard() on its old address. Deprecated alias of /api/deadlines/dashboard/kpi; remove after the next major. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "deadline-reporting"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/definities": {
-            "get": {
-                "operationId": "termijn-definitie-index-legacy-path",
-                "summary": "index() on its old address",
-                "description": "index() on its old address. Deprecated alias of GET /api/deadlines/definitions; remove after the next major. Needs an administrator, or a user the matching admin setting is delegated to.",
-                "tags": [
-                    "termijn-definitie"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            },
-            "post": {
-                "operationId": "termijn-definitie-create-legacy-path",
-                "summary": "create() on its old address",
-                "description": "create() on its old address. Deprecated alias of POST /api/deadlines/definitions; remove after the next major. Needs an administrator, or a user the matching admin setting is delegated to.",
-                "tags": [
-                    "termijn-definitie"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            }
-        },
-        "/termijn/definities/{id}": {
-            "patch": {
-                "operationId": "termijn-definitie-update-legacy-path",
-                "summary": "update() on its old address",
-                "description": "update() on its old address. Deprecated alias of PATCH /api/deadlines/definitions/{id}; remove after the next major. Needs an administrator, or a user the matching admin setting is delegated to.",
-                "tags": [
-                    "termijn-definitie"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "The definition id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            }
-        },
-        "/termijn/dwangsom/{id}": {
-            "get": {
-                "operationId": "accruing-amount-show-legacy-path",
-                "summary": "Deprecated alias of /api/accruing-amounts/{id}, kept for clients of the old URL",
-                "description": "Deprecated alias of /api/accruing-amounts/{id}, kept for clients of the old URL. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "accruing-amount"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/dwangsom/{id}/beschikking": {
-            "post": {
-                "operationId": "accruing-amount-settle-legacy-path",
-                "summary": "Deprecated alias of /api/accruing-amounts/{id}/settle, kept for clients of the old URL",
-                "description": "Deprecated alias of /api/accruing-amounts/{id}/settle, kept for clients of the old URL. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "accruing-amount"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/dwangsom/{id}/bezwaar": {
-            "post": {
-                "operationId": "accruing-amount-objection-legacy-path",
-                "summary": "Deprecated alias of /api/accruing-amounts/{id}/objection, kept for clients of the old URL",
-                "description": "Deprecated alias of /api/accruing-amounts/{id}/objection, kept for clients of the old URL. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "accruing-amount"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/dwangsom/{id}/bezwaar/heroverweging": {
-            "post": {
-                "operationId": "accruing-amount-reconsider-legacy-path",
-                "summary": "Deprecated alias of /api/accruing-amounts/{id}/objection/reconsider, kept for clients of the old URL",
-                "description": "Deprecated alias of /api/accruing-amounts/{id}/objection/reconsider, kept for clients of the old URL. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "accruing-amount"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/dwangsom/{id}/uitbetaling": {
-            "post": {
-                "operationId": "payout-prepare-legacy-path",
-                "summary": "Deprecated alias of /api/accruing-amounts/{id}/payout, kept for clients of the old URL",
-                "description": "Deprecated alias of /api/accruing-amounts/{id}/payout, kept for clients of the old URL. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "payout"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/ingebrekestellingen": {
-            "post": {
-                "operationId": "accrual-notice-register-legacy-path",
-                "summary": "Deprecated alias of /api/notices-of-default, kept for clients of the old URL",
-                "description": "Deprecated alias of /api/notices-of-default, kept for clients of the old URL. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "accrual-notice"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/ingebrekestellingen/{id}": {
-            "get": {
-                "operationId": "accrual-notice-show-legacy-path",
-                "summary": "Deprecated alias of /api/notices-of-default/{id}, kept for clients of the old URL",
-                "description": "Deprecated alias of /api/notices-of-default/{id}, kept for clients of the old URL. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "accrual-notice"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/instances": {
-            "post": {
-                "operationId": "deadline-instance-legacy-path-create",
-                "summary": "TermijnController::create() on its old address",
-                "description": "TermijnController::create() on its old address. Deprecated alias of POST /api/deadlines/instances; remove after the next major. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "deadline-instance-legacy-path"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/instances/{id}": {
-            "get": {
-                "operationId": "deadline-instance-legacy-path-show",
-                "summary": "TermijnController::show() on its old address",
-                "description": "TermijnController::show() on its old address. Deprecated alias of GET /api/deadlines/instances/{id}; remove after the next major. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "deadline-instance-legacy-path"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Instance id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/instances/{id}/hervat": {
-            "post": {
-                "operationId": "deadline-instance-legacy-path-hervat",
-                "summary": "TermijnController::hervat() on its old address",
-                "description": "TermijnController::hervat() on its old address. Deprecated alias of /api/deadlines/instances/{id}/resume; remove after the next major. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "deadline-instance-legacy-path"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Instance id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/instances/{id}/pauze": {
-            "post": {
-                "operationId": "deadline-instance-legacy-path-pauze",
-                "summary": "TermijnController::pauze() on its old address",
-                "description": "TermijnController::pauze() on its old address. Deprecated alias of /api/deadlines/instances/{id}/pause; remove after the next major. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "deadline-instance-legacy-path"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Instance id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/instances/{id}/verleng": {
-            "post": {
-                "operationId": "deadline-instance-legacy-path-verleng",
-                "summary": "TermijnController::verleng() on its old address",
-                "description": "TermijnController::verleng() on its old address. Deprecated alias of /api/deadlines/instances/{id}/extend; remove after the next major. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "deadline-instance-legacy-path"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Instance id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/instances/{id}/voltooi": {
-            "post": {
-                "operationId": "deadline-instance-legacy-path-voltooi",
-                "summary": "TermijnController::voltooi() on its old address",
-                "description": "TermijnController::voltooi() on its old address. Deprecated alias of /api/deadlines/instances/{id}/complete; remove after the next major. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "deadline-instance-legacy-path"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Instance id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/reports/eerste-reactie": {
-            "get": {
-                "operationId": "deadline-reporting-first-response-report-legacy-path",
-                "summary": "firstResponseReport() on its old address",
-                "description": "firstResponseReport() on its old address. Deprecated alias of /api/deadlines/reports/first-response; remove after the next major. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "deadline-reporting"
-                ],
-                "parameters": [
-                    {
-                        "name": "caseType",
-                        "in": "query",
-                        "required": false,
-                        "description": "Optional case type filter.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "organisation",
-                        "in": "query",
-                        "required": false,
-                        "description": "Optional organisation filter.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/reports/jaarrekening": {
-            "get": {
-                "operationId": "deadline-reporting-annual-statement-legacy-path",
-                "summary": "annualStatement() on its old address",
-                "description": "annualStatement() on its old address. Deprecated alias of /api/deadlines/reports/annual; remove after the next major. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "deadline-reporting"
-                ],
-                "parameters": [
-                    {
-                        "name": "year",
-                        "in": "query",
-                        "required": false,
-                        "description": "Year.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/reports/kwartaal": {
-            "get": {
-                "operationId": "deadline-reporting-quarterly-report-legacy-path",
-                "summary": "quarterlyReport() on its old address",
-                "description": "quarterlyReport() on its old address. Deprecated alias of /api/deadlines/reports/quarterly; remove after the next major. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "deadline-reporting"
-                ],
-                "parameters": [
-                    {
-                        "name": "period",
-                        "in": "query",
-                        "required": false,
-                        "description": "Period (YYYY-Qn).",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "department",
-                        "in": "query",
-                        "required": false,
-                        "description": "Optional department filter.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/termijn/reports/open-workload-age": {
-            "get": {
-                "operationId": "case-terms-workload-age-legacy-path",
-                "summary": "workloadAge() on its old address",
-                "description": "workloadAge() on its old address. Deprecated alias of /api/deadlines/reports/open-workload-age; remove after the next major. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "case-terms"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
         "/transfers": {
             "post": {
                 "operationId": "case-sharing-initiate-transfer",
@@ -28692,302 +28006,6 @@
                 }
             }
         },
-        "/vth/cases/{id}/advice-requests": {
-            "post": {
-                "operationId": "advice-create-for-case-legacy-path",
-                "summary": "createForCase() on its old address",
-                "description": "createForCase() on its old address. Deprecated alias of POST /api/cases/{id}/advice-requests; remove after the next release. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "advice"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "UUID of the case.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            },
-            "get": {
-                "operationId": "advice-get-for-case-legacy-path",
-                "summary": "getForCase() on its old address",
-                "description": "getForCase() on its old address. Deprecated alias of GET /api/cases/{id}/advice-requests; remove after the next release. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "advice"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "UUID of the case.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/vth/cases/{id}/inspection-result": {
-            "post": {
-                "operationId": "task-checklist-submit-legacy-path",
-                "summary": "submit() on its old address",
-                "description": "submit() on its old address. Deprecated alias of POST /api/cases/{id}/checklist-results; remove after the next major. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "task-checklist"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "UUID of the case.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/vth/cases/{id}/inspection-results": {
-            "get": {
-                "operationId": "task-checklist-runs-legacy-path",
-                "summary": "runs() on its old address",
-                "description": "runs() on its old address. Deprecated alias of GET /api/cases/{id}/checklist-results; remove after the next major. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "task-checklist"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "UUID of the case.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/vth/checklists": {
-            "get": {
-                "operationId": "checklist-template-index-legacy-path",
-                "summary": "index() on its old address",
-                "description": "index() on its old address. Deprecated alias of GET /api/checklists; remove after the next major. Needs an administrator, or a user the matching admin setting is delegated to.",
-                "tags": [
-                    "checklist-template"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            },
-            "post": {
-                "operationId": "checklist-template-create-legacy-path",
-                "summary": "create() on its old address",
-                "description": "create() on its old address. Deprecated alias of POST /api/checklists; remove after the next major. Needs an administrator, or a user the matching admin setting is delegated to.",
-                "tags": [
-                    "checklist-template"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            }
-        },
-        "/vth/checklists/{id}": {
-            "put": {
-                "operationId": "checklist-template-update-legacy-path",
-                "summary": "update() on its old address",
-                "description": "update() on its old address. Deprecated alias of PUT /api/checklists/{id}; remove after the next major. Needs an administrator, or a user the matching admin setting is delegated to.",
-                "tags": [
-                    "checklist-template"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "UUID of the checklist to update.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            },
-            "delete": {
-                "operationId": "checklist-template-destroy-legacy-path",
-                "summary": "destroy() on its old address",
-                "description": "destroy() on its old address. Deprecated alias of DELETE /api/checklists/{id}; remove after the next major. Needs an administrator, or a user the matching admin setting is delegated to.",
-                "tags": [
-                    "checklist-template"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "UUID of the checklist to delete.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            }
-        },
         "/vth/lhs/lookup": {
             "get": {
                 "operationId": "lhs-lookup",
@@ -29027,40 +28045,6 @@
                         "content": {
                             "application/json": {
                                 "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/woo/reports/throughput": {
-            "get": {
-                "operationId": "woo-report-throughput-legacy-path",
-                "summary": "throughput() on its old address",
-                "description": "throughput() on its old address. Deprecated alias of /api/document-review/reports/throughput; remove after the next major. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "woo-report"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            },
-                            "application/octet-stream": {
-                                "schema": {
-                                    "type": "string",
-                                    "format": "binary"
-                                }
                             }
                         }
                     },

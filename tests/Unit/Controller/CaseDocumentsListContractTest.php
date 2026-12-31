@@ -43,6 +43,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Service\CaseDocuments\BulkDocumentActions;
@@ -50,11 +52,10 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentApprovalClearance;
 
 /**
  * Wire-contract tests for CaseDocumentsController::listDossier().
- *
- * @covers \OCA\Dossiq\Controller\CaseDocumentsController
- * @uses \OCA\Dossiq\Service\CaseDocuments\BulkDocumentActions
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentWriteGate
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\BulkDocumentActions::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentWriteGate::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentsController::class)]
 class CaseDocumentsListContractTest extends TestCase {
 
 	/**

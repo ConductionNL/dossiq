@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -48,7 +48,7 @@ export const FOLDER_LISTS = { caseType: ['dossiq', 'caseType'] }
  *
  * @spec openspec/specs/case-management/spec.md
  * @param {object} lib The library module.
- * @return {{inFlight: Function, share: Function}|null} The helpers.
+ * @return {{inFlight: (function(): boolean), share: (function(string, object): object)}|null} The helpers.
  */
 export function sharingOf(lib = library) {
 	return lib

@@ -112,15 +112,31 @@ class CooperationRequestActions {
 			initiator: $this->initiator(case: $case),
 		);
 
+		$this->recordRequested(caseId: $caseId, requested: $requested);
+
+		return $started;
+	}//end startSamenwerking()
+
+	/**
+	 * Record on the case history that collaboration was requested through the DSO.
+	 *
+	 * @param string $caseId    The case.
+	 * @param string $requested The requested competent authority.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
+	 */
+	private function recordRequested(string $caseId, string $requested): void {
 		$this->timeline?->record(
 			caseId: $caseId,
 			kind: TimelineKindsInterface::MESSAGE,
 			message: 'Collaboration requested through the DSO from ' . $requested,
-			fields: ['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Collaboration requested', 'counterpart' => $requested],
+			options: [
+				'fields' => ['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Collaboration requested', 'counterpart' => $requested],
+			],
 		);
-
-		return $started;
-	}//end startSamenwerking()
+	}//end recordRequested()
 
 	/**
 	 * The competent authority that starts the collaboration: the one the case names, else the handler's organisation.

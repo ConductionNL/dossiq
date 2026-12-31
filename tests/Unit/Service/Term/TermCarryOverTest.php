@@ -22,18 +22,19 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Service\Term\TermCarryOver;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Term\TermCarryOver
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Term\CarriedTerm
- */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermCarryOver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CarriedTerm::class)]
 class TermCarryOverTest extends TestCase {
 
 	use MakesCaseDateNormaliser;
@@ -157,7 +158,7 @@ class TermCarryOverTest extends TestCase {
 			->willReturn('carried-timer');
 		$this->timers->expects(self::never())->method('suspendBeslistermijn');
 		$this->terms->expects(self::once())->method('recordEvent')
-			->with('term-1', 'verdaging', 'Basis 1', 'Zienswijzen', 14);
+			->with(TermEventArgs::starting('term-1', 'verdaging', 'Basis 1', 'Zienswijzen', 14));
 
 		$mapped = $this->mapped(open: true, suspended: false, deadline: '2026-04-06', extensions: 1);
 		$mapped['extensionReason'] = 'Zienswijzen';

@@ -17,6 +17,7 @@ SHALL put a status that names a phase under that phase, adding the days of the s
 status that names none under its own name. When a case type uses phases, its final statuses SHALL be no column.
 
 #### Scenario: Woo-verzoek
+@e2e exclude covered by tests/Unit/Settings/ShippedStatusPhasesTest.php::testWooVerzoekDocumentStatusesShareThePhaseBeoordeling and tests/Unit/Service/ProcessMining/DwellTimeAnalyzerTest.php::testAStatusCarriesItsPhase (phpunit)
 
 - **GIVEN** Woo-verzoek's statuses Zoeken documenten, Beoordelen documenten and Lakken name the phase Beoordeling
 - **THEN** the matrix has one Beoordeling cell for Woo-verzoek holding their days together, and no Afgehandeld column
@@ -28,6 +29,7 @@ reintegration plan in progress, follow-up, a compliance period, collection) SHAL
 statuses still name no phase.
 
 #### Scenario: Bijstandsaanvraag
+@e2e exclude covered by tests/Unit/Settings/ShippedStatusPhasesTest.php::testBijstandsaanvraagRunningStatusesAreUitvoering (phpunit)
 
 - **GIVEN** Bijstandsaanvraag's statuses Bijstand loopt and Re-integratie loopt name the phase Uitvoering
 - **THEN** the matrix has one Uitvoering cell for Bijstandsaanvraag after Besluit, holding their days together

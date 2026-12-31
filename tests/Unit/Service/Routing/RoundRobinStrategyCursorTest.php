@@ -19,14 +19,15 @@ use OCA\Dossiq\Service\Routing\Strategy\RoundRobinStrategy;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the round-robin cursor.
  *
- * @covers \OCA\Dossiq\Service\Routing\Strategy\RoundRobinStrategy
- *
- * @uses \OCA\Dossiq\Service\Routing\PoolMembership
  */
+#[CoversClass(\OCA\Dossiq\Service\Routing\Strategy\RoundRobinStrategy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\PoolMembership::class)]
 class RoundRobinStrategyCursorTest extends TestCase {
 
 	/**

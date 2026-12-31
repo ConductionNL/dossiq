@@ -26,11 +26,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\ShillinqIntegrationService
- * @uses \OCA\Dossiq\Service\InvoiceMonth
- */
+#[CoversClass(\OCA\Dossiq\Service\ShillinqIntegrationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\InvoiceMonth::class)]
 class ShillinqIntegrationServiceTest extends TestCase {
 	/** @var IEventDispatcher&MockObject */
 	private IEventDispatcher&MockObject $dispatcher;

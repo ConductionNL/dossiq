@@ -80,6 +80,18 @@ class HouseStyleSource {
 		}
 
 		$name = trim($this->config->getAppValue('theming', 'name', ''));
+
+		return ['name' => $name, 'primary' => $this->primary(), 'logo' => $this->logo()];
+	}//end current()
+
+	/**
+	 * The theming primary colour as six upper-case hex digits, '' when it is unset or not a colour.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-starting-document-can-follow-the-organisations-house-style
+	 */
+	private function primary(): string {
 		$colour = $this->config->getAppValue('theming', 'primary_color', '');
 		if ($colour === '') {
 			$colour = $this->config->getAppValue('theming', 'color', '');
@@ -87,11 +99,11 @@ class HouseStyleSource {
 
 		$primary = strtoupper(ltrim(trim($colour), '#'));
 		if (preg_match('/^[0-9A-F]{6}$/', $primary) !== 1) {
-			$primary = '';
+			return '';
 		}
 
-		return ['name' => $name, 'primary' => $primary, 'logo' => $this->logo()];
-	}//end current()
+		return $primary;
+	}//end primary()
 
 	/**
 	 * The uploaded theming logo when it is a PNG, else ''.
@@ -104,27 +116,54 @@ class HouseStyleSource {
 		}
 
 		try {
-			$root = $this->appDataFactory->get('theming');
-			// Nextcloud 28 and later keep the images under global/; earlier ones at the top.
-			foreach ([['global', 'images'], ['images']] as $path) {
-				try {
-					$folder = $root->getFolder($path[0]);
-					if (isset($path[1]) === true) {
-						$folder = $folder->getFolder($path[1]);
-					}
-				} catch (Throwable) {
-					continue;
-				}
-
-				$bytes = $folder->getFile('logo')->getContent();
-				if (str_starts_with($bytes, "\x89PNG") === true) {
-					return $bytes;
-				}
-			}
+			return self::pngLogoIn(root: $this->appDataFactory->get('theming'));
 		} catch (Throwable) {
 			return '';
 		}
+	}//end logo()
+
+	/**
+	 * The logo file's bytes from the first images folder that has one, when it is a PNG, else ''.
+	 *
+	 * Nextcloud 28 and later keep the images under global/; earlier ones at the top.
+	 *
+	 * @param object $root The theming app data folder.
+	 *
+	 * @return string
+	 */
+	private static function pngLogoIn(object $root): string {
+		foreach ([['global', 'images'], ['images']] as $path) {
+			try {
+				$folder = self::folderAt(root: $root, path: $path);
+			} catch (Throwable) {
+				continue;
+			}
+
+			$bytes = $folder->getFile('logo')->getContent();
+			if (str_starts_with($bytes, "\x89PNG") === true) {
+				return $bytes;
+			}
+		}
 
 		return '';
-	}//end logo()
+	}//end pngLogoIn()
+
+	/**
+	 * The folder at a path of one or two names under the root.
+	 *
+	 * @param object             $root The theming app data folder.
+	 * @param array<int, string> $path The folder names.
+	 *
+	 * @return object The folder.
+	 *
+	 * @throws Throwable When a folder on the path is missing.
+	 */
+	private static function folderAt(object $root, array $path): object {
+		$folder = $root->getFolder($path[0]);
+		if (isset($path[1]) === true) {
+			$folder = $folder->getFolder($path[1]);
+		}
+
+		return $folder;
+	}//end folderAt()
 }//end class

@@ -31,6 +31,8 @@ use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The ZGW route table, the default mappings and the mapping key inventory
@@ -47,19 +49,18 @@ use Psr\Log\LoggerInterface;
  * while the repair step writes `zaak` and `verzending`. The whole ZRC zaken
  * surface was dark, and with it every VNG contract assertion that needs a zaak.
  *
- * @covers \OCA\Dossiq\Service\ZgwService
- *
  * The other two lists this test holds together are DECLARED, not covered.
  * `phpunit.xml` sets `failOnRisky="true"`, so a test that executes a class it
  * has not named exits 1 on an otherwise green suite: 3931 tests, 0 failures,
  * "OK, but there were issues", exit code 1. That reads as a broken test matrix
  * and is a missing annotation.
  *
- * @uses \OCA\Dossiq\Repair\LoadDefaultZgwMappings
- * @uses \OCA\Dossiq\Service\ZgwMappingService
- * @uses \OCA\Dossiq\Repair\Support\ZgwDefaultMappings
- * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
+#[UsesClass(\OCA\Dossiq\Repair\LoadDefaultZgwMappings::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwMappingService::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwDefaultMappings::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
 class ZgwResourceMapConsistencyTest extends TestCase {
 
 	/**

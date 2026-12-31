@@ -12,6 +12,7 @@ Verifies the full termijn/dwangsom lifecycle end-to-end across the five canonica
 The system SHALL verify the full termijn/dwangsom lifecycle end-to-end across the five canonical case paths.
 
 #### Scenario: Five lifecycle scenarios pass end-to-end
+@e2e exclude covered in part by tests/Unit/Service/DeadlineMonitoringEndToEndTest.php::testScenario1NormalCase, ::testScenario2PauseCase, ::testScenario3ExtensionCase, ::testScenario4OverschrijdingAndDwangsom and ::testScenario5Bezwaar (phpunit): each asserts the status transitions and the dwangsom scenario asserts the amounts, the tariff stop and the payment status; the notifications and event emissions are not asserted in these tests
 
 - **GIVEN** the full chain is implemented
 - **WHEN** the end-to-end suite runs the normal, pause/resume, extension, overschrijding+dwangsom, and bezwaar scenarios

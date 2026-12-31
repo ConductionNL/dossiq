@@ -34,15 +34,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of DocumentSeriesNumberer: the scope key, the configured prefix,
  * and what is logged when a number or a case type cannot be read.
  *
- * @covers \OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class DocumentSeriesNumbererEdgeCasesTest extends TestCase {
 
 	/**

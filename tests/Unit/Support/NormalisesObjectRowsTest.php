@@ -12,13 +12,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Support;
 
 use OCA\Dossiq\Support\NormalisesObjectRows;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The row-flattening trait, through a minimal host class.
- *
- * @covers \OCA\Dossiq\Support\NormalisesObjectRows
  */
+#[CoversTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 final class NormalisesObjectRowsTest extends TestCase {
 
 	/**

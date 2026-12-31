@@ -33,13 +33,14 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationAccessGuard
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationAccess
- * @uses \OCA\Dossiq\Service\Support\SessionUid
- */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationAccessGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationAccess::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 class ConsultationAccessGuardTest extends TestCase {
 	/**
 	 * A guard for this caller.
@@ -147,11 +148,11 @@ class ConsultationAccessGuardTest extends TestCase {
 	}//end permitted()
 
 	/**
-	 * @dataProvider permitted
 	 *
 	 * @param string       $uid    The caller.
 	 * @param list<string> $admins The admin uids.
 	 */
+	#[DataProvider('permitted')]
 	public function testAuthorizeLetsTheApplicantAssigneeAndAdminsThrough(string $uid, array $admins): void {
 		$consultation = ['id' => 'cn-1', 'applicant' => 'alice', 'assignee' => 'bob'];
 
@@ -248,10 +249,10 @@ class ConsultationAccessGuardTest extends TestCase {
 	}//end noDependencies()
 
 	/**
-	 * @dataProvider noDependencies
 	 *
 	 * @param array<string, mixed> $data The create payload.
 	 */
+	#[DataProvider('noDependencies')]
 	public function testAPayloadWithoutDependenciesIsNotChecked(array $data): void {
 		$service = $this->createMock(ConsultationService::class);
 		$service->expects($this->never())->method('validateDependencyCycle');

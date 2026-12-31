@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,8 +22,8 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json')
 const page = manifest.pages.find((p) => p.id === 'LhsRecommendationDetail')
 
 const RETIRING = [
-	'inspectieChecklist',
-	'inspectieRapport',
+	'inspectionChecklistForm',
+	'inspectionReport',
 	'inspectionChecklistRun',
 	'inspectionChecklist',
 	'inspectionResult',
