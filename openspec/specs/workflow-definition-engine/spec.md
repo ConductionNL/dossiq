@@ -69,6 +69,8 @@ Workflow templates MUST support versioning. Each zaaktype MAY have multiple work
 - AND "BT-2026-001" SHALL continue to use version 1
 - AND status transitions in "BT-2026-001" SHALL enforce version 1's guards and actions
 
+@e2e exclude covered by tests/Unit/Listener/CaseFlowPinListenerTest.php::testANewCaseIsPinnedToTheDefinitionItResolvesTo (a new case stores the workflowTemplate and workflowVersion of the definition that is active when it is created), tests/Unit/Listener/CaseFlowPinListenerTest.php::testAPinTheWriterGaveIsKept (a case that already carries a version is not re-pinned), tests/Unit/Service/WorkflowTemplateLoaderRegressionTest.php::testGetActiveTemplateUsesSearchObjectsWithSelfBlock (an unpinned case resolves to the case type's active template) and tests/Unit/Service/WorkflowTemplateLoaderVariantTest.php::testAPinnedCaseRunsItsOwnRouteAndNotTheDefault (a pinned case's transitions come from its own version, not the active one) (phpunit); a listener and a loader with no screen of their own
+
 #### Scenario: Draft and active versions coexist; only active version used for new cases
 
 - GIVEN a workflow with version 1 (active, created 2026-02-01) and version 2 (draft, created 2026-03-15)
