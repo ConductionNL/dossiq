@@ -393,6 +393,7 @@ registry client of its own. The answer of the check SHALL say what the relation 
 check. No burgerservicenummer SHALL be logged, and numbers SHALL be compared as hashes.
 
 #### Scenario: Automatic BRP conflict blocks the decision
+@e2e exclude covered in part by tests/Unit/Service/ConflictOfInterestServiceTest.php::testARelationToTheApplicantIsAConflict and tests/Unit/Service/MandaatCheckServiceTest.php::testTheWholeVerdictAllowedAndRefused (phpunit): a relation to the applicant makes checkConflict return conflict true with the relation as reason, and isAuthorized then refuses with belangenconflict and that reason. The escalation to a different role holder is not built: MandaatCheckService refuses and triggers nothing.
 
 - GIVEN a zaak whose applicant BSN is related (e.g. spouse) to the deciding user
 - AND integriq's BRP source allows relation fields
