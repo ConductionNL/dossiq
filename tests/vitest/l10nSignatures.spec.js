@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * @nextcloud/l10n 4 reads a t() call's options from the fourth argument.
  *
  * Version 4 removed the `t(app, text, placeholders, number, options)` form, so
