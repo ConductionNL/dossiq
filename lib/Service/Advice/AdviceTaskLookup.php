@@ -103,7 +103,7 @@ final class AdviceTaskLookup {
 	/**
 	 * The request row a task stands for.
 	 *
-	 * @param array<string, mixed> $task The task row.
+	 * @param array<string, mixed>  $task The task row.
 	 * @param array<string, string> $ids  The request `id` and its `case`.
 	 *
 	 * @return array<string, mixed> The request row.
@@ -135,5 +135,5 @@ final class AdviceTaskLookup {
 		}
 
 		return 'intern';
-	}//end requestRow()
+	}//end typeOf()
 }//end class
