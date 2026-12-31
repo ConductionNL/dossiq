@@ -78,6 +78,11 @@ class ConsultationTaskFollower {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-external-advice-answered-outside-closes-its-task-req-adv-task-07
 	 */
 	public function follow(string $rowId, array $update, array $response = []): bool {
+		if ((string)($update['status'] ?? '') === 'closed') {
+			// A closed consultation's task is already completed: the processed mark is an annotation.
+			return $this->markProcessed(rowId: $rowId, processedAt: (string)($update['closedAt'] ?? ''));
+		}
+
 		$taskId = $this->followedTask(rowId: $rowId, update: $update);
 		if ($taskId === '') {
 			return false;
@@ -101,16 +106,9 @@ class ConsultationTaskFollower {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function extend(string $rowId, string $newDeadline): bool {
-		if ($this->store->writesTasks() === false) {
-			return false;
-		}
+		$taskId = $this->keyedTask(rowId: $rowId);
 
-		$taskId = $this->tasks->keyedTaskId(key: 'dossiq:consultation/' . trim($rowId));
-		if ($taskId === '') {
-			return false;
-		}
-
-		return $this->tasks->editDueDate(task: new TaskActorRef(uuid: $taskId, actor: $this->actor()), dueDate: $newDeadline);
+		return $taskId !== '' && $this->tasks->editDueDate(task: new TaskActorRef(uuid: $taskId, actor: $this->actor()), dueDate: $newDeadline);
 	}//end extend()
 
 	/**
@@ -128,13 +126,44 @@ class ConsultationTaskFollower {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function requestExtension(string $rowId, array $request): bool {
-		$taskId = '';
-		if ($this->store->writesTasks() === true) {
-			$taskId = $this->tasks->keyedTaskId(key: 'dossiq:consultation/' . trim($rowId));
-		}
+		$taskId = $this->keyedTask(rowId: $rowId);
 
 		return $taskId !== '' && $this->tasks->editMetadata(task: new TaskActorRef(uuid: $taskId, actor: $this->actor()), metadata: $request);
 	}//end requestExtension()
+
+	/**
+	 * Record on a consultation's task that the case worker processed its advice, so it reads as `closed`.
+	 *
+	 * The answer already completed the task, so the mark goes through the engine's annotate verb.
+	 *
+	 * @param string $rowId       The consultation id the task is keyed on.
+	 * @param string $processedAt When the advice was processed.
+	 *
+	 * @return boolean Whether the task now carries the mark; false under the `schema` store or without a task.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function markProcessed(string $rowId, string $processedAt): bool {
+		$taskId = $this->keyedTask(rowId: $rowId);
+		$task   = new TaskActorRef(uuid: $taskId, actor: $this->actor());
+
+		return $taskId !== '' && $this->tasks->annotateMetadata(task: $task, metadata: ['processedAt' => $processedAt]);
+	}//end markProcessed()
+
+	/**
+	 * The engine task keyed on a consultation; empty under the `schema` store or when no task carries the key.
+	 *
+	 * @param string $rowId The consultation id the task is keyed on.
+	 *
+	 * @return string
+	 */
+	private function keyedTask(string $rowId): string {
+		if ($this->store->writesTasks() === false) {
+			return '';
+		}
+
+		return $this->tasks->keyedTaskId(key: 'dossiq:consultation/' . trim($rowId));
+	}//end keyedTask()
 
 	/**
 	 * The engine task a transition follows; empty when the status leaves the task as it is or no task exists.

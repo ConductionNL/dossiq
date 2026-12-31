@@ -443,12 +443,11 @@ class ConsultationService implements ConsultationServiceInterface {
 	 */
 	public function deleteConsultation(string $consultationId): bool {
 		// Advice-onto-task: a consultation held as a task is withdrawn by cancelling that task; it has no row to delete.
-		$cancelled = $this->records->taskStore?->consultationFollower()->follow(
-			rowId: (string)$consultationId,
-			update: ['status' => 'withdrawn']
-		) === true;
+		$cancelled = $this->records->taskStore?->consultationFollower()->follow(rowId: $consultationId, update: ['status' => 'withdrawn']) === true;
 		if ($cancelled === false) {
-			return $this->records->repository->deleteConsultation(consultationId: $consultationId);
+			// A withdrawn task-only consultation was cancelled already, the engine refuses a second cancel, and it has no row.
+			return $this->records->isWithdrawnTaskOnly(consultationId: $consultationId) === true
+				|| $this->records->repository->deleteConsultation(consultationId: $consultationId);
 		}
 
 		try {
