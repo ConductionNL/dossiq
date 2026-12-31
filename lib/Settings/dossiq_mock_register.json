@@ -7860,7 +7860,7 @@
       "inspectionChecklistTemplate": {
         "slug": "inspectionChecklistTemplate",
         "icon": "ClipboardListOutline",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "x-schema-org": "schema:HowTo",
         "title": "Inspection Checklist Template",
         "description": "Long-lived configuration template for an inspection checklist. Owns sections, items, response-type rules and follow-up action defaults. Publishing an edit creates a new version and retires the previous one.",

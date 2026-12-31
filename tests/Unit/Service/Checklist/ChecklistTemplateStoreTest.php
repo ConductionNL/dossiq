@@ -256,13 +256,13 @@ class ChecklistTemplateStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testEditingTheActiveVersionSavesANewDraftBesideIt(): void {
-		$store = $this->recordingStore();
+		$store = $this->versionedStore(objects: ['t-3' => ['id' => 't-3', 'version' => 3, 'status' => 'active', 'active' => true]]);
 		$this->settingsService->method('getObjectService')->willReturn($store);
 		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
 
 		$result = $this->service->update(
 			id: 't-3',
-			data: ['name' => 'Fundering', 'version' => 3, 'active' => true, 'items' => [['question' => 'Wapening', 'type' => 'boolean']]]
+			data: ['name' => 'Fundering', 'version' => 3, 'items' => [['question' => 'Wapening', 'type' => 'boolean']]]
 		);
 
 		self::assertNull(actual: $store->saved[3], message: 'a new object, not the active one overwritten');
@@ -283,7 +283,7 @@ class ChecklistTemplateStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testEditingADraftSavesItInPlaceAndKeepsItsVersion(): void {
-		$store = $this->recordingStore();
+		$store = $this->versionedStore(objects: ['t-4' => ['id' => 't-4', 'version' => 4, 'status' => 'draft', 'active' => false]]);
 		$this->settingsService->method('getObjectService')->willReturn($store);
 		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
 
@@ -304,7 +304,7 @@ class ChecklistTemplateStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testEditingADraftAgainKeepsItsPreviousVersion(): void {
-		$store = $this->recordingStore();
+		$store = $this->versionedStore(objects: ['t-4' => ['id' => 't-4', 'version' => 4, 'status' => 'draft', 'active' => false, 'previousVersion' => 't-3']]);
 		$this->settingsService->method('getObjectService')->willReturn($store);
 		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
 
@@ -324,7 +324,12 @@ class ChecklistTemplateStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublishingADraftActivatesItAndRetiresThePreviousVersion(): void {
-		$store = $this->patchingStore(found: ['id' => 't-4', 'name' => 'Fundering', 'version' => 4, 'status' => 'draft', 'previousVersion' => 't-3', 'sections' => []]);
+		$store = $this->versionedStore(
+			objects: [
+				't-3' => ['id' => 't-3', 'version' => 3, 'status' => 'active', 'active' => true],
+				't-4' => ['id' => 't-4', 'name' => 'Fundering', 'version' => 4, 'status' => 'draft', 'previousVersion' => 't-3', 'sections' => []],
+			]
+		);
 		$this->settingsService->method('getObjectService')->willReturn($store);
 		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
 
@@ -367,6 +372,84 @@ class ChecklistTemplateStoreTest extends TestCase {
 	}//end testPublishingAnActiveOrUnknownTemplateIsRefused()
 
 	/**
+	 * The stored status decides whether an edit makes a draft, not what the client claims.
+	 *
+	 * @return void
+	 */
+	public function testAnActiveVersionIsNeverOverwrittenWhateverTheClientSends(): void {
+		$store = $this->versionedStore(objects: ['t-3' => ['id' => 't-3', 'version' => 3, 'status' => 'active', 'active' => true]]);
+		$this->settingsService->method('getObjectService')->willReturn($store);
+		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+
+		$this->service->update(id: 't-3', data: ['name' => 'Fundering', 'version' => 1, 'active' => false, 'status' => 'draft', 'items' => []]);
+
+		self::assertNull(actual: $store->saved[3], message: 'the active version is not overwritten');
+		self::assertSame(expected: 4, actual: $store->saved[0]['version'], message: 'the stored version counts, not the one sent');
+		self::assertSame(expected: 't-3', actual: $store->saved[0]['previousVersion']);
+	}//end testAnActiveVersionIsNeverOverwrittenWhateverTheClientSends()
+
+	/**
+	 * Editing an unknown version is refused.
+	 *
+	 * @return void
+	 */
+	public function testEditingAnUnknownVersionIsRefused(): void {
+		$store = $this->versionedStore(objects: []);
+		$this->settingsService->method('getObjectService')->willReturn($store);
+		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+
+		$this->expectException(RuntimeException::class);
+		$this->service->update(id: 'nope', data: ['name' => 'Fundering', 'items' => []]);
+	}//end testEditingAnUnknownVersionIsRefused()
+
+	/**
+	 * A second draft of the same active version cannot be published once the first one was.
+	 *
+	 * @return void
+	 */
+	public function testASecondDraftOfAnAlreadyRetiredVersionIsNotPublished(): void {
+		$store = $this->versionedStore(
+			objects: [
+				't-3' => ['id' => 't-3', 'version' => 3, 'status' => 'retired', 'active' => false],
+				't-5' => ['id' => 't-5', 'version' => 4, 'status' => 'draft', 'previousVersion' => 't-3', 'sections' => []],
+			]
+		);
+		$this->settingsService->method('getObjectService')->willReturn($store);
+		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+
+		try {
+			$this->service->publish(id: 't-5');
+			self::fail(message: 'The source version is already retired');
+		} catch (RuntimeException $e) {
+			self::assertStringContainsString(needle: 'no longer active', haystack: $e->getMessage());
+		}
+
+		self::assertSame(expected: [], actual: $store->patches, message: 'nothing is activated');
+	}//end testASecondDraftOfAnAlreadyRetiredVersionIsNotPublished()
+
+	/**
+	 * A failing retire is logged and reported, so the two active versions are not silent.
+	 *
+	 * @return void
+	 */
+	public function testAFailingRetireIsLoggedAndReported(): void {
+		$store = $this->versionedStore(
+			objects: [
+				't-3' => ['id' => 't-3', 'version' => 3, 'status' => 'active', 'active' => true],
+				't-4' => ['id' => 't-4', 'version' => 4, 'status' => 'draft', 'previousVersion' => 't-3', 'sections' => []],
+			],
+			failPatchOf: 't-3'
+		);
+		$this->settingsService->method('getObjectService')->willReturn($store);
+		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+		$this->logger->expects($this->once())->method('error');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('could not be retired');
+		$this->service->publish(id: 't-4');
+	}//end testAFailingRetireIsLoggedAndReported()
+
+	/**
 	 * Publishing without OpenRegister is refused.
 	 *
 	 * @return void
@@ -379,18 +462,49 @@ class ChecklistTemplateStoreTest extends TestCase {
 	}//end testPublishThrowsWhenNoOpenRegister()
 
 	/**
-	 * A store that records the save and answers nothing usable.
+	 * A store that holds templates by uuid, finds, saves and patches them, and records what was saved and patched.
 	 *
-	 * @return object The store; `saved` holds the object, register, schema and uuid.
+	 * @param array<string, array<string, mixed>> $objects     The stored templates by uuid.
+	 * @param string|null                         $failPatchOf The uuid whose patch fails, if any.
+	 *
+	 * @return object The store; `saved` holds the last save, `patches` each uuid with its changes.
 	 */
-	private function recordingStore(): object {
-		return new class {
+	private function versionedStore(array $objects, ?string $failPatchOf = null): object {
+		return new class ($objects, $failPatchOf) {
 			/**
-			 * What was saved, and where.
+			 * The last save: object, register, schema and uuid.
 			 *
 			 * @var array<int, mixed>
 			 */
 			public array $saved = [];
+
+			/**
+			 * The patches, in order.
+			 *
+			 * @var array<int, array{0: string, 1: array<string, mixed>}>
+			 */
+			public array $patches = [];
+
+			/**
+			 * Constructor.
+			 *
+			 * @param array<string, array<string, mixed>> $objects     The stored templates.
+			 * @param string|null                         $failPatchOf The uuid whose patch fails.
+			 */
+			public function __construct(private array $objects, private readonly ?string $failPatchOf) {
+			}
+
+			/**
+			 * Answer the template, or fail as OpenRegister does.
+			 *
+			 * @param string            $id      The uuid.
+			 * @param ObjectFindOptions $options Where.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function find(string $id, ObjectFindOptions $options): array {
+				return ($this->objects[$id] ?? throw new DoesNotExistException('none'));
+			}
 
 			/**
 			 * Record the save and answer nothing usable.
@@ -405,8 +519,26 @@ class ChecklistTemplateStoreTest extends TestCase {
 
 				return null;
 			}
+
+			/**
+			 * Record the patch and apply it, or fail for the uuid told to.
+			 *
+			 * @param ObjectPatch $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(ObjectPatch $patch): array {
+				if ($patch->objectId === $this->failPatchOf) {
+					throw new RuntimeException('patch failed');
+				}
+
+				$this->patches[] = [$patch->objectId, $patch->data];
+				$this->objects[$patch->objectId] = array_merge($this->objects[$patch->objectId] ?? [], $patch->data);
+
+				return $this->objects[$patch->objectId];
+			}
 		};
-	}//end recordingStore()
+	}//end versionedStore()
 
 	/**
 	 * A store that finds one template and records every patch.

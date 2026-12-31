@@ -185,10 +185,11 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 	 */
 	#[Override]
 	public function update(string $id, array $data): array {
+		$stored = $this->storedTemplate(id: $id);
 		$template = $this->mapper->fromFlat(flat: $data);
-		$template['version'] = (int)($data['version'] ?? 1);
+		$template['version'] = (int)($stored['version'] ?? $data['version'] ?? 1);
 
-		if (($data['active'] ?? null) === true || ($data['status'] ?? '') === 'active') {
+		if (($stored['status'] ?? '') === 'active' || ($stored['active'] ?? null) === true) {
 			return $this->saveTemplate(template: $this->nextDraft(template: $template, id: $id), id: null);
 		}
 
@@ -255,11 +256,14 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 	#[Override]
 	public function publish(string $id): array {
 		$draft = $this->draftToPublish(id: $id);
-		$published = $this->patchTemplate(id: $id, changes: self::ACTIVE);
-
 		$previous = (string)($draft['previousVersion'] ?? '');
 		if ($previous !== '') {
-			$this->patchTemplate(id: $previous, changes: self::RETIRED);
+			$this->assertStillActive(id: $previous);
+		}
+
+		$published = $this->patchTemplate(id: $id, changes: self::ACTIVE);
+		if ($previous !== '') {
+			$this->retire(id: $previous, publishedId: $id);
 		}
 
 		return $this->mapper->toFlat(template: ($published ?? array_merge($draft, self::ACTIVE)));
@@ -275,27 +279,82 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 	 * @throws RuntimeException When OpenRegister is unavailable, the template is unknown or is not a draft.
 	 */
 	private function draftToPublish(string $id): array {
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			throw new RuntimeException('OpenRegister is not available');
-		}
-
-		$draft = $this->findObjectAsArray(
-			objectService: $objectService,
-			register: $this->settingsService->getConfigValue('register'),
-			schema: InspectionTemplateMapper::SCHEMA,
-			id: $id
-		);
-		if ($draft === null) {
-			throw new RuntimeException('Unknown checklist template: ' . $id);
-		}
-
+		$draft = $this->storedTemplate(id: $id);
 		if (($draft['status'] ?? '') !== 'draft') {
 			throw new RuntimeException('Only a draft checklist version can be published');
 		}
 
 		return $draft;
 	}//end draftToPublish()
+
+	/**
+	 * The stored template with this uuid.
+	 *
+	 * @param string $id The template uuid.
+	 *
+	 * @return array<string, mixed> The stored template.
+	 *
+	 * @throws RuntimeException When OpenRegister is unavailable or the template is unknown.
+	 */
+	private function storedTemplate(string $id): array {
+		$objectService = $this->settingsService->getObjectService();
+		if ($objectService === null) {
+			throw new RuntimeException('OpenRegister is not available');
+		}
+
+		$template = $this->findObjectAsArray(
+			objectService: $objectService,
+			register: $this->settingsService->getConfigValue('register'),
+			schema: InspectionTemplateMapper::SCHEMA,
+			id: $id
+		);
+		if ($template === null) {
+			throw new RuntimeException('Unknown checklist template: ' . $id);
+		}
+
+		return $template;
+	}//end storedTemplate()
+
+	/**
+	 * Refuse to publish a draft whose source version is no longer the active one.
+	 *
+	 * Two drafts made from the same active version would otherwise both end
+	 * up active: the second one finds its source already retired.
+	 *
+	 * @param string $id The uuid of the version the draft was made from.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When that version is no longer active.
+	 */
+	private function assertStillActive(string $id): void {
+		$source = $this->storedTemplate(id: $id);
+		if (($source['status'] ?? '') !== 'active') {
+			throw new RuntimeException('The version this draft was made from is no longer active; edit the active version again');
+		}
+	}//end assertStillActive()
+
+	/**
+	 * Retire the version a published draft replaces, and say so when that fails.
+	 *
+	 * @param string $id          The uuid of the version to retire.
+	 * @param string $publishedId The uuid of the draft that was just activated.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the version cannot be retired.
+	 */
+	private function retire(string $id, string $publishedId): void {
+		try {
+			$this->patchTemplate(id: $id, changes: self::RETIRED);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Checklist version ' . $publishedId . ' is active but its predecessor ' . $id . ' could not be retired: ' . $e->getMessage(),
+				['app' => AppIdentity::APP_ID]
+			);
+			throw new RuntimeException('The new version is active but the previous one could not be retired', 0, $e);
+		}
+	}//end retire()
 
 	/**
 	 * Write the given fields of one stored template.
