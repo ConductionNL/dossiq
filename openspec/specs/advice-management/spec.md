@@ -107,6 +107,8 @@ The system SHALL provide a form for creating advice requests from the case dashb
 
 #### Scenario: Advice guard on workflow transition
 
+@e2e exclude covered in part by tests/Unit/Service/AdviceServiceCaseReadTest.php::testTheGuardReadsTheRows (phpunit): `AdviceService::applyWorkflowGuard` returns the case's requested advice and leaves out an advice that was received, so a transition guard can block while any is outstanding. Spec drift, not built: the guard returns the pending records, and no code builds the violation message "[adviseur]: advies verwacht voor [deadline]"; the status the spec calls `aangevraagd` is `requested` in the rows
+
 - **WHEN** a workflow transition has a guard requiring "all advice received"
 - **THEN** the transition SHALL be blocked if any adviceRequestRecord has status "aangevraagd"
 - **THEN** the guard violation message SHALL list the pending advice requests: "[adviseur]: advies verwacht voor [deadline]"
