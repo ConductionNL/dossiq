@@ -70,6 +70,7 @@ Workflow templates MUST support versioning. Each zaaktype MAY have multiple work
 - AND status transitions in "BT-2026-001" SHALL enforce version 1's guards and actions
 
 #### Scenario: Draft and active versions coexist; only active version used for new cases
+@e2e exclude covered in part by tests/Unit/Service/CaseType/CaseTypeVersionChainTest.php::testTheCurrentVersionIsPublishedAndNotSuperseded and ::testTargetsAreThePublishedVersionsButItsOwn (phpunit): a draft beside a published version is never the current one and is never a version a case can move to, and the published version stays current until another one supersedes it; transitions on a running case and the publish step are not asserted here
 
 - GIVEN a workflow with version 1 (active, created 2026-02-01) and version 2 (draft, created 2026-03-15)
 - WHEN the admin views available workflows for a case type
