@@ -535,6 +535,7 @@ Every new public service method SHALL carry an `@spec` tag, and admin documentat
 the mandate-matrix operations.
 
 #### Scenario: @spec tags present on new services
+@e2e exclude covered by tests/Unit/Service/MandaatServicesSpecTagsTest.php::testTheClassCarriesAFileLevelSpec and testEveryPublicMethodLinksToTheSpec (phpunit)
 
 - GIVEN the new mandate-matrix service classes
 - WHEN they are inspected
