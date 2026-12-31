@@ -151,4 +151,15 @@ class ConsultationRecordsTest extends TestCase {
 		$this->expectExceptionMessage('no longer takes an answer');
 		$records->writeAnswer(consultationId: 'c-1', changes: ['status' => 'advice_given']);
 	}//end testAClosedTaskOnlyConsultationRefusesAnAnswer()
+
+	/**
+	 * A row is kept under the schema store, and under the task store only when the consultation still has one.
+	 *
+	 * @return void
+	 */
+	public function testARowIsKeptUnderTheSchemaStoreOrWhenItExists(): void {
+		$this->assertTrue(condition: $this->records(row: null, writesTask: false)->keepsRow(consultationId: 'c-1'));
+		$this->assertTrue(condition: $this->records(row: ['status' => 'open'], writesTask: true)->keepsRow(consultationId: 'c-1'));
+		$this->assertFalse(condition: $this->records(row: null, writesTask: true)->keepsRow(consultationId: 'c-1'));
+	}//end testARowIsKeptUnderTheSchemaStoreOrWhenItExists()
 }//end class

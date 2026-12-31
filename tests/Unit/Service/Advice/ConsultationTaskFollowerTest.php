@@ -17,6 +17,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -26,6 +27,17 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\Dossiq\Service\Advice\ConsultationTaskFollower::class)]
 class ConsultationTaskFollowerTest extends TestCase {
+
+	/**
+	 * The extension keys a requested extension writes, as the row holds them.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const EXTENSION = [
+		'extensionRequestedAt'   => '2026-12-29T10:00:00+00:00',
+		'extensionJustification' => 'Site visit needed',
+		'extensionApproved'      => false,
+	];
 
 	/**
 	 * A follower on the given setting and engine keys, recording every engine verb.
@@ -56,18 +68,7 @@ class ConsultationTaskFollowerTest extends TestCase {
 				return true;
 			}
 		);
-		$tasks->method('editDueDate')->willReturnCallback(
-			function (TaskActorRef $task, string $dueDate) use ($verbs): bool {
-				$verbs[] = ['editDueDate' => ['taskId' => $task->uuid, 'dueDate' => $dueDate, 'actor' => $task->actor]];
-				return true;
-			}
-		);
-		$tasks->method('editMetadata')->willReturnCallback(
-			function (string $taskId, array $metadata, ?string $actor) use ($verbs): bool {
-				$verbs[] = ['editMetadata' => compact('taskId', 'metadata', 'actor')];
-				return true;
-			}
-		);
+		self::recordEdits(tasks: $tasks, verbs: $verbs);
 		$tasks->method('annotateMetadata')->willReturnCallback(
 			function (string $taskId, array $metadata, ?string $actor) use ($verbs): bool {
 				$verbs[] = ['annotateMetadata' => compact('taskId', 'metadata', 'actor')];
@@ -92,6 +93,25 @@ class ConsultationTaskFollowerTest extends TestCase {
 
 		return [new ConsultationTaskFollower(store: $store, tasks: $tasks, session: $session), $verbs];
 	}//end follower()
+
+	/**
+	 * Record the engine's two edit verbs, the due date and the metadata, by task, value and actor, and accept them.
+	 *
+	 * @param MockObject                             $tasks The gateway mock.
+	 * @param ArrayObject<int, array<string, mixed>> $verbs The verbs asked for so far.
+	 *
+	 * @return void
+	 */
+	private static function recordEdits(MockObject $tasks, ArrayObject $verbs): void {
+		foreach (['editDueDate' => 'dueDate', 'editMetadata' => 'metadata'] as $verb => $field) {
+			$tasks->method($verb)->willReturnCallback(
+				static function (TaskActorRef $task, mixed $value) use ($verbs, $verb, $field): bool {
+					$verbs[] = [$verb => ['taskId' => $task->uuid, $field => $value, 'actor' => $task->actor]];
+					return true;
+				}
+			);
+		}
+	}//end recordEdits()
 
 	/**
 	 * An answered consultation completes its task as received, by the acting user, with the notes as result.
@@ -221,23 +241,9 @@ class ConsultationTaskFollowerTest extends TestCase {
 	public function testARequestedExtensionIsRecordedOnTheTasksMetadata(): void {
 		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
 
-		$requested = $follower->requestExtension(rowId: ' cn-1 ', requestedAt: '2026-12-29T10:00:00+00:00', justification: 'Site visit needed');
-
-		$this->assertTrue(condition: $requested);
-		$this->assertSame(
-			expected: [[
-				'editMetadata' => [
-					'taskId'   => 'task-1',
-					'metadata' => [
-						'extensionRequestedAt'   => '2026-12-29T10:00:00+00:00',
-						'extensionJustification' => 'Site visit needed',
-						'extensionApproved'      => false,
-					],
-					'actor'    => 'welstand',
-				],
-			]],
-			actual: $verbs->getArrayCopy()
-		);
+		$this->assertTrue(condition: $follower->requestExtension(rowId: ' cn-1 ', request: self::EXTENSION));
+		$expected = [['editMetadata' => ['taskId' => 'task-1', 'metadata' => self::EXTENSION, 'actor' => 'welstand']]];
+		$this->assertSame(expected: $expected, actual: $verbs->getArrayCopy());
 	}//end testARequestedExtensionIsRecordedOnTheTasksMetadata()
 
 	/**
@@ -249,8 +255,8 @@ class ConsultationTaskFollowerTest extends TestCase {
 		[$schema, $schemaVerbs] = $this->follower(setting: 'schema', keys: ['dossiq:consultation/cn-1' => 'task-1']);
 		[$task, $taskVerbs] = $this->follower(setting: 'task', keys: []);
 
-		$this->assertFalse(condition: $schema->requestExtension(rowId: 'cn-1', requestedAt: '2026-12-29T10:00:00+00:00', justification: 'why'));
-		$this->assertFalse(condition: $task->requestExtension(rowId: 'cn-1', requestedAt: '2026-12-29T10:00:00+00:00', justification: 'why'));
+		$this->assertFalse(condition: $schema->requestExtension(rowId: 'cn-1', request: self::EXTENSION));
+		$this->assertFalse(condition: $task->requestExtension(rowId: 'cn-1', request: self::EXTENSION));
 		$this->assertSame(expected: [], actual: array_merge($schemaVerbs->getArrayCopy(), $taskVerbs->getArrayCopy()));
 	}//end testARequestedExtensionLeavesTasksAloneWithoutATaskStoreOrATask()
 
