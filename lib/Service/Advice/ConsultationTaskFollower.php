@@ -78,6 +78,11 @@ class ConsultationTaskFollower {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-external-advice-answered-outside-closes-its-task-req-adv-task-07
 	 */
 	public function follow(string $rowId, array $update, array $response = []): bool {
+		if ((string)($update['status'] ?? '') === 'closed') {
+			// A closed consultation's task is already completed: the processed mark is an annotation.
+			return $this->markProcessed(rowId: $rowId, processedAt: (string)($update['closedAt'] ?? ''));
+		}
+
 		$taskId = $this->followedTask(rowId: $rowId, update: $update);
 		if ($taskId === '') {
 			return false;

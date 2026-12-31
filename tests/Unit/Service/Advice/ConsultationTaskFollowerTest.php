@@ -158,14 +158,14 @@ class ConsultationTaskFollowerTest extends TestCase {
 	}//end testAWithdrawnConsultationCancelsItsTask()
 
 	/**
-	 * Received, in handling and closed, the schema store, or a consultation without a task leave the engine alone.
+	 * Received and in handling, the schema store, or a consultation without a task leave the engine alone; `closed` is the processed mark.
 	 *
 	 * @return void
 	 */
 	public function testOnlyAnAnswerOrAWithdrawalFollows(): void {
 		$keys = ['dossiq:consultation/cn-1' => 'task-1', 'dossiq:adviesAanvraag/row-1' => 'task-2'];
 		[$follower, $verbs] = $this->follower(setting: 'task', keys: $keys);
-		foreach (['open', 'received', 'in_handling', 'closed'] as $status) {
+		foreach (['open', 'received', 'in_handling'] as $status) {
 			$this->assertFalse(condition: $follower->follow(rowId: 'cn-1', update: ['status' => $status]), message: $status);
 		}
 
@@ -178,6 +178,7 @@ class ConsultationTaskFollowerTest extends TestCase {
 
 		[$schemaFollower, $schemaVerbs] = $this->follower(setting: 'schema', keys: $keys);
 		$this->assertFalse(condition: $schemaFollower->follow(rowId: 'cn-1', update: ['status' => 'withdrawn']));
+		$this->assertFalse(condition: $schemaFollower->follow(rowId: 'cn-1', update: ['status' => 'closed', 'closedAt' => '2026-12-31']));
 
 		$this->assertSame(expected: [], actual: $verbs->getArrayCopy());
 		$this->assertSame(expected: [], actual: $schemaVerbs->getArrayCopy());
@@ -267,6 +268,21 @@ class ConsultationTaskFollowerTest extends TestCase {
 			actual: $verbs->getArrayCopy()
 		);
 	}//end testAProcessedConsultationAnnotatesItsTask()
+
+	/**
+	 * A move to `closed` follows onto the task as the processed mark, at the close time.
+	 *
+	 * @return void
+	 */
+	public function testAClosedStatusFollowsAsTheProcessedMark(): void {
+		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
+
+		$this->assertTrue(condition: $follower->follow(rowId: 'cn-1', update: ['status' => 'closed', 'closedAt' => '2026-12-31T10:00:00+00:00']));
+		$this->assertSame(
+			expected: [['annotateMetadata' => ['taskId' => 'task-1', 'metadata' => ['processedAt' => '2026-12-31T10:00:00+00:00'], 'actor' => 'welstand']]],
+			actual: $verbs->getArrayCopy()
+		);
+	}//end testAClosedStatusFollowsAsTheProcessedMark()
 
 	/**
 	 * The processed mark touches no task under the `schema` store, or when no task carries the key.

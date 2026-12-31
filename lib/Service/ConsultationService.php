@@ -312,10 +312,6 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		// Advice-onto-task 4.3: an answer or a withdrawal follows onto the consultation's task.
 		$this->records->taskStore?->consultationFollower()->follow(rowId: (string)$consultationId, update: $updateData);
-		if ($newStatus === 'closed') {
-			// A closed consultation's task is already completed: the processed mark is an annotation.
-			$this->records->taskStore?->consultationFollower()->markProcessed(rowId: (string)$consultationId, processedAt: (string)$updateData['closedAt']);
-		}
 
 		// Meeting the obligation is what RELEASES the case, and it happens on
 		// the same act that answers the advice request rather than on a sweep
@@ -451,7 +447,7 @@ class ConsultationService implements ConsultationServiceInterface {
 			rowId: (string)$consultationId,
 			update: ['status' => 'withdrawn']
 		) === true;
-		if ($cancelled === false && $this->isWithdrawnTaskOnly(consultationId: $consultationId) === true) {
+		if ($cancelled === false && $this->records->isWithdrawnTaskOnly(consultationId: $consultationId) === true) {
 			// Its task was cancelled when it was withdrawn, and the engine refuses a second cancel; there is no row.
 			return true;
 		}
@@ -469,23 +465,6 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		return true;
 	}//end deleteConsultation()
-
-	/**
-	 * Whether a consultation lives only on its task under the task store and is withdrawn already.
-	 *
-	 * @param string $consultationId The consultation UUID.
-	 *
-	 * @return boolean True for a withdrawn task-only consultation.
-	 *
-	 * @spec openspec/changes/advice-onto-task/tasks.md
-	 */
-	private function isWithdrawnTaskOnly(string $consultationId): bool {
-		if ($this->records->writesTasks() === false || $this->records->repository->findRow(consultationId: $consultationId) !== null) {
-			return false;
-		}
-
-		return (string)(($this->getConsultation(consultationId: $consultationId) ?? [])['status'] ?? '') === 'withdrawn';
-	}//end isWithdrawnTaskOnly()
 
 	/**
 	 * Get overdue consultations (past deadline with open/in_behandeling status).

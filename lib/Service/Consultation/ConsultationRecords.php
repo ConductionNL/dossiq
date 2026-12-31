@@ -169,6 +169,23 @@ final class ConsultationRecords {
 	}//end writeAnswer()
 
 	/**
+	 * Whether a consultation lives only on its task under the task store and is withdrawn already.
+	 *
+	 * @param string $consultationId The consultation UUID.
+	 *
+	 * @return boolean True for a withdrawn task-only consultation.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function isWithdrawnTaskOnly(string $consultationId): bool {
+		if ($this->writesTasks() === false || $this->repository->findRow(consultationId: $consultationId) !== null) {
+			return false;
+		}
+
+		return (string)(($this->repository->getConsultation(consultationId: $consultationId) ?? [])['status'] ?? '') === 'withdrawn';
+	}//end isWithdrawnTaskOnly()
+
+	/**
 	 * After a row is saved: place the advice request's obligation and file the task beside the row.
 	 *
 	 * @param string                  $consultationId The saved consultation's id.

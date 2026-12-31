@@ -333,7 +333,7 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 	}//end testAnExtensionRequestOnATaskOnlyConsultationWritesOnlyTheTask()
 
 	/**
-	 * Under `task`, closing a consultation whose advice was given annotates its completed task with the processed mark.
+	 * Under `task`, closing a consultation whose advice was given hands the close and its time to the task follower.
 	 *
 	 * @return void
 	 *
@@ -343,8 +343,9 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 		$this->repository->method('getConsultation')->willReturn(['id' => 'con-1', 'status' => 'advice_given']);
 		$this->repository->method('findRow')->willReturn(null);
 		$follower = $this->createMock(type: ConsultationTaskFollower::class);
-		$follower->method('follow')->willReturn(false);
-		$follower->expects($this->once())->method('markProcessed')->with('con-1', $this->isString())->willReturn(true);
+		$follower->expects($this->once())->method('follow')
+			->with('con-1', $this->callback(static fn (array $update): bool => $update['status'] === 'closed' && is_string($update['closedAt'])))
+			->willReturn(true);
 		$this->taskStore->method('consultationFollower')->willReturn($follower);
 
 		$closed = $this->service()->updateStatus(consultationId: 'con-1', newStatus: 'closed');
