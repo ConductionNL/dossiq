@@ -61,12 +61,12 @@ final class ComplaintPatternsPdfTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf(format: $text, values: $parameters)
 		);
 
-		$this->writer = $this->createMock(originalClassName: PlainTextPdf::class);
+		$this->writer = $this->createMock(PlainTextPdf::class);
 		$this->pdf = new ComplaintPatternsPdf(l10n: $l10n, writer: $this->writer);
 	}//end setUp()
 

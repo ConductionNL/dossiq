@@ -67,12 +67,12 @@ final class StalledCaseDetectorWaitingOnTest extends TestCase {
 	 * @return StalledCaseDetector
 	 */
 	private function detector(array $definitions, array $records=[]): StalledCaseDetector {
-		$repository = $this->createMock(originalClassName: MilestoneRepository::class);
+		$repository = $this->createMock(MilestoneRepository::class);
 		$repository->method('findDefinitions')->willReturn($definitions);
 		$repository->method('findRecords')->willReturn($records);
 
 		return new StalledCaseDetector(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			settingsService: $this->createMock(SettingsService::class),
 			repository: $repository,
 			workingDays: new WorkingDayCalculator(),
 			schedule: new MilestoneSchedule(workingDays: new WorkingDayCalculator()),

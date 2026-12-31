@@ -73,7 +73,7 @@ final class QueueOrderingTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->scorer = $this->createMock(originalClassName: WorkQueueService::class);
+		$this->scorer = $this->createMock(WorkQueueService::class);
 		$this->profile = new UrgencyProfile();
 		$this->now = new DateTimeImmutable('2026-12-30T12:00:00+00:00');
 		$this->scorer->method('adminProfile')->willReturn($this->profile);
@@ -128,7 +128,7 @@ final class QueueOrderingTest extends TestCase {
 	public function testAProfileHandedInIsUsed(): void {
 		$own = new UrgencyProfile(criticalDays: 1, warningDays: 2);
 
-		$scorer = $this->createMock(originalClassName: WorkQueueService::class);
+		$scorer = $this->createMock(WorkQueueService::class);
 		$scorer->expects($this->never())->method('adminProfile');
 		$scorer->expects($this->once())
 			->method('scoreItem')
