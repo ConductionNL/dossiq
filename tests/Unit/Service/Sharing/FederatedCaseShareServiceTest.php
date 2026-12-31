@@ -304,6 +304,8 @@ final class FederatedCaseShareServiceTest extends TestCase {
 	/**
 	 * Without the federation leaf, with a field outside the allow-list, or unconfigured, nothing is read or written.
 	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md
+	 *
 	 * @return void
 	 */
 	public function testCreateRefusesBeforeReading(): void {
