@@ -257,6 +257,7 @@ export default {
 		 * Write the record.
 		 *
 		 * @return {Promise<string|null>} The sentence for a refusal, null when saved.
+		 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-enforcement-wizard
 		 */
 		async postRecord() {
 			try {
@@ -274,6 +275,7 @@ export default {
 		 * The address the record is written to.
 		 *
 		 * @return {string} The URL.
+		 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-enforcement-wizard
 		 */
 		recordUrl() {
 			return generateUrl(
@@ -285,6 +287,7 @@ export default {
 		 * The record the steps' values make.
 		 *
 		 * @return {object} The body to post.
+		 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-enforcement-wizard
 		 */
 		recordBody() {
 			return recordFromValues(this.values, {
@@ -297,6 +300,7 @@ export default {
 		 * Make the follow-up task the step configuration asks for.
 		 *
 		 * @return {Promise<boolean>} True when no task was asked for or it was made.
+		 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-enforcement-wizard
 		 */
 		async createFollowUp() {
 			const task = followUpTask(this.task, {

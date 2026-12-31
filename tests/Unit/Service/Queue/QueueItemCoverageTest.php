@@ -26,10 +26,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 
 use OCA\Dossiq\Service\Queue\QueueItem;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Queue\QueueItem
- */
+#[CoversClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
 class QueueItemCoverageTest extends TestCase {
 
 	/**

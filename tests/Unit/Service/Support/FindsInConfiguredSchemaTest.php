@@ -15,12 +15,13 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\FindsInConfiguredSchema;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The object, and null without OpenRegister, configuration or an id.
  *
- * @covers \OCA\Dossiq\Service\Support\FindsInConfiguredSchema
  */
+#[CoversTrait(\OCA\Dossiq\Service\Support\FindsInConfiguredSchema::class)]
 final class FindsInConfiguredSchemaTest extends TestCase {
 
 	/**

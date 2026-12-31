@@ -27,11 +27,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class TenantRoutesAreGoneTest extends TestCase {
 	/**
 	 * No route names the tenant controller, and no route is under /api/tenants.

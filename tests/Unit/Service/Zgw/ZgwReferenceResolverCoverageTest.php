@@ -31,12 +31,13 @@ use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A URL that names no resource is refused with the field's refusal.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
 class ZgwReferenceResolverCoverageTest extends TestCase {
 
 	/**

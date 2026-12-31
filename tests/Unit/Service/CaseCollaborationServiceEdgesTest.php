@@ -37,13 +37,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of CaseCollaborationService.
  *
- * @covers \OCA\Dossiq\Service\CaseCollaborationService
- * @uses   \OCA\Dossiq\Service\FederatedActivityStore
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseCollaborationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\FederatedActivityStore::class)]
 class CaseCollaborationServiceEdgesTest extends TestCase {
 
 	/**

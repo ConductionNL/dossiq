@@ -467,8 +467,8 @@ class CaseTransferService implements CaseTransferServiceInterface {
 
 		try {
 			$this->custody->move(CustodyMove::create(
-				caseId: (string)($transferData['caseId'] ?? ''),
-				holder: ['organisationUnit' => (string)($transferData['targetOrganization'] ?? ''), 'handler' => ''],
+				holder: ['caseId' => (string)($transferData['caseId'] ?? ''), 'organisationUnit' => (string)($transferData['targetOrganization'] ?? '')]
+					+ ['handler' => ''],
 				credit: ['reason' => (string)($transferData['reason'] ?? ''), 'movedBy' => $outcome['actor']],
 			));
 		} catch (RefusedException $e) {
@@ -681,8 +681,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 */
 	private function openTeamHolding(array $handover): void {
 		$this->custody->move(CustodyMove::create(
-			caseId: $handover['caseId'],
-			holder: ['organisationUnit' => $handover['targetTeam'], 'handler' => ''],
+			holder: ['caseId' => $handover['caseId'], 'organisationUnit' => $handover['targetTeam'], 'handler' => ''],
 			credit: ['reason' => $handover['reason'], 'movedBy' => $handover['initiatedBy']],
 		));
 	}//end openTeamHolding()

@@ -39,28 +39,29 @@ use OCA\Dossiq\Service\ProcessMiningService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\ProcessMiningService
- * @covers \OCA\Dossiq\Service\ProcessMining\ProcessMiningAnalysers
- * @uses \OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer
- * @uses \OCA\Dossiq\Service\ProcessMining\DwellWindow
- * @uses \OCA\Dossiq\Service\ProcessMining\CaseDwell
- * @uses \OCA\Dossiq\Service\ProcessMining\StatusVisit
- * @uses \OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader
- * @uses \OCA\Dossiq\Service\ProcessMining\ThroughputTrendCalculator
- * @uses \OCA\Dossiq\Service\ProcessMining\TransitionMatrixBuilder
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\ProcessMining\PhaseSummary
- * @uses \OCA\Dossiq\Service\ProcessMining\CaseStatusRecords
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\ProcessMining\StatusLabels
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\ProcessMining\DwellHeatmap
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMiningService::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\ProcessMiningAnalysers::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\DwellWindow::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\CaseDwell::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\StatusVisit::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\ThroughputTrendCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\TransitionMatrixBuilder::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\PhaseSummary::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\CaseStatusRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\StatusLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\DwellHeatmap::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ProcessMiningServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

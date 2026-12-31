@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\FormSubmittedListener;
 use OCA\Dossiq\Service\FormsIntakeService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -130,10 +131,9 @@ class FormSubmittedListenerTest extends TestCase {
 	 *
 	 * @param Event $event The event.
 	 *
-	 * @dataProvider nothing
-	 *
 	 * @return void
 	 */
+	#[DataProvider('nothing')]
 	public function testNoHashOpensNothing(Event $event): void {
 		$intake = $this->createMock(FormsIntakeService::class);
 		$intake->expects($this->never())->method('caseFor');

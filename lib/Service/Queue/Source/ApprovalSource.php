@@ -132,7 +132,7 @@ class ApprovalSource extends RegisterBackedSource {
 	#[Override]
 	public function itemsFor(string $userId): array {
 		return $this->waitingItems(
-			schema: 'adviesAanvraag',
+			schema: 'adviceRequestRecord',
 			filters: ['advisor' => $userId],
 			itemOf: fn (array $row, string $id): QueueItem => $this->itemOf(row: $row, id: $id)
 		);

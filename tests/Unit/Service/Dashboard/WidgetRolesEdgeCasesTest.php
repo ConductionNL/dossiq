@@ -24,12 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Dashboard;
 
 use OCA\Dossiq\Service\Dashboard\WidgetRoles;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Malformed and unusual manifest shapes answer a safe, exact result.
  *
- * @covers \OCA\Dossiq\Service\Dashboard\WidgetRoles
  */
+#[CoversClass(\OCA\Dossiq\Service\Dashboard\WidgetRoles::class)]
 final class WidgetRolesEdgeCasesTest extends TestCase {
 
 	/**

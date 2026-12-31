@@ -21,6 +21,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Tests\Support\ShippedPrivateRecords;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,17 +35,17 @@ use PHPUnit\Framework\TestCase;
  * (see ShippedPrivateRecords); the refusal on a running instance is task 6.4
  * of woo-review-triage (live pass, decision 139).
  *
- * @covers \OCA\Dossiq\Service\Access\CaseReviewerAccess
- * @covers \OCA\Dossiq\Service\Access\CaseRecordReaders
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Dossiq\Service\Settings\SchemaSlugMap
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-may-update-it-req-cra-010
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugMap::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseTypePrivateRecordAccessTest extends TestCase {
 
 	private const CASE_ID = '44444444-4444-4444-8444-444444444444';
@@ -185,9 +189,8 @@ class CaseTypePrivateRecordAccessTest extends TestCase {
 	 * @param string $schema The record's schema in the shipped register.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider collectionRecords
 	 */
+	#[DataProvider('collectionRecords')]
 	public function testARecordOfTheCollectionIsForTheAssigneeAndTheSupervisors(string $schema): void {
 		$this->shipped->rows->seed($schema, 'record-1', ['case' => self::CASE_ID, '@self' => ['owner' => 'former-handler']]);
 		$this->shipped->rows->seed($schema, 'record-other', ['case' => 'another-case', '@self' => ['owner' => 'former-handler']]);

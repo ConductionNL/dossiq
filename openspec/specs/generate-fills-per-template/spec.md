@@ -39,6 +39,7 @@ The template library SHALL let an administrator list the document templates, add
 Rows: `11.11` (dossiq matrix).
 
 #### Scenario: A new template is offered
+@e2e exclude the template is added in Filinq's own template library; proven by tests/vitest/generateDocumentFilinqTemplates.spec.js ('offers a template added in Filinq beside the library'), which offers "Ontvangstbevestiging" from Filinq's list in the generate dialog (vitest)
 - **GIVEN** an administrator who adds the template "Ontvangstbevestiging"
 - **WHEN** a handler opens the generate dialog on a case
 - **THEN** the template is offered

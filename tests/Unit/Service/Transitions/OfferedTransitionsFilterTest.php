@@ -28,13 +28,13 @@ use OCA\Dossiq\Service\Transitions\OfferedTransitions;
 use OCA\Dossiq\Service\Transitions\TransitionDeclarations;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\OfferedTransitions
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\OfferedTransitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionLabel::class)]
 class OfferedTransitionsFilterTest extends TestCase {
 
 	/**

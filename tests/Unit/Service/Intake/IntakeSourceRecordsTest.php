@@ -26,15 +26,16 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The case and source record reads of a status act, and the record's status sync.
  *
- * @covers \OCA\Dossiq\Service\Intake\IntakeSourceRecords
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeSourceRecords::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class IntakeSourceRecordsTest extends TestCase {
 
 	/**

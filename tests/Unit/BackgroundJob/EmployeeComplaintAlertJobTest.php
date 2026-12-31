@@ -28,14 +28,14 @@ use OCA\Dossiq\BackgroundJob\EmployeeComplaintAlertJob;
 use OCA\Dossiq\Service\Complaint\EmployeeComplaintAlert;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The daily job runs the employee complaint threshold alert.
- *
- * @covers \OCA\Dossiq\BackgroundJob\EmployeeComplaintAlertJob
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\EmployeeComplaintAlertJob::class)]
 class EmployeeComplaintAlertJobTest extends TestCase {
 
 	/**

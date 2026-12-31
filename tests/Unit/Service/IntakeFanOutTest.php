@@ -45,6 +45,9 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An in-memory case store that can be told to refuse one case type.
@@ -128,13 +131,12 @@ class FanOutCaseStore {
 /**
  * Unit tests for one submission opening several cases, tracked together.
  *
- * @covers \OCA\Dossiq\Service\Intake\IntakeFanOut
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Routing\RoutingNote
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Intake\FanOutRun
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFanOut::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoutingNote::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\FanOutRun::class)]
 class IntakeFanOutTest extends TestCase {
 
 	/**

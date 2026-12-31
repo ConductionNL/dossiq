@@ -29,14 +29,16 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every refusal of the engine degrades to null (or to calendar days where the
  * caller asked for that) and is logged; nothing is guessed.
  *
- * @covers \OCA\Dossiq\Service\Term\WorkingDayRoll
- * @uses \OCA\Dossiq\Service\Term\DayCount
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\WorkingDayRoll::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class WorkingDayRollRefusalTest extends TestCase {
 
 	/**

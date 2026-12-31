@@ -24,12 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Dashboard;
 
 use OCA\Dossiq\Service\Dashboard\RenamedLayoutIds;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Values that are not ids, or ids in places that are not id keys, pass through untouched.
  *
- * @covers \OCA\Dossiq\Service\Dashboard\RenamedLayoutIds
  */
+#[CoversClass(\OCA\Dossiq\Service\Dashboard\RenamedLayoutIds::class)]
 final class RenamedLayoutIdsEdgeCasesTest extends TestCase {
 
 	/**

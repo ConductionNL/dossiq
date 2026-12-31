@@ -31,15 +31,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The calls one request for information makes.
  *
- * @covers \OCA\Dossiq\Service\InformationRequestService
- * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\InformationRequestRun
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\InformationRequestService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\InformationRequestRun::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class InformationRequestAskFlowTest extends TestCase {
 	use BindsTermFixtures;
 

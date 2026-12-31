@@ -164,7 +164,7 @@ class ConcludedDecisionRecord {
 	 * advice request.
 	 *
 	 * `DecisionValidator::assertPublishable()` already REFUSES to raise a
-	 * bezwaarDecision that sets `advisoryOpinion`, clears `followsAdvice`
+	 * objectionDecision that sets `advisoryOpinion`, clears `followsAdvice`
 	 * and leaves `deviationRationale` empty, so by the time decidesk
 	 * concludes, a deviating decision is guaranteed to carry its motivation.
 	 * This method only records that fact on the advice request's own
@@ -176,9 +176,9 @@ class ConcludedDecisionRecord {
 	 * error level with the full entry, so a failure never blocks besluit
 	 * materialisation and is never swallowed silently.
 	 *
-	 * @param array<string,mixed>|null $decision The bezwaarDecision record, when one matched.
+	 * @param array<string,mixed>|null $decision The objectionDecision record, when one matched.
 	 * @param string $decisionId The materialised ZGW Besluit ref, when known.
-	 * @param string $subjectId The bezwaarDecision UUID from the event.
+	 * @param string $subjectId The objectionDecision UUID from the event.
 	 *
 	 * @return void
 	 *
@@ -196,7 +196,7 @@ class ConcludedDecisionRecord {
 
 		$rationale = (string)($decision['deviationRationale'] ?? '');
 
-		// Prefer the materialised ZGW Besluit; fall back to the bezwaarDecision
+		// Prefer the materialised ZGW Besluit; fall back to the objectionDecision
 		// itself, which IS the besluit op bezwaar when no ZGW ref is known yet.
 		$reference = $decisionId;
 		if ($reference === '') {
@@ -209,7 +209,7 @@ class ConcludedDecisionRecord {
 	/**
 	 * The advice request a decision deviates from, or '' when there is no deviation to record.
 	 *
-	 * @param array<string,mixed>|null $decision The bezwaarDecision record, when one matched.
+	 * @param array<string,mixed>|null $decision The objectionDecision record, when one matched.
 	 *
 	 * @return string The advice request id, or ''.
 	 *

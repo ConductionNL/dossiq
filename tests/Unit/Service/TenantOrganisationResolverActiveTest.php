@@ -36,13 +36,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The active organisation's tenant.
  *
- * @covers \OCA\Dossiq\Service\TenantOrganisationResolver
- * @uses   \OCA\Dossiq\Service\OrganisationLookup
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantOrganisationResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
 class TenantOrganisationResolverActiveTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/**
+/*!
  * Who holds which right on a case, and where each grant came from.
  *
  * 🔴 EVERY LINE BELOW IS A READ. Nothing here decides who may open a case.
@@ -68,6 +68,7 @@
  *
  * @spec openspec/specs/case-management/spec.md
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 

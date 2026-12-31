@@ -1,4 +1,4 @@
-/**
+/*!
  * Doorlooptijd (throughput-time) API service for Dossiq.
  *
  * Wraps the single backend endpoint:
@@ -12,6 +12,7 @@
  *
  * @spec openspec/changes/archive/2026-06-13-doorlooptijd-dashboard/tasks.md#T04
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 

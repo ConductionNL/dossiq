@@ -54,34 +54,35 @@ use OCP\Mail\IMailer;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Security-focused unit tests for CaseEmailService.
  *
  * Covers C4 (IDOR + file-disclosure), H6 (XSS + reserved-domain), L1 (log-injection).
  *
- * @covers \OCA\Dossiq\Service\CaseEmailService
- * @covers \OCA\Dossiq\Service\Email\OutboundMailRules
- * @covers \OCA\Dossiq\Service\Email\OutboundMailPolicy
- *
- * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
- * @uses \OCA\Dossiq\Service\Email\OutboundCaseMail
- * @uses \OCA\Dossiq\Service\Email\MailTransportPolicy
- * @uses \OCA\Dossiq\Service\Email\SenderIdentity
- * @uses \OCA\Dossiq\Service\Email\IntakeAccount
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Email\CaseEmailRepository
- * @uses \OCA\Dossiq\Service\Email\RecipientAllowlist
- * @uses \OCA\Dossiq\Exception\RecipientOptedOutException
- * @uses \OCA\Dossiq\Service\Email\CaseMailOptOut
- * @uses \OCA\Dossiq\Service\OptOutGate
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses \OCA\Dossiq\Service\CaseMailSend
- * @uses \OCA\Dossiq\Service\Email\SentCaseMail
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Email\SentMailRecorder
- * @uses \OCA\Dossiq\Service\OptOutQuestion
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseEmailService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\OutboundMailRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\OutboundMailPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\OutboundCaseMail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailTransportPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SenderIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeAccount::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseEmailRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\RecipientAllowlist::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RecipientOptedOutException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseMailOptOut::class)]
+#[UsesClass(\OCA\Dossiq\Service\OptOutGate::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseMailSend::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SentCaseMail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SentMailRecorder::class)]
+#[UsesClass(\OCA\Dossiq\Service\OptOutQuestion::class)]
 class CaseEmailServiceTest extends TestCase {
 
 	/**

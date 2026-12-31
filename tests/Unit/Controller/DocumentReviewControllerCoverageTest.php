@@ -36,15 +36,17 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each refusal rule of a batch write is answered with its own translated sentence.
- *
- * @covers \OCA\Dossiq\Controller\DocumentReviewController
- * @uses   \OCA\Dossiq\Controller\Support\ReviewCaseCaller
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\ReviewCaseCaller::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
 class DocumentReviewControllerCoverageTest extends TestCase {
 
 	/**
@@ -74,9 +76,8 @@ class DocumentReviewControllerCoverageTest extends TestCase {
 	 * @param string $sentence The sentence expected.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider rules
 	 */
+	#[DataProvider('rules')]
 	public function testRefusedBatchAnswersTheRulesSentence(string $rule, string $sentence): void {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:'.$text);

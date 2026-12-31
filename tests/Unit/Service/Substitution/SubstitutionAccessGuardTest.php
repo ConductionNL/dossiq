@@ -32,16 +32,17 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Ownership, involvement and coordinator rights, and the visible listing.
  *
- * @covers \OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard
- *
  * @spec openspec/specs/handler-vervanging-waarneming/spec.md
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[CoversClass(\OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 final class SubstitutionAccessGuardTest extends TestCase {
 	/**
 	 * The store calls made, as [method, arguments].

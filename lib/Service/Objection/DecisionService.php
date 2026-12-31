@@ -11,7 +11,7 @@
  * persistence call to OpenRegister via SettingsService::getObjectService();
  * it never owns bespoke CRUD or a custom controller.
  *
- *  - draft()             — create a bezwaarDecision in status "draft" with
+ *  - draft()             — create a objectionDecision in status "draft" with
  *                          the canonical Awb 7:11 disposition enum and
  *                          link it to its bezwaar; required fields are
  *                          surface-validated.
@@ -138,7 +138,7 @@ class DecisionService implements DecisionServiceInterface {
 	}//end __construct()
 
 	/**
-	 * Create a bezwaarDecision in status "draft".
+	 * Create a objectionDecision in status "draft".
 	 *
 	 * Surface-validates the disposition enum and the per-disposition
 	 * mandatory-field rules that apply at draft time (canonical enum,
@@ -172,7 +172,7 @@ class DecisionService implements DecisionServiceInterface {
 			$this->logger->error(
 				'Dossiq bezwaar-decision: failed to draft: ' . $e->getMessage()
 			);
-			throw new RuntimeException('Could not draft bezwaarDecision');
+			throw new RuntimeException('Could not draft objectionDecision');
 		}
 	}//end draft()
 
@@ -257,7 +257,7 @@ class DecisionService implements DecisionServiceInterface {
 	/**
 	 * The case a drafted decision belongs to, through its bezwaar.
 	 *
-	 * @param string $decisionId UUID of the bezwaarDecision.
+	 * @param string $decisionId UUID of the objectionDecision.
 	 *
 	 * @return string|null The case uuid, or null when it cannot be resolved.
 	 *
@@ -272,7 +272,7 @@ class DecisionService implements DecisionServiceInterface {
 
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue(key: 'register');
-		$decisionSchema = $this->settingsService->getConfigValue(key: 'bezwaar_decision_schema');
+		$decisionSchema = $this->settingsService->getConfigValue(key: 'objection_decision_schema');
 		if ($objectService === null || $register === '' || $decisionSchema === '') {
 			return null;
 		}
@@ -288,7 +288,7 @@ class DecisionService implements DecisionServiceInterface {
 	}//end caseIdForDecision()
 
 	/**
-	 * Publish a draft bezwaarDecision by delegating the *deciding* to decidesk.
+	 * Publish a draft objectionDecision by delegating the *deciding* to decidesk.
 	 *
 	 * Runs the full Awb validity matrix (REQ-BD-3, REQ-BD-5, REQ-BD-6,
 	 * REQ-BD-7) as dossiq domain validation (REQ-PDRD-004), then raises a
@@ -301,7 +301,7 @@ class DecisionService implements DecisionServiceInterface {
 	 * REQ-PDRD-007). FAILS CLOSED when decidesk is unavailable (REQ-PDRD-002):
 	 * no local decided state is set as a fallback.
 	 *
-	 * @param string $decisionId UUID of the bezwaarDecision.
+	 * @param string $decisionId UUID of the objectionDecision.
 	 *
 	 * @return array<string, mixed> The decision record annotated with the decidesk decisionRef.
 	 *
@@ -384,7 +384,7 @@ class DecisionService implements DecisionServiceInterface {
 
 		$register = $this->settingsService->getConfigValue(key: 'register');
 		$decisionSchema = $this->settingsService->getConfigValue(
-			key: 'bezwaar_decision_schema'
+			key: 'objection_decision_schema'
 		);
 		if ($register === '' || $decisionSchema === '') {
 			throw new RuntimeException(
@@ -517,7 +517,7 @@ class DecisionService implements DecisionServiceInterface {
 				'Dossiq bezwaar-decision: failed to persist decisionRef: '
 				. $e->getMessage()
 			);
-			throw new RuntimeException('Could not record bezwaarDecision delegation');
+			throw new RuntimeException('Could not record objectionDecision delegation');
 		}
 	}//end recordDelegation()
 
@@ -532,7 +532,7 @@ class DecisionService implements DecisionServiceInterface {
 	 * guards + side effects, and the besluit is never authored locally.
 	 *
 	 * @param string $objectionId UUID of the source bezwaar.
-	 * @param string $decisionId UUID of the bezwaarDecision being applied.
+	 * @param string $decisionId UUID of the objectionDecision being applied.
 	 *
 	 * @return void
 	 *

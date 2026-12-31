@@ -24,12 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Obligations;
 
 use OCA\Dossiq\Service\Obligations\IntakeObligationHolder;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The claim code, the refusals, the binding and the holder's view.
  *
- * @covers \OCA\Dossiq\Service\Obligations\IntakeObligationHolder
  */
+#[CoversClass(\OCA\Dossiq\Service\Obligations\IntakeObligationHolder::class)]
 class IntakeObligationHolderTest extends TestCase {
 
 	private const NOT_HOLDER = ['status' => 403, 'body' => ['error' => 'not_holder']];

@@ -3,7 +3,7 @@
 /**
  * Dossiq Migrate Committees To Decidiq Repair
  *
- * Migration repair step: for each local `bezwaaradviescommissie`, cause a
+ * Migration repair step: for each local `objectionAdvisoryCommittee`, cause a
  * GovernanceBody to exist in the decision app and record its id back on the
  * local row. A bezwaaradviescommissie IS a governance body, and governance
  * bodies belong to the decision app; dossiq carrying a second register of who
@@ -118,7 +118,7 @@ class MigrateCommitteesToDecidiq implements IRepairStep {
 	 */
 	private function migrationRun(object $objectService, IOutput $output): CommitteeMigrationRun|null {
 		$register = $this->settings->getConfigValue(key: 'register');
-		$schema = $this->settings->getConfigValue(key: 'bezwaaradviescommissie_schema');
+		$schema = $this->settings->getConfigValue(key: 'objection_advisory_committee_schema');
 		if ($register === '' || $schema === '') {
 			$output->warning('Dossiq: the committee register/schema is not configured; committees were not migrated.');
 			return null;

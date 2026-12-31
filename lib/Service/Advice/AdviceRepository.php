@@ -3,7 +3,7 @@
 /**
  * Dossiq Advice Repository.
  *
- * Every OpenRegister read and write against the `adviesAanvraag` schema.
+ * Every OpenRegister read and write against the `adviceRequestRecord` schema.
  * Split out of AdviceService so that service keeps only the workflow
  * orchestration: resolving the ObjectService, resolving the
  * register/schema config pair, guarding both against an unconfigured
@@ -48,7 +48,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Reads and writes adviesAanvraag records through OpenRegister.
+ * Reads and writes adviceRequestRecord records through OpenRegister.
  *
  * @spec openspec/specs/advice-management/spec.md
  */
@@ -131,7 +131,7 @@ class AdviceRepository {
 	 */
 	private function adviceTarget(): ?array {
 		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('advies_aanvraag_schema');
+		$schema = $this->settingsService->getConfigValue('advice_request_record_schema');
 		if (empty($register) === true || empty($schema) === true) {
 			return null;
 		}
@@ -165,7 +165,7 @@ class AdviceRepository {
 	public function findForCase(string $caseId): array {
 		try {
 			return (new ConfiguredSchemaRows(settingsService: $this->settingsService))->search(
-				schemaKey: 'advies_aanvraag_schema',
+				schemaKey: 'advice_request_record_schema',
 				filters: ['case' => $caseId, '_limit' => 200],
 			);
 		} catch (Throwable $e) {
@@ -187,7 +187,7 @@ class AdviceRepository {
 	public function findOpen(): array {
 		try {
 			return (new ConfiguredSchemaRows(settingsService: $this->settingsService))->search(
-				schemaKey: 'advies_aanvraag_schema',
+				schemaKey: 'advice_request_record_schema',
 				filters: ['status' => 'requested', '_limit' => 500],
 			);
 		} catch (Throwable $e) {
@@ -219,7 +219,7 @@ class AdviceRepository {
 		// the caller in, and OpenRegister's patchObject() looks its target up
 		// under the caller's read rules whatever the flags.
 		try {
-			$advice = $this->mergedAndSaved(store: [$objectService, $register, $schema], update: $update, adviceId: $adviceId);
+			$advice = $this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: $adviceId, changes: $update);
 		} catch (Throwable $e) {
 			$this->logTransitionFailed(error: $e);
 			throw new RuntimeException('Could not update advice request');
@@ -232,34 +232,6 @@ class AdviceRepository {
 
 		return $saved;
 	}//end save()
-
-	/**
-	 * Read the stored advice whole, merge the update onto it and save it, both past the caller's rules.
-	 *
-	 * @param array{0: object, 1: string, 2: string} $store    The object service, register and schema.
-	 * @param array<string, mixed>                   $update   The fields to change.
-	 * @param string                                 $adviceId The advice request id.
-	 *
-	 * @return mixed What the save answered.
-	 *
-	 * @throws RuntimeException When the advice request is not found.
-	 */
-	private function mergedAndSaved(array $store, array $update, string $adviceId): mixed {
-		[$objectService, $register, $schema] = $store;
-		$stored = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $adviceId);
-		if ($stored === null) {
-			throw new RuntimeException('Advice request not found');
-		}
-
-		unset($stored['@self'], $stored['id'], $stored['uuid']);
-		return $this->saveObjectAsArrayUnscoped(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			object: array_merge($stored, $update),
-			uuid: $adviceId
-		);
-	}//end mergedAndSaved()
 
 	/**
 	 * The object service, register and advice schema advice requests are written to.
@@ -277,7 +249,7 @@ class AdviceRepository {
 		}
 
 		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('advies_aanvraag_schema');
+		$schema = $this->settingsService->getConfigValue('advice_request_record_schema');
 
 		if (empty($register) === true || empty($schema) === true) {
 			throw new RuntimeException('Advice schema is not configured');

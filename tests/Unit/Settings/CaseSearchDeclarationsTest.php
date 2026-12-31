@@ -29,11 +29,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- */
+#[CoversClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class CaseSearchDeclarationsTest extends TestCase {
 
 	/**
@@ -173,10 +172,10 @@ class CaseSearchDeclarationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testABezwaarDecisionOpensItsOwnPage(): void {
-		$link = $this->deepLink('bezwaarDecision');
+		$link = $this->deepLink('objectionDecision');
 		$this->assertNotNull($link);
 		$this->assertSame('/apps/dossiq/bezwaar-decisions/{uuid}', $link['urlTemplate']);
-		$this->assertNotFalse($this->schemas['bezwaarDecision']['searchable'] ?? true);
+		$this->assertNotFalse($this->schemas['objectionDecision']['searchable'] ?? true);
 	}//end testABezwaarDecisionOpensItsOwnPage()
 
 	/**

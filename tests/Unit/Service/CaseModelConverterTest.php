@@ -23,14 +23,16 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseModelConverter;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A whole caseModel into a case-plan definition, built on its own.
  *
- * @covers \OCA\Dossiq\Service\CaseModelConverter
- * @uses \OCA\Dossiq\Service\SentryConverter
- * @uses \OCA\Dossiq\Service\PlanItemIndex
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseModelConverter::class)]
+#[UsesClass(\OCA\Dossiq\Service\SentryConverter::class)]
+#[UsesClass(\OCA\Dossiq\Service\PlanItemIndex::class)]
 class CaseModelConverterTest extends TestCase {
 
 	/**

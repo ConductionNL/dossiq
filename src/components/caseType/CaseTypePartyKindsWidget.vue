@@ -180,8 +180,8 @@ export default {
 		 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 		 */
 		async save() {
-			await this.saveWith(
-				async () => {
+			await this.saveWith({
+				write: async () => {
 					const answer = await declareCaseTypePartyKinds(
 						this.caseTypeId,
 						this.accepted,
@@ -190,13 +190,13 @@ export default {
 						this.accepted = answer.accepted.map(String)
 					}
 				},
-				t('dossiq', 'Saved in pipelinq.'),
-				(error) =>
+				saved: t('dossiq', 'Saved in pipelinq.'),
+				refusal: (error) =>
 					refusalOf(
 						error,
 						t('dossiq', 'The party kinds could not be saved.'),
 					),
-			)
+			})
 		},
 	},
 }

@@ -40,17 +40,18 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The refusal paths of ChannelIntake::caseFor().
  *
- * @covers \OCA\Dossiq\Service\Intake\ChannelIntake
- * @uses   \OCA\Dossiq\Service\CommunicationChannel
- *
  * @spec openspec/specs/intake-from-a-channel/spec.md
- * @uses \OCA\Dossiq\Service\Intake\RoutedMessage
- * @uses \OCA\Dossiq\Service\Intake\RoutedCaseFields
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\ChannelIntake::class)]
+#[UsesClass(\OCA\Dossiq\Service\CommunicationChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\RoutedMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\RoutedCaseFields::class)]
 class ChannelIntakeRefusalTest extends TestCase {
 
 	private const MESSAGE = ['channelId' => 'mail-1', 'externalId' => 'msg-9', 'text' => 'Hallo'];

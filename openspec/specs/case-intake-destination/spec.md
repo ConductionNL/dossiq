@@ -56,6 +56,7 @@ case type is not installed SHALL open nothing and SHALL be logged at debug, not
 as a warning. A reference the instance configured itself SHALL still warn.
 
 #### Scenario: a register without Woo
+@e2e exclude a log level and an empty resolver answer, no screen; covered by tests/Unit/Service/Intake/IntakeCaseTypesTest.php::testAShippedReferenceNothingAnswersToIsNoWarning (no warning, only debug lines, and no case type opened for any shipped path) (phpunit)
 - GIVEN the setting is unset and no `woo-verzoek` case type exists
 - WHEN the portal reads its contributions
 - THEN no warning is logged and no Woo path is offered
@@ -123,6 +124,7 @@ OpenRegister announces a sent draft in one of two ways, and both SHALL give the 
 `identifier`, `receivedAt`, `termStartsAt` and `deadline` SHALL carry `x-openregister.confirmation: true`. `identifier`, `receivedAt`, `termStartsAt` and `receivedOutsideWorkingHours` SHALL carry `x-openregister.serverSet: true`.
 
 #### Scenario: A form without the server fields passes the destination check
+@e2e exclude covered in part by tests/Unit/Service/Intake/IntakeFormBindingCheckTest.php::testAValidBindingHasNoFindings (a binding that fixes the intake channel and maps title is checked against the case schema and returns no findings); the exact field set of this scenario is not asserted (phpunit)
 
 - **GIVEN** a request form mapping `title`, `requester`, `communicationChannel` and `confidentiality`, with fixed `caseType`
 - **WHEN** it is validated against the case schema
@@ -156,6 +158,7 @@ Where OpenRegister has no validator the case type SHALL be saved and the missing
 A case type MAY carry `intakeFormMapping` next to `intakeFormRef`: `fields`, one entry per answer with the question (`field`), the case property it fills (`property`) and the kind of answer (`type`), and `fixed`, the values every case of this form gets. A submission of the bound form SHALL be written through OpenRegister's form submit with that same mapping.
 
 #### Scenario: A binding without a mapping keeps working
+@e2e exclude covered in part by tests/Unit/Service/FormsIntakeServiceTest.php::testTheAnswersReachTheCase (the case is named after the first answer and its description lists every answer) and ::testASubmissionWithNothingToNameItStillOpens; that the case type saves without findings is not asserted for an unmapped binding (phpunit)
 
 - **GIVEN** a case type with `intakeFormRef` set and no `intakeFormMapping`
 - **WHEN** the bound form is submitted

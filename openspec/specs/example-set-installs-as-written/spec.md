@@ -10,6 +10,7 @@ The Zuiddrecht example set installs as written: the install check and the real i
 Every object in dossiq's Zuiddrecht fragment SHALL refer only to objects of the fragment written before it, and every value SHALL have the type its schema declares. The group `dossiq-sociaal-domein` SHALL have at least one member who is not in `dossiq-sensitive`.
 
 #### Scenario: The check passes for dossiq's part
+@e2e exclude covered in part by tests/Unit/Settings/ZuiddrechtFragmentInstallsTest.php::testEveryValueHasTheTypeItsSchemaDeclares, ::testEveryFieldIsAPropertyItsSchemaDeclares and ::testAnObjectRefersOnlyToObjectsWrittenBeforeIt (phpunit): they read the example set against the register schemas. Not run: `occ openregister:example-set:install zuiddrecht --check` itself, which needs a Nextcloud with OpenRegister.
 - **GIVEN** an instance with dossiq's register loaded
 - **WHEN** an administrator runs `occ openregister:example-set:install zuiddrecht --check`
 - **THEN** no line SHALL refuse an object of `dossiq/lib/Settings/example-sets/zuiddrecht.json`

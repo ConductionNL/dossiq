@@ -15,6 +15,8 @@ use OCA\Dossiq\Listener\Registrar\SaasServiceRegistrar;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\OrganisationUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
@@ -24,10 +26,9 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
- *
- * @covers \OCA\Dossiq\Listener\Registrar\SaasServiceRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\SaasServiceRegistrar::class)]
 class SaasServiceRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

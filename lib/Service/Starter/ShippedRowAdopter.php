@@ -172,19 +172,29 @@ class ShippedRowAdopter {
 			return false;
 		}
 
-		$this->ledger->stamp(
-			row: [
-				'set' => $row['set'],
-				'targetSchema' => $row['targetSchema'],
-				'targetObject' => $row['targetObject'],
-				'object' => (new ShippedRowShape())->asWritten(object: $saved, objectsKey: $row['objectsKey']),
-				'version' => $how['version'],
-				'shipped' => $row['newShipped'],
-			]
-		);
+		$this->ledger->stamp(row: self::ledgerRow(row: $row + ['saved' => $saved], version: $how['version']));
 
 		return true;
 	}//end writeAndStamp()
+
+	/**
+	 * The ledger row for a written shipped row.
+	 *
+	 * @param array<string, mixed> $row     The row, as {@see self::refresh()} takes it, with `saved`: the row as the register answered it.
+	 * @param mixed                $version The version of the set that wrote it.
+	 *
+	 * @return array<string, mixed> The ledger row.
+	 */
+	private static function ledgerRow(array $row, mixed $version): array {
+		return [
+			'set' => $row['set'],
+			'targetSchema' => $row['targetSchema'],
+			'targetObject' => $row['targetObject'],
+			'object' => (new ShippedRowShape())->asWritten(object: $row['saved'], objectsKey: $row['objectsKey']),
+			'version' => $version,
+			'shipped' => $row['newShipped'],
+		];
+	}//end ledgerRow()
 
 	/**
 	 * Why a row in this state is not adopted, or '' when it is.

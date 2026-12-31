@@ -29,12 +29,13 @@ use JsonSerializable;
 use OCA\Dossiq\Service\Support\SavedObjectArray;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for SavedObjectArray.
  *
- * @covers \OCA\Dossiq\Service\Support\SavedObjectArray
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\SavedObjectArray::class)]
 final class SavedObjectArrayTest extends TestCase {
 
 	/**

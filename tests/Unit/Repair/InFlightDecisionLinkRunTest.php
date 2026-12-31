@@ -24,14 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\InFlightDecisionLinkRun;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \OCA\Dossiq\Repair\InFlightDecisionLinkRun
- */
+#[CoversClass(\OCA\Dossiq\Repair\InFlightDecisionLinkRun::class)]
 class InFlightDecisionLinkRunTest extends TestCase {
 
 	/**

@@ -22,15 +22,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 
 use OCA\Dossiq\Service\Flow\EdgeEndpoints;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A flow edge's endpoints, read and written in the shape they were stored in.
  *
- * @covers \OCA\Dossiq\Service\Flow\EdgeEndpoints
- * @uses \OCA\Dossiq\Service\External\RegisterValues
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\EdgeEndpoints::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
 class EdgeEndpointsTest extends TestCase {
 
 	/**

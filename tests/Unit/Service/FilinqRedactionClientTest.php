@@ -27,11 +27,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\FilinqRedactionClient
- * @uses \OCA\Dossiq\Support\FleetAppId
- */
+#[CoversClass(\OCA\Dossiq\Service\FilinqRedactionClient::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class FilinqRedactionClientTest extends TestCase {
 
 	/**

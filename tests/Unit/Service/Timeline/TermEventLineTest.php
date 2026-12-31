@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Timeline;
 
 use OCA\Dossiq\Service\Timeline\TermEventLine;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for TermEventLine.
  *
- * @covers \OCA\Dossiq\Service\Timeline\TermEventLine
  */
+#[CoversClass(\OCA\Dossiq\Service\Timeline\TermEventLine::class)]
 class TermEventLineTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -97,13 +97,14 @@ export const caseTypeSaver = {
 		 * Run one write: on success show the saved sentence, on a refusal the
 		 * sentence the refusal reads as.
 		 *
-		 * @param {function(): Promise<void>} write The write, which applies its own answer.
-		 * @param {string} saved The sentence shown once it is saved.
-		 * @param {function(object): string} refusal The sentence a failed write shows.
+		 * @param {object} save The save.
+		 * @param {function(): Promise<void>} save.write The write, which applies its own answer.
+		 * @param {string} save.saved The sentence shown once it is saved.
+		 * @param {function(object): string} save.refusal The sentence a failed write shows.
 		 * @return {Promise<void>}
 		 * @spec exclude shared save state of the case type page widgets
 		 */
-		async saveWith(write, saved, refusal) {
+		async saveWith({ write, saved, refusal }) {
 			this.busy = true
 			this.error = ''
 			this.savedNote = ''

@@ -36,13 +36,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for ActionFlowSteps.
  *
- * @covers \OCA\Dossiq\Service\Actions\ActionFlowSteps
- * @uses   \OCA\Dossiq\Service\Actions\ProjectedAction
  */
+#[CoversClass(\OCA\Dossiq\Service\Actions\ActionFlowSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Actions\ProjectedAction::class)]
 final class ActionFlowStepsTest extends TestCase {
 
 	/**

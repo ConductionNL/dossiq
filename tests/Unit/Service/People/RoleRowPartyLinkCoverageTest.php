@@ -29,13 +29,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An empty case row, a note that is not text, and the shapes a case's schema id comes in.
  *
- * @covers \OCA\Dossiq\Service\People\RoleRowPartyLink
- * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\People\RoleRowPartyLink::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 class RoleRowPartyLinkCoverageTest extends TestCase {
 
 	private const CASE_ID = '11111111-1111-4111-8111-111111111111';

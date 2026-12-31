@@ -31,13 +31,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for ExtensionNotice when its case cannot be read.
  *
- * @covers \OCA\Dossiq\Service\Term\ExtensionNotice
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\ExtensionNotice::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class ExtensionNoticeCaseReadTest extends TestCase {
 
 	/**
@@ -160,7 +162,7 @@ class ExtensionNoticeCaseReadTest extends TestCase {
 			}
 		);
 
-		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
 			->with(
 				'extension',

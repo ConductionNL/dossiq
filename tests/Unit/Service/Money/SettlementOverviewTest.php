@@ -22,16 +22,18 @@ use OCA\Dossiq\Service\Money\SettlementOverview;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The settlement card on the Overview tab of a grant case.
  *
- * @covers \OCA\Dossiq\Service\Money\SettlementOverview
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- * @uses \OCA\Dossiq\Service\Money\GrantedAmounts
- * @uses \OCA\Dossiq\Service\Money\GrantingSummary
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\Money\SettlementOverview::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\GrantedAmounts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\GrantingSummary::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class SettlementOverviewTest extends TestCase {
 
 	private AnonymousRefusingRegister $register;

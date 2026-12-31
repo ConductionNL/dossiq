@@ -34,14 +34,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A signed-out caller cannot ask the applicant for information.
- *
- * @covers \OCA\Dossiq\Controller\CaseTermsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseTermsController::class)]
 class CaseTermsControllerCoverageTest extends TestCase {
 
 	/**

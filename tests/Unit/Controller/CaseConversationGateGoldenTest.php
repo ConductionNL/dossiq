@@ -37,6 +37,9 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,11 +47,10 @@ use Psr\Log\LoggerInterface;
 /**
  * The changing endpoints' refusals and answers.
  *
- * @covers \OCA\Dossiq\Controller\CaseConversationController
- * @uses \OCA\Dossiq\Service\Conversation\CaptureFiling
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseConversationController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Conversation\CaptureFiling::class)]
 class CaseConversationGateGoldenTest extends TestCase {
 	/**
 	 * The conversation service double.
@@ -120,10 +122,9 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 * @param string $service  The service it would reach.
 	 * @param string $method   The method it would call.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutAUserTheCallIsUnauthenticated(string $endpoint, string $service, string $method): void {
 		$this->session->method('getUser')->willReturn(null);
 		$this->guard->expects(self::never())->method('allowsHandle');
@@ -139,10 +140,9 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 * @param string $service  The service it would reach.
 	 * @param string $method   The method it would call.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutCaseAccessTheCallIsForbidden(string $endpoint, string $service, string $method): void {
 		$user = $this->signIn();
 		$this->guard->expects(self::once())->method('allowsHandle')->with('c-1', $user)->willReturn(false);
@@ -158,10 +158,9 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 * @param string $service  The service it reaches.
 	 * @param string $method   The method it calls.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAllowedCallReachesItsService(string $endpoint, string $service, string $method): void {
 		$this->signIn();
 		$this->guard->method('allowsHandle')->willReturn(true);
@@ -180,9 +179,8 @@ class CaseConversationGateGoldenTest extends TestCase {
 		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->conversations->expects(self::once())->method('startConversation')->with('c-1', null, 'sanne')->willReturn(['ok' => true]);
 		$this->captures->expects(self::once())->method('attachCapture')->with(CaptureFiling::create(
-			caseId: 'c-1',
 			file: ['name' => '', 'mimeType' => '', 'content' => ''],
-			origin: ['taskId' => null, 'author' => 'sanne'],
+			origin: ['caseId' => 'c-1', 'taskId' => null, 'author' => 'sanne'],
 		))->willReturn(['ok' => true]);
 		$this->major->expects(self::once())->method('declareMajor')->with('c-1', 'sanne')->willReturn(['ok' => true]);
 

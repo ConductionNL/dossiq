@@ -29,13 +29,15 @@ use OCA\Dossiq\Service\Email\ConnectedMailFiling;
 use OCA\Dossiq\Tests\Support\FakeMailGateway;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A mail without subject, typed attachments or resolvable document types.
  *
- * @covers \OCA\Dossiq\Service\Email\ConnectedMailFiling
- * @uses \OCA\Dossiq\Service\Email\MailDocumentNames
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\ConnectedMailFiling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailDocumentNames::class)]
 class ConnectedMailFilingCoverageTest extends TestCase {
 
 	/**

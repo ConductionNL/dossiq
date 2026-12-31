@@ -30,15 +30,17 @@ use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the calendar questions and failure paths of WorkingDayRoll.
  *
- * @covers \OCA\Dossiq\Service\Term\WorkingDayRoll
- * @uses   \OCA\Dossiq\Service\SettingsService
- * @uses   \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Term\CalendarDay
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\WorkingDayRoll::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CalendarDay::class)]
 class WorkingDayRollCalendarTest extends TestCase {
 
 	/**

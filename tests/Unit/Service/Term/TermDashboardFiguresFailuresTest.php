@@ -31,18 +31,21 @@ use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for TermDashboardFigures when a read fails or a case type is unnamed.
  *
- * @covers \OCA\Dossiq\Service\Term\TermDashboardFigures
- * @uses   \OCA\Dossiq\Service\Term\TermCaseTypeResolver
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
- * @uses \OCA\Dossiq\Service\Term\TermLookups
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermDashboardFigures::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLookups::class)]
 class TermDashboardFiguresFailuresTest extends TestCase {
 
 	/**

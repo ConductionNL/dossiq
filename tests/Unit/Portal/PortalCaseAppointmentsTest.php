@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\PortalCaseAppointments;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -25,9 +26,8 @@ use RuntimeException;
 
 /**
  * A case's public appointments, as OpenRegister reads them.
- *
- * @covers \OCA\Dossiq\Portal\PortalCaseAppointments
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalCaseAppointments::class)]
 class PortalCaseAppointmentsTest extends TestCase {
 
 	/**

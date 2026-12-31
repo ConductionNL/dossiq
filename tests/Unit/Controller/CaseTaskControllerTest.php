@@ -42,14 +42,13 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\CaseTaskController
- */
+#[CoversClass(\OCA\Dossiq\Controller\CaseTaskController::class)]
 class CaseTaskControllerTest extends TestCase {
 
 	/**

@@ -31,10 +31,9 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\People\PartyIndicatorReader
- */
+#[CoversClass(\OCA\Dossiq\Service\People\PartyIndicatorReader::class)]
 class PartyIndicatorReaderTest extends TestCase {
 
 	/**

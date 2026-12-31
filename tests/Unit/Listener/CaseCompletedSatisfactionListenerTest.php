@@ -45,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 #[UsesClass(\OCA\Dossiq\Listener\ObjectionDecisionListener::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\QuietWrite::class)]
 class CaseCompletedSatisfactionListenerTest extends TestCase {
 
 	/**

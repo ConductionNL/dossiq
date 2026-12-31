@@ -11,7 +11,7 @@ Delegates dossiq's remaining decision and advice flows — beslissing-op-bezwaar
 
 dossiq SHALL raise a **decidesk `Decision`** via the OpenRegister integration registry (ADR-019)
 for each of the remaining decision/advice flows, using the correct `decisionType` (ADR-005):
-beslissing-op-bezwaar → `bezwaar-decision`; BAC-advies / adviesAanvraag / consultatie → `advice`;
+beslissing-op-bezwaar → `bezwaar-decision`; BAC-advies / adviceRequestRecord / consultatie → `advice`;
 voorstel→besluit → `report-adoption`. dossiq SHALL NOT advance a dossiq-local decision/advice
 state machine to *make* the decision after this change.
 
@@ -61,7 +61,7 @@ auto-advise, or fall back to a dossiq-local decision/advice authoring path. (Mir
 - **GIVEN** the `decidesk` integration leaf is not registered or returns an error
 - **WHEN** dossiq attempts to raise a `bezwaar-decision` Decision
 - **THEN** the call SHALL fail with a "decision service unavailable" error
-- **AND** no `bezwaarDecision` SHALL be authored or published locally as a fallback
+- **AND** no `objectionDecision` SHALL be authored or published locally as a fallback
 
 #### Scenario: decidesk leaf unavailable blocks an advice outcome
 @e2e exclude covered by tests/Unit/Service/ConsultationLifecycleTest.php::testCreateFailsClosedWhenDecideskIsUnavailable and tests/Unit/Service/Advice/AdviceTransitionGuardsTest.php::testAFailingDecisionServiceFailsClosed (phpunit)
@@ -116,7 +116,7 @@ rechtsmiddelenclausule completeness check. decidesk decides; dossiq validates th
 
 #### Scenario: Advice IDOR gate still applies
 
-- **GIVEN** a user who is not the assigned adviseur (and not admin) submitting advice on an adviesAanvraag
+- **GIVEN** a user who is not the assigned adviseur (and not admin) submitting advice on an adviceRequestRecord
 - **WHEN** `AdviceService::submitAdvice` is invoked
 - **THEN** dossiq SHALL reject the request (IDOR fail-closed, unchanged by this delegation)
 

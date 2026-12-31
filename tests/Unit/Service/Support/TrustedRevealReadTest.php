@@ -18,10 +18,9 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Support\TrustedRevealRead
- */
+#[CoversClass(\OCA\Dossiq\Service\Support\TrustedRevealRead::class)]
 class TrustedRevealReadTest extends TestCase {
 
 	/**

@@ -27,12 +27,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Intake\IntakeFormBindings
- * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBinding
- * @uses   \OCA\Dossiq\Service\CaseFieldWriter
- */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFormBindings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeFormBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseFieldWriter::class)]
 class IntakeFormBindingsTest extends TestCase {
 
 	/**

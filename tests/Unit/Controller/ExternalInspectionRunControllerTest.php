@@ -31,6 +31,7 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
 
 /**
  * Tests for {@see ExternalInspectionRunController}.
- *
- * @covers \OCA\Dossiq\Controller\ExternalInspectionRunController
  */
+#[CoversClass(\OCA\Dossiq\Controller\ExternalInspectionRunController::class)]
 final class ExternalInspectionRunControllerTest extends TestCase {
 
 	/**

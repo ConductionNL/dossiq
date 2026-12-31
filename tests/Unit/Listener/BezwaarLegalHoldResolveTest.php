@@ -13,6 +13,9 @@ use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -27,7 +30,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Dossiq\Listener\CaseLegalHoldListener::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationSources::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Support\OptionalService::class)]
 class BezwaarLegalHoldResolveTest extends TestCase {
@@ -38,11 +41,11 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	public array $calls = [];
 
 	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testACaseTheMapperCannotReadIsLoggedAndNotHeld(): void {
 		$this->declareOpenRegisterClasses();
 
@@ -62,11 +65,11 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	}//end testACaseTheMapperCannotReadIsLoggedAndNotHeld()
 
 	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testACollaboratorTheContainerCannotGiveLeavesTheHoldUnapplied(): void {
 		$this->declareOpenRegisterClasses();
 
@@ -131,7 +134,7 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 		$container = $this->container(mapper: $mapper, active: true);
 
 		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
-		$resolver->method('resolveFromPayload')->willReturn('bezwaarDecision');
+		$resolver->method('resolveFromPayload')->willReturn('objectionDecision');
 		$decision = new ObjectEntity();
 		$decision->setObject(object: ['bezwaar' => 'proceeding-1', 'dispositionType' => 'dismissed']);
 

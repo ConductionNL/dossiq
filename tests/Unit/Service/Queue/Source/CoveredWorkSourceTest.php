@@ -18,12 +18,11 @@ use OCA\Dossiq\Service\SubstitutionService;
 use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Queue\Source\CoveredWorkSource
- *
- * @uses \OCA\Dossiq\Service\Queue\QueueItem
- */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\CoveredWorkSource::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
 class CoveredWorkSourceTest extends TestCase {
 	use PersonalSourcesL10n;
 

@@ -41,13 +41,13 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 	use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
 	use OCP\EventDispatcher\Event;
 	use OCP\EventDispatcher\IEventDispatcher;
+	use PHPUnit\Framework\Attributes\CoversClass;
 	use PHPUnit\Framework\TestCase;
 
 	/**
 	 * With the Viewer installed the files page dispatches its load event, and only installed ones.
-	 *
-	 * @covers \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
 	 */
+	#[CoversClass(\OCA\Dossiq\Controller\Support\SurfaceLoadEvents::class)]
 	final class SurfaceLoadEventsCoverageTest extends TestCase {
 
 		/**

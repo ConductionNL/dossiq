@@ -32,24 +32,25 @@ use OCA\Dossiq\Service\Starter\ShippedSets;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for ShippedConfigurationService and its fingerprint.
  *
- * @covers \OCA\Dossiq\Service\Starter\ShippedConfigurationService
- * @covers \OCA\Dossiq\Service\Starter\ShippedRowAdopter
- * @covers \OCA\Dossiq\Service\Starter\ShippedFingerprint
- *
- * @uses \OCA\Dossiq\Service\Starter\StarterStore
- * @uses \OCA\Dossiq\Service\Starter\ShippedSets
- * @uses \OCA\Dossiq\Service\Starter\ShippedLedgerTargets
- * @uses \OCA\Dossiq\Service\Starter\ShippedRowShape
- * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Starter\InstalledSetVersions
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedConfigurationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedRowAdopter::class)]
+#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedFingerprint::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedSets::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedLedgerTargets::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedRowShape::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\InstalledSetVersions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SeedDataOriginTest extends TestCase {
 
 	/**

@@ -27,27 +27,30 @@ use OCA\Dossiq\Service\Starter\ShippedFingerprint;
 use OCA\Dossiq\Service\Starter\ShippedSets;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What adopt(), adoptOverLocalChange() and refreshRows() answer, write and log, per case.
  *
- * @covers \OCA\Dossiq\Service\Starter\ShippedConfigurationService
- * @covers \OCA\Dossiq\Service\Starter\ShippedRowAdopter
- * @uses \OCA\Dossiq\Service\Starter\StarterStore
- * @uses \OCA\Dossiq\Service\Starter\ShippedSets
- * @uses \OCA\Dossiq\Service\Starter\ShippedFingerprint
- * @uses \OCA\Dossiq\Service\Starter\ShippedLedgerTargets
- * @uses \OCA\Dossiq\Service\Starter\ShippedRowShape
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
- *
  * @spec openspec/specs/case-types/spec.md
- * @uses \OCA\Dossiq\Service\Starter\InstalledSetVersions
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedConfigurationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedRowAdopter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedSets::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedFingerprint::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedLedgerTargets::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedRowShape::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\InstalledSetVersions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ShippedRowAdoptionGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -161,10 +164,9 @@ class ShippedRowAdoptionGoldenTest extends TestCase {
 	 * @param string|null $version The version adopt() is given.
 	 * @param bool        $fails   Whether the case type write fails.
 	 *
-	 * @dataProvider adoptions
-	 *
 	 * @return void
 	 */
+	#[DataProvider('adoptions')]
 	public function testAnAdoptionMatchesTheRecording(string $act, string $id, ?string $version, bool $fails): void {
 		if ($fails === true) {
 			$this->harness->register->refusedSchemas = ['caseType'];
@@ -210,10 +212,9 @@ class ShippedRowAdoptionGoldenTest extends TestCase {
 	 *
 	 * @param bool $overLocalChanges Whether a row changed here takes the set's keys too.
 	 *
-	 * @dataProvider refreshes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refreshes')]
 	public function testARefreshMatchesTheRecording(bool $overLocalChanges): void {
 		$rows = [];
 		foreach (['untouched', 'changed', 'local', 'foreign', 'same', 'gone', 'elsewhere'] as $id) {

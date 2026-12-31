@@ -23,6 +23,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -679,9 +680,8 @@ class RepairDemoDataSchemaForkTest extends TestCase {
 	 * @param callable $replacement What it answers instead.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unreadableShippedRegisters
 	 */
+	#[DataProvider('unreadableShippedRegisters')]
 	public function testAnUnreadableShippedRegisterLeavesTheTitle(string $function, callable $replacement): void {
 		FunctionShadow::override($function, $replacement);
 		$registerMapper = $this->registerMapper(

@@ -27,6 +27,7 @@ panel SHALL be missing, not empty.
 A payout raised in the finance app SHALL carry its case in `linkedObjects`.
 
 #### Scenario: The penalty payout reaches finance with its case
+@e2e exclude covered by tests/Unit/Service/Money/PayoutServiceTest.php::testThePayoutNamesItsCase (phpunit): the payable carries the resolved case in `linkedObjects`, and a payout without a case is still raised with none (testAPayoutWithoutACaseIsStillRaised); the finance app's side of the payable is not run here
 
 - GIVEN a settled amount of 357 euros on case `c-1`
 - WHEN the handler prepares the payout

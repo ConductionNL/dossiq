@@ -144,28 +144,38 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function bindPlanned(CaseTermBinding $binding): ?array {
-		$plannedExtra = [];
-		if ($binding->plannedStart !== '') {
-			$plannedExtra = ['plannedStartDate' => $binding->plannedStart];
-		}
-
 		// The definition readings say which of the two wins.
 		$plannedClock = (new TermDefinitionReadings())->plannedClock(
 			declaredDays: $binding->declared['plannedLeadTimeDays'],
 			definition: $binding->plannedDefinition
 		);
 
-		return $this->bindLeadTime(
-			clock: new LeadTimeClock(
-				caseId: $binding->caseId,
-				kind: TermKind::PLANNED,
-				days: $plannedClock['days'],
-				start: $binding->start,
-				extra: array_merge($plannedExtra, $plannedClock['extra']),
-				mode: $plannedClock['mode'],
-			)
-		);
+		return $this->bindLeadTime(clock: new LeadTimeClock(
+			caseId: $binding->caseId,
+			kind: TermKind::PLANNED,
+			days: $plannedClock['days'],
+			start: $binding->start,
+			extra: array_merge(self::plannedStartExtra(binding: $binding), $plannedClock['extra']),
+			mode: $plannedClock['mode'],
+		));
 	}//end bindPlanned()
+
+	/**
+	 * The planned start the planned clock records, when the case has one.
+	 *
+	 * @param CaseTermBinding $binding The case's clocks.
+	 *
+	 * @return array<string, string> The extra fields, empty without a planned start.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private static function plannedStartExtra(CaseTermBinding $binding): array {
+		if ($binding->plannedStart === '') {
+			return [];
+		}
+
+		return ['plannedStartDate' => $binding->plannedStart];
+	}//end plannedStartExtra()
 
 	/**
 	 * Bind the internal target, in working days.

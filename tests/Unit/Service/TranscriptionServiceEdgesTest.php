@@ -36,12 +36,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Edge cases of TranscriptionService's persistence.
  *
- * @covers \OCA\Dossiq\Service\TranscriptionService
  */
+#[CoversClass(\OCA\Dossiq\Service\TranscriptionService::class)]
 class TranscriptionServiceEdgesTest extends TestCase {
 
 	/**

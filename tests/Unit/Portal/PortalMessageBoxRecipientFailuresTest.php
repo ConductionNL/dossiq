@@ -28,14 +28,13 @@ use OCA\Dossiq\Portal\PortalMessageBoxRecipient;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Portal\PortalMessageBoxRecipient
- */
+#[CoversClass(\OCA\Dossiq\Portal\PortalMessageBoxRecipient::class)]
 class PortalMessageBoxRecipientFailuresTest extends TestCase {
 
 	/**

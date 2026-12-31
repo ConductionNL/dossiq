@@ -58,6 +58,7 @@ The system MUST use the PDOK Locatieserver for address search and geocoding.
 **Feature tier**: V1
 
 #### Scenario PDOK-02a: Suggest API for autocomplete
+@e2e exclude partly covered by tests/Unit/Service/Pdok/PdokRequestShapesTest.php::testASuggestAsksForTenRowsUnlessToldOtherwise (phpunit: a suggest is sent to the endpoint's `/suggest` with `q` and `rows=10`) and tests/Unit/Service/PdokServiceTest.php::testSearchAddressShortCircuitsBelowMinLength (phpunit: a query below the minimum length makes no call). Not asserted: the 3 character limit itself, the 200ms debounce, the 300ms bound and the icon, name and municipality of each result
 
 - GIVEN the user types in the location search field
 - WHEN at least 3 characters are entered
@@ -66,6 +67,7 @@ The system MUST use the PDOK Locatieserver for address search and geocoding.
 - AND each result MUST show: type icon (address/street/place), display name, and municipality
 
 #### Scenario PDOK-02b: Lookup API for selected result
+@e2e exclude partly covered by tests/Unit/Service/Pdok/PdokRequestShapesTest.php::testALookupAsksForTheIdAndAReverseForTheCoordinates (phpunit: a lookup is sent to `/lookup?id=` with the result id) and tests/Unit/Service/PdokServiceTest.php::testLookupAddressReturnsFirstDoc (phpunit: the first document of the answer is returned). Not asserted: the WGS84 centroid, centring the map and placing the marker
 
 - GIVEN the user selects a suggestion "Keizersgracht 100, 1015 AA Amsterdam"
 - WHEN the suggestion is selected
@@ -74,6 +76,7 @@ The system MUST use the PDOK Locatieserver for address search and geocoding.
 - AND center the map on the location and place a marker
 
 #### Scenario PDOK-02c: Free text search
+@e2e exclude partly covered by tests/Unit/Service/Pdok/PdokLocatieserverServiceTest.php::testFreeTextFilterQueriesAreSent (phpunit: a free text read is sent to `/free` with `q` and its filter queries). Not asserted: the Enter key trigger, the limit of 10 results, their ranking and navigating to a result
 
 - GIVEN the user types "gemeentehuis Tilburg" and presses Enter
 - WHEN the free text search is triggered
@@ -82,6 +85,7 @@ The system MUST use the PDOK Locatieserver for address search and geocoding.
 - AND each result MUST be clickable to navigate to the location
 
 #### Scenario PDOK-02d: Reverse geocode
+@e2e exclude partly covered by tests/Unit/Service/Pdok/PdokLocatieserverServiceTest.php::testReverseAsksForLatAndLon (phpunit: a reverse read is sent to `/reverse?lat=&lon=` and its answer is returned and cached). Not asserted: that the answer is the nearest BAG address with street, house number, postcode and city, which is the Locatieserver's own answer
 
 - GIVEN coordinates `[5.1214, 52.0907]`
 - WHEN reverse geocoding is requested

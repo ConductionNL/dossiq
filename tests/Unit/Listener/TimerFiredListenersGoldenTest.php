@@ -32,6 +32,7 @@ use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use OCA\OpenRegister\Service\Flow\Timer\EscalationNotice;
 use OCA\OpenRegister\Service\Flow\Timer\TimerFiring;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -82,10 +83,9 @@ class TimerFiredListenersGoldenTest extends TestCase {
 	 * @param string                $source   Its timer source.
 	 * @param array<string, string> $metadata What a fire it acts on carries.
 	 *
-	 * @dataProvider listeners
-	 *
 	 * @return void
 	 */
+	#[DataProvider('listeners')]
 	public function testTheListenerMatchesTheRecording(string $class, string $source, array $metadata): void {
 		$fire = ['source' => $source] + $metadata;
 		$worlds = ['plain event' => [null, 'dossiq', 'slaBreached:0', 'ran']];

@@ -27,14 +27,13 @@ use OCA\Dossiq\Service\Custody\CaseCustodyChain;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\BackfillCaseCustody
- */
+#[CoversClass(\OCA\Dossiq\Repair\BackfillCaseCustody::class)]
 class BackfillCaseCustodyRunTest extends TestCase {
 
 	/**

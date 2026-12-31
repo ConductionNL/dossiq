@@ -23,6 +23,8 @@ use OCA\Dossiq\Repair\RenameDutchSchemaSlugs;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -34,14 +36,14 @@ use Psr\Log\LoggerInterface;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @covers \OCA\Dossiq\Repair\RenameDutchSchemaSlugDecisions
- * @covers \OCA\Dossiq\Repair\RenameDutchSchemaSlugs
- * @uses \OCA\Dossiq\Repair\SlugRenamePlan
  *
  * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
  *  migration. Pointing this at an existing spec would report conformance to a
  *  requirement that says nothing about it.
  */
+#[CoversClass(\OCA\Dossiq\Repair\RenameDutchSchemaSlugDecisions::class)]
+#[CoversClass(\OCA\Dossiq\Repair\RenameDutchSchemaSlugs::class)]
+#[UsesClass(\OCA\Dossiq\Repair\SlugRenamePlan::class)]
 final class RenameDutchSchemaSlugDecisionsTest extends TestCase {
 
 	/**
@@ -192,6 +194,36 @@ final class RenameDutchSchemaSlugDecisionsTest extends TestCase {
 		}
 
 	}//end testShippedMapTargetsAreDistinctAndDoNotCollideWithSources()
+	/**
+	 * An install still holding the Dutch enforcement and transfer slugs gets them renamed.
+	 *
+	 * Objects stay bound to the schema row, so renaming the slug in place moves
+	 * them with it; the import that follows then finds the English slug.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
+	 *  migration. Pointing this at an existing spec would report conformance to a
+	 *  requirement that says nothing about it.
+	 */
+	public function testEnforcementAndTransferSlugsAreRenamedInPlace(): void {
+		$plan = $this->decisions->plan(
+			RenameDutchSchemaSlugs::SLUG_MAP,
+			['handhavingsactie', 'casetransfer', 'bezwaaradviescommissie', 'bezwaarDecision', 'beroep', 'adviesAanvraag', 'inspectieChecklist', 'inspectieRapport', 'case']
+		);
+
+		self::assertSame('enforcementAction', $plan['renames']['handhavingsactie']);
+		self::assertSame('caseTransfer', $plan['renames']['casetransfer']);
+		self::assertSame('objectionAdvisoryCommittee', $plan['renames']['bezwaaradviescommissie']);
+		self::assertSame('objectionDecision', $plan['renames']['bezwaarDecision']);
+		self::assertSame('appeal', $plan['renames']['beroep']);
+		self::assertSame('adviceRequestRecord', $plan['renames']['adviesAanvraag']);
+		self::assertSame('inspectionChecklistForm', $plan['renames']['inspectieChecklist']);
+		self::assertSame('inspectionReport', $plan['renames']['inspectieRapport']);
+		self::assertSame([], $plan['refused']);
+
+	}//end testEnforcementAndTransferSlugsAreRenamedInPlace()
+
 	/**
 	 * The IN-clause placeholder list matches the parameter count.
 	 *

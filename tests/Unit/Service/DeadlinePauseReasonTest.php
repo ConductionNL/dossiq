@@ -30,19 +30,21 @@ use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TERM-011: a pause names a reason that chases.
  *
- * @covers \OCA\Dossiq\Service\DeadlinePauseService
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Pause\ChaseSchedule
- * @uses \OCA\Dossiq\Service\Pause\PauseReason
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\PauseRegistrationRun
  */
+#[CoversClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pause\ChaseSchedule::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pause\PauseReason::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\PauseRegistrationRun::class)]
 class DeadlinePauseReasonTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

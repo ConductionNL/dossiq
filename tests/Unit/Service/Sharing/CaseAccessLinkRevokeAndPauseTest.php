@@ -19,11 +19,11 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Sharing\CaseAccessLinkService
- * @uses \OCA\Dossiq\Service\Sharing\AccessLinkRequest
- */
+#[CoversClass(\OCA\Dossiq\Service\Sharing\CaseAccessLinkService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\AccessLinkRequest::class)]
 class CaseAccessLinkRevokeAndPauseTest extends TestCase {
 
 	/**

@@ -25,11 +25,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use OCA\Dossiq\Service\Kcc\BelplanRoutingService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Kcc\BelplanRoutingService
- */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\BelplanRoutingService::class)]
 class BelplanRoutingServiceTest extends TestCase {
 	private BelplanRoutingService $service;
 

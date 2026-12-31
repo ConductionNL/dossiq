@@ -68,7 +68,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl. Voor een Service Level Agreement (SLA), neem contact op via sales@conduction.nl.
     ]]></description>
-    <version>0.5.0-beta.4</version>
+    <version>0.5.0-beta.9</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Dossiq</namespace>
@@ -617,6 +617,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 Idempotent: a repaired row no longer matches the filter.
             -->
             <step>OCA\Dossiq\Repair\RealignStatutoryVocabulary</step>
+            <!-- An answered advice request is `advice_given` now, not `advice_uitgebracht` (dossiq#10667). -->
+            <step>OCA\Dossiq\Repair\RenameAnsweredConsultationStatus</step>
             <!--
                 Hermiq owns the EU AI Act Art. 14 oversight record now, and
                 dossiq's own oversight page is retired. This replays the
@@ -678,7 +680,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  Supersedes, so a second run arms nothing twice. -->
             <step>OCA\Dossiq\Repair\ArmAdviceTimers</step>
             <!-- advice-onto-task 4.6: writes the advice task of every
-                 adviesAanvraag and consultation row that has none, only while
+                 adviceRequestRecord and consultation row that has none, only while
                  advice_store is task. Keyed on the row, so a second run
                  writes nothing. -->
             <step>OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks</step>
@@ -796,13 +798,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  existed gets the Nextcloud uid its participant names, once, so
                  the person it binds reads the case. -->
             <step>OCA\Dossiq\Repair\BackfillRoleHolderUid</step>
-            <!-- inspection-checklists-onto-task 4.1: every inspectieChecklist and
+            <!-- inspection-checklists-onto-task 4.1: every inspectionChecklistForm and
                  inspectionChecklist (with its checklistItem rows) becomes one
                  inspectionChecklistTemplate carrying legacyRef. Skips what is
                  folded; never folds a checklist half. Post-migration only: a
                  fresh install has no older checklists. -->
             <step>OCA\Dossiq\Repair\FoldInspectionChecklistTemplates</step>
-            <!-- inspection-checklists-onto-task 4.2: every inspectieRapport,
+            <!-- inspection-checklists-onto-task 4.2: every inspectionReport,
                  inspectionChecklistRun and inspectionResult becomes one
                  inspection task (OpenRegister's import path), keyed on
                  metadata.legacyRef. After the fold, so runs find their

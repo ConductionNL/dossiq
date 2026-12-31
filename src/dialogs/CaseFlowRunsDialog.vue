@@ -5,7 +5,11 @@
   Every flow run on this case, for an administrator who needs the run's
   variables and the steps it took (REQ-CRS-27, matrix row 2.22).
 
-  The runs come from OpenRegister's subject-scoped reads, the same two the
+  Runs that wrote the case without having it as their subject (the Jira and
+  GitHub sync flows) are named by the case's audit rows and listed after the
+  subject runs, with the step that wrote the case.
+
+  The subject runs come from OpenRegister's subject-scoped reads, the same two the
   case's Flows card uses: `flow-runs/active` for what is still running and
   `flow-runs/completed` for what finished. Each run opens OpenRegister's run
   page, /apps/openregister/flow-runs/{uuid}, whose Steps tab lists each step
@@ -41,7 +45,7 @@
 				v-else-if="!error && runs.length === 0"
 				class="case-flow-runs__empty"
 				data-testid="case-flow-runs-empty">
-				{{ t('dossiq', 'No flow has run on this case.') }}
+				{{ t('dossiq', 'No flow has run on or changed this case.') }}
 			</p>
 
 			<ul
@@ -58,6 +62,12 @@
 						{{ run.flowName || t('dossiq', 'Flow run') }}
 					</a>
 					<span class="case-flow-runs__meta">{{ metaOf(run) }}</span>
+					<span
+						v-if="run.writtenBy"
+						class="case-flow-runs__meta"
+						data-testid="case-flow-runs-writer">
+						{{ writerOf(run) }}
+					</span>
 				</li>
 			</ul>
 
@@ -115,6 +125,23 @@ export default {
 		metaOf(run) {
 			const started = run.created ? new Date(run.created).toLocaleString() : ''
 			return [run.status, started].filter((part) => part).join(' · ')
+		},
+
+		/**
+		 * The step of a run that wrote the case, as one line.
+		 *
+		 * @param {object} run A run row that wrote the case.
+		 * @return {string} The line.
+		 * @spec openspec/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+		 */
+		writerOf(run) {
+			const { node, step } = run.writtenBy
+			const where = [node, Number.isInteger(step) ? `#${step}` : '']
+				.filter((part) => part)
+				.join(' ')
+			return where
+				? t('dossiq', 'Wrote this case in step {step}', { step: where })
+				: t('dossiq', 'Wrote this case')
 		},
 
 		/**

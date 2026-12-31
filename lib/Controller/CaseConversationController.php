@@ -211,9 +211,8 @@ class CaseConversationController extends Controller {
 		return $this->answer(
 			result: $this->captures->attachCapture(
 				capture: CaptureFiling::create(
-					caseId: $caseId,
 					file: ['name' => $fileName, 'mimeType' => $mimeType, 'content' => $content],
-					origin: ['taskId' => $taskId, 'author' => $user->getUID()],
+					origin: ['caseId' => $caseId, 'taskId' => $taskId, 'author' => $user->getUID()],
 				)
 			)
 		);

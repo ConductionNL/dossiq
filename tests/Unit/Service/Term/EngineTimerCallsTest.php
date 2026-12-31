@@ -93,7 +93,7 @@ class EngineTimerCallsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnArmedTimerIsLoggedWithItsTerm(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			$this->anything(),
 			['kind' => 'beslistermijn', 'instance' => 'ti-1', 'timer' => 'timer-1']

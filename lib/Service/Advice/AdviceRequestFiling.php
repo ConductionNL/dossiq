@@ -102,7 +102,7 @@ final class AdviceRequestFiling {
 	/**
 	 * The case's advice requests from the task store, or null when the schema store answers.
 	 *
-	 * Only tasks that stand for an `adviesAanvraag` row (their id is that row,
+	 * Only tasks that stand for an `adviceRequestRecord` row (their id is that row,
 	 * not the task) are advice on the case; a consultation's or an objection
 	 * referral's task on the same object is not. Null under `schema`, and when
 	 * the engine cannot be asked, so the caller reads the rows (dual-run).
@@ -221,7 +221,7 @@ final class AdviceRequestFiling {
 
 		try {
 			$decisionRef = $this->delegation->raiseAdviceDecision(
-				subjectSchema: 'adviesAanvraag',
+				subjectSchema: 'adviceRequestRecord',
 				subjectId: $subjectId,
 				payload: $this->decisionPayload(advice: $advice),
 			);
@@ -347,9 +347,9 @@ final class AdviceRequestFiling {
 	 * @return string The schema id or slug.
 	 */
 	private function adviceSchema(): string {
-		$schema = (string)$this->settingsService->getConfigValue('advies_aanvraag_schema');
+		$schema = (string)$this->settingsService->getConfigValue('advice_request_record_schema');
 		if ($schema === '') {
-			return 'adviesAanvraag';
+			return 'adviceRequestRecord';
 		}
 
 		return $schema;

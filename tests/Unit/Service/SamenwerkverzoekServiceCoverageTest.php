@@ -34,11 +34,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\SamenwerkverzoekService
- * @uses   \OCA\Dossiq\Service\Support\SavedObjectArray
- */
+#[CoversClass(\OCA\Dossiq\Service\SamenwerkverzoekService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SavedObjectArray::class)]
 class SamenwerkverzoekServiceCoverageTest extends TestCase {
 
 	/**

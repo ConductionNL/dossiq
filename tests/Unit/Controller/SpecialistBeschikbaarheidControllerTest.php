@@ -30,13 +30,13 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for SpecialistBeschikbaarheidController.
- *
- * @covers \OCA\Dossiq\Controller\SpecialistBeschikbaarheidController
  */
+#[CoversClass(\OCA\Dossiq\Controller\SpecialistBeschikbaarheidController::class)]
 class SpecialistBeschikbaarheidControllerTest extends TestCase {
 
 	/**

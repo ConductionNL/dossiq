@@ -17,10 +17,9 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Service\Term\AnchoredDeadline;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Term\AnchoredDeadline
- */
+#[CoversClass(\OCA\Dossiq\Service\Term\AnchoredDeadline::class)]
 class AnchoredDeadlineTest extends TestCase {
 
 	/**

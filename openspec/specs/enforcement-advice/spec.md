@@ -15,6 +15,7 @@ The pill names the advice itself, so it keeps reading the recommendation after
 a deviation; the stage field shows where the advice ended up.
 
 #### Scenario: The advised intervention heads the page
+@e2e exclude a manifest declaration read; covered by tests/vitest/enforcementAdviceHeader.spec.js ('reads "Order subject to a penalty" in the pill for a penalty order', 'names the advice's case in the side column and links it to the case') (vitest)
 
 - **GIVEN** an advice whose recommended intervention is an order subject to a penalty
 - **WHEN** you open it

@@ -107,7 +107,7 @@ async function saveNewAction(store, actionData) {
 	fillIntervention(store, actionData)
 
 	const objectStore = useObjectStore()
-	const saved = await objectStore.saveObject('handhavingsactie', {
+	const saved = await objectStore.saveObject('enforcementAction', {
 		...actionData,
 		status: actionData.status || 'opgelegd',
 	})
@@ -205,7 +205,7 @@ export const useEnforcementStore = defineStore('enforcement', {
 		async fetchActions(caseId) {
 			const found = await guarded(this, {
 				work: async () => {
-					this.actions = await fetchListed('handhavingsactie', {
+					this.actions = await fetchListed('enforcementAction', {
 						case: caseId,
 					})
 					return this.actions
@@ -308,7 +308,7 @@ export const useEnforcementStore = defineStore('enforcement', {
 			this.loading = true
 			try {
 				return await saveListedChange(this.actions, {
-					schema: 'handhavingsactie',
+					schema: 'enforcementAction',
 					id: actionId,
 					changes: () => ({ status: newStatus }),
 				})

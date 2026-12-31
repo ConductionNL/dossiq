@@ -32,6 +32,8 @@ use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The ObjectService shape the ZTC classes call.
@@ -47,14 +49,14 @@ interface ZtcCrossRefObjectServiceStub {
 /**
  * Tests for building and filtering ZTC cross-reference lists.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher
- * @covers \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
- * @covers \OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter
- * @covers \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjects
- * @uses \OCA\Dossiq\Service\Zgw\ZtcEnrichmentTarget
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcEnrichmentTarget::class)]
 class ZtcCrossReferenceTest extends TestCase {
 
 	private const BASE = 'https://nc/zgw/catalogi/v1';

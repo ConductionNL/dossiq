@@ -23,6 +23,8 @@ use OCA\Dossiq\Kernel\Contracts\ReadableObjectsInterface;
 use OCA\Dossiq\Service\Registry\PartyOwnership;
 use OCP\App\IAppManager;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -30,11 +32,11 @@ use RuntimeException;
 /**
  * The ownership read answers only for a party the caller may read.
  *
- * @covers \OCA\Dossiq\Controller\PartyOwnershipController
- * @uses \OCA\Dossiq\Service\Registry\PartyOwnership
- * @uses \OCA\Dossiq\Support\FleetAppId
  * @spec openspec/specs/party-pages/spec.md#requirement-a-party-says-which-source-owns-it-and-a-source-owned-party-offers-no-plain-delete
  */
+#[UsesClass(\OCA\Dossiq\Service\Registry\PartyOwnership::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PartyOwnershipController::class)]
 class PartyOwnershipControllerTest extends TestCase {
 
 	/**

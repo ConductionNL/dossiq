@@ -22,15 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The case schema's lifecycle starts a case in its case type's `initialStatus`,
  * and OpenRegister refuses any other start state, so a case type with statuses
  * but no initial status cannot start a case in any of them.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CaseTypesDeclareAnInitialStatusTest extends TestCase {
 
 	/**

@@ -15,14 +15,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
 use OCA\Dossiq\Service\CaseDefinition\ShippedPackageRules;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDefinition\ShippedPackageRules
- *
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackagePartRules
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageSettingRules
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageAdminTab
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ShippedPackageRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackagePartRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageSettingRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageAdminTab::class)]
 class ShippedPackageRulesTest extends TestCase {
 
 	/**

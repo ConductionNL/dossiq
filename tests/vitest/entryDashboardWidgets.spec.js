@@ -1,10 +1,11 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The dashboard widgets module: which widgets it builds with the library,
  * what each one reads, and how the widget app is set up.
  */
+
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 const registered = vi.hoisted(() => ({ widgets: null, options: null }))

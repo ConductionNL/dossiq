@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-the-collection-reported-by-sender-recipient-and-domain-req-wrr-004
  */
+
 export const mailPartiesReport = Object.freeze({
 	url: '/apps/dossiq/api/cases/{id}/reports/mail-parties',
 	title: 'Collected mail by sender, recipient and domain',

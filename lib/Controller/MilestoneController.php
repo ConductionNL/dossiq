@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\Contracts\MilestoneServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\IUser;
@@ -50,6 +51,7 @@ class MilestoneController extends Controller {
 	 * @param MilestoneServiceInterface $milestoneService The milestone service
 	 * @param IUserSession $userSession The user session
 	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed)
+	 * @param IGroupManager $groupManager Group membership (for the case type's reversal group)
 	 */
 	public function __construct(
 		string $appName,
@@ -57,6 +59,7 @@ class MilestoneController extends Controller {
 		private readonly MilestoneServiceInterface $milestoneService,
 		private readonly IUserSession $userSession,
 		private readonly CaseAccessQuestionInterface $caseAccessGuard,
+		private readonly IGroupManager $groupManager,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -168,12 +171,9 @@ class MilestoneController extends Controller {
 			return $user;
 		}
 
-		$reason = $this->request->getParam('reason', '');
-		if (trim($reason) === '') {
-			return new JSONResponse(
-				['error' => 'Reason is required for milestone reversal'],
-				Http::STATUS_BAD_REQUEST,
-			);
+		$refusal = $this->reversalRefusal(caseId: $caseId, user: $user);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$userId = $user->getUID();
@@ -183,13 +183,59 @@ class MilestoneController extends Controller {
 				$caseId,
 				$milestoneId,
 				$userId,
-				$reason,
+				(string)$this->request->getParam('reason', ''),
 			);
 			return new JSONResponse(['success' => $success]);
 		} catch (\RuntimeException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], 400);
 		}
 	}//end reverse()
+
+	/**
+	 * The refusal for a reversal, else null.
+	 *
+	 * 503 when the case type cannot be read, 403 for a caller outside the group it names, 400 for no reason.
+	 *
+	 * An empty setting lets anyone with write access reverse; a case type that cannot be read refuses, never allows.
+	 *
+	 * @param string $caseId The case UUID.
+	 * @param IUser  $user   The caller.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/specs/milestone-tracking/spec.md
+	 */
+	private function reversalRefusal(string $caseId, IUser $user): ?JSONResponse {
+		$group = $this->reversalGroup(caseId: $caseId);
+		if ($group === null) {
+			return new JSONResponse(['error' => 'The milestones could not be read.'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		if ($group !== '' && $this->groupManager->isInGroup($user->getUID(), $group) === false) {
+			return new JSONResponse(['error' => 'Alleen een coordinator kan mijlpalen terugdraaien'], Http::STATUS_FORBIDDEN);
+		}
+
+		if (trim((string)$this->request->getParam('reason', '')) === '') {
+			return new JSONResponse(['error' => 'Reason is required for milestone reversal'], Http::STATUS_BAD_REQUEST);
+		}
+
+		return null;
+	}//end reversalRefusal()
+
+	/**
+	 * The group the case type names for reversals, or null when it cannot be read.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return string|null
+	 */
+	private function reversalGroup(string $caseId): ?string {
+		try {
+			return $this->milestoneService->reversalGroupOnCase($caseId);
+		} catch (\Throwable) {
+			return null;
+		}
+	}//end reversalGroup()
 
 	/**
 	 * The caller who may change this case's milestones, else the refusal.

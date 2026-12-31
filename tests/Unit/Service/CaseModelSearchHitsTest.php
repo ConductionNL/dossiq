@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CaseModelSearchHits;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The rows a caseType or caseModel lookup answers, read on their own.
  *
- * @covers \OCA\Dossiq\Service\CaseModelSearchHits
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseModelSearchHits::class)]
 class CaseModelSearchHitsTest extends TestCase {
 
 	/**

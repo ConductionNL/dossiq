@@ -52,6 +52,8 @@ use ReflectionClass;
 use ReflectionMethod;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A stand-in for the entry OpenRegister answers with.
@@ -333,11 +335,11 @@ class FakeTimelineObjectService {
 /**
  * The one seam, and the declarations behind it.
  *
- * @covers \OCA\Dossiq\Service\Timeline\CaseTimeline
- * @covers \OCA\Dossiq\Service\Timeline\TimelineKinds
- * @uses \OCA\Dossiq\Service\Timeline\TimelineAudiencePayload
- * @uses \OCA\Dossiq\Service\Timeline\TimelineCoordinates
  */
+#[CoversClass(\OCA\Dossiq\Service\Timeline\CaseTimeline::class)]
+#[CoversClass(\OCA\Dossiq\Service\Timeline\TimelineKinds::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\TimelineAudiencePayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\TimelineCoordinates::class)]
 class CaseTimelineTest extends TestCase {
 
 	/**

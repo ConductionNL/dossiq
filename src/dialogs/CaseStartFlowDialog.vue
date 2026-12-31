@@ -176,19 +176,18 @@ export default {
 			}
 			// The page refresh shows a run started by hand the moment it is
 			// queued, not when the Flow runs widget next polls.
-			await postCaseAction(
-				this,
-				generateUrl(
+			await postCaseAction(this, {
+				url: generateUrl(
 					`/apps/openregister/api/flows/${encodeURIComponent(this.chosen)}/run`,
 				),
-				{
+				body: {
 					subject: {
 						uuid: this.targetCaseId,
 						register: 'dossiq',
 						schema: 'case',
 					},
 				},
-			)
+			})
 		},
 	},
 }

@@ -32,13 +32,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Covers the branches PdokServiceTest leaves out.
  *
- * @covers \OCA\Dossiq\Service\PdokService
- * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\PdokService::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class PdokServiceCoverageTest extends TestCase {
 
 	/**

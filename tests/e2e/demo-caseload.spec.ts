@@ -1,4 +1,4 @@
-/**
+/*!
  * The caseload surfaces a demo actually shows: the Tasks page, and the two
  * dashboard widgets that scope to the current user.
  *
@@ -49,6 +49,7 @@
  *
  * @spec openspec/specs/signalering-widgets/spec.md#requirement-task-due-reminders-widget-v1
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

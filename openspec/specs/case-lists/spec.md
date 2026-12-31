@@ -51,6 +51,7 @@ Each view that replaced a page SHALL carry that page's presentation as page
 config overrides, so nothing a user had on the page is lost.
 
 #### Scenario: The team queue view
+@e2e exclude partly covered by tests/vitest/caseListViewsKeepWhatPagesHad.spec.js (vitest: the three counts, the chip per case type, the Team today panel with the per-type cards, and the Waiting column); the count badge on the menu entry needs a rendered menu and is not asserted
 - GIVEN the Cases page with the `team-queue` view applied
 - THEN it shows the three counts, a chip per case type, the Team today and per-type cards and the Waiting column, and its menu entry carries the count badge
 
@@ -61,6 +62,7 @@ config overrides, so nothing a user had on the page is lost.
 - THEN the Cases page opens with the `team-queue` view, every open case nobody picked up
 
 #### Scenario: Complaints on an instance with the complaint case type
+@e2e exclude covered by tests/Unit/Controller/ManifestControllerTest.php::testManifestAddsTheComplaintsViewWhenTheInstanceHasThatCaseType (an instance with the case type identified klacht-behandeling gets the complaints view ahead of the pinned ones) (phpunit)
 - GIVEN an instance with a case type identified `klacht-behandeling`
 - WHEN the app loads its manifest
 - THEN the Cases page has a Complaints view filtering on that case type
@@ -86,6 +88,7 @@ user who wants another makes a view. Pages over a case type's own records
 SHALL be reached from settings or administration, never from the main menu.
 
 #### Scenario: A bookmark of the subsidies list
+@e2e exclude covered by tests/vitest/retiredListAddressesKeepTheirQuery.spec.js ('/subsidies still opens default:subsidies with nothing else asked') and tests/vitest/caseListViewsKeepWhatPagesHad.spec.js ('filters on one case type and hides drafts and hidden statuses') (vitest)
 - GIVEN a bookmark of /subsidies
 - WHEN it is opened
 - THEN the Cases page opens with the `subsidies` view, the cases of the subsidie case type

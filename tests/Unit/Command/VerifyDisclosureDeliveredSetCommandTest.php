@@ -22,13 +22,12 @@ namespace OCA\Dossiq\Tests\Unit\Command;
 
 use OCA\Dossiq\Command\VerifyDisclosureDeliveredSetCommand;
 use OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\Dossiq\Command\VerifyDisclosureDeliveredSetCommand
- */
+#[CoversClass(\OCA\Dossiq\Command\VerifyDisclosureDeliveredSetCommand::class)]
 class VerifyDisclosureDeliveredSetCommandTest extends TestCase {
 
 	/**

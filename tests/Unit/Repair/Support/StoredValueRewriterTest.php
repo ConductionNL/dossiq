@@ -15,16 +15,16 @@ namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 
 use OCA\Dossiq\Repair\Support\StoredValueRewriter;
 use OCA\Dossiq\Repair\Support\ValueRewrite;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Dossiq\Repair\Support\StoredValueRewriter
- *
- * @uses \OCA\Dossiq\Repair\Support\ValueRewrite
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Repair\Support\StoredValueRewriter::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ValueRewrite::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class StoredValueRewriterTest extends TestCase {
 
 	private function rewrite(): ValueRewrite {

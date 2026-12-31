@@ -37,6 +37,9 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Object service stub for WOO decision tests (OpenRegister object-first signature).
@@ -89,28 +92,28 @@ interface WOODecisionObjectServiceStub {
 /**
  * Unit tests for AssessedDecision.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\AssessedDecision
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer
- * @uses \OCA\Dossiq\Service\DecisionDocument\PublicationReadiness
- * @uses \OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Disclosure\DisclosurePublicationSummary
- * @uses \OCA\Dossiq\Service\AssembledDecision
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionRaiser
- * @uses \OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord
- * @uses \OCA\Dossiq\Service\DecisionDocument\AssessedDecisionStatusMoves
- * @uses \OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness
- * @uses \OCA\Dossiq\Service\DisclosureDecisionSubject
- * @uses \OCA\Dossiq\Service\DossierCompiler
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
- * @uses \OCA\Dossiq\Service\Support\CaseReadAndPatch
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecision::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PublicationReadiness::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosurePublicationSummary::class)]
+#[UsesClass(\OCA\Dossiq\Service\AssembledDecision::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionRaiser::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecisionStatusMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness::class)]
+#[UsesClass(\OCA\Dossiq\Service\DisclosureDecisionSubject::class)]
+#[UsesClass(\OCA\Dossiq\Service\DossierCompiler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseReadAndPatch::class)]
 class AssessedDecisionTest extends TestCase {
 
 	/**
@@ -357,6 +360,57 @@ class AssessedDecisionTest extends TestCase {
 		$this->assertSame(expected: 'case-uuid-002/' . AssessedDecision::INVENTORY_PURPOSE, actual: $result['inventoryDraft']['reason']);
 		$this->assertSame('failed', $result['draft']['status']);
 	}//end testTheDecisionCarriesTheDraftStatus()
+
+	/**
+	 * With filinq answering, the decision on an assessed case carries a besluit draft and an inventory draft, both `drafted`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md
+	 */
+	public function testFilinqDraftsTheBesluitAndTheInventory(): void {
+		$this->assessmentService->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
+		$objectServiceMock = $this->createMock(WOODecisionObjectServiceStub::class);
+		$objectServiceMock->method('searchObjectsBySlug')->willReturn([]);
+		$objectServiceMock->method('saveObject')->willReturn(
+			new class {
+				public function getUuid(): string {
+					return 'decision-uuid-003';
+				}
+			}
+		);
+		$this->settingsService->method('getObjectService')->willReturn($objectServiceMock);
+		$this->settingsService->method('getConfigValue')->willReturnMap([
+			['register', '', 'dossiq'],
+			['decision_schema', '', 'decision'],
+			['woo_assessment_schema', '', 'wooAssessment'],
+			['case_schema', '', ''],
+		]);
+		$drafts = $this->createMock(CaseDocumentDrafts::class);
+		$drafts->expects($this->exactly(2))->method('draft')->willReturnCallback(
+			static fn (string $caseId, string $purpose): array => [
+				'status' => 'drafted',
+				'reason' => '',
+				'informatieobject' => 'io-' . $purpose,
+				'fileId' => 7,
+			]
+		);
+		$service = new AssessedDecision(
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			drafts: $drafts,
+			decisionDelegation: $this->delegation
+		);
+
+		$result = $service->assembleDecision('case-uuid-003');
+
+		$this->assertSame(expected: 'drafted', actual: $result['draft']['status']);
+		$this->assertSame(expected: 'io-' . AssessedDecision::DRAFT_PURPOSE, actual: $result['draft']['informatieobject']);
+		$this->assertSame(expected: 'drafted', actual: $result['inventoryDraft']['status']);
+		$this->assertSame(expected: 'io-' . AssessedDecision::INVENTORY_PURPOSE, actual: $result['inventoryDraft']['informatieobject']);
+	}//end testFilinqDraftsTheBesluitAndTheInventory()
 
 	/**
 	 * An assembled decision makes the case ready to publish, and never unpublishes it.

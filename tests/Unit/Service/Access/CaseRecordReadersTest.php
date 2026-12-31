@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\CaseRecordReaders;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Access\CaseRecordReaders
- */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
 class CaseRecordReadersTest extends TestCase {
 
 	private const REVIEWERS = ['b-1' => ['reviewer1'], 'b-2' => ['reviewer2', ' reviewer3 ']];

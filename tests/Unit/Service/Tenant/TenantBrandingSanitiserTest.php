@@ -23,12 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Tenant;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Tenant\TenantBrandingSanitiser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Branding fields, the logo guard and the custom CSS whitelist.
  *
- * @covers \OCA\Dossiq\Service\Tenant\TenantBrandingSanitiser
  */
+#[CoversClass(\OCA\Dossiq\Service\Tenant\TenantBrandingSanitiser::class)]
 class TenantBrandingSanitiserTest extends TestCase {
 
 	private TenantBrandingSanitiser $sanitiser;

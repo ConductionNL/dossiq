@@ -3,7 +3,7 @@
 /**
  * Repair step: carry every older stored inspection run onto a task.
  *
- * Change inspection-checklists-onto-task, task 4.2. Every `inspectieRapport`,
+ * Change inspection-checklists-onto-task, task 4.2. Every `inspectionReport`,
  * `inspectionChecklistRun` and `inspectionResult`, and (task 4.2b) every
  * `checklistResult` the offline leaf queued, becomes one inspection
  * task through OpenRegister's trusted import path, carrying
@@ -207,7 +207,7 @@ class CarryInspectionRunsOntoTasks implements IRepairStep {
 			$output->warning(sprintf('Inspection run %s names no planned inspection with a case; not carried over.', $ref));
 			return 'failed';
 		}
-		if (isset($this->carriedFor(caseId: $caseId)[$ref]) === true) {
+		if ($this->isCarried(caseId: $caseId, source: $source) === true) {
 			return 'already';
 		}
 
@@ -223,6 +223,22 @@ class CarryInspectionRunsOntoTasks implements IRepairStep {
 		$this->carried[$caseId][$ref] = true;
 		return 'carried';
 	}//end carryOne()
+
+	/**
+	 * Whether the case already holds the run, under its reference or the one it had before.
+	 *
+	 * @param string                                              $caseId The case uuid.
+	 * @param array{schema: string, object: array<string, mixed>} $source The source schema slug and the source run.
+	 *
+	 * @return bool True when it was carried already.
+	 */
+	private function isCarried(string $caseId, array $source): bool {
+		$carried = $this->carriedFor(caseId: $caseId);
+		$ref     = $this->carry->legacyRef(schema: $source['schema'], object: $source['object']);
+		$earlier = $this->carry->earlierLegacyRef(schema: $source['schema'], object: $source['object']);
+
+		return isset($carried[$ref]) === true || ($earlier !== '' && isset($carried[$earlier]) === true);
+	}//end isCarried()
 
 	/**
 	 * The legacy references already on a case's inspection tasks.

@@ -27,22 +27,26 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Without its schemas the decision letter reads and links nothing, and a
  * decision whose record cannot be found falls back to the event's references.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionLetter
- * @covers \OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord
- * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses   \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionLetter::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DecisionDocumentGuardsTest extends TestCase {
 
 	/**
@@ -109,10 +113,9 @@ class DecisionDocumentGuardsTest extends TestCase {
 	 *
 	 * @param string $missing The configuration key left out.
 	 *
-	 * @dataProvider readSchemas
-	 *
 	 * @return void
 	 */
+	#[DataProvider('readSchemas')]
 	public function testWithoutItsSchemasTheLetterIsEmpty(string $missing): void {
 		$config = self::CONFIG;
 		unset($config[$missing]);

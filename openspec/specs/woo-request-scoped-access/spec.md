@@ -21,6 +21,7 @@ authenticated user who is not the assessment's author, not an administrator, not
 through dossiq's routes or the OpenRegister API.
 
 #### Scenario: A user not assigned to the request reads nothing
+@e2e exclude covered in part by tests/Unit/Settings/CaseTypePrivateRecordsTest.php::testEveryPrivateRecordSchemaIsPrivateAndDeclaresNoHierarchy and ::testNoListedRecordIsReadableByAllUsers (phpunit): the `wooDocumentAssessment` schema is private in the register the instance imports; the list and the read as an unassigned user are OpenRegister's row filter and are not run against a stack here
 - **GIVEN** Woo case X assigned to `j.devries` with three assessments, and user `p.bakker` who is not assigned to X and not a coordinator
 - **WHEN** `p.bakker` lists `wooDocumentAssessment` objects through the OpenRegister API, and reads one of X's assessments by its uuid
 - **THEN** the list SHALL hold none of X's assessments and the read SHALL be refused
@@ -43,6 +44,7 @@ second review sets `hideOthers` on its Woo case type. The assessment writer
 An administrator runs `POST /api/cases/reviewer-access/reconcile` once after upgrading.
 
 #### Scenario: The Woo case type declares it
+@e2e exclude covered by tests/Unit/Settings/ShippedStatusPhasesTest.php::testTheWooCaseTypeDeclaresReviewerAccessOverTheAssessments (phpunit)
 - **GIVEN** an instance upgraded to this change
 - **WHEN** the Woo case type is read
 - **THEN** its `reviewerAccess.records` SHALL name `woo_assessment_schema` with case field `caseRef`

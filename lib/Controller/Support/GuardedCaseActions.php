@@ -185,18 +185,48 @@ class GuardedCaseActions {
 			userId: $userId
 		);
 
-		$message = 'Forwarded through the DSO to ' . $target;
-		if (trim($reason) !== '') {
-			$message .= ': ' . trim($reason);
-		}
+		$this->recordForwarded(caseId: $caseId, body: $body);
+	}//end forward()
+
+	/**
+	 * Record on the case history that the case was forwarded through the DSO, with the reason when one was given.
+	 *
+	 * @param string               $caseId The case id.
+	 * @param array<string, mixed> $body   The request body: targetBevoegdGezag and reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
+	 */
+	private function recordForwarded(string $caseId, array $body): void {
+		$target = (string)($body['targetBevoegdGezag'] ?? '');
 
 		$this->timeline?->record(
 			caseId: $caseId,
 			kind: TimelineKindsInterface::MESSAGE,
-			message: $message,
+			message: $this->forwardMessage(target: $target, reason: trim((string)($body['reason'] ?? ''))),
 			options: [
 				'fields' => ['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Forwarded to another competent authority', 'counterpart' => $target],
 			],
 		);
-	}//end forward()
+	}//end recordForwarded()
+
+	/**
+	 * The history line of a forward: the target, and the reason when one was given.
+	 *
+	 * @param string $target The bevoegd gezag the case went to.
+	 * @param string $reason The trimmed reason, possibly empty.
+	 *
+	 * @return string The line.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
+	 */
+	private function forwardMessage(string $target, string $reason): string {
+		$message = 'Forwarded through the DSO to ' . $target;
+		if ($reason !== '') {
+			$message .= ': ' . $reason;
+		}
+
+		return $message;
+	}//end forwardMessage()
 }//end class
