@@ -542,6 +542,7 @@ the mandate-matrix operations.
   relevant requirement via an `@spec` tag
 
 #### Scenario: Admin guide documents import and role management
+@e2e exclude covered by tests/Unit/Documentation/MandateMatrixAdminGuideTest.php::testTheGuideDescribesTheDecideskImport, testTheGuideDescribesTheRoleHierarchy, testTheGuideDescribesAssigningAWaarnemer and testTheGuideCoversMissingRolesAndValidationErrors (phpunit)
 
 - GIVEN the admin documentation
 - WHEN it is reviewed
