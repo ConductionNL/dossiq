@@ -197,8 +197,7 @@ class ConsultationTaskReader {
 			'id'                 => substr((string)($metadata['legacyRef'] ?? ''), strlen(self::LEGACY_PREFIX)),
 			'task'               => (string)$task['uuid'],
 			'parentCase'         => $of['caseId'],
-			'subject'            => (string)($task['title'] ?? ''),
-			'questionFormulation' => (string)($task['description'] ?? ''),
+			...$this->texts(task: $task),
 			'mandatory'          => (($metadata['mandatory'] ?? false) === true),
 			'assignee'           => (string)($task['assignee'] ?? ''),
 			'latestResponseDate' => $this->orNull(value: $task['dueAt'] ?? null),
@@ -207,6 +206,20 @@ class ConsultationTaskReader {
 			'status'             => $of['status'],
 		];
 	}//end taskRow()
+
+	/**
+	 * The consultation's subject and its question, which a task keeps as its title and description.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return array{subject: string, questionFormulation: string}
+	 */
+	private function texts(array $task): array {
+		return [
+			'subject'             => (string)($task['title'] ?? ''),
+			'questionFormulation' => (string)($task['description'] ?? ''),
+		];
+	}//end texts()
 
 	/**
 	 * The consultation status a task stands for.

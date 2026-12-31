@@ -106,11 +106,7 @@ class ConsultationTaskFollower {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function extend(string $rowId, string $newDeadline): bool {
-		if ($this->store->writesTasks() === false) {
-			return false;
-		}
-
-		$taskId = $this->tasks->keyedTaskId(key: 'dossiq:consultation/' . trim($rowId));
+		$taskId = $this->keyedTask(rowId: $rowId);
 		if ($taskId === '') {
 			return false;
 		}
@@ -154,17 +150,31 @@ class ConsultationTaskFollower {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function markProcessed(string $rowId, string $processedAt): bool {
-		if ($this->store->writesTasks() === false) {
-			return false;
-		}
-
-		$taskId = $this->tasks->keyedTaskId(key: 'dossiq:consultation/' . trim($rowId));
+		$taskId = $this->keyedTask(rowId: $rowId);
 		if ($taskId === '') {
 			return false;
 		}
 
-		return $this->tasks->annotateMetadata(taskId: $taskId, metadata: ['processedAt' => $processedAt], actor: $this->actor());
+		return $this->tasks->annotateMetadata(
+			task: new TaskActorRef(uuid: $taskId, actor: $this->actor()),
+			metadata: ['processedAt' => $processedAt]
+		);
 	}//end markProcessed()
+
+	/**
+	 * The engine task a consultation is keyed on; empty under the `schema` store or when it has none.
+	 *
+	 * @param string $rowId The consultation id the task is keyed on.
+	 *
+	 * @return string The task uuid, or an empty string.
+	 */
+	private function keyedTask(string $rowId): string {
+		if ($this->store->writesTasks() === false) {
+			return '';
+		}
+
+		return $this->tasks->keyedTaskId(key: 'dossiq:consultation/' . trim($rowId));
+	}//end keyedTask()
 
 	/**
 	 * The engine task a transition follows; empty when the status leaves the task as it is or no task exists.
