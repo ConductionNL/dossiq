@@ -293,6 +293,24 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 	}//end testDeletingATaskOnlyConsultationCancelsItsTask()
 
 	/**
+	 * Under `task`, deleting a task-only consultation that was withdrawn already succeeds without a second cancel or a row delete.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testDeletingAWithdrawnTaskOnlyConsultationSucceeds(): void {
+		$this->repository->method('findRow')->willReturn(null);
+		$this->repository->method('getConsultation')->willReturn(['id' => 'con-1', 'status' => 'withdrawn']);
+		$this->repository->expects($this->never())->method('deleteConsultation');
+		$follower = $this->createMock(type: ConsultationTaskFollower::class);
+		$follower->method('follow')->willReturn(false);
+		$this->taskStore->method('consultationFollower')->willReturn($follower);
+
+		$this->assertTrue($this->service()->deleteConsultation(consultationId: 'con-1'));
+	}//end testDeletingAWithdrawnTaskOnlyConsultationSucceeds()
+
+	/**
 	 * Under `task`, an extension request on a task-only consultation is recorded on the task and writes no row.
 	 *
 	 * @return void

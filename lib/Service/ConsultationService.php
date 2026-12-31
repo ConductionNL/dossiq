@@ -451,6 +451,11 @@ class ConsultationService implements ConsultationServiceInterface {
 			rowId: (string)$consultationId,
 			update: ['status' => 'withdrawn']
 		) === true;
+		if ($cancelled === false && $this->isWithdrawnTaskOnly(consultationId: $consultationId) === true) {
+			// Its task was cancelled when it was withdrawn, and the engine refuses a second cancel; there is no row.
+			return true;
+		}
+
 		if ($cancelled === false) {
 			return $this->records->repository->deleteConsultation(consultationId: $consultationId);
 		}
@@ -464,6 +469,23 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		return true;
 	}//end deleteConsultation()
+
+	/**
+	 * Whether a consultation lives only on its task under the task store and is withdrawn already.
+	 *
+	 * @param string $consultationId The consultation UUID.
+	 *
+	 * @return boolean True for a withdrawn task-only consultation.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function isWithdrawnTaskOnly(string $consultationId): bool {
+		if ($this->records->writesTasks() === false || $this->records->repository->findRow(consultationId: $consultationId) !== null) {
+			return false;
+		}
+
+		return (string)(($this->getConsultation(consultationId: $consultationId) ?? [])['status'] ?? '') === 'withdrawn';
+	}//end isWithdrawnTaskOnly()
 
 	/**
 	 * Get overdue consultations (past deadline with open/in_behandeling status).
