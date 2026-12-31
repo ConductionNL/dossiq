@@ -301,9 +301,9 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 	 */
 	public function testAnExtensionRequestOnATaskOnlyConsultationWritesOnlyTheTask(): void {
 		$this->repository->method('findRow')->willReturn(null);
-		$follower = $this->createMock(originalClassName: ConsultationTaskFollower::class);
+		$follower = $this->createMock(type: ConsultationTaskFollower::class);
 		$follower->expects($this->once())->method('requestExtension')
-			->with('con-1', $this->isType(type: 'string'), 'Site visit needed')
+			->with('con-1', $this->isString(), 'Site visit needed')
 			->willReturn(true);
 		$this->taskStore->method('consultationFollower')->willReturn($follower);
 
