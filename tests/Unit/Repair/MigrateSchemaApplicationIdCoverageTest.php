@@ -29,14 +29,14 @@ use OCP\DB\Exception;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Schemas under the old application id that cannot be read leave nothing to move.
- *
- * @covers \OCA\Dossiq\Repair\MigrateSchemaApplicationId
  */
+#[CoversClass(\OCA\Dossiq\Repair\MigrateSchemaApplicationId::class)]
 class MigrateSchemaApplicationIdCoverageTest extends TestCase {
 
 	/**

@@ -30,6 +30,8 @@ use OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,11 +40,10 @@ use RuntimeException;
 /**
  * Every failure is logged and answered as a 500; a refusal keeps its own rule.
  *
- * @covers \OCA\Dossiq\Controller\CaseVersionController
- * @uses \OCA\Dossiq\Exception\RefusedException
- *
  * @spec openspec/specs/zaaktype-versioning/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseVersionController::class)]
 class CaseVersionControllerCoverageTest extends TestCase {
 
 	/**

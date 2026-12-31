@@ -22,13 +22,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use ZipArchive;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class AuditPacketBuilderTest extends TestCase {
 
 	private SettingsService&MockObject $settings;

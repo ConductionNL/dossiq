@@ -31,15 +31,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Store failures, malformed bodies and an empty session id.
- *
- * @covers \OCA\Dossiq\Controller\CaseSessionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseSessionController::class)]
 class CaseSessionControllerCoverageTest extends TestCase {
 
 	/**

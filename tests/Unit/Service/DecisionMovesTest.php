@@ -31,15 +31,17 @@ use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Tests\Unit\Fixtures\RegisterDeclaredMoves;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for DecisionMoves.
  *
- * @covers \OCA\Dossiq\Service\DecisionMoves
- * @uses \OCA\Dossiq\Service\Support\DeclaredLifecycleMoves
- * @uses \OCA\Dossiq\Exception\InvalidTransitionException
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\DeclaredLifecycleMoves::class)]
+#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class DecisionMovesTest extends TestCase {
 	/**
 	 * The settings service mock.

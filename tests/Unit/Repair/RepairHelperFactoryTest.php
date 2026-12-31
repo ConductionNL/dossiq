@@ -27,18 +27,19 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Repair\LoadDefaultZgwMappings;
 use OCA\Dossiq\Repair\RepairHelperFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The factory hands out the default ZGW mapping loader under its contract,
  * wired to the collaborators it was given.
- *
- * @covers \OCA\Dossiq\Repair\RepairHelperFactory
- * @uses   \OCA\Dossiq\Repair\LoadDefaultZgwMappings
- * @uses \OCA\Dossiq\Repair\Support\ZgwDefaultMappings
- * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
  */
+#[CoversClass(\OCA\Dossiq\Repair\RepairHelperFactory::class)]
+#[UsesClass(\OCA\Dossiq\Repair\LoadDefaultZgwMappings::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwDefaultMappings::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
 final class RepairHelperFactoryTest extends TestCase {
 
 	/**

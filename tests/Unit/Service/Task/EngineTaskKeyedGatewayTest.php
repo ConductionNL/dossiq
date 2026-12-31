@@ -25,19 +25,21 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A task found by its key, and a task closed on its deadline.
  *
- * @covers \OCA\Dossiq\Service\Task\EngineTaskKeyedGateway
- * @uses   \OCA\Dossiq\Service\Task\EngineTaskGateway
- *
  * @spec openspec/changes/advice-onto-task/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskKeyedGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
 class EngineTaskKeyedGatewayTest extends TestCase {
 
 	/**
@@ -263,9 +265,9 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 			}
 		};
 
-		$this->assertTrue(condition: $this->gatewayWith(service: $engine)->editDueDate(taskId: ' task-1 ', dueDate: '2027-02-01', actor: 'welstand'));
+		$this->assertTrue(condition: $this->gatewayWith(service: $engine)->editDueDate(task: new TaskActorRef(uuid: ' task-1 ', actor: 'welstand'), dueDate: '2027-02-01'));
 		$this->assertSame(expected: [['dueAt' => '2027-02-01']], actual: $engine->edits);
-		$this->assertFalse(condition: $this->gatewayWith(service: $engine)->editDueDate(taskId: ' ', dueDate: '2027-02-01', actor: 'welstand'));
+		$this->assertFalse(condition: $this->gatewayWith(service: $engine)->editDueDate(task: new TaskActorRef(uuid: ' ', actor: 'welstand'), dueDate: '2027-02-01'));
 		$this->assertCount(expectedCount: 1, haystack: $engine->edits);
 	}//end testADueDateIsEditedUnderTheEnginesOwnFieldName()
 
@@ -518,20 +520,20 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 					}
 
 					/**
-					 * The task's getCreatedAt.
+					 * The task's getCreated.
 					 *
 					 * @return DateTimeImmutable
 					 */
-					public function getCreatedAt(): DateTimeImmutable {
+					public function getCreated(): DateTimeImmutable {
 						return new DateTimeImmutable('2026-11-01T09:00:00+00:00');
 					}
 
 					/**
-					 * The task's getDecidedAt.
+					 * The task's getCompletedAt.
 					 *
 					 * @return ?DateTimeImmutable
 					 */
-					public function getDecidedAt(): ?DateTimeImmutable {
+					public function getCompletedAt(): ?DateTimeImmutable {
 						return null;
 					}
 
@@ -575,9 +577,10 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 				'outcome'    => 'received',
 				'dueAt'      => '2026-11-20',
 				'assignee'   => null,
-				'createdAt'  => '2026-11-01T09:00:00+00:00',
 				'metadata'   => ['legacyRef' => 'consultation/row-1'],
 				'objectUuid' => 'case-9',
+				'createdAt'  => '2026-11-01T09:00:00+00:00',
+				'decidedAt'  => '',
 			],
 			actual: $row
 		);

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@ import { generateUrl } from '@nextcloud/router'
  * @param {{register: string, schema: string, caseField?: string}} source Where the assessments live.
  * @param {string} caseId The case.
  * @return {Promise<Array<object>>} The rows.
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
  */
 export async function readAssessedRows(source, caseId) {
 	const { data } = await axios.get(

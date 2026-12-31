@@ -30,13 +30,15 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The archive record written for a linked message, the audit line, and the PDF retry bookkeeping.
  *
- * @covers \OCA\Dossiq\Service\EmailArchivalService
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\EmailArchivalService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class EmailArchivalServiceTest extends TestCase {
 
 	/**

@@ -25,13 +25,12 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\VerifiesPortalAssertions
- */
+#[CoversTrait(\OCA\Dossiq\Controller\Support\VerifiesPortalAssertions::class)]
 class VerifiesPortalAssertionsTest extends TestCase {
 
 	/**

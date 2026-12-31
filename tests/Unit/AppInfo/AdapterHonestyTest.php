@@ -46,6 +46,8 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -88,20 +90,16 @@ class NotAnAdapter {
 
 /**
  * The seam resolves what the admin named, and says so when it cannot.
- *
- * @covers \OCA\Dossiq\Service\Registrar\ConfiguredAdapter
- *
- * @covers \OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar
- *
- * @uses \OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter
- * @uses \OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses \OCA\Dossiq\Service\BerichtenboxAdapter\IntegriqAdapter
- * @uses \OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter
- * @uses \OCA\Dossiq\Service\Registrar\ConfiguredAdapter
- * @uses \OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice
- * @uses \OCA\Dossiq\Service\Registrar\AdapterBinding
  */
+#[CoversClass(\OCA\Dossiq\Service\Registrar\ConfiguredAdapter::class)]
+#[CoversClass(\OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Service\BerichtenboxAdapter\IntegriqAdapter::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\AdapterBinding::class)]
 class AdapterHonestyTest extends TestCase {
 
 	/**

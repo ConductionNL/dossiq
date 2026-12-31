@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
+use OCA\Dossiq\Service\Milestone\MilestoneDurations;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\MilestoneServiceInterface;
 use OCA\Dossiq\Service\Milestone\MilestoneRepository;
@@ -57,13 +58,14 @@ class MilestoneService implements MilestoneServiceInterface {
 	/**
 	 * The progress of a case without milestones, or without a resolvable type.
 	 *
-	 * @var array{milestones: array<int, mixed>, reached: int, total: int, percentage: int}
+	 * @var array{milestones: array<int, mixed>, reached: int, total: int, percentage: int, durations: array<int, mixed>}
 	 */
 	private const NO_PROGRESS = [
 		'milestones' => [],
 		'reached' => 0,
 		'total' => 0,
 		'percentage' => 0,
+		'durations' => [],
 	];
 
 	/**
@@ -96,6 +98,20 @@ class MilestoneService implements MilestoneServiceInterface {
 	public function getMilestones(string $caseTypeId): array {
 		return $this->repository->findDefinitions(caseTypeId: $caseTypeId);
 	}//end getMilestones()
+
+	/**
+	 * The group allowed to reverse milestones on a case, as its type names it.
+	 *
+	 * @param string $caseId The case UUID
+	 *
+	 * @return string|null The group, an empty string when anyone with write access may reverse, or null when the case type cannot be read
+	 *
+	 * @spec openspec/specs/milestone-tracking/spec.md
+	 */
+	#[Override]
+	public function reversalGroupOnCase(string $caseId): ?string {
+		return $this->repository->findReversalGroup(caseId: $caseId);
+	}//end reversalGroupOnCase()
 
 	/**
 	 * Get milestone progress for a specific case.
@@ -218,12 +234,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	private function progressOf(array $milestones, int $total): array {
-		$reached = 0;
-		foreach ($milestones as $milestone) {
-			if ($milestone['reached'] === true) {
-				$reached++;
-			}
-		}
+		$reached = count(array_filter($milestones, static fn (array $milestone): bool => $milestone['reached'] === true));
 
 		$percentage = (int)round(((float)$reached / (float)$total) * 100.0);
 
@@ -232,6 +243,7 @@ class MilestoneService implements MilestoneServiceInterface {
 			'reached' => $reached,
 			'total' => $total,
 			'percentage' => $percentage,
+			'durations' => (new MilestoneDurations())->between(milestones: $milestones),
 		];
 	}//end progressOf()
 
@@ -265,25 +277,35 @@ class MilestoneService implements MilestoneServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	private function milestoneRow(array $def, ?array $record): array {
-		$isReached = $record !== null;
-
-		$reachedAt = null;
-		$reachedBy = null;
-		if ($isReached === true) {
-			$reachedAt = $record['reachedAt'] ?? null;
-			$reachedBy = $record['reachedBy'] ?? null;
-		}
+		$reached = $this->reachedFields(record: $record);
 
 		return [
 			'identifier' => $def['identifier'] ?? '',
 			'label' => $def['label'] ?? $def['name'] ?? '',
 			'order' => $def['order'] ?? 0,
 			'description' => $def['description'] ?? '',
-			'reached' => $isReached,
-			'reachedAt' => $reachedAt,
-			'reachedBy' => $reachedBy,
+			'reached' => $record !== null,
+			'reachedAt' => $reached['reachedAt'],
+			'reachedBy' => $reached['reachedBy'],
+			'triggerSource' => $reached['triggerSource'],
+			'triggeredBy' => $reached['reachedBy'],
 		];
 	}//end milestoneRow()
+
+	/**
+	 * When, by whom and how a record reached its milestone; all null without a record.
+	 *
+	 * @param array<string, mixed>|null $record The record that reached it, or null
+	 *
+	 * @return array{reachedAt: mixed, reachedBy: mixed, triggerSource: mixed}
+	 */
+	private function reachedFields(?array $record): array {
+		return [
+			'reachedAt' => ($record['reachedAt'] ?? null),
+			'reachedBy' => ($record['reachedBy'] ?? null),
+			'triggerSource' => ($record['trigger'] ?? null),
+		];
+	}//end reachedFields()
 
 	/**
 	 * Mark a milestone as reached for a case.

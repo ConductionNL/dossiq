@@ -34,19 +34,21 @@ use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Settling and listing handovers degrade the way each refusal says.
  *
- * @covers \OCA\Dossiq\Service\Transfer\InternalHandover
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses   \OCA\Dossiq\Service\Transfer\HandoverSettlement
- * @uses   \OCA\Dossiq\Service\Routing\RoutingNote
- * @uses \OCA\Dossiq\Service\Transfer\CaseSeatReconciler
- * @uses \OCA\Dossiq\Service\Transfer\TeamDirectory
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\InternalHandover::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transfer\HandoverSettlement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoutingNote::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transfer\CaseSeatReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transfer\TeamDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class InternalHandoverFailuresTest extends TestCase {
 
 	/**
@@ -83,7 +85,7 @@ class InternalHandoverFailuresTest extends TestCase {
 			row: ['id' => 'case-1', 'title' => 'Dakkapel', 'assignedGroup' => 'toezicht', 'handoverPending' => true, 'handoverTo' => 'toezicht'],
 		);
 		$this->store->seed(
-			schema: 'casetransfer',
+			schema: 'caseTransfer',
 			uuid: 't-1',
 			row: [
 				'id' => 't-1',
@@ -110,7 +112,7 @@ class InternalHandoverFailuresTest extends TestCase {
 			static fn (string $key, string $default = ''): string => ([
 				'register' => 'dossiq',
 				'case_schema' => 'case',
-				'case_transfer_schema' => 'casetransfer',
+				'case_transfer_schema' => 'caseTransfer',
 			][$key] ?? $default)
 		);
 
@@ -148,7 +150,7 @@ class InternalHandoverFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankTeamHasNothingOutstanding(): void {
-		$this->store->missingSchemas = ['casetransfer'];
+		$this->store->missingSchemas = ['caseTransfer'];
 		$this->logger->expects($this->never())->method('warning');
 
 		$this->assertSame(expected: [], actual: $this->handover()->outstandingFor(team: '  '));
@@ -160,12 +162,12 @@ class InternalHandoverFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableOutstandingListIsLoggedAndEmpty(): void {
-		$this->store->missingSchemas = ['casetransfer'];
+		$this->store->missingSchemas = ['caseTransfer'];
 		$this->logger->expects($this->once())
 			->method('warning')
 			->with(
 				'Dossiq handover: the outstanding handovers could not be read',
-				['team' => 'vergunningen', 'exception' => 'No schema casetransfer in this register']
+				['team' => 'vergunningen', 'exception' => 'No schema caseTransfer in this register']
 			);
 
 		$this->assertSame(expected: [], actual: $this->handover()->outstandingFor(team: ' vergunningen '));
@@ -190,7 +192,7 @@ class InternalHandoverFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableHandoverIsRefusedAsIndeterminate(): void {
-		$this->store->refusedToCaller = ['casetransfer'];
+		$this->store->refusedToCaller = ['caseTransfer'];
 
 		$refusal = $this->refusalOf(call: fn () => $this->handover()->refuse(transferId: 't-1', reason: 'fout', refusedBy: 'sofie'));
 
@@ -207,14 +209,14 @@ class InternalHandoverFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnrecordableSettlementLeavesTheCaseAlone(): void {
-		$this->store->refusedSchemas = ['casetransfer'];
+		$this->store->refusedSchemas = ['caseTransfer'];
 
 		$refusal = $this->refusalOf(call: fn () => $this->handover()->refuse(transferId: 't-1', reason: 'fout', refusedBy: 'sofie'));
 
 		$this->assertSame(expected: InternalHandover::CASE_UNREADABLE, actual: $refusal->getRule());
 		$this->assertSame(expected: RefusedException::STATUS_INDETERMINATE, actual: $refusal->getStatus());
 		$this->assertSame(expected: 'The handover could not be recorded, so the case stays where it is.', actual: $refusal->getSentence());
-		$this->assertSame(expected: 'pending', actual: $this->store->row(schema: 'casetransfer', uuid: 't-1')['status']);
+		$this->assertSame(expected: 'pending', actual: $this->store->row(schema: 'caseTransfer', uuid: 't-1')['status']);
 		$this->assertSame(expected: 'toezicht', actual: $this->store->row(schema: 'case', uuid: 'case-1')['assignedGroup']);
 		$this->assertSame(expected: 0, actual: $this->store->writes);
 	}//end testAnUnrecordableSettlementLeavesTheCaseAlone()
@@ -256,7 +258,7 @@ class InternalHandoverFailuresTest extends TestCase {
 		$settled = $this->handover()->refuse(transferId: 't-1', reason: 'Niet voor ons', refusedBy: 'sofie');
 
 		$this->assertSame(expected: 'rejected', actual: $settled['status']);
-		$this->assertSame(expected: 'Niet voor ons', actual: $this->store->row(schema: 'casetransfer', uuid: 't-1')['rejectionReason']);
+		$this->assertSame(expected: 'Niet voor ons', actual: $this->store->row(schema: 'caseTransfer', uuid: 't-1')['rejectionReason']);
 		$this->assertSame(expected: 'toezicht', actual: $this->store->row(schema: 'case', uuid: 'case-1')['assignedGroup']);
 	}//end testAFailingCaseWriteIsLoggedAndTheRefusalStands()
 
@@ -266,9 +268,9 @@ class InternalHandoverFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testAHandoverWithoutACaseIsSettledAlone(): void {
-		$row = $this->store->row(schema: 'casetransfer', uuid: 't-1');
+		$row = $this->store->row(schema: 'caseTransfer', uuid: 't-1');
 		$row['caseId'] = '';
-		$this->store->seed(schema: 'casetransfer', uuid: 't-1', row: $row);
+		$this->store->seed(schema: 'caseTransfer', uuid: 't-1', row: $row);
 
 		$settled = $this->handover()->accept(transferId: 't-1', acceptedBy: 'sofie');
 
@@ -337,6 +339,6 @@ class InternalHandoverFailuresTest extends TestCase {
 
 		$this->assertSame(expected: InternalHandover::CASE_UNREADABLE, actual: $refusal->getRule());
 		$this->assertNull(actual: $refusal->getPrevious());
-		$this->assertSame(expected: 'pending', actual: $inner->row(schema: 'casetransfer', uuid: 't-1')['status']);
+		$this->assertSame(expected: 'pending', actual: $inner->row(schema: 'caseTransfer', uuid: 't-1')['status']);
 	}//end testASaveAnsweringNothingIsUnrecorded()
 }//end class

@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Workflow;
 
 use OCA\Dossiq\Service\Workflow\WorkflowJsonProperty;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
- */
+#[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowJsonProperty::class)]
 class WorkflowJsonPropertyTest extends TestCase {
 
 	public function testAStringIsStoredAsGivenAndAnythingElseAsJson(): void {

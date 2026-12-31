@@ -21,6 +21,7 @@ use OCA\Dossiq\Service\Objection\CommitteeDelegationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,10 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * decision app cannot hold the committee (rather than letting the run continue
  * past it), and it short-circuits on a committee already mapped so a heartbeat
  * does not re-dispatch on every pass.
- *
- * @covers \OCA\Dossiq\Flow\DossiqEnsureCommitteeNode
- *
  */
+#[CoversClass(\OCA\Dossiq\Flow\DossiqEnsureCommitteeNode::class)]
 class DossiqEnsureCommitteeNodeTest extends TestCase {
 
 	/**
@@ -149,7 +148,7 @@ class DossiqEnsureCommitteeNodeTest extends TestCase {
 
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($withStore === true ? $objectService : null);
-		$settings->method('getConfigValue')->willReturnCallback(fn (string $key): string => $key === 'bezwaaradviescommissie_schema' && $this->schemaMissing === true ? '' : $this->configValue);
+		$settings->method('getConfigValue')->willReturnCallback(fn (string $key): string => $key === 'objection_advisory_committee_schema' && $this->schemaMissing === true ? '' : $this->configValue);
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);

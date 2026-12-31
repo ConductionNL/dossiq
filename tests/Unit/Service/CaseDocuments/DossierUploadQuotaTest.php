@@ -23,13 +23,16 @@ use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TQ-ENF-02, the storage half.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler
- * @covers \OCA\Dossiq\Service\QuotaLimitLabel
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler::class)]
+#[CoversClass(\OCA\Dossiq\Service\QuotaLimitLabel::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\ExecutableContentCheck::class)]
 class DossierUploadQuotaTest extends TestCase {
 
 	/** @var list<string> */

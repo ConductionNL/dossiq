@@ -6,13 +6,13 @@ status-note: Synced 2026-12-10 from the archived change migrate-committees-to-de
 
 ## Purpose
 
-Read objection advisory committees from decidiq's `GovernanceBody` instead of dossiq's own `bezwaaradviescommissie`, and migrate the existing ones across. The target only became able to hold a committee in decidiq#874.
+Read objection advisory committees from decidiq's `GovernanceBody` instead of dossiq's own `objectionAdvisoryCommittee`, and migrate the existing ones across. The target only became able to hold a committee in decidiq#874.
 
 ## Requirements
 
 ### Requirement: REQ-MCD-001 Committees migrate to governance bodies
 
-The system SHALL provide a repair step that creates a decidiq `GovernanceBody` for each local `bezwaaradviescommissie`, mapping `name`, `domain`, `jurisdiction`, `quorum`, `active`, `termStartsOn`/`termEndsOn`, and setting `bodyType: advisory-body` with `statutoryBasis` naming Awb 7:13.
+The system SHALL provide a repair step that creates a decidiq `GovernanceBody` for each local `objectionAdvisoryCommittee`, mapping `name`, `domain`, `jurisdiction`, `quorum`, `active`, `termStartsOn`/`termEndsOn`, and setting `bodyType: advisory-body` with `statutoryBasis` naming Awb 7:13.
 
 The step SHALL run under a system identity. A repair step executes during `occ upgrade`, where there is no session; without one, OpenRegister resolves the actor as `Anonymous` and refuses every create, and the resulting `$output->warning()` does NOT fail the upgrade — so the migration silently does nothing while the upgrade reports success.
 
@@ -20,7 +20,7 @@ The step SHALL record the resulting body id on the dossiq side BEFORE creating a
 
 #### Scenario: A committee becomes a governance body
 
-- GIVEN a `bezwaaradviescommissie` with a quorum of 3 and `active: true`
+- GIVEN a `objectionAdvisoryCommittee` with a quorum of 3 and `active: true`
 - WHEN the migration runs
 - THEN a decidiq `GovernanceBody` exists with `bodyType: advisory-body`, `quorum: 3`, `active: true` and a `statutoryBasis` naming Awb 7:13
 - AND the local committee records the new body's id

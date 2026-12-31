@@ -42,19 +42,21 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for AdvisoryCommitteeService.
- *
- * @covers \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
- * @uses \OCA\Dossiq\Service\InternalWriteMarker
- * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
- * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
- * @uses \OCA\Dossiq\Service\Objection\ReadsPanelMembers
- * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
  */
+#[CoversClass(\OCA\Dossiq\Service\Objection\AdvisoryCommitteeService::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\InternalWriteMarker::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionWriter::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Objection\ReadsPanelMembers::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryCommand::class)]
 class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -180,7 +182,7 @@ class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 		$config = ($world['config'] ?? [
 			'register' => 'reg',
 			'bac_advice_request_schema' => 'req',
-			'bezwaaradviescommissie_schema' => 'com',
+			'objection_advisory_committee_schema' => 'com',
 			'bac_default_committee' => 'com-default',
 		]);
 		$settings = $this->double(
@@ -262,7 +264,7 @@ class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 		$assigned = ['id' => 'req-1', 'status' => 'assigned', 'panel' => ['p1', 'p2'], 'bezwaar' => 'obj-1'];
 		$deliberating = ['id' => 'req-1', 'status' => 'in-deliberation', 'bezwaar' => 'obj-1', 'committee' => 'com-1', 'conclusion' => 'gegrond', 'recommendation' => 'herroepen', 'signatureEvidence' => 'sig-0'];
 		$advice = ['conclusion' => 'ongegrond', 'recommendation' => 'handhaven', 'signatureEvidence' => 'sig-1'];
-		$config = ['register' => 'reg', 'bac_advice_request_schema' => 'req', 'bezwaaradviescommissie_schema' => 'com', 'bac_default_committee' => 'com-default'];
+		$config = ['register' => 'reg', 'bac_advice_request_schema' => 'req', 'objection_advisory_committee_schema' => 'com', 'bac_default_committee' => 'com-default'];
 
 		$scenarios = [
 			'assign' => ['store' => $committee + ['saveObject' => ['@self' => ['id' => 'req-self'], 'id' => 'req-plain']]],
@@ -281,7 +283,7 @@ class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 			'assign, no store' => ['noStore' => true],
 			'assign, no register' => ['config' => array_diff_key($config, ['register' => 1])],
 			'assign, no request schema' => ['config' => array_diff_key($config, ['bac_advice_request_schema' => 1])],
-			'assign, no committee schema' => ['config' => array_diff_key($config, ['bezwaaradviescommissie_schema' => 1])],
+			'assign, no committee schema' => ['config' => array_diff_key($config, ['objection_advisory_committee_schema' => 1])],
 			'move, invalid status' => ['call' => $move('done')],
 			'move, no store' => ['noStore' => true, 'call' => $move('in-deliberation')],
 			'move, not found' => ['store' => ['find' => null], 'call' => $move('in-deliberation')],

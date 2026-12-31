@@ -30,6 +30,8 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -38,11 +40,10 @@ use RuntimeException;
 /**
  * The sweep matches its recording in every world.
  *
- * @covers \OCA\Dossiq\BackgroundJob\InboundEmailJob
- * @uses \OCA\Dossiq\BackgroundJob\MailIntakeSource
- *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  */
+#[UsesClass(\OCA\Dossiq\BackgroundJob\MailIntakeSource::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\InboundEmailJob::class)]
 class InboundEmailJobSweepGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Advice;
 
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCP\IUserSession;
 
 /**
@@ -37,7 +38,7 @@ class ConsultationTaskFollower {
 	 *
 	 * @var list<string>
 	 */
-	private const FOLLOWED = ['advice_uitgebracht', 'withdrawn'];
+	private const FOLLOWED = ['advice_given', 'withdrawn'];
 
 	/**
 	 * Constructor.
@@ -56,7 +57,7 @@ class ConsultationTaskFollower {
 	/**
 	 * Follow a consultation's answer or withdrawal onto its task.
 	 *
-	 * `advice_uitgebracht` completes the task with outcome `received` and the
+	 * `advice_given` completes the task with outcome `received` and the
 	 * response notes as its result, by the acting user; `withdrawn` cancels
 	 * it. Every other status leaves the task as it is: `received` and
 	 * `in_handling` would claim it for whoever moved the row, who is not
@@ -109,7 +110,7 @@ class ConsultationTaskFollower {
 			return false;
 		}
 
-		return $this->tasks->editDueDate(taskId: $taskId, dueDate: $newDeadline, actor: $this->actor());
+		return $this->tasks->editDueDate(task: new TaskActorRef(uuid: $taskId, actor: $this->actor()), dueDate: $newDeadline);
 	}//end extend()
 
 	/**

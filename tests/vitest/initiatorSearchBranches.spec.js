@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -34,7 +34,7 @@ describe('personResult fallbacks', () => {
 			type: 'person',
 			sourceId: '123',
 			displayName: 'Ann Bos',
-			detail: 'BSN 123',
+			detail: '',
 			objectId: 's-1',
 			protected: false,
 		})

@@ -14,7 +14,7 @@ The repo SHALL contain `docs/openapi/zgw/<api>.yaml` (OpenAPI 3.0) for each of `
 - **THEN** every `/api/zgw/...` route (path + verb) appears in exactly one document
 - **AND** every documented path + verb has a backing route
 
-@e2e exclude Enforced by a PHPUnit conformance test parsing routes.php and the YAML files; no browser surface.
+@e2e exclude covered by tests/Unit/Controller/ZgwOpenApiConformanceTest.php::testEveryZgwRouteIsDocumentedExactlyOnce and tests/Unit/Controller/ZgwOpenApiConformanceTest.php::testEveryDocumentedPathHasABackingRoute and tests/Unit/Controller/ZgwOpenApiConformanceTest.php::testNoPathVerbPairIsDocumentedInMoreThanOneFile (phpunit, parsing routes.php and the YAML files); no browser surface.
 
 ### Requirement: Discovery endpoint
 
@@ -26,21 +26,21 @@ The repo SHALL contain `docs/openapi/zgw/<api>.yaml` (OpenAPI 3.0) for each of `
 - **WHEN** a client requests `GET /apps/dossiq/api/zgw/openapi`
 - **THEN** the JSON response lists the six APIs with resolvable spec URLs
 
-@e2e exclude Controller behaviour covered by PHPUnit unit tests (index content, YAML serving, 404); no UI.
+@e2e exclude covered by tests/Unit/Controller/ZgwOpenApiControllerTest.php::testIndexListsSixApisWithSpecUrls (phpunit); no UI.
 
 #### Scenario: Spec served as YAML
 
 - **WHEN** a client requests `GET /apps/dossiq/api/zgw/zaken/openapi.yaml`
 - **THEN** the response is the zaken OpenAPI document with an `application/yaml` content type
 
-@e2e exclude Same rationale.
+@e2e exclude covered by tests/Unit/Controller/ZgwOpenApiControllerTest.php::testSpecReturnsYamlForEveryKnownApi (phpunit); no UI.
 
 #### Scenario: Unknown API 404s
 
 - **WHEN** a client requests `GET /apps/dossiq/api/zgw/bogus/openapi.yaml`
 - **THEN** the response status is 404
 
-@e2e exclude Same rationale.
+@e2e exclude covered by tests/Unit/Controller/ZgwOpenApiControllerTest.php::testSpecReturns404ForUnknownApi and tests/Unit/Controller/ZgwOpenApiControllerTest.php::testSpecReturns404ForPathTraversalAttempt (phpunit); no UI.
 
 ### Requirement: Public, read-only discovery
 

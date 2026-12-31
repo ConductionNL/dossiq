@@ -10,6 +10,7 @@ What dossiq does for document assessment. The requirements were first written by
 When the server answers that a document's assessment is saved, the assessment dialog MUST stop listing that document as outstanding at once, also when the next read of the outstanding list does not see the save yet. A document the server did not save MUST stay listed. A label in the dialog MUST break between words, never inside one, unless a single word does not fit the line.
 
 #### Scenario: The saved document leaves the list
+@e2e exclude covered by tests/vitest/documentAssessDialog.spec.js ('drops a saved document at once, even when the next read still lists it') (vitest)
 
 - **GIVEN** the dialog lists two documents without an assessment
 - **WHEN** the handler saves the first as Openbaar and the server answers it saved
@@ -116,6 +117,7 @@ stay in the list. Nothing SHALL read as saved unless the server stored it.
 - **AND** the list SHALL show the one document that is still outstanding
 
 #### Scenario: A refused ground is shown, not swallowed
+@e2e exclude covered by tests/vitest/documentAssessDialog.spec.js ('testARefusalKeepsTheDocumentsOutstanding') and tests/vitest/documentAssessSaveGolden.spec.js ('shows each refusal of a partly refused answer and keeps what was stored') (vitest)
 - **GIVEN** the assess route refuses a ground for a document
 - **WHEN** the handler saves
 - **THEN** the dialog SHALL show the server's sentence beside that document
@@ -165,6 +167,7 @@ server's sentence, SHALL NOT read as decided, and the outstanding list SHALL be 
 - **AND** the page SHALL read the case again
 
 #### Scenario: The next step is named in the reader's language
+@e2e exclude covered by tests/vitest/caseNextStep.spec.js ("reads a language-tagged status name in the reader's language, never as [object Object]") and tests/vitest/assessmentDecisionDialog.spec.js ('says which step the case moves to, from the case type's statuses') (vitest)
 - **GIVEN** a case type whose statuses carry language-tagged names (`{ nl, en }`)
 - **WHEN** the handler opens the dialog
 - **THEN** the subtitle SHALL name the next step in the reader's language

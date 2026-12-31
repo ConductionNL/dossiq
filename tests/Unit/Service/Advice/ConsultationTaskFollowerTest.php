@@ -13,17 +13,18 @@ use ArrayObject;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Advice\ConsultationTaskFollower;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A consultation's answer and withdrawal follow onto its advice task.
  *
- * @covers \OCA\Dossiq\Service\Advice\ConsultationTaskFollower
- *
  * @spec openspec/changes/advice-onto-task/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\ConsultationTaskFollower::class)]
 class ConsultationTaskFollowerTest extends TestCase {
 
 	/**
@@ -56,8 +57,8 @@ class ConsultationTaskFollowerTest extends TestCase {
 			}
 		);
 		$tasks->method('editDueDate')->willReturnCallback(
-			function (string $taskId, string $dueDate, ?string $actor) use ($verbs): bool {
-				$verbs[] = ['editDueDate' => compact('taskId', 'dueDate', 'actor')];
+			function (TaskActorRef $task, string $dueDate) use ($verbs): bool {
+				$verbs[] = ['editDueDate' => ['taskId' => $task->uuid, 'dueDate' => $dueDate, 'actor' => $task->actor]];
 				return true;
 			}
 		);
@@ -94,7 +95,7 @@ class ConsultationTaskFollowerTest extends TestCase {
 	public function testAnAnsweredConsultationCompletesItsTask(): void {
 		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
 
-		$followed = $follower->follow(rowId: ' cn-1 ', update: ['advice' => 'positive', 'notes' => 'Akkoord', 'status' => 'advice_uitgebracht']);
+		$followed = $follower->follow(rowId: ' cn-1 ', update: ['advice' => 'positive', 'notes' => 'Akkoord', 'status' => 'advice_given']);
 
 		$this->assertTrue(condition: $followed);
 		$this->assertSame(
@@ -111,7 +112,7 @@ class ConsultationTaskFollowerTest extends TestCase {
 	public function testAnAnswerFromTheCaseLinkIsClosedByDossiq(): void {
 		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
 
-		$followed = $follower->follow(rowId: 'cn-1', update: ['notes' => 'Welstand: akkoord', 'status' => 'advice_uitgebracht'], response: ['answeredOutside' => true]);
+		$followed = $follower->follow(rowId: 'cn-1', update: ['notes' => 'Welstand: akkoord', 'status' => 'advice_given'], response: ['answeredOutside' => true]);
 
 		$this->assertTrue(condition: $followed);
 		$this->assertSame(expected: [['closeBySystem' => ['taskId' => 'task-1', 'outcome' => 'received']]], actual: $verbs->getArrayCopy());
@@ -129,7 +130,7 @@ class ConsultationTaskFollowerTest extends TestCase {
 	public function testAnAnsweredConsultationWithoutNotesOrUser(): void {
 		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1'], uid: null);
 
-		$follower->follow(rowId: 'cn-1', update: ['status' => 'advice_uitgebracht', 'notes' => ' ']);
+		$follower->follow(rowId: 'cn-1', update: ['status' => 'advice_given', 'notes' => ' ']);
 
 		$this->assertNull(actual: $verbs[0]['complete']['resultText']);
 		$this->assertNull(actual: $verbs[0]['complete']['actor']);

@@ -27,6 +27,8 @@ use OCA\Dossiq\Service\SubstitutionAuditService;
 use OCA\Dossiq\Service\SubstitutionService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 if (interface_exists(SubstitutionObjectServiceStub::class) === false) {
 	/**
@@ -62,9 +64,9 @@ if (interface_exists(SubstitutionObjectServiceStub::class) === false) {
 /**
  * Unit tests for SubstitutionAuditService.
  *
- * @covers \OCA\Dossiq\Service\SubstitutionAuditService
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\SubstitutionAuditService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SubstitutionAuditServiceTest extends TestCase {
 
 	/**

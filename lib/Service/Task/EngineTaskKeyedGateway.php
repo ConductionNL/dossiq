@@ -235,11 +235,24 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
             'outcome'    => $task->getOutcome(),
             'dueAt'      => (string)$task->getDueAt()?->format('Y-m-d'),
             'assignee'   => $task->getAssignee(),
-            'createdAt'  => (string)$task->getCreatedAt()?->format('c'),
             'metadata'   => (array)($task->getMetadata() ?? []),
             'objectUuid' => (string)($task->getObjectUuid() ?? ''),
-        ];
+        ] + self::entityDates(task: $task);
     }//end entityRow()
+
+    /**
+     * When a task entity was created and when it was completed, as ISO 8601 or ''.
+     *
+     * @param object $task The engine's task entity.
+     *
+     * @return array{createdAt: string, decidedAt: string}
+     */
+    private static function entityDates(object $task): array {
+        return [
+            'createdAt' => (string)$task->getCreated()?->format('c'),
+            'decidedAt' => (string)$task->getCompletedAt()?->format('c'),
+        ];
+    }//end entityDates()
 
     /**
      * Close an open task because its deadline passed, through the engine's timer path.
@@ -323,17 +336,9 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
      * @spec openspec/changes/advice-onto-task/tasks.md
      */
     public function completeWithResult(string $taskId, string $outcome, ?string $resultText, ?string $actor): bool {
-        $id      = trim($taskId);
-        $service = null;
-        if ($id !== '') {
-            $service = $this->resolveService();
-        }
-
+        $id = trim($taskId);
         try {
-            if ($service === null) {
-                throw new RuntimeException('The task engine cannot complete a task on this instance.');
-            }
-
+            $service = $this->engineFor(taskId: $id, missing: 'The task engine cannot complete a task on this instance.');
             $service->completeWithAnswer(uuid: $id, answer: new TaskAnswer(outcome: $outcome, resultText: $resultText), actor: $actor);
 
             return true;
@@ -348,16 +353,26 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
     /**
      * Move a task's due date through the engine's own edit verb.
      *
-     * @param string      $taskId  The task to edit.
-     * @param string      $dueDate The new due date (Y-m-d).
-     * @param string|null $actor   The identity editing it.
+     * @param TaskActorRef $task    The task to edit, and the identity editing it.
+     * @param string       $dueDate The new due date (Y-m-d).
      *
      * @return boolean Whether the engine accepted it.
      *
      * @spec openspec/changes/advice-onto-task/tasks.md
      */
-    public function editDueDate(string $taskId, string $dueDate, ?string $actor): bool {
-        return $this->edit(taskId: $taskId, changes: ['dueAt' => $dueDate], actor: $actor);
+    public function editDueDate(TaskActorRef $task, string $dueDate): bool {
+        $id = trim($task->uuid);
+        try {
+            $service = $this->engineFor(taskId: $id, missing: 'The task engine cannot edit a task on this instance.');
+            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $task->actor), changes: ['dueAt' => $dueDate]);
+
+            return true;
+        } catch (Throwable $e) {
+            return $this->engineRefused(
+                sentence: 'Dossiq: the engine refused a task edit',
+                context: ['exception' => $e->getMessage(), 'task' => $id]
+            );
+        }
     }//end editDueDate()
 
     /**
@@ -379,34 +394,10 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
             return true;
         }
 
-        return $this->edit(taskId: $taskId, changes: ['metadata' => $metadata], actor: $actor);
-    }//end editMetadata()
-
-    /**
-     * Apply changes to a task through the engine's edit verb.
-     *
-     * @param string               $taskId  The task to edit.
-     * @param array<string, mixed> $changes The new values by engine field.
-     * @param string|null          $actor   The identity editing it.
-     *
-     * @return boolean Whether the engine accepted it.
-     */
-    private function edit(string $taskId, array $changes, ?string $actor): bool {
         $id = trim($taskId);
-        $service = null;
-        if ($id !== '') {
-            $service = $this->resolveService();
-        }
-
-        if ($service === null) {
-            return $this->engineRefused(
-                sentence: 'Dossiq: the engine cannot edit a task on this instance',
-                context: ['exception' => 'The task engine cannot edit a task on this instance.', 'task' => $id]
-            );
-        }
-
         try {
-            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $actor), changes: $changes);
+            $service = $this->engineFor(taskId: $id, missing: 'The task engine cannot edit a task on this instance.');
+            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $actor), changes: ['metadata' => $metadata]);
 
             return true;
         } catch (Throwable $e) {
@@ -415,5 +406,28 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
                 context: ['exception' => $e->getMessage(), 'task' => $id]
             );
         }
-    }//end edit()
+    }//end editMetadata()
+
+    /**
+     * The task engine for a task, refused when the task is blank or the engine cannot be asked.
+     *
+     * @param string $taskId  The trimmed task uuid.
+     * @param string $missing The refusal when there is no task or no engine.
+     *
+     * @return object The task service.
+     *
+     * @throws RuntimeException When the task is blank or the engine cannot be asked.
+     */
+    private function engineFor(string $taskId, string $missing): object {
+        $service = null;
+        if ($taskId !== '') {
+            $service = $this->resolveService();
+        }
+
+        if ($service === null) {
+            throw new RuntimeException($missing);
+        }
+
+        return $service;
+    }//end engineFor()
 }//end class

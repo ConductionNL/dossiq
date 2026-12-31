@@ -36704,7 +36704,7 @@
 			]
 		},
 		{
-			"name": "bezwaarDecision",
+			"name": "objectionDecision",
 			"item": [
 				{
 					"name": "POST /api/bezwaar/{objectionId}/decision (missing id)",
@@ -45877,11 +45877,11 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('POST /api/cases/{caseId}/dossier/zip refuses a non-admin user', function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test('POST /api/cases/{caseId}/dossier/zip refuses a non-admin user without saying the case exists', function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
 									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 403) { return; }",
+									"    if (pm.response.code !== 404) { return; }",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",

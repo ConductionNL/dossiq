@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-WRG-008: one label that differs fails.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RefusalGroundsSnapshotTest extends TestCase {
 
 	/**

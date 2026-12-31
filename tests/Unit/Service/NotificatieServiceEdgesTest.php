@@ -28,14 +28,13 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCA\Integriq\Event\DeliveryRequestedEvent;
 use OCA\Integriq\Event\SourceRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
 require_once __DIR__ . '/../../Support/function-shadows.php';
 
-/**
- * @covers \OCA\Dossiq\Service\NotificatieService
- */
+#[CoversClass(\OCA\Dossiq\Service\NotificatieService::class)]
 class NotificatieServiceEdgesTest extends TestCase {
 
 	/**

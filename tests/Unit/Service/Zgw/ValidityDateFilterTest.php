@@ -24,14 +24,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ValidityDateFilter;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A Catalogi list asked with datumGeldigheid keeps the types valid on that date.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ValidityDateFilter
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ValidityDateFilter::class)]
 final class ValidityDateFilterTest extends TestCase {
 	/**
 	 * A type is valid from its start through its end, both inclusive; an empty or absent bound is open.

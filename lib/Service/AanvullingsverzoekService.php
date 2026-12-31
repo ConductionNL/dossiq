@@ -231,25 +231,9 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 * @throws RefusedException When a request is open, the act refuses or the letter was not sent.
 	 */
 	private function sentInstance(array $ask): array {
-		if ($this->openFor(caseId: $ask['caseId']) !== null) {
-			throw new RefusedException(
-				rule: 'aanvullingsverzoek-already-open',
-				sentence: 'This case is already waiting on the applicant. Record the answer to the open request, or withdraw it, before asking again.',
-				status: RefusedException::STATUS_REFUSED,
-			);
-		}
+		$this->refuseWhileOpen(caseId: $ask['caseId']);
 
-		$outcome = $this->act->ask(
-			request: [
-				'caseId' => $ask['caseId'],
-				'items' => $ask['asked'],
-				'recipient' => $ask['recipient'],
-				'durationDays' => $ask['durationDays'],
-				'rationale' => $ask['rationale'],
-				'pauseReason' => $ask['pauseReason'],
-				'case' => $this->caseRowOf(caseId: $ask['caseId']),
-			],
-		);
+		$outcome = $this->act->ask(request: $this->actRequest(ask: $ask));
 
 		if (($outcome['sent'] ?? false) !== true) {
 			throw new RefusedException(
@@ -261,6 +245,48 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 
 		return (array)($outcome['instance'] ?? []);
 	}//end sentInstance()
+
+	/**
+	 * Refuse a new request while one is open on the case.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException When a request is open.
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 */
+	private function refuseWhileOpen(string $caseId): void {
+		if ($this->openFor(caseId: $caseId) !== null) {
+			throw new RefusedException(
+				rule: 'aanvullingsverzoek-already-open',
+				sentence: 'This case is already waiting on the applicant. Record the answer to the open request, or withdraw it, before asking again.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
+	}//end refuseWhileOpen()
+
+	/**
+	 * The request the act sends and suspends the term for.
+	 *
+	 * @param array{caseId: string, asked: array, recipient: string, durationDays: int, rationale: string, pauseReason: string} $ask The ask.
+	 *
+	 * @return array<string, mixed> The act's request.
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 */
+	private function actRequest(array $ask): array {
+		return [
+			'caseId' => $ask['caseId'],
+			'items' => $ask['asked'],
+			'recipient' => $ask['recipient'],
+			'durationDays' => $ask['durationDays'],
+			'rationale' => $ask['rationale'],
+			'pauseReason' => $ask['pauseReason'],
+			'case' => $this->caseRowOf(caseId: $ask['caseId']),
+		];
+	}//end actRequest()
 
 	/**
 	 * The request as it is written down, after the letter went out.

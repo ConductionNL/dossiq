@@ -28,6 +28,8 @@ use OCA\Dossiq\Service\Stuf\StufRegisterAccess;
 use OCA\Dossiq\Tests\Unit\Fixtures\SchemaAwareStufRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins the StUF services to the shipped schema.
@@ -38,9 +40,9 @@ use PHPUnit\Framework\TestCase;
  * what the schema does not declare, and a filter on an undeclared property
  * matches zero rows rather than being ignored.
  *
- * @covers \OCA\Dossiq\Controller\StufController
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Controller\StufController::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class StufRegisterContractTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

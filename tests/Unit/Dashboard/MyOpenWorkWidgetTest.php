@@ -41,19 +41,20 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Service\Dashboard\WidgetAudience;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The start page widgets answer through Nextcloud's item API.
- *
- * @covers \OCA\Dossiq\Dashboard\MyOpenWorkWidget
- * @covers \OCA\Dossiq\Dashboard\OpenWorkSummary
- * @uses   \OCA\Dossiq\Dashboard\QueueWidgetItems
- * @uses   \OCA\Dossiq\Dashboard\DashboardPageWidget
- * @uses   \OCA\Dossiq\Service\Dashboard\WidgetAudience
- * @uses   \OCA\Dossiq\Service\Queue\QueueItem
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Dashboard\MyOpenWorkWidget::class)]
+#[CoversClass(\OCA\Dossiq\Dashboard\OpenWorkSummary::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\QueueWidgetItems::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\DashboardPageWidget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Dashboard\WidgetAudience::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class MyOpenWorkWidgetTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

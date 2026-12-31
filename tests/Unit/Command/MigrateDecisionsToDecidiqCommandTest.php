@@ -22,14 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Command;
 
 use OCA\Dossiq\Command\MigrateDecisionsToDecidiqCommand;
 use OCA\Dossiq\Service\BesluitMigrationService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\Dossiq\Command\MigrateDecisionsToDecidiqCommand
- */
+#[CoversClass(\OCA\Dossiq\Command\MigrateDecisionsToDecidiqCommand::class)]
 class MigrateDecisionsToDecidiqCommandTest extends TestCase {
 
 	/**

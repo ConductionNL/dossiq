@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -60,13 +60,14 @@ export function adviceDialog({ noticeTitle, fallbackError }) {
 			 * Post the dialog's body, refresh the page and close; a refusal
 			 * stays open with the server's error or the fallback sentence.
 			 *
-			 * @param {string} url The route.
-			 * @param {object} body The posted body.
-			 * @param {function(object): void} done Runs with the answer before the dialog closes.
+			 * @param {object} post The post.
+			 * @param {string} post.url The route.
+			 * @param {object} post.body The posted body.
+			 * @param {function(object): void} post.done Runs with the answer before the dialog closes.
 			 * @return {Promise<void>}
 			 * @spec openspec/specs/advice-management/spec.md
 			 */
-			async postAndClose(url, body, done) {
+			async postAndClose({ url, body, done }) {
 				this.busy = true
 				this.error = ''
 				try {

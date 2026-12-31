@@ -39,6 +39,9 @@ use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -152,27 +155,26 @@ final class BrcStore {
 /**
  * Characterisation tests for the Besluiten API controller.
  *
- * @covers \OCA\Dossiq\Controller\BrcController
- * @covers \OCA\Dossiq\Controller\ZgwController
- * @covers \OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync
- * @covers \OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler
- * @covers \OCA\Dossiq\Service\Zgw\BrcDecisionDeletion
- * @uses \OCA\Dossiq\Service\Zgw\StoreFailureAnswer
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
- * @uses \OCA\Dossiq\Support\NormalisesObjectRows
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses \OCA\Dossiq\Service\Zgw\BioRequest
- * @uses \OCA\Dossiq\Service\Zgw\BrcHelperFactory
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses \OCA\Dossiq\Service\Zgw\ZaakBesluitWrite
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
+#[CoversClass(\OCA\Dossiq\Controller\BrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDecisionDeletion::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\StoreFailureAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BioRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BrcHelperFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZaakBesluitWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 final class BrcControllerTest extends TestCase {
 
 	use StubsObjectStoreBridge;

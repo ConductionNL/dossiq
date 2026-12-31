@@ -47,6 +47,11 @@ class RecallEstimator {
 	private const STEPS = 100;
 
 	/**
+	 * Why a bound refuses its inputs.
+	 */
+	private const NO_SAMPLE = 'A bound needs 0 <= k <= n, n >= 1 and a confidence between 0 and 1.';
+
+	/**
 	 * The one-sided exact upper bound of a binomial proportion.
 	 *
 	 * @param int $k The successes in the sample.
@@ -60,7 +65,8 @@ class RecallEstimator {
 	 * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/proposal.md
 	 */
 	public function upperBound(int $k, int $n, float $confidence): float {
-		self::assertSample(k: $k, n: $n, confidence: $confidence);
+		self::assertCounts(k: $k, n: $n);
+		self::assertConfidence(confidence: $confidence);
 
 		if ($k === $n) {
 			return 1.0;
@@ -84,21 +90,39 @@ class RecallEstimator {
 	}//end upperBound()
 
 	/**
-	 * Refuse inputs that describe no sample.
+	 * Refuse successes and a sample size that describe no sample.
 	 *
 	 * @param int $k The successes in the sample.
 	 * @param int $n The sample size.
-	 * @param float $confidence The confidence, strictly between 0 and 1.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the inputs describe no sample.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/proposal.md
 	 */
-	private static function assertSample(int $k, int $n, float $confidence): void {
-		if (self::describesNoSample(k: $k, n: $n) === true || self::isNoConfidence(confidence: $confidence) === true) {
-			throw new InvalidArgumentException('A bound needs 0 <= k <= n, n >= 1 and a confidence between 0 and 1.');
+	private static function assertCounts(int $k, int $n): void {
+		if (self::describesNoSample(k: $k, n: $n) === true) {
+			throw new InvalidArgumentException(self::NO_SAMPLE);
 		}
-	}//end assertSample()
+	}//end assertCounts()
+
+	/**
+	 * Refuse a confidence outside the open interval between 0 and 1.
+	 *
+	 * @param float $confidence The confidence.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the confidence is out of range.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/proposal.md
+	 */
+	private static function assertConfidence(float $confidence): void {
+		if (self::isNoConfidence(confidence: $confidence) === true) {
+			throw new InvalidArgumentException(self::NO_SAMPLE);
+		}
+	}//end assertConfidence()
 
 	/**
 	 * Whether the successes and the sample size cannot describe a sample.

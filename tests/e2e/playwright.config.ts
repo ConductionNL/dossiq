@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -88,8 +88,11 @@ const IGNORED = [
  * installs a case definition package, whose case types every case-type list
  * then shows; `document-access-exception` adds the ordinary e2e account to
  * `dossiq-medewerkers` and a throwaway group for its run, which every other
- * spec that signs in as that account would read. Each of these is either a
- * writer of instance state or a reader that a writer can invalidate.
+ * spec that signs in as that account would read;
+ * `case-type-admin-status-colour-survives-upgrade` runs `occ maintenance:repair`,
+ * which holds the whole instance in maintenance mode for its two minutes, so
+ * every request another worker makes meanwhile answers 503. Each of these is
+ * either a writer of instance state or a reader that a writer can invalidate.
  */
 const INSTANCE_MUTATING = [
 	'**/spec-coverage/demo-data-setup-step.spec.ts',
@@ -98,6 +101,7 @@ const INSTANCE_MUTATING = [
 	'**/demo-caseload.spec.ts',
 	'**/bezwaar-beroep-package.spec.ts',
 	'**/document-access-exception.spec.ts',
+	'**/case-type-admin-status-colour-survives-upgrade.spec.ts',
 ]
 
 /**
@@ -399,6 +403,9 @@ export default defineConfig({
 			name: 'chromium-instance-state',
 			testIgnore: IGNORED,
 			testMatch: INSTANCE_MUTATING,
+			// One at a time: each of these changes what the others read, and
+			// the repair spec takes the instance down for everyone else.
+			workers: 1,
 			...(SHARDED ? {} : { dependencies: ['chromium'] }),
 			use: { ...devices['Desktop Chrome'] },
 		},

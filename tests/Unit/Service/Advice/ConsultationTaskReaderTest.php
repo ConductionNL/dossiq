@@ -25,15 +25,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A case's consultations read from their tasks, each as the consultation row it stands for.
  *
- * @covers \OCA\Dossiq\Service\Advice\ConsultationTaskReader
- *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\ConsultationTaskReader::class)]
 class ConsultationTaskReaderTest extends TestCase {
 
 	/**
@@ -145,7 +145,7 @@ class ConsultationTaskReaderTest extends TestCase {
 		$this->assertSame(expected: 'open', actual: $rows->fromTask(task: $this->task(state: 'available', terminal: false), caseId: 'c')['status']);
 		$this->assertSame(expected: 'in_handling', actual: $rows->fromTask(task: $this->task(state: 'active', terminal: false), caseId: 'c')['status']);
 		$answered = $rows->fromTask(task: $this->task(state: 'completed', terminal: true), caseId: 'c');
-		$this->assertSame(expected: 'advice_uitgebracht', actual: $answered['status']);
+		$this->assertSame(expected: 'advice_given', actual: $answered['status']);
 		$withdrawn = $rows->fromTask(task: $this->task(state: 'cancelled', terminal: true), caseId: 'c');
 		$this->assertSame(expected: 'withdrawn', actual: $withdrawn['status']);
 
@@ -155,7 +155,7 @@ class ConsultationTaskReaderTest extends TestCase {
 		$this->assertSame(expected: '2026-11-12T10:00:00+00:00', actual: $closed['closedAt']);
 
 		$blank = $rows->fromTask(task: $this->task(state: 'completed', terminal: true, metadata: ['processedAt' => ' ']), caseId: 'c');
-		$this->assertSame(expected: 'advice_uitgebracht', actual: $blank['status']);
+		$this->assertSame(expected: 'advice_given', actual: $blank['status']);
 		$this->assertNull(actual: $blank['closedAt']);
 
 		$openWithDate = $rows->fromTask(task: $this->task(state: 'available', terminal: false, metadata: ['processedAt' => '2026-11-12']), caseId: 'c');

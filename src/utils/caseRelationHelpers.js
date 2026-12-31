@@ -1,4 +1,4 @@
-/**
+/*!
  * Pure presentation helpers for typed peer case relations
  * (related-case-linking). Kept free of NC-network imports so they can be
  * unit-tested in a plain node environment (see tests/vitest/caseRelationApi.spec.js).

@@ -1,4 +1,4 @@
-/**
+/*!
  * dossiq publishes its objecttypes through integriq's Objecten API by declaring
  * them in lib/Settings/objecttypes.json, which integriq reads from every
  * enabled app. Each entry names its register and schema, both of which dossiq

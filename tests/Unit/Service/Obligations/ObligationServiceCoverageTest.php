@@ -31,13 +31,15 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The open obligations are one search on state, capped; a failing search reads as none.
  *
- * @covers \OCA\Dossiq\Service\Obligations\ObligationService
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ObligationServiceCoverageTest extends TestCase {
 
 	/**

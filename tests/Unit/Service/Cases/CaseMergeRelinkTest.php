@@ -29,15 +29,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 use OCA\Dossiq\Service\Cases\CaseMergeRelink;
 use OCA\Dossiq\Service\Cases\CaseMergeRule;
 use OCA\Dossiq\Service\Cases\CaseMergeStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Skipping undeclared, unidentified and unwritten rows.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseMergeRelink
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseMergeRelink::class)]
 class CaseMergeRelinkTest extends TestCase {
 
 	/**

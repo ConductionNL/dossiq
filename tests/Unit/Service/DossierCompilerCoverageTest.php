@@ -29,14 +29,16 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A missing case or configuration refuses; the listing's shapes and ties are handled.
  *
- * @covers \OCA\Dossiq\Service\DossierCompiler
- * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
- * @uses   \OCA\Dossiq\Service\CaseDocumentSource
  */
+#[CoversClass(\OCA\Dossiq\Service\DossierCompiler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocumentSource::class)]
 class DossierCompilerCoverageTest extends TestCase {
 
 	/**

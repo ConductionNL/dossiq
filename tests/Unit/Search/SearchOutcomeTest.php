@@ -14,6 +14,7 @@ namespace OCA\Dossiq\Tests\Unit\Search;
 use OCA\Dossiq\Search\SearchOutcome;
 use OCP\Search\SearchResult;
 use OCP\Search\SearchResultEntry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -22,10 +23,10 @@ use ReflectionMethod;
  * Each result equals the one Nextcloud's named constructor builds, the funnel
  * is an instance, and nothing else in `lib/` builds a `SearchResult` statically.
  *
- * @covers \OCA\Dossiq\Search\SearchOutcome
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Search\SearchOutcome::class)]
 final class SearchOutcomeTest extends TestCase {
 
 	/**

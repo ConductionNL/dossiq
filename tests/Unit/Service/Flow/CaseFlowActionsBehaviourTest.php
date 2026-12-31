@@ -37,19 +37,21 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Behaviour of CaseFlowActions with OpenRegister's flow services present.
  *
- * @covers \OCA\Dossiq\Service\Flow\CaseFlowActions
- * @uses \OCA\Dossiq\Service\Flow\StartableFlowLookup
- * @uses \OCA\Dossiq\Service\Flow\PlannedFollowUpDocument
- * @uses \OCA\Dossiq\Service\Flow\PlannedSeriesCalendar
- * @uses \OCA\Dossiq\Service\Flow\PlannedSeriesLedger
- * @uses \OCA\Dossiq\Service\Flow\OccurrenceRows
- * @uses \OCA\Dossiq\Service\Flow\SeriesFiringCount
- * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\CaseFlowActions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\StartableFlowLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedFollowUpDocument::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedSeriesCalendar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedSeriesLedger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\OccurrenceRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\SeriesFiringCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck::class)]
 class CaseFlowActionsBehaviourTest extends TestCase {
 
 	/**

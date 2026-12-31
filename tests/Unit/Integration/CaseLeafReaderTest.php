@@ -17,14 +17,14 @@ namespace OCA\Dossiq\Tests\Unit\Integration;
 use OCA\Dossiq\Integration\CaseLeafProvider;
 use OCA\Dossiq\Integration\CaseLeafReader;
 use OCA\Dossiq\Integration\CaseLeafRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Integration\CaseLeafReader
- * @uses \OCA\Dossiq\Integration\CaseLeafRegister
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Integration\CaseLeafReader::class)]
+#[UsesClass(\OCA\Dossiq\Integration\CaseLeafRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseLeafReaderTest extends TestCase {
 
 	/**

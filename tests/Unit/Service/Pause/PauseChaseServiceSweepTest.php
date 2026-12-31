@@ -41,20 +41,22 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TERM-011: the sweep, the case projection and the unchaseable rows.
  *
- * @covers \OCA\Dossiq\Service\Pause\PauseChaseService
- * @covers \OCA\Dossiq\Service\Pause\PauseChaseSources
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses \OCA\Dossiq\Service\Pause\ChaseSchedule
- * @uses \OCA\Dossiq\Service\Pause\PauseReason
- * @uses \OCA\Dossiq\Service\Pause\PauseStep
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Pause\PauseChaseService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Pause\PauseChaseSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pause\ChaseSchedule::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pause\PauseReason::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pause\PauseStep::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PauseChaseServiceSweepTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -11,6 +11,7 @@ The `organisation-side-history` card on `EnvironmentOrganisationDetail` SHALL be
 translation is "Historie".
 
 #### Scenario: Organisation page side column
+@e2e exclude covered by tests/vitest/environmentOrganisationHistoryTitle.spec.js::is titled with a string that reads Historie in Dutch (vitest)
 
 - **GIVEN** an organisation page under Organisations on this environment, in Dutch
 - **THEN** the history card is titled "Historie", as on board DqTenant

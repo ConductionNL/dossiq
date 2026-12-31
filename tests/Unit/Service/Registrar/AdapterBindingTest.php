@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Registrar;
 
 use OCA\Dossiq\Service\Registrar\AdapterBinding;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
  *
- * @covers \OCA\Dossiq\Service\Registrar\AdapterBinding
  */
+#[CoversClass(\OCA\Dossiq\Service\Registrar\AdapterBinding::class)]
 class AdapterBindingTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

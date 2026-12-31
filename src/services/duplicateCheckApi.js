@@ -1,4 +1,4 @@
-/**
+/*!
  * Is there already a case like this one, asked before the case exists.
  *
  * A thin client over OpenRegister's `dedup-check`, which writes nothing and

@@ -404,25 +404,37 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 			return $source['refusal'];
 		}
 
-		$payload = $this->buildPayload(case: $source['case'], decision: $source['decision']);
-
-		// The delivered set is written before anything goes out (REQ-WDS-001).
-		$delivered = $this->transport->deliver(
-			caseId: $caseId,
-			decisionId: $decisionId,
-			items: $source['delivery']['items'],
-			publication: [
-				'payload' => $payload,
-				'disclosable' => $source['delivery']['documents'],
-				'existingId' => (string)($source['decision'][self::DECISION_PUBLICATION]['publicationId'] ?? ''),
-			],
-		);
+		$source    = ['caseId' => $caseId, 'payload' => $this->buildPayload(case: $source['case'], decision: $source['decision'])] + $source;
+		$delivered = $this->delivered(source: $source, decisionId: $decisionId);
 		if (isset($delivered['reason']) === true) {
 			return ['available' => false, 'reason' => $delivered['reason']];
 		}
 
-		return $this->recordPublication(source: ['caseId' => $caseId, 'payload' => $payload] + $source, delivered: $delivered);
+		return $this->recordPublication(source: $source, delivered: $delivered);
 	}//end publish()
+
+	/**
+	 * Deliver the decision's publication; the delivered set is written before anything goes out (REQ-WDS-001).
+	 *
+	 * @param array<string, mixed> $source     The case id, the payload, the decision and what to deliver.
+	 * @param string               $decisionId The decision UUID.
+	 *
+	 * @return array<string, mixed> The transport's answer, with `reason` when nothing went out.
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
+	 */
+	private function delivered(array $source, string $decisionId): array {
+		return $this->transport->deliver(
+			caseId: $source['caseId'],
+			decisionId: $decisionId,
+			items: $source['delivery']['items'],
+			publication: [
+				'payload' => $source['payload'],
+				'disclosable' => $source['delivery']['documents'],
+				'existingId' => (string)($source['decision'][self::DECISION_PUBLICATION]['publicationId'] ?? ''),
+			],
+		);
+	}//end delivered()
 
 	/**
 	 * The decision to publish, or the refusal when publishing cannot start.

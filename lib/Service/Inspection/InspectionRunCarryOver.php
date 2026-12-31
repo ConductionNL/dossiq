@@ -3,7 +3,7 @@
 /**
  * An older stored run, as the fields of the task that replaces it.
  *
- * Pure. inspection-checklists-onto-task 4.2: every `inspectieRapport` (stack
+ * Pure. inspection-checklists-onto-task 4.2: every `inspectionReport` (stack
  * A), `inspectionChecklistRun` (stack B) and `inspectionResult` (stack C),
  * and (task 4.2b) every `checklistResult` the offline leaf queued, becomes one
  * inspection task, carried over once and keyed on
@@ -46,7 +46,7 @@ class InspectionRunCarryOver {
 	 * @var array<string, array{answers: string, checklist: string, templatePrefix: string}>
 	 */
 	public const SOURCES = [
-		'inspectieRapport' => ['answers' => 'items', 'checklist' => 'checklist', 'templatePrefix' => 'inspectieChecklist/'],
+		'inspectionReport' => ['answers' => 'items', 'checklist' => 'checklist', 'templatePrefix' => 'inspectieChecklist/'],
 		'inspectionChecklistRun' => ['answers' => 'responses', 'checklist' => 'template', 'templatePrefix' => ''],
 		'inspectionResult' => ['answers' => 'answers', 'checklist' => 'checklist', 'templatePrefix' => 'inspectionChecklist/'],
 		'checklistResult' => ['answers' => 'items', 'checklist' => 'checklistTemplateRef', 'templatePrefix' => 'inspectionChecklist/'],
@@ -59,6 +59,13 @@ class InspectionRunCarryOver {
 	 * @var string
 	 */
 	public const OFFLINE_RESULT = 'checklistResult';
+
+	/**
+	 * Source schemas whose slug was renamed, with the slug their carried runs still name.
+	 *
+	 * @var array<string, string>
+	 */
+	public const EARLIER_SLUGS = ['inspectionReport' => 'inspectieRapport'];
 
 	/**
 	 * Stack B statuses that never reached a submit.
@@ -104,6 +111,27 @@ class InspectionRunCarryOver {
 
 		return $schema . '/' . $id;
 	}//end legacyRef()
+
+	/**
+	 * The `legacyRef` a source object was carried under before its schema was renamed, or ''.
+	 *
+	 * Tasks carried before the rename keep the old slug in their reference, which is
+	 * stored data, so a later run must still recognise them.
+	 *
+	 * @param string               $schema The source schema slug.
+	 * @param array<string, mixed> $object The source object.
+	 *
+	 * @return string `<old slug>/<uuid>`, or '' when the schema was never renamed.
+	 *
+	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-rapport-creation
+	 */
+	public function earlierLegacyRef(string $schema, array $object): string {
+		if (isset(self::EARLIER_SLUGS[$schema]) === false) {
+			return '';
+		}
+
+		return self::EARLIER_SLUGS[$schema] . substr($this->legacyRef(schema: $schema, object: $object), strlen($schema));
+	}//end earlierLegacyRef()
 
 	/**
 	 * The legacy reference of the template the run was filled against, as the

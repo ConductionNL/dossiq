@@ -1,4 +1,4 @@
-/**
+/*!
  * The registration form buildiq serves: how dossiq asks for it, what a create
  * writes from it, and that everything stays as before when nothing answers.
  *

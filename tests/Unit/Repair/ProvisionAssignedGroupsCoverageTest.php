@@ -29,17 +29,17 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The step's name, and an administrator the backend refuses to add.
- *
- * @covers \OCA\Dossiq\Repair\ProvisionAssignedGroups
- *
- * @uses \OCA\Dossiq\Repair\MintedGroup
  */
+#[CoversClass(\OCA\Dossiq\Repair\ProvisionAssignedGroups::class)]
+#[UsesClass(\OCA\Dossiq\Repair\MintedGroup::class)]
 class ProvisionAssignedGroupsCoverageTest extends TestCase {
 
 	/**

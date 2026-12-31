@@ -45,21 +45,22 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Session\SessionService
- * @covers \OCA\Dossiq\Service\Support\OpensInTheInitialState
- * @uses   \OCA\Dossiq\Service\Session\SessionDefinition
- * @uses   \OCA\Dossiq\Service\Session\SessionFollowUps
- * @uses   \OCA\Dossiq\Service\Session\SessionMeeting
- * @uses   \OCA\Dossiq\Service\Session\StoredSession
- * @uses   \OCA\Dossiq\Service\Session\SessionDefinitionReader
- * @uses   \OCA\Dossiq\Service\Session\SessionRecordBuilder
- * @uses   \OCA\Dossiq\Service\Session\SessionRules
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Support\CaseRegisterReads
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionService::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\OpensInTheInitialState::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionFollowUps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionMeeting::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\StoredSession::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionDefinitionReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionRecordBuilder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseRegisterReads::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SessionServiceTest extends TestCase {
 
 	use MakesCaseDateNormaliser;

@@ -42,14 +42,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wire-contract tests for CaseSharingController.
- *
- * @covers \OCA\Dossiq\Controller\CaseSharingController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseSharingController::class)]
 class CaseSharingControllerContractTest extends TestCase {
 
 	/**

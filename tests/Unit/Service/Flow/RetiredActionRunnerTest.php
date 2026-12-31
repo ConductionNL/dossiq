@@ -35,13 +35,13 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Flow\RetiredActionRunner
- * @uses   \OCA\Dossiq\Service\Flow\RetiredNodeMap
- * @uses   \OCA\Dossiq\Service\Flow\RetiredNodeTranslator
- * @uses   \OCA\Dossiq\Service\Flow\UnmappableStep
- */
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredActionRunner::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredNodeMap::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredNodeTranslator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\UnmappableStep::class)]
 class RetiredActionRunnerTest extends TestCase {
 
 	private const REGISTRY = 'OCA\\OpenRegister\\Service\\Flow\\FlowNodeRegistry';

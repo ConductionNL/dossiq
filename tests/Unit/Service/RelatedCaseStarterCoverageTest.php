@@ -22,12 +22,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Each refusal is named by its code; entities are read through jsonSerialize().
  *
- * @covers \OCA\Dossiq\Service\RelatedCaseStarter
  */
+#[CoversClass(\OCA\Dossiq\Service\RelatedCaseStarter::class)]
 class RelatedCaseStarterCoverageTest extends TestCase {
 
 	/**

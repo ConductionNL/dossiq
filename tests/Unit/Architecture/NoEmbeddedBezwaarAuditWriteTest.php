@@ -30,13 +30,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class NoEmbeddedBezwaarAuditWriteTest extends TestCase {
 	/**
 	 * What a write of the embedded array looks like in code.

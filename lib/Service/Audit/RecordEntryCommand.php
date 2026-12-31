@@ -65,6 +65,7 @@ final class RecordEntryCommand {
 	 * @param string $error Why the change failed.
 	 *
 	 * @return self
+	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
 	public function notApplied(string $error): self {
 		return new self(

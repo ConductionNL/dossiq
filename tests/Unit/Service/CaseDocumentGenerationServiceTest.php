@@ -35,14 +35,14 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocumentGenerationService
- * @covers \OCA\Dossiq\Service\DocumentTemplating
- * @uses \OCA\Dossiq\Service\Actions\ActionResult
- * @uses \OCA\Dossiq\Service\Flow\RetiredTemplateSyntax
- * @uses \OCA\Dossiq\Service\GeneratedDocumentRun
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocumentGenerationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DocumentTemplating::class)]
+#[UsesClass(\OCA\Dossiq\Service\Actions\ActionResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredTemplateSyntax::class)]
+#[UsesClass(\OCA\Dossiq\Service\GeneratedDocumentRun::class)]
 class CaseDocumentGenerationServiceTest extends TestCase {
 
 	/**
@@ -372,6 +372,7 @@ class CaseDocumentGenerationServiceTest extends TestCase {
 		self::assertFalse($result->succeeded);
 		self::assertSame('missing_template_field:case.title', $result->error);
 		self::assertNull($this->request);
+		self::assertNull($this->filed);
 	}//end testAHoleInTheLetterRefusesBeforeAnythingIsAsked()
 
 	/**

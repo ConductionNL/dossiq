@@ -26,15 +26,15 @@ use OCA\Dossiq\Service\Queue\QueueUrgencySettings;
 use OCA\Dossiq\Service\Queue\UrgencyProfile;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A stored setting never breaks the queue: it reads as a number in bounds.
  *
- * @covers \OCA\Dossiq\Service\Queue\QueueUrgencySettings
- * @covers \OCA\Dossiq\Service\Queue\UrgencyProfile
- *
  * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\QueueUrgencySettings::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\UrgencyProfile::class)]
 class QueueUrgencySettingsTest extends TestCase {
 
 	/**

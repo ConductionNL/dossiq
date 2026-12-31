@@ -56,11 +56,11 @@ class AdviceTimerListener implements IEventListener {
 	use SavedObjectPayload;
 
 	/**
-	 * The config key naming the adviesAanvraag schema.
+	 * The config key naming the adviceRequestRecord schema.
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_CONFIG_KEY = 'advies_aanvraag_schema';
+	public const SCHEMA_CONFIG_KEY = 'advice_request_record_schema';
 
 	/**
 	 * Build the listener.

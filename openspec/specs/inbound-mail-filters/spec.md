@@ -34,6 +34,7 @@ that it is unavailable and SHALL NOT throw on the scheduled run.
 - **THEN** the value SHALL be removed
 
 #### Scenario: only one file names the Mail app
+@e2e exclude drift: no test can assert this, because it is not true of the code. `OCA\Mail` symbols appear in nine files, the gateway NextcloudMailGateway and its helpers under lib/Service/Email (MailServices, MailOutboxDelivery, MailSenderChecks, MailEntityValues, MailMessageCalls, ConnectedMessageReader, MailDraftHandoff) and lib/Listener/NewMessagesSynchronizedListener. The scenario wants rewording (for example: only lib/Service/Email and the sync listener) by whoever owns the spec, before an architecture test can hold it
 
 - **GIVEN** the dossiq tree
 - **WHEN** it is read for `OCA\Mail` symbols
@@ -212,6 +213,7 @@ sender.
 - **AND** no case SHALL be created yet
 
 #### Scenario: a melding from an unauthenticated sender is normal
+@e2e exclude covered in part by tests/Unit/Service/Email/IntakePolicyTest.php::testAMeldingFromAnUnauthenticatedSenderIsNormal (a case type declaring `accept` answers accept for a failed DMARC result); the case being created from the message is not asserted here (phpunit)
 
 - **GIVEN** a melding case type declaring `accept`
 - **AND** a message whose DMARC result is `fail`
@@ -243,6 +245,7 @@ case type's retention rule.
 - **THEN** the message SHALL be found with its original and its reason
 
 #### Scenario: the log is not readable by everyone
+@e2e exclude covered by tests/Unit/Controller/MailIntakeControllerTest.php::testEveryEndpointRefusesAReaderWithoutTheIntakeRole (phpunit): every intake-log endpoint answers 403 to a caller without the intake role; it fails when the role check is removed
 
 - **GIVEN** a user without the intake role
 - **WHEN** they open the intake log

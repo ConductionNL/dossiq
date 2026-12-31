@@ -31,6 +31,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,15 +42,14 @@ use RuntimeException;
  * Every answer of reroute and route: the admin guard, the missing store, the
  * steps resolved against the case, the refusal and the failure.
  *
- * @covers \OCA\Dossiq\Controller\RoutingController
- * @uses   \OCA\Dossiq\Controller\Support\AdminCaller
- * @uses   \OCA\Dossiq\Controller\Support\CaseStepReroute
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses   \OCA\Dossiq\Service\Support\ObjectArray
- * @uses   \OCA\Dossiq\Service\Support\RowList
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\RoutingController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseStepReroute::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectArray::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 final class RoutingControllerTest extends TestCase {
 
 	/**

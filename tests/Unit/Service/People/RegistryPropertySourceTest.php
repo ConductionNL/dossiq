@@ -17,14 +17,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 require_once __DIR__.'/../../../Support/Integriq/PropertySourceResolverInterface.php';
 
 /**
  * One registry record through integriq, or null (dossiq#3188 part 3).
  *
- * @covers \OCA\Dossiq\Service\People\RegistryPropertySource
  */
+#[CoversClass(\OCA\Dossiq\Service\People\RegistryPropertySource::class)]
 class RegistryPropertySourceTest extends TestCase {
 
 	/**

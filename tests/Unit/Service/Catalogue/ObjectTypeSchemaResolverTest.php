@@ -29,12 +29,13 @@ use OCA\Dossiq\Service\Catalogue\ObjectTypeSchemaResolver;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for the schema a linked object's URL names.
  *
- * @covers \OCA\Dossiq\Service\Catalogue\ObjectTypeSchemaResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Catalogue\ObjectTypeSchemaResolver::class)]
 class ObjectTypeSchemaResolverTest extends TestCase {
 
 	/**

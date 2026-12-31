@@ -61,11 +61,13 @@ final class CaseFlowSeedLifecycle {
 	 * @param StatusTypeLookupInterface $statuses      The statuses of a case type, with their roles
 	 * @param BackfilledTemplateShape   $shape         The steps of a template built from statuses
 	 * @param CaseFlowSeedPhaseBackfill $phaseBackfill Which stored statuses still lack the seed's phase
+	 * @param TransitionPairs           $pairs         Merges wanted edges into a template's stored transitions
 	 */
 	public function __construct(
 		private readonly StatusTypeLookupInterface $statuses,
 		private readonly BackfilledTemplateShape $shape = new BackfilledTemplateShape(),
 		private readonly CaseFlowSeedPhaseBackfill $phaseBackfill = new CaseFlowSeedPhaseBackfill(),
+		private readonly TransitionPairs $pairs = new TransitionPairs(),
 	) {
 	}//end __construct()
 
@@ -257,8 +259,8 @@ final class CaseFlowSeedLifecycle {
 	 */
 	private function addEdgesTo(CaseFlowSeedRun $run, array $target): void {
 		$template = $target['template'];
-		$transitions = $this->decoded(value: ($template['transitions'] ?? []));
-		[$merged, $added] = $this->withMissingEdges(
+		$transitions = $this->pairs->decoded(value: ($template['transitions'] ?? []));
+		[$merged, $added] = $this->pairs->withMissingEdges(
 			existing: $transitions,
 			wanted: $this->transitionsFor(run: $run, edges: $target['edges'])
 		);
@@ -270,45 +272,6 @@ final class CaseFlowSeedLifecycle {
 
 		$this->writeTransitions(run: $run, write: ['schema' => $target['templates'], 'id' => $id, 'transitions' => $merged]);
 	}//end addEdgesTo()
-
-	/**
-	 * The stored transitions plus every wanted one whose from/to pair is not there yet.
-	 *
-	 * @param array<int, array<string, mixed>> $existing The stored transitions
-	 * @param array<int, array<string, mixed>> $wanted   The transitions the flow walks
-	 *
-	 * @return array{0: array<int, array<string, mixed>>, 1: int} The merged transitions and how many were added
-	 */
-	private function withMissingEdges(array $existing, array $wanted): array {
-		$present = $this->presentPairs(transitions: $existing);
-		$added = 0;
-		foreach ($wanted as $transition) {
-			$key = $this->pairKey(from: $transition['fromStatus'], to: $transition['toStatus']);
-			if (isset($present[$key]) === false) {
-				$existing[] = $transition;
-				$present[$key] = true;
-				$added++;
-			}
-		}
-
-		return [$existing, $added];
-	}//end withMissingEdges()
-
-	/**
-	 * The from/to pairs the transitions already walk, as a set of keys.
-	 *
-	 * @param array<int, array<string, mixed>> $transitions The stored transitions
-	 *
-	 * @return array<string, bool>
-	 */
-	private function presentPairs(array $transitions): array {
-		$present = [];
-		foreach ($transitions as $transition) {
-			$present[$this->pairKey(from: ($transition['fromStatus'] ?? ''), to: ($transition['toStatus'] ?? ''))] = true;
-		}
-
-		return $present;
-	}//end presentPairs()
 
 	/**
 	 * Write a template's transitions back; the schema stores them as JSON text.
@@ -347,7 +310,7 @@ final class CaseFlowSeedLifecycle {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $run->schemas['register'], schema: $target['templates']))
 		);
 
-		$templateId = $this->idOf(value: $created);
+		$templateId = $this->pairs->idOf(value: $created);
 		if ($templateId === '') {
 			return;
 		}
@@ -446,37 +409,6 @@ final class CaseFlowSeedLifecycle {
 	}//end caseTypeTitle()
 
 	/**
-	 * Transitions as a list, whether stored as JSON text or as an array.
-	 *
-	 * @param mixed $value The stored transitions
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function decoded(mixed $value): array {
-		if (is_string($value) === true) {
-			$value = json_decode($value, true);
-		}
-
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($value, 'is_array'));
-	}//end decoded()
-
-	/**
-	 * A from/to pair as one key; a reference may be an id or an object carrying one.
-	 *
-	 * @param mixed $from The edge's source status
-	 * @param mixed $to   The edge's target status
-	 *
-	 * @return string
-	 */
-	private function pairKey(mixed $from, mixed $to): string {
-		return $this->idOf(value: $from) . '>' . $this->idOf(value: $to);
-	}//end pairKey()
-
-	/**
 	 * A random (version 4) uuid for a new edge.
 	 *
 	 * @return string
@@ -489,27 +421,4 @@ final class CaseFlowSeedLifecycle {
 		return substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-' . substr($hex, 12, 4) . '-'
 			. substr($hex, 16, 4) . '-' . substr($hex, 20, 12);
 	}//end uuid()
-
-	/**
-	 * A reference or a saved object as its id.
-	 *
-	 * @param mixed $value The reference
-	 *
-	 * @return string
-	 */
-	private function idOf(mixed $value): string {
-		if (is_object($value) === true && method_exists($value, 'jsonSerialize') === true) {
-			$value = $value->jsonSerialize();
-		}
-
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? ($value['uuid'] ?? ''));
-		}
-
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return (string)$value;
-	}//end idOf()
 }//end class

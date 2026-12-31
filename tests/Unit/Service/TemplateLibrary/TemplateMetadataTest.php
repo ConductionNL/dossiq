@@ -26,14 +26,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\TemplateLibrary;
 
 use OCA\Dossiq\Service\TemplateLibrary\TemplateMetadata;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The library entry of one template.
  *
- * @covers \OCA\Dossiq\Service\TemplateLibrary\TemplateMetadata
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\TemplateLibrary\TemplateMetadata::class)]
 class TemplateMetadataTest extends TestCase {
 
 	/**

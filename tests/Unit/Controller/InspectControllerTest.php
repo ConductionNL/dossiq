@@ -44,13 +44,13 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Three readers, three answers.
- *
- * @covers \OCA\Dossiq\Controller\InspectController
  */
+#[CoversClass(\OCA\Dossiq\Controller\InspectController::class)]
 class InspectControllerTest extends TestCase {
 
 	/**

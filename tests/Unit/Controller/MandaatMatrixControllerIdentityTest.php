@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\MandaatImportService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -66,9 +67,8 @@ interface MandaatCaseObjectServiceStub {
 
 /**
  * Unit tests for MandaatMatrixController identity handling.
- *
- * @covers \OCA\Dossiq\Controller\MandaatMatrixController
  */
+#[CoversClass(\OCA\Dossiq\Controller\MandaatMatrixController::class)]
 class MandaatMatrixControllerIdentityTest extends TestCase {
 
 	/**

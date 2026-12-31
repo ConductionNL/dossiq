@@ -30,14 +30,16 @@ use OCA\Dossiq\Service\Email\MailGatewayInterface;
 use OCA\Dossiq\Service\Email\SenderBlocklist;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for saving the blocklist and the trusted-sender half.
  *
- * @covers \OCA\Dossiq\Service\Email\SenderBlocklist
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
- * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\SenderBlocklist::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
 class SenderBlocklistAdministrationTest extends TestCase {
 
 	public function testEntriesAreStoredOnceLowerCasedAndTrimmed(): void {

@@ -23,14 +23,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Decision 128: `supplier.contactEmail` is the address OpenRegister reads
  * through a supplier message's `supplierRef`.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class SupplierContactEmailTest extends TestCase {
 
 	/**

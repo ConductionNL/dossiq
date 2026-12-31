@@ -28,14 +28,16 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\Form\FormDestination;
 use OCA\Dossiq\Tests\Support\SchemaRow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What is handed to the validator, and what comes back.
  *
- * @covers \OCA\Dossiq\Service\Intake\IntakeFormBindingCheck
- * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBinding
- * @uses   \OCA\Dossiq\Service\Intake\IntakeRequirements
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFormBindingCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeFormBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeRequirements::class)]
 class IntakeFormBindingCheckTest extends TestCase {
 
 	/**

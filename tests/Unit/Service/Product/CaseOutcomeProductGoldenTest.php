@@ -31,16 +31,18 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins every store call (and whether it ran as the system), every log line
  * and every answer of issuing and changing a product.
  *
- * @covers \OCA\Dossiq\Service\Product\CaseOutcomeProductIssuer
- * @covers \OCA\Dossiq\Service\Product\ProductOutcome
- * @covers \OCA\Dossiq\Service\Product\ProductDecision
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Product\CaseOutcomeProductIssuer::class)]
+#[CoversClass(\OCA\Dossiq\Service\Product\ProductOutcome::class)]
+#[CoversClass(\OCA\Dossiq\Service\Product\ProductDecision::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseOutcomeProductGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

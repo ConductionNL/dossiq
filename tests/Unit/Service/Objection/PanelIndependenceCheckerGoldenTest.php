@@ -30,13 +30,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for PanelIndependenceChecker::check(): the verdict, every store and settings call, and the logs.
  *
- * @covers \OCA\Dossiq\Service\Objection\PanelIndependenceChecker
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Objection\PanelIndependenceChecker::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PanelIndependenceCheckerGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

@@ -35,25 +35,27 @@ use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\Milestone\MilestoneRepository;
 use OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each loader reads its own schema, or answers an empty list.
  *
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationRepository
- * @covers \OCA\Dossiq\Service\SubCaseService
- * @covers \OCA\Dossiq\Service\DoorlooptijdService
- * @covers \OCA\Dossiq\Service\Email\CaseEmailRepository
- * @covers \OCA\Dossiq\Service\Milestone\MilestoneRepository
- * @covers \OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
+#[CoversClass(\OCA\Dossiq\Service\SubCaseService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DoorlooptijdService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseEmailRepository::class)]
+#[CoversClass(\OCA\Dossiq\Service\Milestone\MilestoneRepository::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ConfiguredSchemaReadsTest extends TestCase {
 	/**
 	 * Each loader, its arguments, the schema key it reads and the filters it sends.
@@ -83,10 +85,9 @@ class ConfiguredSchemaReadsTest extends TestCase {
 	 * @param string               $key       The schema key it reads.
 	 * @param array<string, mixed> $filters   The filters it sends.
 	 *
-	 * @dataProvider loaders
-	 *
 	 * @return void
 	 */
+	#[DataProvider('loaders')]
 	public function testAConfiguredSchemaIsSearched(string $loader, array $arguments, string $key, array $filters): void {
 		$register = $this->register();
 		$rows = $this->load(loader: $loader, arguments: $arguments, settings: $this->settings(service: $register, config: ['register' => 'dossiq', $key => 'things']));
@@ -100,10 +101,9 @@ class ConfiguredSchemaReadsTest extends TestCase {
 	 * @param string            $loader    The loader, as Class::method.
 	 * @param array<int, mixed> $arguments Its arguments.
 	 *
-	 * @dataProvider loaders
-	 *
 	 * @return void
 	 */
+	#[DataProvider('loaders')]
 	public function testWithoutOpenRegisterTheListIsEmpty(string $loader, array $arguments): void {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
@@ -119,10 +119,9 @@ class ConfiguredSchemaReadsTest extends TestCase {
 	 * @param array<int, mixed> $arguments Its arguments.
 	 * @param string            $key       The schema key it reads.
 	 *
-	 * @dataProvider loaders
-	 *
 	 * @return void
 	 */
+	#[DataProvider('loaders')]
 	public function testAMissingRegisterOrSchemaGivesAnEmptyList(string $loader, array $arguments, string $key): void {
 		$register = $this->register();
 		$noRegister = $this->load(loader: $loader, arguments: $arguments, settings: $this->settings(service: $register, config: [$key => 'things']));

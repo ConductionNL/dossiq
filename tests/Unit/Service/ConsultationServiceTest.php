@@ -41,6 +41,8 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * ObjectService stub matching the named-arg signatures used in ConsultationService.
@@ -104,21 +106,21 @@ interface ConsultationObjectServiceStub {
 
 /**
  * Unit tests for ConsultationService.
- *
- * @covers \OCA\Dossiq\Service\ConsultationService
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationRecords
- * @covers \OCA\Dossiq\Service\Consultation\AdviceObligations
- * @covers \OCA\Dossiq\Service\Consultation\TaskConsultationFiling
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Obligations\ObligationService
- * @uses   \OCA\Dossiq\Service\Obligations\ObligationDeclaration
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligationSettlement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[CoversClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
+#[CoversClass(\OCA\Dossiq\Service\Consultation\TaskConsultationFiling::class)]
 class ConsultationServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -631,7 +633,7 @@ class ConsultationServiceTest extends TestCase {
 
 		$consultations = [
 			['id' => 'c1', 'mandatory' => true,  'status' => 'open'],
-			['id' => 'c2', 'mandatory' => true,  'status' => 'advice_uitgebracht'],
+			['id' => 'c2', 'mandatory' => true,  'status' => 'advice_given'],
 			['id' => 'c3', 'mandatory' => false, 'status' => 'open'],
 			['id' => 'c4', 'mandatory' => true,  'status' => 'closed'],
 		];
@@ -798,6 +800,104 @@ class ConsultationServiceTest extends TestCase {
 	}//end testAStoredStatusOutsideTheGraphDoesNotConstrainTheMove()
 
 	/**
+	 * A request still open moves to received with one write that carries the status only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 */
+	public function testAnOpenRequestIsAcknowledgedAsReceivedWithAStatusOnlyWrite(): void {
+		$objectService = new class {
+
+			/**
+			 * The patches written, in order.
+			 *
+			 * @var array<int, ObjectPatch>
+			 */
+			public array $patches = [];
+
+			/**
+			 * The stored consultation, still open.
+			 *
+			 * @param string                 $id      The object id.
+			 * @param ObjectFindOptions|null $options Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
+				return ['id' => $id, 'status' => 'open'];
+			}
+
+			/**
+			 * Record a partial write.
+			 *
+			 * @param ObjectPatch $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(ObjectPatch $patch): array {
+				$this->patches[] = $patch;
+				return ['id' => $patch->objectId] + $patch->data;
+			}
+
+			/**
+			 * Record a partial write made past the caller's rules.
+			 *
+			 * @param array<string, mixed> $object  The data.
+			 * @param ObjectSaveOptions    $options The target and uuid.
+			 * @param bool                 $_rbac   Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options, bool $_rbac = true): array {
+				return $this->patchObject(patch: new ObjectPatch(objectId: (string)$options->uuid, data: $object, target: $options->target));
+			}
+
+			/**
+			 * No rows.
+			 *
+			 * @param array<string, mixed> $query The query.
+			 * @param mixed                ...$scope Ignored.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function searchObjects(array $query, mixed ...$scope): array {
+				return [];
+			}
+		};
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+
+		$result = $this->service->updateStatus(consultationId: 'con-uuid', newStatus: 'received');
+
+		$this->assertSame(expected: ['id' => 'con-uuid', 'status' => 'received'], actual: $result);
+		$this->assertCount(expectedCount: 1, haystack: $objectService->patches);
+		$this->assertSame(expected: ['status' => 'received'], actual: $objectService->patches[0]->data);
+
+	}//end testAnOpenRequestIsAcknowledgedAsReceivedWithAStatusOnlyWrite()
+
+	/**
+	 * A request already received cannot go back to open.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 */
+	public function testAReceivedRequestCannotGoBackToOpen(): void {
+		$objectService = $this->createMock(ConsultationObjectServiceStub::class);
+		$objectService->method('find')->willReturn(['id' => 'con-uuid', 'status' => 'received']);
+		$objectService->expects($this->never())->method('saveObject');
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+
+		$this->expectException(exception: \RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Invalid status transition: received -> open');
+
+		$this->service->updateStatus(consultationId: 'con-uuid', newStatus: 'open');
+
+	}//end testAReceivedRequestCannotGoBackToOpen()
+
+	/**
 	 * Answering a request still open first writes receipt and work, then the answer,
 	 * so the declared lifecycle (answer from in_handling only) never refuses it.
 	 *
@@ -869,9 +969,9 @@ class ConsultationServiceTest extends TestCase {
 
 		$result = $this->service->submitResponse(consultationId: 'con-uuid', response: ['advice' => 'positive', 'notes' => 'No objection']);
 
-		$this->assertSame(expected: 'advice_uitgebracht', actual: $result['status']);
+		$this->assertSame(expected: 'advice_given', actual: $result['status']);
 		$this->assertSame(
-			expected: ['received', 'in_handling', 'advice_uitgebracht'],
+			expected: ['received', 'in_handling', 'advice_given'],
 			actual: array_map(static fn (ObjectPatch $patch): string => (string)$patch->data['status'], $objectService->patches)
 		);
 		$this->assertSame(expected: ['status' => 'received'], actual: $objectService->patches[0]->data);

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -299,7 +299,7 @@ describe('no case-type-specific pages or menu entries', () => {
 			'/settings/bezwaar-committees',
 		)
 		expect(manifest.deepLinks.map((link) => link.schemaSlug)).not.toContain(
-			'bezwaaradviescommissie',
+			'objectionAdvisoryCommittee',
 		)
 		for (const file of [full, simple]) {
 			expect(file.removals).not.toContain('BezwaarCommitteesMenu')

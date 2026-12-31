@@ -7351,10 +7351,10 @@
                     }
                 }
             },
-            "bezwaarDecision": {
-                "slug": "bezwaarDecision",
+            "objectionDecision": {
+                "slug": "objectionDecision",
                 "icon": "Gavel",
-                "version": "1.1.0",
+                "version": "1.2.0",
                 "x-schema-org": "schema:Action",
                 "x-zgw-equivalent": "BeslissingOpBezwaar",
                 "title": "Objection Decision",
@@ -7550,7 +7550,7 @@
                     "publishedAt": {
                         "type": "string",
                         "format": "date-time",
-                        "description": "Set on transition to published; once set the bezwaarDecision is immutable",
+                        "description": "Set on transition to published; once set the objectionDecision is immutable",
                         "title": "Published at"
                     },
                     "notifiedRecipients": {
@@ -7616,10 +7616,10 @@
                     }
                 }
             },
-            "beroep": {
-                "slug": "beroep",
+            "appeal": {
+                "slug": "appeal",
                 "icon": "ScaleBalance",
-                "version": "1.0.2",
+                "version": "1.1.0",
                 "x-schema-org": "schema:LegalAction",
                 "title": "Appeal",
                 "description": "Beroep escalation envelope: the municipality's tracking record around a citizen's appeal of a beslissing op bezwaar at the administrative court (rechtbank, Awb hoofdstuk 8). Dossiq does NOT run the court process; this schema captures filing window, court reference, chamber, file-inspection requests (Awb 8:42), judgment outcome, and cascade back into the bezwaar workflow. OpenRegister provides the per-save audit trail; the dwingend marker on the source bezwaar is set by the link marker rule the bezwaar-beroep package declares (link_marker_rules).",
@@ -7649,7 +7649,7 @@
                     "contestedDecision": {
                         "type": "string",
                         "format": "uuid",
-                        "$ref": "bezwaarDecision",
+                        "$ref": "objectionDecision",
                         "description": "The beslissing op bezwaar being contested: immutable after appellantFilingDate is set",
                         "title": "Contested Decision"
                     },
@@ -8280,7 +8280,7 @@
             "consultation": {
                 "slug": "consultation",
                 "icon": "CommentQuestionOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "x-schema-org": "schema:AskAction",
                 "title": "Consultation",
                 "description": "Inter-departmental consultation (adviesaanvraag): a first-class entity linked to a parent case with its own lifecycle, structured response, and deadline enforcement per Awb 3:5-3:9",
@@ -8349,7 +8349,7 @@
                             "open",
                             "received",
                             "in_handling",
-                            "advice_uitgebracht",
+                            "advice_given",
                             "closed",
                             "withdrawn"
                         ],
@@ -8422,6 +8422,17 @@
                         "type": "boolean",
                         "title": "Extension Approved",
                         "description": "Whether the deadline extension was approved"
+                    },
+                    "negativeAdviceAcknowledgedBy": {
+                        "type": "string",
+                        "title": "Negative advice acknowledged by",
+                        "description": "UID of the case worker who took note of a negative advice"
+                    },
+                    "negativeAdviceAcknowledgedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Negative advice acknowledged at",
+                        "description": "When the case worker took note of the negative advice; until then a mandatory request with a negative advice holds its case"
                     }
                 },
                 "configuration": {
@@ -8451,12 +8462,12 @@
                                 "from": [
                                     "in_handling"
                                 ],
-                                "to": "advice_uitgebracht",
+                                "to": "advice_given",
                                 "description": "Department submits their formal advice."
                             },
                             "close": {
                                 "from": [
-                                    "advice_uitgebracht"
+                                    "advice_given"
                                 ],
                                 "to": "closed",
                                 "description": "Case worker reviews and closes the consultation."
@@ -8485,101 +8496,6 @@
                                 "applicant"
                             ]
                         }
-                    }
-                }
-            },
-            "adviceResponse": {
-                "slug": "adviceResponse",
-                "icon": "CheckboxMarkedOutline",
-                "version": "1.0.2",
-                "searchable": false,
-                "title": "Advice Response",
-                "x-schema-org": "schema:Answer",
-                "description": "Formal advice response linked to a consultation, with structured conclusion and optional conditions",
-                "type": "object",
-                "required": [
-                    "consultation",
-                    "advies"
-                ],
-                "properties": {
-                    "consultation": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "consultation",
-                        "description": "Reference to the parent consultation UUID",
-                        "title": "Consultation"
-                    },
-                    "advies": {
-                        "type": "string",
-                        "enum": [
-                            "positive",
-                            "positief_with_terms",
-                            "negative",
-                            "non_from_application"
-                        ],
-                        "description": "Formal advice conclusion",
-                        "title": "Advice"
-                    },
-                    "notes": {
-                        "type": "string",
-                        "description": "Explanation (mandatory except for niet_van_toepassing)",
-                        "title": "Explanation"
-                    },
-                    "terms": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "description": {
-                                    "type": "string",
-                                    "title": "Description",
-                                    "description": "Description of this condition or requirement"
-                                },
-                                "priority": {
-                                    "type": "string",
-                                    "enum": [
-                                        "high",
-                                        "normal",
-                                        "low"
-                                    ],
-                                    "title": "Priority",
-                                    "description": "Priority level of this condition (high, normal, or low)"
-                                },
-                                "addressed": {
-                                    "type": "boolean",
-                                    "default": false,
-                                    "title": "Addressed",
-                                    "description": "Whether this condition has been addressed by the case worker"
-                                }
-                            }
-                        },
-                        "description": "Conditions (required when advies is positief_met_voorwaarden)",
-                        "title": "Conditions"
-                    },
-                    "date": {
-                        "type": "string",
-                        "format": "date",
-                        "description": "Date the advice was given",
-                        "title": "Date"
-                    },
-                    "attachments": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        },
-                        "description": "Uploaded advice document UUIDs",
-                        "title": "Attachments"
-                    },
-                    "respondentUid": {
-                        "type": "string",
-                        "description": "UID of the advisor who submitted the response",
-                        "title": "Respondent UID"
-                    },
-                    "submittedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "title": "Submitted At",
-                        "description": "Timestamp when the advice response was submitted"
                     }
                 }
             },
@@ -8639,8 +8555,8 @@
                     }
                 }
             },
-            "adviesAanvraag": {
-                "slug": "adviesAanvraag",
+            "adviceRequestRecord": {
+                "slug": "adviceRequestRecord",
                 "icon": "CommentQuestionOutline",
                 "version": "1.3.0",
                 "x-schema-org": "schema:AskAction",
@@ -8746,10 +8662,10 @@
                     }
                 }
             },
-            "handhavingsactie": {
-                "slug": "handhavingsactie",
+            "enforcementAction": {
+                "slug": "enforcementAction",
                 "icon": "Gavel",
-                "version": "1.1.0",
+                "version": "1.2.0",
                 "x-schema-org": "schema:LegalForceStatus",
                 "title": "Enforcement Action",
                 "description": "An enforcement action (handhavingsactie) on a case, classified per the Landelijke Handhavingsstrategie (LHS)",
@@ -9057,7 +8973,7 @@
                     "inspection": {
                         "type": "string",
                         "format": "uuid",
-                        "$ref": "inspectieRapport",
+                        "$ref": "inspectionReport",
                         "description": "Optional reference to the originating inspection rapport",
                         "title": "Inspection"
                     },
@@ -9158,8 +9074,8 @@
                     }
                 }
             },
-            "inspectieChecklist": {
-                "slug": "inspectieChecklist",
+            "inspectionChecklistForm": {
+                "slug": "inspectionChecklistForm",
                 "icon": "ClipboardCheckOutline",
                 "version": "1.1.1",
                 "searchable": false,
@@ -9286,8 +9202,8 @@
                     }
                 }
             },
-            "inspectieRapport": {
-                "slug": "inspectieRapport",
+            "inspectionReport": {
+                "slug": "inspectionReport",
                 "icon": "FileDocumentCheckOutline",
                 "version": "1.1.0",
                 "x-schema-org": "schema:Report",
@@ -9311,7 +9227,7 @@
                     "checklist": {
                         "type": "string",
                         "format": "uuid",
-                        "$ref": "inspectieChecklist",
+                        "$ref": "inspectionChecklistForm",
                         "description": "Reference to the inspectieChecklist used",
                         "title": "Checklist"
                     },
@@ -10501,10 +10417,10 @@
                     }
                 }
             },
-            "casetransfer": {
-                "slug": "casetransfer",
+            "caseTransfer": {
+                "slug": "caseTransfer",
                 "icon": "SwapHorizontal",
-                "version": "1.2.0",
+                "version": "1.3.0",
                 "x-schema-org": "schema:Action",
                 "title": "Case transfer",
                 "description": "Hand-off of a case, to another organisation or to another team inside this one (initiate / accept / reject). One record shape answers where a case has been.",
@@ -10725,10 +10641,10 @@
                     }
                 }
             },
-            "bezwaaradviescommissie": {
-                "slug": "bezwaaradviescommissie",
+            "objectionAdvisoryCommittee": {
+                "slug": "objectionAdvisoryCommittee",
                 "icon": "AccountGroupOutline",
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "x-schema-org": "schema:GovernmentOrganization",
                 "title": "Objection Advisory Committee",
                 "description": "Independent advisory committee (BAC, VKK or VTH) that reviews objections under Awb Art. 7:13 and issues a written advice to the council. Long-lived configuration entity owned by the council; member independence is enforced per case at advice-request assignment.",
@@ -10882,7 +10798,7 @@
                     "committee": {
                         "type": "string",
                         "format": "uuid",
-                        "$ref": "bezwaaradviescommissie",
+                        "$ref": "objectionAdvisoryCommittee",
                         "description": "The assigned bezwaaradviescommissie",
                         "title": "Committee"
                     },
@@ -12718,77 +12634,6 @@
                     }
                 }
             },
-            "adviceRequest": {
-                "slug": "adviceRequest",
-                "icon": "MessageTextOutline",
-                "version": "1.1.1",
-                "title": "Advice request",
-                "x-schema-org": "schema:AskAction",
-                "description": "A request for advice from an internal or external adviser on a specific case. Tracks the full lifecycle from open to received or cancelled.",
-                "type": "object",
-                "required": [
-                    "case",
-                    "requestedBy",
-                    "advisor",
-                    "deadline",
-                    "status",
-                    "question"
-                ],
-                "properties": {
-                    "case": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "case",
-                        "description": "The case for which advice is requested.",
-                        "title": "Case"
-                    },
-                    "requestedBy": {
-                        "type": "string",
-                        "description": "UID of the user who submitted the advice request.",
-                        "title": "Requested by"
-                    },
-                    "advisor": {
-                        "type": "string",
-                        "description": "Name or UID of the adviser (person, team, or external party) being consulted.",
-                        "title": "Advisor"
-                    },
-                    "deadline": {
-                        "type": "string",
-                        "format": "date",
-                        "description": "Date by which the advice must be received.",
-                        "title": "Deadline"
-                    },
-                    "status": {
-                        "type": "string",
-                        "enum": [
-                            "open",
-                            "reminded",
-                            "received",
-                            "overdue",
-                            "cancelled"
-                        ],
-                        "default": "open",
-                        "description": "Lifecycle status of the advice request.",
-                        "title": "Status"
-                    },
-                    "question": {
-                        "type": "string",
-                        "description": "The question(s) put to the adviser.",
-                        "title": "Question"
-                    },
-                    "adviceText": {
-                        "type": "string",
-                        "description": "The advice text returned by the adviser once received.",
-                        "title": "Advice Text"
-                    },
-                    "addedToFile": {
-                        "type": "boolean",
-                        "default": false,
-                        "description": "Whether the received advice has been added to the case dossier.",
-                        "title": "Added to File"
-                    }
-                }
-            },
             "checklistItem": {
                 "slug": "checklistItem",
                 "icon": "CheckboxOutline",
@@ -13192,14 +13037,14 @@
                     "appealDecision",
                     "mapLayer",
                     "case-location",
-                    "inspectieRapport",
-                    "handhavingsactie",
+                    "inspectionReport",
+                    "enforcementAction",
                     "lhsMatrix",
                     "lhsRecommendation",
-                    "inspectieChecklist",
+                    "inspectionChecklistForm",
                     "inspectionChecklistTemplate",
                     "inspectionChecklistRun",
-                    "adviesAanvraag",
+                    "adviceRequestRecord",
                     "complaint",
                     "hearing",
                     "complaintDisposition",
@@ -13220,19 +13065,17 @@
                     "caseBerichtenboxMessage",
                     "supplierKpi",
                     "emailTemplate",
-                    "adviceRequest",
-                    "adviceResponse",
                     "advisoryBody",
                     "aiAuditEntry",
                     "automaticAction",
                     "bacAdviceRequest",
-                    "beroep",
-                    "bezwaarDecision",
-                    "bezwaaradviescommissie",
+                    "appeal",
+                    "objectionDecision",
+                    "objectionAdvisoryCommittee",
                     "caseFederatedActivity",
                     "caseFederatedShare",
                     "caseShare",
-                    "casetransfer",
+                    "caseTransfer",
                     "caseCustody",
                     "caseTakeover",
                     "checklistItem",

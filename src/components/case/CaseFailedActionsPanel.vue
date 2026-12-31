@@ -143,7 +143,6 @@ export default {
 								'dossiq',
 								'reason: {reason}',
 								{ reason: run.reason },
-								undefined,
 								{ escape: false },
 							)
 						: '',
@@ -165,7 +164,6 @@ export default {
 								'dossiq',
 								'reason: {reason}',
 								{ reason: this.duty.lastError },
-								undefined,
 								{ escape: false },
 							)
 						: '',

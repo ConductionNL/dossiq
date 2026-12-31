@@ -1,4 +1,4 @@
-/**
+/*!
  * The resident notice texts on the General tab (board DqSettingsGeneral, 'Tekst per melding').
  *
  *   GET  /apps/dossiq/api/settings/notice-texts                — the four notices
@@ -11,6 +11,7 @@
  *
  * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 

@@ -228,7 +228,7 @@ class MyComplaintsTest extends TestCase {
 		}
 
 		foreach ($variants as [$objectService, $config]) {
-			$settings = $this->createMock(originalClassName: SettingsService::class);
+			$settings = $this->createMock(SettingsService::class);
 			$settings->method('getObjectService')->willReturn($objectService);
 			$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => $config[$key]);
 			$service = new MyComplaints(settingsService: $settings, l10n: $this->l10n(), calendar: $this->calendar());

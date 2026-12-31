@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden test for the Rules tab's load: what it keeps for an answer, a refusal
  * and a failure of the rules read, and for the summary, recorded before load was split.
  *

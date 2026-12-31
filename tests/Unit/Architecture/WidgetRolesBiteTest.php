@@ -45,13 +45,13 @@ namespace OCA\Dossiq\Tests\Unit\Architecture;
 use OCA\Dossiq\Repair\ProvisionAssignedGroups;
 use OCA\Dossiq\Service\Dashboard\WidgetRoles;
 use OCA\Dossiq\Service\Reporting\ReportingAudience;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every declared widget names an audience that exists and a condition that bites.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class WidgetRolesBiteTest extends TestCase {
 
 	/**

@@ -72,6 +72,8 @@ use OCP\Config\IUserConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A source answering a fixed list of items.
@@ -142,27 +144,25 @@ class LifecycleFakeSource implements QueueSource {
 /**
  * The queue asks the lifecycle, and closed work is gone from what it answers.
  *
- * @covers \OCA\Dossiq\Service\Queue\PersonalQueueService
- * @uses \OCA\Dossiq\Service\Queue\QueueItem
- * @uses \OCA\Dossiq\Service\Queue\QueueItemLifecycle
- * @uses \OCA\Dossiq\Service\Queue\QueueOrdering
- * @uses \OCA\Dossiq\Service\Queue\QueueUrgencySettings
- * @uses \OCA\Dossiq\Service\Queue\UrgencyProfile
- * @uses \OCA\Dossiq\Service\Queue\QueueSourceCatalogue
- * @uses \OCA\Dossiq\Service\Queue\QueueViewPreferences
- * @uses \OCA\Dossiq\Service\WorkQueueService
- * @uses \OCA\Dossiq\Service\Queue\UrgencyScorer
- * @uses \OCA\Dossiq\Service\Queue\QueueCaseFacts
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Queue\QueueSource
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Task\EngineTaskInbox
- * @uses \OCA\Dossiq\Service\Queue\JsonPreference
- * @uses \OCA\Dossiq\Service\Queue\PersonalQueueRun
- * @uses \OCA\Dossiq\Service\Queue\UrgencyScoreRun
- *
  * @spec openspec/specs/my-work/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\PersonalQueueService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItemLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueOrdering::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueUrgencySettings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyProfile::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueSourceCatalogue::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueViewPreferences::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkQueueService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyScorer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskInbox::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\PersonalQueueRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyScoreRun::class)]
 class QueueItemLifecycleIsConsultedTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

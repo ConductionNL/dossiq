@@ -34,12 +34,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for PublishedCase.
  *
- * @covers \OCA\Dossiq\Service\Publication\PublishedCase
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\PublishedCase::class)]
 final class PublishedCaseTest extends TestCase {
 
 	/**

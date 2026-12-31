@@ -29,17 +29,18 @@ use OCP\IL10N;
 use OCA\Dossiq\Service\Dashboard\WidgetAudience;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the signalering dashboard widgets.
- *
- * @covers \OCA\Dossiq\Dashboard\CasesOverviewWidget
- * @covers \OCA\Dossiq\Dashboard\DeadlineAlertsWidget
- * @covers \OCA\Dossiq\Dashboard\StalledCasesWidget
- * @covers \OCA\Dossiq\Dashboard\TaskRemindersWidget
- * @uses   \OCA\Dossiq\Dashboard\DashboardPageWidget
  */
+#[CoversClass(\OCA\Dossiq\Dashboard\CasesOverviewWidget::class)]
+#[CoversClass(\OCA\Dossiq\Dashboard\DeadlineAlertsWidget::class)]
+#[CoversClass(\OCA\Dossiq\Dashboard\StalledCasesWidget::class)]
+#[CoversClass(\OCA\Dossiq\Dashboard\TaskRemindersWidget::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\DashboardPageWidget::class)]
 class SignaleringWidgetsTest extends TestCase {
 
 

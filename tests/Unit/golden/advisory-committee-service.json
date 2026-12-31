@@ -28,7 +28,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -107,7 +107,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -186,7 +186,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -273,7 +273,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -353,7 +353,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -419,7 +419,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -493,7 +493,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -568,7 +568,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -610,7 +610,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -651,7 +651,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -731,7 +731,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -781,7 +781,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -870,7 +870,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -963,7 +963,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ]
@@ -997,7 +997,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ]
@@ -1031,7 +1031,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ]
@@ -1853,7 +1853,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -1963,7 +1963,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2073,7 +2073,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2183,7 +2183,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2286,7 +2286,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2340,7 +2340,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2394,7 +2394,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2448,7 +2448,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2525,7 +2525,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2627,7 +2627,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2727,7 +2727,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2840,7 +2840,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2949,7 +2949,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -3003,7 +3003,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -3088,7 +3088,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -3216,7 +3216,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -3311,7 +3311,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -3397,7 +3397,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -3495,7 +3495,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],

@@ -28,6 +28,8 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The `findByUuid` seam the resolver calls on OpenRegister's mapper.
@@ -46,10 +48,8 @@ interface OrganisationMapperStub {
 	public function findByUuid(string $uuid): Organisation;
 }
 
-/**
- * @covers \OCA\Dossiq\Service\TenantOrganisationResolver
- * @uses \OCA\Dossiq\Service\OrganisationLookup
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantOrganisationResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
 class TenantOrganisationResolverTest extends TestCase {
 	/**
 	 * A resolver over a fake OpenRegister.

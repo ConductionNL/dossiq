@@ -31,15 +31,17 @@ use OCA\Dossiq\Service\Consultation\ConsultationRepository;
 use OCA\Dossiq\Service\Obligations\ObligationService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A task-only consultation is written as its task alone; one that still has its row keeps that row current.
  *
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationRecords
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
- *
  * @spec openspec/changes/advice-onto-task/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligationSettlement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
 class ConsultationRecordsTest extends TestCase {
 
 	/**
@@ -103,7 +105,7 @@ class ConsultationRecordsTest extends TestCase {
 	public function testATaskOnlyConsultationWritesNoRow(): void {
 		$records = $this->records(row: null, writesTask: true);
 		$records->writeRow(consultationId: 'c-1', changes: ['status' => 'received']);
-		$records->writeAnswer(consultationId: 'c-1', changes: ['status' => 'advice_uitgebracht']);
+		$records->writeAnswer(consultationId: 'c-1', changes: ['status' => 'advice_given']);
 
 		$this->assertSame([], $this->patches);
 	}//end testATaskOnlyConsultationWritesNoRow()
@@ -126,10 +128,10 @@ class ConsultationRecordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnswerOnAnOldRowWalksTheStepsUnderTheTaskStore(): void {
-		$this->records(row: ['status' => 'open'], writesTask: true)->writeAnswer(consultationId: 'c-1', changes: ['status' => 'advice_uitgebracht']);
+		$this->records(row: ['status' => 'open'], writesTask: true)->writeAnswer(consultationId: 'c-1', changes: ['status' => 'advice_given']);
 
 		$statuses = array_map(static fn (array $patch): string => (string)$patch[1]['status'], $this->patches);
-		$this->assertSame('advice_uitgebracht', end($statuses));
+		$this->assertSame('advice_given', end($statuses));
 		$this->assertGreaterThan(1, count($statuses), 'an open request first walks to in_handling');
 		$this->assertContains('in_handling', $statuses);
 	}//end testAnAnswerOnAnOldRowWalksTheStepsUnderTheTaskStore()

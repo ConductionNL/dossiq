@@ -30,14 +30,16 @@ use OCA\Dossiq\Service\Term\CaseTypeTerm;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for CaseTypeTerm.
  *
- * @covers \OCA\Dossiq\Service\Term\CaseTypeTerm
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseTypeTerm::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseTypeTermTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

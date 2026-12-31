@@ -36,6 +36,8 @@ use OCA\Dossiq\Review\ReviewDepth;
 use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,21 +45,21 @@ use Psr\Log\LoggerInterface;
 /**
  * Batches through the real review store and case documents, with the engine task seam doubled.
  *
- * @covers \OCA\Dossiq\Review\ReviewBatches
- * @covers \OCA\Dossiq\Review\ReviewDepth
- * @covers \OCA\Dossiq\Review\ReviewConfiguration
- * @covers \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @covers \OCA\Dossiq\Review\BatchSelection
- * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
- * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  *
  * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Review\DocumentRelevance
- * @uses \OCA\Dossiq\Review\ReviewBatchStore
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\ReviewBatches::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewDepth::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewConfiguration::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[CoversClass(\OCA\Dossiq\Review\BatchSelection::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewBatchStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ReviewBatchesTest extends TestCase {
 
 	/**

@@ -25,14 +25,16 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Lifecycle;
 
 use OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edge cases of HoorzittingAfzienGuard.
- *
- * @covers \OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard
- * @uses   \OCA\Dossiq\Lifecycle\GuardVerdict
  */
+#[CoversClass(\OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\GuardVerdict::class)]
 final class BezwaarGuardEdgesTest extends TestCase {
 
 	private const HEARING_REFUSAL = 'De hoorzitting mag alleen worden overgeslagen als het hoorrecht is afgezien (AWB art. 7:3).';
@@ -42,10 +44,9 @@ final class BezwaarGuardEdgesTest extends TestCase {
 	 *
 	 * @param mixed $flag The stored hearingWaived value.
 	 *
-	 * @dataProvider waivedProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('waivedProvider')]
 	public function testAWaiverInAnyAcceptedSpellingAllowsTheSkip(mixed $flag): void {
 		$result = (new HoorzittingAfzienGuard())->check(['hearingWaived' => $flag], 'hoorzitting_overslaan', 'alice');
 
@@ -72,10 +73,9 @@ final class BezwaarGuardEdgesTest extends TestCase {
 	 *
 	 * @param mixed $flag The stored hearingWaived value.
 	 *
-	 * @dataProvider notWaivedProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('notWaivedProvider')]
 	public function testAnythingElseRefusesTheSkipWithTheStatutorySentence(mixed $flag): void {
 		$result = (new HoorzittingAfzienGuard())->check(['hearingWaived' => $flag], 'hoorzitting_overslaan', 'alice');
 

@@ -22,12 +22,12 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Custody\CaseTransferConsentGate
- * @uses   \OCA\Dossiq\Service\Custody\ConsentRefusal
- * @uses   \OCA\Dossiq\Service\Custody\ConsentStanding
- */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CaseTransferConsentGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\ConsentRefusal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\ConsentStanding::class)]
 class ConsentScopeAndCrossingTest extends TestCase {
 
 	/**

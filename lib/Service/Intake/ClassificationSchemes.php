@@ -43,6 +43,7 @@ namespace OCA\Dossiq\Service\Intake;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ClassificationSchemesInterface;
 use OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels;
+use OCA\Dossiq\Service\Queue\JsonPreference;
 use OCP\IAppConfig;
 use Override;
 
@@ -204,16 +205,7 @@ class ClassificationSchemes implements ClassificationSchemesInterface {
 	private function decodedSchemes(): array {
 		$raw = $this->appConfig->getValueString(AppIdentity::APP_ID, self::SCHEMES_KEY, '');
 
-		if (trim($raw) === '') {
-			return [];
-		}
-
-		$decoded = json_decode($raw, true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		return $decoded;
+		return (new JsonPreference())->decode(raw: $raw);
 	}//end decodedSchemes()
 
 	/**

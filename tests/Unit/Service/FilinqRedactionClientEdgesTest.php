@@ -35,6 +35,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A review refusal from a filinq that does not say why: not recognised as an outcome.
@@ -45,9 +47,9 @@ class RedactionNotReviewedException extends RuntimeException {
 /**
  * Edge cases of FilinqRedactionClient.
  *
- * @covers \OCA\Dossiq\Service\FilinqRedactionClient
- * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\FilinqRedactionClient::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class FilinqRedactionClientEdgesTest extends TestCase {
 
 	/**

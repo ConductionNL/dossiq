@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Routing;
 
 use OCA\Dossiq\Service\Routing\RoutedCase;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Routing\RoutedCase
- */
+#[CoversClass(\OCA\Dossiq\Service\Routing\RoutedCase::class)]
 class RoutedCaseTest extends TestCase {
 
 	/**

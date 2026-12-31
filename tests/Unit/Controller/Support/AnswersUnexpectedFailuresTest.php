@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\AnswersUnexpectedFailures;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\AnswersUnexpectedFailures
- * @uses \OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals
- */
+#[CoversTrait(\OCA\Dossiq\Controller\Support\AnswersUnexpectedFailures::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals::class)]
 class AnswersUnexpectedFailuresTest extends TestCase {
 
 	/**

@@ -33,14 +33,16 @@ use OCA\Dossiq\Service\Email\OutboundMailRules;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden tests for CaseEmailService::recordSentEmail().
  *
- * @covers \OCA\Dossiq\Service\CaseEmailService
- * @uses \OCA\Dossiq\Service\Email\SentCaseMail
- * @uses \OCA\Dossiq\Service\Email\SentMailRecorder
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseEmailService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SentCaseMail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SentMailRecorder::class)]
 class CaseEmailSentRecordGoldenTest extends TestCase {
 
 	/**

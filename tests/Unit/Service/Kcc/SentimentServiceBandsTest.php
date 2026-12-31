@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use OCA\Dossiq\Service\Kcc\SentimentService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for SentimentService's bands and edges.
  *
- * @covers \OCA\Dossiq\Service\Kcc\SentimentService
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\SentimentService::class)]
 class SentimentServiceBandsTest extends TestCase {
 
 	/**

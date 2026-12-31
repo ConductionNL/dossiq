@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -11,6 +11,7 @@
  *
  * @param {Promise<{data: object}>} request The request in flight.
  * @return {Promise<{ok: boolean, reason?: string}>} What the server said.
+ * @spec exclude shared request plumbing, no behaviour of its own
  */
 export async function answerOf(request) {
 	try {

@@ -20,12 +20,12 @@ use OCA\Dossiq\Service\Email\InboundMessage;
 use OCA\Dossiq\Service\Email\InboundMessageRow;
 use OCA\Dossiq\Service\Email\MailAddress;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\InboundMessage
- * @uses \OCA\Dossiq\Service\Email\InboundMessageRow
- * @uses \OCA\Dossiq\Service\Email\MailAddress
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessageRow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
 class InboundMessageTest extends TestCase {
 
 	public function testFromRowReadsTheRowAndLowerCasesHeaderNames(): void {

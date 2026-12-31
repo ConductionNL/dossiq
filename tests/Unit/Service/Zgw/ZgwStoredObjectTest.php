@@ -32,15 +32,16 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * decidiq first, then the mapped schema serialised; the ZGW service's answers when nothing is read.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwStoredObject
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwStoredObject::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 final class ZgwStoredObjectTest extends TestCase {
 
 	use StubsZgwServiceParts;

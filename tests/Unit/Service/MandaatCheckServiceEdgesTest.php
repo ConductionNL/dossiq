@@ -36,6 +36,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An object service answering slug searches per schema and recording them.
@@ -90,12 +92,12 @@ class MandaatEdgesObjectServiceDouble {
 /**
  * Edge cases of MandaatCheckService.
  *
- * @covers \OCA\Dossiq\Service\MandaatCheckService
- * @uses   \OCA\Dossiq\Service\Mandate\MandateConditions
- * @uses   \OCA\Dossiq\Service\Mandate\MandateRows
- * @uses   \OCA\Dossiq\Service\ConflictOfInterestService
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\MandaatCheckService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\MandateConditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\MandateRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\ConflictOfInterestService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MandaatCheckServiceEdgesTest extends TestCase {
 
 	/**

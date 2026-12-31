@@ -23,17 +23,18 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use JsonSerializable;
 use OCA\Dossiq\Service\Intake\WrittenCase;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The id, number and dates of a written case, read from every shape the object service answers.
  *
  * The fixture is a neutral case: nothing in it belongs to one procedure.
  *
- * @covers \OCA\Dossiq\Service\Intake\WrittenCase
- * @uses   \OCA\Dossiq\Service\Support\ReadableDay
- *
  * @spec openspec/specs/woo-request-intake/spec.md#requirement-the-intake-answers-with-the-case-number-and-deadline-req-sws-011
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\WrittenCase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
 class WrittenCaseTest extends TestCase {
 
 	/**

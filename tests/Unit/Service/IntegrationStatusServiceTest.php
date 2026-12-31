@@ -43,6 +43,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for IntegrationStatusService.
@@ -50,10 +52,10 @@ use RuntimeException;
  * The integriq event classes come from tests/Stubs/Integriq/Event, which mirror
  * design D6 of the hydra change connection-registry.
  *
- * @covers \OCA\Dossiq\Service\IntegrationStatusService
- * @uses   \OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice
- * @uses   \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\IntegrationStatusService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class IntegrationStatusServiceTest extends TestCase {
 
 	/**

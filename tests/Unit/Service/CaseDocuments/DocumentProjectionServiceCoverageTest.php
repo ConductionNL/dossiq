@@ -26,18 +26,20 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\CaseDocuments\DocumentDefaults;
 use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
+use OCA\Dossiq\Service\CaseDocuments\ExecutableDropRefusal;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Files\File;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Without OpenRegister a projection runs as it is; a moved file without a record is projected afresh.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService::class)]
 class DocumentProjectionServiceCoverageTest extends TestCase {
 
 	/**
@@ -61,7 +63,8 @@ class DocumentProjectionServiceCoverageTest extends TestCase {
 			store: $this->store,
 			defaults: $this->createMock(DocumentDefaults::class),
 			settingsService: $settings,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class),
+			refusal: $this->createMock(ExecutableDropRefusal::class),
 		);
 	}//end service()
 

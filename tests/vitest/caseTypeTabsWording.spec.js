@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -35,7 +35,7 @@ import { fold } from './support/foldSource.js'
 // needs the real one, whose escaping is the bug (#6417).
 vi.mock(
 	'@nextcloud/l10n',
-	async () => await import('../../node_modules/@nextcloud/l10n/dist/index.mjs'),
+	async () => await import('../../node_modules/@nextcloud/l10n/dist/index.js'),
 )
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 

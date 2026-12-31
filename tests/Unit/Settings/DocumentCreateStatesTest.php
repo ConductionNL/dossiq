@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Tests\Unit\Fixtures\ShippedRegisterSchema;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,9 +32,8 @@ use PHPUnit\Framework\TestCase;
  * create an enkelvoudiginformatieobject as ter_vaststelling, definitief or
  * gearchiveerd, which the ZGW mapping stores as for_determination, final and
  * archived.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class DocumentCreateStatesTest extends TestCase {
 
 	/**

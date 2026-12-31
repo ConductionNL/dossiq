@@ -57,6 +57,7 @@ Dossiq SHALL adopt the AppHost generics via `Bootstrap::register()` and `Routes:
 Dossiq's Settings cluster — `SettingsController`, `SettingsService`, `AdminSettings`, `SettingsSection`, and the `InitializeSettings` repair step — SHALL be RETAINED as bespoke (re-aliased to the concrete dossiq classes after `Bootstrap::register()`) because it is entangled beyond the generic contract: the `/api/settings` response envelope (`{config, openRegisters, isAdmin}`) differs from the generic flat shape and is consumed across the dossiq frontend; `SettingsService` is injected at ~180 sites and provides domain helpers (`getObjectService`, `getKccConfigValue`, `getConfigValue`, secret redaction, the `register.d/*.json` fragment merge, and `reconcileSchemaConfig`) the generic does not; and `InitializeSettings` depends on that reconcile to provision the schema-config keys the WorkflowBoard needs. The dossiq `DashboardController` SHALL extend `GenericDashboardController`, inheriting the SPA page/catch-all and retaining only its two PWA-asset endpoints (`serviceWorker`, `webManifest`).
 
 #### Scenario: Dashboard shell served by the generic controller
+@e2e exclude no test pins this yet: nothing asserts that `/apps/dossiq/` and its deep links load the SPA through the generic controller with the chunk order of `templates/index.php`. It needs a browser run against a running instance.
 
 - **GIVEN** a logged-in user
 - **WHEN** the user opens `/apps/dossiq/` or any deep link covered by the catch-all route

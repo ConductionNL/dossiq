@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\CasePortalFacts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The facts a resident reads on their case come from the definitions that say so.
- *
- * @covers \OCA\Dossiq\Portal\CasePortalFacts
  */
+#[CoversClass(\OCA\Dossiq\Portal\CasePortalFacts::class)]
 class CasePortalFactsTest extends TestCase {
 
 	/**

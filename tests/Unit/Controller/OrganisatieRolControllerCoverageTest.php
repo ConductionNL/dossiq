@@ -29,13 +29,12 @@ use OCA\Dossiq\Controller\OrganisatieRolController;
 use OCA\Dossiq\Kernel\Contracts\MandaatRegistryServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Controller\OrganisatieRolController
- * @covers \OCA\Dossiq\Controller\Support\RegistryObjectWrite
- */
+#[CoversClass(\OCA\Dossiq\Controller\OrganisatieRolController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\RegistryObjectWrite::class)]
 class OrganisatieRolControllerCoverageTest extends TestCase {
 
 	/**

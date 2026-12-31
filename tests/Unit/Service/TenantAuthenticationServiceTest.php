@@ -24,11 +24,11 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\TenantAuthenticationService
- * @uses \OCA\Dossiq\Service\Tenant\MandateMatrix
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantAuthenticationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\MandateMatrix::class)]
 class TenantAuthenticationServiceTest extends TestCase {
 	private TenantAuthenticationService $svc;
 

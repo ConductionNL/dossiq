@@ -28,14 +28,16 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * When the instance text goes out, and with what.
  *
- * @covers \OCA\Dossiq\Service\Notification\InstanceNoticeFallback
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\InstanceNoticeFallback::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 class InstanceNoticeFallbackTest extends TestCase {
 
 	/**
@@ -259,7 +261,7 @@ class InstanceNoticeFallbackTest extends TestCase {
 	 * @return void
 	 */
 	public function testANoticeThatDidNotGoOutIsLogged(): void {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->logger->expects($this->once())->method('info')->with(
 			'Dossiq message moment: the instance text was not sent',
 			['moment' => 'status-changed', 'reason' => 'no-address']

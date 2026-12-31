@@ -58,6 +58,9 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -329,16 +332,15 @@ class DsoContractRequestStub implements IRequest {
 
 /**
  * Wire-contract tests for DsoController's dashboard/doorsturen/respond endpoints.
- *
- * @covers \OCA\Dossiq\Controller\DsoController
- * @uses \OCA\Dossiq\Controller\Support\SignedInCaller
- * @uses \OCA\Dossiq\Controller\Support\KeepsReadableCaseRows
- * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
- * @uses \OCA\Dossiq\Controller\Support\RequestBodyFields
- * @uses \OCA\Dossiq\Controller\Support\CooperationRequestActions
- * @uses \OCA\Dossiq\Controller\Support\GuardedCaseActions
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SignedInCaller::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CooperationRequestActions::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\GuardedCaseActions::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class DsoControllerContractTest extends TestCase {
 
 	/**

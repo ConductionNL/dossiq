@@ -34,14 +34,14 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Coverage tests for EmailController.
- *
- * @covers \OCA\Dossiq\Controller\EmailController
  */
+#[CoversClass(\OCA\Dossiq\Controller\EmailController::class)]
 class EmailControllerCoverageTest extends TestCase {
 
 	/**

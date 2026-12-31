@@ -26,11 +26,10 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\PipelinqCaseGuards
- */
+#[CoversTrait(\OCA\Dossiq\Controller\PipelinqCaseGuards::class)]
 class PipelinqCaseGuardsTest extends TestCase {
 
 	/**

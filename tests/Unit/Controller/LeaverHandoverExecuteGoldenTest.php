@@ -32,15 +32,15 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Golden test for LeaverHandoverController::execute.
- *
- * @covers \OCA\Dossiq\Controller\LeaverHandoverController
  */
+#[CoversClass(\OCA\Dossiq\Controller\LeaverHandoverController::class)]
 class LeaverHandoverExecuteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

@@ -29,16 +29,19 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The audit sink for a citizen lookup.
  *
- * @covers \OCA\Dossiq\Service\Kcc\CitizenLookupRecorder
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Kcc\CitizenLookup
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\CitizenLookupRecorder::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\CitizenLookup::class)]
 class CitizenLookupRecorderTest extends TestCase {
 
 	/**

@@ -26,6 +26,8 @@ use OCA\Dossiq\Controller\WidgetAudienceController;
 use OCA\Dossiq\Settings\AdminSettingsReads;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -35,14 +37,14 @@ use RuntimeException;
  * action that answers 200 is passed on with its body, a refused or failing
  * one is left for the page to send.
  *
- * @covers \OCA\Dossiq\Settings\AdminSettingsReads
  *
  * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
- * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
- * @uses \OCA\Dossiq\Middleware\Support\RouteOrder
  */
+#[CoversClass(\OCA\Dossiq\Settings\AdminSettingsReads::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class AdminSettingsReadsTest extends TestCase {
 
 	/**

@@ -1,0 +1,736 @@
+{
+	"set": "vng",
+	"$comment": "Dossiq's part of the VNG example set: the questions of the Informatiecentrum, cluster fysiek domein, as boards vng/DqCase and vng/LpToday (design-system screens-src/vng) draw them. Installed with `occ openregister:example-set:install vng --adopt sanne.willems`. The set ships its own case type 'Vraag Informatiecentrum' with the six steps of board DqCase (Ontvangen, Toegewezen, Aanvulling gevraagd, In behandeling, Collegiale toets, Beantwoord), three role types and the four municipalities; no package is needed. The six cases are the rows of LpToday's werkvoorraad with the numbers it draws. Z-2026-04817 is the board's case: In behandeling for gemeente Berkelrode, asked by Noor van Dijk, handled by Sanne Willems with Marijke de Boer for the collegiale toets, with the question, the supplement received today (the closed aanvullingsverzoek and the conceptverordening) and the draft answer. Dates are offsets from the install day. The case type's term is four weeks and no case writes its deadline: startDate is chosen so the computed deadline falls on the board's date. For Z-2026-04817 the term restarts with today's supplement, so the deadline lands on 9 January when the set is installed on 12 December, the board's 'ten working days after the supplement' with the Christmas closure. The municipalities carry masterEntityRef 76e60000-0000-4000-8000-00000000000 1 to 4, the refs Pipelinq's vng set gives the same organisations. All names are invented; no real municipality is meant.",
+	"groups": [
+		{
+			"group": "vng-informatiecentrum",
+			"displayName": "Informatiecentrum, cluster fysiek domein",
+			"members": [
+				"sanne.willems",
+				"marijke.deboer",
+				"tom.jansen"
+			]
+		}
+	],
+	"objects": [
+		{
+			"key": "zaaktype-vraag-informatiecentrum",
+			"register": "dossiq",
+			"schema": "caseType",
+			"data": {
+				"title": "Vraag Informatiecentrum",
+				"identifier": "vraag-informatiecentrum",
+				"description": "Een vraag van een gemeente aan het VNG Informatiecentrum, beantwoord door een adviseur van het cluster en gelezen door een collega voordat het antwoord de deur uitgaat.",
+				"category": "Informatiecentrum",
+				"version": 1,
+				"isDraft": false,
+				"versionDate": "{{date:-400}}",
+				"validFrom": "{{date:-400}}",
+				"processingDeadline": "P4W",
+				"confidentiality": "zaakvertrouwelijk",
+				"internalOrExternal": "extern",
+				"origin": "indienen",
+				"handling": {
+					"defaultGroup": "vng-informatiecentrum"
+				}
+			}
+		},
+		{
+			"key": "status-vraag-ontvangen",
+			"register": "dossiq",
+			"schema": "statusType",
+			"data": {
+				"phase": "Ontvangst",
+				"name": "Ontvangen",
+				"description": "De vraag van de gemeente is binnen bij het Informatiecentrum.",
+				"caseType": "{{object:zaaktype-vraag-informatiecentrum.id}}",
+				"order": 1,
+				"colour": "blue",
+				"role": "intake",
+				"isFinal": false,
+				"waitingOn": "us"
+			}
+		},
+		{
+			"key": "status-vraag-toegewezen",
+			"register": "dossiq",
+			"schema": "statusType",
+			"data": {
+				"phase": "Ontvangst",
+				"name": "Toegewezen",
+				"description": "De coördinator heeft de vraag aan een adviseur van het cluster gegeven.",
+				"caseType": "{{object:zaaktype-vraag-informatiecentrum.id}}",
+				"order": 2,
+				"colour": "blue",
+				"role": "in-progress",
+				"isFinal": false,
+				"waitingOn": "us"
+			}
+		},
+		{
+			"key": "status-vraag-aanvulling-gevraagd",
+			"register": "dossiq",
+			"schema": "statusType",
+			"data": {
+				"phase": "Beoordeling",
+				"name": "Aanvulling gevraagd",
+				"description": "De adviseur heeft de gemeente om aanvullende stukken gevraagd. De termijn staat stil tot die binnen zijn.",
+				"caseType": "{{object:zaaktype-vraag-informatiecentrum.id}}",
+				"order": 3,
+				"colour": "orange",
+				"role": "pending-info",
+				"isFinal": false,
+				"waitingOn": "applicant"
+			}
+		},
+		{
+			"key": "status-vraag-in-behandeling",
+			"register": "dossiq",
+			"schema": "statusType",
+			"data": {
+				"phase": "Beoordeling",
+				"name": "In behandeling",
+				"description": "De adviseur werkt aan het antwoord.",
+				"caseType": "{{object:zaaktype-vraag-informatiecentrum.id}}",
+				"order": 4,
+				"colour": "purple",
+				"role": "in-progress",
+				"isFinal": false,
+				"waitingOn": "us"
+			}
+		},
+		{
+			"key": "status-vraag-collegiale-toets",
+			"register": "dossiq",
+			"schema": "statusType",
+			"data": {
+				"phase": "Toets",
+				"name": "Collegiale toets",
+				"description": "Een collega van het cluster leest het antwoord voordat het de deur uitgaat.",
+				"caseType": "{{object:zaaktype-vraag-informatiecentrum.id}}",
+				"order": 5,
+				"colour": "teal",
+				"role": "review",
+				"isFinal": false,
+				"waitingOn": "us"
+			}
+		},
+		{
+			"key": "status-vraag-beantwoord",
+			"register": "dossiq",
+			"schema": "statusType",
+			"data": {
+				"phase": "Afronding",
+				"name": "Beantwoord",
+				"description": "Het antwoord staat in Mijn VNG en is per e-mail verstuurd.",
+				"caseType": "{{object:zaaktype-vraag-informatiecentrum.id}}",
+				"order": 6,
+				"colour": "green",
+				"role": "closed",
+				"isFinal": true
+			}
+		},
+		{
+			"key": "roltype-vraag-vraagsteller",
+			"register": "dossiq",
+			"schema": "roleType",
+			"data": {
+				"name": "Vraagsteller",
+				"description": "De medewerker van de gemeente die de vraag stelde.",
+				"caseType": "{{object:zaaktype-vraag-informatiecentrum.id}}",
+				"genericRole": "initiator"
+			}
+		},
+		{
+			"key": "roltype-vraag-behandelaar",
+			"register": "dossiq",
+			"schema": "roleType",
+			"data": {
+				"name": "Behandelaar",
+				"description": "De adviseur van het Informatiecentrum die het antwoord schrijft.",
+				"caseType": "{{object:zaaktype-vraag-informatiecentrum.id}}",
+				"genericRole": "handler"
+			}
+		},
+		{
+			"key": "roltype-vraag-collegiale-toets",
+			"register": "dossiq",
+			"schema": "roleType",
+			"data": {
+				"name": "Collegiale toets",
+				"description": "De collega die het antwoord leest voordat het verstuurd wordt.",
+				"caseType": "{{object:zaaktype-vraag-informatiecentrum.id}}",
+				"genericRole": "advisor"
+			}
+		},
+		{
+			"key": "gemeente-berkelrode",
+			"register": "dossiq",
+			"schema": "unregisteredOrganisation",
+			"data": {
+				"masterEntityRef": "76e60000-0000-4000-8000-000000000001",
+				"name": "Gemeente Berkelrode",
+				"officialName": "Gemeente Berkelrode",
+				"country": "Nederland",
+				"description": "Lid van de VNG. Verzonnen gemeente in de VNG-demo."
+			}
+		},
+		{
+			"key": "gemeente-lindenmark",
+			"register": "dossiq",
+			"schema": "unregisteredOrganisation",
+			"data": {
+				"masterEntityRef": "76e60000-0000-4000-8000-000000000002",
+				"name": "Gemeente Lindenmark",
+				"officialName": "Gemeente Lindenmark",
+				"country": "Nederland",
+				"description": "Lid van de VNG. Verzonnen gemeente in de VNG-demo."
+			}
+		},
+		{
+			"key": "gemeente-oosterwolde-zuid",
+			"register": "dossiq",
+			"schema": "unregisteredOrganisation",
+			"data": {
+				"masterEntityRef": "76e60000-0000-4000-8000-000000000003",
+				"name": "Gemeente Oosterwolde-Zuid",
+				"officialName": "Gemeente Oosterwolde-Zuid",
+				"country": "Nederland",
+				"description": "Lid van de VNG. Verzonnen gemeente in de VNG-demo."
+			}
+		},
+		{
+			"key": "gemeente-waterland-oost",
+			"register": "dossiq",
+			"schema": "unregisteredOrganisation",
+			"data": {
+				"masterEntityRef": "76e60000-0000-4000-8000-000000000004",
+				"name": "Gemeente Waterland-Oost",
+				"officialName": "Gemeente Waterland-Oost",
+				"country": "Nederland",
+				"description": "Lid van de VNG. Verzonnen gemeente in de VNG-demo."
+			}
+		},
+		{
+			"key": "vraag-leges-omgevingswet",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"data": {
+				"identifier": "Z-2026-04817",
+				"title": "Vraag over leges onder de Omgevingswet",
+				"description": "Onze gemeente werkt aan de legesverordening 2027. Onder de Omgevingswet heffen we leges per activiteit in plaats van per vergunning. Mogen we voor een aanvraag met meerdere activiteiten de tarieven optellen, of moet er een gecombineerd tarief komen? En hoe tonen we kostendekkendheid per cluster aan als de raad daarom vraagt?",
+				"caseType": "{{object:zaaktype-vraag-informatiecentrum.id}}",
+				"status": "{{object:status-vraag-in-behandeling.id}}",
+				"initiatorType": "company",
+				"requester": "{{object:gemeente-berkelrode.id}}",
+				"initiatorDisplayName": "Gemeente Berkelrode",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignedGroup": "vng-informatiecentrum",
+				"startDate": "{{date:0}}",
+				"receivedAt": "{{datetime:-4 14:20}}",
+				"currentStatusEnteredAt": "{{datetime:0 09:40}}",
+				"lastActivityAt": "{{datetime:0 09:40}}",
+				"statusHistory": [
+					{
+						"status": "{{object:status-vraag-ontvangen.id}}",
+						"enteredAt": "{{datetime:-4 14:20}}"
+					},
+					{
+						"status": "{{object:status-vraag-toegewezen.id}}",
+						"enteredAt": "{{datetime:-3 10:05}}"
+					},
+					{
+						"status": "{{object:status-vraag-aanvulling-gevraagd.id}}",
+						"enteredAt": "{{datetime:0 09:12}}"
+					},
+					{
+						"status": "{{object:status-vraag-in-behandeling.id}}",
+						"enteredAt": "{{datetime:0 09:40}}"
+					}
+				],
+				"tags": [
+					"leges",
+					"omgevingswet"
+				],
+				"assignee": "sanne.willems",
+				"urgency": "medium"
+			}
+		},
+		{
+			"key": "vraag-leges-omgevingswet-rol-vraagsteller",
+			"register": "dossiq",
+			"schema": "role",
+			"data": {
+				"name": "Noor van Dijk",
+				"roleType": "{{object:roltype-vraag-vraagsteller.id}}",
+				"case": "{{object:vraag-leges-omgevingswet.id}}",
+				"participant": "noor.vandijk@berkelrode.example",
+				"description": "Gemeente Berkelrode, beleidsadviseur Omgevingswet."
+			}
+		},
+		{
+			"key": "vraag-leges-omgevingswet-rol-behandelaar",
+			"register": "dossiq",
+			"schema": "role",
+			"data": {
+				"name": "Sanne Willems",
+				"roleType": "{{object:roltype-vraag-behandelaar.id}}",
+				"case": "{{object:vraag-leges-omgevingswet.id}}",
+				"participant": "sanne.willems",
+				"description": "Adviseur Informatiecentrum, cluster fysiek domein."
+			}
+		},
+		{
+			"key": "vraag-leges-omgevingswet-rol-collegiale-toets",
+			"register": "dossiq",
+			"schema": "role",
+			"data": {
+				"name": "Marijke de Boer",
+				"roleType": "{{object:roltype-vraag-collegiale-toets.id}}",
+				"case": "{{object:vraag-leges-omgevingswet.id}}",
+				"participant": "marijke.deboer",
+				"description": "Leest het antwoord voordat het naar Mijn VNG gaat."
+			}
+		},
+		{
+			"key": "vraag-participatie-omgevingsplannen",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"data": {
+				"identifier": "Z-2026-04602",
+				"title": "Participatie bij omgevingsplannen",
+				"description": "Welke eisen stelt de Omgevingswet aan participatie bij een wijziging van het omgevingsplan, en wat moet de gemeente daarover in het raadsvoorstel opnemen?",
+				"caseType": "{{object:zaaktype-vraag-informatiecentrum.id}}",
+				"status": "{{object:status-vraag-in-behandeling.id}}",
+				"initiatorType": "company",
+				"requester": "{{object:gemeente-berkelrode.id}}",
+				"initiatorDisplayName": "Gemeente Berkelrode",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignedGroup": "vng-informatiecentrum",
+				"startDate": "{{date:-25}}",
+				"receivedAt": "{{datetime:-25 11:30}}",
+				"currentStatusEnteredAt": "{{datetime:-20 13:00}}",
+				"lastActivityAt": "{{datetime:-20 13:00}}",
+				"statusHistory": [
+					{
+						"status": "{{object:status-vraag-ontvangen.id}}",
+						"enteredAt": "{{datetime:-25 11:30}}"
+					},
+					{
+						"status": "{{object:status-vraag-toegewezen.id}}",
+						"enteredAt": "{{datetime:-24 09:15}}"
+					},
+					{
+						"status": "{{object:status-vraag-in-behandeling.id}}",
+						"enteredAt": "{{datetime:-20 13:00}}"
+					}
+				],
+				"tags": [
+					"participatie"
+				],
+				"assignee": "marijke.deboer"
+			}
+		},
+		{
+			"key": "vraag-participatie-omgevingsplannen-rol-vraagsteller",
+			"register": "dossiq",
+			"schema": "role",
+			"data": {
+				"name": "Noor van Dijk",
+				"roleType": "{{object:roltype-vraag-vraagsteller.id}}",
+				"case": "{{object:vraag-participatie-omgevingsplannen.id}}",
+				"participant": "noor.vandijk@berkelrode.example",
+				"description": "Gemeente Berkelrode, beleidsadviseur Omgevingswet."
+			}
+		},
+		{
+			"key": "vraag-participatie-omgevingsplannen-rol-behandelaar",
+			"register": "dossiq",
+			"schema": "role",
+			"data": {
+				"name": "Marijke de Boer",
+				"roleType": "{{object:roltype-vraag-behandelaar.id}}",
+				"case": "{{object:vraag-participatie-omgevingsplannen.id}}",
+				"participant": "marijke.deboer",
+				"description": "Adviseur Informatiecentrum, cluster fysiek domein."
+			}
+		},
+		{
+			"key": "vraag-planschade-nadeelcompensatie",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"data": {
+				"identifier": "Z-2026-04790",
+				"title": "Planschade of nadeelcompensatie bij bestemmingswijziging",
+				"description": "Een ondernemer vraagt schadevergoeding na een wijziging van het omgevingsplan. Is dat nog planschade of al nadeelcompensatie onder de Omgevingswet?",
+				"caseType": "{{object:zaaktype-vraag-informatiecentrum.id}}",
+				"status": "{{object:status-vraag-in-behandeling.id}}",
+				"initiatorType": "company",
+				"requester": "{{object:gemeente-lindenmark.id}}",
+				"initiatorDisplayName": "Gemeente Lindenmark",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignedGroup": "vng-informatiecentrum",
+				"startDate": "{{date:-12}}",
+				"receivedAt": "{{datetime:-12 15:40}}",
+				"currentStatusEnteredAt": "{{datetime:-11 14:00}}",
+				"lastActivityAt": "{{datetime:-11 14:00}}",
+				"statusHistory": [
+					{
+						"status": "{{object:status-vraag-ontvangen.id}}",
+						"enteredAt": "{{datetime:-12 15:40}}"
+					},
+					{
+						"status": "{{object:status-vraag-toegewezen.id}}",
+						"enteredAt": "{{datetime:-11 09:30}}"
+					},
+					{
+						"status": "{{object:status-vraag-in-behandeling.id}}",
+						"enteredAt": "{{datetime:-11 14:00}}"
+					}
+				],
+				"tags": [
+					"omgevingswet"
+				],
+				"assignee": "sanne.willems"
+			}
+		},
+		{
+			"key": "vraag-planschade-nadeelcompensatie-rol-vraagsteller",
+			"register": "dossiq",
+			"schema": "role",
+			"data": {
+				"name": "Ruud Hendriks",
+				"roleType": "{{object:roltype-vraag-vraagsteller.id}}",
+				"case": "{{object:vraag-planschade-nadeelcompensatie.id}}",
+				"participant": "ruud.hendriks@lindenmark.example",
+				"description": "Gemeente Lindenmark, jurist ruimtelijke ordening."
+			}
+		},
+		{
+			"key": "vraag-planschade-nadeelcompensatie-rol-behandelaar",
+			"register": "dossiq",
+			"schema": "role",
+			"data": {
+				"name": "Sanne Willems",
+				"roleType": "{{object:roltype-vraag-behandelaar.id}}",
+				"case": "{{object:vraag-planschade-nadeelcompensatie.id}}",
+				"participant": "sanne.willems",
+				"description": "Adviseur Informatiecentrum, cluster fysiek domein."
+			}
+		},
+		{
+			"key": "vraag-kostendekkendheid-per-cluster",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"data": {
+				"identifier": "Z-2026-04911",
+				"title": "Kostendekkendheid legesverordening per cluster",
+				"description": "De raad vraagt bij de legesverordening 2027 om kostendekkendheid per cluster van activiteiten. Hoe rekenen we dat uit, en is het verplicht?",
+				"caseType": "{{object:zaaktype-vraag-informatiecentrum.id}}",
+				"status": "{{object:status-vraag-ontvangen.id}}",
+				"initiatorType": "company",
+				"requester": "{{object:gemeente-berkelrode.id}}",
+				"initiatorDisplayName": "Gemeente Berkelrode",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignedGroup": "vng-informatiecentrum",
+				"startDate": "{{date:-24}}",
+				"receivedAt": "{{datetime:0 08:40}}",
+				"currentStatusEnteredAt": "{{datetime:0 08:40}}",
+				"lastActivityAt": "{{datetime:0 08:40}}",
+				"statusHistory": [
+					{
+						"status": "{{object:status-vraag-ontvangen.id}}",
+						"enteredAt": "{{datetime:0 08:40}}"
+					}
+				],
+				"tags": [
+					"leges"
+				]
+			}
+		},
+		{
+			"key": "vraag-kostendekkendheid-per-cluster-rol-vraagsteller",
+			"register": "dossiq",
+			"schema": "role",
+			"data": {
+				"name": "Joost Kramer",
+				"roleType": "{{object:roltype-vraag-vraagsteller.id}}",
+				"case": "{{object:vraag-kostendekkendheid-per-cluster.id}}",
+				"participant": "joost.kramer@berkelrode.example",
+				"description": "Gemeente Berkelrode, financieel adviseur."
+			}
+		},
+		{
+			"key": "vraag-leges-melding",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"data": {
+				"identifier": "Z-2026-04655",
+				"title": "Legesheffing bij een melding in plaats van vergunning",
+				"description": "Mogen we leges heffen voor een melding onder het Besluit activiteiten leefomgeving, nu die activiteit geen vergunning meer nodig heeft?",
+				"caseType": "{{object:zaaktype-vraag-informatiecentrum.id}}",
+				"status": "{{object:status-vraag-collegiale-toets.id}}",
+				"initiatorType": "company",
+				"requester": "{{object:gemeente-oosterwolde-zuid.id}}",
+				"initiatorDisplayName": "Gemeente Oosterwolde-Zuid",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignedGroup": "vng-informatiecentrum",
+				"startDate": "{{date:-21}}",
+				"receivedAt": "{{datetime:-21 10:10}}",
+				"currentStatusEnteredAt": "{{datetime:-2 16:30}}",
+				"lastActivityAt": "{{datetime:-2 16:30}}",
+				"statusHistory": [
+					{
+						"status": "{{object:status-vraag-ontvangen.id}}",
+						"enteredAt": "{{datetime:-21 10:10}}"
+					},
+					{
+						"status": "{{object:status-vraag-toegewezen.id}}",
+						"enteredAt": "{{datetime:-20 09:00}}"
+					},
+					{
+						"status": "{{object:status-vraag-in-behandeling.id}}",
+						"enteredAt": "{{datetime:-18 11:20}}"
+					},
+					{
+						"status": "{{object:status-vraag-collegiale-toets.id}}",
+						"enteredAt": "{{datetime:-2 16:30}}"
+					}
+				],
+				"tags": [
+					"leges"
+				],
+				"assignee": "tom.jansen"
+			}
+		},
+		{
+			"key": "vraag-leges-melding-rol-vraagsteller",
+			"register": "dossiq",
+			"schema": "role",
+			"data": {
+				"name": "Esther Bakker",
+				"roleType": "{{object:roltype-vraag-vraagsteller.id}}",
+				"case": "{{object:vraag-leges-melding.id}}",
+				"participant": "esther.bakker@oosterwolde-zuid.example",
+				"description": "Gemeente Oosterwolde-Zuid, beleidsmedewerker financiën."
+			}
+		},
+		{
+			"key": "vraag-leges-melding-rol-behandelaar",
+			"register": "dossiq",
+			"schema": "role",
+			"data": {
+				"name": "Tom Jansen",
+				"roleType": "{{object:roltype-vraag-behandelaar.id}}",
+				"case": "{{object:vraag-leges-melding.id}}",
+				"participant": "tom.jansen",
+				"description": "Adviseur Informatiecentrum, cluster fysiek domein."
+			}
+		},
+		{
+			"key": "vraag-leges-vooroverleg",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"data": {
+				"identifier": "Z-2026-04702",
+				"title": "Omgevingstafel en leges voor vooroverleg",
+				"description": "Kunnen we leges heffen voor vooroverleg aan de omgevingstafel als er daarna geen aanvraag komt?",
+				"caseType": "{{object:zaaktype-vraag-informatiecentrum.id}}",
+				"status": "{{object:status-vraag-in-behandeling.id}}",
+				"initiatorType": "company",
+				"requester": "{{object:gemeente-waterland-oost.id}}",
+				"initiatorDisplayName": "Gemeente Waterland-Oost",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignedGroup": "vng-informatiecentrum",
+				"startDate": "{{date:-15}}",
+				"receivedAt": "{{datetime:-15 09:50}}",
+				"currentStatusEnteredAt": "{{datetime:-13 13:30}}",
+				"lastActivityAt": "{{datetime:-13 13:30}}",
+				"statusHistory": [
+					{
+						"status": "{{object:status-vraag-ontvangen.id}}",
+						"enteredAt": "{{datetime:-15 09:50}}"
+					},
+					{
+						"status": "{{object:status-vraag-toegewezen.id}}",
+						"enteredAt": "{{datetime:-14 10:00}}"
+					},
+					{
+						"status": "{{object:status-vraag-in-behandeling.id}}",
+						"enteredAt": "{{datetime:-13 13:30}}"
+					}
+				],
+				"tags": [
+					"leges"
+				],
+				"assignee": "marijke.deboer"
+			}
+		},
+		{
+			"key": "vraag-leges-vooroverleg-rol-vraagsteller",
+			"register": "dossiq",
+			"schema": "role",
+			"data": {
+				"name": "Femke Visser",
+				"roleType": "{{object:roltype-vraag-vraagsteller.id}}",
+				"case": "{{object:vraag-leges-vooroverleg.id}}",
+				"participant": "femke.visser@waterland-oost.example",
+				"description": "Gemeente Waterland-Oost, coördinator omgevingstafel."
+			}
+		},
+		{
+			"key": "vraag-leges-vooroverleg-rol-behandelaar",
+			"register": "dossiq",
+			"schema": "role",
+			"data": {
+				"name": "Marijke de Boer",
+				"roleType": "{{object:roltype-vraag-behandelaar.id}}",
+				"case": "{{object:vraag-leges-vooroverleg.id}}",
+				"participant": "marijke.deboer",
+				"description": "Adviseur Informatiecentrum, cluster fysiek domein."
+			}
+		},
+		{
+			"key": "vraag-leges-doc-conceptverordening",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"data": {
+				"title": "Conceptlegesverordening 2027 Berkelrode, hoofdstuk 2",
+				"fileName": "Conceptlegesverordening 2027 Berkelrode, hoofdstuk 2.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "Aanvulling",
+				"direction": "incoming",
+				"creatiedatum": "{{date:0}}",
+				"taal": "nld",
+				"sender": "Noor van Dijk"
+			}
+		},
+		{
+			"key": "vraag-leges-zio-conceptverordening",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:vraag-leges-omgevingswet.id}}",
+				"informatieobject": "{{object:vraag-leges-doc-conceptverordening.id}}",
+				"registrationDate": "{{datetime:0 09:40}}"
+			}
+		},
+		{
+			"key": "vraag-leges-doc-raadsvoorstel",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"data": {
+				"title": "Raadsvoorstel legesverordening 2027 (concept)",
+				"fileName": "Raadsvoorstel legesverordening 2027 (concept).pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "Bijlage",
+				"direction": "incoming",
+				"creatiedatum": "{{date:-4}}",
+				"taal": "nld",
+				"sender": "Noor van Dijk"
+			}
+		},
+		{
+			"key": "vraag-leges-zio-raadsvoorstel",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:vraag-leges-omgevingswet.id}}",
+				"informatieobject": "{{object:vraag-leges-doc-raadsvoorstel.id}}",
+				"registrationDate": "{{datetime:-4 14:20}}"
+			}
+		},
+		{
+			"key": "vraag-leges-doc-antwoord-concept",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"data": {
+				"title": "Antwoord aan gemeente Berkelrode (concept)",
+				"fileName": "Antwoord aan gemeente Berkelrode (concept).pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "draft",
+				"informatieobjecttype": "Antwoord",
+				"direction": "outgoing",
+				"creatiedatum": "{{date:0}}",
+				"taal": "nld"
+			}
+		},
+		{
+			"key": "vraag-leges-zio-antwoord-concept",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:vraag-leges-omgevingswet.id}}",
+				"informatieobject": "{{object:vraag-leges-doc-antwoord-concept.id}}",
+				"registrationDate": "{{datetime:0 10:12}}"
+			}
+		},
+		{
+			"key": "vraag-leges-aanvulling",
+			"register": "dossiq",
+			"schema": "aanvullingsverzoek",
+			"data": {
+				"case": "{{object:vraag-leges-omgevingswet.id}}",
+				"summary": "Stuur hoofdstuk 2 van de conceptverordening mee",
+				"missingItems": [
+					{
+						"item": "Conceptlegesverordening 2027, hoofdstuk 2",
+						"received": true
+					}
+				],
+				"requestedBy": "sanne.willems",
+				"requestedAt": "{{datetime:0 09:12}}",
+				"hersteltermijn": "{{date:5}}",
+				"pauseDays": 1,
+				"state": "answered",
+				"answeredAt": "{{datetime:0 09:40}}"
+			}
+		}
+	],
+	"notes": [
+		{
+			"key": "sanne-noteert-planning-leges",
+			"data": {
+				"user": "sanne.willems",
+				"objectUuid": "{{object:vraag-leges-omgevingswet.id}}",
+				"message": "Antwoord afmaken en naar Marijke voor de collegiale toets, uiterlijk woensdag 17 december. Dan is er ruimte voor één ronde voor de kerst.",
+				"createdAt": "{{datetime:0 10:15}}"
+			}
+		}
+	]
+}

@@ -40,6 +40,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Fake of OpenRegister's NoteService, over a fixed list of comments.
@@ -60,13 +62,10 @@ final class EclFakeNoteService {
 	}//end listNotes()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\Consultation\ExternalConsultationLinkService
- *
- * @uses \OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
- * @uses \OCA\Dossiq\Service\Consultation\LinkCommentCursor
- */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ExternalConsultationLinkService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\LinkCommentCursor::class)]
 class ExternalConsultationLinkServiceTest extends TestCase {
 	/**
 	 * Assemble the service over the supplied comments and shares.

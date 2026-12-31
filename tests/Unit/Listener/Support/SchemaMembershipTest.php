@@ -34,6 +34,7 @@ use OCA\Dossiq\Listener\DerivedStatusListener;
 use OCA\Dossiq\Listener\IntakeFormBindingListener;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -105,10 +106,9 @@ class SchemaMembershipTest extends TestCase {
 	 * @param string       $method Its private schema check.
 	 * @param string       $key    The setting that names its schema.
 	 *
-	 * @dataProvider listeners
-	 *
 	 * @return void
 	 */
+	#[DataProvider('listeners')]
 	public function testTheListenerAnswersTheTable(string $class, string $method, string $key): void {
 		foreach (self::payloads() as $name => [$payload, $expected]) {
 			$this->assertSame($expected, $this->ask(class: $class, method: $method, settings: [$key => 'target'], payload: $payload), $name);

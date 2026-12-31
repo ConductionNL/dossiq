@@ -52,16 +52,16 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wire-contract tests for EmailTemplateController.
- *
- * @covers \OCA\Dossiq\Controller\EmailTemplateController
- * @covers \OCA\Dossiq\Controller\EmailSettingsController
- * @covers \OCA\Dossiq\Controller\Support\MailIntakeSettings
  */
+#[CoversClass(\OCA\Dossiq\Controller\EmailTemplateController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\EmailSettingsController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\MailIntakeSettings::class)]
 class EmailTemplateControllerContractTest extends TestCase {
 
 	/**

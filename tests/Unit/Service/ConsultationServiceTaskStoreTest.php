@@ -39,6 +39,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Counts the rows it is asked to write.
@@ -83,18 +85,18 @@ class RowWriteCounter {
 /**
  * A consultation is opened, answered and moved as its advice task only under `advice_store: task`.
  *
- * @covers \OCA\Dossiq\Service\ConsultationService
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationRecords
- * @covers \OCA\Dossiq\Service\Consultation\AdviceObligations
- * @covers \OCA\Dossiq\Service\Consultation\TaskConsultationFiling
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
- *
  * @spec openspec/changes/advice-onto-task/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
+#[CoversClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
+#[CoversClass(\OCA\Dossiq\Service\Consultation\TaskConsultationFiling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligationSettlement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
 class ConsultationServiceTaskStoreTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -270,7 +272,7 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 		$withdrawn = $service->updateStatus(consultationId: 'con-1', newStatus: 'withdrawn');
 
 		$this->assertSame(expected: 0, actual: $this->rows->writes);
-		$this->assertSame(expected: 'advice_uitgebracht', actual: $answered['status']);
+		$this->assertSame(expected: 'advice_given', actual: $answered['status']);
 		$this->assertSame(expected: 'withdrawn', actual: $withdrawn['status']);
 	}//end testAResponseAndAStatusMoveUnderTheTaskStoreWriteOnlyTheTask()
 
@@ -324,7 +326,7 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 		$this->repository->method('consultationsOnCase')->with('case-1')->willReturn(
 			[
 				['id' => 'open-mandatory', 'mandatory' => true, 'status' => 'open'],
-				['id' => 'answered', 'mandatory' => true, 'status' => 'advice_uitgebracht'],
+				['id' => 'answered', 'mandatory' => true, 'status' => 'advice_given'],
 				['id' => 'optional', 'mandatory' => false, 'status' => 'open'],
 			]
 		);

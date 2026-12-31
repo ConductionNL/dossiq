@@ -33,20 +33,22 @@ use OCA\Dossiq\Service\Signing\SigningConclusionRecorder;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\BuildsDecisionDocumentSteps;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A conclusion for another request, one that ends unsigned, and one signed without a readers service.
  *
- * @covers \OCA\Dossiq\Service\Signing\SigningConclusionRecorder
- * @uses   \OCA\Dossiq\Service\Signing\SigningConclusion
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
  */
+#[CoversClass(\OCA\Dossiq\Service\Signing\SigningConclusionRecorder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Signing\SigningConclusion::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
 class SigningConclusionRecorderCoverageTest extends TestCase {
 	use BuildsDecisionDocumentSteps;
 
@@ -180,7 +182,7 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 	 */
 	public function testTheSignedVersionInheritsTheAccessExceptionFromTheSignatory(): void {
 		$this->moves->method('allowsMove')->willReturn(true);
-		$readers = $this->createMock(originalClassName: RestrictedDocumentReaders::class);
+		$readers = $this->createMock(RestrictedDocumentReaders::class);
 		$readers->expects($this->once())->method('inheritFromId')->with('41', 77, 'mandated-officer')->willReturn(true);
 		$recorder = new SigningConclusionRecorder(
 			repository: $this->repository,

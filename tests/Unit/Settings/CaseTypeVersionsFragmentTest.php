@@ -25,15 +25,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\AuthoredText;
 
 /**
  * Publishing a version writes `supersededBy` on the version it replaces and
  * `previousVersion` on the new one; the shipped chain carries exactly that.
- *
- * @covers \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class CaseTypeVersionsFragmentTest extends TestCase {
 
 	/**

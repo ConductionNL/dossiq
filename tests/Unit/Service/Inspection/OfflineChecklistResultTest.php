@@ -24,12 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 
 use OCA\Dossiq\Service\Inspection\OfflineChecklistResult;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for {@see OfflineChecklistResult}.
  *
- * @covers \OCA\Dossiq\Service\Inspection\OfflineChecklistResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Inspection\OfflineChecklistResult::class)]
 final class OfflineChecklistResultTest extends TestCase {
 
 	/**

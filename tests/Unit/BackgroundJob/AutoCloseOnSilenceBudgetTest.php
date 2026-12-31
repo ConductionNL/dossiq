@@ -29,6 +29,9 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -36,14 +39,13 @@ use ReflectionMethod;
 /**
  * Reads, batches and budget of the silence sweep.
  *
- * @covers \OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob
- * @covers \OCA\Dossiq\BackgroundJob\SilenceSweepCursor
- * @covers \OCA\Dossiq\BackgroundJob\OpenCaseSweep
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- *
  * @spec openspec/specs/case-status-machinery/spec.md
  */
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\SilenceSweepCursor::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\OpenCaseSweep::class)]
 class AutoCloseOnSilenceBudgetTest extends TestCase {
 
 	/**

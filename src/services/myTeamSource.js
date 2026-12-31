@@ -1,4 +1,4 @@
-/**
+/*!
  * The current user's primary team, for the library's `@myTeam` filter token.
  *
  * The team queue (board DqTeamQueue) opens on `assignedGroup: '@myTeam'`.
@@ -22,9 +22,9 @@ let teamRead = null
 /**
  * The reader's teams as GET /api/me/team answers them. The page carries them
  * as the `me_team` initial state (MyTeamInitialStateListener), so a list that
- * opens on `@myTeam` starts its first read with the page; without it (the
- * roles could not be read) the endpoint is asked, once for both loaders
- * when they ask together.
+ * opens on `@myTeam` starts its first read with the page; without it (no
+ * answer kept from an earlier read) the endpoint is asked, once for both
+ * loaders when they ask together.
  *
  * @return {Promise<object|null>} `{groupId, name, groupIds, names}`, or null when unreadable.
  *

@@ -39,14 +39,13 @@ use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient
- *
- * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
- * @uses \OCA\Dossiq\Service\Assistant\HermiqPost
- * @uses \OCA\Dossiq\Service\Assistant\HermiqServiceCall
- */
+#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqPost::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqServiceCall::class)]
 class HermiqAnonymisationClientTest extends TestCase {
 	/**
 	 * Build an IAppConfig stub with configured service-account credentials.
