@@ -259,7 +259,7 @@ class ContactMomentActivityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-omnichannel-intake-from-email-web-forms-chat-social-media
+	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#scenario-transcript-and-sentiment-storage
 	 */
 	public function testATranscriptIsStoredWithTheContactMoment(): void {
 		$store = $this->store();
@@ -274,7 +274,7 @@ class ContactMomentActivityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-omnichannel-intake-from-email-web-forms-chat-social-media
+	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#scenario-transcript-and-sentiment-storage
 	 */
 	public function testACallWithoutATranscriptStoresAnEmptyOne(): void {
 		$store = $this->store();
