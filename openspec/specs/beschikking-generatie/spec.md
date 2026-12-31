@@ -26,6 +26,8 @@ The system SHALL compose a conceptbeschikking from a template (Docudesk) and the
 
 #### Scenario: Missing required fields are marked and block progression
 
+@e2e exclude covered in part by tests/Unit/Service/BeschikkingServiceTest.php::testAFieldTheHandlerMustStillFillIsMarkedRequired (phpunit): a beschikking composed without its motivering or its addressee name comes back with `motivering_required` and `geadresseerde_required` set, and one with both comes back without them. Spec drift, not built: the flags are `motivering_required` and `geadresseerde_required`, not a `_required` mark on the field, and no code refuses a move past `ontwerp` or answers a PATCH to `akkoord` with HTTP 400 for them
+
 - **GIVEN** a required field in the template cannot be filled from zaak data (e.g., motivering must be entered by hand)
 - **WHEN** the conceptbeschikking is displayed
 - **THEN** the missing field SHALL be visually marked as `_required: true` in the composed beschikking
