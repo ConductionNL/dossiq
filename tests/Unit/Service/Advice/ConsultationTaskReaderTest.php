@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
+use OCA\Dossiq\Service\Consultation\AdviceBodyTallies;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -186,6 +187,26 @@ class ConsultationTaskReaderTest extends TestCase {
 		$openWithDate = $rows->fromTask(task: $this->task(state: 'available', terminal: false, metadata: ['processedAt' => '2026-11-12']), caseId: 'c');
 		$this->assertNull(actual: $openWithDate['closedAt']);
 	}//end testEachStateReadsAsItsStatus()
+
+	/**
+	 * A task-only consultation the case worker processed counts as answered in its body's tally.
+	 *
+	 * @return void
+	 */
+	public function testAProcessedConsultationCountsInTheBoardTally(): void {
+		$closed = $this->task(state: 'completed', terminal: true, metadata: ['processedAt' => '2026-11-12T10:00:00+00:00', 'adviceAuthority' => 'Brandweer']);
+		$answered = $this->task(state: 'completed', terminal: true, metadata: ['adviceAuthority' => 'Brandweer']);
+		$rows = [
+			$this->reader()->fromTask(task: $closed, caseId: 'c'),
+			$this->reader()->fromTask(task: $answered, caseId: 'c'),
+		];
+
+		$tallies = (new AdviceBodyTallies())->tallies(recent: $rows, today: '2026-11-30');
+
+		$this->assertSame(expected: ['Brandweer'], actual: array_keys($tallies));
+		$this->assertSame(expected: 1, actual: $tallies['Brandweer']['count']);
+		$this->assertSame(expected: 11, actual: $tallies['Brandweer']['days']);
+	}//end testAProcessedConsultationCountsInTheBoardTally()
 
 	/**
 	 * Only the advice tasks whose legacyRef names a consultation row are the case's consultations.
