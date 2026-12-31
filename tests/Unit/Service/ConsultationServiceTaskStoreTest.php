@@ -315,6 +315,27 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 	}//end testAnExtensionRequestOnATaskOnlyConsultationWritesOnlyTheTask()
 
 	/**
+	 * Under `task`, closing a consultation whose advice was given annotates its completed task with the processed mark.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testClosingATaskOnlyConsultationMarksItsTaskProcessed(): void {
+		$this->repository->method('getConsultation')->willReturn(['id' => 'con-1', 'status' => 'advice_given']);
+		$this->repository->method('findRow')->willReturn(null);
+		$follower = $this->createMock(type: ConsultationTaskFollower::class);
+		$follower->method('follow')->willReturn(false);
+		$follower->expects($this->once())->method('markProcessed')->with('con-1', $this->isString())->willReturn(true);
+		$this->taskStore->method('consultationFollower')->willReturn($follower);
+
+		$closed = $this->service()->updateStatus(consultationId: 'con-1', newStatus: 'closed');
+
+		$this->assertSame(expected: 0, actual: $this->rows->writes);
+		$this->assertSame(expected: 'closed', actual: $closed['status']);
+	}//end testClosingATaskOnlyConsultationMarksItsTaskProcessed()
+
+	/**
 	 * Under `task` the blocking guard reads the consultations from their tasks, not the rows.
 	 *
 	 * @return void

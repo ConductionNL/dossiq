@@ -600,4 +600,46 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 		$this->assertNull(actual: $failing->keyedTaskRow(key: 'dossiq:consultation/row-1'));
 		$this->assertSame(expected: 'engine down', actual: $failing->lastError());
 	}//end testNoTaskReadsAsNull()
+
+	/**
+	 * Metadata on a terminal task goes through the engine's annotate verb; an empty set or a blank task asks nothing.
+	 *
+	 * @return void
+	 */
+	public function testMetadataIsAnnotatedThroughTheEnginesAnnotateVerb(): void {
+		if (class_exists(\OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef::class) === false) {
+			$this->markTestSkipped(message: 'The OpenRegister task contracts are not installed.');
+		}
+
+		$engine = new class {
+
+			/**
+			 * The annotations asked for.
+			 *
+			 * @var list<array<string, mixed>>
+			 */
+			public array $notes = [];
+
+			/**
+			 * Record an annotation.
+			 *
+			 * @param object               $ref      The task and the actor.
+			 * @param array<string, mixed> $metadata The keys to set.
+			 *
+			 * @return object The task.
+			 */
+			public function annotate(object $ref, array $metadata): object {
+				$this->notes[] = ['task' => $ref->uuid, 'actor' => $ref->actor, 'metadata' => $metadata];
+
+				return $this;
+			}
+		};
+		$gateway = $this->gatewayWith(service: $engine);
+
+		$this->assertTrue(condition: $gateway->annotateMetadata(taskId: ' task-1 ', metadata: ['processedAt' => '2026-12-31'], actor: 'welstand'));
+		$this->assertSame(expected: [['task' => 'task-1', 'actor' => 'welstand', 'metadata' => ['processedAt' => '2026-12-31']]], actual: $engine->notes);
+		$this->assertTrue(condition: $gateway->annotateMetadata(taskId: 'task-1', metadata: [], actor: 'welstand'));
+		$this->assertFalse(condition: $gateway->annotateMetadata(taskId: ' ', metadata: ['processedAt' => '2026-12-31'], actor: 'welstand'));
+		$this->assertCount(expectedCount: 1, haystack: $engine->notes);
+	}//end testMetadataIsAnnotatedThroughTheEnginesAnnotateVerb()
 }//end class

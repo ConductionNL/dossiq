@@ -149,6 +149,31 @@ class ConsultationTaskFollower {
 	}//end requestExtension()
 
 	/**
+	 * Record on a consultation's task that the case worker processed its advice, so it reads as `closed`.
+	 *
+	 * The answer already completed the task, so the mark goes through the engine's annotate verb.
+	 *
+	 * @param string $rowId       The consultation id the task is keyed on.
+	 * @param string $processedAt When the advice was processed.
+	 *
+	 * @return boolean Whether the task now carries the mark; false under the `schema` store or without a task.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function markProcessed(string $rowId, string $processedAt): bool {
+		if ($this->store->writesTasks() === false) {
+			return false;
+		}
+
+		$taskId = $this->tasks->keyedTaskId(key: 'dossiq:consultation/' . trim($rowId));
+		if ($taskId === '') {
+			return false;
+		}
+
+		return $this->tasks->annotateMetadata(taskId: $taskId, metadata: ['processedAt' => $processedAt], actor: $this->actor());
+	}//end markProcessed()
+
+	/**
 	 * The engine task a transition follows; empty when the status leaves the task as it is or no task exists.
 	 *
 	 * @param string               $rowId  The consultation uuid.

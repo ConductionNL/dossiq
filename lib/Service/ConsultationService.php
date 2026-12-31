@@ -312,6 +312,10 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		// Advice-onto-task 4.3: an answer or a withdrawal follows onto the consultation's task.
 		$this->records->taskStore?->consultationFollower()->follow(rowId: (string)$consultationId, update: $updateData);
+		if ($newStatus === 'closed') {
+			// A closed consultation's task is already completed: the processed mark is an annotation.
+			$this->records->taskStore?->consultationFollower()->markProcessed(rowId: (string)$consultationId, processedAt: (string)$updateData['closedAt']);
+		}
 
 		// Meeting the obligation is what RELEASES the case, and it happens on
 		// the same act that answers the advice request rather than on a sweep

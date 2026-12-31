@@ -409,6 +409,39 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
     }//end editMetadata()
 
     /**
+     * Set metadata keys on a completed or cancelled task through the engine's annotate verb.
+     *
+     * The engine accepts only keys it does not own, from the task's requester or an
+     * administrator, and writes the annotation to the audit trail.
+     *
+     * @param string               $taskId   The task to annotate.
+     * @param array<string, mixed> $metadata The keys to set.
+     * @param string|null          $actor    The identity annotating it.
+     *
+     * @return boolean Whether the engine accepted it.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
+     */
+    public function annotateMetadata(string $taskId, array $metadata, ?string $actor): bool {
+        if ($metadata === []) {
+            return true;
+        }
+
+        $id = trim($taskId);
+        try {
+            $service = $this->engineFor(taskId: $id, missing: 'The task engine cannot annotate a task on this instance.');
+            $service->annotate(ref: new TaskActorRef(uuid: $id, actor: $actor), metadata: $metadata);
+
+            return true;
+        } catch (Throwable $e) {
+            return $this->engineRefused(
+                sentence: 'Dossiq: the engine refused a task annotation',
+                context: ['exception' => $e->getMessage(), 'task' => $id]
+            );
+        }
+    }//end annotateMetadata()
+
+    /**
      * The task engine for a task, refused when the task is blank or the engine cannot be asked.
      *
      * @param string $taskId  The trimmed task uuid.
