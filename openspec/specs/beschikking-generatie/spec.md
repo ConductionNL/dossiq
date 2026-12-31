@@ -171,6 +171,8 @@ After the bezwaar term expires (or bezwaar is denied/withdrawn), the beschikking
 
 #### Scenario: Beschikking is archived after bezwaar-term expiry
 
+@e2e exclude covered in part by tests/Unit/Service/Term/RemedyExpiryActsTest.php::testADeclaredArchiveArchivesTheDecision and tests/Unit/Service/DecisionDocument/DecisionDocumentArchiveTest.php::testAnArchivedBeschikkingCarriesTheArchivesAnswer (phpunit): when the remedy term runs out the declared `archiveDecision` act archives the decision, and archiving ingests it with TMLO-1.2 metadata, records the archive id, the destruction date and the archive time, and moves the status to archived. Not asserted: the daily batch itself and the comparison of the term end date with the run date, which the term capability owns; the state is `archived` in code, `gearchiveerd` in the spec
+
 - **GIVEN** a beschikking with `bezwaarTermijnEindDatum: 2026-05-14` and no bezwaar received
 - **WHEN** a daily batch job runs on 2026-05-15
 - **THEN** the system SHALL call OpenRegister to ingest the beschikking
