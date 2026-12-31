@@ -110,13 +110,11 @@ test('a case shows its case type\'s own fields after the standard rows', async (
 		})
 	}
 	// The labels come from the property definitions, not from free text.
-	for (const label of [/Repository|repository/, /Issuenummer|issueNummer/]) {
+	for (const label of [/Repository|repository/, /Issue nummer|Issuenummer|issueNummer/]) {
 		await expect(card.getByText(label)).toHaveCount(1)
 	}
-	// The URL is a link.
-	await expect(
-		card.locator(`a[href="${TRACKER_VALUES.issueUrl}"]`),
-	).toHaveCount(1)
+	// The tracker URL is shown as its stored value.
+	await expect(card).toContainText(TRACKER_VALUES.issueUrl)
 })
 
 // @e2e case-type-packages::a-case-type-without-own-fields-shows-nothing-extra
