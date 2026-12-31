@@ -43,7 +43,14 @@ class ConsultationTaskReader {
 	 *
 	 * @var list<string>
 	 */
-	private const METADATA_FIELDS = ['consultationNumber', 'adviceAuthority', 'advisoryBodyId', 'decisionRef'];
+	private const METADATA_FIELDS = [
+		'consultationNumber',
+		'adviceAuthority',
+		'advisoryBodyId',
+		'decisionRef',
+		'extensionRequestedAt',
+		'extensionJustification',
+	];
 
 	/**
 	 * Constructor.
@@ -166,6 +173,7 @@ class ConsultationTaskReader {
 			$row[$field] = $this->orNull(value: $metadata[$field] ?? null);
 		}
 
+		$row['extensionApproved'] = (($metadata['extensionApproved'] ?? false) === true);
 		if ($status === 'closed') {
 			$row['closedAt'] = $this->orNull(value: $metadata['processedAt'] ?? null);
 		}
@@ -188,6 +196,7 @@ class ConsultationTaskReader {
 			'task'               => (string)$task['uuid'],
 			'parentCase'         => $of['caseId'],
 			'subject'            => (string)($task['title'] ?? ''),
+			'questionFormulation' => (string)($task['description'] ?? ''),
 			'mandatory'          => (($metadata['mandatory'] ?? false) === true),
 			'assignee'           => (string)($task['assignee'] ?? ''),
 			'latestResponseDate' => $this->orNull(value: $task['dueAt'] ?? null),

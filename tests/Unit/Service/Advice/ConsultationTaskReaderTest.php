@@ -66,6 +66,7 @@ class ConsultationTaskReaderTest extends TestCase {
 		return [
 			'uuid'       => 'task-1',
 			'title'      => 'Brandveiligheid',
+			'description' => 'Is the escape route wide enough?',
 			'kind'       => 'advice',
 			'state'      => $state,
 			'isTerminal' => $terminal,
@@ -99,6 +100,7 @@ class ConsultationTaskReaderTest extends TestCase {
 				'task'               => 'task-1',
 				'parentCase'         => 'case-1',
 				'subject'            => 'Brandveiligheid',
+				'questionFormulation' => 'Is the escape route wide enough?',
 				'mandatory'          => true,
 				'assignee'           => 'karin',
 				'latestResponseDate' => '2026-11-20',
@@ -109,10 +111,33 @@ class ConsultationTaskReaderTest extends TestCase {
 				'adviceAuthority'    => 'Brandweer',
 				'advisoryBodyId'     => 'body-1',
 				'decisionRef'        => null,
+				'extensionRequestedAt' => null,
+				'extensionJustification' => null,
+				'extensionApproved'  => false,
 			],
 			actual: $row
 		);
 	}//end testATaskReadsAsTheConsultationRow()
+
+	/**
+	 * A requested extension on the task's metadata reads as the row's extension fields.
+	 *
+	 * @return void
+	 */
+	public function testARequestedExtensionReadsFromTheTasksMetadata(): void {
+		$row = $this->reader()->fromTask(
+			task: $this->task(
+				state: 'available',
+				terminal: false,
+				metadata: ['extensionRequestedAt' => '2026-12-29T10:00:00+00:00', 'extensionJustification' => 'Site visit needed', 'extensionApproved' => true]
+			),
+			caseId: 'case-1'
+		);
+
+		$this->assertSame(expected: '2026-12-29T10:00:00+00:00', actual: $row['extensionRequestedAt']);
+		$this->assertSame(expected: 'Site visit needed', actual: $row['extensionJustification']);
+		$this->assertTrue(condition: $row['extensionApproved']);
+	}//end testARequestedExtensionReadsFromTheTasksMetadata()
 
 	/**
 	 * Missing metadata reads as empty: not mandatory, no number, no dates.
