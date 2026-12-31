@@ -81,6 +81,7 @@ Workflow templates MUST support versioning. Each zaaktype MAY have multiple work
 - AND "BT-2026-001" SHALL continue using version 1 (no impact on running case)
 
 #### Scenario: Workflow with validFrom/validUntil dates respects temporal validity
+@e2e exclude covered in part by tests/Unit/Service/CaseTypeLifecycleStateTest.php::testAVersionTakesNewCasesOnlyInsideItsWindow (phpunit): a version takes new cases from its validFrom to its validUntil day and not before or after, and the version before it takes them until the next one starts; that version 1 reverts to active after version 2 expires is not built, a closed version keeps its validUntil
 
 - GIVEN a workflow version 2 with validFrom: 2026-04-01, validUntil: 2026-06-30
 - WHEN the current date is 2026-03-15 (before validFrom)
