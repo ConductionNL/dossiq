@@ -108,29 +108,42 @@ class CarryMailPartiesIntoRegister implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		if ($this->settingsService->getConfigValue(MailPartyRecords::SCHEMA_KEY) === '') {
-			$output->info('Dossiq mail parties: the mailParty schema is not configured yet; nothing carried.');
-			return;
-		}
-
-		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::DONE_KEY, '') === self::DONE_VERSION) {
-			return;
-		}
-
-		$target = (new RepairSchemas(settingsService: $this->settingsService))->configured(schemaKey: self::TARGET_SCHEMA_KEY);
+		$target = $this->dueTarget(output: $output);
 		if ($target === null) {
-			$output->info(self::UNAVAILABLE_NOTE);
 			return;
 		}
 
 		// The parties are written as the system: a repair runs with no user, and OpenRegister refuses an anonymous write.
 		$this->withSystemIdentity(
 			objectService: $target->objectService,
-			work: function () use ($target, $output): void {
-				$this->carry(target: $target, output: $output);
-			}
+			work: fn () => $this->carry(target: $target, output: $output)
 		);
 	}//end run()
+
+	/**
+	 * The join schema to walk, or null when the step has run or cannot run yet.
+	 *
+	 * @param IOutput $output The upgrade output, told why nothing runs.
+	 *
+	 * @return RepairSchema|null The join schema.
+	 */
+	private function dueTarget(IOutput $output): ?RepairSchema {
+		if ($this->settingsService->getConfigValue(MailPartyRecords::SCHEMA_KEY) === '') {
+			$output->info('Dossiq mail parties: the mailParty schema is not configured yet; nothing carried.');
+			return null;
+		}
+
+		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::DONE_KEY, '') === self::DONE_VERSION) {
+			return null;
+		}
+
+		$target = (new RepairSchemas(settingsService: $this->settingsService))->configured(schemaKey: self::TARGET_SCHEMA_KEY);
+		if ($target === null) {
+			$output->info(self::UNAVAILABLE_NOTE);
+		}
+
+		return $target;
+	}//end dueTarget()
 
 	/**
 	 * Walk the joins and write the parties of each mail.
@@ -143,26 +156,38 @@ class CarryMailPartiesIntoRegister implements IRepairStep {
 	private function carry(RepairSchema $target, IOutput $output): void {
 		$mails = 0;
 		foreach ($target->rows(pageSize: self::PAGE_SIZE) as $join) {
-			$caseId = trim((string)($join['case'] ?? ''));
-			$documentId = trim((string)($join['informatieobject'] ?? ''));
-			if ($caseId === '' || $documentId === '') {
-				continue;
-			}
-
-			try {
-				$mail = $this->provenance->mailOf(caseId: $caseId, documentId: $documentId);
-				if (($mail['known'] ?? false) === true && $this->mailParties->record(caseId: $caseId, documentId: $documentId, mail: $mail) > 0) {
-					$mails++;
-				}
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Dossiq mail parties: document ' . $documentId . ' could not be carried: ' . $e->getMessage(),
-					['app' => AppIdentity::APP_ID],
-				);
-			}
-		}//end foreach
+			$mails += $this->carryJoin(join: $join);
+		}
 
 		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DONE_KEY, self::DONE_VERSION);
 		$output->info('Dossiq mail parties: the parties of ' . $mails . ' mail(s) are now in the register.');
 	}//end carry()
+
+	/**
+	 * Write the parties of the mail behind one case-document join.
+	 *
+	 * @param array<string, mixed> $join The join row.
+	 *
+	 * @return int 1 when parties were written, else 0.
+	 */
+	private function carryJoin(array $join): int {
+		$document = [trim((string)($join['case'] ?? '')), trim((string)($join['informatieobject'] ?? ''))];
+		if (in_array('', $document, true) === true) {
+			return 0;
+		}
+
+		try {
+			$mail = $this->provenance->mailOf(caseId: $document[0], documentId: $document[1]);
+			if (($mail['known'] ?? false) === true && $this->mailParties->record(document: $document, mail: $mail) > 0) {
+				return 1;
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq mail parties: document ' . $document[1] . ' could not be carried: ' . $e->getMessage(),
+				['app' => AppIdentity::APP_ID],
+			);
+		}
+
+		return 0;
+	}//end carryJoin()
 }//end class

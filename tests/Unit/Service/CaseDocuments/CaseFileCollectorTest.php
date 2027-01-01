@@ -210,7 +210,7 @@ class CaseFileCollectorTest extends TestCase {
 		$parties = $this->createMock(MailPartyRecords::class);
 		$parties->expects(self::once())
 			->method('record')
-			->with(self::CASE_ID, 'record-1', ['unreadable' => true])
+			->with([self::CASE_ID, 'record-1'], ['unreadable' => true])
 			->willReturn(1);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn(false);

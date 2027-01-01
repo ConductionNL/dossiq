@@ -48,6 +48,8 @@ class MailPartyRecordsTest extends TestCase {
 
 			public bool $failSave = false;
 
+			public int $failAt = -1;
+
 			/**
 			 * @param string               $register The register slug.
 			 * @param string               $schema   The schema slug.
@@ -69,7 +71,7 @@ class MailPartyRecordsTest extends TestCase {
 			 * @return array<string, mixed>
 			 */
 			public function saveObject(array $object, ObjectSaveOptions $options): array {
-				if ($this->failSave === true) {
+				if ($this->failSave === true || count($this->rows) === $this->failAt) {
 					throw new RuntimeException('register down');
 				}
 
@@ -111,8 +113,8 @@ class MailPartyRecordsTest extends TestCase {
 			'password' => 'geheim',
 		];
 
-		self::assertSame(3, $this->records()->record(caseId: 'case-1', documentId: 'doc-1', mail: $mail));
-		self::assertSame(0, $this->records()->record(caseId: 'case-1', documentId: 'doc-1', mail: $mail));
+		self::assertSame(3, $this->records()->record(document: ['case-1', 'doc-1'], mail: $mail));
+		self::assertSame(0, $this->records()->record(document: ['case-1', 'doc-1'], mail: $mail));
 
 		$date = 'Wed, 13 Mar 2024 09:00:00 +0100';
 		self::assertSame(
@@ -131,7 +133,7 @@ class MailPartyRecordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableMailIsOneMark(): void {
-		self::assertSame(1, $this->records()->record(caseId: 'case-1', documentId: 'doc-2', mail: ['unreadable' => true, 'from' => 'x@y']));
+		self::assertSame(1, $this->records()->record(document: ['case-1', 'doc-2'], mail: ['unreadable' => true, 'from' => 'x@y']));
 
 		self::assertSame(
 			[['case' => 'case-1', 'document' => 'doc-2', 'sentAt' => '', 'role' => 'unreadable', 'address' => '', 'domain' => '']],
@@ -145,12 +147,31 @@ class MailPartyRecordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsWrittenWhenItCannotBe(): void {
-		self::assertSame(0, $this->records(schema: '')->record(caseId: 'case-1', documentId: 'doc-1', mail: ['from' => 'a@b']));
-		self::assertSame(0, $this->records()->record(caseId: '', documentId: 'doc-1', mail: ['from' => 'a@b']));
-		self::assertSame(0, $this->records()->record(caseId: 'case-1', documentId: 'doc-1', mail: ['from' => '', 'to' => [' ']]));
+		self::assertSame(0, $this->records(schema: '')->record(document: ['case-1', 'doc-1'], mail: ['from' => 'a@b']));
+		self::assertSame(0, $this->records()->record(document: ['', 'doc-1'], mail: ['from' => 'a@b']));
+		self::assertSame(0, $this->records()->record(document: ['case-1', 'doc-1'], mail: ['from' => '', 'to' => [' ']]));
 
 		$this->objects->failSave = true;
-		self::assertSame(0, $this->records()->record(caseId: 'case-1', documentId: 'doc-1', mail: ['from' => 'a@b']));
+		self::assertSame(0, $this->records()->record(document: ['case-1', 'doc-1'], mail: ['from' => 'a@b']));
 		self::assertSame([], $this->objects->rows);
 	}//end testNothingIsWrittenWhenItCannotBe()
+
+	/**
+	 * A write that failed part-way is completed by the next call, without storing a party twice.
+	 *
+	 * @return void
+	 */
+	public function testAPartlyWrittenMailIsCompletedLater(): void {
+		$mail = ['from' => 'anna@gemeente.nl', 'to' => ['bob@example.org', 'carla@example.org']];
+		$this->objects->failAt = 1;
+		self::assertSame(0, $this->records()->record(document: ['case-1', 'doc-1'], mail: $mail));
+		self::assertCount(1, $this->objects->rows);
+
+		$this->objects->failAt = -1;
+		self::assertSame(2, $this->records()->record(document: ['case-1', 'doc-1'], mail: $mail));
+		self::assertSame(
+			['anna@gemeente.nl', 'bob@example.org', 'carla@example.org'],
+			array_column($this->objects->rows, 'address')
+		);
+	}//end testAPartlyWrittenMailIsCompletedLater()
 }//end class

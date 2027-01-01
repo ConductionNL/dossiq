@@ -53,86 +53,150 @@ class MailPartyRecords {
 	}//end __construct()
 
 	/**
-	 * Store the parties of one mail on a case, unless they are stored already.
+	 * Store the parties of one mail on a case that are not stored yet.
 	 *
-	 * @param string               $caseId     The case uuid.
-	 * @param string               $documentId The document record uuid of the mail.
-	 * @param array<string, mixed> $mail       The mail headers: from, to, cc, date, or unreadable.
+	 * A party already stored (same role and address) is skipped, so a write that
+	 * failed part-way is completed by the next call and nothing is stored twice.
 	 *
-	 * @return int How many party objects were written; 0 when they were there already or nothing could be written.
+	 * @param array{0: string, 1: string} $document The case uuid and the document record uuid of the mail.
+	 * @param array<string, mixed>        $mail     The mail headers: from, to, cc, date, or unreadable.
+	 *
+	 * @return int How many party objects were written; 0 when all were there already or nothing could be written.
 	 *
 	 * @spec openspec/changes/mail-parties-in-register/specs/woo-review-reports/spec.md#requirement-the-parties-of-collected-mail-are-register-objects-req-wrr-005
 	 */
-	public function record(string $caseId, string $documentId, array $mail): int {
-		$objectService = $this->settingsService->getObjectService();
-		$schema = $this->settingsService->getConfigValue(self::SCHEMA_KEY);
-		$register = $this->settingsService->getConfigValue('register');
-		if ($objectService === null || $schema === '' || $register === '' || $caseId === '' || $documentId === '') {
-			return 0;
-		}
-
-		$rows = self::rowsOf(caseId: $caseId, documentId: $documentId, mail: $mail);
-		if ($rows === []) {
+	public function record(array $document, array $mail): int {
+		$rows = self::rowsOf(document: $document, mail: $mail);
+		if ($rows === [] || in_array('', $document, true) === true) {
 			return 0;
 		}
 
 		try {
-			$existing = $this->searchObjectsAsArrays(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				filters: ['case' => $caseId, 'document' => $documentId, '_limit' => 1],
-			);
-			if ($existing !== []) {
+			$store = $this->store();
+			if ($store === null) {
 				return 0;
 			}
 
-			$target = new ObjectFindTarget(register: $register, schema: $schema);
-			foreach ($rows as $row) {
-				$objectService->saveObject(object: $row, options: new ObjectSaveOptions(target: $target));
-			}
+			return $this->saveMissing(store: $store, rows: $rows);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq: the parties of a mail could not be written to the register',
-				['app' => AppIdentity::APP_ID, 'case' => $caseId, 'document' => $documentId, 'exception' => $e->getMessage()]
-			);
-			return 0;
-		}//end try
-
-		return count($rows);
+			return $this->failed(document: $document, error: $e);
+		}
 	}//end record()
 
 	/**
-	 * The party objects of one mail: the sender, each recipient and each copied
-	 * address once, or a single unreadable mark.
+	 * Report a write that failed; nothing was completed.
 	 *
-	 * @param string               $caseId     The case uuid.
-	 * @param string               $documentId The document record uuid.
-	 * @param array<string, mixed> $mail       The mail headers.
+	 * @param array{0: string, 1: string} $document The case uuid and the document record uuid.
+	 * @param Throwable                   $error    What went wrong.
+	 *
+	 * @return int Always 0.
+	 */
+	private function failed(array $document, Throwable $error): int {
+		$this->logger->warning(
+			'Dossiq: the parties of a mail could not be written to the register',
+			['app' => AppIdentity::APP_ID, 'case' => $document[0], 'document' => $document[1], 'exception' => $error->getMessage()]
+		);
+
+		return 0;
+	}//end failed()
+
+	/**
+	 * Where the parties live, or null when OpenRegister or the schema is not configured.
+	 *
+	 * @return array{objectService: object, register: string, schema: string}|null
+	 */
+	private function store(): ?array {
+		$store = [
+			'objectService' => $this->settingsService->getObjectService(),
+			'register' => $this->settingsService->getConfigValue('register'),
+			'schema' => $this->settingsService->getConfigValue(self::SCHEMA_KEY),
+		];
+		if ($store['objectService'] === null || $store['register'] === '' || $store['schema'] === '') {
+			return null;
+		}
+
+		return $store;
+	}//end store()
+
+	/**
+	 * Save the rows whose role and address are not stored for this mail yet.
+	 *
+	 * @param array{objectService: object, register: string, schema: string} $store Where the parties live.
+	 * @param list<array<string, string>>                                     $rows  The parties of one mail.
+	 *
+	 * @return int How many rows were saved.
+	 */
+	private function saveMissing(array $store, array $rows): int {
+		$filters = ['case' => $rows[0]['case'], 'document' => $rows[0]['document'], '_limit' => 200];
+		$stored = array_map(self::keyOf(...), $this->searchStoreAsArrays(store: $store, filters: $filters));
+		$target = new ObjectFindTarget(register: $store['register'], schema: $store['schema']);
+		$saved = 0;
+		foreach ($rows as $row) {
+			if (in_array(self::keyOf(row: $row), $stored, true) === false) {
+				$store['objectService']->saveObject(object: $row, options: new ObjectSaveOptions(target: $target));
+				$saved++;
+			}
+		}
+
+		return $saved;
+	}//end saveMissing()
+
+	/**
+	 * What makes a party unique within one mail: its role and address.
+	 *
+	 * @param array<string, mixed> $row A party object.
+	 *
+	 * @return string The key.
+	 */
+	private static function keyOf(array $row): string {
+		return self::text(value: ($row['role'] ?? '')) . '|' . self::text(value: ($row['address'] ?? ''));
+	}//end keyOf()
+
+	/**
+	 * The party objects of one mail: the sender, each recipient and each copied
+	 * address once (an address both addressed and copied counts as a recipient), or a single unreadable mark.
+	 *
+	 * @param array{0: string, 1: string} $document The case uuid and the document record uuid.
+	 * @param array<string, mixed>        $mail     The mail headers.
 	 *
 	 * @return list<array<string, string>> The objects to store; [] when the mail names nobody.
 	 *
 	 * @spec openspec/changes/mail-parties-in-register/specs/woo-review-reports/spec.md#requirement-the-parties-of-collected-mail-are-register-objects-req-wrr-005
 	 */
-	public static function rowsOf(string $caseId, string $documentId, array $mail): array {
-		$base = ['case' => $caseId, 'document' => $documentId, 'sentAt' => self::text(value: ($mail['date'] ?? ''))];
-		if (($mail['unreadable'] ?? false) === true) {
-			return [$base + ['role' => 'unreadable', 'address' => '', 'domain' => '']];
-		}
-
+	public static function rowsOf(array $document, array $mail): array {
+		$base = ['case' => $document[0], 'document' => $document[1], 'sentAt' => self::text(value: ($mail['date'] ?? ''))];
 		$rows = [];
-		$recipients = self::addresses(value: ($mail['to'] ?? []));
-		// An address both addressed and copied is one recipient of this mail, so it is stored once.
-		$copied = array_values(array_diff(self::addresses(value: ($mail['cc'] ?? [])), $recipients));
-		$roles = ['sender' => self::addresses(value: ($mail['from'] ?? '')), 'recipient' => $recipients, 'copied' => $copied];
-		foreach ($roles as $role => $addresses) {
-			foreach ($addresses as $address) {
-				$rows[] = $base + ['role' => $role, 'address' => $address, 'domain' => self::domainOf(address: $address)];
-			}
+		foreach (self::partiesOf(mail: $mail) as [$role, $address]) {
+			$rows[] = $base + ['role' => $role, 'address' => $address, 'domain' => self::domainOf(address: $address)];
 		}
 
 		return $rows;
 	}//end rowsOf()
+
+	/**
+	 * The role and address of each party of a mail.
+	 *
+	 * @param array<string, mixed> $mail The mail headers.
+	 *
+	 * @return list<array{0: string, 1: string}> Role and address pairs.
+	 */
+	private static function partiesOf(array $mail): array {
+		if (($mail['unreadable'] ?? false) === true) {
+			return [['unreadable', '']];
+		}
+
+		$recipients = self::addresses(value: ($mail['to'] ?? []));
+		// An address both addressed and copied is one recipient of this mail, so it is stored once.
+		$copied = array_values(array_diff(self::addresses(value: ($mail['cc'] ?? [])), $recipients));
+		$parties = [];
+		foreach (['sender' => self::addresses(value: ($mail['from'] ?? '')), 'recipient' => $recipients, 'copied' => $copied] as $role => $addresses) {
+			foreach ($addresses as $address) {
+				$parties[] = [$role, $address];
+			}
+		}
+
+		return $parties;
+	}//end partiesOf()
 
 	/**
 	 * The distinct non-empty addresses of a header value, in lower case.

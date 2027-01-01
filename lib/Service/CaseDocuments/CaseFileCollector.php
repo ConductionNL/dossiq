@@ -98,7 +98,7 @@ class CaseFileCollector implements CaseFileCollectorInterface {
 
 		$recordId = $this->saveProvenance(record: array_replace($record, ['provenance' => $provenance]), caseId: $caseId);
 		if ($recordId !== '' && is_array($provenance['mail'] ?? null) === true) {
-			$this->mailParties?->record(caseId: $caseId, documentId: $recordId, mail: $provenance['mail']);
+			$this->mailParties?->record(document: [$caseId, $recordId], mail: $provenance['mail']);
 		}
 
 		return $recordId;
