@@ -1,0 +1,14 @@
+{
+  "change": "workflow-api-scenarios-match-routes",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 11263,
+  "feature_branch": "feature/11263/workflow-api-scenarios-match-routes",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "Read the two controllers and their tests", "status": "done"},
+    {"id": 2, "title": "Spec delta rewriting the four scenarios", "status": "done"},
+    {"id": 3, "title": "Unit tests and excludes, mutation check", "status": "done"}
+  ]
+}
