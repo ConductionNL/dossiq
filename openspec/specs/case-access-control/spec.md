@@ -487,6 +487,7 @@ The case page SHALL let its handler grant a user or group access to that case on
 Rows: `13.3` (dossiq matrix).
 
 #### Scenario: A grant is withdrawn
+@e2e exclude covered in part by tests/Unit/Service/Access/ObjectReadGrantsTest.php::testAFormerReaderIsRevokedAndAGroupOrInheritedGrantIsLeftAlone (phpunit): a user who is no longer a reader has their own grant on the record revoked, and group and inherited grants stay. That OpenRegister then refuses jan's next read is not asserted
 - **GIVEN** a case shared with the user jan
 - **WHEN** the handler withdraws the grant
 - **THEN** jan's next read of the case is refused
