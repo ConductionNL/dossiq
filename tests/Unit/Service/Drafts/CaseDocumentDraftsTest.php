@@ -38,13 +38,14 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Drafts\CaseDocumentDrafts::class)]
 #[UsesClass(\OCA\Dossiq\Service\Drafts\CaseDraftData::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
@@ -199,6 +200,7 @@ class CaseDocumentDraftsTest extends TestCase {
 
 		self::assertSame('drafted', $this->drafts->draft(caseId: self::CASE_ID, purpose: 'inventory')['status']);
 		self::assertSame('woo-inventarislijst', ($this->request?->getRequest() ?? [])['templateSlug']);
+		self::assertSame(expected: self::CASE_ID, actual: $this->filed[0]['caseId'], message: 'the inventory is filed on the case');
 	}//end testTheInventoryIsDraftedFromItsOwnTemplate()
 
 	/**

@@ -14,7 +14,7 @@ Initialises per-tenant quotas from tier templates and applies tier changes withi
 The system SHALL initialise per-tenant quotas from tier templates and apply tier changes within one minute.
 
 #### Scenario: Quotas initialised by tier
-@e2e exclude partly covered by tests/Unit/Service/TenantQuotaServiceTest.php::testEveryTierCarriesItsLimitsAndEnforcementModes (phpunit): it pins the shipped tier table, which counts storage in megabytes (10240 and 102400) and blocks active users on basic and standard, so the storage_gb and warn wording below is out of date; the rows written by initialize() and the first day of next month for resetAt are not driven
+@e2e exclude covered in part by tests/Unit/Service/TenantQuotaServiceTest.php::testEveryTierCarriesItsLimitsAndEnforcementModes (phpunit): it pins the shipped tier table, which counts storage in megabytes (10240 and 102400) and blocks active users on basic and standard, so the storage_gb and warn wording below is out of date; the rows initialize() writes are driven by tests/Unit/Service/TenantQuotaWritePathsTest.php::testSeedingATierPutsEachLimitInExactlyOnePlace and ::testEveryQuotaTypeStillGetsARowIncludingTheMappedTwo, and the zero usage and the first day of next month for resetAt by ::testASeededQuotaStartsAtZeroAndResetsOnTheFirstOfNextMonth
 
 - **GIVEN** a tenant with tier="basic" is activated
 - **WHEN** `TenantQuotaService.initialize(tenantId)` runs
@@ -85,11 +85,13 @@ The user limit SHALL be OpenRegister's organisation `userQuota` and the storage 
 
 #### Scenario: The user limit set on the organisation refuses the next user
 
+@e2e exclude covered in part by tests/Unit/Service/QuotaGateUserLimitTest.php::testTheSixthUserIsRefusedNamingFiveUsers, ::testANewTenantUserConsumesTheActiveUsersQuota and ::testTheFifthUserFitsAndAWarningQuotaNeverRefuses (phpunit): with 5 of 5 users counted and the quota blocking, the gate refuses the next tenant user with "5 users" in its message, and the fifth user still fits; the create route that asks the gate is not run here
+
 - **GIVEN** an organisation whose `userQuota` is 5, with an `active_users` quota enforced as `block` and 5 users counted
 - **WHEN** an administrator adds a sixth user to the tenant
 - **THEN** the create SHALL be refused naming "5 users", the number the quota card shows
 
-@e2e exclude covered by tests/Unit/Service/QuotaGateUserLimitTest.php::testTheSixthUserPastAFiveUserLimitIsRefusedNamingFiveUsers (phpunit)
+@e2e exclude covered by tests/Unit/Service/QuotaGateUserLimitTest.php::testTheSixthUserIsRefusedNamingFiveUsers (phpunit)
 
 #### Scenario: An upload past the storage limit is refused
 @e2e exclude covered by tests/Unit/Service/CaseDocuments/DossierUploadQuotaTest.php::testAnUploadPastTheStorageLimitIsRefusedAndNothingIsStored (phpunit)

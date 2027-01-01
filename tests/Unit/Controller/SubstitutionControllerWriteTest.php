@@ -28,6 +28,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -38,7 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 #[CoversClass(\OCA\Dossiq\Controller\SubstitutionController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SubstitutionControllerWriteTest extends TestCase {

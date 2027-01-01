@@ -39,6 +39,7 @@ use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -163,7 +164,7 @@ final class BrcStore {
 #[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDecisionDeletion::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\StoreFailureAnswer::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
-#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\BioRequest::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\BrcHelperFactory::class)]

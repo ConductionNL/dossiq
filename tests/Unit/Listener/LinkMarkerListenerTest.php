@@ -30,13 +30,14 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\LinkMarkerRule::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\LinkMarkerRuleReader::class)]
 class LinkMarkerListenerTest extends TestCase {

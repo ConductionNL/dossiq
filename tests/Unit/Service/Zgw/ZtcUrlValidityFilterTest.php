@@ -20,11 +20,11 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter::class)]
-#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 class ZtcUrlValidityFilterTest extends TestCase {
 
 	private const CURRENT = '11111111-1111-4111-8111-111111111111';

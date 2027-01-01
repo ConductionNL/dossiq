@@ -20,10 +20,10 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\AnswersRegisterUnavailable;
 use OCP\AppFramework\Http;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Controller\Support\AnswersRegisterUnavailable::class)]
+#[CoversTrait(\OCA\Dossiq\Controller\Support\AnswersRegisterUnavailable::class)]
 class AnswersRegisterUnavailableTest extends TestCase {
 
 	public function testAnswer(): void {

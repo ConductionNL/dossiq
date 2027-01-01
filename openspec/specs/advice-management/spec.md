@@ -45,6 +45,7 @@ The system SHALL store advice requests as `adviceRequestRecord` objects in OpenR
 **Schema.org**: schema:AskAction (request), schema:InformAction (response)
 
 #### Scenario: Create internal advice request
+@e2e exclude covered in part by tests/Unit/Service/Advice/AdviceTaskStoreTest.php::testAnInternalAdviceRequestIsAnAssignedAdviceTask (phpunit): an internal advice request is filed as an advice task on the case, assigned to the adviseur, due on the deadline and requested by the handler. Spec drift: the advice is a task, not an `adviceRequestRecord`, and its title is the subject, not "Advies uitbrengen voor [case identifier]"; the timeline entry is not asserted
 
 - **WHEN** the behandelaar clicks "Advies aanvragen" on a case and selects an internal adviseur (e.g., welstandscommissie)
 - **THEN** the system SHALL create an `adviceRequestRecord` with: case (reference), adviseur (user UID), type="intern", onderwerp (string), deadline (date), status="aangevraagd", requestedAt (datetime)
@@ -52,6 +53,7 @@ The system SHALL store advice requests as `adviceRequestRecord` objects in OpenR
 - **THEN** the case timeline SHALL record: "Advies aangevraagd bij [adviseur]"
 
 #### Scenario: Create external advice request
+@e2e exclude covered in part by tests/Unit/Service/Advice/AdviceTaskStoreTest.php::testAnExternalAdvisorIsNotTheAssignee (phpunit): an external advisor is filed as an external party on the advice task, never its assignee; tests/Unit/Service/Advice/AdviceTimerTest.php::testAnOpenRequestIsArmedOnTheJobsDays shows the reminder armed on the day the setting names before the deadline (3 by default) and the request expiring the day after it. The escalation notification to the handler and the team leader is not asserted
 
 - **WHEN** the behandelaar requests advice from an external party (e.g., Veiligheidsregio)
 - **THEN** the system SHALL create an `adviceRequestRecord` with type="extern" and the external organization name as adviseur
@@ -59,6 +61,7 @@ The system SHALL store advice requests as `adviceRequestRecord` objects in OpenR
 - **THEN** overdue advice SHALL trigger an escalation notification to behandelaar and teamleider
 
 #### Scenario: Receive and process advice
+@e2e exclude covered in part by tests/Unit/Service/AdviceServiceAuthorizationTest.php::testReceivingAdviceWritesTheStatusTheMomentAndTheDocument (phpunit): receiving advice writes the `received` status, the moment it arrived and the advice document onto the request. Not asserted: the handler notification "Advies ontvangen voor [case identifier]" and the case document link; the status is `received` in the rows, not `ontvangen`
 
 - **WHEN** the adviseur uploads an advies document and marks the request as completed
 - **THEN** the adviceRequestRecord status SHALL change to "ontvangen" and receivedAt SHALL be set
@@ -104,6 +107,8 @@ The system SHALL provide a form for creating advice requests from the case dashb
 - **THEN** the form SHALL validate that adviseur and deadline are filled before submission
 
 #### Scenario: Advice guard on workflow transition
+
+@e2e exclude covered in part by tests/Unit/Service/AdviceServiceCaseReadTest.php::testTheGuardReadsTheRows (phpunit): `AdviceService::applyWorkflowGuard` returns the case's requested advice and leaves out an advice that was received, so a transition guard can block while any is outstanding. Spec drift, not built: the guard returns the pending records, and no code builds the violation message "[adviseur]: advies verwacht voor [deadline]"; the status the spec calls `aangevraagd` is `requested` in the rows
 
 - **WHEN** a workflow transition has a guard requiring "all advice received"
 - **THEN** the transition SHALL be blocked if any adviceRequestRecord has status "aangevraagd"

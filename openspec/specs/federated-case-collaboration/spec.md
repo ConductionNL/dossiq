@@ -45,7 +45,7 @@ SHALL name what crosses as `["data"]`: the snapshot's fields and document refere
 Dossiq SHALL register no cloud federation provider of its own.
 
 #### Scenario: a case summary is shared
-
+@e2e exclude covered by tests/Unit/Service/Sharing/FederatedCaseShareServiceTest.php::testCreateRecordsMintsAndActivates and tests/Unit/Settings/CaseShareFederatableDeclarationTest.php::testOnlyTheSnapshotIsFederatable (phpunit)
 - **GIVEN** a handler shares a case summary with `bob@partner.example`
 - **WHEN** dossiq asks OpenRegister for the outgoing share
 - **THEN** the share points at the `caseFederatedShare` snapshot with `permissions: read` and `crosses: ["data"]`, and
@@ -95,6 +95,7 @@ Dossiq SHALL revoke a federated case share by setting the underlying OpenRegiste
 Unlike `canUserAccessCase()` (which fails open when OpenRegister is unavailable, since there is nothing to protect on a same-instance-only setup), every federated-sharing, federated-activity and federated-transfer method SHALL fail closed — return an explicit error and perform no write — when OpenRegister or its federation classes (`FederationShareService`, `FederatedShareMapper`) are unavailable.
 
 #### Scenario: Federated share creation refuses to proceed without the OR federation leaf
+@e2e exclude covered by tests/Unit/Service/Sharing/FederatedCaseShareServiceTest.php::testCreateRefusesBeforeReading (phpunit)
 
 - **GIVEN** OpenRegister is not installed, or an older OpenRegister without the federation classes is installed
 - **WHEN** a handler attempts to create a federated case share

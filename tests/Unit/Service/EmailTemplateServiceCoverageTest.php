@@ -116,6 +116,29 @@ class EmailTemplateServiceCoverageTest extends TestCase {
 	}//end testFailedDeactivationIsLoggedAndNewVersionSaved()
 
 	/**
+	 * An update keeps the old version with its content and saves a new version one higher.
+	 *
+	 * @return void
+	 */
+	public function testUpdateKeepsTheOldVersionAndSavesTheNextOne(): void {
+		$old = ['id' => 'tpl-1', 'caseType' => 'ct', 'name' => 'Ontvangstbevestiging', 'subject' => 'S', 'body' => 'Oud', 'version' => 1, 'isActive' => true];
+		$this->repository->method('findTemplate')->willReturn($old);
+		$saved = [];
+		$this->repository->method('saveTemplate')->willReturnCallback(
+			static function (array $payload) use (&$saved): array {
+				$saved[] = $payload;
+				return $payload + ['id' => 'tpl-' . count($saved)];
+			}
+		);
+
+		$this->service->updateTemplate(templateId: 'tpl-1', data: ['body' => 'Nieuw']);
+
+		$this->assertCount(2, $saved);
+		$this->assertSame(['tpl-1', 'Oud', 1, false], [$saved[0]['id'], $saved[0]['body'], $saved[0]['version'], $saved[0]['isActive']]);
+		$this->assertSame(['Nieuw', 2, true, 'tpl-1'], [$saved[1]['body'], $saved[1]['version'], $saved[1]['isActive'], $saved[1]['previousVersion']]);
+	}//end testUpdateKeepsTheOldVersionAndSavesTheNextOne()
+
+	/**
 	 * Listing answers the repository's active templates for the case type.
 	 *
 	 * @return void
@@ -157,4 +180,24 @@ class EmailTemplateServiceCoverageTest extends TestCase {
 		$this->assertSame('Beste {{ onbekend }}, jan', $draft['body']);
 		$this->assertSame(['onbekend'], $draft['unresolved']);
 	}//end testUnknownPlaceholderStaysAndIsReportedOnce()
+
+	/**
+	 * A template stored with the old placeholder name renders the assignee and leaves no placeholder behind.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 *
+	 * @return void
+	 */
+	public function testATemplateStoredBeforeTheRenameRendersWithNoPlaceholderLeft(): void {
+		$this->repository->method('findTemplate')->willReturn(
+			['subject' => 'Zaak {{zaakNummer}}', 'body' => 'Uw behandelaar is {{behandelaar}}.']
+		);
+		$this->repository->method('findCase')->willReturn(['identifier' => 'Z-7', 'assignee' => 'jan']);
+
+		$draft = $this->service->prefillDraft(caseId: 'c1', templateId: 'tpl-1');
+
+		$this->assertSame('Uw behandelaar is jan.', $draft['body']);
+		$this->assertStringNotContainsString('{{', $draft['subject'] . $draft['body']);
+		$this->assertSame([], $draft['unresolved']);
+	}//end testATemplateStoredBeforeTheRenameRendersWithNoPlaceholderLeft()
 }//end class

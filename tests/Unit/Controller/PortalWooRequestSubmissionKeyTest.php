@@ -114,6 +114,8 @@ class PortalWooRequestSubmissionKeyTest extends TestCase {
 	 * The second send with the same key gets the first case back, and no second case is made.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 */
 	public function testASecondSendWithTheSameKeyGetsTheFirstCase(): void {
 		$this->intake->expects(self::once())->method('start')

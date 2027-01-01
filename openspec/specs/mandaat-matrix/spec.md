@@ -164,7 +164,7 @@ The `EscalatieApprovalService` SHALL allow the resolved mandaathouder to approve
 decision and logging usage) or reject (cancelling) an open escalation, recording the outcome.
 
 #### Scenario: Approval executes the decision and logs usage
-
+@e2e exclude covered in part by tests/Unit/Service/Mandate/MandateDecisionsTest.php::testApprovalByAHolderCompletesTheTask and ::testAnApproverWithoutTheMandateChangesNothing and tests/Unit/Listener/MandateDecisionUseListenerTest.php::testAnApprovedMandateDecisionRecordsTheUse (phpunit): the approver's mandate is checked again before anything happens, a holder's approval completes the escalated decision task as approved, and the completed approval records the use attributed to the approver. Spec drift: nothing notifies the original initiator
 - GIVEN an open escalation routed to Hoofd VV for a €250.000 vergunning
 - WHEN the mandaathouder calls approve via `POST /api/mandate/escalatie/{id}/approve`
 - THEN the service SHALL re-check that the approver holds the mandate
@@ -281,6 +281,7 @@ REMOVED/UNCHANGED diff against the prior mandateringsbesluit.
 On approval the import SHALL activate the new besluit and supersede the prior one.
 
 #### Scenario: Approval activates the new besluit and vervalt the prior
+@e2e exclude covered in part by tests/Unit/Service/MandaatMatrixScenariosTest.php::testApprovingAnImportActivatesTheNewBesluitAndLapsesThePriorOne and tests/Unit/Service/MandateApprovalScenarioTest.php::testApprovalAdoptsTheNewDecisionWithEveryMandateAndLapsesThePrior (phpunit): the new decision becomes determined, every one of its mandates becomes active, the prior decision with the same number lapses with an expiry date, and a decision under another number is left alone. Spec drift: the code names the states determined and lapsed, and sets the prior decision's expiry to the moment of approval (which is the new decision's in-force date only when it declares none of its own), not the day before the new decision takes effect
 
 - GIVEN a concept MandateringsBesluit with concept Mandaat records and a prior active besluit
 - WHEN the user calls `POST /api/mandate/import/{importId}/approve`
@@ -533,6 +534,7 @@ Every new public service method SHALL carry an `@spec` tag, and admin documentat
 the mandate-matrix operations.
 
 #### Scenario: @spec tags present on new services
+@e2e exclude covered by tests/Unit/Service/MandaatServicesSpecTagsTest.php::testTheClassCarriesAFileLevelSpec and testEveryPublicMethodLinksToTheSpec (phpunit)
 
 - GIVEN the new mandate-matrix service classes
 - WHEN they are inspected
@@ -540,6 +542,7 @@ the mandate-matrix operations.
   relevant requirement via an `@spec` tag
 
 #### Scenario: Admin guide documents import and role management
+@e2e exclude covered by tests/Unit/Documentation/MandateMatrixAdminGuideTest.php::testTheGuideDescribesTheDecideskImport, testTheGuideDescribesTheRoleHierarchy, testTheGuideDescribesAssigningAWaarnemer and testTheGuideCoversMissingRolesAndValidationErrors (phpunit)
 
 - GIVEN the admin documentation
 - WHEN it is reviewed

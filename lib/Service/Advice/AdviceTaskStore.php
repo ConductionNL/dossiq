@@ -123,7 +123,7 @@ class AdviceTaskStore {
 			'open' => ['available', null],
 			'received' => ['active', null],
 			'in_handling' => ['active', null],
-			'advice_uitgebracht' => ['done', 'received'],
+			'advice_given' => ['done', 'received'],
 			'closed' => ['done', 'received'],
 			'withdrawn' => ['cancelled', null],
 		],

@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -38,7 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryCommand::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionWriter::class)]
-#[UsesClass(\OCA\Dossiq\Service\Objection\ReadsPanelMembers::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Objection\ReadsPanelMembers::class)]
 class AdvisoryCommitteeServiceTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 

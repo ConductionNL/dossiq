@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -44,7 +45,7 @@ use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 #[CoversClass(\OCA\Dossiq\Listener\StoppingRuleGuard::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
-#[UsesClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
 #[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
 #[UsesClass(\OCA\Dossiq\Review\StoppingRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]

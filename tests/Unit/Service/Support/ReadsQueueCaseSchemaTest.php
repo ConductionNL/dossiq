@@ -14,13 +14,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReadsQueueCaseSchema;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The configured schema, trimmed, or case.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\Support\ReadsQueueCaseSchema::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\ReadsQueueCaseSchema::class)]
 final class ReadsQueueCaseSchemaTest extends TestCase {
 
 	/**

@@ -27,6 +27,7 @@ use OCA\Dossiq\Review\ReviewWrites;
 use OCA\Dossiq\Service\Access\CaseReviewerAccess;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +42,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\Dossiq\Review\ReviewWrites::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
-#[UsesClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
 #[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
 #[UsesClass(\OCA\Dossiq\Review\PagesSeen::class)]
 #[UsesClass(\OCA\Dossiq\Review\ReviewDepth::class)]

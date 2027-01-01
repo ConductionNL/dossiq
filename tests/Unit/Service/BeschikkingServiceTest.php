@@ -77,6 +77,7 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -243,9 +244,7 @@ class FakeObjectService {
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionMoves::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
-#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder::class)]
@@ -654,6 +653,29 @@ class BeschikkingServiceTest extends TestCase {
 		self::assertSame('B-' . $year . '-000001', $this->objects->store['beschikking'][$first['id']]['reference'], 'The number is stored, not only answered.');
 		self::assertArrayNotHasKey('supersedes', $first, 'A first beschikking points at nothing.');
 	}//end testComposeWritesTheNextRunningNumber()
+
+	/**
+	 * A beschikking composed without its motivering or its addressee comes back marked, and one with both comes back unmarked.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-missing-required-fields-are-marked-and-block-progression
+	 *
+	 * @return void
+	 */
+	public function testAFieldTheHandlerMustStillFillIsMarkedRequired(): void {
+		$empty = $this->service->compose('zaak-2026-wmo-2', 'tpl-wmo-v1', ['decisionType' => 'toekenning', 'addressee' => ['type' => 'burger']]);
+
+		self::assertTrue(condition: $empty['motivering_required']);
+		self::assertTrue(condition: $empty['geadresseerde_required']);
+
+		$filled = $this->service->compose(
+			'zaak-2026-wmo-3',
+			'tpl-wmo-v1',
+			['decisionType' => 'toekenning', 'addressee' => ['type' => 'burger', 'name' => 'M. Jansen'], 'rationale' => 'Toegekend op basis van onderzoek.']
+		);
+
+		self::assertArrayNotHasKey(key: 'motivering_required', array: $filled);
+		self::assertArrayNotHasKey(key: 'geadresseerde_required', array: $filled);
+	}//end testAFieldTheHandlerMustStillFillIsMarkedRequired()
 
 	/**
 	 * What compose() and a successor write fits the real `beschikking` schema, pointer included.

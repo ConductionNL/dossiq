@@ -40,11 +40,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Session\SessionService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Support\OpensInTheInitialState::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\OpensInTheInitialState::class)]
 #[UsesClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
 #[UsesClass(\OCA\Dossiq\Service\Session\SessionFollowUps::class)]
 #[UsesClass(\OCA\Dossiq\Service\Session\SessionDefinitionReader::class)]

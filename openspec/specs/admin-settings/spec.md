@@ -1289,6 +1289,7 @@ still be refused with 400.
 - **THEN** the answer is 200
 
 #### Scenario: Any other colon
+@e2e exclude covered by tests/Unit/Controller/PreferencesControllerTest.php::testAColonOutsideThePageViewPrefixIsRefused (phpunit)
 - **WHEN** a caller reads `other:key` or `cn_page_view:a:b`
 - **THEN** the answer is 400 and nothing is read
 
@@ -1370,6 +1371,7 @@ The VTH settings' fee table SHALL show each shillinq fee rule by its name (its t
 regulation and article, and its calculation in words.
 
 #### Scenario: Building costs
+@e2e exclude covered by tests/vitest/feeRules.spec.js ('reads the building costs rule as its Dutch row') (vitest)
 
 - **GIVEN** a rule "Bouwen, per euro bouwkosten", percentage 2.35 of `bouwkosten`, minimum 125, Legesverordening 2026 2.3.1
 - **THEN** the row reads "Bouwen, per euro bouwkosten", "Legesverordening 2026, 2.3.1", "2,35 % van de bouwkosten, minimaal € 125,00"

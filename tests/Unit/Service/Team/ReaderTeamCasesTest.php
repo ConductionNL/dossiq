@@ -31,6 +31,7 @@ use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -41,7 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Service\Team\ReaderTeamCases::class)]
 #[UsesClass(\OCA\Dossiq\Service\Team\PrimaryTeamService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Team\RoleTree::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\ConfigurationImport::class)]

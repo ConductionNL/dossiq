@@ -80,6 +80,7 @@ The system SHALL define a `BerichtenboxAdapterInterface` with one method, `sendM
 - AND an integrator SHALL be able to substitute a real adapter WITHOUT editing dossiq
 
 #### Scenario: No adapter configured binds the integriq adapter, which refuses
+@e2e exclude covered by tests/Unit/AppInfo/AdapterHonestyTest.php::testTheRegistrarBindsBothSeams, tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testWithNoIntegriqTheSendIsRefusedAndNothingIsDispatched and tests/Unit/Settings/ConnectionsDeclarationTest.php::testMockBackedSeamsNameTheirMockAsSimulated (phpunit): with `berichtenbox_adapter` empty the registrar binds IntegriqAdapter and not the mock, that adapter refuses by name when it cannot send, and the Berichtenbox row does not count an empty value as simulated
 
 - WHEN `berichtenbox_adapter` is empty
 - THEN the seam SHALL bind `IntegriqAdapter`, which dispatches integriq's send event and refuses with a named reason when it cannot send
@@ -115,6 +116,7 @@ returns the reference integriq answers with, selectable through the existing
 protocol, no credentials and no provider choice.
 
 #### Scenario: A sent message carries integriq's reference
+@e2e exclude covered in part by tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testATrackedMessageIdIsRecordedAsSent and ::testTheWholeEnvelopeReachesIntegriq (phpunit): the send event is dispatched with the recipient, subject, body and attachment, and the reference integriq answers with comes back unchanged as the message id with status sent. Not asserted there: that BerichtenboxService stores that reference on the case's message record
 
 - **GIVEN** integriq is installed with its digital post seam available
 - **AND** `berichtenbox_adapter` selects the integriq adapter
@@ -140,6 +142,7 @@ being notified without anyone noticing.
 - **AND** no message SHALL be recorded as sent
 
 #### Scenario: An unavailable seam is refused, not mocked
+@e2e exclude covered by tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testIntegriqWithoutTheSeamIsRefusedAndNothingIsDispatched (phpunit)
 
 - **GIVEN** integriq is installed and reports its digital post seam unavailable
 - **WHEN** a handler sends a message
@@ -271,6 +274,7 @@ Sent and delivered SHALL be told apart on the case, because a letter in
 flight and a letter received are different answers to what a citizen knows.
 
 #### Scenario: A failed delivery is shown as failed
+@e2e exclude covered by tests/Unit/Service/BerichtenboxDeliveryStatusTest.php::testAFailedStatusIsStoredAsFailed (phpunit)
 
 - **GIVEN** a message recorded as sent
 - **WHEN** integriq reports its status as failed

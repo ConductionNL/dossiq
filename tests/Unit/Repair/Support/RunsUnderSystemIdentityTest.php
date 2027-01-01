@@ -14,10 +14,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 
 use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
+#[CoversTrait(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
 class RunsUnderSystemIdentityTest extends TestCase {
 
 	private function host(): object {

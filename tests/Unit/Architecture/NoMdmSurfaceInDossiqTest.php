@@ -47,7 +47,7 @@ final class NoMdmSurfaceInDossiqTest extends TestCase {
 		$fragments = glob($root . '/src/manifest.d/*.json');
 		self::assertIsArray(actual: $fragments);
 		$manifests = array_merge([$root . '/src/manifest.json'], $fragments);
-		self::assertGreaterThan(expected: 1, actual: count($manifests));
+		self::assertGreaterThan(minimum: 1, actual: count($manifests));
 
 		$names = [];
 		foreach ($manifests as $manifest) {
@@ -63,7 +63,7 @@ final class NoMdmSurfaceInDossiqTest extends TestCase {
 			}
 		}
 
-		self::assertGreaterThan(expected: 10, actual: count($names));
+		self::assertGreaterThan(minimum: 10, actual: count($names));
 		self::assertSame(expected: [], actual: array_values(array_filter($names, static fn (string $name): bool => preg_match(self::MDM, $name) === 1)));
 
 		$routes = (string)file_get_contents($root . '/appinfo/routes.php');

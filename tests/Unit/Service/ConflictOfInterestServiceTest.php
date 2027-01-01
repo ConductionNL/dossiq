@@ -76,6 +76,28 @@ class ConflictOfInterestServiceTest extends TestCase {
 	}//end testNoConflictWithoutApplicantIdentity()
 
 	/**
+	 * A case whose initiator is not a natural person has no applicant BSN: no conflict, and the case worker is never looked up.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/authz-bypass-fixes/spec.md#scenario-a-case-with-no-natural-person-applicant-has-no-conflict
+	 */
+	public function testACaseWithAnOrganisationAsInitiatorHasNoConflictAndLooksUpNobody(): void {
+		$resolver = $this->createMock(type: MedewerkerIdentityResolverInterface::class);
+		$resolver->expects(self::never())->method(constraint: 'bsnFor');
+
+		$svc = new ConflictOfInterestService(
+			logger: $this->createMock(type: LoggerInterface::class),
+			relationReader: null,
+			identityResolver: $resolver,
+		);
+
+		$r = $svc->checkConflict(userId: 'alice', caseId: 'Z/2026/2', caseProperties: ['initiatorType' => 'organisation']);
+
+		self::assertSame(expected: ['conflict' => false], actual: $r);
+	}//end testACaseWithAnOrganisationAsInitiatorHasNoConflictAndLooksUpNobody()
+
+	/**
 	 * A genuine conflict is DETECTED — the worker is the applicant.
 	 *
 	 * @return void
@@ -194,6 +216,50 @@ class ConflictOfInterestServiceTest extends TestCase {
 
 		self::assertStringNotContainsString('123', json_encode($r));
 	}//end testNoRawBsnIsReturned()
+
+	/**
+	 * No raw BSN reaches a log record, on any path of the check.
+	 *
+	 * Runs the self, relationship-lookup-failed and relation-read-failed paths with
+	 * distinctive BSNs and collects every record every log level received.
+	 *
+	 * @return void
+	 */
+	public function testNoRawBsnIsLogged(): void {
+		$workerBsn = '111222333';
+		$applicantBsn = '444555666';
+		$records = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		foreach (['debug', 'info', 'notice', 'warning', 'error'] as $level) {
+			$logger->method($level)->willReturnCallback(
+				static function (string|\Stringable $message, array $context = []) use (&$records): void {
+					$records[] = (string)$message . json_encode($context);
+				}
+			);
+		}
+
+		$self = new ConflictOfInterestService($logger, null, $this->resolverFor($workerBsn));
+		$self->checkConflict('alice', 'Z/2026/20', ['applicantBsn' => $workerBsn]);
+
+		$failing = new ConflictOfInterestService($logger, null, $this->resolverFor($workerBsn));
+		$failing->setRelationshipLookup(
+			static function (): never {
+				throw new \RuntimeException('lookup down');
+			}
+		);
+		$failing->checkConflict('alice', 'Z/2026/21', ['applicantBsn' => $applicantBsn]);
+
+		$reader = $this->createMock(PersonRelationReader::class);
+		$reader->method('read')->willThrowException(new \RuntimeException('registry down'));
+		$unreadable = new ConflictOfInterestService($logger, $reader, $this->resolverFor($workerBsn));
+		$unreadable->checkConflict('alice', 'Z/2026/22', ['applicantBsn' => $applicantBsn]);
+
+		self::assertNotSame([], $records, 'the check logs something, so the scan below is not vacuous');
+		foreach ($records as $record) {
+			self::assertStringNotContainsString($workerBsn, $record);
+			self::assertStringNotContainsString($applicantBsn, $record);
+		}
+	}//end testNoRawBsnIsLogged()
 
 	/**
 	 * A relationship lookup detects a conflict.

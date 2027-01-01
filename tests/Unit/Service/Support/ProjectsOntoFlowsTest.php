@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
@@ -240,7 +240,7 @@ class PagingFlowService {
 	}//end save()
 }//end class
 
-#[CoversClass(\OCA\Dossiq\Service\Support\ProjectsOntoFlows::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\ProjectsOntoFlows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 class ProjectsOntoFlowsTest extends TestCase {
 

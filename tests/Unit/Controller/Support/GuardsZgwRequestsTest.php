@@ -16,7 +16,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -25,7 +25,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * The guard trait, through a minimal host class.
  */
-#[CoversClass(\OCA\Dossiq\Controller\Support\GuardsZgwRequests::class)]
+#[CoversTrait(\OCA\Dossiq\Controller\Support\GuardsZgwRequests::class)]
 final class GuardsZgwRequestsTest extends TestCase {
 
 	use StubsZgwServiceParts;

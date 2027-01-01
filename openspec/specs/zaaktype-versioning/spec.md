@@ -54,6 +54,8 @@ The system SHALL store the workflow template version reference on each case so t
 - **THEN** the case SHALL store `workflowVersion: 3` and a reference to the workflow template UUID + version
 - **AND** all status transitions and steps SHALL be computed from version 3
 
+@e2e exclude covered by tests/Unit/Listener/CaseFlowPinListenerTest.php::testANewCaseIsPinnedToTheDefinitionItResolvesTo (a new case stores workflowTemplate and workflowVersion of the definition it resolves to), tests/Unit/Service/WorkflowTemplateLoaderRegressionTest.php::testGetActiveTemplateUsesSearchObjectsWithSelfBlock (an unpinned case resolves to the case type's active template) and tests/Unit/Service/WorkflowTemplateLoaderVariantTest.php::testAPinnedCaseRunsItsOwnRouteAndNotTheDefault (a pinned case's transitions come from its own version) (phpunit); a listener and a loader with no screen of their own
+
 #### Scenario: Case with outdated workflow version
 
 - **WHEN** a case is bound to workflow version 2 but version 3 is now active

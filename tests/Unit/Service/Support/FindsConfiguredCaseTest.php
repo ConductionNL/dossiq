@@ -16,14 +16,14 @@ use OCA\Dossiq\Service\Support\FindsConfiguredCase;
 use OCA\Dossiq\Service\Support\ReadsConfiguredSource;
 use PHPUnit\Framework\TestCase;
 use stdClass;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The case and the configured source, with and without configuration.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\Support\FindsConfiguredCase::class)]
-#[CoversClass(\OCA\Dossiq\Service\Support\ReadsConfiguredSource::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\FindsConfiguredCase::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\ReadsConfiguredSource::class)]
 final class FindsConfiguredCaseTest extends TestCase {
 
 	/**

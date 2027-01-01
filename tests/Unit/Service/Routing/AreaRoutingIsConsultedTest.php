@@ -63,7 +63,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Routing\AreaRouting::class)]
 #[UsesClass(\OCA\Dossiq\Service\Routing\RoleDelegationResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Routing\RoleResolutionCache::class)]
-#[UsesClass(\OCA\Dossiq\Service\Routing\RoutingStrategyInterface::class)]
 #[UsesClass(\OCA\Dossiq\Service\Routing\StrategyRegistry::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\RoleResolverService::class)]

@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -96,7 +97,7 @@ interface AdviceObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceNotifier::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRepository::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRequestFiling::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
@@ -270,6 +271,35 @@ class AdviceServiceAuthorizationTest extends TestCase {
 
 		$this->assertSame('received', $result['status']);
 	}//end testAssignedAdviseurMayMarkAdviceReceived()
+
+	/**
+	 * Receiving advice writes the new status, the moment it arrived and the advice document onto the request.
+	 *
+	 * @spec openspec/specs/advice-management/spec.md
+	 *
+	 * @return void
+	 */
+	public function testReceivingAdviceWritesTheStatusTheMomentAndTheDocument(): void {
+		$this->signInAs('alice');
+		$this->stubFind();
+
+		$written = [];
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->willReturnCallback(
+				function (array $object) use (&$written): array {
+					$written = $object;
+					return ['id' => 'advice-1', 'status' => 'received'];
+				}
+			);
+
+		$this->service->transitionStatus('advice-1', 'received', ['adviceDocument' => 'file-42']);
+
+		$this->assertSame(expected: 'received', actual: $written['status']);
+		$this->assertNotEmpty($written['receivedAt'], 'the moment the advice arrived is stored');
+		$this->assertSame(expected: 'file-42', actual: $written['adviceDocument'], message: 'the advice document is linked to the request');
+		$this->assertSame(expected: 'Kapvergunning', actual: $written['subject'], message: 'the rest of the request is kept');
+	}//end testReceivingAdviceWritesTheStatusTheMomentAndTheDocument()
 
 	/**
 	 * Admins bypass per-object checks.

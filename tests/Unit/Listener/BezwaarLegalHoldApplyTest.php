@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -40,7 +41,7 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\Dossiq\Listener\CaseLegalHoldListener::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Support\OptionalService::class)]
 class BezwaarLegalHoldApplyTest extends TestCase {

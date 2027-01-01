@@ -50,7 +50,7 @@ class TenantRunbookNamesOnlyRealSignalsTest extends TestCase {
 	public function testTheRunbookNamesNoSignalNoCodeEmits(): void {
 		$text = file_get_contents(filename: self::RUNBOOK);
 		$this->assertIsString(actual: $text, message: 'the runbook must be readable, or this test proves nothing');
-		$this->assertGreaterThan(expected: 200, actual: strlen(string: $text));
+		$this->assertGreaterThan(minimum: 200, actual: strlen(string: $text));
 		$this->assertStringNotContainsString(needle: 'TENANT_SCHEMA_DELETED', haystack: $text);
 		$this->assertStringNotContainsString(needle: 'archiveAndDelete', haystack: $text);
 	}//end testTheRunbookNamesNoSignalNoCodeEmits()

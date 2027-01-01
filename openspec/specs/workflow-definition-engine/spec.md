@@ -21,6 +21,8 @@ All workflow definitions SHALL be stored as OpenRegister objects with schema val
 
 #### Scenario: Workflow template defines status lifecycle with steps and transitions
 
+@e2e exclude covered in part by tests/Unit/Service/Workflow/WorkflowDefinitionStepsStoredTest.php::testStepsAndTransitionsAreStoredInOrderAndReadBackIntact (a definition's ordered steps and transitions are stored and read back intact) (phpunit); the API route that serves it is not asserted here
+
 - GIVEN a workflow definition for zaaktype "Omgevingsvergunning"
 - WHEN the definition specifies three statuses: "Ontvangen", "In Behandeling", "Afgehandeld"
 - AND each status contains ordered process steps (e.g. Step 1: Check completeness, Step 2: Technical review)
@@ -69,7 +71,10 @@ Workflow templates MUST support versioning. Each zaaktype MAY have multiple work
 - AND "BT-2026-001" SHALL continue to use version 1
 - AND status transitions in "BT-2026-001" SHALL enforce version 1's guards and actions
 
+@e2e exclude covered by tests/Unit/Listener/CaseFlowPinListenerTest.php::testANewCaseIsPinnedToTheDefinitionItResolvesTo (a new case stores the workflowTemplate and workflowVersion of the definition that is active when it is created), tests/Unit/Listener/CaseFlowPinListenerTest.php::testAPinTheWriterGaveIsKept (a case that already carries a version is not re-pinned), tests/Unit/Service/WorkflowTemplateLoaderRegressionTest.php::testGetActiveTemplateUsesSearchObjectsWithSelfBlock (an unpinned case resolves to the case type's active template) and tests/Unit/Service/WorkflowTemplateLoaderVariantTest.php::testAPinnedCaseRunsItsOwnRouteAndNotTheDefault (a pinned case's transitions come from its own version, not the active one) (phpunit); a listener and a loader with no screen of their own
+
 #### Scenario: Draft and active versions coexist; only active version used for new cases
+@e2e exclude covered in part by tests/Unit/Service/CaseType/CaseTypeVersionChainTest.php::testTheCurrentVersionIsPublishedAndNotSuperseded and ::testTargetsAreThePublishedVersionsButItsOwn (phpunit): a draft beside a published version is never the current one and is never a version a case can move to, and the published version stays current until another one supersedes it; transitions on a running case and the publish step are not asserted here
 
 - GIVEN a workflow with version 1 (active, created 2026-02-01) and version 2 (draft, created 2026-03-15)
 - WHEN the admin views available workflows for a case type
@@ -81,6 +86,7 @@ Workflow templates MUST support versioning. Each zaaktype MAY have multiple work
 - AND "BT-2026-001" SHALL continue using version 1 (no impact on running case)
 
 #### Scenario: Workflow with validFrom/validUntil dates respects temporal validity
+@e2e exclude covered in part by tests/Unit/Service/CaseTypeLifecycleStateTest.php::testAVersionTakesNewCasesOnlyInsideItsWindow (phpunit): a version takes new cases from its validFrom to its validUntil day and not before or after, and the version before it takes them until the next one starts; that version 1 reverts to active after version 2 expires is not built, a closed version keeps its validUntil
 
 - GIVEN a workflow version 2 with validFrom: 2026-04-01, validUntil: 2026-06-30
 - WHEN the current date is 2026-03-15 (before validFrom)
@@ -329,6 +335,8 @@ The workflow engine SHALL provide REST endpoints for workflow CRUD, version mana
 
 #### Scenario: GET /api/workflows/{caseType} returns active workflow for case type
 
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowDefinitionServiceReadsTest.php::testTheActiveDefinitionIsThePublishedActiveVersion (the active definition is the published, active version of the case type, never a draft or a retired one) and tests/Unit/Controller/WorkflowDefinitionControllerLifecycleTest.php::testActiveAnswersTheDefinitionOrNotFound (200 with the definition, 404 when none) (phpunit); the route is served as GET /api/workflow-definitions/active/{caseTypeId}
+
 - GIVEN a case type "Omgevingsvergunning"
 - WHEN an admin calls `GET /api/workflows/omgevingsvergunning`
 - THEN the response SHALL include:
@@ -338,6 +346,8 @@ The workflow engine SHALL provide REST endpoints for workflow CRUD, version mana
 - AND the response SHALL contain the currently active version (where isActive=true)
 
 #### Scenario: POST /api/workflows/{caseType}/versions creates new draft version
+
+@e2e exclude covered in part by tests/Unit/Service/Workflow/WorkflowDefinitionServiceReadsTest.php::testANewDraftTakesTheNextVersionAndIsNeitherActiveNorPublished (a new draft takes the next version of its case type and is neither active nor published) (phpunit); the route and its HTTP status are not asserted here
 
 - GIVEN a request to `POST /api/workflows/omgevingsvergunning/versions`
 - WITH body: { title, description, steps: [...], transitions: [...] }

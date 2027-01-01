@@ -21,10 +21,10 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\ReadsKccBodies;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Controller\Support\ReadsKccBodies::class)]
+#[CoversTrait(\OCA\Dossiq\Controller\Support\ReadsKccBodies::class)]
 class ReadsKccBodiesTest extends TestCase {
 
 	public function testBodyAndRefusal(): void {
