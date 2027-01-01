@@ -53,6 +53,36 @@ class ExecutableContentCheckTest extends TestCase {
 		$this->assertSame(expected: $expected, actual: (new ExecutableContentCheck())->isExecutable(name: $name, leadingBytes: $bytes));
 	}//end testTheNameOrTheLeadingBytesDecide()
 
+	/**
+	 * A text file starting with "MZ" or "#!" stays; a blocked extension still goes.
+	 *
+	 * @return void
+	 */
+	public function testATextFileThatStartsLikeABinaryIsKept(): void {
+		$check = new ExecutableContentCheck();
+
+		$this->assertFalse(condition: $check->isExecutable(name: 'notes.txt', leadingBytes: 'MZ-2', mimeType: 'text/plain'));
+		$this->assertFalse(condition: $check->isExecutable(name: 'run.txt', leadingBytes: '#!/b', mimeType: 'TEXT/plain'));
+		$this->assertTrue(
+			condition: $check->isExecutable(name: 'report.pdf', leadingBytes: 'MZ' . "\x90\x00", mimeType: 'application/pdf')
+		);
+		$this->assertTrue(
+			condition: $check->isExecutable(name: 'deploy.sh', leadingBytes: 'echo', mimeType: 'text/x-shellscript')
+		);
+	}//end testATextFileThatStartsLikeABinaryIsKept()
+
+	/**
+	 * A stored text file is judged by its extension alone.
+	 *
+	 * @return void
+	 */
+	public function testAStoredTextFileIsJudgedByItsExtensionAlone(): void {
+		$check = new ExecutableContentCheck();
+
+		$this->assertFalse(condition: $check->isExecutableFile(file: $this->file(name: 'notes.txt', content: 'MZ-2024 meeting', mimeType: 'text/plain')));
+		$this->assertTrue(condition: $check->isExecutableFile(file: $this->file(name: 'report.pdf', content: 'MZ' . "\x90\x00", mimeType: 'application/pdf')));
+	}//end testAStoredTextFileIsJudgedByItsExtensionAlone()
+
 	public function testAnUploadIsReadFromItsTempPath(): void {
 		$path = tempnam(sys_get_temp_dir(), 'dossiq-exe');
 		file_put_contents($path, 'MZ rest of a PE header');
@@ -88,12 +118,14 @@ class ExecutableContentCheckTest extends TestCase {
 	 *
 	 * @param string $name The file name.
 	 * @param string $content The content.
+	 * @param string $mimeType The stored mime type.
 	 *
 	 * @return File The node.
 	 */
-	private function file(string $name, string $content): File {
+	private function file(string $name, string $content, string $mimeType = 'application/octet-stream'): File {
 		$node = $this->createMock(File::class);
 		$node->method('getName')->willReturn($name);
+		$node->method('getMimeType')->willReturn($mimeType);
 		$node->method('fopen')->willReturnCallback(
 			static function () use ($content) {
 				$stream = fopen('php://memory', 'r+');
