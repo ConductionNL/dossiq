@@ -464,6 +464,7 @@ and name come from the filinq template, not from the data. The `woo-besluit` and
 - **THEN** a besluit document and an inventory document SHALL be on the case, and the response SHALL say `drafted`
 
 #### Scenario: The wooDecision has the shape filinq checks
+@e2e exclude covered by tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testTheWooDecisionCarriesTheShapeFilinqChecks (phpunit: the decision data carries reference, subject, receivedAt, decisionDate, decisionKind and three documents with unique inventory numbers, assessments disclose, partially-disclose and withhold, and ground codes on the last two)
 - **GIVEN** a Woo case with one `openbaar`, one `deels_openbaar` and one `niet_openbaar` assessment, the last two with weigeringsgronden
 - **WHEN** dossiq builds the `wooDecision` for the draft request
 - **THEN** it SHALL carry `reference`, `subject`, `receivedAt`, `decisionDate`, `decisionKind` and three `documents` with unique `inventoryNumber`s, assessments `disclose`, `partially-disclose` and `withhold`, and non-empty `groundCodes` on the last two
