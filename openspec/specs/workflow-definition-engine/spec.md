@@ -21,6 +21,8 @@ All workflow definitions SHALL be stored as OpenRegister objects with schema val
 
 #### Scenario: Workflow template defines status lifecycle with steps and transitions
 
+@e2e exclude covered in part by tests/Unit/Service/Workflow/WorkflowDefinitionStepsStoredTest.php::testStepsAndTransitionsAreStoredInOrderAndReadBackIntact (a definition's ordered steps and transitions are stored and read back intact) (phpunit); the API route that serves it is not asserted here
+
 - GIVEN a workflow definition for zaaktype "Omgevingsvergunning"
 - WHEN the definition specifies three statuses: "Ontvangen", "In Behandeling", "Afgehandeld"
 - AND each status contains ordered process steps (e.g. Step 1: Check completeness, Step 2: Technical review)
