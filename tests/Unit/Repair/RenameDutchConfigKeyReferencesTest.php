@@ -135,4 +135,17 @@ final class RenameDutchConfigKeyReferencesTest extends TestCase {
 
 		$this->assertSame(['link_marker_rules' => 'not json', 'beroep_schema' => '12'], $this->stored);
 	}//end testAnUnreadableSettingKeepsTheOldKeys()
+
+	/**
+	 * An empty stored setting has nothing to rewrite, so the old keys still go.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptySettingDoesNotHoldBackTheOldKeys(): void {
+		$this->stored = ['link_marker_rules' => '', 'beroep_schema' => '12'];
+
+		$this->step()->run($this->createStub(IOutput::class));
+
+		$this->assertSame(['link_marker_rules' => ''], $this->stored);
+	}//end testAnEmptySettingDoesNotHoldBackTheOldKeys()
 }//end class

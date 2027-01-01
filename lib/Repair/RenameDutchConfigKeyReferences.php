@@ -145,7 +145,12 @@ class RenameDutchConfigKeyReferences implements IRepairStep {
 				return false;
 			}
 
-			$stored  = $this->appConfig->getValueString(AppIdentity::APP_ID, $setting, '');
+			$stored = $this->appConfig->getValueString(AppIdentity::APP_ID, $setting, '');
+			if (trim($stored) === '') {
+				// Stored but empty: nothing names an old key, so nothing holds the old keys back.
+				return false;
+			}
+
 			$decoded = json_decode($stored, true);
 			if (is_array($decoded) === false) {
 				$this->logger->warning('Dossiq: stored setting {setting} is not JSON; its schema references were not rewritten', ['setting' => $setting]);
