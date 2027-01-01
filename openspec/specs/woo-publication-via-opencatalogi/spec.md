@@ -401,6 +401,7 @@ The `decision` schema MUST declare `wooPublication`, `wooSummary`,
 keeps its publication id, url and status.
 
 #### Scenario: A publication id survives a read
+@e2e exclude covered by tests/Unit/Service/Publication/DecisionSchemaWooFieldsTest.php::testAPublicationIdSurvivesARead (phpunit: the shipped decision schema keeps wooPublication.publicationId and status when a row is read back)
 - **GIVEN** a Woo decision that was just published
 - **WHEN** any client reads the decision through OpenRegister's objects API
 - **THEN** the response MUST carry `wooPublication.publicationId` and
@@ -417,12 +418,14 @@ MUST set the schema's `depublicationDate`. Implements hydra `openspec/changes/wo
 paths MUST create a public, searchable publication".
 
 #### Scenario: A published decision has its category, period and documents
+@e2e exclude partly covered by tests/Unit/Service/Publication/OutcomePublisherTest.php::testThePayloadOfACaseWithAPeriod (phpunit: the payload carries publicationKind woo-besluit, wooCategory infocat014, the case reference and the requested period) and tests/Unit/Service/Publication/CatalogTransportTest.php::testBothPublicDocumentsAreFilesOnThePublication (both public documents are attached as files to the one publication). Not covered: the coordinator's publish action end to end.
 - **GIVEN** a decided Woo request case for the period 2025 with two public documents
 - **WHEN** the Woo coordinator publishes it
 - **THEN** the publication MUST carry `publicationKind` woo-besluit, `wooCategory` infocat014, the case uuid and the period
 - **AND** both documents MUST be files on the publication
 
 #### Scenario: A withdrawn decision stops being public
+@e2e exclude covered by tests/Unit/Service/Publication/CatalogTransportTest.php::testAWithdrawnDecisionIsDepublishedAtTheMomentOfWithdrawal (phpunit: the withdraw writes the publication's depublicationDate as the moment of withdrawal and nothing else)
 - **GIVEN** a published decision
 - **WHEN** the Woo coordinator withdraws it
 - **THEN** the publication's `depublicationDate` MUST be set

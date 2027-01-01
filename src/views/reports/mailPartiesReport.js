@@ -4,9 +4,12 @@
  *
  * The mail parties report of one case, as CnCountTablesReport config: the
  * case's collected mail counted by sender, recipient and domain. The endpoint
- * refuses a reader who may not read the case, with its own sentence.
+ * answers the report engine's figures for the template `mail-parties` (and its
+ * files for `?format=`), and refuses a reader who may not read the case, with
+ * its own sentence.
  *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-the-collection-reported-by-sender-recipient-and-domain-req-wrr-004
+ * @spec openspec/specs/woo-review-reports/spec.md#requirement-the-mail-parties-screen-and-exports-read-the-engine-req-wrr-007
  */
 
 export const mailPartiesReport = Object.freeze({

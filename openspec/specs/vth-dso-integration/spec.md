@@ -34,6 +34,7 @@ The system SHALL dispatch a status-change event on DSO case transitions so OpenC
 **Spec ref**: REQ-VTH-006-C
 
 #### Scenario: Status change dispatches an event
+@e2e exclude covered in part by tests/Unit/Service/Dso/DsoNotifiersTest.php::testAStatusChangeRaisesTheTypedEvent (phpunit): a DSO status change raises `VergunningStatusChangedEvent` carrying the request reference, the old and new status, the decision date, the notes and the user id; the event has no timestamp or decision-URL field of its own, so those two parts of the scenario are not asserted and stay spec drift
 
 - **WHEN** a DSO case status changes
 - **THEN** a VergunningStatusChangedEvent SHALL be dispatched with vergunningaanvraagRef, old/new status, timestamp and userId, including the beschikking URL for Verleend/Geweigerd

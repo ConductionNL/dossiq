@@ -84,6 +84,7 @@ file under `src/` SHALL call `/apps/dossiq/api/tenants`.
 - **THEN** none SHALL name the `tenant` controller
 
 #### Scenario: Provisioning goes through OpenRegister
+@e2e exclude covered by tests/Unit/Architecture/OrganisationProvisioningOutsideDossiqTest.php::testTheActivateActionCallsOpenRegisterDirectly (phpunit), with ::testNoDossiqRouteActivatesOrProvisionsAnOrganisation and ::testNoClassUnderLibCallsTheOrganisationLifecycleEndpoints for "dossiq takes no part"; that the Organisation then becomes `active` is OpenRegister's own behaviour and is tested in OpenRegister
 - **GIVEN** an Organisation in `provisioning` and a platform admin
 - **WHEN** the admin calls OpenRegister's `PUT /api/organisations/{uuid}/activate`
 - **THEN** the Organisation SHALL be provisioned and become `active`

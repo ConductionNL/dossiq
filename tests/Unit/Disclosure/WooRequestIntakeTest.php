@@ -490,6 +490,8 @@ class WooRequestIntakeTest extends TestCase {
 	 * when the case has none yet.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-the-intake-answers-with-the-case-number-and-deadline-req-sws-011
 	 */
 	public function testTheAnswerNamesTheCaseNumberAndTheDeadline(): void {
 		$plain = $this->intake->start($this->request());
