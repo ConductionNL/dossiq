@@ -116,13 +116,30 @@ class EmployeeComplaintAlert {
 			return [];
 		}
 
-		$filters = [
-			'caseTypeIdentifier' => ComplaintCaseRows::CASE_TYPE,
-			'startDate' => ['gte' => $this->counts->windowStart(today: $today), 'lte' => $today],
-			'_limit' => 10000,
-		];
+		$start = $this->counts->windowStart(today: $today);
+		$base  = ['caseTypeIdentifier' => ComplaintCaseRows::CASE_TYPE, '_limit' => 10000];
 
-		return $this->searchObjectsAsArraysPastReadRules(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
+		// A case without a start date counts on its received day, so it is fetched by that day too.
+		$byReceived = $this->searchObjectsAsArraysPastReadRules(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ($base + ['receivedAt' => ['gte' => $start, 'lte' => $today]])
+		);
+		$byStart    = $this->searchObjectsAsArraysPastReadRules(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ($base + ['startDate' => ['gte' => $start, 'lte' => $today]])
+		);
+
+		$cases = [];
+		foreach ([...$byStart, ...$byReceived] as $case) {
+			$identity = (string)($case['id'] ?? $case['uuid'] ?? md5((string)json_encode($case)));
+			$cases[$identity] = $case;
+		}
+
+		return array_values($cases);
 	}//end complaintCases()
 
 	/**
