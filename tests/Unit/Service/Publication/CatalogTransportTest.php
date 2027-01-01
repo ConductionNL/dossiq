@@ -102,6 +102,43 @@ class CatalogTransportTest extends TestCase {
 	}//end testANewPublicationIsCreatedWithItsFiles()
 
 	/**
+	 * Every public document of the decision becomes a file on the one publication.
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#scenario-a-published-decision-has-its-category-period-and-documents
+	 *
+	 * @return void
+	 */
+	public function testBothPublicDocumentsAreFilesOnThePublication(): void {
+		$this->ledger->method('deliver')->willReturnCallback(
+			static fn (string $caseId, string $decisionId, array $items, callable $send): array => ['publicationId' => $send()]
+		);
+		$this->api->expects(self::once())->method('createPublication')->willReturn(['id' => 'pub-1']);
+		$attached = [];
+		$this->api->expects(self::exactly(2))->method('attachFile')->willReturnCallback(
+			static function (string $publicationId, string $fileName, string $content) use (&$attached): array {
+				$attached[] = [$publicationId, $fileName];
+				return [];
+			}
+		);
+
+		$this->transport->deliver(
+			caseId: 'case-1',
+			decisionId: 'dec-1',
+			items: [],
+			publication: [
+				'payload' => ['title' => 'Besluit'],
+				'disclosable' => [
+					['fileName' => 'besluit.pdf', 'format' => 'application/pdf', 'content' => 'YQ=='],
+					['fileName' => 'bijlage.pdf', 'format' => 'application/pdf', 'content' => 'Yg=='],
+				],
+				'existingId' => '',
+			]
+		);
+
+		self::assertSame([['pub-1', 'besluit.pdf'], ['pub-1', 'bijlage.pdf']], $attached);
+	}//end testBothPublicDocumentsAreFilesOnThePublication()
+
+	/**
 	 * A republish updates the existing publication.
 	 *
 	 * @return void
