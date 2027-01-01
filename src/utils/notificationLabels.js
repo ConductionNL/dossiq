@@ -30,6 +30,7 @@ export function notificationLabels() {
 		...notificationLabelsPart4(),
 		...notificationLabelsPart5(),
 		...notificationLabelsPart6(),
+		...mandateEscalationLabels(),
 	}
 }
 
@@ -142,6 +143,15 @@ function notificationLabelsPart5() {
  * @return {object} The part.
  */
 function notificationLabelsPart6() {
+	return {}
+}
+
+/**
+ * The labels of the mandate escalation notification rules.
+ *
+ * @return {object} The part.
+ */
+function mandateEscalationLabels() {
 	return {
 		'mandateEscalation.mandateEscalationApproved': t(
 			'dossiq',
