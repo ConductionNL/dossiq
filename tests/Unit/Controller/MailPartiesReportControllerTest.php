@@ -25,7 +25,8 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\MailPartiesReportController;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
-use OCA\Dossiq\Service\CaseDocuments\MailPartiesReport;
+use OCA\Dossiq\Kernel\Contracts\MailPartiesReportInterface;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
 #[CoversClass(\OCA\Dossiq\Controller\MailPartiesReportController::class)]
@@ -59,10 +61,10 @@ class MailPartiesReportControllerTest extends TestCase {
 	 */
 	private array $readableCases = ['case-x'];
 
-	private MailPartiesReport&MockObject $report;
+	private MailPartiesReportInterface&MockObject $report;
 
 	protected function setUp(): void {
-		$this->report = $this->createMock(MailPartiesReport::class);
+		$this->report = $this->createMock(MailPartiesReportInterface::class);
 	}//end setUp()
 
 	/**
@@ -142,24 +144,61 @@ class MailPartiesReportControllerTest extends TestCase {
 	}//end testPartiesRefusesWithoutCaseAccess()
 
 	/**
-	 * REQ-WRR-004: switched on and readable, the report answers its counts, and the CSV beside it.
+	 * REQ-WRR-007: switched on and readable, the report answers the engine's figures, and the engine's file for an export format.
 	 *
 	 * @return void
 	 */
-	public function testPartiesAnswersTheReportAndItsCsv(): void {
+	public function testPartiesAnswersTheEngineFiguresAndItsExport(): void {
 		$this->stored[DisclosureReportSwitches::PARTIES] = 'true';
 		$report = ['mails' => 1, 'unreadable' => 0, 'senders' => [['address' => 'a@b.nl', 'count' => 1]], 'recipients' => [], 'domains' => []];
 		$this->report->method('forCase')->with('case-x')->willReturn($report);
-		$this->report->method('toCsv')->with($report)->willReturn("kind,party,count\n");
+		$this->report->method('export')->with('case-x', 'xlsx')->willReturn(['mime' => 'application/xlsx', 'filename' => 'mail-parties.xlsx', 'bytes' => 'PK-bytes']);
 
 		$json = $this->controller(uid: 'handler')->show(id: 'case-x');
 		self::assertSame(Http::STATUS_OK, $json->getStatus());
 		self::assertSame(['case' => 'case-x'] + $report, $json->getData());
 
-		$csv = $this->controller(uid: 'handler', params: ['format' => 'csv'])->show(id: 'case-x');
-		self::assertInstanceOf(DataDownloadResponse::class, $csv);
-		self::assertSame("kind,party,count\n", $csv->render());
-	}//end testPartiesAnswersTheReportAndItsCsv()
+		$file = $this->controller(uid: 'handler', params: ['format' => 'xlsx'])->show(id: 'case-x');
+		self::assertInstanceOf(DataDownloadResponse::class, $file);
+		self::assertSame('PK-bytes', $file->render());
+		self::assertStringContainsString('mail-parties.xlsx', $file->getHeaders()['Content-Disposition']);
+	}//end testPartiesAnswersTheEngineFiguresAndItsExport()
+
+	/**
+	 * A format the engine does not offer is refused with 400.
+	 *
+	 * @return void
+	 */
+	public function testAnUnofferedFormatAnswers400(): void {
+		$this->stored[DisclosureReportSwitches::PARTIES] = 'true';
+		$this->report->expects(self::never())->method('export');
+
+		$response = $this->controller(uid: 'handler', params: ['format' => 'docx'])->show(id: 'case-x');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		self::assertSame('format-not-offered', $response->getData()['error']);
+	}//end testAnUnofferedFormatAnswers400()
+
+	/**
+	 * The engine refusing the caller's read answers 403; an engine failure answers a JSON 500.
+	 *
+	 * @return void
+	 */
+	public function testAnEngineRefusalOrFailureAnswersJson(): void {
+		$this->stored[DisclosureReportSwitches::PARTIES] = 'true';
+		$this->report->method('forCase')->willReturnOnConsecutiveCalls(
+			self::throwException(new NotAuthorizedException('no read')),
+			self::throwException(new RuntimeException('The mail-parties report template is not installed.'))
+		);
+
+		$refused = $this->controller(uid: 'handler')->show(id: 'case-x');
+		self::assertSame(Http::STATUS_FORBIDDEN, $refused->getStatus());
+		self::assertSame('not-readable', $refused->getData()['error']);
+
+		$failed = $this->controller(uid: 'handler')->show(id: 'case-x');
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $failed->getStatus());
+		self::assertSame('report-failed', $failed->getData()['error']);
+	}//end testAnEngineRefusalOrFailureAnswersJson()
 
 	/**
 	 * The CSV is a plain link on the page, which carries no CSRF token.

@@ -16,6 +16,8 @@ The system SHALL support versioning of workflow templates so that changes to a z
 
 #### Scenario: Publish a workflow creates a version
 
+@e2e exclude covered in part by tests/Unit/Service/Workflow/WorkflowPublishWritesTest.php::testPublishingActivatesTheDraftAndDeprecatesThePreviousActiveVersion (phpunit): publishing writes the draft as published, active and not a draft and deprecates the previously active version; the validation of the template (status, final status, orphaned nodes) is the guard's and is tested in its own tests
+
 - **WHEN** an administrator clicks "Publiceren" on a draft workflow template
 - **THEN** the template SHALL be validated (at least one status, one final status, no orphaned nodes)
 - **AND** the template `isDraft` SHALL be set to `false` and `isActive` set to `true`

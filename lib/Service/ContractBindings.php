@@ -817,7 +817,7 @@ use OCA\Dossiq\Service\CaseDocuments\FileDocumentLookup;
 use OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCA\Dossiq\Service\CaseDocuments\LinkedDocumentsReader;
-use OCA\Dossiq\Service\CaseDocuments\MailPartiesReport;
+use OCA\Dossiq\Service\CaseDocuments\MailPartiesEngineReport;
 use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 use OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync;
 use OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler;
@@ -1158,7 +1158,7 @@ final class ContractBindings {
 		LhsRecommendationServiceInterface::class => LhsRecommendationService::class,
 		LinkedDocumentsReaderInterface::class => LinkedDocumentsReader::class,
 		MailMessageSourceInterface::class => MailMessageSource::class,
-		MailPartiesReportInterface::class => MailPartiesReport::class,
+		MailPartiesReportInterface::class => MailPartiesEngineReport::class,
 		MajorCaseDeclarationInterface::class => MajorCaseDeclaration::class,
 		MandaatCheckServiceInterface::class => MandaatCheckService::class,
 		MandaatEscalatieServiceInterface::class => MandaatEscalatieService::class,

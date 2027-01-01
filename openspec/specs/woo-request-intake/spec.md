@@ -38,6 +38,7 @@ REQ-WRI-002 MUST stay as they are, so pipelinq's conversion is unaffected.
 leave `deadline` out rather than send an empty value.
 
 #### Scenario: The deadline is computed
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testTheAnswerNamesTheCaseNumberAndTheDeadline (phpunit)
 - **GIVEN** a request written on 2 October 2026 for the seeded Woo type
 - **WHEN** the route answers
 - **THEN** the body MUST carry the case's `identifier` and a `deadline` 28 days after its start
@@ -463,6 +464,7 @@ and name come from the filinq template, not from the data. The `woo-besluit` and
 - **THEN** a besluit document and an inventory document SHALL be on the case, and the response SHALL say `drafted`
 
 #### Scenario: The wooDecision has the shape filinq checks
+@e2e exclude covered by tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testTheWooDecisionCarriesTheShapeFilinqChecks (phpunit: the decision data carries reference, subject, receivedAt, decisionDate, decisionKind and three documents with unique inventory numbers, assessments disclose, partially-disclose and withhold, and ground codes on the last two)
 - **GIVEN** a Woo case with one `openbaar`, one `deels_openbaar` and one `niet_openbaar` assessment, the last two with weigeringsgronden
 - **WHEN** dossiq builds the `wooDecision` for the draft request
 - **THEN** it SHALL carry `reference`, `subject`, `receivedAt`, `decisionDate`, `decisionKind` and three `documents` with unique `inventoryNumber`s, assessments `disclose`, `partially-disclose` and `withhold`, and non-empty `groundCodes` on the last two
