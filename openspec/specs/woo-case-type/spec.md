@@ -390,6 +390,7 @@ The system MUST support publication of WOO documents to a publicly accessible re
 - **AND** store the PLOOI reference identifier on the case
 
 #### Scenario: Publication audit trail
+@e2e exclude partly covered by tests/Unit/Service/Publication/DecisionPublicationRecordTest.php::testThePublishedRecordReplacesTheOldOne and ::testTheWithdrawnMarkKeepsTheRecord (phpunit: a published decision records the publication id, the public URL, the category and the moment of publication, and a withdrawal keeps that record and adds its own moment). Not covered: the list of published documents and the user who triggered the publication, which the record does not hold.
 - **GIVEN** a WOO publication
 - **THEN** the audit trail MUST record: publication date, published documents list, public URL, and the user who triggered publication
 - **AND** any subsequent corrections or retractions MUST also be logged
