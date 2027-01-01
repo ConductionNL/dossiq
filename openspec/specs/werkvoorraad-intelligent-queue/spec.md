@@ -364,6 +364,7 @@ reader's groups and are no ancestor of another such role; the admin group SHALL 
 team all three SHALL count without a team filter.
 
 #### Scenario: DqTeamQueue my teams and one number
+@e2e exclude partly covered by tests/Unit/Service/Team/PrimaryTeamServiceReadTest.php::testPietersGroupsGiveTheTwoTeamsBelowTheMunicipality (phpunit: four groups, with the municipality role above the teams and the admin group, give exactly the two teams Woo en informatie and Vergunningen) and tests/Unit/Service/Queue/QueueFiguresTeamFoldTest.php::testFoldForCountsOnlyTheReadersTeamCases (the queue figures count only the cases the team filter hands back). Not covered: that the tile, the list total and the badge show the same number.
 
 - GIVEN Pieter in the groups admin, zuiddrecht-medewerkers, zuiddrecht-woo-en-informatie and zuiddrecht-vergunningen
 - THEN his teams are Woo en informatie and Vergunningen, and the tile, the list total and the badge read the same number
