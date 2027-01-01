@@ -51,6 +51,7 @@ class CaseFileCollector implements CaseFileCollectorInterface {
 	 * @param DocumentProjectionService $projection  The case folder, and a record for a file in it.
 	 * @param MailHeaderReader          $mailHeaders Reads a collected mail's header fields.
 	 * @param CaseMailThreads           $mailThreads Places a collected mail in its conversation (REQ-WRC-006).
+	 * @param MailPartyRecords|null     $mailParties Writes a collected mail's parties to the register.
 	 *
 	 * @return void
 	 */
@@ -59,6 +60,7 @@ class CaseFileCollector implements CaseFileCollectorInterface {
 		private readonly DocumentProjectionService $projection,
 		private readonly MailHeaderReader $mailHeaders,
 		private readonly CaseMailThreads $mailThreads,
+		private readonly ?MailPartyRecords $mailParties = null,
 	) {
 	}//end __construct()
 
@@ -81,6 +83,7 @@ class CaseFileCollector implements CaseFileCollectorInterface {
 	 * @spec openspec/specs/document-provenance/spec.md#requirement-a-collected-document-carries-its-provenance-for-any-case-type-req-dpv-001
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-collected-mail-keeps-its-header-fields-req-wrr-003
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
+	 * @spec openspec/changes/mail-parties-in-register/specs/woo-review-reports/spec.md#requirement-the-parties-of-collected-mail-are-register-objects-req-wrr-005
 	 */
 	#[Override]
 	public function collect(string $caseId, string $fileName, string $content, array $provenance, string $mimeType = ''): string {
@@ -93,7 +96,12 @@ class CaseFileCollector implements CaseFileCollectorInterface {
 		[$record, $file] = $stored;
 		$provenance = $this->withMailProvenance(provenance: $provenance, collected: $collected + ['file' => $file]);
 
-		return $this->saveProvenance(record: array_replace($record, ['provenance' => $provenance]), caseId: $caseId);
+		$recordId = $this->saveProvenance(record: array_replace($record, ['provenance' => $provenance]), caseId: $caseId);
+		if ($recordId !== '' && is_array($provenance['mail'] ?? null) === true) {
+			$this->mailParties?->record(caseId: $caseId, documentId: $recordId, mail: $provenance['mail']);
+		}
+
+		return $recordId;
 	}//end collect()
 
 	/**

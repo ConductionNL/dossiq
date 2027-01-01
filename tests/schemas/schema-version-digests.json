@@ -2251,6 +2251,10 @@
         "version": "1.2.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-mail-party.json::mailParty": {
+        "version": "1.0.0",
+        "digest": "a9ad324d3258a14195ed7c332930be39736e2e7edb577a31f0efe960f8d3dfec"
+    },
     "lib/Settings/register.d/99-objection-registered-by.json::objection": {
         "version": "1.1.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"

@@ -794,6 +794,10 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <!-- site-business-and-authorisation D2: a portal case filed before
                  portalParty existed gets subject:<portalSubject>, once. -->
             <step>OCA\Dossiq\Repair\BackfillPortalParty</step>
+            <!-- mail-parties-in-register: the parties of mail collected before the
+                 mailParty schema existed are written into the register, once.
+                 Post-migration only: a fresh install has no collected mail. -->
+            <step>OCA\Dossiq\Repair\CarryMailPartiesIntoRegister</step>
             <!-- case-role-binding-grants-read: a role row saved before holderUid
                  existed gets the Nextcloud uid its participant names, once, so
                  the person it binds reads the case. -->
@@ -1029,6 +1033,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
               BackfillCaseLastActivity          dates the last activity of existing cases; a fresh install has none
               CopyMessageAttachmentsIntoMessageFolders  copies existing message attachments into the message folder; a fresh install has none
               BackfillPortalParty               fills portalParty on existing portal cases; a fresh install has none
+              CarryMailPartiesIntoRegister      writes the parties of collected mail; a fresh install has none
               BackfillRoleHolderUid             fills holderUid on existing role rows; a fresh install has none
               ExportRetiredDecisionTables       exports the decision tables left in the retired schema; a fresh install has none
               MoveDocumentsIntoCaseFolders      moves existing document files into their case folders

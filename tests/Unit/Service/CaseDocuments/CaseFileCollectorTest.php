@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\CaseDocuments\CaseMailThreads;
 use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\CaseDocuments\MailHeaderReader;
+use OCA\Dossiq\Service\CaseDocuments\MailPartyRecords;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -194,4 +195,34 @@ class CaseFileCollectorTest extends TestCase {
 		self::assertSame(['from' => 'a@x', 'subject' => 'Vraag'], $this->saved[0]['provenance']['mail']);
 		self::assertSame(['unreadable' => true], $this->saved[1]['provenance']['mail']);
 	}//end testAStoredMailIsReadForItsHeaders()
+
+	/**
+	 * A collected mail's parties go to the register under the saved record; a file that is no mail writes none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mail-parties-in-register/specs/woo-review-reports/spec.md#requirement-the-parties-of-collected-mail-are-register-objects-req-wrr-005
+	 */
+	public function testACollectedMailWritesItsPartiesToTheRegister(): void {
+		$this->store->method('storeFileOnObject')->willReturn(5);
+		$this->store->method('findRecord')->willReturn(['title' => 'bericht']);
+		$this->projection->method('folderOf')->willReturn(null);
+		$parties = $this->createMock(MailPartyRecords::class);
+		$parties->expects(self::once())
+			->method('record')
+			->with(self::CASE_ID, 'record-1', ['unreadable' => true])
+			->willReturn(1);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn(false);
+
+		$collector = new CaseFileCollector(
+			store: $this->store,
+			projection: $this->projection,
+			mailHeaders: new MailHeaderReader(container: $container, logger: $this->createMock(LoggerInterface::class)),
+			mailThreads: $this->mailThreads,
+			mailParties: $parties,
+		);
+		$collector->collect(caseId: self::CASE_ID, fileName: 'bericht.eml', content: 'x', provenance: ['source' => 'm']);
+		$collector->collect(caseId: self::CASE_ID, fileName: 'notulen.pdf', content: 'x', provenance: ['source' => 'm']);
+	}//end testACollectedMailWritesItsPartiesToTheRegister()
 }//end class

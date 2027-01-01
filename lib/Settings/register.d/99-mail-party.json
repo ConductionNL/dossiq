@@ -1,0 +1,76 @@
+{
+  "_note": "mail-parties-in-register (dossiq#11266). Each collected mail's parties are objects in the register, one per party and role, linked to the case and the document, so the mail parties figures can be computed, exported and scheduled by the report engine instead of app code. Only the header addresses, the domain and the sent date are kept: no body, no attachment, no credential. A fragment rather than an edit to dossiq_register.json, per ADR-037.",
+  "components": {
+    "registers": {
+      "dossiq": {
+        "schemas": [
+          "mailParty"
+        ]
+      }
+    },
+    "schemas": {
+      "mailParty": {
+        "slug": "mailParty",
+        "icon": "EmailMultipleOutline",
+        "version": "1.0.0",
+        "searchable": false,
+        "title": "Mail party",
+        "description": "One party of a mail collected on a case: who sent it, who it went to or who was copied, or a mark that the mail could not be read.",
+        "type": "object",
+        "required": [
+          "case",
+          "document",
+          "role"
+        ],
+        "properties": {
+          "case": {
+            "type": "string",
+            "title": "Case",
+            "description": "The case the mail was collected on.",
+            "format": "uuid",
+            "facetable": true
+          },
+          "document": {
+            "type": "string",
+            "title": "Document",
+            "description": "The document record of the mail on the case.",
+            "format": "uuid",
+            "facetable": true
+          },
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "description": "How the party appears on the mail: sender, recipient, copied, or unreadable when the mail's headers could not be read.",
+            "enum": [
+              "sender",
+              "recipient",
+              "copied",
+              "unreadable"
+            ],
+            "facetable": true
+          },
+          "address": {
+            "type": "string",
+            "title": "Address",
+            "description": "The party's mail address, in lower case. Empty for an unreadable mail.",
+            "maxLength": 320,
+            "facetable": true
+          },
+          "domain": {
+            "type": "string",
+            "title": "Domain",
+            "description": "The part of the address after its last @, in lower case.",
+            "maxLength": 255,
+            "facetable": true
+          },
+          "sentAt": {
+            "type": "string",
+            "title": "Sent at",
+            "description": "The mail's Date header as it was read.",
+            "maxLength": 64
+          }
+        }
+      }
+    }
+  }
+}

@@ -85,6 +85,7 @@ class RepairStepRegistrationTest extends TestCase {
 		'RemoveDocumentRecordTwins' => 'removes second records of a file an earlier projection made; a fresh install has none',
 		'RemoveRetiredIntegrationRows' => 'deletes connection-status rows an older version wrote; a fresh install has none',
 		'BackfillPortalParty' => 'fills portalParty on existing portal cases; a fresh install has none',
+		'CarryMailPartiesIntoRegister' => 'writes the parties of collected mail; a fresh install has none',
 		'BackfillRoleHolderUid' => 'fills holderUid on existing role rows; a fresh install has none',
 		'NormaliseCommunicationChannelValues' => 'turns existing case channels into slugs; a fresh install has none',
 		'MapLegacyArchivalActions' => 'rewrites archival actions the retired admin editor stored; a fresh install has none',

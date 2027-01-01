@@ -1,0 +1,15 @@
+{
+  "change": "mail-parties-in-register",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 11266,
+  "feature_branch": "feature/11266/mail-parties-in-register",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "1. Write the OpenSpec change for this report", "status": "done"},
+    {"id": 2, "title": "2. Add the register schema to dossiq's register configuration", "status": "done"},
+    {"id": 3, "title": "3. A repair step that migrates existing rows once (no secrets), with unit tests", "status": "done"},
+    {"id": 4, "title": "4. The code that records new parties writes to the register", "status": "done"}
+  ]
+}

@@ -238,6 +238,8 @@ class SchemaSlugMap {
 		// The recall of a Woo review: the stopping rule and its samples (woo-review-recall-and-stopping).
 		'stoppingRule' => 'stopping_rule_schema',
 		'recallSample' => 'recall_sample_schema',
+		// The parties of each collected mail (mail-parties-in-register).
+		'mailParty' => 'mail_party_schema',
 		// What a Woo delivery sent out, frozen with its publication (woo-delivered-set-is-a-record).
 		'wooDeliveredSet' => 'woo_delivered_set_schema',
 		// The records a tender is worked with (tenders-run-on-the-tender-case-type).

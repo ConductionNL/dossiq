@@ -365,6 +365,7 @@ class ConfigKeys {
 		'review_batch_schema',
 		'stopping_rule_schema',
 		'recall_sample_schema',
+		'mail_party_schema',
 		'bid_schema',
 		'tender_question_schema',
 		'evaluation_schema',
