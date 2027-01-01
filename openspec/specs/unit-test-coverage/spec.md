@@ -85,6 +85,7 @@ Every PHP controller class in lib/Controller/ SHALL have a corresponding PHPUnit
 - **THEN** it SHALL verify index() returns mapping list, show() returns single mapping, and update() persists changes
 
 #### Scenario: ZGW register controller tests (ZrcController, ZtcController, DrcController, BrcController, NrcController, AcController)
+@e2e exclude covered in part by tests/Unit/Controller/ZrcControllerWriteGateTest.php, ZtcControllerShowUpdateTest.php, DrcControllerIndexTest.php, NrcControllerWriteTest.php (phpunit, new: the JWT and scope gates of each controller's writes and reads that had no test, and the delegation of Nrc create, update and destroy and of Ztc update) and by the existing ZrcController*, ZtcControllerCoverageTest, DrcController*, BrcControllerTest, NrcController* and AcController* tests, which cover the rest of index, create, show, update and destroy for each of the six controllers. Spec drift: the controllers delegate to the ZGW service's resource operations, the object store and the Zrc and Drc support classes, not to a single ZgwService call, and the Ac controller answers from the application mapper. Each new test was seen failing with its scope name or flag changed.
 - **WHEN** each ZGW register controller test is executed
 - **THEN** it SHALL verify index/create/show/update/destroy methods delegate to ZgwService and return JSONResponse
 
