@@ -25,9 +25,12 @@ The catalogue SHALL label its attributes folder "Attributen" in Dutch and "Attri
 the Dutch word "Kenmerken" the case type pages use for a type's fields.
 
 #### Scenario: A Dutch administrator opens the catalogue
+@e2e exclude covered in part by tests/vitest/catalogueAttributesWord.spec.js ('reads Attributen in Dutch and Attributes in English') (vitest). Not asserted: the other three folder names, Zaaktypen, Sjablonen and Objecttypen, nor the page opened in a browser.
 
-- **WHEN** they open Instellingen / Catalogus
-- **THEN** the folders read Zaaktypen, Attributen, Sjablonen, Objecttypen
+- **WHEN** they open Instellingen and read the entries under Advanced
+- **THEN** the catalogue entries read Zaaktypen, Attributen, Sjablonen, Objecttypen, in that order
+- **AND** `/settings/catalogue` redirects to Objecttypen, or to Zaaktypen when it carries a `category`
+- **AND** `tests/vitest/specsMatchPages.spec.js` checks the entries and the redirect
 
 ### Requirement: An object type says in how many case types it is used
 

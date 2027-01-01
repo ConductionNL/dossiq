@@ -50,13 +50,6 @@ use Override;
  */
 class DossierUploadHandler implements DossierUploadHandlerInterface {
 	/**
-	 * File extensions rejected outright as executable content.
-	 *
-	 * @var array<int, string>
-	 */
-	private const BLOCKED_EXTENSIONS = ['exe', 'bat', 'cmd', 'com', 'msi', 'scr', 'sh', 'php', 'phar', 'dll'];
-
-	/**
 	 * The tenant quota an upload consumes.
 	 */
 	private const STORAGE_QUOTA = 'storage_mb';
@@ -67,6 +60,7 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 	 * @param CaseDocumentsService $fileService The dossier orchestrator.
 	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 * @param QuotaGate $quotaGate Refuses an upload past the tenant's storage quota and counts the stored ones.
+	 * @param ExecutableContentCheck $executables The executable test the folder projection shares.
 	 *
 	 * @return void
 	 */
@@ -74,6 +68,7 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 		private readonly CaseDocumentsService $fileService,
 		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly QuotaGate $quotaGate,
+		private readonly ExecutableContentCheck $executables = new ExecutableContentCheck(),
 	) {
 	}//end __construct()
 
@@ -307,58 +302,6 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 	 */
 	#[Override]
 	public function isExecutable(string $name, string $tmpName): bool {
-		$extension = strtolower((string)pathinfo($name, PATHINFO_EXTENSION));
-		if (in_array($extension, self::BLOCKED_EXTENSIONS, true) === true) {
-			return true;
-		}
-
-		// MZ (PE/DOS), ELF (\x7fELF) and shell shebang.
-		return $this->hasExecutableMagic(magic: self::leadingBytes(tmpName: $tmpName));
+		return $this->executables->isExecutableUpload(name: $name, path: $tmpName);
 	}//end isExecutable()
-
-	/**
-	 * The first four bytes of the uploaded content, or '' when it cannot be read.
-	 *
-	 * @param string $tmpName The temp path of the uploaded content.
-	 *
-	 * @return string The bytes.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
-	 */
-	private static function leadingBytes(string $tmpName): string {
-		if ($tmpName === '' || is_readable($tmpName) === false) {
-			return '';
-		}
-
-		$handle = fopen($tmpName, 'rb');
-		if ($handle === false) {
-			return '';
-		}
-
-		$magic = (string)fread($handle, 4);
-		fclose($handle);
-
-		return $magic;
-	}//end leadingBytes()
-
-	/**
-	 * Whether the leading bytes identify an executable format.
-	 *
-	 * @param string $magic The first four bytes of the uploaded file.
-	 *
-	 * @return bool True for a PE/DOS, ELF or shebang header.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
-	 */
-	private function hasExecutableMagic(string $magic): bool {
-		if (str_starts_with($magic, 'MZ') === true) {
-			return true;
-		}
-
-		if (str_starts_with($magic, "\x7f" . 'ELF') === true) {
-			return true;
-		}
-
-		return str_starts_with($magic, '#!');
-	}//end hasExecutableMagic()
 }//end class

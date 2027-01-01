@@ -49,6 +49,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -59,9 +60,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Dossiq\Service\Custody\CaseCustodyChain::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
-#[UsesClass(\OCA\Dossiq\Tests\Support\InMemoryRegister::class)]
-#[UsesClass(\OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\CustodyMove::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\CustodyRows::class)]

@@ -37,9 +37,10 @@ The system SHALL detect patterns in complaints, as recurring complaints about th
 - **AND** the check runs daily, and an employee is alerted again only when their count rises above the count of the last alert
 
 #### Scenario: Systemic issue detection
-- **GIVEN** complaint categories `wachttijd_balie` and `telefonische_bereikbaarheid` both show >100% increase in Q1 2026
+@e2e exclude covered by tests/Unit/Service/Complaint/ComplaintPatternsTest.php::testTheRiseFlagIsTheShareTheCallerNames, ::testFiguresCountTheQuarterAgainstTheOneBefore, ::testTheAnswerCarriesNoEmployee and ::testAQuarterWithoutARiseHasNoFinding (phpunit): the flag is the `complaint_rise_flag_percent` share, a risen category is named with its count before and now, the finding carries a suggested action, and the PDF export holds the finding's lines
+- **GIVEN** complaint categories `wachttijd_balie` and `telefonische_bereikbaarheid` both rose by more than the agreed percentage (the `complaint_rise_flag_percent` setting, default 50) against the quarter before in Q1 2026
 - **WHEN** the quarterly analysis runs
-- **THEN** the system MUST generate a "Systeemmelding" with: affected categories, complaint counts, trend direction, and suggested action
+- **THEN** the system MUST generate a "Systeemmelding" with: affected categories, complaint counts before and now, trend direction, and suggested action
 - **AND** the systemic issue report MUST be exportable as PDF for management reporting
 
 #### Scenario: Benchmarking against targets
@@ -243,6 +244,7 @@ count of zero) MUST write no line, and a type that declares none MUST draw nothi
 - **THEN** Gerelateerd reads "Melding 2026-1187, waar de klacht over gaat" and "3 eerdere klachten dit jaar over dezelfde afdeling" above the related cases
 
 #### Scenario: Nothing to count writes no line
+@e2e exclude covered by tests/Unit/Service/CaseRelatedFactsTest.php::testOneIsSingularAndNoneWritesNothing and ::testAMissingFieldWritesNothing (phpunit): a case with no other case holding the same value writes no count line, and a case without the field writes none
 - **GIVEN** the only complaint against Vergunningen this year
 - **WHEN** the handler opens it
 - **THEN** Gerelateerd reads the subject line and no count line
@@ -255,11 +257,13 @@ the complaint's Termijn card MUST lead its acknowledgement row with it (board Dq
 14 okt per e-mail"). A type without one keeps the row as it was.
 
 #### Scenario: The acknowledgement went out by e-mail
+@e2e exclude covered in part by tests/vitest/complaintSideColumnBoard.spec.js::'writes the term rows of a complaint under the countdown, on a complaint only' (vitest): the Ontvangstbevestiging row of the complaint type leads with its own term and has an e-mail variant ("sent <date> by e-mail"). Not tested: the rendered text for a real case, such as the Dutch "verstuurd 2 dec per e-mail"
 - **GIVEN** a complaint whose acknowledgement went out by e-mail on 2 December
 - **WHEN** the handler opens it
 - **THEN** the Termijn card's Ontvangstbevestiging reads "Binnen 3 dagen, verstuurd 2 dec per e-mail"
 
 #### Scenario: The acknowledgement has not gone out yet
+@e2e exclude covered in part by tests/vitest/complaintSideColumnBoard.spec.js::'writes the term rows of a complaint under the countdown, on a complaint only' (vitest): the row's fallback reads "Within <term>, not sent yet" when nothing was sent. Not tested: the rendered Dutch text "Binnen 3 dagen, nog niet verstuurd"
 - **GIVEN** a complaint just received
 - **WHEN** the handler opens it
 - **THEN** the row reads "Binnen 3 dagen, nog niet verstuurd"
@@ -281,6 +285,7 @@ de klachtencoördinator").
 - **AND** a second firing tells nobody
 
 #### Scenario: The handler sees which expired complaints were escalated
+@e2e exclude covered in part by tests/vitest/complaintSideColumnBoard.spec.js::'lists the open cases of its own type about to expire and expired, under the overview' (vitest): the Verlopen section filters the escalated expired cases of the type and its notice has a candidate that names the role and one that does not. Not tested: the rendered notice text for two real cases
 - **GIVEN** two expired complaints of which one was escalated on 3 December
 - **WHEN** the handler opens any complaint
 - **THEN** Verlopen lists both, and the notice under it reads "Escalatie. <number>: naar de Klachtencoördinator, gemeld op 3 dec; de zaak blijft bovenaan tot hij is afgehandeld." for the escalated one only
@@ -296,6 +301,7 @@ be filed leaves the duty met, because it went out. Text until Filinq renders let
 (Ruben, 3 Dec 2026).
 
 #### Scenario: The acknowledgement went out and is filed
+@e2e exclude covered in part by tests/Unit/Service/Notification/AcknowledgementLetterFilingTest.php::testTheLetterIsFiledWithItsProvenance and ::testWithoutASubjectTheNameIsOntvangstbevestiging (phpunit) and tests/vitest/complaintSideColumnBoard.spec.js::'writes the term rows of a complaint under the countdown, on a complaint only' (vitest): the letter is filed as a text document with provenance `sent-notice`, and the row's filed variant ends with "the letter is in Documents". Not tested: that the duty names the filed document as `acknowledgementDuty.documentId` after a real send, or the rendered Dutch row
 - **GIVEN** a complaint whose acknowledgement went out by e-mail on 3 December
 - **WHEN** the handler opens it
 - **THEN** its Documents hold "Ontvangstbevestiging zaak <number>" with the text that went out

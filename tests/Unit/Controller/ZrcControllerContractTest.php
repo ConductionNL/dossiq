@@ -47,6 +47,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -71,7 +72,7 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 #[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\ZrcNestedController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
-#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseDecisions::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]

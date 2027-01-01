@@ -2548,6 +2548,9 @@
 					"case-claim": {
 						"group": "Case"
 					},
+					"case-negative-advice-acknowledge": {
+						"group": "Case"
+					},
 					"case-release": {
 						"group": "Case",
 						"label": "Release"
@@ -3383,6 +3386,7 @@
 							"sections": [
 								{ "widgetId": "case-archived" },
 								{ "widgetId": "case-claim-banner" },
+								{ "widgetId": "case-negative-advice" },
 								{ "widgetId": "case-status-declaration" },
 								{ "widgetId": "case-attention" }
 							]
@@ -4046,6 +4050,7 @@
 						"content": {
 							"title": "Case details",
 							"columns": 3,
+							"showExtendsFormFields": true,
 							"include": [
 								"identifier",
 								"caseType",
@@ -8987,6 +8992,7 @@
 				"headerActions": [
 					"case-lifecycle-menu",
 					"case-claim",
+					"case-negative-advice-acknowledge",
 					"case-release",
 					"case-hand-over",
 					"share-with-organisation",

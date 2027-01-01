@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
+
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { DASHBOARD_WIDGET_IDS } from '../../src/dashboardWidgetIds.js'
 
@@ -83,6 +84,16 @@ describe('dashboard widgets module', () => {
 		const config = seen.configs.procest_deadline_alerts_widget
 		expect(config.due).toMatchObject({ field: 'deadline', soonWithin: 3 })
 		expect(config.source.params._order).toEqual({ deadline: 'asc' })
+	})
+
+	it('lists the five most stalled open cases on the Stalled Cases widget', () => {
+		const config = seen.configs.procest_stalled_cases_widget
+		expect(config.limit).toBe(5)
+		expect(config.source.params._order).toEqual({ lastActivityAt: 'asc' })
+		expect(config.source.params.lastActivityAt).toEqual({ lt: '@today-7d' })
+		expect(config.source.params.isFinalStatus).toEqual({ ne: true, orNull: true })
+		expect(config.subtitle).toBe('{daysSinceActivity} days idle')
+		expect(config.emptyText).toBe('All cases active')
 	})
 
 	it('mounts nothing for an unknown id', () => {

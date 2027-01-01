@@ -11,6 +11,7 @@ The Zuiddrecht set SHALL give Pieter's open Woo request Parkeervergunningen binn
 current end date is the install day.
 
 #### Scenario: Vandaag eerst
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtDashboardDataTest.php::testPieterHasACaseWhoseTermEndsToday and ::testPieterHasACaseTwoDaysLate (phpunit); the set's data is what is proven, the page drawing it is a manifest page over that data
 
 - **GIVEN** the set installed today
 - **THEN** My work's week strip names Parkeervergunningen binnenstad with "vandaag", as board DqMyWork draws it, while Vandaag eerst leads with the case furthest over its term
@@ -43,6 +44,7 @@ The set SHALL record that Pieter opened two of his own open cases on the install
 on the install day, on a third.
 
 #### Scenario: Dag afsluiten
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtDashboardDataTest.php::testPieterHasWorkedToday (phpunit); the set's data is what is proven, the page drawing it is a manifest page over that data
 
 - **GIVEN** the set installed today
 - **THEN** Close out your day lists Bezwaar parkeerboete Havenstraat and Kapvergunning essen Parkweg as still open and

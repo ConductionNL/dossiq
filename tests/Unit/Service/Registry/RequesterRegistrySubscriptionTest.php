@@ -225,6 +225,26 @@ class RequesterRegistrySubscriptionTest extends TestCase {
 	}//end testTheShippedSchemasAreRegistryBacked()
 
 	/**
+	 * The address is one of the properties the registry owns, so a reported move reaches the contact.
+	 *
+	 * OpenRegister applies a registry's change only to the properties the schema
+	 * lists as owned. Dossiq's share of "a registry reports a new address" is
+	 * that the address is on that list; without it the move would be dropped.
+	 *
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-taken-over-from-its-registry-and-keeps-following-it-req-crs-05
+	 *
+	 * @return void
+	 */
+	public function testTheRegistryOwnsTheAddress(): void {
+		$fragment = json_decode((string)file_get_contents(__DIR__ . '/../../../../lib/Settings/register.d/25-brp-kvk.json'), true);
+		$schemas = $fragment['components']['schemas'];
+
+		foreach (['brpPerson' => 'residence', 'kvkCompany' => 'address'] as $slug => $address) {
+			$this->assertContains($address, $schemas[$slug]['x-openregister-registry']['owned'], "{$slug}: a move the registry reports would not be written onto the contact");
+		}
+	}//end testTheRegistryOwnsTheAddress()
+
+	/**
 	 * A BRP person named as requester is subscribed.
 	 *
 	 * @return void

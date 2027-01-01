@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\CaseDocuments\DocumentDefaults;
 use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
+use OCA\Dossiq\Service\CaseDocuments\ExecutableDropRefusal;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Files\File;
@@ -62,7 +63,8 @@ class DocumentProjectionServiceCoverageTest extends TestCase {
 			store: $this->store,
 			defaults: $this->createMock(DocumentDefaults::class),
 			settingsService: $settings,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class),
+			refusal: $this->createMock(ExecutableDropRefusal::class),
 		);
 	}//end service()
 

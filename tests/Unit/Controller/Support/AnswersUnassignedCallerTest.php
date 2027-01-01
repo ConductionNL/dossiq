@@ -20,10 +20,10 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\AnswersUnassignedCaller;
 use OCP\AppFramework\Http;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Controller\Support\AnswersUnassignedCaller::class)]
+#[CoversTrait(\OCA\Dossiq\Controller\Support\AnswersUnassignedCaller::class)]
 class AnswersUnassignedCallerTest extends TestCase {
 
 	public function testAnswer(): void {

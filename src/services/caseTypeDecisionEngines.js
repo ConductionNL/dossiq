@@ -1,4 +1,4 @@
-/**
+/*!
  * Which engine renders each decision a case type issues, read and written.
  *
  * A case type's `decisionDocuments` holds, per kind of decision, the template

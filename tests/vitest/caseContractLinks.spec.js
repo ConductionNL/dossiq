@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -21,10 +21,12 @@ vi.mock('@nextcloud/axios', () => ({
 	default: { get: (...a) => mockGet(...a) },
 }))
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (u, params = {}) => u.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m)),
+	generateUrl: (u, params = {}) =>
+		u.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m)),
 }))
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	translate: (app, s, vars = {}) =>
+		s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
 }))
 
 const {
@@ -37,7 +39,9 @@ const {
 } = await import('../../src/integrations/contractLinks.js')
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', file), 'utf8'))
+function readJson(file) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, 'src', file), 'utf8'))
+}
 
 const JIRA = {
 	direction: 'inbound',
@@ -81,21 +85,34 @@ function linkedLeaves(node, out = []) {
 describe('contract link rows', () => {
 	it('labels a link with its system and key and links to its address', () => {
 		expect(contractLinkRows([JIRA])).toEqual([
-			{ label: 'Open in Jira Cloud (CON-1845)', href: JIRA.originUrl, icon: 'OpenInNew' },
+			{
+				label: 'Open in Jira Cloud (CON-1845)',
+				href: JIRA.originUrl,
+				icon: 'OpenInNew',
+			},
 		])
 	})
 
 	it('falls back to the synchronization name and the external id', () => {
-		expect(contractLinkRows([GITHUB])[0].label).toBe('Open in Publish cases to GitHub (412)')
+		expect(contractLinkRows([GITHUB])[0].label).toBe(
+			'Open in Publish cases to GitHub (412)',
+		)
 	})
 
 	it('falls back to the address host without a name, and drops the key part without a key', () => {
-		const rows = contractLinkRows([{ originUrl: 'https://github.com/x/y/issues/1' }])
+		const rows = contractLinkRows([
+			{ originUrl: 'https://github.com/x/y/issues/1' },
+		])
 		expect(rows[0].label).toBe('Open in github.com')
 	})
 
 	it('leaves out a link without an http(s) address', () => {
-		expect(contractLinkRows([{ ...JIRA, originUrl: null }, { ...JIRA, originUrl: 'javascript:alert(1)' }])).toEqual([])
+		expect(
+			contractLinkRows([
+				{ ...JIRA, originUrl: null },
+				{ ...JIRA, originUrl: 'javascript:alert(1)' },
+			]),
+		).toEqual([])
 		expect(contractLinkRows(null)).toEqual([])
 	})
 })
@@ -109,13 +126,23 @@ describe('the contract links leaf', () => {
 		mockGet.mockResolvedValue({ data: { results: [JIRA, GITHUB] } })
 		const onSummary = vi.fn()
 		await mountContractLinks({}, { objectId: 'case-uuid', onSummary })
-		expect(mockGet).toHaveBeenCalledWith('/apps/integriq/api/contracts/links/case-uuid')
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/integriq/api/contracts/links/case-uuid',
+		)
 		expect(onSummary).toHaveBeenCalledWith({
 			count: 2,
 			noun: '',
 			rows: [
-				{ label: 'Open in Jira Cloud (CON-1845)', href: JIRA.originUrl, icon: 'OpenInNew' },
-				{ label: 'Open in Publish cases to GitHub (412)', href: GITHUB.originUrl, icon: 'OpenInNew' },
+				{
+					label: 'Open in Jira Cloud (CON-1845)',
+					href: JIRA.originUrl,
+					icon: 'OpenInNew',
+				},
+				{
+					label: 'Open in Publish cases to GitHub (412)',
+					href: GITHUB.originUrl,
+					icon: 'OpenInNew',
+				},
 			],
 		})
 	})
@@ -126,13 +153,25 @@ describe('the contract links leaf', () => {
 		await mountContractLinks({}, { objectId: 'case-uuid', onSummary })
 		mockGet.mockRejectedValueOnce(new Error('404'))
 		await mountContractLinks({}, { objectId: 'case-uuid', onSummary })
-		expect(onSummary).toHaveBeenNthCalledWith(1, { count: 0, noun: '', rows: [] })
-		expect(onSummary).toHaveBeenNthCalledWith(2, { count: 0, noun: '', rows: [] })
+		expect(onSummary).toHaveBeenNthCalledWith(1, {
+			count: 0,
+			noun: '',
+			rows: [],
+		})
+		expect(onSummary).toHaveBeenNthCalledWith(2, {
+			count: 0,
+			noun: '',
+			rows: [],
+		})
 	})
 
 	it('does not report after an unmount', async () => {
 		let resolve
-		mockGet.mockReturnValue(new Promise((r) => { resolve = r }))
+		mockGet.mockReturnValue(
+			new Promise((r) => {
+				resolve = r
+			}),
+		)
 		const el = {}
 		const onSummary = vi.fn()
 		const mounted = mountContractLinks(el, { objectId: 'case-uuid', onSummary })
@@ -148,7 +187,11 @@ describe('the contract links leaf', () => {
 	})
 
 	it('is a mount-mode leaf without a card of its own', () => {
-		expect(contractLinksLeaf()).toMatchObject({ id: CONTRACT_LINKS_LEAF, renderMode: 'mount', chrome: 'card' })
+		expect(contractLinksLeaf()).toMatchObject({
+			id: CONTRACT_LINKS_LEAF,
+			renderMode: 'mount',
+			chrome: 'card',
+		})
 	})
 
 	it('declares the id and mount pair the parity check reads, and the server half names', () => {
@@ -161,10 +204,16 @@ describe('the contract links leaf', () => {
 
 	it('is registered only when integriq is installed', () => {
 		const register = vi.fn()
-		expect(registerContractLinksLeaf(register, { dossiq: '/apps/dossiq' })).toBe(false)
+		expect(registerContractLinksLeaf(register, { dossiq: '/apps/dossiq' })).toBe(
+			false,
+		)
 		expect(register).not.toHaveBeenCalled()
-		expect(registerContractLinksLeaf(register, { integriq: '/apps/integriq' })).toBe(true)
-		expect(register).toHaveBeenCalledWith(expect.objectContaining({ id: CONTRACT_LINKS_LEAF }))
+		expect(
+			registerContractLinksLeaf(register, { integriq: '/apps/integriq' }),
+		).toBe(true)
+		expect(register).toHaveBeenCalledWith(
+			expect.objectContaining({ id: CONTRACT_LINKS_LEAF }),
+		)
 	})
 })
 
@@ -172,7 +221,10 @@ describe('the case page places the leaf', () => {
 	it('in the Linked card of both structure profiles', () => {
 		for (const file of ['manifest.json', 'menu-layout.simple.json']) {
 			const leaves = linkedLeaves(readJson(file))
-			expect(leaves.some((list) => list.includes(CONTRACT_LINKS_LEAF)), file).toBe(true)
+			expect(
+				leaves.some((list) => list.includes(CONTRACT_LINKS_LEAF)),
+				file,
+			).toBe(true)
 		}
 	})
 })
@@ -185,13 +237,20 @@ describe('the Linked card with the leaf', () => {
 	 */
 	async function mountCard() {
 		const { mount, flushPromises } = await import('@vue/test-utils')
-		const { default: CnLinkedWidget } = await import('@conduction/nextcloud-vue/src/components/CnLinkedWidget/CnLinkedWidget.vue')
-		const { integrations } = await import('@conduction/nextcloud-vue/src/integrations/registry.js')
+		const { default: CnLinkedWidget } =
+			await import('@conduction/nextcloud-vue/src/components/CnLinkedWidget/CnLinkedWidget.vue')
+		const { integrations } =
+			await import('@conduction/nextcloud-vue/src/integrations/registry.js')
 		if (integrations.has(CONTRACT_LINKS_LEAF) === false) {
 			integrations.register(contractLinksLeaf())
 		}
 		const card = mount(CnLinkedWidget, {
-			props: { content: { leaves: [CONTRACT_LINKS_LEAF] }, objectId: 'case-uuid', register: 'dossiq', schema: 'case' },
+			props: {
+				content: { leaves: [CONTRACT_LINKS_LEAF] },
+				objectId: 'case-uuid',
+				register: 'dossiq',
+				schema: 'case',
+			},
 		})
 		for (let i = 0; i < 5; i++) {
 			await flushPromises()

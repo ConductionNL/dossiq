@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  * bulk act that must carry the filters.
  *
  * @spec openspec/specs/case-search-via-or-unified-search/spec.md
+ * @spec openspec/specs/case-field-filters-on-properties/spec.md
  */
 
 import fs from 'fs'

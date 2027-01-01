@@ -1996,7 +1996,6 @@ OC.L10N.register(
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": ["%n dava, en uzunu %1$s. günde / %2$s","%n dava, en uzunu %1$s. günde / %2$s"],
         "_%n case, day %s_::_%n cases, the longest at day %s_": ["%n dava, en uzunu %s. günde","%n dava, en uzunu %s. günde"],
         "_%n case_::_%n cases_": ["%n dava","%n dava"],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": ["%n kategori %s döneminde yarıdan fazla arttı","%n kategori %s döneminde yarıdan fazla arttı"],
         "_%n day late_::_%n days late_": ["%n gün gecikmeli","%n gün gecikmeli"],
         "_%n day left_::_%n days left_": ["%n gün kaldı","%n gün kaldı"],
         "_%n day remaining_::_%n days remaining_": ["%n gün kalan","%n gün kalan"],

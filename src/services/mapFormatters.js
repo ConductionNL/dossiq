@@ -1,4 +1,4 @@
-/**
+/*!
  * Map marker formatters for manifest-driven `type: 'map'` pages.
  *
  * Registered into the lib's `mapFormatters` registry from `main.js`,

@@ -28,6 +28,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Intake\ClassificationSchemes::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
 class ClassificationSchemesAdministeredTest extends TestCase {
 
 	/**

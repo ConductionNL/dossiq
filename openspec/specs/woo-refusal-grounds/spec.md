@@ -159,6 +159,7 @@ The Woo refusal grounds page SHALL show its title, and every column SHALL
 carry a label: Code, Ground, Broader ground, Kind, Citable, Status.
 
 #### Scenario: An admin opens the list
+@e2e exclude covered in part by tests/vitest/tourTellsTheTruth.spec.js ('shows its title', 'labels every column, in English and Dutch') (vitest): the page's manifest title and a label with a Dutch entry on every column; the page is not drawn in a browser, so the six column names are not read off a rendered header
 - **WHEN** the admin opens Settings, Woo refusal grounds
 - **THEN** the page reads "Woo refusal grounds" at the top
 - **AND** no column header is empty

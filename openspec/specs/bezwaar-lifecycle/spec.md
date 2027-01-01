@@ -98,6 +98,7 @@ The system SHALL provide pre-seeded status types for the Bezwaar case type that 
 - **AND** they SHALL be ordered from 1 (Ontvangen) through 8 (Afgehandeld) with Niet-ontvankelijk and Ingetrokken as terminal statuses
 
 #### Scenario: Skip hearing when right is waived
+@e2e exclude covered in part by tests/Unit/Lifecycle/BezwaarLifecycleTest.php::testTheHearingSkipLeavesFromTheTwoStatesBeforeItToTheAdvice and ::testHearingSkipGuardBlocksWhenNotWaived (phpunit): the skip leaves from the admissibility check and from in handling, straight to the advice, and only when the hearing right is waived. Spec drift: the skip does not reach "Beslissing op bezwaar" directly, and the audit-trail entry with the handler's reason is not asserted
 
 - **WHEN** the bezwaarmaker waives the right to a hearing (afzien van hoorrecht)
 - **THEN** the case SHALL be able to transition from "Ontvankelijkheidstoets" or "In behandeling" directly to "Advies uitgebracht" or "Beslissing op bezwaar"
@@ -154,6 +155,7 @@ computed-fields capability (`RenderObject.php:1418`).
 - **AND** these deadlines SHALL be stored as properties on the case object
 
 #### Scenario: Extended deadline after verdaging
+@e2e exclude covered in part by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testFirstExtensionSucceeds and ::testEachExtensionRecordsItsEventAndTheEndAsAsked (phpunit): an extension moves the end date to the date asked, counts the extension and records its event; the six weeks are the date the handler asks for and are not computed by the code, and the notice to the bezwaarmaker is not tested here
 
 - **WHEN** the behandelaar extends the deadline (verdaging) on a bezwaar case with original deadline 2026-04-12
 - **THEN** the new `afhandelDeadline` SHALL be 2026-05-24 (original + 6 weeks)
@@ -161,6 +163,7 @@ computed-fields capability (`RenderObject.php:1418`).
 - **AND** the bezwaarmaker SHALL be notified of the extension per art. 7:10 lid 3
 
 #### Scenario: Deadline suspension (opschorting)
+@e2e exclude covered in part by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testPauseExtendsDeadlineAndSetsStatus and ::testResumeConsumesElapsedDays (phpunit): a pause moves the end date out by its days and sets the status paused, and a resume takes off only the pause days not used and records one hervat event under AWB 4:15; the clock is a stored end date, so this is the same outcome as stopping and resuming it
 
 - **WHEN** the behandelaar suspends the deadline because additional information is requested from the bezwaarmaker
 - **THEN** the deadline clock SHALL stop

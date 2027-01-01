@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\InternalWriteMarker;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -38,7 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Dossiq\Service\Advice\AdviceTransitionWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\InternalWriteMarker::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class AdviceTransitionWriterTest extends TestCase {
 
 	/**

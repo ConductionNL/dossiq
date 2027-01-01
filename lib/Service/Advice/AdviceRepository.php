@@ -88,6 +88,18 @@ class AdviceRepository {
 	 * @spec openspec/specs/advice-management/spec.md
 	 */
 	public function find(string $adviceId): ?array {
+		// The task is the store under `task` (advice-onto-task 4.10a); a request it does not hold is read from its row.
+		return $this->taskStore?->adviceRequest(adviceId: $adviceId) ?? $this->findRow(adviceId: $adviceId);
+	}//end find()
+
+	/**
+	 * The advice request read from its row, or null.
+	 *
+	 * @param string $adviceId The advice UUID.
+	 *
+	 * @return array<string, mixed>|null The normalized request, or null.
+	 */
+	private function findRow(string $adviceId): ?array {
 		$objectService = $this->settingsService->getObjectService();
 		$target        = $this->adviceTarget();
 		if ($objectService === null || $target === null) {
@@ -102,7 +114,7 @@ class AdviceRepository {
 		}
 
 		return $this->normalizedOrNull(advice: $advice);
-	}//end find()
+	}//end findRow()
 
 	/**
 	 * The loaded advice request, normalised; null when it is not there.
@@ -213,6 +225,25 @@ class AdviceRepository {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function save(array $update, string $adviceId): array {
+		$onTask = $this->taskStore?->adviceRequest(adviceId: $adviceId);
+		if ($onTask !== null) {
+			return $this->followOnTask(request: $onTask, update: $update);
+		}
+
+		return $this->saveRow(update: $update, adviceId: $adviceId);
+	}//end save()
+
+	/**
+	 * Persist a patch onto the advice request's row and follow it onto its task.
+	 *
+	 * @param array<string, mixed> $update   The fields to write.
+	 * @param string               $adviceId The advice UUID.
+	 *
+	 * @return array<string, mixed> The normalized saved record.
+	 *
+	 * @throws RuntimeException When the store is unavailable or the write fails.
+	 */
+	private function saveRow(array $update, string $adviceId): array {
 		[$objectService, $register, $schema] = $this->adviceStore();
 
 		// Read and saved whole past the caller's rules: the guard already let
@@ -231,7 +262,26 @@ class AdviceRepository {
 		$this->taskStore?->followAdviceRequest(rowId: (string)$adviceId, update: $update, row: $saved);
 
 		return $saved;
-	}//end save()
+	}//end saveRow()
+
+	/**
+	 * Carry a transition onto the task a request lives on; the task is its only write (advice-onto-task 4.10a).
+	 *
+	 * @param array<string, mixed> $request The request, read from its task.
+	 * @param array<string, mixed> $update  The fields the transition writes.
+	 *
+	 * @return array<string, mixed> The request with the update applied.
+	 *
+	 * @throws RuntimeException When the task engine refuses the transition.
+	 */
+	private function followOnTask(array $request, array $update): array {
+		if ($this->taskStore->followAdviceRequest(rowId: (string)$request['id'], update: $update, row: $request) === false) {
+			$this->logTransitionFailed(error: new RuntimeException('The advice task refused the transition'));
+			throw new RuntimeException('Could not update advice request');
+		}
+
+		return array_merge($request, $update);
+	}//end followOnTask()
 
 	/**
 	 * The object service, register and advice schema advice requests are written to.

@@ -17,6 +17,7 @@ NOT merge documents itself.
 - **THEN** filinq MUST write one PDF of those two, in that order, in the case folder
 
 #### Scenario: Without filinq the panel is absent
+@e2e exclude covered in part by tests/vitest/siblingLeavesOnTheCase.spec.js ('places filinq-merge-to-pdf on the case page, in the grid') (vitest): the leaf is placed on the case page. Not asserted: that the panel is absent and the page error-free on an instance without filinq; that needs the leaf's own hiding, proven in a browser run without the app.
 - **GIVEN** filinq is not installed
 - **WHEN** a handler opens a case
 - **THEN** no merge panel MUST be shown and the page MUST NOT error

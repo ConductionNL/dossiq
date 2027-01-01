@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCP\Comments\CommentsEvent;
 use OCP\Comments\IComment;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec exclude shared event reading; each using listener carries its own spec
  */
-#[CoversClass(\OCA\Dossiq\Listener\Support\ReadsCaseActEvents::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ReadsCaseActEvents::class)]
 class ReadsCaseActEventsTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/**
+/*!
  * A case type's question carries where it sits on the case form (`order`), the
  * heading it sits under (`group`) and the example text in its empty input
  * (`placeholder`), set on the attribute catalogue form.

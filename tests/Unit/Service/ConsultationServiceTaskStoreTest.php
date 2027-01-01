@@ -91,6 +91,7 @@ class RowWriteCounter {
 #[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
 #[CoversClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
 #[CoversClass(\OCA\Dossiq\Service\Consultation\TaskConsultationFiling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligationSettlement::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
@@ -271,7 +272,7 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 		$withdrawn = $service->updateStatus(consultationId: 'con-1', newStatus: 'withdrawn');
 
 		$this->assertSame(expected: 0, actual: $this->rows->writes);
-		$this->assertSame(expected: 'advice_uitgebracht', actual: $answered['status']);
+		$this->assertSame(expected: 'advice_given', actual: $answered['status']);
 		$this->assertSame(expected: 'withdrawn', actual: $withdrawn['status']);
 	}//end testAResponseAndAStatusMoveUnderTheTaskStoreWriteOnlyTheTask()
 
@@ -292,6 +293,86 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 	}//end testDeletingATaskOnlyConsultationCancelsItsTask()
 
 	/**
+	 * Under `task`, deleting a task-only consultation that was withdrawn already succeeds without a second cancel or a row delete.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testDeletingAWithdrawnTaskOnlyConsultationSucceeds(): void {
+		$this->repository->method('findRow')->willReturn(null);
+		$this->repository->method('getConsultation')->willReturn(['id' => 'con-1', 'status' => 'withdrawn']);
+		$this->repository->expects($this->never())->method('deleteConsultation');
+		$follower = $this->createMock(type: ConsultationTaskFollower::class);
+		$follower->method('follow')->willReturn(false);
+		$this->taskStore->method('consultationFollower')->willReturn($follower);
+
+		$this->assertTrue($this->service()->deleteConsultation(consultationId: 'con-1'));
+	}//end testDeletingAWithdrawnTaskOnlyConsultationSucceeds()
+
+	/**
+	 * Under `task`, an extension request on a task-only consultation is recorded on the task and writes no row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testAnExtensionRequestOnATaskOnlyConsultationWritesOnlyTheTask(): void {
+		$this->repository->method('findRow')->willReturn(null);
+		$follower = $this->createMock(type: ConsultationTaskFollower::class);
+		$follower->expects($this->once())->method('requestExtension')
+			->with('con-1', $this->callback(callback: static fn (array $request): bool => $request['extensionJustification'] === 'Site visit needed'))
+			->willReturn(true);
+		$this->taskStore->method('consultationFollower')->willReturn($follower);
+
+		$result = $this->service()->requestExtension(consultationId: 'con-1', justification: 'Site visit needed');
+
+		$this->assertSame(expected: 0, actual: $this->rows->writes);
+		$this->assertSame(expected: 'Site visit needed', actual: $result['extensionJustification']);
+		$this->assertNotSame(expected: '', actual: $result['extensionRequestedAt']);
+	}//end testAnExtensionRequestOnATaskOnlyConsultationWritesOnlyTheTask()
+
+	/**
+	 * Under `task`, closing a consultation whose advice was given hands the close and its time to the task follower.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testClosingATaskOnlyConsultationMarksItsTaskProcessed(): void {
+		$this->repository->method('getConsultation')->willReturn(['id' => 'con-1', 'status' => 'advice_given']);
+		$this->repository->method('findRow')->willReturn(null);
+		$follower = $this->createMock(type: ConsultationTaskFollower::class);
+		$follower->expects($this->once())->method('follow')
+			->with('con-1', $this->callback(static fn (array $update): bool => $update['status'] === 'closed' && is_string($update['closedAt'])))
+			->willReturn(true);
+		$this->taskStore->method('consultationFollower')->willReturn($follower);
+
+		$closed = $this->service()->updateStatus(consultationId: 'con-1', newStatus: 'closed');
+
+		$this->assertSame(expected: 0, actual: $this->rows->writes);
+		$this->assertSame(expected: 'closed', actual: $closed['status']);
+	}//end testClosingATaskOnlyConsultationMarksItsTaskProcessed()
+
+	/**
+	 * Under `task`, an extension request that neither a row nor the task records is refused, not answered as done.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testAnExtensionRequestTheTaskRefusesIsRefused(): void {
+		$this->repository->method('findRow')->willReturn(null);
+		$follower = $this->createMock(type: ConsultationTaskFollower::class);
+		$follower->method('requestExtension')->willReturn(false);
+		$this->taskStore->method('consultationFollower')->willReturn($follower);
+
+		$this->expectException(exception: \RuntimeException::class);
+		$this->expectExceptionMessage(message: 'could not be recorded');
+		$this->service()->requestExtension(consultationId: 'con-1', justification: 'Site visit needed');
+	}//end testAnExtensionRequestTheTaskRefusesIsRefused()
+
+	/**
 	 * Under `task` the blocking guard reads the consultations from their tasks, not the rows.
 	 *
 	 * @return void
@@ -303,7 +384,7 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 		$this->repository->method('consultationsOnCase')->with('case-1')->willReturn(
 			[
 				['id' => 'open-mandatory', 'mandatory' => true, 'status' => 'open'],
-				['id' => 'answered', 'mandatory' => true, 'status' => 'advice_uitgebracht'],
+				['id' => 'answered', 'mandatory' => true, 'status' => 'advice_given'],
 				['id' => 'optional', 'mandatory' => false, 'status' => 'open'],
 			]
 		);

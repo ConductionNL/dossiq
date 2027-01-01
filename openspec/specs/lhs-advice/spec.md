@@ -22,6 +22,7 @@ The LHS advice matrix SHALL label behaviour rows with their number (1 to 4) and 
 The LHS advice page SHALL size the matrix card to its content, with no empty band above or below the matrix.
 
 #### Scenario: DqEnforcement matrix fills the card
+@e2e exclude covered by tests/vitest/lhsAdviceMatrix.spec.js ('fits its card to the matrix, so no empty band sits above it (DqEnforcement)', 'closes the violation card up under the matrix, both ending at their content') (vitest)
 
 - **WHEN** a handler opens an LHS advice
 - **THEN** the matrix starts right under the card's subtitle and the card ends under its last row
@@ -32,6 +33,7 @@ The LHS advice page SHALL show, under the matrix, an info notice naming the reco
 matrix version, behaviour row and consequence column it came from.
 
 #### Scenario: DqEnforcement advice notice names the matrix version
+@e2e exclude covered in part by tests/vitest/lhsAdviceMatrix.spec.js ('says the advice under the matrix in the board words (DqEnforcement)') and tests/vitest/lhsAdviceWords.spec.js ('names the matrix in the notice from the record its cells come from'): the notice leads with the advice in bold and reads the outcome with version, behaviour and consequence. Drift: it names the matrix ("Uitkomst van de beslistabel Handhavingsmatrix Zuiddrecht versie 2 met gedrag 2 en gevolg C."), which this scenario's wording does not (vitest)
 
 - **WHEN** a handler opens an advice of last onder dwangsom at gedrag 2 and gevolg C from matrix version 2
 - **THEN** the notice reads "Advies: Last onder dwangsom" in bold and "Uitkomst van de beslistabel, versie 2, met gedrag

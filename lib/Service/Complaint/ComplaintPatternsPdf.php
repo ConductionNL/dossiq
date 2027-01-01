@@ -72,9 +72,7 @@ class ComplaintPatternsPdf implements ComplaintPatternsPdfInterface {
 			'',
 		];
 
-		foreach ($patterns['findings'] as $finding) {
-			array_push($lines, $finding['title'], $finding['text'], '');
-		}
+		array_push($lines, ...$this->findingLines(findings: $patterns['findings']));
 
 		$lines[] = $this->l10n->t('Complaints per category');
 		foreach ($patterns['byCategory']['labels'] as $index => $label) {
@@ -90,4 +88,26 @@ class ComplaintPatternsPdf implements ComplaintPatternsPdfInterface {
 
 		return $this->writer->render(title: $this->l10n->t('Complaints: recurring patterns'), lines: $lines);
 	}//end render()
+
+	/**
+	 * Each finding's title, text and, when it has one, its suggested action, then a blank line.
+	 *
+	 * @param list<array<string, mixed>> $findings The findings.
+	 *
+	 * @return list<string>
+	 */
+	private function findingLines(array $findings): array {
+		$lines = [];
+		foreach ($findings as $finding) {
+			$lines[] = (string)$finding['title'];
+			$lines[] = (string)$finding['text'];
+			if ((string)($finding['action'] ?? '') !== '') {
+				$lines[] = (string)$finding['action'];
+			}
+
+			$lines[] = '';
+		}
+
+		return $lines;
+	}//end findingLines()
 }//end class

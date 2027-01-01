@@ -33,12 +33,14 @@ participant on every save and never typed; a participant that is not a Nextcloud
 row SHALL remove the read.
 
 #### Scenario: the complaints coordinator reads the complaint
+@e2e exclude covered by tests/Unit/Access/CaseRoleBindingReadDeclarationTest.php::testReadAdmitsTheRoleHolder (phpunit): asserts the shipped read rule matches the stamped holder uid, not that OpenRegister lists the case
 
 - **GIVEN** a complaint case assigned to a handler, and a user in no rights-matrix group bound to it as Klachtencoördinator
 - **WHEN** that user opens the case or the case list
 - **THEN** OpenRegister answers the case and lists it
 
 #### Scenario: a role binding does not let its holder change the case
+@e2e exclude covered by tests/Unit/Access/CaseRoleBindingReadDeclarationTest.php::testNoOtherVerbFollowsARoleBinding (phpunit): asserts the declaration grants no verb but read, not OpenRegister's refusal itself
 
 - **GIVEN** the same user and case
 - **WHEN** the user changes the case or acts on it as its handler
@@ -51,6 +53,7 @@ row SHALL remove the read.
 - **THEN** the user no longer reads the case
 
 #### Scenario: a contact on a role binds nobody
+@e2e exclude covered by tests/Unit/Listener/RoleHolderUidStampListenerTest.php::testANonUserParticipantBindsNobody (phpunit)
 
 - **GIVEN** a role row whose participant is a contact reference
 - **WHEN** the row is saved

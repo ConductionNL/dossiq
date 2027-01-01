@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden test for the inspection store's createReport: the exact request, the
  * follow-up, the state and the answer, with the clock frozen.
  *

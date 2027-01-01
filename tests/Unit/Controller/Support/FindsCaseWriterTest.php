@@ -23,11 +23,11 @@ use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Controller\Support\FindsCaseWriter::class)]
+#[CoversTrait(\OCA\Dossiq\Controller\Support\FindsCaseWriter::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
 class FindsCaseWriterTest extends TestCase {
 

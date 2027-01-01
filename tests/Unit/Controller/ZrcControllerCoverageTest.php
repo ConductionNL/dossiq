@@ -43,6 +43,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -181,7 +182,7 @@ class ZrcCoverageStore {
 #[CoversClass(\OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
-#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcClosedCaseState::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCreateChecks::class)]

@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\CaseDocuments\DocumentDefaults;
 use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
+use OCA\Dossiq\Service\CaseDocuments\ExecutableDropRefusal;
 use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
 use OCA\Dossiq\Service\CaseDocuments\CaseFileCollector;
 use OCA\Dossiq\Service\Email\CompoundFileStreams;
@@ -61,6 +62,7 @@ use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -83,7 +85,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCollection::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureSearchPlans::class)]
@@ -296,6 +298,7 @@ class DisclosureGatherAddTest extends TestCase {
 			defaults: new DocumentDefaults(store: $store, caseTypes: $caseTypes, userSession: $session),
 			settingsService: $this->settings,
 			logger: $this->createMock(LoggerInterface::class),
+			refusal: $this->createMock(ExecutableDropRefusal::class),
 		);
 
 		$userFolder = $this->createMock(Folder::class);

@@ -34,6 +34,7 @@ pending). `supplierContract.status` SHALL be one of active,
 renewal-decision, termination-decision and ending.
 
 #### Scenario: A contract waiting on a renewal decision
+@e2e exclude a manifest declaration read; covered by tests/vitest/contractsDecisionNeeded.spec.js ('has a Decision needed chip that selects both pending decision statuses', 'selects a contract with status renewal-decision, and no active one', 'names the chip "Besluit nodig" in Dutch', 'says that renewing and ending are decisions dossiq asks decidiq for') (vitest)
 
 - **GIVEN** a contract with status renewal-decision
 - **WHEN** you open Contracts and pick Decision needed

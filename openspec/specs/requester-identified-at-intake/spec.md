@@ -33,6 +33,7 @@ contact page for a person and the organisation page for a company. It SHALL NOT 
 SHALL read "via {intakeSourceName}" and leave the line out when the case has none.
 
 #### Scenario: DqCase Aanvrager
+@e2e exclude covered by tests/vitest/factsLeadHasATitle.spec.js (vitest: the Aanvrager card's lead reads the initiator's name, shows how they logged in or else their kind, links a person to ContactDetail and a company to OrganisationDetail, and the header reads "via {intakeSourceName}")
 
 - **GIVEN** a case with requester Sanne de Vries (a person), `intakeIdentification` `digid`, `intakeSourceName` "Mijn Zuiddrecht"
 - **THEN** the card reads "Sanne de Vries", "Ingelogd met DigiD" and "Contactgegevens bekijken", which opens her contact page

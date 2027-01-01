@@ -15,6 +15,7 @@ What the case's AI oversight tab shows: the assistant in a card that says what i
 On the AI oversight tab the side column SHALL show the assistant in a card titled Assistant, with the assistant's name as a pill, a line saying it sees only what the reader sees on the case, and an input asking about the case.
 
 #### Scenario: a handler opens the AI oversight tab
+@e2e exclude covered by tests/vitest/assistantCardBoard.spec.js::names the assistant, says what it sees and asks + reads as the board in Dutch (vitest)
 
 - **GIVEN** hermiq is installed and answers
 - **WHEN** a handler opens the AI oversight tab of a case

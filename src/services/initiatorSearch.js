@@ -1,4 +1,4 @@
-/**
+/*!
  * Initiator (indiener) cross-source search helpers (brp-kvk-register-sets).
  *
  * Pure result-shaping helpers plus thin search functions over the three

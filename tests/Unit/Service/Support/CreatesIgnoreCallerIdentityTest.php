@@ -39,6 +39,7 @@ use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -137,6 +138,7 @@ class ObjectNamingStore {
 #[CoversClass(\OCA\Dossiq\Service\Grant\TussenrapportageService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Grant\BewijsstukService::class)]
 #[CoversClass(\OCA\Dossiq\Service\SubCase\SubCaseDeriver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligationSettlement::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CallerIdentity::class)]
 #[UsesClass(\OCA\Dossiq\Service\SubCase\SubCaseLink::class)]
 #[UsesClass(\OCA\Dossiq\Service\SubCase\SubCaseStore::class)]
@@ -144,7 +146,7 @@ class ObjectNamingStore {
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Objection\DecisionValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\StaatssteunClassifier::class)]

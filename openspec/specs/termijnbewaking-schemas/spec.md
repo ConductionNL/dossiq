@@ -14,7 +14,7 @@ Declares the six OpenRegister schemas for the termijn/dwangsom engine — Termij
 The system SHALL declare six OpenRegister schemas — `TermijnDefinitie`, `TermijnInstance`, `TermijnGebeurtenis`, `Ingebrekestelling`, `DwangsomBerekening`, and `DwangsomUitbetaling` — with the documented properties, enums, and relations, registered through the dossiq register template so every consumer reads the same canonical shape.
 
 #### Scenario: Schemas materialise with documented properties
-
+@e2e exclude covered in part by tests/Unit/Settings/TermSchemasDeclaredTest.php::testATermInstanceRequiresItsDatesAndHasTheSixStates and ::testATermEventTypeCoversEveryDocumentedEvent (phpunit): the merged register's term instance requires its case, start date, both end dates and status, names its definition, and has the six states; the term event requires its instance, moment and type, and its type covers every documented event. Spec drift: the names are partly English now (deadlineInstance, paused, completed, exceeded, withdrawn, pause, exceeded), and the event schema declares nothing that makes it append-only. Also covered by tests/Unit/Settings/TermijnbewakingSchemasDeclaredTest.php::testTheSixSchemasDeclareTheirRequiredProperties and ::testAnInstanceStartsRunningAndItsEventsAreAnAppendOnlyLog (phpunit): all six schemas and their required properties, the instance's default status and enum, and the event log's append-only description and event types
 - **GIVEN** the dossiq register template is imported into OpenRegister
 - **WHEN** the six termijn/dwangsom schemas are materialised
 - **THEN** each schema SHALL expose its documented required properties (e.g. `TermijnInstance` SHALL expose `zaak`, `termijnDefinitie`, `startDatum`, `einddatumBerekend`, `einddatumActueel`, and a `status` enum of {lopend, gepauzeerd, verlengd, voltooid, overschreden, ingetrokken})
@@ -91,6 +91,7 @@ beside the working weekdays and the opening hours. A default nobody could
 change was the risk; a default somebody administers is a decision.
 
 #### Scenario: A term ending on Koningsdag rolls
+@e2e exclude partly covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testATermEndingOnKoningsdagRunsToTheNextOrdinaryDay (phpunit: a term ending on 2026-04-27 ends on 2026-04-28). Not asserted there: that the armed timer carries the roll rule
 
 - **GIVEN** a definition with `rollToWorkingDay` true and a term that ends on 27 April
 - **WHEN** the instance is created
@@ -98,7 +99,7 @@ change was the risk; a default somebody administers is a decision.
 - **AND** the armed timer SHALL carry the roll rule
 
 #### Scenario: A term without the roll does not move
-@e2e exclude same fixture pair
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testTheSameTermWithoutTheRollEndsOnKoningsdag (the Koningsdag fixture of the scenario above, with the roll off) (phpunit)
 
 - **GIVEN** the same term with `rollToWorkingDay` false
 - **WHEN** the instance is created
@@ -362,6 +363,7 @@ of the term, and a share SHALL be resolved to a date when the timer is armed.
 - **AND** both SHALL be a quarter of their own term
 
 #### Scenario: An extension re-resolves the shares
+@e2e exclude partly covered by tests/Unit/Service/Term/ThresholdSharesTest.php::testAnExtendedTermMovesTheShareRung (phpunit: the same half-share rung answers offset 21 on a 42 day term and 35 on a 70 day term). Not asserted: that the Awb 4:14 extension re-arms the timer with the recomputed date
 
 - **GIVEN** a term with a threshold declared as a share
 - **WHEN** the term is extended under Awb 4:14

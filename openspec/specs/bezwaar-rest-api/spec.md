@@ -12,6 +12,7 @@ Handles objections (bezwaar) against a dwangsom decision and exposes the authori
 The system SHALL freeze dwangsom accrual and payment when a bezwaar is filed (AWB 4:18) and SHALL adjust the amount and resume payment when the bezwaar is resolved.
 
 #### Scenario: Bezwaar registration freezes payment
+@e2e exclude covered in part by tests/Unit/Service/Money/AmountObjectionServiceTest.php::testRegisterBezwaarFreezesBerekeningAndHoldsUitbetaling (phpunit): the amount is frozen, the payout goes on hold and the objection-submitted event is recorded; the suspension confirmation to the burger is sent by the notification layer and is not run here
 
 - **GIVEN** a closed `DwangsomBerekening` and a prepared `DwangsomUitbetaling`
 - **WHEN** the handler registers a bezwaar against the dwangsom amount
@@ -20,6 +21,7 @@ The system SHALL freeze dwangsom accrual and payment when a bezwaar is filed (AW
 - **AND** a `bezwaar-ingediend` event SHALL be recorded and the burger SHALL receive a suspension confirmation
 
 #### Scenario: Bezwaar resolution adjusts the amount and resumes payment
+@e2e exclude covered in part by tests/Unit/Service/Money/AmountObjectionServiceTest.php::testResolveBezwaarAdjustsAmountAndResumes (phpunit): the revised amount lands on the calculation and the payout, which returns to voorbereid; the new payment signal and the burger's notice are sent by other layers and are not run here
 
 - **GIVEN** a bezwaar is upheld with a revised dwangsom-bedrag
 - **WHEN** the handler registers the beslissing-op-bezwaar with the new amount
@@ -32,6 +34,7 @@ The system SHALL freeze dwangsom accrual and payment when a bezwaar is filed (AW
 The system SHALL expose authorization-checked REST endpoints for termijn, ingebrekestelling, dwangsom, and reporting operations, registered via `appinfo/routes.php`.
 
 #### Scenario: Endpoints declare auth and validate input
+@e2e exclude covered in part by tests/Unit/Controller/AccruingAmountControllerVerbsTest.php::testWithoutASessionTheVerbsAreForbidden (403), ::testReconsiderWithoutANewAmountIsABadRequest (400), ::testSettleOfAnUnknownCalculationIsNotFound (404) and ::testAStepTheStateRefusesIsAConflict (409), and tests/Unit/Controller/AccrualNoticeControllerShowTest.php::testAnEmptyRequestBodyIsIncomplete (phpunit). Not asserted: a 401 answer, the declared Nextcloud auth attribute on every endpoint, the accountant-only rule for reports, and the ingebrekestelling and reporting controllers.
 
 - **GIVEN** the termijn/ingebrekestelling/dwangsom/reporting controllers
 - **WHEN** an endpoint is invoked

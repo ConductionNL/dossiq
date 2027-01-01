@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -101,7 +102,7 @@ interface WooPublicationObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\Publication\CatalogTransport::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublishPreconditions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\DecisionPublicationRecord::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
 #[UsesClass(\OCA\Dossiq\Review\PagesSeen::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\WithheldEntries::class)]
@@ -700,7 +701,10 @@ class WooPublicationServiceTest extends TestCase {
 			->method('saveObject')
 			->with(...LegacyObjectArgs::with(method: 'saveObject', expected: [
 					'object' => $this->callback(function (array $object) {
-					return $object['wooPublication']['status'] === 'withdrawn';
+					return $object['wooPublication']['status'] === 'withdrawn'
+						&& $object['wooPublication']['publicationId'] === 'pub-001'
+						&& strtotime((string) ($object['wooPublication']['withdrawnAt'] ?? '')) !== false
+						&& ($object['wooPublication']['withdrawnAt'] ?? '') !== '';
 				}),
 					'extend' => [],
 					'register' => 'dossiq',

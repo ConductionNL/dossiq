@@ -16,14 +16,14 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\ReadsDossierRegister;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The trait, through a minimal host class.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\ReadsDossierRegister::class)]
+#[CoversTrait(\OCA\Dossiq\Service\CaseDocuments\ReadsDossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 final class ReadsDossierRegisterTest extends TestCase {
 

@@ -64,7 +64,26 @@ final class LeafDescriptor {
 
 	public const RENDER_MODE_COMPONENT = 'component';
 
+	public const FLAT_FORM = [
+		'id'                 => null,
+		'label'              => null,
+		'icon'               => null,
+		'requiredApp'        => null,
+		'group'              => null,
+		'surfaces'           => [],
+		'referenceType'      => null,
+		'requiresPermission' => null,
+		'renderMode'         => self::RENDER_MODE_COMPONENT,
+		'loadStrategy'       => null,
+	];
+
 	public const RENDER_MODE_MOUNT = 'mount';
+
+	public const VALID_LOAD_STRATEGIES = [
+		self::LOADS_VIA_SHARED_ENTRY,
+		self::LOADS_VIA_OWN_SCRIPT,
+		self::LOADS_ALREADY_PRESENT,
+	];
 
 	public const VALID_RENDER_MODES = [
 		self::RENDER_MODE_COMPONENT,
@@ -92,32 +111,39 @@ final class LeafDescriptor {
 	private ?string $loadStrategy;
 
 	/**
-	 * Constructor — same parameter order and defaults as the real descriptor.
+	 * Constructor: the value objects, or the flat named arguments of FLAT_FORM,
+	 * as the real descriptor takes them. A value object wins over the flat fields of its face.
 	 *
-	 * @param string $id Stable kebab-case id, equal to the JS registration id.
-	 * @param string $label Human-readable label (already translated by the app).
-	 * @param string $icon Material Design Icons name (no `mdi-` prefix).
-	 * @param array<int,string> $kinds Non-empty subset of VALID_KINDS.
-	 * @param string|null $requiredApp NC app id that must be installed/enabled, or null.
-	 * @param string|null $group Optional group used to cluster leaves in admin UI.
-	 * @param array<int,string> $surfaces Render surfaces the leaf targets.
-	 * @param string|null $referenceType Optional single-entity reference marker (AD-18).
-	 * @param string|null $requiresPermission Optional permission string gating visibility.
-	 * @param string $renderMode `component` (an SFC under the host's Vue runtime) or
-	 *                           `mount` (a mount/unmount DOM hand-off crossing a Vue
-	 *                           major). The real descriptor gained this parameter in
-	 *                           openregister#2127 / ADR-066; a stub without it would let
-	 *                           a listener that omits renderMode pass here and blank the
-	 *                           surface in production.
+	 * @param LeafIdentity|null     $identity     The id, label, icon and group of the leaf.
+	 * @param array<int,string>     $kinds        Non-empty subset of VALID_KINDS.
+	 * @param LeafAvailability|null $availability The app and permission the leaf depends on.
+	 * @param LeafRendering|null    $rendering    Surfaces, reference type, render mode and load strategy.
+	 * @param mixed                 ...$released  The flat form (see FLAT_FORM).
+	 *
+	 * @throws \InvalidArgumentException When neither an identity nor an id, label and icon are given.
+	 * @throws \Error                    When a flat argument is named that the flat form does not have.
 	 */
 	public function __construct(
-		LeafIdentity $identity,
-		private array $kinds,
-		?LeafAvailability $availability = null,
-		?LeafRendering $rendering = null,
+		LeafIdentity|null $identity = null,
+		private array $kinds = [],
+		LeafAvailability|null $availability = null,
+		LeafRendering|null $rendering = null,
+		mixed ...$released,
 	) {
-		$availability = $availability ?? new LeafAvailability();
-		$rendering = $rendering ?? new LeafRendering();
+		$unknown = array_diff_key($released, self::FLAT_FORM);
+		if ($unknown !== []) {
+			throw new \Error('Unknown named parameter $' . (string)array_key_first($unknown));
+		}
+
+		$flat = array_merge(self::FLAT_FORM, $released);
+		if ($identity === null && in_array(null, [$flat['id'], $flat['label'], $flat['icon']], true) === true) {
+			throw new \InvalidArgumentException('A leaf descriptor needs an identity, or an id, a label and an icon.');
+		}
+
+		$identity     = $identity ?? new LeafIdentity(id: (string)$flat['id'], label: (string)$flat['label'], icon: (string)$flat['icon'], group: $flat['group']);
+		$availability = $availability ?? new LeafAvailability(requiredApp: $flat['requiredApp'], requiresPermission: $flat['requiresPermission']);
+		$rendering    = $rendering ?? new LeafRendering(surfaces: $flat['surfaces'], referenceType: $flat['referenceType'], renderMode: $flat['renderMode'], loadStrategy: $flat['loadStrategy']);
+
 		$this->id = $identity->id;
 		$this->label = $identity->label;
 		$this->icon = $identity->icon;
@@ -129,6 +155,15 @@ final class LeafDescriptor {
 		$this->renderMode = $rendering->renderMode;
 		$this->loadStrategy = $rendering->loadStrategy;
 	}//end __construct()
+
+	/**
+	 * Whether this leaf claims the shared entry as its load strategy.
+	 *
+	 * @return bool Whether it declares the shared entry.
+	 */
+	public function claimsSharedEntry(): bool {
+		return ($this->loadStrategy === self::LOADS_VIA_SHARED_ENTRY);
+	}//end claimsSharedEntry()
 
 	/**
 	 * How this leaf's render bundle reaches the page, if it has said.

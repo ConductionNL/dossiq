@@ -16,13 +16,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Created, updated and any other event.
  */
-#[CoversClass(\OCA\Dossiq\Listener\Support\ReadsSavedEntity::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ReadsSavedEntity::class)]
 final class ReadsSavedEntityTest extends TestCase {
 
 	/**
