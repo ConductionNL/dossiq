@@ -104,7 +104,7 @@ class TaskChecklistController extends Controller {
 	 * There was no input for which it threw: omit `assignedInspector` and
 	 * `$assignedUid` is `''`, so the `!== ''` conjunct is false and the branch
 	 * is skipped; send your own uid and the second conjunct is false too.
-	 * `assignedInspector` is not a property of the `inspectionResult` schema
+	 * `assignedInspector` is not a property of the inspection task
 	 * either, so nothing server-side was ever going to be compared against it.
 	 *
 	 * The replacement asks a question the caller cannot answer: the case is
