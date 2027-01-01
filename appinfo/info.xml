@@ -943,6 +943,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Dossiq\Repair\CarryRenamedSettingKeys</step>
             <step>OCA\Dossiq\Repair\RewriteRenamedLayoutIds</step>
             <!--
+                The BRK and WOZ address and key settings are gone (their lookups
+                go through integriq); the values stored under them are deleted.
+                Post-migration only: a fresh install has none.
+            -->
+            <step>OCA\Dossiq\Repair\RemoveRetiredIntegrationKeys</step>
+            <!--
                 Seven schema config keys were renamed to English with their
                 slugs (RenameDutchSchemaSlugs). Settings a package stored before
                 that, such as the bezwaar-beroep link_marker_rules and
