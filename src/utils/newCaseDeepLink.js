@@ -10,7 +10,7 @@
  * into that one, so no second create form exists and the address is clean once
  * the dialog is open. A person who may not create cases gets the list as it is.
  *
- * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-004-a-link-opens-the-new-case-dialog
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-013-a-link-opens-the-new-case-dialog
  */
 
 import axios from '@nextcloud/axios'
@@ -25,7 +25,7 @@ const CASES_PATH = '/cases'
  * @param {{path: string, query?: object}} to The route being entered.
  *
  * @return {boolean} True for `/cases` with a `new` parameter.
- * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-004-a-link-opens-the-new-case-dialog
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-013-a-link-opens-the-new-case-dialog
  */
 function isNewCaseLink(to) {
 	return Boolean(to) && to.path === CASES_PATH && to.query?.new !== undefined
@@ -38,7 +38,7 @@ function isNewCaseLink(to) {
  * @param {boolean} canCreate Whether the reader may create cases.
  *
  * @return {object|null} The replacement location, or null to leave the route alone.
- * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-004-a-link-opens-the-new-case-dialog
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-013-a-link-opens-the-new-case-dialog
  */
 export function newCaseRedirect(to, canCreate) {
 	if (!isNewCaseLink(to)) {
@@ -85,7 +85,7 @@ function isValidOn(caseType, today) {
  * @param {string} today The day as YYYY-MM-DD.
  *
  * @return {boolean} Whether a new case may use it.
- * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-005-a-link-presets-the-case-type
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-014-a-link-presets-the-case-type
  */
 export function isOfferedCaseType(caseType, today) {
 	if (!caseType || caseType.isDraft !== false || caseType.supersededBy) {
@@ -129,7 +129,7 @@ function idOf(record) {
  * @param {{findCaseTypes: (identifier: string) => Promise<Array<object>>, today: string}} lookup How to read the records, and the day as YYYY-MM-DD.
  *
  * @return {Promise<string|null>} The uuid, or null when no offered version is found or the read fails.
- * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-005-a-link-presets-the-case-type
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-014-a-link-presets-the-case-type
  */
 export async function caseTypeIdFor(identifier, lookup) {
 	if (typeof identifier !== 'string' || identifier === '') {
@@ -147,7 +147,7 @@ export async function caseTypeIdFor(identifier, lookup) {
  * @param {{canCreate: boolean, findCaseTypes: (identifier: string) => Promise<Array<object>>, today: string}} options Whether the reader may create, how to read case types, and the day.
  *
  * @return {Promise<object|null>} The replacement location, or null to leave the route alone.
- * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-005-a-link-presets-the-case-type
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-014-a-link-presets-the-case-type
  */
 export async function newCaseRedirectWithCaseType(to, options) {
 	const location = newCaseRedirect(to, options.canCreate)
@@ -178,7 +178,7 @@ function localToday() {
  * @param {{mayCreate: () => boolean, findCaseTypes: (identifier: string) => Promise<Array<object>>}} options Reads whether the reader may create cases, and the case type records with an identifier.
  *
  * @return {void}
- * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-004-a-link-opens-the-new-case-dialog
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-013-a-link-opens-the-new-case-dialog
  */
 export function installNewCaseDeepLink(router, options) {
 	router.beforeEach(async (to) => {
@@ -193,7 +193,7 @@ export function installNewCaseDeepLink(router, options) {
  * @param {string} identifier The case type identifier.
  *
  * @return {Promise<Array<object>>} The records the reader may see.
- * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-005-a-link-presets-the-case-type
+ * @spec openspec/changes/new-case-deep-link/specs/friendly-case-create-form/spec.md#requirement-req-fcf-014-a-link-presets-the-case-type
  */
 export async function findCaseTypesByIdentifier(identifier) {
 	const response = await axios.get(

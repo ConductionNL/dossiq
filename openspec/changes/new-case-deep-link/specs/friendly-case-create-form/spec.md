@@ -1,6 +1,6 @@
 ## ADDED Requirements
 
-### Requirement: REQ-FCF-004 A Link Opens The New Case Dialog
+### Requirement: REQ-FCF-013 A Link Opens The New Case Dialog
 
 The cases list SHALL open the existing New case dialog when its address carries `new=1`, and SHALL remove `new` from the address, keeping every other query parameter, so a reload or Back does not open the dialog again. There SHALL be no second create form: the link is turned into the library's `action=create`.
 
@@ -19,7 +19,7 @@ The cases list SHALL open the existing New case dialog when its address carries 
 - **WHEN** the page loads
 - **THEN** no dialog SHALL open and `new` SHALL be removed from the address
 
-### Requirement: REQ-FCF-005 A Link Presets The Case Type
+### Requirement: REQ-FCF-014 A Link Presets The Case Type
 
 A create link that carries `caseTypeIdentifier` SHALL open the New case dialog with the case type set to the version of that case type that is offered for new cases today (published, not replaced by a later version, valid today), so the form shows that case type's own questions (REQ-FCF-003). The link SHALL name the case type by its identifier, which every version shares; the dialog SHALL receive that version's uuid. An identifier that names no such version, or one the reader cannot read, SHALL open the dialog without a preset and SHALL raise no error.
 

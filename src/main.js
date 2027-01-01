@@ -404,7 +404,7 @@ if (addPageRoutes) {
 // redirects rather than errors, and what it deliberately does NOT close.
 router.beforeEach(permissionGuard)
 
-// `/cases?new=1` opens the New case dialog (REQ-FCF-004). The client holds no create
+// `/cases?new=1` opens the New case dialog (REQ-FCF-013). The client holds no create
 // right to read: OpenRegister refuses a create the reader may not make, at save.
 installNewCaseDeepLink(router, { mayCreate: () => true, findCaseTypes: findCaseTypesByIdentifier })
 
