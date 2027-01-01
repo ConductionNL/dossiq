@@ -233,18 +233,15 @@ class RenameDutchConfigKeyReferences implements IRepairStep {
 	}//end renamed()
 
 	/**
-	 * Remove every old key that is still stored.
+	 * Remove every old key that is still stored, first copying its value onto a new key that is missing.
 	 *
 	 * @return int The number removed.
 	 */
 	private function removeOldKeys(): int {
 		$removed = 0;
-		foreach (array_keys(self::RENAMED_KEYS) as $old) {
+		foreach (self::RENAMED_KEYS as $old => $new) {
 			try {
-				if ($this->appConfig->hasKey(AppIdentity::APP_ID, $old) === true) {
-					$this->appConfig->deleteKey(AppIdentity::APP_ID, $old);
-					$removed++;
-				}
+				$removed += (int) $this->retireOldKey(old: $old, new: $new);
 			} catch (Throwable $e) {
 				$this->logger->warning('Dossiq: could not remove the old schema key {key}', ['key' => $old, 'error' => $e->getMessage()]);
 			}
@@ -252,4 +249,26 @@ class RenameDutchConfigKeyReferences implements IRepairStep {
 
 		return $removed;
 	}//end removeOldKeys()
+
+	/**
+	 * Remove one old key, first copying its value onto the new key when that is missing.
+	 *
+	 * @param string $old The old key.
+	 * @param string $new The current key.
+	 *
+	 * @return bool Whether the old key was stored and is now removed.
+	 */
+	private function retireOldKey(string $old, string $new): bool {
+		if ($this->appConfig->hasKey(AppIdentity::APP_ID, $old) === false) {
+			return false;
+		}
+
+		// An install that only has the old key keeps its schema id under the new one.
+		if ($this->appConfig->hasKey(AppIdentity::APP_ID, $new) === false) {
+			$this->appConfig->setValueString(AppIdentity::APP_ID, $new, $this->appConfig->getValueString(AppIdentity::APP_ID, $old, ''));
+		}
+
+		$this->appConfig->deleteKey(AppIdentity::APP_ID, $old);
+		return true;
+	}//end retireOldKey()
 }//end class

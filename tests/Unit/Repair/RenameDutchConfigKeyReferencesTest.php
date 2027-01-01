@@ -146,7 +146,7 @@ final class RenameDutchConfigKeyReferencesTest extends TestCase {
 
 		$this->step()->run($this->createStub(IOutput::class));
 
-		$this->assertSame(['link_marker_rules' => ''], $this->stored);
+		$this->assertSame(['link_marker_rules' => '', 'appeal_schema' => '12'], $this->stored);
 	}//end testAnEmptySettingDoesNotHoldBackTheOldKeys()
 
 	/**
@@ -165,4 +165,17 @@ final class RenameDutchConfigKeyReferencesTest extends TestCase {
 			json_decode($this->stored['link_cascades'], true)
 		);
 	}//end testEveryOldKeyIsRenamedAndALongerValueIsNot()
+
+	/**
+	 * An install that only has the old key keeps its schema id under the new key.
+	 *
+	 * @return void
+	 */
+	public function testAnOldKeyWithoutItsNewKeyIsCarriedBeforeItGoes(): void {
+		$this->stored = ['beroep_schema' => '12', 'inspectie_rapport_schema' => '30', 'inspection_report_schema' => '31'];
+
+		$this->step()->run($this->createStub(IOutput::class));
+
+		$this->assertSame(['inspection_report_schema' => '31', 'appeal_schema' => '12'], $this->stored);
+	}//end testAnOldKeyWithoutItsNewKeyIsCarriedBeforeItGoes()
 }//end class
