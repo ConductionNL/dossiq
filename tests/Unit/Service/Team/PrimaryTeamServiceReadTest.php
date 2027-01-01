@@ -199,6 +199,35 @@ class PrimaryTeamServiceReadTest extends TestCase {
 	}//end testTeamsOfDropsTheDomainAboveTheTeam()
 
 	/**
+	 * Pieter's four groups give him two teams: the municipality role above them and the admin group are no team.
+	 *
+	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md#scenario-dqteamqueue-my-teams-and-one-number
+	 *
+	 * @return void
+	 */
+	public function testPietersGroupsGiveTheTwoTeamsBelowTheMunicipality(): void {
+		$roles = [
+			['id' => 'zuiddrecht', 'roleName' => 'Zuiddrecht', 'ncGroupId' => 'zuiddrecht-medewerkers'],
+			['id' => 'woo', 'roleName' => 'Woo en informatie', 'ncGroupId' => 'zuiddrecht-woo-en-informatie', 'parentRoleId' => 'zuiddrecht'],
+			['id' => 'verg', 'roleName' => 'Vergunningen', 'ncGroupId' => 'zuiddrecht-vergunningen', 'parentRoleId' => 'zuiddrecht'],
+			['id' => 'beheer', 'roleName' => 'Beheer', 'ncGroupId' => 'admin'],
+		];
+		$service = new PrimaryTeamService(
+			settingsService: $this->settings(objectService: self::objectService(answer: $roles)),
+			groupManager: $this->groupManager(groupIds: ['admin', 'zuiddrecht-medewerkers', 'zuiddrecht-woo-en-informatie', 'zuiddrecht-vergunningen']),
+			logger: new NullLogger()
+		);
+
+		$this->assertSame(
+			expected: [
+				['groupId' => 'zuiddrecht-vergunningen', 'name' => 'Vergunningen'],
+				['groupId' => 'zuiddrecht-woo-en-informatie', 'name' => 'Woo en informatie'],
+			],
+			actual: $service->teamsOf(user: $this->createMock(IUser::class))
+		);
+	}//end testPietersGroupsGiveTheTwoTeamsBelowTheMunicipality()
+
+	/**
 	 * teamsOf() of a user in no group reads nothing and answers an empty list.
 	 *
 	 * @return void
