@@ -25,6 +25,15 @@ describe('CaseDetail case details card', () => {
 		expect(core.content.include).not.toContain('properties')
 	})
 
+	it('reads them in the simple profile\'s Case details card too', () => {
+		const simple = JSON.parse(readFileSync(new URL('../../src/menu-layout.simple.json', import.meta.url), 'utf8'))
+		const details = simple.pages
+			.find((p) => p.id === 'CaseDetail')
+			.configAppend.widgets.find((w) => w.id === 'case-details')
+		expect(details.type).toBe('data')
+		expect(details.content.showExtendsFormFields).toBe(true)
+	})
+
 	it('keeps the case type declaration the create form reads on the case schema', () => {
 		const register = JSON.parse(readFileSync(new URL('../../lib/Settings/dossiq_register.json', import.meta.url), 'utf8'))
 		const text = JSON.stringify(register)
