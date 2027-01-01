@@ -174,7 +174,17 @@ class IntegriqBrkAdapter implements BrkAdapterInterface {
 			return new BrkLookupResult(lookupStatus: 'INVALID_INPUT', parcel: [], dormant: false, extras: ['reason' => 'invalid-id']);
 		}
 
-		$record = $this->source->record(source: self::SOURCE, identifier: $id);
+		return $this->objectResult(record: $this->source->record(source: self::SOURCE, identifier: $id));
+	}//end lookupObject()
+
+	/**
+	 * The result of an object read integriq answered, or could not answer.
+	 *
+	 * @param array<string,mixed>|string $record The record, or the reason.
+	 *
+	 * @return BrkLookupResult FOUND, NOT_FOUND for an empty record, or LOOKUP_ERROR.
+	 */
+	private function objectResult(array|string $record): BrkLookupResult {
 		if (is_string($record) === true) {
 			return self::error(reason: $record);
 		}
@@ -183,13 +193,8 @@ class IntegriqBrkAdapter implements BrkAdapterInterface {
 			return new BrkLookupResult(lookupStatus: 'NOT_FOUND', parcel: [], dormant: false);
 		}
 
-		return new BrkLookupResult(
-			lookupStatus: 'FOUND',
-			parcel: $this->mapper->map($record),
-			dormant: false,
-			extras: ['tier' => 'integriq']
-		);
-	}//end lookupObject()
+		return new BrkLookupResult(lookupStatus: 'FOUND', parcel: $this->mapper->map($record), dormant: false, extras: ['tier' => 'integriq']);
+	}//end objectResult()
 
 	/**
 	 * The matches that carry the asked volgnummer, or all of them when none was asked.
