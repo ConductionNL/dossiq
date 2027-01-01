@@ -29,11 +29,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(\OCA\Dossiq\Service\Session\CaseSessionMarks::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\GuardVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class CaseSessionWaiverMarkTest extends TestCase {
 
 	/**
