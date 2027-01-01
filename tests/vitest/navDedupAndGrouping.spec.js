@@ -163,7 +163,7 @@ describe('one manifest carries both structures (REQ-PNDG-008)', () => {
 		expect(new Set(ids(full)).size).toBe(ids(full).length)
 		expect(ids(simple)).toEqual(ids(full))
 		expect(routes(simple)).toEqual(routes(full))
-		expect(ids(full)).toHaveLength(78)
+		expect(ids(full)).toHaveLength(79)
 	})
 })
 
