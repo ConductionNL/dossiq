@@ -212,4 +212,40 @@ class IntegriqRecordSourceTest extends TestCase {
 		$this->assertSame(expected: IntegriqRecordSource::REASON_UNREACHABLE, actual: $source->search(source: self::SOURCE, query: 'x'));
 		$this->assertSame(expected: IntegriqRecordSource::REASON_UNREACHABLE, actual: $source->record(source: self::SOURCE, identifier: 'x'));
 	}//end testAFailingSourceIsUnreachable()
+
+	/**
+	 * A suggestion that resolves to no record makes the search unanswered, not empty.
+	 *
+	 * @return void
+	 */
+	public function testASuggestionResolvingToNoRecordIsUnreachable(): void {
+		$provider = new class {
+			/**
+			 * One suggestion.
+			 *
+			 * @param string $query The query.
+			 *
+			 * @return array
+			 */
+			public function suggest(string $query): array {
+				return [['identifier' => 'a', 'label' => 'A']];
+			}//end suggest()
+
+			/**
+			 * No record.
+			 *
+			 * @param string $identifier The identifier.
+			 *
+			 * @return mixed
+			 */
+			public function resolve(string $identifier): mixed {
+				return null;
+			}//end resolve()
+		};
+
+		$this->assertSame(
+			expected: IntegriqRecordSource::REASON_UNREACHABLE,
+			actual: $this->source(installed: true, provider: $provider)->search(source: self::SOURCE, query: 'x')
+		);
+	}//end testASuggestionResolvingToNoRecordIsUnreachable()
 }//end class

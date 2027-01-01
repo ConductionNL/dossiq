@@ -3,16 +3,11 @@
 /**
  * WOZ contract test (brk-woz-register-adapters).
  *
- * Offline contract lane: feeds the live adapter recorded/schema-accurate
- * fixtures of the Kadaster Haal Centraal WOZ Bevragen `/wozobjecten`
- * search and singular-resource shapes and asserts the adapter honours the
- * koppelvlak contract (HAL+JSON `_embedded.wozObjecten` envelope, singular
- * `wozObject` envelope, field mapping including most-recent-valuation
- * selection). Mirrors `BagContractTest` / `BrkContractTest`.
- *
- * Like BAG/BRK, this lane runs against recorded fixtures built from
- * Kadaster's published API schema/examples, not a live network call — no
- * network access required.
+ * Offline contract lane: feeds the integriq-backed adapter the WOZ records
+ * from recorded fixtures of the Haal Centraal WOZ Bevragen search and
+ * singular shapes, as integriq's WOZ property source hands them over, and
+ * asserts the field mapping, most-recent-valuation selection included. No
+ * network access is needed.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service\External\Woz
@@ -22,120 +17,92 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
+ * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md#requirement-registry-lookups-go-through-integriq
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\External\Woz;
 
-use OCA\Dossiq\Service\External\IntegrationMode;
-use OCA\Dossiq\Service\External\Woz\WozApiAdapter;
+use OCA\Dossiq\Service\External\Integriq\IntegriqRecordSource;
+use OCA\Dossiq\Service\External\Woz\IntegriqWozAdapter;
 use OCA\Dossiq\Service\External\Woz\WozResponseMapper;
-use OCP\Http\Client\IClient;
-use OCP\Http\Client\IClientService;
-use OCP\Http\Client\IResponse;
-use OCP\IAppConfig;
-use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Service\External\Woz\WozApiAdapter::class)]
-#[CoversClass(\OCA\Dossiq\Service\External\Woz\WozResponseMapper::class)]
-#[UsesClass(\OCA\Dossiq\Service\External\IntegrationMode::class)]
+/**
+ * The WOZ record shapes map to dossiq's WOZ object envelope.
+ */
+#[CoversClass(IntegriqWozAdapter::class)]
+#[CoversClass(WozResponseMapper::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\Woz\WozLookupResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
-#[UsesClass(\OCA\Dossiq\Service\External\HalResponseBody::class)]
 class WozContractTest extends TestCase {
 	private const FIXTURES = __DIR__ . '/../../../../fixtures/contracts/woz';
 
 	/**
-	 * Build an IntegrationMode returning $mode for the `woz` integration.
+	 * A fixture, decoded.
 	 *
-	 * @param string $mode Tier.
+	 * @param string $fixture The fixture file name.
 	 *
-	 * @return IntegrationMode
+	 * @return array<string,mixed>
 	 */
-	private function mode(string $mode): IntegrationMode {
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(
-			static function (string $app, string $key, string $default = '') use ($mode): string {
-				if ($key === 'integration.woz.mode') {
-					return $mode;
-				}
-
-				return $default;
-			}
-		);
-
-		return new IntegrationMode(appConfig: $appConfig);
-	}//end mode()
-
-	/**
-	 * Client factory returning the given fixture body with a 200 status.
-	 *
-	 * @param string $fixture Path under tests/fixtures/contracts/woz.
-	 *
-	 * @return IClientService
-	 */
-	private function clientReturningFixture(string $fixture): IClientService {
+	private function fixture(string $fixture): array {
 		$body = file_get_contents(self::FIXTURES . '/' . $fixture);
-		$this->assertIsString($body, "fixture {$fixture} must exist");
+		$this->assertIsString(actual: $body, message: "fixture {$fixture} must exist");
 
-		$response = $this->createMock(IResponse::class);
-		$response->method('getBody')->willReturn($body);
-		$response->method('getStatusCode')->willReturn(200);
-
-		$client = $this->createMock(IClient::class);
-		$client->method('get')->willReturn($response);
-
-		$service = $this->createMock(IClientService::class);
-		$service->method('newClient')->willReturn($client);
-
-		return $service;
-	}//end clientReturningFixture()
+		return json_decode(json: $body, associative: true, flags: JSON_THROW_ON_ERROR);
+	}//end fixture()
 
 	/**
-	 * The adapter honours the `/wozobjecten` HAL+JSON search contract,
-	 * including selecting the most recent valuation.
+	 * An adapter whose integriq source answers the given records.
+	 *
+	 * @param array<int,array<string,mixed>> $records The search answer.
+	 * @param array<string,mixed>            $record  The record answer.
+	 *
+	 * @return IntegriqWozAdapter
+	 */
+	private function adapter(array $records, array $record): IntegriqWozAdapter {
+		$source = $this->createStub(type: IntegriqRecordSource::class);
+		$source->method('search')->willReturn($records);
+		$source->method('record')->willReturn($record);
+
+		return new IntegriqWozAdapter(source: $source, mapper: new WozResponseMapper());
+	}//end adapter()
+
+	/**
+	 * The search records map field by field.
 	 *
 	 * @return void
 	 */
-	public function testAddressContractAgainstSearchEnvelope(): void {
-		$adapter = new WozApiAdapter(
-			clientService: $this->clientReturningFixture('wozobjecten-search.json'),
-			mode: $this->mode(IntegrationMode::TEST),
-			mapper: new WozResponseMapper(),
-			logger: $this->createMock(LoggerInterface::class),
-		);
+	public function testAddressContractAgainstSearchRecords(): void {
+		$records = $this->fixture(fixture: 'wozobjecten-search.json')['_embedded']['wozObjecten'];
 
-		$result = $adapter->lookupAddress(postcode: '1234AB', houseNumber: '10');
-		$this->assertSame('FOUND', $result->lookupStatus);
-		$this->assertSame('05180000001234', $result->wozObject['wozobjectnummer']);
-		$this->assertSame('0518010000123456', $result->wozObject['addressDesignationId']);
-		$this->assertSame(250, $result->wozObject['grondoppervlakte']);
-		$this->assertSame(['woonfunctie'], $result->wozObject['gebruiksdoel']);
-		$this->assertSame(385000, $result->wozObject['value']);
-		$this->assertSame('2025-01-01', $result->wozObject['waardepeildatum']);
-		$this->assertSame('test', $result->extras['tier']);
-	}//end testAddressContractAgainstSearchEnvelope()
+		$result = $this->adapter(records: $records, record: [])->lookupAddress(postcode: '1234AB', houseNumber: '10');
+
+		$this->assertSame(expected: 'FOUND', actual: $result->lookupStatus);
+		$this->assertSame(expected: '05180000001234', actual: $result->wozObject['wozobjectnummer']);
+		$this->assertSame(expected: '0518010000123456', actual: $result->wozObject['addressDesignationId']);
+		$this->assertSame(expected: 250, actual: $result->wozObject['grondoppervlakte']);
+		$this->assertSame(expected: ['woonfunctie'], actual: $result->wozObject['gebruiksdoel']);
+		$this->assertSame(expected: 385000, actual: $result->wozObject['value']);
+		$this->assertSame(expected: '2025-01-01', actual: $result->wozObject['waardepeildatum']);
+		$this->assertSame(expected: 'integriq', actual: $result->extras['tier']);
+	}//end testAddressContractAgainstSearchRecords()
 
 	/**
-	 * The adapter honours the singular `wozObject` resource envelope.
+	 * The singular record maps with its most recent valuation.
 	 *
 	 * @return void
 	 */
-	public function testObjectContractAgainstSingularEnvelope(): void {
-		$adapter = new WozApiAdapter(
-			clientService: $this->clientReturningFixture('wozobject-05180000001234.json'),
-			mode: $this->mode(IntegrationMode::TEST),
-			mapper: new WozResponseMapper(),
-			logger: $this->createMock(LoggerInterface::class),
-		);
+	public function testObjectContractAgainstSingularRecord(): void {
+		$record = $this->fixture(fixture: 'wozobject-05180000001234.json')['wozObject'];
 
-		$result = $adapter->lookupByWozObjectNummer(wozobjectnummer: '05180000001234');
-		$this->assertSame('FOUND', $result->lookupStatus);
-		$this->assertSame(385000, $result->wozObject['value']);
-		$this->assertSame('2025-01-01', $result->wozObject['waardepeildatum']);
-	}//end testObjectContractAgainstSingularEnvelope()
+		$result = $this->adapter(records: [], record: $record)->lookupByWozObjectNummer(wozobjectnummer: '05180000001234');
+
+		$this->assertSame(expected: 'FOUND', actual: $result->lookupStatus);
+		$this->assertSame(expected: 385000, actual: $result->wozObject['value']);
+		$this->assertSame(expected: '2025-01-01', actual: $result->wozObject['waardepeildatum']);
+	}//end testObjectContractAgainstSingularRecord()
 }//end class

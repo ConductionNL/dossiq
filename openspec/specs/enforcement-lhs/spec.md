@@ -17,6 +17,7 @@ The system SHALL support configuring the Landelijke Handhavingsstrategie (LHS) 4
 **Standards**: Landelijke Handhavingsstrategie (Omgevingsdienst NL)
 
 #### Scenario: Default LHS matrix on install
+@e2e exclude covered in part by tests/Unit/Settings/LhsMatrixSeedTest.php::testTheShippedMatrixIsTheActiveNationalGrid and ::testACitizenGridRunsFromAWarningToAdministrativeCoercion (phpunit); the shipped seed has a cell per actor type (burger, bedrijf, overheid, recidivist) and intervention names that differ from the table below, so the table itself is not asserted
 
 - **WHEN** the Dossiq app is installed with VTH seed data
 - **THEN** the system SHALL create a default LHS matrix configuration with the national standard:
@@ -57,6 +58,7 @@ The system SHALL store enforcement actions as `enforcementAction` objects in Ope
 - **THEN** if the overtreding persists, the system SHALL support recording a verbeuring with amount and date, updating status to "verbeurd"
 
 #### Scenario: Enforcement status lifecycle
+@e2e exclude covered in part by tests/Unit/Settings/EnforcementActionLifecycleTest.php (phpunit); the register declares the lifecycle (the final status is named withdrawn, not ingetrokken), and recording each change in the case timeline is OpenRegister's audit trail, not tested here
 
 - **WHEN** a handhavingsactie is created
 - **THEN** the status SHALL follow the lifecycle: opgelegd -> verbeurd -> geeffectueerd | ingetrokken
