@@ -115,6 +115,7 @@ The method MUST return the list of unresolved variable names so the frontend can
 
 
 #### Scenario: Template update creates new version, old version retained
+@e2e exclude covered by tests/Unit/Service/EmailTemplateServiceCoverageTest.php::testUpdateKeepsTheOldVersionAndSavesTheNextOne (phpunit)
 
 - **GIVEN** template `Ontvangstbevestiging` at `version: 1`
 - **WHEN** an admin updates the body via `updateTemplate()`
@@ -305,6 +306,7 @@ Per ADR-001, `dossiq_register.json` MUST include realistic seed `emailTemplate` 
 - **THEN** no duplicate `emailTemplate` objects MUST be created; slug-matched objects are skipped
 
 #### Scenario: Seed templates appear in the draft-prefill selector
+@e2e exclude covered in part by tests/Unit/Settings/EmailTemplateSeedsFillThePrefillSelectorTest.php::testTheThreeStarterTemplatesAreActiveAndShareACaseType (phpunit): the three seeds are shipped active on one case type, which is what the selector's active-by-case-type read lists; opening the selector itself is a browser step
 
 - **GIVEN** the seed data is loaded and a case of the matching `caseType` is open
 - **WHEN** a handler opens the template selector to prefill a draft

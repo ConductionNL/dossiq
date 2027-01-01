@@ -241,6 +241,24 @@ class TenantBillingServiceStoreTest extends TestCase {
 	}//end testAnEmittedEventIsWrittenUnbilled()
 
 	/**
+	 * A case-created event is one unit, in euro, unbilled, priced by the caller.
+	 *
+	 * @return void
+	 */
+	public function testACaseCreatedEventIsOneEuroUnitWithNoInvoice(): void {
+		$store = $this->store();
+
+		$this->service(objectService: $store)->emitEvent('t-1', 'case_created', ['unitPrice' => 4.5]);
+
+		$object = $store->saved[0]['object'];
+		self::assertSame(
+			['tenantRef' => 't-1', 'eventType' => 'case_created', 'quantity' => 1.0, 'unitPrice' => 4.5, 'currency' => 'EUR', 'invoiceRef' => null],
+			array_diff_key($object, ['occurredAt' => true])
+		);
+		self::assertNotFalse(\DateTimeImmutable::createFromFormat(DATE_ATOM, $object['occurredAt']));
+	}//end testACaseCreatedEventIsOneEuroUnitWithNoInvoice()
+
+	/**
 	 * A refused event write is logged and answers null.
 	 *
 	 * @return void
