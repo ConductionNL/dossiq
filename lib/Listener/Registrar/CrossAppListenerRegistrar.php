@@ -146,7 +146,7 @@ class CrossAppListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function registerConnectionListeners(IRegistrationContext $context): void {
 		foreach (['OCP\App\Events\AppEnableEvent', 'OCP\App\Events\AppDisableEvent'] as $appEvent) {

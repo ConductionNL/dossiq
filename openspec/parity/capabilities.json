@@ -10948,7 +10948,7 @@
 			"area": "documents",
 			"overlay": null,
 			"specs": [
-				"beschikking-generatie",
+				"decision-generation",
 				"beschikking-renders-through-filinq-when-installed",
 				"libresign-besluit-signing",
 				"template-library"
@@ -11057,7 +11057,7 @@
 			"overlay": null,
 			"specs": [
 				"advice-management",
-				"beschikking-generatie",
+				"decision-generation",
 				"besluitvorming-leaf",
 				"besluitvorming-workflow",
 				"consultation-management",
@@ -11065,7 +11065,6 @@
 				"remaining-decision-delegation",
 				"result-type-management",
 				"roles-decisions",
-				"vth-beschikking-generation",
 				"zgw-brc"
 			]
 		},
@@ -15087,14 +15086,14 @@
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/template-library",
-					"openspec/specs/beschikking-generatie"
+					"openspec/specs/decision-generation"
 				],
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": "DqGenerateDocument"
 				},
 				"requirement": [
-					"openspec/specs/vth-beschikking-generation :: Template-based beschikking generation",
+					"openspec/specs/decision-generation :: Template-based beschikking generation",
 					"openspec/specs/generate-fills-per-template :: The generate dialog shows what the chosen template fills in"
 				],
 				"plan": "openspec/changes/documents-on-the-case"
@@ -17379,8 +17378,7 @@
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
-					"openspec/specs/beschikking-generatie",
-					"openspec/specs/vth-beschikking-generation"
+					"openspec/specs/decision-generation"
 				],
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
@@ -17390,9 +17388,9 @@
 					]
 				},
 				"requirement": [
-					"openspec/specs/vth-beschikking-generation :: Template-based beschikking generation",
-					"openspec/specs/beschikking-generatie :: Conceptbeschikking vanuit zaakgegevens samenstellen (REQ-BES-001)",
-					"openspec/specs/vth-beschikking-generation :: A decision letter can be generated as a step of the case's flow (REQ-CRS-06)"
+					"openspec/specs/decision-generation :: Template-based beschikking generation",
+					"openspec/specs/decision-generation :: A draft decision is composed from the case data (REQ-BES-001)",
+					"openspec/specs/decision-generation :: A decision letter can be generated as a step of the case's flow (REQ-CRS-06)"
 				]
 			},
 			"evidence": {
@@ -21130,7 +21128,7 @@
 				"readOn": "2026-12-03",
 				"plan": "openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor",
 				"requirement": [
-					"openspec/specs/beschikking-generatie :: The template seam SHALL say whether a real renderer is behind it",
+					"openspec/specs/decision-generation :: The template seam SHALL say whether a real renderer is behind it",
 					"openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/specs/beschikking-generatie :: A decision template may render through a document vendor (REQ-BG-VENDOR-01)"
 				],
 				"reachedOn": "Case type > Decisions (Rendered with); a decision generated on a case"

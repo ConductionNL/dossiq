@@ -23,7 +23,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
@@ -43,7 +43,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 /**
  * The listeners that check a case at intake.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class IntakeValidationListenerRegistrar {
@@ -55,7 +55,7 @@ class IntakeValidationListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
@@ -70,7 +70,7 @@ class IntakeValidationListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerBagValidationListeners(IRegistrationContext $context): void {
@@ -95,7 +95,7 @@ class IntakeValidationListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerIntakeRequirementsListeners(IRegistrationContext $context): void {

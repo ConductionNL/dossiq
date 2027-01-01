@@ -152,7 +152,7 @@ class ConfigKeys {
 		'appeal_schema',
 		// Bezwaar decision (bezwaar-decision spec) — Awb art. 7:11/7:12.
 		'objection_decision_schema',
-		// Beschikking lifecycle (beschikking-generatie spec) — Awb besluit.
+		// Beschikking lifecycle (decision-generation spec) — Awb besluit.
 		'beschikking_schema',
 		'state_machine_log_schema',
 		'mandaat_regeling_schema',

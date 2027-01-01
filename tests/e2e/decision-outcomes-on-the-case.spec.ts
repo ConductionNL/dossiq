@@ -501,8 +501,8 @@ test.describe('decision outcomes on the case', () => {
 		return decision
 	}
 
-	// @spec openspec/specs/beschikking-generatie/spec.md#a-besluit-carries-its-bezwaarclausule
-	// @e2e beschikking-generatie::a-besluit-carries-its-bezwaarclausule
+	// @spec openspec/specs/decision-generation/spec.md#a-decision-carries-its-remedy-clause
+	// @e2e decision-generation::a-decision-carries-its-remedy-clause
 	test('a besluit prints the bezwaarclausule its case type declares', async ({
 		request,
 	}) => {
@@ -519,8 +519,8 @@ test.describe('decision outcomes on the case', () => {
 		expect(clause).toContain(`het college ${RUN_PREFIX}`)
 	})
 
-	// @spec openspec/specs/beschikking-generatie/spec.md#a-change-in-the-law-is-one-configuration-change
-	// @e2e beschikking-generatie::a-change-in-the-law-is-one-configuration-change
+	// @spec openspec/specs/decision-generation/spec.md#a-change-in-the-law-is-one-configuration-change
+	// @e2e decision-generation::a-change-in-the-law-is-one-configuration-change
 	test('two case types on one template print their own terms', async ({
 		request,
 	}) => {
@@ -542,7 +542,7 @@ test.describe('decision outcomes on the case', () => {
 		expect(String(four.legalRemediesClause)).not.toContain('42')
 	})
 
-	// @spec openspec/specs/beschikking-generatie/spec.md#the-bezwaartermijn-starts-when-the-besluit-goes-out
+	// @spec openspec/specs/decision-generation/spec.md#the-remedy-term-starts-when-the-decision-goes-out
 	test('sending the besluit binds a remedy term on the declared days', async ({
 		request,
 	}) => {
@@ -588,8 +588,8 @@ test.describe('decision outcomes on the case', () => {
 		expect(span).toBeLessThan(42 + 7)
 	})
 
-	// @spec openspec/specs/beschikking-generatie/spec.md#is-this-still-open-to-bezwaar
-	// @e2e beschikking-generatie::is-this-still-open-to-bezwaar
+	// @spec openspec/specs/decision-generation/spec.md#is-this-decision-still-open-to-a-remedy
+	// @e2e decision-generation::is-this-decision-still-open-to-a-remedy
 	test('a remedy term sent fifty days ago on 42 days reads as expired', async ({
 		request,
 	}) => {
