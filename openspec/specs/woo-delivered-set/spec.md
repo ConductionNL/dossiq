@@ -20,6 +20,7 @@ publish SHALL answer its existing failure. The set SHALL NOT be published or add
 publication payload, and SHALL be readable only with read access to the case.
 
 #### Scenario: A publish writes a frozen set
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureDeliveredSetWriterTest.php::testDeliverFreezesOrDiscardsAroundTheSend (status frozen and the publication id), ::testTheDeelsOpenbaarItemCarriesTheRedactedBytesHash (the redacted file and the hash of its bytes, one entry per delivered document) and ::testTheSetHashFollowsTheRule (the set hash) (phpunit)
 - **GIVEN** a decided Woo case with two `openbaar` documents and one `deels_openbaar` document with a finished redaction
 - **WHEN** the handler publishes
 - **THEN** one `wooDeliveredSet` SHALL exist with status `frozen`, the publication id, and three items
