@@ -176,6 +176,33 @@ class CaseDocumentDraftsTest extends TestCase {
 		self::assertSame('draft', $this->filed[0]['metadata']['status']);
 	}//end testTheWooDecisionIsDraftedFromItsCaseTypesTemplateAndFiled()
 
+	/**
+	 * The decision data carries exactly the keys filinq checks, with the day the request came in.
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#scenario-the-woodecision-has-the-shape-filinq-checks
+	 *
+	 * @return void
+	 */
+	public function testTheWooDecisionCarriesTheShapeFilinqChecks(): void {
+		$this->wooCaseType();
+
+		$this->drafts->draft(caseId: self::CASE_ID, purpose: 'decision');
+
+		$decision = ($this->request?->getRequest() ?? [])['data']['wooDecision'];
+		foreach (['reference', 'subject', 'receivedAt', 'decisionDate', 'decisionKind', 'documents'] as $key) {
+			self::assertArrayHasKey($key, $decision, 'the decision lacks ' . $key);
+		}
+
+		self::assertSame('2026-09-01', $decision['receivedAt']);
+		$documents = $decision['documents'];
+		self::assertCount(3, $documents);
+		self::assertCount(3, array_unique(array_column($documents, 'inventoryNumber')), 'inventory numbers are unique');
+		self::assertSame(['disclose', 'partially-disclose', 'withhold'], array_column($documents, 'assessment'));
+		self::assertSame([], $documents[0]['groundCodes']);
+		self::assertNotSame([], $documents[1]['groundCodes']);
+		self::assertNotSame([], $documents[2]['groundCodes']);
+	}//end testTheWooDecisionCarriesTheShapeFilinqChecks()
+
 	public function testFilinqsErrorIsTheReasonAndNothingIsFiled(): void {
 		$this->wooCaseType();
 		$this->filinq = 'error';
