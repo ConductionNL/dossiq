@@ -1660,6 +1660,8 @@ wording as an inactive copy and raise the template's version, whichever API
 made the change.
 
 #### Scenario: edit a message from the case type page
+@e2e exclude covered by tests/Unit/Listener/EmailTemplateVersionListenerTest.php::testAChangedWordingKeepsTheEarlierOneAsAnInactiveCopy (phpunit)
+
 - GIVEN an active template at version 2
 - WHEN its body is changed through the object API
 - THEN an inactive copy at version 2 holds the earlier body
