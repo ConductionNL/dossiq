@@ -115,6 +115,7 @@ returns the reference integriq answers with, selectable through the existing
 protocol, no credentials and no provider choice.
 
 #### Scenario: A sent message carries integriq's reference
+@e2e exclude covered in part by tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testATrackedMessageIdIsRecordedAsSent and ::testTheWholeEnvelopeReachesIntegriq (phpunit): the send event is dispatched with the recipient, subject, body and attachment, and the reference integriq answers with comes back unchanged as the message id with status sent. Not asserted there: that BerichtenboxService stores that reference on the case's message record
 
 - **GIVEN** integriq is installed with its digital post seam available
 - **AND** `berichtenbox_adapter` selects the integriq adapter
