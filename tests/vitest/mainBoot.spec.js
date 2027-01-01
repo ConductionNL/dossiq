@@ -313,7 +313,7 @@ describe('main.js boot', { timeout: 60000 }, () => {
 		expect(booted.apps[0].provided.cnAppConfig).toEqual({ caseLabel: 'Zaak' })
 	})
 
-	it('routes every manifest page under a base taken from the URL, with the permission guard', async () => {
+	it('routes every manifest page under a base taken from the URL, with the permission guard and the new-case link guard', async () => {
 		const booted = await start({ pathname: '/index.php/apps/dossiq/cases' })
 		const router = booted.routers[0]
 
@@ -323,7 +323,7 @@ describe('main.js boot', { timeout: 60000 }, () => {
 				(route) => route.name === 'Dashboard' && route.path === '/',
 			),
 		).toBe(true)
-		expect(router.guards).toHaveLength(1)
+		expect(router.guards).toHaveLength(2)
 		expect(router.after.length).toBeGreaterThanOrEqual(1)
 	})
 
