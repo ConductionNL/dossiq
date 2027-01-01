@@ -28,6 +28,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
+use OCA\Dossiq\Service\DecisionDocument\StoredDecisionStatus;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 
 /**
@@ -119,21 +120,7 @@ class DecisionStatusMoves {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function storedStatusOf(array $decision): string {
-		$current = trim((string)($decision['currentStatus'] ?? ''));
-		if ($current !== '') {
-			return $current;
-		}
-
-		$status = trim((string)($decision['status'] ?? ''));
-		if ($status === '' || $status === 'draft') {
-			if (trim((string)($decision['signedBy'] ?? '')) !== '') {
-				return 'signed';
-			}
-
-			return 'draft';
-		}
-
-		return $status;
+		return StoredDecisionStatus::of(decision: $decision);
 	}//end storedStatusOf()
 
 	/**
@@ -148,12 +135,6 @@ class DecisionStatusMoves {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function withLegacyStatus(array $patch): array {
-		$current = (string)($patch['currentStatus'] ?? 'draft');
-		$patch['status'] = 'draft';
-		if (in_array($current, self::LEGACY_STATUSES, true) === true) {
-			$patch['status'] = $current;
-		}
-
-		return $patch;
+		return StoredDecisionStatus::withOlderField(patch: $patch, olderStatuses: self::LEGACY_STATUSES);
 	}//end withLegacyStatus()
 }//end class

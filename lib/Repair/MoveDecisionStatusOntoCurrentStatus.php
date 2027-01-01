@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Repair;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Service\Grant\DecisionStatusMoves;
+use OCA\Dossiq\Service\DecisionDocument\StoredDecisionStatus;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -79,13 +79,11 @@ class MoveDecisionStatusOntoCurrentStatus implements IRepairStep {
 	 * @param SettingsServiceInterface $settingsService Bridge to OpenRegister and the configured schemas.
 	 * @param IAppConfig               $appConfig       Holds the persisted completion key.
 	 * @param LoggerInterface          $logger          Logger.
-	 * @param DecisionStatusMoves      $statuses        Reads the status a stored grant decision is in.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
-		private readonly DecisionStatusMoves $statuses,
 	) {
 	}//end __construct()
 
@@ -152,7 +150,7 @@ class MoveDecisionStatusOntoCurrentStatus implements IRepairStep {
 			return [];
 		}
 
-		return ['currentStatus' => $this->statuses->storedStatusOf(decision: $decision)];
+		return ['currentStatus' => StoredDecisionStatus::of(decision: $decision)];
 	}//end changesFor()
 
 	/**
