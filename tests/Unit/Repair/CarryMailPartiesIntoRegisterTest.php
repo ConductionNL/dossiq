@@ -32,6 +32,9 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(CarryMailPartiesIntoRegister::class)]
 #[UsesClass(MailPartyRecords::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchemas::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CarryMailPartiesIntoRegisterTest extends TestCase {
 
 	/**
