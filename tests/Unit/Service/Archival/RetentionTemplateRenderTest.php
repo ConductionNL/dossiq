@@ -90,7 +90,7 @@ class RetentionTemplateRenderTest extends TestCase {
 			}
 		};
 
-		$generator = $this->createMock(originalClassName: ReportTemplateGenerator::class);
+		$generator = $this->createMock(ReportTemplateGenerator::class);
 		$generator->method('generate')->willReturnCallback(
 			function (array $template, ReportPeriod $period, string $format) use ($json): array {
 				$this->asked = ['slug' => $template['slug'], 'from' => $period->from, 'to' => $period->to, 'format' => $format];
@@ -98,7 +98,7 @@ class RetentionTemplateRenderTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($generator, $store): object {
 				if ($id === ReportTemplateGenerator::class) {
