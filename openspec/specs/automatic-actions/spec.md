@@ -41,6 +41,7 @@ Action types:
 - **THEN** the system SHALL send the templated email to the email address of the user with role "zaakklant" on the case
 
 #### Scenario: Task creation action on step completion
+@e2e exclude covered in part by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php::testCreatesTaskWithCaseLinkAndAssigneeOnSuccess and ::testATemplatedAssigneeIsResolvedAgainstTheCase (phpunit): a `createTask` action creates a task with the configured title, linked to the case and assigned to the configured assignee, in the task schema's initial state. Not asserted: the description, and that the step's completion is what triggers the action
 
 - **WHEN** step "Toets ontvankelijkheid" is completed
 - **AND** the step has a `createTask` action configured for role "Vakspecialist"
@@ -61,6 +62,7 @@ The system SHALL handle action execution failures gracefully without rolling bac
 **Feature tier**: V1
 
 #### Scenario: Email action fails
+@e2e exclude covered in part by tests/Unit/Service/StatusTransitionServiceFailedActionsTest.php::testAFailingEmailActionLeavesTheMoveStandingAndIsLogged (phpunit): a failing `sendEmail` leaves the move recorded, answers `partial` naming the action and logs a warning. Not built: the handler warning notification "Automatische e-mail kon niet worden verzonden" and the case audit-trail entry
 
 - **WHEN** a `sendEmail` action fails (SMTP error, invalid recipient)
 - **THEN** the status transition SHALL still complete successfully

@@ -486,10 +486,6 @@ const DataSubjectRequestTab = lazyComponent(
 	() => import('./views/cases/components/DataSubjectRequestTab.vue'),
 	'DataSubjectRequestTab',
 )
-const MailIntakeLogView = lazyComponent(
-	() => import('./views/intake/MailIntakeLogView.vue'),
-	'MailIntakeLogView',
-)
 const ProcessingRegisterView = lazyComponent(
 	() => import('./views/settings/ProcessingRegisterView.vue'),
 	'ProcessingRegisterView',
@@ -1578,11 +1574,6 @@ const registry = {
 		kind: 'page',
 		component: CaseTypeFlowView,
 		_note: 'The workflow canvas of one case type, opened from View as flow and Add a task on its Phases and tasks tab (case-type-page-follows-its-boards).',
-	},
-	MailIntakeLogView: {
-		kind: 'page',
-		component: MailIntakeLogView,
-		_note: 'Named by src/manifest.d/37-mail-intake.json. A custom page because the intake-role check lives in MailIntakeController, and an index page would read the generic object endpoint and show every processed message original to anyone the register lets read.',
 	},
 	ProcessingRegisterView: {
 		kind: 'page',

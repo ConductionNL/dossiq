@@ -14,18 +14,21 @@ Sends proactive, Dutch-language notifications to the burger at key lifecycle mom
 The system SHALL send proactive, Dutch-language notifications to the burger at key lifecycle moments: receipt, extension, ingebrekestelling-receipt, and payment confirmation.
 
 #### Scenario: Receipt confirmation with deadline toezegging
+@e2e exclude covered in part by tests/Unit/Service/TermNotificationServiceTest.php::testOntvangstbevestigingRendersZaakAndDeadline (phpunit): the receipt confirmation carries the case reference in its subject, the calculated end date in Dutch long form, and goes to the citizen's address. Not asserted: the statutory term, the portal status link and the contact info
 
 - **GIVEN** an aanvraag is registered and a `TermijnInstance` is created
 - **WHEN** the ontvangstbevestiging is sent
 - **THEN** the burger SHALL receive a Dutch message containing the case reference, wettelijke termijn, berekende einddatum, a portal status link, and contact info
 
 #### Scenario: Ingebrekestelling receipt explains the dwangsom tariff
+@e2e exclude covered in part by tests/Unit/Service/TermNotificationServiceTest.php::testIngebrekestellingReceiptRendersGraceEnd (phpunit): the receipt of the notice of default names the grace-period end date and the Awb 4:17 basis. Not asserted: the receipt date, the tariff figures and the statement that the dwangsom stops on the decision
 
 - **GIVEN** a valid ingebrekestelling is registered (`geldigheidStatus = geldig`)
 - **WHEN** the ingebrekestelling-receipt notification is sent
 - **THEN** the burger SHALL receive confirmation of the receipt date, the grace-period end date, dwangsom-tariff transparency (€23/day rising, max €1.442), and a statement that the dwangsom stops on beschikking
 
 #### Scenario: Payment confirmation notification
+@e2e exclude covered in part by tests/Unit/Service/TermNotificationServiceTest.php::testDwangsomPaymentRendersEuroAmount (phpunit): the payment confirmation carries the amount in euros and the payment reference. Not asserted: the payment date and the sentence that it was paid as automatic compensation
 
 - **GIVEN** a dwangsom is paid and `DwangsomUitbetaling.status = betaald`
 - **WHEN** the payment-confirmation notification is sent
