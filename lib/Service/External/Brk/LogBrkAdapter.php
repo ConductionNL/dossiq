@@ -121,11 +121,10 @@ class LogBrkAdapter implements BrkAdapterInterface {
 			dormant: true,
 			extras: [
 				'reason' => 'no-outbound-connector-bound',
-				'note' => 'Set `integration.brk.mode` to `test` or `live` (plus `integration.brk.baseUrl` / '
-					. '`integration.brk.apiKey` — request a key via the BRK Bevragen registration flow at '
-					. 'www.kadaster.nl/zakelijk/producten/eigendom/brk-bevragen) to enable real lookups. '
-					. 'Application::register() binds BrkApiAdapter automatically once the mode resolves to a '
-					. 'non-log tier.',
+				'note' => 'Set `integration.brk.mode` to `test` or `live` to enable real lookups. They go '
+					. 'through integriq\'s BRK property source, where the Kadaster endpoint and API key are '
+					. 'configured (request a key via the BRK Bevragen registration flow at '
+					. 'www.kadaster.nl/zakelijk/producten/eigendom/brk-bevragen).',
 			],
 		);
 	}//end deferred()
