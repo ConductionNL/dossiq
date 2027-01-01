@@ -6,8 +6,8 @@
  * Contains zero I/O — takes an already-decoded JSON fragment (one
  * `kadastraalOnroerendeZaken[]` entry, or a single
  * `kadastraalOnroerendeZaak` resource) and returns the stable
- * Dossiq-internal DTO shape. All HTTP concerns (request building,
- * headers, retries, error mapping) live exclusively in `BrkApiAdapter`,
+ * Dossiq-internal DTO shape. Dossiq sends no BRK request: integriq's BRK
+ * property source does, and `IntegriqBrkAdapter` hands its records here,
  * mirroring `BagResponseMapper` in spirit but scoped to the BRK payload
  * shape.
  *
