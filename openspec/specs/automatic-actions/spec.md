@@ -62,6 +62,7 @@ The system SHALL handle action execution failures gracefully without rolling bac
 **Feature tier**: V1
 
 #### Scenario: Email action fails
+@e2e exclude covered in part by tests/Unit/Service/StatusTransitionServiceFailedActionsTest.php::testAFailingEmailActionLeavesTheMoveStandingAndIsLogged (phpunit): a failing `sendEmail` leaves the move recorded, answers `partial` naming the action and logs a warning. Not built: the handler warning notification "Automatische e-mail kon niet worden verzonden" and the case audit-trail entry
 
 - **WHEN** a `sendEmail` action fails (SMTP error, invalid recipient)
 - **THEN** the status transition SHALL still complete successfully

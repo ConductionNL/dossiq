@@ -252,6 +252,34 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 	}//end testExecuteAnswersPartialAndNamesTheFailedActions()
 
 	/**
+	 * A failing email action does not undo the move: it is recorded, and the failure is named and logged.
+	 *
+	 * @spec openspec/specs/automatic-actions/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAFailingEmailActionLeavesTheMoveStandingAndIsLogged(): void {
+		$this->dispatcher->method('dispatch')->willReturn(
+			[['type' => 'sendEmail', 'ok' => false, 'error' => 'smtp_error']]
+		);
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with(
+				$this->stringContains(string: 'did not run'),
+				$this->callback(
+					callback: static fn (array $context): bool => $context['case'] === 'case-1'
+						&& $context['failed'] === [['type' => 'sendEmail', 'error' => 'smtp_error']]
+				),
+			);
+
+		$outcome = $this->service->execute(caseId: 'case-1', transitionId: 't1', comment: null);
+
+		$this->assertSame(expected: 'partial', actual: $outcome['status']);
+		$this->assertSame(expected: [['type' => 'sendEmail', 'error' => 'smtp_error']], actual: $outcome['failedActions']);
+		$this->assertSame(expected: 'rec-1', actual: $outcome['statusRecord']['id'], message: 'the move is recorded, not rolled back');
+	}//end testAFailingEmailActionLeavesTheMoveStandingAndIsLogged()
+
+	/**
 	 * The free-form path answers `ok` when its checklist actions all ran.
 	 *
 	 * @return void
