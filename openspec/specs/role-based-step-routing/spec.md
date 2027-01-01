@@ -19,6 +19,7 @@ The system SHALL filter workflow steps and their resulting tasks based on the us
 **Feature tier**: V1
 
 #### Scenario: Step restricted to specific role
+@e2e exclude covered by SingleRoleStrategyTest::testAStepForOneRoleReachesOnlyItsHolder (phpunit)
 
 - **WHEN** step "Inhoudelijke beoordeling" is configured with `assigneeRole: "Vergunningverlener"`
 - **AND** user "jan" has role "Behandelaar" on case "ZK-2024-001"

@@ -91,6 +91,23 @@ class DeadlinePauseRegistrationFlowTest extends TestCase {
 	}//end testAPauseWithoutTheEngineWritesThePatchAndTheEvent()
 
 	/**
+	 * A pause of 14 days moves the deadline 2026-06-10 to 2026-06-24.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bezwaar-beroep-workflow/spec.md#scenario-opschorting-pauses-the-deadline-counter
+	 */
+	public function testAFortnightPauseMovesTheDeadlineByFourteenDays(): void {
+		$this->instance = ['id' => 't1', 'case' => 'c1', 'endDateCurrent' => '2026-06-10', 'status' => 'lopend'];
+
+		$this->service(timers: null)->registerPauze(termInstanceId: 't1', durationDays: 14, rationale: 'Stukken ontbreken', documentLink: 'doc://brief');
+
+		self::assertSame('update', $this->calls[0][0]);
+		self::assertSame('2026-06-24', $this->calls[0][2]['endDateCurrent']);
+		self::assertSame('paused', $this->calls[0][2]['status']);
+	}//end testAFortnightPauseMovesTheDeadlineByFourteenDays()
+
+	/**
 	 * With the engine, the beslistermijn is suspended and the helper armed
 	 * before the patch, and the helper's id lands on the patch.
 	 *

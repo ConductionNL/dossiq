@@ -68,7 +68,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl. Voor een Service Level Agreement (SLA), neem contact op via sales@conduction.nl.
     ]]></description>
-    <version>0.5.0-beta.10</version>
+    <version>0.5.0-beta.11</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Dossiq</namespace>
@@ -794,29 +794,14 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <!-- site-business-and-authorisation D2: a portal case filed before
                  portalParty existed gets subject:<portalSubject>, once. -->
             <step>OCA\Dossiq\Repair\BackfillPortalParty</step>
+            <!-- mail-parties-in-register: the parties of mail collected before the
+                 mailParty schema existed are written into the register, once.
+                 Post-migration only: a fresh install has no collected mail. -->
+            <step>OCA\Dossiq\Repair\CarryMailPartiesIntoRegister</step>
             <!-- case-role-binding-grants-read: a role row saved before holderUid
                  existed gets the Nextcloud uid its participant names, once, so
                  the person it binds reads the case. -->
             <step>OCA\Dossiq\Repair\BackfillRoleHolderUid</step>
-            <!-- inspection-checklists-onto-task 4.1: every inspectionChecklistForm and
-                 inspectionChecklist (with its checklistItem rows) becomes one
-                 inspectionChecklistTemplate carrying legacyRef. Skips what is
-                 folded; never folds a checklist half. Post-migration only: a
-                 fresh install has no older checklists. -->
-            <step>OCA\Dossiq\Repair\FoldInspectionChecklistTemplates</step>
-            <!-- inspection-checklists-onto-task 4.2: every inspectionReport,
-                 inspectionChecklistRun and inspectionResult becomes one
-                 inspection task (OpenRegister's import path), keyed on
-                 metadata.legacyRef. After the fold, so runs find their
-                 template. Post-migration only: a fresh install has no runs. -->
-            <step>OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks</step>
-            <!-- inspection-checklists-onto-task 4.2b: every fieldInspection whose
-                 checklistTemplateRef names an older checklist is pointed at the
-                 template the fold made from it, so the offline leaf (which now
-                 reads inspectionChecklistTemplate) finds it. After the fold;
-                 skips what already names a template. Post-migration only: a
-                 fresh install has no planned inspections. -->
-            <step>OCA\Dossiq\Repair\RepointFieldInspectionTemplates</step>
             <!--
                 LAST, AND A REPORT RATHER THAN AN ACTION. See the identical
                 entry in the <install> block below for why it cannot adopt.
@@ -1038,6 +1023,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
               BackfillCaseLastActivity          dates the last activity of existing cases; a fresh install has none
               CopyMessageAttachmentsIntoMessageFolders  copies existing message attachments into the message folder; a fresh install has none
               BackfillPortalParty               fills portalParty on existing portal cases; a fresh install has none
+              CarryMailPartiesIntoRegister      writes the parties of collected mail; a fresh install has none
               BackfillRoleHolderUid             fills holderUid on existing role rows; a fresh install has none
               ExportRetiredDecisionTables       exports the decision tables left in the retired schema; a fresh install has none
               MoveDocumentsIntoCaseFolders      moves existing document files into their case folders

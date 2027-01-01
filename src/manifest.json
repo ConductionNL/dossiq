@@ -20432,24 +20432,6 @@
 		},
 		{
 			"registerSlug": "dossiq",
-			"schemaSlug": "inspectionReport",
-			"urlTemplate": "/apps/dossiq/cases/{case}",
-			"displayName": "Inspection report"
-		},
-		{
-			"registerSlug": "dossiq",
-			"schemaSlug": "inspectionChecklistRun",
-			"urlTemplate": "/apps/dossiq/cases/{case}",
-			"displayName": "Inspection checklist"
-		},
-		{
-			"registerSlug": "dossiq",
-			"schemaSlug": "inspectionResult",
-			"urlTemplate": "/apps/dossiq/cases/{case}",
-			"displayName": "Inspection result"
-		},
-		{
-			"registerSlug": "dossiq",
 			"schemaSlug": "objection",
 			"urlTemplate": "/apps/dossiq/cases/{case}",
 			"displayName": "Objection"

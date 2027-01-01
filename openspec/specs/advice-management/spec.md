@@ -61,6 +61,7 @@ The system SHALL store advice requests as `adviceRequestRecord` objects in OpenR
 - **THEN** overdue advice SHALL trigger an escalation notification to behandelaar and teamleider
 
 #### Scenario: Receive and process advice
+@e2e exclude covered in part by tests/Unit/Service/AdviceServiceAuthorizationTest.php::testReceivingAdviceWritesTheStatusTheMomentAndTheDocument (phpunit): receiving advice writes the `received` status, the moment it arrived and the advice document onto the request. Not asserted: the handler notification "Advies ontvangen voor [case identifier]" and the case document link; the status is `received` in the rows, not `ontvangen`
 
 - **WHEN** the adviseur uploads an advies document and marks the request as completed
 - **THEN** the adviceRequestRecord status SHALL change to "ontvangen" and receivedAt SHALL be set
