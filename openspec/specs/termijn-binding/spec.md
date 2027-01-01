@@ -268,6 +268,7 @@ A term instance written while nobody is signed in (an install, an example set, a
 The case `deadline` calculation SHALL be declared a fallback, so a deadline its statutory term keeps is not reported as a calculation that failed to materialise.
 
 #### Scenario: rematerialising a case with a term
+@e2e exclude covered in part by tests/Unit/Settings/CaseDeadlineCalculationIsAFallbackTest.php::testTheDeadlineCalculationIsAMaterialisedFallback (phpunit): the case's deadline calculation is declared as a materialised fallback over a date-add expression, which is what lets a deadline already on the case win over startDate plus the term; the rematerialisation itself, and the case counting as touched, are OpenRegister's and are not run here
 - **GIVEN** a case whose statutory term ends 29 okt while startDate plus the term gives 29 jun
 - **WHEN** the case calculations are rematerialised
 - **THEN** the case keeps 29 okt and counts as touched
