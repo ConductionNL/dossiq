@@ -231,6 +231,26 @@ class CaseDocumentDraftsTest extends TestCase {
 	}//end testTheInventoryIsDraftedFromItsOwnTemplate()
 
 	/**
+	 * The inventory and the decision both carry the refusal grounds of a partly disclosed document.
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md#scenario-weigeringsgrond-for-partially-disclosed-documents
+	 *
+	 * @return void
+	 */
+	public function testThePartlyDisclosedDocumentsGroundsAreInTheInventoryAndTheDecision(): void {
+		$this->wooCaseType();
+
+		foreach (['inventory', 'decision'] as $purpose) {
+			$this->drafts->draft(caseId: self::CASE_ID, purpose: $purpose);
+			$documents = ($this->request?->getRequest() ?? [])['data']['wooDecision']['documents'];
+			$partly = array_values(array_filter($documents, static fn (array $row): bool => $row['assessment'] === 'partially-disclose'));
+
+			self::assertCount(1, $partly, $purpose . ' lists the partly disclosed document');
+			self::assertSame(['5.1.2e'], $partly[0]['groundCodes'], $purpose . ' names its weigeringsgrond');
+		}
+	}//end testThePartlyDisclosedDocumentsGroundsAreInTheInventoryAndTheDecision()
+
+	/**
 	 * The Woo case type drafts its decision and its inventory; a case type that drafts nothing has none.
 	 *
 	 * @return void
