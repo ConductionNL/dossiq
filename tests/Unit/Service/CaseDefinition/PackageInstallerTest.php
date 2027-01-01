@@ -1027,6 +1027,42 @@ class PackageInstallerTest extends TestCase {
 	}//end testTheShippedWooPackageWritesItsFlowOnAnUpgradedInstance()
 
 	/**
+	 * Re-running the shipped VTH seed leaves both enforcement routes as they are.
+	 *
+	 * The first install writes `handhavingstraject` and `spoedig-herstel`,
+	 * published and active. The second install of the same version reports the
+	 * package as already current, writes nothing, and leaves both routes
+	 * published and active, once each.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/vth-workflow-templates/spec.md
+	 */
+	public function testReRunningTheShippedVthSeedLeavesBothEnforcementRoutesAlone(): void {
+		$routes = [
+			'handhavingstraject' => '6f5b5055-b2a5-5008-a177-528e4b2b4a72',
+			'spoedig-herstel'    => '6b1676fb-f5a9-5004-ac81-4e86a7e46cb2',
+		];
+		$root = __DIR__ . '/../../../../lib/Settings/packages';
+
+		$first = $this->installer(root: $root)->install(id: 'vth');
+		$this->assertSame(expected: PackageInstaller::INSTALLED, actual: $first['status'], message: $first['message']);
+		$writes = $this->register->writes;
+		$templates = array_keys($this->register->rows['workflowTemplate'] ?? []);
+
+		$again = $this->installer(root: $root)->install(id: 'vth');
+
+		$this->assertSame(expected: PackageInstaller::CURRENT, actual: $again['status'], message: $again['message']);
+		$this->assertSame(expected: $writes, actual: $this->register->writes);
+		$this->assertSame(expected: $templates, actual: array_keys($this->register->rows['workflowTemplate'] ?? []));
+		foreach ($routes as $name => $uuid) {
+			$route = $this->register->row('workflowTemplate', $uuid);
+			$this->assertSame(expected: 'published', actual: $route['lifecycleStatus'] ?? null, message: $name . ' is published');
+			$this->assertTrue(condition: $route['isActive'] ?? false, message: $name . ' is active');
+		}
+	}//end testReRunningTheShippedVthSeedLeavesBothEnforcementRoutesAlone()
+
+	/**
 	 * A package may carry a family of case types: `caseType` as a list writes
 	 * each one, and a list holding something other than objects is refused.
 	 *

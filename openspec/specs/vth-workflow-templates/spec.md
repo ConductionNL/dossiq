@@ -103,6 +103,7 @@ A catalogue entry sharing a case type with another SHALL declare a `variant`, an
 - **AND** the case type's default route SHALL be `handhavingstraject`
 
 #### Scenario: Re-running the seed changes nothing
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testReRunningTheShippedVthSeedLeavesBothEnforcementRoutesAlone (phpunit)
 
 - **GIVEN** both enforcement routes are published and active
 - **WHEN** the seed runs again
