@@ -249,6 +249,7 @@ Each document in a WOO case MUST be individually assessed for disclosure with ma
 - **AND** the weigeringsgrond MUST be stored as metadata on the document assessment
 
 #### Scenario: Weigeringsgrond for partially disclosed documents
+@e2e exclude partly covered by tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testThePartlyDisclosedDocumentsGroundsAreInTheInventoryAndTheDecision (phpunit: the weigeringsgrond of a partly disclosed document is in the data of both the inventarislijst and the decision document). Not covered: that the case worker is made to select the grounds.
 - **GIVEN** a document assessed as "Deels openbaar"
 - **THEN** the case worker MUST also select the applicable weigeringsgrond(en) for the redacted portions
 - **AND** these grounds MUST appear in the inventarislijst and decision document
