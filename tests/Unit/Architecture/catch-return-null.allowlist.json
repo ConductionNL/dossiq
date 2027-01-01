@@ -106,10 +106,10 @@
     },
     {
       "file": "lib/Service/Advice/AdviceRepository.php",
-      "method": "find",
+      "method": "findRow",
       "occurrence": 1,
       "class": "read-miss",
-      "reason": "`find()` answers `return null` when the read fails; the catch logs at error (\"Dossiq: failed to load advice\"), so a failed read and an absent record are the same answer."
+      "reason": "`findRow()` answers `return null` when the read fails; the catch logs through `loadFailed()`, so a failed read and an absent record are the same answer."
     },
     {
       "file": "lib/Service/Advice/AdviceRepository.php",
