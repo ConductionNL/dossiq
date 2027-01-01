@@ -156,6 +156,34 @@ class CatalogTransportTest extends TestCase {
 		self::assertSame('opencatalogi_api_error', $this->transport->depublish(publicationId: 'pub-broken', decisionId: 'dec-1'));
 	}//end testAWithdrawEndsReadAccess()
 
+	/**
+	 * A withdrawn decision stops being public: the publication gets a depublication date of now, and nothing else changes.
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#scenario-a-withdrawn-decision-stops-being-public
+	 *
+	 * @return void
+	 */
+	public function testAWithdrawnDecisionIsDepublishedAtTheMomentOfWithdrawal(): void {
+		$sent = [];
+		$this->api->expects(self::once())->method('updatePublication')->willReturnCallback(
+			static function (string $register, string $schema, string $id, array $payload) use (&$sent): array {
+				$sent = ['id' => $id, 'payload' => $payload];
+				return ['id' => $id];
+			}
+		);
+
+		$before = time();
+		$this->transport->depublish(publicationId: 'pub-1', decisionId: 'dec-1');
+		$after = time();
+
+		self::assertSame('pub-1', $sent['id']);
+		self::assertSame(['depublicationDate'], array_keys($sent['payload']), 'the write names nothing but the depublication date');
+		$stamp = strtotime((string)$sent['payload']['depublicationDate']);
+		self::assertNotFalse($stamp);
+		self::assertGreaterThanOrEqual($before, $stamp);
+		self::assertLessThanOrEqual($after, $stamp);
+	}//end testAWithdrawnDecisionIsDepublishedAtTheMomentOfWithdrawal()
+
 
 	/**
 	 * The publication id is `id`, else `uuid`, else the one delivered before:

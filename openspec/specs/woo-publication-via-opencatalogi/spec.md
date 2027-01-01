@@ -424,6 +424,7 @@ paths MUST create a public, searchable publication".
 - **AND** both documents MUST be files on the publication
 
 #### Scenario: A withdrawn decision stops being public
+@e2e exclude covered by tests/Unit/Service/Publication/CatalogTransportTest.php::testAWithdrawnDecisionIsDepublishedAtTheMomentOfWithdrawal (phpunit: the withdraw writes the publication's depublicationDate as the moment of withdrawal and nothing else)
 - **GIVEN** a published decision
 - **WHEN** the Woo coordinator withdraws it
 - **THEN** the publication's `depublicationDate` MUST be set
