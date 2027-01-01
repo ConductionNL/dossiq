@@ -80,6 +80,7 @@ The system SHALL define a `BerichtenboxAdapterInterface` with one method, `sendM
 - AND an integrator SHALL be able to substitute a real adapter WITHOUT editing dossiq
 
 #### Scenario: No adapter configured binds the integriq adapter, which refuses
+@e2e exclude covered by tests/Unit/AppInfo/AdapterHonestyTest.php::testTheRegistrarBindsBothSeams, tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testWithNoIntegriqTheSendIsRefusedAndNothingIsDispatched and tests/Unit/Settings/ConnectionsDeclarationTest.php::testMockBackedSeamsNameTheirMockAsSimulated (phpunit): with `berichtenbox_adapter` empty the registrar binds IntegriqAdapter and not the mock, that adapter refuses by name when it cannot send, and the Berichtenbox row does not count an empty value as simulated
 
 - WHEN `berichtenbox_adapter` is empty
 - THEN the seam SHALL bind `IntegriqAdapter`, which dispatches integriq's send event and refuses with a named reason when it cannot send
