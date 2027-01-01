@@ -280,6 +280,25 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 	}//end testAFailingEmailActionLeavesTheMoveStandingAndIsLogged()
 
 	/**
+	 * A decision that matches no rule fails its action: the status change stands and the failure is recorded on the move.
+	 *
+	 * @spec openspec/specs/dmn-decision-tables/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAFailedDecisionEvaluationDoesNotRollBackTheMove(): void {
+		$failure = ['type' => 'evaluateDecision', 'ok' => false, 'error' => 'no_rule_matched'];
+		$this->dispatcher->method('dispatch')->willReturn([$failure]);
+
+		$outcome = $this->service->execute(caseId: 'case-1', transitionId: 't1', comment: null);
+
+		$this->assertSame(expected: 'partial', actual: $outcome['status']);
+		$this->assertSame(expected: [['type' => 'evaluateDecision', 'error' => 'no_rule_matched']], actual: $outcome['failedActions']);
+		$this->assertSame(expected: [$failure], actual: $outcome['dispatchedActions'], message: 'the failure is recorded on dispatchedActions');
+		$this->assertSame(expected: 'rec-1', actual: $outcome['statusRecord']['id'], message: 'the status change is recorded, not rolled back');
+	}//end testAFailedDecisionEvaluationDoesNotRollBackTheMove()
+
+	/**
 	 * The free-form path answers `ok` when its checklist actions all ran.
 	 *
 	 * @return void
