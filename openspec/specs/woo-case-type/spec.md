@@ -411,6 +411,7 @@ so it shows among the case's terms; the case detail has no separate bezwaar
 deadline field (amended 22 Dec 2026 to the shipped product).
 
 #### Scenario: Register incoming bezwaar
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testAnObjectionOpensItsOwnCase (phpunit: lodging an objection with its received date, channel and grounds opens a linked bezwaar case that carries the contesting party and that start date)
 - **GIVEN** a WOO case in the bezwaar period
 - **WHEN** an objection is received from the verzoeker
 - **THEN** the case worker MUST be able to register the bezwaar with: ontvangstdatum, bezwaargronden (text), and the objecting party's details
