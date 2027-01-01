@@ -38,12 +38,12 @@ class StoredDecisionStatusTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStoredStatusReadsTheOlderFieldAndTheSigner(): void {
-		$this->assertSame(expected: 'sent', actual: StoredDecisionStatus::of(decision: ['currentStatus' => ' sent ', 'status' => 'draft']));
-		$this->assertSame(expected: 'published', actual: StoredDecisionStatus::of(decision: ['status' => ' published ']));
-		$this->assertSame(expected: 'signed', actual: StoredDecisionStatus::of(decision: ['status' => 'draft', 'signedBy' => 'marieke']));
-		$this->assertSame(expected: 'signed', actual: StoredDecisionStatus::of(decision: ['signedBy' => 'marieke']));
-		$this->assertSame(expected: 'draft', actual: StoredDecisionStatus::of(decision: ['status' => 'draft', 'signedBy' => '  ']));
-		$this->assertSame(expected: 'draft', actual: StoredDecisionStatus::of(decision: []));
+		$this->assertSame(expected: 'sent', actual: (new StoredDecisionStatus())->statusOf(decision: ['currentStatus' => ' sent ', 'status' => 'draft']));
+		$this->assertSame(expected: 'published', actual: (new StoredDecisionStatus())->statusOf(decision: ['status' => ' published ']));
+		$this->assertSame(expected: 'signed', actual: (new StoredDecisionStatus())->statusOf(decision: ['status' => 'draft', 'signedBy' => 'marieke']));
+		$this->assertSame(expected: 'signed', actual: (new StoredDecisionStatus())->statusOf(decision: ['signedBy' => 'marieke']));
+		$this->assertSame(expected: 'draft', actual: (new StoredDecisionStatus())->statusOf(decision: ['status' => 'draft', 'signedBy' => '  ']));
+		$this->assertSame(expected: 'draft', actual: (new StoredDecisionStatus())->statusOf(decision: []));
 	}//end testTheStoredStatusReadsTheOlderFieldAndTheSigner()
 
 	/**
@@ -54,13 +54,13 @@ class StoredDecisionStatusTest extends TestCase {
 	public function testTheOlderFieldKnowsOnlyItsOwnStatuses(): void {
 		$known = ['draft', 'granted', 'withdrawn'];
 
-		$granted = StoredDecisionStatus::withOlderField(patch: ['currentStatus' => 'granted'], olderStatuses: $known);
-		$signed = StoredDecisionStatus::withOlderField(patch: ['currentStatus' => 'signed'], olderStatuses: $known);
-		$bare = StoredDecisionStatus::withOlderField(patch: [], olderStatuses: $known);
+		$granted = (new StoredDecisionStatus())->withOlderField(patch: ['currentStatus' => 'granted'], olderStatuses: $known);
+		$signed = (new StoredDecisionStatus())->withOlderField(patch: ['currentStatus' => 'signed'], olderStatuses: $known);
+		$bare = (new StoredDecisionStatus())->withOlderField(patch: [], olderStatuses: $known);
 		$this->assertSame(expected: 'granted', actual: $granted['status']);
 		$this->assertSame(expected: 'draft', actual: $signed['status']);
 		$this->assertSame(expected: 'draft', actual: $bare['status']);
-		$kept = StoredDecisionStatus::withOlderField(patch: ['currentStatus' => 'withdrawn', 'x' => 1], olderStatuses: $known);
+		$kept = (new StoredDecisionStatus())->withOlderField(patch: ['currentStatus' => 'withdrawn', 'x' => 1], olderStatuses: $known);
 		$this->assertSame(expected: ['currentStatus' => 'withdrawn', 'x' => 1, 'status' => 'withdrawn'], actual: $kept);
 	}//end testTheOlderFieldKnowsOnlyItsOwnStatuses()
 }//end class

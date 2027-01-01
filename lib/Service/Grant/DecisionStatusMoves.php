@@ -120,7 +120,7 @@ class DecisionStatusMoves {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function storedStatusOf(array $decision): string {
-		return StoredDecisionStatus::of(decision: $decision);
+		return (new StoredDecisionStatus())->statusOf(decision: $decision);
 	}//end storedStatusOf()
 
 	/**
@@ -135,6 +135,6 @@ class DecisionStatusMoves {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function withLegacyStatus(array $patch): array {
-		return StoredDecisionStatus::withOlderField(patch: $patch, olderStatuses: self::LEGACY_STATUSES);
+		return (new StoredDecisionStatus())->withOlderField(patch: $patch, olderStatuses: self::LEGACY_STATUSES);
 	}//end withLegacyStatus()
 }//end class

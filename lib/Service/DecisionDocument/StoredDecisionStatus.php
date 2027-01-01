@@ -44,7 +44,7 @@ final class StoredDecisionStatus {
 	 *
 	 * @spec openspec/changes/subsidie-onto-configuration/design.md
 	 */
-	public static function of(array $decision): string {
+	public function statusOf(array $decision): string {
 		$current = trim((string)($decision['currentStatus'] ?? ''));
 		if ($current !== '') {
 			return $current;
@@ -60,7 +60,7 @@ final class StoredDecisionStatus {
 		}
 
 		return $status;
-	}//end of()
+	}//end statusOf()
 
 	/**
 	 * The patch with the older `status` field kept in step: the current status where that field knows it, else draft.
@@ -72,7 +72,7 @@ final class StoredDecisionStatus {
 	 *
 	 * @spec openspec/changes/subsidie-onto-configuration/design.md
 	 */
-	public static function withOlderField(array $patch, array $olderStatuses): array {
+	public function withOlderField(array $patch, array $olderStatuses): array {
 		$current = (string)($patch['currentStatus'] ?? 'draft');
 		$patch['status'] = 'draft';
 		if (in_array($current, $olderStatuses, true) === true) {

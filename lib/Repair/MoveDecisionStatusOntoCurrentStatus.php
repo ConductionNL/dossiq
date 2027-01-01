@@ -150,7 +150,7 @@ class MoveDecisionStatusOntoCurrentStatus implements IRepairStep {
 			return [];
 		}
 
-		return ['currentStatus' => StoredDecisionStatus::of(decision: $decision)];
+		return ['currentStatus' => (new StoredDecisionStatus())->statusOf(decision: $decision)];
 	}//end changesFor()
 
 	/**
