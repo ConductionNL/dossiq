@@ -106,6 +106,63 @@ class CaseSessionMarks {
 	}//end minutesRecorded()
 
 	/**
+	 * Carry a waived hearing onto the case's objection proceedings.
+	 *
+	 * The skip-hearing transition of an objection proceeding is guarded on
+	 * `hearingWaived` of the proceeding itself, while a waiver is saved on the
+	 * hearing session only. This sets `hearingWaived` and `waiverReason` on every
+	 * proceeding of the case. A failed write is logged, never thrown.
+	 *
+	 * @param string $caseId The case uuid.
+	 * @param string $reason Why the hearing was waived.
+	 *
+	 * @return bool True when the case has a proceeding and every one was marked.
+	 *
+	 * @spec openspec/specs/bezwaar-beroep-workflow/spec.md
+	 */
+	public function hearingWaived(string $caseId, string $reason): bool {
+		$caseId = trim($caseId);
+		$target = $this->configuredSource(schemaKey: 'bezwaar_schema');
+		if ($caseId === '' || $target === null) {
+			return false;
+		}
+
+		[$objectService, $register, $schema] = $target;
+		try {
+			$proceedings = $this->searchObjectsAsArrays(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				filters: ['case' => $caseId]
+			);
+			$marked = 0;
+			foreach ($proceedings as $proceeding) {
+				$id = (string)($proceeding['id'] ?? ($proceeding['@self']['id'] ?? ''));
+				if ($id === '') {
+					continue;
+				}
+
+				$this->patchObjectAsArray(
+					objectService: $objectService,
+					register: $register,
+					schema: $schema,
+					id: $id,
+					changes: ['hearingWaived' => true, 'waiverReason' => $reason]
+				);
+				$marked++;
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq: a waived hearing could not be written on its objection proceeding',
+				['case' => $caseId, 'error' => $e->getMessage()]
+			);
+			return false;
+		}
+
+		return $marked > 0;
+	}//end hearingWaived()
+
+	/**
 	 * Patch the case, logging a failed write.
 	 *
 	 * @param string               $caseId  The case uuid.

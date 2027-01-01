@@ -250,7 +250,11 @@ class SessionService implements SessionServiceInterface {
 		$write->payload = $payload;
 		$write->now = $this->timeFactory->now();
 
-		return $this->save(write: $write, record: $this->records->waivedRecord(write: $write, reason: $reason));
+		$record = $this->records->waivedRecord(write: $write, reason: $reason);
+		$saved  = $this->save(write: $write, record: $record);
+		$this->followUps?->recordWaived(write: $write, record: $record);
+
+		return $saved;
 	}//end waive()
 
 	/**
