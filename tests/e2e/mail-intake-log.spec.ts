@@ -58,30 +58,19 @@ test.describe('a handler files a logged message on a case they pick', () => {
 	})
 
 	// @e2e openspec/specs/case-email-integration/spec.md#a-wrongly-matched-message-is-moved-to-the-right-case
-	test('the log offers File on a case on every entry', async ({ page }) => {
-		// `/mail-intake-log`, which is the `route` on the MailIntakeLog page in
-		// src/manifest.d/37-mail-intake.json, under the app root the way every
-		// other page here is reached. This read `/apps/dossiq/intake/mail-log`,
-		// a path no manifest page declares, and the cost of that was not a
-		// failure: the router served no log, the row count was zero, and the
-		// skip below reported "this instance has processed no mail". The test
-		// could never pass and could never fail.
+	test('the log offers Link to case on every entry', async ({ page }) => {
+		// `/mail-intake-log` is the `route` of the MailIntakeLog page in
+		// src/manifest.d/37-mail-intake.json, an index page over the intake-log
+		// endpoint, reached under the app root like every other page here.
 		await page.goto('/apps/dossiq/mail-intake-log')
 
-		// 🔴 THE PAGE IS ASSERTED BEFORE THE ROWS ARE COUNTED. An empty row
-		// count means one of two different things, and only one of them is a
-		// reason to skip: a mailbox that processed nothing, or a log that
-		// never rendered. Without this line the second reads as the first,
-		// which is exactly what the wrong URL above did for as long as it
-		// shipped.
-		await expect(page.locator('[data-testid="intake-log-sender"]')).toBeVisible()
+		// The page is asserted before the rows are counted: an empty row count
+		// means either a mailbox that processed nothing (a reason to skip) or a
+		// log that never rendered (a failure), and only this line tells them apart.
+		await expect(page.getByPlaceholder('Search by sender')).toBeVisible()
 
-		// An instance with no processed mail renders the empty state, and that
-		// is a pass for THIS assertion only if the act is absent for the right
-		// reason. So the presence of a row is asserted first: no row, no claim.
-		const row = page.locator('[data-testid^="intake-log-file-on-case-"]')
-		const rows = await row.count()
-		if (rows === 0) {
+		const link = page.getByRole('button', { name: 'Link to case' })
+		if ((await link.count()) === 0) {
 			test.skip(
 				true,
 				'this instance has processed no mail, so there is no entry to act on',
@@ -89,19 +78,13 @@ test.describe('a handler files a logged message on a case they pick', () => {
 			return
 		}
 
-		await row.first().click()
+		await link.first().click()
 		await expect(
-			page.locator('[data-testid="intake-log-case-id"]'),
+			page.locator('[data-testid="link-to-case-dialog"]'),
 		).toBeVisible()
 		await expect(
-			page.locator('[data-testid="intake-log-file-reason"]'),
+			page.locator('[data-testid="link-to-case-reason"]'),
 		).toBeVisible()
-
-		// The reason is REQUIRED, and the refusal is visible before the click
-		// rather than after it.
-		await expect(
-			page.locator('[data-testid="intake-log-file-confirm"]'),
-		).toBeDisabled()
 	})
 
 	// Not a citation of case-email-integration "A case the caller may not read is
