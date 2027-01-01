@@ -43,6 +43,7 @@ namespace OCA\Dossiq\Service\Intake;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ClassificationSchemesInterface;
 use OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels;
+use OCA\Dossiq\Service\Queue\JsonPreference;
 use OCP\IAppConfig;
 use Override;
 
@@ -182,16 +183,7 @@ class ClassificationSchemes implements ClassificationSchemesInterface {
 	 * @return array<string, array<int, string>> Scheme name to allowed values.
 	 */
 	private function administered(): array {
-		$raw = $this->appConfig->getValueString(AppIdentity::APP_ID, self::SCHEMES_KEY, '');
-
-		if (trim($raw) === '') {
-			return [];
-		}
-
-		$decoded = json_decode($raw, true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
+		$decoded = $this->decodedSchemes();
 
 		$schemes = [];
 		foreach ($decoded as $name => $values) {
@@ -204,6 +196,17 @@ class ClassificationSchemes implements ClassificationSchemesInterface {
 
 		return $schemes;
 	}//end administered()
+
+	/**
+	 * The stored scheme map, decoded; empty when nothing usable is stored.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function decodedSchemes(): array {
+		$raw = $this->appConfig->getValueString(AppIdentity::APP_ID, self::SCHEMES_KEY, '');
+
+		return (new JsonPreference())->decode(raw: $raw);
+	}//end decodedSchemes()
 
 	/**
 	 * One scheme's values, cleaned.

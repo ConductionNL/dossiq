@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -58,9 +59,8 @@ interface MandaatIdentityObjectServiceStub {
 
 /**
  * Golden test for MandaatMatrixController::resolveApplicantIdentity.
- *
- * @covers \OCA\Dossiq\Controller\MandaatMatrixController
  */
+#[CoversClass(\OCA\Dossiq\Controller\MandaatMatrixController::class)]
 class MandaatApplicantIdentityGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -150,7 +150,7 @@ class MandaatApplicantIdentityGoldenTest extends TestCase {
 			import: $this->createMock(MandaatImportService::class),
 			settings: $settings,
 			logger: $logger,
-			decisions: $this->createMock(originalClassName: \OCA\Dossiq\Service\Mandate\MandateDecisions::class),
+			decisions: $this->createMock(\OCA\Dossiq\Service\Mandate\MandateDecisions::class),
 		);
 	}//end controllerFor()
 }//end class

@@ -73,12 +73,12 @@ class UploadedDocumentWriterTest extends TestCase {
 	 * @return UploadedDocumentWriter The writer.
 	 */
 	private function writer(DocumentRecordStore $files): UploadedDocumentWriter {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
 		);
-		$correspondents = $this->createMock(originalClassName: CorrespondentWriter::class);
+		$correspondents = $this->createMock(CorrespondentWriter::class);
 		$correspondents->method('resolveFor')->willReturn(self::SENDER);
 
 		return new UploadedDocumentWriter(
@@ -95,7 +95,7 @@ class UploadedDocumentWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewUploadGetsADraftRecord(): void {
-		$files = $this->createMock(originalClassName: DocumentRecordStore::class);
+		$files = $this->createMock(DocumentRecordStore::class);
 		$files->expects($this->once())->method('storeFileOnObject')->with('case-1', 'brief.pdf', 'bytes')->willReturn(0);
 		$files->expects($this->never())->method('findRecord');
 
@@ -112,10 +112,52 @@ class UploadedDocumentWriterTest extends TestCase {
 		$this->assertSame(expected: 'vertrouwelijk', actual: $record['vertrouwelijkheidaanduiding']);
 		$this->assertSame(expected: hash(algo: 'sha256', data: 'bytes'), actual: $record['integrity']['value']);
 		$this->assertSame(expected: 5, actual: $record['bestandsomvang']);
+		$this->assertSame(expected: 'sha256', actual: $record['integrity']['algorithm']);
+		$this->assertSame(expected: 'nld', actual: $record['taal']);
 		$this->assertSame(expected: self::SENDER, actual: $written['correspondents']);
 		$this->assertSame(expected: $written['id'], actual: $written['summary']['id']);
 		$this->assertSame(expected: 'Sanne de Vries', actual: $written['summary']['sender']['name']);
 	}//end testANewUploadGetsADraftRecord()
+
+	/**
+	 * Every field the upload submits lands on the record, and the resolved profile fills the rest.
+	 *
+	 * @return void
+	 */
+	public function testASubmittedUploadCarriesItsMetadataOntoTheRecord(): void {
+		$files = $this->createMock(DocumentRecordStore::class);
+		$files->method('storeFileOnObject')->willReturn(0);
+		$metadata = [
+			'informatieobjecttype' => 'type-1',
+			'title' => 'Aanvraag',
+			'format' => 'application/pdf',
+			'auteur' => 'Sanne',
+			'keywords' => ['bouw', 'dak'],
+			'creatiedatum' => '2026-01-02',
+			'bronorganisatie' => '123456782',
+			'taal' => 'eng',
+			'beschrijving' => 'De aanvraag',
+			'direction' => 'outgoing',
+		];
+
+		$written = $this->writer(files: $files)->write(caseId: 'case-1', fileName: 'brief.pdf', content: 'bytes', metadata: $metadata);
+
+		$record = $this->register->row('io', $written['id']);
+		$keywords = (new InformatieobjectMetadataNormaliser())->keywords(value: ['bouw', 'dak']);
+		$this->assertNotEmpty(actual: $keywords);
+		$this->assertSame(expected: $keywords, actual: $record['keywords']);
+		$this->assertSame(expected: 'application/pdf', actual: $record['format']);
+		$this->assertSame(expected: 'Sanne', actual: $record['auteur']);
+		$this->assertSame(expected: '2026-01-02', actual: $record['creatiedatum']);
+		$this->assertSame(expected: '123456782', actual: $record['bronorganisatie']);
+		$this->assertSame(expected: 'eng', actual: $record['taal']);
+		$this->assertSame(expected: 'De aanvraag', actual: $record['description']);
+		$this->assertSame(expected: self::SENDER['sender'], actual: $record['sender']);
+		$this->assertSame(expected: self::SENDER['recipients'], actual: $record['recipients']);
+		$this->assertSame(expected: 'type-1', actual: $record['informatieobjecttype']);
+		$this->assertSame(expected: (new InformatieobjectMetadataNormaliser())->direction(value: 'outgoing'), actual: $record['direction']);
+		$this->assertNotNull(actual: $record['direction']);
+	}//end testASubmittedUploadCarriesItsMetadataOntoTheRecord()
 
 	/**
 	 * A file the listener already recorded keeps its record, which gets the upload's metadata.
@@ -124,7 +166,7 @@ class UploadedDocumentWriterTest extends TestCase {
 	 */
 	public function testARecordedFileKeepsItsRecord(): void {
 		$this->register->seed(schema: 'io', uuid: 'doc-7', row: ['fileId' => 42, 'projectedBy' => 'listener']);
-		$files = $this->createMock(originalClassName: DocumentRecordStore::class);
+		$files = $this->createMock(DocumentRecordStore::class);
 		$files->method('storeFileOnObject')->willReturn(42);
 		$files->method('findRecord')->willReturnCallback(
 			static fn (string $recordId = '', int $fileId = 0): ?array => self::recordOfFile(fileId: $fileId)
@@ -166,7 +208,7 @@ class UploadedDocumentWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUploadWithoutATypeStoresNothing(): void {
-		$files = $this->createMock(originalClassName: DocumentRecordStore::class);
+		$files = $this->createMock(DocumentRecordStore::class);
 		$files->expects($this->never())->method('storeFileOnObject');
 
 		$this->expectException(exception: RuntimeException::class);

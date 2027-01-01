@@ -87,7 +87,7 @@ class SupervisionNextVisitsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRowsReadAsTheBoardsCell(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, $params=[]): string => vsprintf(str_replace('%1$s and %2$s', '%1$s en %2$s', $text), (array)$params)
 		);
@@ -115,7 +115,7 @@ class SupervisionNextVisitsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAVisitThatIsNoRowIsLeftOut(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, $params=[]): string => vsprintf($text, (array)$params));
 		$l10n->method('getLanguageCode')->willReturn('nl');
 		$l10n->method('getLocaleCode')->willReturn('nl_NL');

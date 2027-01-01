@@ -293,19 +293,43 @@ class SupervisionPlanController extends Controller {
 	private function progressCsv(array $figures, string $year): DataDownloadResponse {
 		$rows = [];
 		foreach ((array)($figures['categories'] ?? []) as $category) {
-			$rows[] = [
-				(string)($category['name'] ?? ''),
-				(int)($category['planned'] ?? 0),
-				(int)($category['completed'] ?? 0),
-				(int)($category['cancelled'] ?? 0),
-				(int)($category['remaining'] ?? 0),
-				(int)($category['completion'] ?? 0),
-				(int)($category['inspectors'] ?? 0),
-				(float)($category['demandHours'] ?? 0),
-			];
+			$rows[] = $this->categoryRow(category: $category);
 		}
 
-		$rows[] = [
+		$rows[] = $this->totalRow(figures: $figures);
+
+		return $this->download(header: $this->progressHeader(), rows: $rows, name: 'supervision-plan-'.$year.'.csv');
+	}//end progressCsv()
+
+	/**
+	 * One category's row of the progress CSV.
+	 *
+	 * @param mixed $category The category's figures.
+	 *
+	 * @return list<string|int|float> The row.
+	 */
+	private function categoryRow($category): array {
+		return [
+			(string)($category['name'] ?? ''),
+			(int)($category['planned'] ?? 0),
+			(int)($category['completed'] ?? 0),
+			(int)($category['cancelled'] ?? 0),
+			(int)($category['remaining'] ?? 0),
+			(int)($category['completion'] ?? 0),
+			(int)($category['inspectors'] ?? 0),
+			(float)($category['demandHours'] ?? 0),
+		];
+	}//end categoryRow()
+
+	/**
+	 * The plan's total row of the progress CSV.
+	 *
+	 * @param array<string, mixed> $figures The progress answer.
+	 *
+	 * @return list<string|int|float|null> The row; the inspectors column stays empty.
+	 */
+	private function totalRow(array $figures): array {
+		return [
 			$this->l10n->t('Total'),
 			(int)($figures['scheduled'] ?? 0),
 			(int)($figures['completed'] ?? 0),
@@ -315,8 +339,15 @@ class SupervisionPlanController extends Controller {
 			null,
 			(float)($figures['demandHours'] ?? 0),
 		];
+	}//end totalRow()
 
-		$header = [
+	/**
+	 * The column labels of the progress CSV.
+	 *
+	 * @return list<string> The labels.
+	 */
+	private function progressHeader(): array {
+		return [
 			$this->l10n->t('Category'),
 			$this->l10n->t('Planned'),
 			$this->l10n->t('Completed'),
@@ -326,9 +357,7 @@ class SupervisionPlanController extends Controller {
 			$this->l10n->t('Inspectors'),
 			$this->l10n->t('Hours needed by risk'),
 		];
-
-		return $this->download(header: $header, rows: $rows, name: 'supervision-plan-'.$year.'.csv');
-	}//end progressCsv()
+	}//end progressHeader()
 
 	/**
 	 * The proposed schedule as a CSV: one row per proposed visit, by category.
@@ -341,6 +370,25 @@ class SupervisionPlanController extends Controller {
 	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	private function proposalCsv(array $proposal, string $year): DataDownloadResponse {
+		$rows = $this->proposalRows(proposal: $proposal);
+
+		$header = [
+			$this->l10n->t('Category'),
+			$this->l10n->t('Proposed date'),
+			$this->l10n->t('Risk profile'),
+		];
+
+		return $this->download(header: $header, rows: $rows, name: 'supervision-schedule-proposal-'.$year.'.csv');
+	}//end proposalCsv()
+
+	/**
+	 * One row per proposed visit: its category, date and risk profile.
+	 *
+	 * @param array<string, mixed> $proposal The proposal answer.
+	 *
+	 * @return list<list<string>> The rows.
+	 */
+	private function proposalRows(array $proposal): array {
 		$rows = [];
 		foreach ((array)($proposal['categories'] ?? []) as $category) {
 			foreach ((array)($category['visits'] ?? []) as $visit) {
@@ -352,14 +400,8 @@ class SupervisionPlanController extends Controller {
 			}
 		}
 
-		$header = [
-			$this->l10n->t('Category'),
-			$this->l10n->t('Proposed date'),
-			$this->l10n->t('Risk profile'),
-		];
-
-		return $this->download(header: $header, rows: $rows, name: 'supervision-schedule-proposal-'.$year.'.csv');
-	}//end proposalCsv()
+		return $rows;
+	}//end proposalRows()
 
 	/**
 	 * A CSV download with a byte order mark, so a spreadsheet reads it as UTF-8.

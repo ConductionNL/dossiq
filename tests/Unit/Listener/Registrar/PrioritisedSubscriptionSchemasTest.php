@@ -11,6 +11,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener\Registrar;
 
 use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -21,9 +22,8 @@ use Psr\Container\ContainerInterface;
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Listener\Registrar
- *
- * @covers \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
 class PrioritisedSubscriptionSchemasTest extends TestCase {
 	/**
 	 * A subscription whose app config answers from the given settings.

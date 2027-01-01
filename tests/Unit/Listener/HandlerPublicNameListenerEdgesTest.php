@@ -37,6 +37,8 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,10 +46,9 @@ use RuntimeException;
 
 /**
  * Edge cases of HandlerPublicNameListener.
- *
- * @covers \OCA\Dossiq\Listener\HandlerPublicNameListener
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
  */
+#[CoversClass(\OCA\Dossiq\Listener\HandlerPublicNameListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class HandlerPublicNameListenerEdgesTest extends TestCase {
 
 	/**

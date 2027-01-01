@@ -29,14 +29,16 @@ use OCA\Dossiq\Service\Support\WritesReassignments;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What reassignItem writes, and what it answers when it cannot.
  *
- * @covers \OCA\Dossiq\Service\Support\WritesReassignments
- * @uses   \OCA\Dossiq\Service\Support\ReassignmentBatch
- * @uses \OCA\Dossiq\Service\Support\ReassignedItem
  */
+#[CoversTrait(\OCA\Dossiq\Service\Support\WritesReassignments::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReassignmentBatch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReassignedItem::class)]
 final class WritesReassignmentsTest extends TestCase {
 	/**
 	 * Every update the object service was asked for, as [objectId, data].

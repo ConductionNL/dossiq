@@ -1,0 +1,14 @@
+{
+  "change": "case-turnaround-facts",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 10846,
+  "feature_branch": "feature/10846/case-turnaround-facts",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "1.1 Declare turnaroundDays on the case schema", "status": "done"},
+    {"id": 2, "title": "1.2 Declare decidedWithinTerm on the case schema", "status": "done"},
+    {"id": 3, "title": "1.3 Register test for both", "status": "done"}
+  ]
+}

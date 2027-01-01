@@ -18,14 +18,13 @@ use OCP\DB\Exception;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Repair\Support\ReadsRegisterShards
- * @covers \OCA\Dossiq\Repair\Support\ListsOpenRegisterTables
- */
+#[CoversTrait(\OCA\Dossiq\Repair\Support\ReadsRegisterShards::class)]
+#[CoversTrait(\OCA\Dossiq\Repair\Support\ListsOpenRegisterTables::class)]
 class ReadsRegisterShardsTest extends TestCase {
 
 	/** @var IDBConnection&MockObject */

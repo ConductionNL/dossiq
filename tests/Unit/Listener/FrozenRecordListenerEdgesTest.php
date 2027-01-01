@@ -29,6 +29,8 @@ use OCA\Dossiq\Service\FrozenRecord\FreezeDefinition;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,11 +38,10 @@ use RuntimeException;
 
 /**
  * Edge paths of FrozenRecordListener.
- *
- * @covers \OCA\Dossiq\Listener\FrozenRecordListener
- * @uses   \OCA\Dossiq\Service\FrozenRecord\FreezeDefinition
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Listener\FrozenRecordListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FreezeDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class FrozenRecordListenerEdgesTest extends TestCase {
 
 	/**

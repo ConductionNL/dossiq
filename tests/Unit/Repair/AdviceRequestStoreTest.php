@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\AdviceRequestStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Tests for AdviceRequestStore.
- *
- * @covers \OCA\Dossiq\Repair\AdviceRequestStore
  */
+#[CoversClass(\OCA\Dossiq\Repair\AdviceRequestStore::class)]
 class AdviceRequestStoreTest extends TestCase {
 
 	/**

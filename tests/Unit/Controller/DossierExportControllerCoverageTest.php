@@ -31,6 +31,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
 
 /**
  * The unauthenticated and failing arms of the dossier export.
- *
- * @covers \OCA\Dossiq\Controller\DossierExportController
  */
+#[CoversClass(\OCA\Dossiq\Controller\DossierExportController::class)]
 class DossierExportControllerCoverageTest extends TestCase {
 
 	/**
@@ -77,10 +77,10 @@ class DossierExportControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->fileExport = $this->createMock(originalClassName: DossierExportPlanInterface::class);
-		$this->guard      = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$this->session    = $this->createMock(originalClassName: IUserSession::class);
-		$this->logger     = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->fileExport = $this->createMock(DossierExportPlanInterface::class);
+		$this->guard      = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->session    = $this->createMock(IUserSession::class);
+		$this->logger     = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -91,7 +91,7 @@ class DossierExportControllerCoverageTest extends TestCase {
 	private function controller(): DossierExportController {
 		return new DossierExportController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			fileExport: $this->fileExport,
 			userSession: $this->session,
 			logger: $this->logger,
@@ -121,7 +121,7 @@ class DossierExportControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testBlankCaseIdGets400(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
 		$this->guard->expects($this->never())->method('allowsRead');
 
 		$response = $this->controller()->export('   ');
@@ -136,7 +136,7 @@ class DossierExportControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingPlanIsLoggedAndAnswered500(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
 		$this->guard->method('allowsRead')->willReturn(true);
 		$this->fileExport->method('buildPlan')->with('case-9')->willThrowException(new RuntimeException('db gone'));
 		$this->logger->expects($this->once())->method('error')->with(

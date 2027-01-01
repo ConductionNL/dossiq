@@ -43,7 +43,7 @@ class CaseRelationDetailsTest extends TestCase {
 	 */
 	private function details(?CaseRelationStore $store=null): CaseRelationDetails {
 		if ($store === null) {
-			$store = $this->createMock(originalClassName: CaseRelationStore::class);
+			$store = $this->createMock(CaseRelationStore::class);
 			$store->method('fetchCase')->willReturnMap(
 				[
 					[
@@ -72,7 +72,7 @@ class CaseRelationDetailsTest extends TestCase {
 			$store->method('fetchCaseType')->willReturn(['title' => 'Omgevingsvergunning']);
 		}
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('getDisplayName')->willReturnMap([['lars', 'Lars de Koning']]);
 
 		return new CaseRelationDetails(store: $store, userManager: $users);
@@ -105,7 +105,7 @@ class CaseRelationDetailsTest extends TestCase {
 	 * @return void
 	 */
 	public function testLeavesAnUnreadableCaseAlone(): void {
-		$store = $this->createMock(originalClassName: CaseRelationStore::class);
+		$store = $this->createMock(CaseRelationStore::class);
 		$store->expects($this->never())->method('fetchCase');
 		$row = ['caseId' => 'b', 'aardRelatie' => 'subject', 'title' => 'Aanleg fietspad Lindelaan'];
 
@@ -120,7 +120,7 @@ class CaseRelationDetailsTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadsEachCaseTypeOnce(): void {
-		$store = $this->createMock(originalClassName: CaseRelationStore::class);
+		$store = $this->createMock(CaseRelationStore::class);
 		$store->method('fetchCase')->willReturn(['identifier' => 'x', 'caseType' => 'ct', 'assignee' => '']);
 		$store->expects($this->once())->method('fetchCaseType')->willReturn(['title' => 'Woo-verzoek']);
 
@@ -141,7 +141,7 @@ class CaseRelationDetailsTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseTypeTitleStoredAsALanguageMapReadsAsText(): void {
-		$store = $this->createMock(originalClassName: CaseRelationStore::class);
+		$store = $this->createMock(CaseRelationStore::class);
 		$store->method('fetchCase')->willReturn(['identifier' => 'x', 'caseType' => 'ct', 'assignee' => '']);
 		$store->method('fetchCaseType')->willReturn(['title' => ['en' => 'Woo request', 'nl' => 'Woo-verzoek']]);
 

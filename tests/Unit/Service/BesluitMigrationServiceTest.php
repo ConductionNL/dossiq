@@ -151,7 +151,7 @@ final class BesluitMigrationServiceTest extends TestCase {
 			$appManager,
 			$this->container(),
 			$settings,
-			$this->createMock(originalClassName: LoggerInterface::class),
+			$this->createMock(LoggerInterface::class),
 			$this->caseDates()
 		);
 

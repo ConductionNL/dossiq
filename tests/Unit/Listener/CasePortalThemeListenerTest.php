@@ -19,16 +19,17 @@ use OCA\Dossiq\Listener\CasePortalThemeListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Listener\CasePortalThemeListener
- * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses \OCA\Dossiq\Portal\CaseTypeTheme
- */
+#[CoversClass(\OCA\Dossiq\Listener\CasePortalThemeListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CaseTypeTheme::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\CaseOnSave::class)]
 class CasePortalThemeListenerTest extends TestCase {
 
 	/**
@@ -56,7 +57,7 @@ class CasePortalThemeListenerTest extends TestCase {
 	 * @return CasePortalThemeListener
 	 */
 	private function listener(bool $fails = false, ?LoggerInterface $logger = null): CasePortalThemeListener {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
 				'case_schema' => self::SCHEMA,
@@ -64,7 +65,7 @@ class CasePortalThemeListenerTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		if ($fails === true) {
 			$resolver->method('effectiveCaseType')->willThrowException(new RuntimeException('store down'));
 		} else {
@@ -74,7 +75,7 @@ class CasePortalThemeListenerTest extends TestCase {
 		return new CasePortalThemeListener(
 			settingsService: $settings,
 			resolver: $resolver,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end listener()
 
@@ -140,7 +141,7 @@ class CasePortalThemeListenerTest extends TestCase {
 		$this->listener()->handle($untyped);
 		$this->assertSame(expected: [], actual: $untyped->getModifiedData());
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$failed = new ObjectUpdatingEvent($this->entity(payload: ['caseType' => 'ct-permit']));
 		$this->listener(fails: true, logger: $logger)->handle($failed);

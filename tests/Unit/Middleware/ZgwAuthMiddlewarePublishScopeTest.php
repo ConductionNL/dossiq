@@ -27,6 +27,7 @@ use OCA\Dossiq\Middleware\ZgwAuthException;
 use OCA\Dossiq\Middleware\ZgwAuthMiddleware;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -47,7 +48,7 @@ class ZgwAuthMiddlewarePublishScopeTest extends TestCase {
 	 * @return ZgwAuthException|null
 	 */
 	private function refusal(string $method, string $path, array $scopes): ?ZgwAuthException {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getMethod')->willReturn($method);
 		$request->method('getRequestUri')->willReturn('/index.php/apps/dossiq/api/zgw/' . $path);
 
@@ -70,16 +71,16 @@ class ZgwAuthMiddlewarePublishScopeTest extends TestCase {
 			}
 		};
 
-		$resolver = $this->createMock(originalClassName: ApiCredentialResolver::class);
+		$resolver = $this->createMock(ApiCredentialResolver::class);
 		$resolver->method('resolve')->willReturn($consumer);
 		$middleware = new ZgwAuthMiddleware(
 			request: $request,
 			credentials: $resolver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		try {
-			$middleware->beforeController(controller: $this->createMock(originalClassName: ZgwController::class), methodName: 'publishZaaktype');
+			$middleware->beforeController(controller: $this->createMock(ZgwController::class), methodName: 'publishZaaktype');
 		} catch (ZgwAuthException $e) {
 			return $e;
 		}
@@ -106,9 +107,8 @@ class ZgwAuthMiddlewarePublishScopeTest extends TestCase {
 	 * @param string $path The publish route.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider publishRoutes
 	 */
+	#[DataProvider('publishRoutes')]
 	public function testAPublishAsksTheWriteScope(string $path): void {
 		$this->assertNull(actual: $this->refusal(method: 'POST', path: $path, scopes: ['catalogi.lezen', 'catalogi.schrijven']));
 

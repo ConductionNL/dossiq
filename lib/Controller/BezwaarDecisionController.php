@@ -123,7 +123,7 @@ class BezwaarDecisionController extends Controller {
 	/**
 	 * Send a drafted decision to be decided.
 	 *
-	 * @param string $decisionId UUID of the bezwaarDecision.
+	 * @param string $decisionId UUID of the objectionDecision.
 	 *
 	 * @return JSONResponse The record with its decision reference, or the refusal.
 	 *

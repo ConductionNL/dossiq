@@ -88,21 +88,32 @@ class CaseCustodyQuery implements CaseCustodyQueryInterface {
 
 		$found = null;
 		foreach ($this->chain->holdings(caseId: $caseId) as $holding) {
-			$from = (new StoredInstant())->parse(value: (string)($holding['from'] ?? ''));
-			if ($from === null || $from > $moment) {
-				continue;
+			if (self::holdsAt(holding: $holding, moment: $moment) === true) {
+				$found = $holding;
 			}
-
-			$until = (new StoredInstant())->parse(value: (string)($holding['until'] ?? ''));
-			if ($until !== null && $until <= $moment) {
-				continue;
-			}
-
-			$found = $holding;
 		}
 
 		return $found;
 	}//end holderOn()
+
+	/**
+	 * Whether a holding had started at the moment and had not yet ended.
+	 *
+	 * @param array<string, mixed> $holding The holding, with `from` and an optional `until`.
+	 * @param DateTimeImmutable    $moment  The moment.
+	 *
+	 * @return bool True when the holding covers the moment.
+	 */
+	private static function holdsAt(array $holding, DateTimeImmutable $moment): bool {
+		$from = (new StoredInstant())->parse(value: (string)($holding['from'] ?? ''));
+		if ($from === null || $from > $moment) {
+			return false;
+		}
+
+		$until = (new StoredInstant())->parse(value: (string)($holding['until'] ?? ''));
+
+		return $until === null || $until > $moment;
+	}//end holdsAt()
 
 	/**
 	 * The holdings a unit had that overlap a period.

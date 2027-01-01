@@ -39,7 +39,7 @@ class MintedGroupTest extends TestCase {
 	 * @return void
 	 */
 	public function testPropertiesReadBack(): void {
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(IGroup::class);
 		$subject = new MintedGroup(
 			group: $group,
 			groupId: 'groupId-value'

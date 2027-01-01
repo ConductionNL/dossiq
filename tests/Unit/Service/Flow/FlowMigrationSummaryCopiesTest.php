@@ -32,22 +32,24 @@ use OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionClass;
 use ReflectionNamedType;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both migrations answer the same empty summary for the same reason.
  *
- * @covers \OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator
- * @covers \OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator
- *
  * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
- * @uses \OCA\Dossiq\Service\Flow\FlowMigrationSummary
  */
+#[CoversClass(\OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\FlowMigrationSummary::class)]
 class FlowMigrationSummaryCopiesTest extends TestCase {
 	/**
 	 * Both migrations.
@@ -66,12 +68,11 @@ class FlowMigrationSummaryCopiesTest extends TestCase {
 	 *
 	 * @param class-string $class The migration.
 	 *
-	 * @dataProvider migrations
-	 *
 	 * @return void
 	 */
+	#[DataProvider('migrations')]
 	public function testWithoutOpenRegisterNothingStarts(string $class): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects(self::never())->method('get');
 
 		self::assertSame(
@@ -85,12 +86,11 @@ class FlowMigrationSummaryCopiesTest extends TestCase {
 	 *
 	 * @param class-string $class The migration.
 	 *
-	 * @dataProvider migrations
-	 *
 	 * @return void
 	 */
+	#[DataProvider('migrations')]
 	public function testWithoutAFlowServiceNothingStarts(string $class): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no such service'));
 
 		self::assertSame(
@@ -105,7 +105,7 @@ class FlowMigrationSummaryCopiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTemplateMigrationNeedsRunAs(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn(new stdClass());
 
 		self::assertSame(
@@ -135,7 +135,7 @@ class FlowMigrationSummaryCopiesTest extends TestCase {
 	 * @return array<string, mixed> The summary.
 	 */
 	private function migrate(string $class, ?object $objectService, ContainerInterface $container): array {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$arguments = [];
 		foreach ((new ReflectionClass($class))->getConstructor()->getParameters() as $parameter) {
@@ -148,10 +148,10 @@ class FlowMigrationSummaryCopiesTest extends TestCase {
 			$arguments[] = match ($type->getName()) {
 				SettingsService::class => $settings,
 				ContainerInterface::class => $container,
-				default => $this->createMock(originalClassName: $type->getName()),
+				default => $this->createMock($type->getName()),
 			};
 		}
 
-		return (new $class(...$arguments))->migrate($this->createMock(originalClassName: IUser::class), false);
+		return (new $class(...$arguments))->migrate($this->createMock(IUser::class), false);
 	}//end migrate()
 }//end class

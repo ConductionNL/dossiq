@@ -33,30 +33,30 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
-/**
- * @covers \OCA\Dossiq\Listener\CaseInheritedDeadlineListener
- * @covers \OCA\Dossiq\Listener\Support\InheritedCaseDeadline
- * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
- * @uses   \OCA\Dossiq\Service\CaseTypeResolver
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Service\CaseType\InheritedRowValues
- * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses \OCA\Dossiq\Listener\ObjectionDecisionListener
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
- */
+#[CoversClass(\OCA\Dossiq\Listener\CaseInheritedDeadlineListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\InheritedCaseDeadline::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\InheritedRowValues::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Listener\ObjectionDecisionListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class CaseInheritedDeadlineListenerTest extends TestCase {
 
 	/**

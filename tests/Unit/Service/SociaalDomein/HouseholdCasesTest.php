@@ -95,7 +95,7 @@ class HouseholdCasesTest extends TestCase {
 			]
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$store = new SociaalDomeinStore(settingsService: $settings, logger: new NullLogger());
 

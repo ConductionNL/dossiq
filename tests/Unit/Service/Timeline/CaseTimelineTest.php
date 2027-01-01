@@ -52,6 +52,8 @@ use ReflectionClass;
 use ReflectionMethod;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A stand-in for the entry OpenRegister answers with.
@@ -333,11 +335,11 @@ class FakeTimelineObjectService {
 /**
  * The one seam, and the declarations behind it.
  *
- * @covers \OCA\Dossiq\Service\Timeline\CaseTimeline
- * @covers \OCA\Dossiq\Service\Timeline\TimelineKinds
- * @uses \OCA\Dossiq\Service\Timeline\TimelineAudiencePayload
- * @uses \OCA\Dossiq\Service\Timeline\TimelineCoordinates
  */
+#[CoversClass(\OCA\Dossiq\Service\Timeline\CaseTimeline::class)]
+#[CoversClass(\OCA\Dossiq\Service\Timeline\TimelineKinds::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\TimelineAudiencePayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\TimelineCoordinates::class)]
 class CaseTimelineTest extends TestCase {
 
 	/**
@@ -578,8 +580,10 @@ class CaseTimelineTest extends TestCase {
 			caseId: 'case-1',
 			kind: TimelineKinds::MAIL_OUT,
 			message: 'Beschikking verzonden',
-			fields: ['recipient' => 'a@example.org', 'subject' => 'Beschikking'],
-			visibility: CaseTimeline::PUBLIC_ENTRY,
+			options: [
+				'fields' => ['recipient' => 'a@example.org', 'subject' => 'Beschikking'],
+				'visibility' => CaseTimeline::PUBLIC_ENTRY,
+			],
 		);
 
 		$this->assertSame('entry-1', $id);
@@ -609,8 +613,10 @@ class CaseTimelineTest extends TestCase {
 			caseId: 'case-1',
 			kind: TimelineKinds::REPORTER_REVEALED,
 			message: 'Melder onthuld',
-			fields: ['requestedBy' => 'rbos', 'custodian' => 'vtrouw'],
-			audienceGroups: ['vertrouwenspersonen'],
+			options: [
+				'fields' => ['requestedBy' => 'rbos', 'custodian' => 'vtrouw'],
+				'audienceGroups' => ['vertrouwenspersonen'],
+			],
 		);
 
 		if (method_exists('OCA\\OpenRegister\\Notifications\\Db\\TimelineEntry', 'audienceGroupList') === true) {
@@ -653,7 +659,9 @@ class CaseTimelineTest extends TestCase {
 			caseId: 'case-1',
 			kind: TimelineKinds::CONTACTMOMENT,
 			message: 'Gebeld over drie zaken',
-			relatedCaseIds: ['case-2', 'case-3'],
+			options: [
+				'relatedCaseIds' => ['case-2', 'case-3'],
+			],
 		);
 
 		$this->assertSame('entry-many-0', $id);
@@ -678,7 +686,9 @@ class CaseTimelineTest extends TestCase {
 			caseId: 'case-1',
 			kind: TimelineKinds::CONTACTMOMENT,
 			message: 'Gebeld',
-			relatedCaseIds: ['case-1', 'case-2', 'case-2'],
+			options: [
+				'relatedCaseIds' => ['case-1', 'case-2', 'case-2'],
+			],
 		);
 
 		$objects = $this->writer->writtenToMany[0];
@@ -710,7 +720,9 @@ class CaseTimelineTest extends TestCase {
 			caseId: 'case-1',
 			kind: TimelineKinds::CONTACTMOMENT,
 			message: 'Gebeld',
-			relatedCaseIds: ['case-2', 'case-3'],
+			options: [
+				'relatedCaseIds' => ['case-2', 'case-3'],
+			],
 		);
 
 		$this->assertSame(['case-3'], $named);
@@ -742,7 +754,9 @@ class CaseTimelineTest extends TestCase {
 			caseId: 'case-1',
 			kind: TimelineKinds::CONTACTMOMENT,
 			message: 'Gebeld',
-			relatedCaseIds: ['case-2', 'case-3'],
+			options: [
+				'relatedCaseIds' => ['case-2', 'case-3'],
+			],
 		);
 
 		$this->assertSame('entry-many-0', $id);
@@ -767,7 +781,9 @@ class CaseTimelineTest extends TestCase {
 			caseId: 'case-1',
 			kind: TimelineKinds::CONTACTMOMENT,
 			message: 'Gebeld',
-			relatedCaseIds: ['case-2'],
+			options: [
+				'relatedCaseIds' => ['case-2'],
+			],
 		);
 
 		$this->assertSame('', $id);

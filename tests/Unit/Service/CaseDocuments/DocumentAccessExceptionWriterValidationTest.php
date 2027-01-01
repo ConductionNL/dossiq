@@ -36,12 +36,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionWriter
- * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule
- * @uses   \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 class DocumentAccessExceptionWriterValidationTest extends TestCase {
 
 	/**
@@ -78,10 +78,10 @@ class DocumentAccessExceptionWriterValidationTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->users   = $this->createMock(originalClassName: IUserManager::class);
-		$this->groups  = $this->createMock(originalClassName: IGroupManager::class);
-		$this->files   = $this->createMock(originalClassName: FileRestrictionMirror::class);
-		$this->readers = $this->createMock(originalClassName: RestrictedDocumentReaders::class);
+		$this->users   = $this->createMock(IUserManager::class);
+		$this->groups  = $this->createMock(IGroupManager::class);
+		$this->files   = $this->createMock(FileRestrictionMirror::class);
+		$this->readers = $this->createMock(RestrictedDocumentReaders::class);
 	}//end setUp()
 
 	/**
@@ -91,8 +91,8 @@ class DocumentAccessExceptionWriterValidationTest extends TestCase {
 	 */
 	private function writer(): DocumentAccessExceptionWriter {
 		$rule = new DocumentAccessExceptionRule(
-			caseIds: $this->createMock(originalClassName: DocumentCaseIds::class),
-			cases: $this->createMock(originalClassName: CaseAccessQuestion::class),
+			caseIds: $this->createMock(DocumentCaseIds::class),
+			cases: $this->createMock(CaseAccessQuestion::class),
 		);
 
 		return new DocumentAccessExceptionWriter(
@@ -101,7 +101,7 @@ class DocumentAccessExceptionWriterValidationTest extends TestCase {
 			readers: $this->readers,
 			userManager: $this->users,
 			groupManager: $this->groups,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end writer()
 
@@ -111,7 +111,7 @@ class DocumentAccessExceptionWriterValidationTest extends TestCase {
 	 * @return IUser&MockObject The user.
 	 */
 	private function user(): IUser&MockObject {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('handler');
 		return $user;
 	}//end user()

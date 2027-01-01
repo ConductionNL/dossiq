@@ -33,16 +33,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Listener\CaseDeleteGuardListener
- *
- * @uses \OCA\Dossiq\Exception\CaseHeldException
- * @uses \OCA\Dossiq\Exception\HeldCaseErrors
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Listener\CaseDeleteGuardListener::class)]
+#[UsesClass(\OCA\Dossiq\Exception\CaseHeldException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\HeldCaseErrors::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseDeleteGuardListenerTest extends TestCase {
 
 	/**
@@ -358,7 +357,7 @@ class CaseDeleteGuardListenerTest extends TestCase {
 	 * @return CaseDeleteGuardListener
 	 */
 	private function listener(): CaseDeleteGuardListener {
-		$settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$settingsService = $this->createMock(SettingsService::class);
 		$settingsService->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
 				return match ($key) {
@@ -371,7 +370,7 @@ class CaseDeleteGuardListenerTest extends TestCase {
 		);
 		$settingsService->method('getObjectService')->willReturn($this->objectService());
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, $parameters = []): string
 				=> vsprintf($text, (array)$parameters)
@@ -380,7 +379,7 @@ class CaseDeleteGuardListenerTest extends TestCase {
 		return new CaseDeleteGuardListener(
 			settingsService: $settingsService,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end listener()
 

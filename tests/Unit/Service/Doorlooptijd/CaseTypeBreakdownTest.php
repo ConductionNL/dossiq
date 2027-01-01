@@ -70,7 +70,7 @@ final class CaseTypeBreakdownTest extends TestCase {
 	 * @return WorkingClock
 	 */
 	private function degradedClock(): WorkingClock {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('no engine'));
 
 		return new WorkingClock(container: $container, days: new WorkingDayCalculator());

@@ -27,15 +27,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 use OCA\Dossiq\Service\CaseDocuments\MailHeaderReader;
 use OCA\Dossiq\Tests\Support\HeaderParsingTextExtraction;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\MailHeaderReader
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\MailHeaderReader::class)]
 class MailHeaderReaderTest extends TestCase {
 
 	/**

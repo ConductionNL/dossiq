@@ -27,12 +27,13 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for ActiveOrganisationProfile.
  *
- * @covers \OCA\Dossiq\Service\Setup\ActiveOrganisationProfile
  */
+#[CoversClass(\OCA\Dossiq\Service\Setup\ActiveOrganisationProfile::class)]
 class ActiveOrganisationProfileTest extends TestCase {
 
 	/**

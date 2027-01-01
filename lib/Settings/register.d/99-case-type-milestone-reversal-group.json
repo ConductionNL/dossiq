@@ -1,0 +1,22 @@
+{
+  "_note": "milestone-reversal-group (dossiq#10554, decided by Ruben 27 Dec 2026): a case type may name the group allowed to reverse a reached milestone. Empty keeps today's rule: anyone with write access to the case may reverse.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "caseType": {
+        "version": "1.76.0",
+        "properties": {
+          "milestoneReversalGroup": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Group that may reverse milestones",
+            "description": "The Nextcloud group whose members may reverse a reached milestone on cases of this type. Leave it empty and anyone with write access to the case may reverse."
+          }
+        }
+      }
+    }
+  }
+}

@@ -11,8 +11,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
- *
- * @covers \OCA\Dossiq\Controller\Support\DatasetLoad
  */
 
 declare(strict_types=1);
@@ -24,9 +22,11 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypePackageChoiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DemoDataServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Controller\Support\DatasetLoad::class)]
 class DatasetLoadTest extends TestCase {
 
 	/**
@@ -46,7 +46,7 @@ class DatasetLoadTest extends TestCase {
 	 */
 	private function loader(array $stored = [], ?array $imported = null): DatasetLoad {
 		$this->written = [];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($stored[$key] ?? $default)
 		);
@@ -57,7 +57,7 @@ class DatasetLoadTest extends TestCase {
 			}
 		);
 
-		$demo = $this->createMock(originalClassName: DemoDataServiceInterface::class);
+		$demo = $this->createMock(DemoDataServiceInterface::class);
 		$demo->method('listChoices')->willReturn([['id' => 'none'], ['id' => 'demo']]);
 		if ($imported === null) {
 			$demo->method('install')->willThrowException(exception: new RuntimeException('the import stored nothing'));
@@ -65,7 +65,7 @@ class DatasetLoadTest extends TestCase {
 			$demo->method('install')->willReturn($imported);
 		}
 
-		$caseTypes = $this->createMock(originalClassName: CaseTypePackageChoiceInterface::class);
+		$caseTypes = $this->createMock(CaseTypePackageChoiceInterface::class);
 		$caseTypes->method('writeExamplesOfInstalled')->willReturn(['zaak' => 'written']);
 
 		return new DatasetLoad(appConfig: $appConfig, demoDataService: $demo, caseTypes: $caseTypes);

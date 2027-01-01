@@ -34,14 +34,16 @@ use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden tests for CaseEmailService::processInbound().
  *
- * @covers \OCA\Dossiq\Service\CaseEmailService
- * @covers \OCA\Dossiq\Service\Email\ReceivedEmail
- * @uses \OCA\Dossiq\Service\Email\SentMailRecorder
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseEmailService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\ReceivedEmail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SentMailRecorder::class)]
 class CaseEmailInboundGoldenTest extends TestCase {
 
 	/**
@@ -87,7 +89,7 @@ class CaseEmailInboundGoldenTest extends TestCase {
 	public function testAnEmailNamingAKnownCaseIsLinked(): void {
 		$this->repository->expects($this->once())->method('findCaseIdByIdentifier')->with('2026-00042')->willReturn('case-7');
 		$this->repository->expects($this->once())->method('recordReceivedEmail')
-			->with('case-7', 'anna@example.test', 'zaken@gemeente.test', 'Re: [ZAAK-2026-00042] Vergunning', 'Hallo', '<m-1@example.test>')
+			->with(['caseId' => 'case-7', 'from' => 'anna@example.test', 'recipient' => 'zaken@gemeente.test', 'subject' => 'Re: [ZAAK-2026-00042] Vergunning', 'body' => 'Hallo', 'inReplyTo' => '<m-1@example.test>'])
 			->willReturn('msg-9');
 		$this->logger->expects($this->once())->method('info')->with('Inbound email auto-linked to case case-7', ['app' => 'dossiq']);
 
@@ -132,7 +134,7 @@ class CaseEmailInboundGoldenTest extends TestCase {
 	public function testALinkedEmailWithoutAReplyToRecordsAnEmptyOne(): void {
 		$this->repository->method('findCaseIdByIdentifier')->willReturn('case-7');
 		$this->repository->expects($this->once())->method('recordReceivedEmail')
-			->with('case-7', 'a@x.test', 'b@y.test', '[ZAAK-2026-0001]', 'B', '')
+			->with(['caseId' => 'case-7', 'from' => 'a@x.test', 'recipient' => 'b@y.test', 'subject' => '[ZAAK-2026-0001]', 'body' => 'B', 'inReplyTo' => ''])
 			->willReturn('msg-1');
 
 		$this->assertSame('msg-1', $this->service()->processInbound('a@x.test', 'b@y.test', '[ZAAK-2026-0001]', 'B')['messageId']);

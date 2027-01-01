@@ -61,6 +61,10 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -83,19 +87,17 @@ interface WooCaseObjectServiceStub {
 
 /**
  * Unit tests for AssessedCaseController per-case authorization.
- *
- * @covers \OCA\Dossiq\Controller\AssessedCaseController
- * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
- * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
- * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
- * @uses \OCA\Dossiq\Controller\Support\PublicationActs
- * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
- * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
- * @uses \OCA\Dossiq\Tests\Support\DeclaredCaseAccess
- * @covers \OCA\Dossiq\Service\Cases\HandlerActsAsSystem
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\AssessedCaseController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AssessmentActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseChangeGate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DecisionAssembly::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\PublicationActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\RedactionAssistActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\TermExtensionActs::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Service\Cases\HandlerActsAsSystem::class)]
 class AssessedCaseControllerAuthorizationTest extends TestCase {
 
 	/**
@@ -153,11 +155,11 @@ class AssessedCaseControllerAuthorizationTest extends TestCase {
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->objectService = $this->createMock(WooCaseObjectServiceStub::class);
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
-		$this->deadlineService = $this->createMock(originalClassName: CaseTypeTerm::class);
-		$this->decisionService = $this->createMock(originalClassName: AssessedDecision::class);
-		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
-		$this->anonymisationAssist = $this->createMock(originalClassName: AnonymisationAssist::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
+		$this->deadlineService = $this->createMock(CaseTypeTerm::class);
+		$this->decisionService = $this->createMock(AssessedDecision::class);
+		$this->publicationService = $this->createMock(OutcomePublisher::class);
+		$this->anonymisationAssist = $this->createMock(AnonymisationAssist::class);
 
 		$this->settingsService->method('getObjectService')->willReturn($this->objectService);
 		$this->settingsService->method('getConfigValue')->willReturnCallback(
@@ -194,7 +196,7 @@ class AssessedCaseControllerAuthorizationTest extends TestCase {
 		return $this->wire(
 			c: [
 				'appName' => 'dossiq',
-				'request' => $this->createMock(originalClassName: IRequest::class),
+				'request' => $this->createMock(IRequest::class),
 				'assessmentService' => $this->assessmentService,
 				'deadlineService' => $this->deadlineService,
 				'decisionService' => $this->decisionService,
@@ -202,8 +204,8 @@ class AssessedCaseControllerAuthorizationTest extends TestCase {
 				'anonymisationAssist' => $this->anonymisationAssist,
 				'userSession' => $this->userSession,
 				'caseAccessGuard' => $guard,
-				'logger' => $this->createMock(originalClassName: LoggerInterface::class),
-				'l10n' => $this->createMock(originalClassName: IL10N::class),
+				'logger' => $this->createMock(LoggerInterface::class),
+				'l10n' => $this->createMock(IL10N::class),
 				'handlerActs' => new HandlerActsAsSystem(guard: $guard, store: $store, settings: $this->settingsService),
 			]
 		);
@@ -242,9 +244,8 @@ class AssessedCaseControllerAuthorizationTest extends TestCase {
 	 * @param array<int, string> $args The method arguments.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider mutationEndpointProvider
 	 */
+	#[DataProvider('mutationEndpointProvider')]
 	public function testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint(string $method, array $args): void {
 		$controller = $this->controllerFor('mallory');
 
@@ -273,10 +274,9 @@ class AssessedCaseControllerAuthorizationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider publicationEndpointProvider
-	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
+	#[DataProvider('publicationEndpointProvider')]
 	public function testANonHandlerIsRefusedPublicationWithA403(string $method): void {
 		$this->publicationService->expects($this->never())->method('publish');
 		$this->publicationService->expects($this->never())->method('withdraw');

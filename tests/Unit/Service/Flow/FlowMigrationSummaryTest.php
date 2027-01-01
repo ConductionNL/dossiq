@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 
 use OCA\Dossiq\Service\Flow\FlowMigrationSummary;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every count 0, no rows, and the note as given.
  *
- * @covers \OCA\Dossiq\Service\Flow\FlowMigrationSummary
- *
  * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\FlowMigrationSummary::class)]
 class FlowMigrationSummaryTest extends TestCase {
 
 	/**

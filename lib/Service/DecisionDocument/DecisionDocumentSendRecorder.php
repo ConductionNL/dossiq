@@ -84,8 +84,10 @@ final class DecisionDocumentSendRecorder {
 			caseId: $caseId,
 			kind: TimelineKinds::DECISION_SENT,
 			message: 'Beschikking verzonden',
-			fields: $this->deliveredFields(run: $run, saved: $saved),
-			visibility: CaseTimeline::PUBLIC_ENTRY,
+			options: [
+				'fields' => $this->deliveredFields(run: $run, saved: $saved),
+				'visibility' => CaseTimeline::PUBLIC_ENTRY,
+			],
 		);
 	}//end delivered()
 
@@ -126,8 +128,10 @@ final class DecisionDocumentSendRecorder {
 				caseId: $caseId,
 				kind: TimelineKinds::DECISION_SENT,
 				message: 'Beschikking niet verzonden',
-				fields: $this->notSentFields(run: $run),
-				visibility: CaseTimeline::INTERNAL,
+				options: [
+					'fields' => $this->notSentFields(run: $run),
+					'visibility' => CaseTimeline::INTERNAL,
+				],
 			);
 		}
 

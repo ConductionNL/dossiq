@@ -83,46 +83,84 @@ class DocumentVerdicts implements DocumentVerdictsInterface {
 	 */
 	#[Override]
 	public function forCase(string $caseId): array {
-		$documents = $this->assessments->getDocumentsUnderReview(caseId: $caseId);
-		$verdictField = $this->settingsService->getConfigValue('document_verdict_field', 'classification');
-		$groundsField = $this->settingsService->getConfigValue('document_grounds_field', 'weigeringsgronden');
-		$partial = $this->settingsService->getConfigValue('document_partial_verdict', 'deels_openbaar');
+		$scope    = $this->reviewScope(caseId: $caseId);
+		$counts   = $this->verdictCounts(caseId: $caseId, scope: $scope);
+		$assessed = (int)array_sum($counts);
 
-		// The counts include assessments the caller may not read itself (REQ-WSA-004), as the
-		// outstanding count does; the grounds cited stay with what the caller may read.
+		return [
+			'documents' => count($scope['documents']),
+			'assessed' => $assessed,
+			'remaining' => max(0, (count($scope['documents']) - $assessed)),
+			'counts' => $counts,
+			'grounds' => $this->groundRows(cited: $this->citedGrounds(caseId: $caseId, scope: $scope)),
+		];
+	}//end forCase()
+
+	/**
+	 * The documents under review and the configured assessment fields.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array{documents: array<int, string>, verdictField: string, groundsField: string, partial: string}
+	 */
+	private function reviewScope(string $caseId): array {
+		return [
+			'documents' => $this->assessments->getDocumentsUnderReview(caseId: $caseId),
+			'verdictField' => $this->settingsService->getConfigValue('document_verdict_field', 'classification'),
+			'groundsField' => $this->settingsService->getConfigValue('document_grounds_field', 'weigeringsgronden'),
+			'partial' => $this->settingsService->getConfigValue('document_partial_verdict', 'deels_openbaar'),
+		];
+	}//end reviewScope()
+
+	/**
+	 * How many documents under review carry each verdict.
+	 *
+	 * The counts include assessments the caller may not read itself (REQ-WSA-004),
+	 * as the outstanding count does.
+	 *
+	 * @param string                                                    $caseId The case uuid.
+	 * @param array{documents: array<int, string>, verdictField: string} $scope  The documents and the verdict field.
+	 *
+	 * @return array<string, int> The count per verdict.
+	 */
+	private function verdictCounts(string $caseId, array $scope): array {
 		$counts = [];
-		$assessed = 0;
-		$rows = new CaseAssessmentRows(settingsService: $this->settingsService);
-		foreach ($rows->verdictsForCase(caseId: $caseId, verdictField: $verdictField) as $row) {
-			if ($row['verdict'] === '' || in_array($row['documentRef'], $documents, true) === false) {
+		$rows   = new CaseAssessmentRows(settingsService: $this->settingsService);
+		foreach ($rows->verdictsForCase(caseId: $caseId, verdictField: $scope['verdictField']) as $row) {
+			if ($row['verdict'] === '' || in_array($row['documentRef'], $scope['documents'], true) === false) {
 				continue;
 			}
 
-			$assessed++;
 			$counts[$row['verdict']] = (($counts[$row['verdict']] ?? 0) + 1);
 		}
 
+		return $counts;
+	}//end verdictCounts()
+
+	/**
+	 * The grounds cited on documents under review, from what the caller may read.
+	 *
+	 * @param string                                                                                    $caseId The case uuid.
+	 * @param array<string, mixed> $scope  The documents and the assessment fields, as reviewScope() answers them.
+	 *
+	 * @return array<string, list<array{documentRef: string, partial: bool}>> The citing documents per ground code.
+	 */
+	private function citedGrounds(string $caseId, array $scope): array {
 		$cited = [];
 		foreach ($this->assessmentRows(caseId: $caseId) as $row) {
 			$documentRef = (string)($row['documentRef'] ?? '');
-			$verdict = (string)($row[$verdictField] ?? '');
-			if ($verdict === '' || in_array($documentRef, $documents, true) === false) {
+			$verdict     = (string)($row[$scope['verdictField']] ?? '');
+			if ($verdict === '' || in_array($documentRef, $scope['documents'], true) === false) {
 				continue;
 			}
 
-			foreach ($this->codesOf(value: ($row[$groundsField] ?? [])) as $code) {
-				$cited[$code][] = ['documentRef' => $documentRef, 'partial' => ($verdict === $partial)];
+			foreach ($this->codesOf(value: ($row[$scope['groundsField']] ?? [])) as $code) {
+				$cited[$code][] = ['documentRef' => $documentRef, 'partial' => ($verdict === $scope['partial'])];
 			}
 		}
 
-		return [
-			'documents' => count($documents),
-			'assessed' => $assessed,
-			'remaining' => max(0, (count($documents) - $assessed)),
-			'counts' => $counts,
-			'grounds' => $this->groundRows(cited: $cited),
-		];
-	}//end forCase()
+		return $cited;
+	}//end citedGrounds()
 
 	/**
 	 * Each document under review with its verdict, `open` while it has none.

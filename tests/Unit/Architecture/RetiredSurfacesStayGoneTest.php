@@ -15,13 +15,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
- * @coversNothing Structural assertions over source files, not behaviour.
+ * Structural assertions over source files, not behaviour.
  */
+#[CoversNothing]
 class RetiredSurfacesStayGoneTest extends TestCase {
 
 	/**

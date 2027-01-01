@@ -21,11 +21,10 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\AnswersSignedOutCallers;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\AnswersSignedOutCallers
- */
+#[CoversTrait(\OCA\Dossiq\Controller\Support\AnswersSignedOutCallers::class)]
 class AnswersSignedOutCallersTest extends TestCase {
 
 	public function testTheAnswerIsATranslated401(): void {

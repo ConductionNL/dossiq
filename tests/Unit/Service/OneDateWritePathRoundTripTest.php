@@ -56,10 +56,13 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A capture-only object store for the write paths that persist a payload.
@@ -89,20 +92,18 @@ interface RoundTripObjectStoreStub {
 	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array;
 }//end interface
 
-/**
- * @covers \OCA\Dossiq\Controller\TermijnController
- * @covers \OCA\Dossiq\Service\AdviceService
- * @covers \OCA\Dossiq\Service\Kcc\ContactMomentService
- * @covers \OCA\Dossiq\Service\Term\CaseTypeTerm
- * @uses \OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard
- * @uses \OCA\Dossiq\Service\Advice\AdviceNotifier
- * @uses \OCA\Dossiq\Service\Advice\AdviceRepository
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\Kcc\ContactMomentPayload
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Advice\AdviceRequestFiling
- */
+#[CoversClass(\OCA\Dossiq\Controller\TermijnController::class)]
+#[CoversClass(\OCA\Dossiq\Service\AdviceService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Kcc\ContactMomentService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseTypeTerm::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceNotifier::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\ContactMomentPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRequestFiling::class)]
 class OneDateWritePathRoundTripTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -134,9 +135,8 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 * @param string $submitted One spelling of 2028-01-31.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider shapes
 	 */
+	#[DataProvider('shapes')]
 	public function testEveryWritePathStoresTheSameString(string $submitted): void {
 		$stored = [];
 		foreach ($this->writePaths() as $label => $write) {
@@ -264,7 +264,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 */
 	private function termijnVoltooiDatum(string $submitted): string {
 		$captured = null;
-		$term = $this->createMock(originalClassName: TermService::class);
+		$term = $this->createMock(TermService::class);
 		$term->method('markTermijnCompleted')->willReturnCallback(
 			function (string $id, ?DateTimeImmutable $voltooiDatum = null, string $link = '') use (&$captured): ?array {
 				$captured = $voltooiDatum;
@@ -272,7 +272,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 			}
 		);
 
-		$controller = $this->termijnController(term: $term, extension: $this->createMock(originalClassName: DeadlineExtensionService::class));
+		$controller = $this->termijnController(term: $term, extension: $this->createMock(DeadlineExtensionService::class));
 		$response = PhpInputStream::with(
 			(string)json_encode(['voltooiDatum' => $submitted]),
 			static fn () => $controller->voltooi('instance-1')
@@ -294,7 +294,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 */
 	private function termijnNewEinddatum(string $submitted): string {
 		$captured = null;
-		$extension = $this->createMock(originalClassName: DeadlineExtensionService::class);
+		$extension = $this->createMock(DeadlineExtensionService::class);
 		$extension->method('requestExtension')->willReturnCallback(
 			function (string $id, string $rationale, string $newEndDate, string $link = '') use (&$captured): array {
 				$captured = $newEndDate;
@@ -302,7 +302,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 			}
 		);
 
-		$controller = $this->termijnController(term: $this->createMock(originalClassName: TermService::class), extension: $extension);
+		$controller = $this->termijnController(term: $this->createMock(TermService::class), extension: $extension);
 		$response = PhpInputStream::with(
 			(string)json_encode(['rationale' => 'Awb 4:14 lid 1', 'newEinddatum' => $submitted]),
 			static fn () => $controller->verleng('instance-1')
@@ -324,21 +324,21 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 * @return TermijnController
 	 */
 	private function termijnController(TermService $term, DeadlineExtensionService $extension): TermijnController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
 
 		return new TermijnController(
 			appName: 'dossiq',
 			request: $request,
 			term: $term,
-			pause: $this->createMock(originalClassName: DeadlinePauseService::class),
+			pause: $this->createMock(DeadlinePauseService::class),
 			extension: $extension,
 			dates: $this->caseDates(),
-			caseTypeSlugs: $this->createMock(originalClassName: CaseTypeSlugResolver::class),
+			caseTypeSlugs: $this->createMock(CaseTypeSlugResolver::class),
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end termijnController()
 
@@ -351,7 +351,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 */
 	private function adviceDeadline(string $submitted): string {
 		$captured = [];
-		$store = $this->createMock(originalClassName: RoundTripObjectStoreStub::class);
+		$store = $this->createMock(RoundTripObjectStoreStub::class);
 		$store->method('find')->willReturn(['id' => 'case-1']);
 		$store->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$captured): array {
@@ -360,7 +360,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 				$uuid = $options->uuid;
 				// The request's own save carries the deadline; the decision
 				// reference is patched on afterwards and is not that write.
-				if ($schema === 'adviesAanvraag' && $captured === []) {
+				if ($schema === 'adviceRequestRecord' && $captured === []) {
 					$captured = $object;
 				}
 
@@ -368,21 +368,21 @@ class OneDateWritePathRoundTripTest extends TestCase {
 			}
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? ''
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$session = $this->createMock(IUserSession::class);
 
 		$service = new AdviceService(
 			settingsService: $settings,
 			userSession: $session,
 			logger: $logger,
 			filing: new AdviceRequestFiling(
-				delegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+				delegation: $this->createMock(AdviceDelegationService::class),
 				settingsService: $settings,
 				logger: $logger,
 			),
@@ -390,10 +390,10 @@ class OneDateWritePathRoundTripTest extends TestCase {
 			guard: new AdviceAuthorizationGuard(
 				settingsService: $settings,
 				userSession: $session,
-				groupManager: $this->createMock(originalClassName: IGroupManager::class),
+				groupManager: $this->createMock(IGroupManager::class),
 			),
 			notifier: new AdviceNotifier(
-				notificationManager: $this->createMock(originalClassName: INotificationManager::class),
+				notificationManager: $this->createMock(INotificationManager::class),
 				logger: $logger,
 			),
 			dates: $this->caseDates(),
@@ -444,7 +444,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 */
 	private function contactMomentPayload(string $zone, array $data): array {
 		$captured = [];
-		$store = $this->createMock(originalClassName: RoundTripObjectStoreStub::class);
+		$store = $this->createMock(RoundTripObjectStoreStub::class);
 		$store->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$captured): array {
 				$register = $options->target->register;
@@ -455,7 +455,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 			}
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => 'dossiq', 'customer_contact_schema' => 'customerContact'][$key] ?? ''
@@ -463,7 +463,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 
 		$service = new KccContactMomentService(
 			$settings,
-			$this->createMock(originalClassName: LoggerInterface::class),
+			$this->createMock(LoggerInterface::class),
 			$this->caseDates(zone: $zone),
 		);
 
@@ -484,7 +484,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 */
 	private function woo(string $zone): CaseTypeTerm {
 		return new CaseTypeTerm(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(zone: $zone),
 			definitions: $this->wooDefinitions(),
 		);
@@ -496,7 +496,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 * @return TermDefinitions The definitions double.
 	 */
 	private function wooDefinitions(): TermDefinitions {
-		$definitions = $this->createMock(originalClassName: TermDefinitions::class);
+		$definitions = $this->createMock(TermDefinitions::class);
 		$definitions->method('activeFor')->willReturn(['standardDurationDays' => 28]);
 		$definitions->method('endDateFor')->willReturnCallback(
 			static fn (DateTimeImmutable $start, int $days): DateTimeImmutable => $start->modify('+' . $days . ' days')

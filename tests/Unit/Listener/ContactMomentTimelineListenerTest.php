@@ -43,21 +43,21 @@ use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the post-persist contactmoment timeline writer.
- *
- * @covers \OCA\Dossiq\Listener\ContactMomentTimelineListener
- *
- * @uses \OCA\Dossiq\Service\Timeline\TimelineKinds
- * @uses \OCA\Dossiq\Service\ObjectSchemaSlugResolver
- * @uses \OCA\Dossiq\Service\Timeline\CaseTimeline
- * @uses \OCA\Dossiq\Listener\Support\CreatedCaseRecord
- * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Listener\ContactMomentTimelineListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\TimelineKinds::class)]
+#[UsesClass(\OCA\Dossiq\Service\ObjectSchemaSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\CaseTimeline::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\CreatedCaseRecord::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class ContactMomentTimelineListenerTest extends TestCase {
 
 	/**
@@ -104,10 +104,11 @@ class ContactMomentTimelineListenerTest extends TestCase {
 				string $caseId,
 				string $kind,
 				string $message,
-				array $fields = [],
-				string $visibility = 'internal',
-				array $relatedCaseIds = [],
+					array $options = [],
 			): string {
+					$fields         = $options['fields'] ?? [];
+					$visibility     = $options['visibility'] ?? 'internal';
+					$relatedCaseIds = $options['relatedCaseIds'] ?? [];
 				$this->seen = compact('caseId', 'kind', 'message', 'fields', 'visibility', 'relatedCaseIds');
 				$this->writes++;
 

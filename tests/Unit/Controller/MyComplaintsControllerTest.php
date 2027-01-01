@@ -49,19 +49,19 @@ class MyComplaintsControllerTest extends TestCase {
 	 * @return MyComplaintsController The controller.
 	 */
 	private function controller(MyComplaintsInterface $service, ?string $uid): MyComplaintsController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn(value: $uid);
 		}
 
 		$session->method('getUser')->willReturn(value: $user);
-		$zone = $this->createMock(originalClassName: IDateTimeZone::class);
+		$zone = $this->createMock(IDateTimeZone::class);
 		$zone->method('getTimeZone')->willReturn(value: new DateTimeZone(timezone: 'Europe/Amsterdam'));
 
 		return new MyComplaintsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			myComplaints: $service,
 			timeZone: $zone
@@ -74,7 +74,7 @@ class MyComplaintsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnswersTheReadersComplaints(): void {
-		$service = $this->createMock(originalClassName: MyComplaintsInterface::class);
+		$service = $this->createMock(MyComplaintsInterface::class);
 		$inZone = static fn (DateTimeImmutable $today): bool => $today->getTimezone()->getName() === 'Europe/Amsterdam'
 			&& $today->format('H:i') === '00:00';
 		$service->expects($this->once())->method('forReader')
@@ -93,7 +93,7 @@ class MyComplaintsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusesAnUnauthenticatedCaller(): void {
-		$service = $this->createMock(originalClassName: MyComplaintsInterface::class);
+		$service = $this->createMock(MyComplaintsInterface::class);
 		$service->expects($this->never())->method('forReader');
 
 		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller(service: $service, uid: null)->index()->getStatus());

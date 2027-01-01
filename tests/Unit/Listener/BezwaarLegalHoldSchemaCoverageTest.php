@@ -29,12 +29,11 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar;
 use OCA\Dossiq\Service\Archival\HeldCaseRecords;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @coversDefaultClass \OCA\Dossiq\Listener\CaseLegalHoldListener
- */
+#[CoversClass(\OCA\Dossiq\Listener\CaseLegalHoldListener::class)]
 class BezwaarLegalHoldSchemaCoverageTest extends TestCase {
 	/**
 	 * Read a constant off the held-record configuration.
@@ -61,7 +60,7 @@ class BezwaarLegalHoldSchemaCoverageTest extends TestCase {
 		$this->assertContains(needle: 'objectionProceeding', haystack: $opens);
 		$this->assertContains(needle: 'objection', haystack: $opens);
 		$this->assertContains(
-			needle: 'beroep',
+			needle: 'appeal',
 			haystack: $opens,
 			message: 'An open beroep must place a legal hold; without it a case under appeal is destruction-eligible.'
 		);
@@ -70,7 +69,7 @@ class BezwaarLegalHoldSchemaCoverageTest extends TestCase {
 	/**
 	 * The place and release sides must stay symmetric: every terminal artefact
 	 * on the closing list must correspond to a proceeding on the opening list.
-	 * `appealDecision` terminates `beroep`, `bezwaarDecision` terminates
+	 * `appealDecision` terminates `beroep`, `objectionDecision` terminates
 	 * `bezwaar`/`objection`. A closing schema with no opening counterpart is
 	 * precisely the defect this test exists to catch.
 	 *
@@ -81,8 +80,8 @@ class BezwaarLegalHoldSchemaCoverageTest extends TestCase {
 		$closes = $this->constant(name: 'CLOSING_SCHEMAS');
 
 		$counterparts = [
-			'appealDecision' => 'beroep',
-			'bezwaarDecision' => 'objectionProceeding',
+			'appealDecision' => 'appeal',
+			'objectionDecision' => 'objectionProceeding',
 		];
 
 		foreach ($closes as $closingSchema) {

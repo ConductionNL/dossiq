@@ -54,8 +54,7 @@ class UsesTargetsExistTest extends TestCase {
 
 		foreach ($this->testFiles(directory: $root.'/tests') as $file) {
 			$source = (string)file_get_contents($file);
-			preg_match_all('/@uses\s+\\\\(OCA\\\\Dossiq\\\\[A-Za-z0-9_\\\\]+)/', $source, $matches);
-			foreach ($matches[1] as $target) {
+			foreach (self::usesTargets(source: $source) as $target) {
 				if (file_exists($root.'/'.self::pathFor(target: $target)) === false) {
 					$dangling[] = substr($file, (strlen($root) + 1)) . ' names ' . $target;
 				}
@@ -65,12 +64,47 @@ class UsesTargetsExistTest extends TestCase {
 		$this->assertSame(
 			[],
 			array_values(array_unique($dangling)),
-			"An @uses names a class this app no longer has.\n"
+			"A uses target (UsesClass attribute or annotation) names a class this app no longer has.\n"
 			. "A rename moved or deleted it and left the annotation behind. Point the\n"
-			. "annotation at the new name, or drop it when the class is gone."
+			. "attribute at the new name, or drop it when the class is gone."
 		);
 
 	}//end testEveryUsesTargetResolvesToAClassThisAppHas()
+
+	/**
+	 * An attribute spelling of a `uses` target is found as well as the annotation.
+	 *
+	 * @return void
+	 */
+	public function testUsesTargetsAreReadFromAttributesAndAnnotations(): void {
+		$source = "#[UsesClass(\\OCA\\Dossiq\\Service\\One::class)]\n"
+			. "#[CoversClass(\\OCA\\Dossiq\\Service\\Two::class)]\n"
+			. ' * @'."uses \\OCA\\Dossiq\\Service\\Three\n"
+			. "#[UsesClass(\\OCP\\IAppConfig::class)]\n";
+
+		$this->assertSame(
+			['OCA\\Dossiq\\Service\\One', 'OCA\\Dossiq\\Service\\Three'],
+			self::usesTargets(source: $source)
+		);
+
+	}//end testUsesTargetsAreReadFromAttributesAndAnnotations()
+
+	/**
+	 * The app classes a test source names as `uses` targets.
+	 *
+	 * Reads both spellings: the `UsesClass` attribute, which PHPUnit 12 and later
+	 * require, and the docblock annotation, which PHPUnit 10 still reads.
+	 *
+	 * @param string $source The test file's source.
+	 *
+	 * @return list<string> The fully qualified class names, without a leading slash.
+	 */
+	private static function usesTargets(string $source): array {
+		preg_match_all('/(?:@uses\s+|UsesClass\(\s*)\\\\(OCA\\\\Dossiq\\\\[A-Za-z0-9_\\\\]+)/', $source, $matches);
+
+		return $matches[1];
+
+	}//end usesTargets()
 
 	/**
 	 * The file a fully qualified app class is expected to live in.

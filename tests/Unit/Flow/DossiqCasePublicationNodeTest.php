@@ -54,16 +54,16 @@ class DossiqCasePublicationNodeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->publications = $this->createMock(originalClassName: PublicationActs::class);
-		$this->session      = $this->createMock(originalClassName: IUserSession::class);
-		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->publications = $this->createMock(PublicationActs::class);
+		$this->session      = $this->createMock(IUserSession::class);
+		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$this->node = new DossiqCasePublicationNode(
 			publications: $this->publications,
 			session: $this->session,
 			l10n: $l10n,
-			urls: $this->createMock(originalClassName: IURLGenerator::class),
+			urls: $this->createMock(IURLGenerator::class),
 		);
 	}//end setUp()
 

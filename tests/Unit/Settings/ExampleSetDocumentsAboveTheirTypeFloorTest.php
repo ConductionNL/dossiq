@@ -111,7 +111,7 @@ class ExampleSetDocumentsAboveTheirTypeFloorTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 30, actual: $checked);
+		$this->assertGreaterThan(30, actual: $checked);
 		$this->assertSame(expected: [], actual: $below);
 	}//end testNoDocumentRanksBelowItsType()
 

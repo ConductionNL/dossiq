@@ -18,10 +18,9 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Support\TrustedRevealRead
- */
+#[CoversClass(\OCA\Dossiq\Service\Support\TrustedRevealRead::class)]
 class TrustedRevealReadTest extends TestCase {
 
 	/**
@@ -80,12 +79,12 @@ class TrustedRevealReadTest extends TestCase {
 		$revealClass = TrustedRevealRead::REVEAL_CLASS;
 		$reveal = new $revealClass();
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->once())->method('get')->with(TrustedRevealRead::REVEAL_CLASS)->willReturn($reveal);
 		$this->assertSame('rows', (new TrustedRevealRead(container: $container))->run(fn () => 'rows'));
 		$this->assertSame(1, $reveal->runs);
 
-		$failing = $this->createMock(originalClassName: ContainerInterface::class);
+		$failing = $this->createMock(ContainerInterface::class);
 		$failing->method('get')->willThrowException(new RuntimeException('not registered'));
 		$this->assertSame('plain', (new TrustedRevealRead(container: $failing))->run(fn () => 'plain'));
 		$this->assertSame(1, $reveal->runs);

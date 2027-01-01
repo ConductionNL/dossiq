@@ -32,21 +32,23 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-CRA-005.
- *
- * @covers \OCA\Dossiq\Listener\CaseReassignGuardListener
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordReaders
- * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseReassignGuardListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseReassignGuardListenerTest extends TestCase {
 
 	private const CASE_ID = '44444444-4444-4444-8444-444444444444';

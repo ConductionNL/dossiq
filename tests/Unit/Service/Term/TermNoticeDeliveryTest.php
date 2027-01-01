@@ -45,6 +45,7 @@ use OCA\Dossiq\Service\Pause\PauseReason;
 use OCA\Dossiq\Service\Pause\PauseReasonReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Exception\NoticeNotSentException;
+use OCA\Dossiq\Service\Term\TermNotice;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
 use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Service\TermService;
@@ -208,7 +209,7 @@ class TermNoticeDeliveryTest extends TestCase {
 	 * @return array{0: TermNotificationService, 1: TermService} The service and its term store.
 	 */
 	private function notifications(array $instance, TermNoticeSender $sender): array {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('getTermijnInstance')->willReturn($instance);
 		$terms->method('updateTermijnInstance')->willReturnCallback(static fn (string $id, array $patch): array => array_merge(['id' => $id], $patch));
 		$terms->method('recordEvent')->willReturn([]);
@@ -391,13 +392,15 @@ class TermNoticeDeliveryTest extends TestCase {
 		$this->optOuts->optOut('burger@example.nl');
 
 		$result = $this->sender()->send(
-			template: 'beschikking',
-			instanceId: 'besch-1',
-			recipient: 'burger@example.nl',
-			caseRef: 'case-1',
-			subject: 'Uw besluit B-2026-7',
-			body: 'Het besluit op uw aanvraag staat klaar.',
-			dedupeKey: 'beschikking:besch-1',
+			notice: new TermNotice(
+				template: 'beschikking',
+				instanceId: 'besch-1',
+				recipient: 'burger@example.nl',
+				caseRef: 'case-1',
+				subject: 'Uw besluit B-2026-7',
+				body: 'Het besluit op uw aanvraag staat klaar.',
+				dedupeKey: 'beschikking:besch-1',
+			)
 		);
 
 		self::assertSame('statutory', $this->optOuts->log[0]['category']);

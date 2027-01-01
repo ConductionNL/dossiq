@@ -29,15 +29,16 @@ use OCA\Dossiq\Service\CaseSharingService;
 use OCA\Dossiq\Service\Sharing\FederatedShareRequest;
 use OCA\Dossiq\Service\Sharing\FederatedShareSnapshot;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A snapshot carries only allowed fields the case has and documents on the case, and names its case.
  *
- * @covers \OCA\Dossiq\Service\Sharing\FederatedShareSnapshot
- * @uses   \OCA\Dossiq\Service\Sharing\FederatedShareRequest
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Sharing\FederatedShareSnapshot::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\FederatedShareRequest::class)]
 final class FederatedShareSnapshotTest extends TestCase {
 
 	/**

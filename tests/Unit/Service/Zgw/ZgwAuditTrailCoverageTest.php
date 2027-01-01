@@ -28,14 +28,16 @@ use OCA\Dossiq\Service\Zgw\ZgwTrailReader;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The list and entry answers name the audited object by the URL the request was made on.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwTrailReader
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwAuditedResource
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwRequestParts
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwTrailReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwAuditedResource::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
 class ZgwAuditTrailCoverageTest extends TestCase {
 
 	/**
@@ -49,7 +51,7 @@ class ZgwAuditTrailCoverageTest extends TestCase {
 	 * @return IRequest The request.
 	 */
 	private function request(): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getServerProtocol')->willReturn('https');
 		$request->method('getServerHost')->willReturn('dossiq.test');
 
@@ -75,7 +77,7 @@ class ZgwAuditTrailCoverageTest extends TestCase {
 			}
 		};
 
-		return new ZgwTrailReader(objectService: $store, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new ZgwTrailReader(objectService: $store, logger: $this->createMock(LoggerInterface::class));
 	}//end trail()
 
 	/**

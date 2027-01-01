@@ -61,11 +61,11 @@ class DeferredRecordHomingTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->homing = $this->createMock(originalClassName: DocumentJoinHomingInterface::class);
-		$this->store = $this->createMock(originalClassName: DocumentRecordStoreInterface::class);
-		$this->projection = $this->createMock(originalClassName: DocumentProjectionServiceInterface::class);
+		$this->homing = $this->createMock(DocumentJoinHomingInterface::class);
+		$this->store = $this->createMock(DocumentRecordStoreInterface::class);
+		$this->projection = $this->createMock(DocumentProjectionServiceInterface::class);
 		$this->projection->method('asSystem')->willReturnCallback(static fn (callable $operation): mixed => $operation());
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->deferred = new DeferredRecordHoming(homing: $this->homing, store: $this->store, projection: $this->projection, logger: $this->logger);
 	}//end setUp()
 
@@ -77,7 +77,7 @@ class DeferredRecordHomingTest extends TestCase {
 	 * @return File&MockObject
 	 */
 	private function file(string $path): File&MockObject {
-		$node = $this->createMock(originalClassName: File::class);
+		$node = $this->createMock(File::class);
 		$node->method('getPath')->willReturn($path);
 		return $node;
 	}//end file()

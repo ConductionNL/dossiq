@@ -28,14 +28,15 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The caseload buckets count closed and open cases, split the open ones by a
  * deadline in the past or within three days, and count the actor's open and
  * soon-due engine tasks.
  *
- * @covers \OCA\Dossiq\Service\DemoCaseloadReport
  */
+#[CoversClass(\OCA\Dossiq\Service\DemoCaseloadReport::class)]
 class DemoCaseloadReportTest extends TestCase {
 
 	/**

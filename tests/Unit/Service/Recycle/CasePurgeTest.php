@@ -30,12 +30,13 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for CasePurge.
  *
- * @covers \OCA\Dossiq\Service\Recycle\CasePurge
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\CasePurge::class)]
 final class CasePurgeTest extends TestCase {
 
 	/**
@@ -46,7 +47,7 @@ final class CasePurgeTest extends TestCase {
 	 * @return SettingsService
 	 */
 	private function settings(?object $objectService): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? ''

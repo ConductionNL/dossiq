@@ -140,6 +140,7 @@ The `MandaatEscalatieService` SHALL create a `MandaatEscalatie` record routed to
 mandaathouder when authority is insufficient, and SHALL notify that recipient.
 
 #### Scenario: Plafond overschrijding escalates to the next-higher mandaathouder
+@e2e exclude covered in part by tests/Unit/Service/MandaatEscalatieServiceTest.php::testResolveEscalatiePathFindsNextHigherHolder and ::testTheEscalationPathAndItsDeadEnds (phpunit): the escalation path resolves to the holder of the next-higher mandate, and a decision type with no holder gives an empty path and a logged warning; createEscalatie no longer exists (CaseMandates::escalate writes the record), so the record fields and the notification are not tested here
 
 - GIVEN a zaak with bouwsom €250.000 and a user holding M.3.1.1 (plafond €50.000)
 - WHEN `createEscalatie(zaakId, "vergunning_verlenen", userId, "plafond_overschreden")` is called
@@ -149,6 +150,7 @@ mandaathouder when authority is insufficient, and SHALL notify that recipient.
 - AND SHALL send a notification to that recipient
 
 #### Scenario: Escalation routed when role does not hold the mandate
+@e2e exclude covered in part by tests/Unit/Service/MandaatEscalatieServiceTest.php::testResolveEscalatiePathFindsNextHigherHolder (phpunit): the path for a non-competent request resolves to the holder one level higher; the escalation record itself is written by CaseMandates::escalate and is not tested here
 
 - GIVEN a user whose role does not hold the required mandate
 - WHEN an escalation is created with reden "niet_bevoegd"
@@ -162,7 +164,7 @@ The `EscalatieApprovalService` SHALL allow the resolved mandaathouder to approve
 decision and logging usage) or reject (cancelling) an open escalation, recording the outcome.
 
 #### Scenario: Approval executes the decision and logs usage
-
+@e2e exclude covered in part by tests/Unit/Service/Mandate/MandateDecisionsTest.php::testApprovalByAHolderCompletesTheTask and ::testAnApproverWithoutTheMandateChangesNothing and tests/Unit/Listener/MandateDecisionUseListenerTest.php::testAnApprovedMandateDecisionRecordsTheUse (phpunit): the approver's mandate is checked again before anything happens, a holder's approval completes the escalated decision task as approved, and the completed approval records the use attributed to the approver. Spec drift: nothing notifies the original initiator
 - GIVEN an open escalation routed to Hoofd VV for a €250.000 vergunning
 - WHEN the mandaathouder calls approve via `POST /api/mandate/escalatie/{id}/approve`
 - THEN the service SHALL re-check that the approver holds the mandate
@@ -195,6 +197,7 @@ The `MandaatEscalatieService` SHALL reroute open escalaties to the new role hold
 is replaced in a role.
 
 #### Scenario: Open escalaties reroute to the new role holder
+@e2e exclude covered in part by tests/Unit/Service/MandaatEscalatieServiceTest.php::testAutoRerouteOnPersonnelChange and ::testRerouteForRoleHandsTheOpenEscalationsToTheCurrentHolder (phpunit): open escalations move to the new holder, decided ones and ones under another role stay put, and a second run moves nothing; the notifications to Frank and Carol are not sent by the code, so that line is spec drift
 
 - GIVEN open escalaties with `escalatiePadEindigtBij` = "carol.dewit" in role "Hoofd VV"
 - WHEN Carol's assignment ends and "frank.kerkhof" is assigned to "Hoofd VV"
@@ -221,6 +224,22 @@ is replaced in a role.
 - GIVEN carol's assignment with `validUntil` yesterday and no change to it since
 - WHEN the daily sweep runs
 - THEN the handover of `rol-manager` SHALL be queued, so the escalation goes to frank
+
+#### Scenario: A skipped night is caught up
+@e2e exclude covered by tests/Unit/Service/Mandate/EndedRoleAssignmentsTest.php::testARangeOfDaysPicksEveryRoleThatEndedInIt and tests/Unit/BackgroundJob/EndedRoleAssignmentJobTest.php::testASkippedNightIsCaughtUpFromTheLastSweptDay (phpunit)
+
+The sweep SHALL keep the last day it covered and SHALL cover every day after it up to yesterday, so a night the background jobs did not run is not lost. On its first run it covers yesterday only, and a single sweep covers at most 31 days.
+
+- GIVEN carol's assignment to `rol-manager` ended two days ago, an open escalation under that role, frank holding `rol-manager` today, and the sweep last ran three days ago
+- WHEN the sweep runs
+- THEN the handover of `rol-manager` SHALL be queued, so the escalation goes to frank
+
+#### Scenario: A day is swept once
+@e2e exclude covered by tests/Unit/Service/Mandate/EndedRoleAssignmentsTest.php::testADayAlreadySweptIsNotPickedAgain and tests/Unit/BackgroundJob/EndedRoleAssignmentJobTest.php::testADaySweptYesterdayIsSweptOnce (phpunit)
+
+- GIVEN the sweep ran yesterday and handed over the roles that ended the day before
+- WHEN it runs today
+- THEN it SHALL queue only the roles whose assignment ended yesterday
 
 ### Requirement: Decidesk Mandate Import
 
@@ -262,6 +281,7 @@ REMOVED/UNCHANGED diff against the prior mandateringsbesluit.
 On approval the import SHALL activate the new besluit and supersede the prior one.
 
 #### Scenario: Approval activates the new besluit and vervalt the prior
+@e2e exclude covered in part by tests/Unit/Service/MandaatMatrixScenariosTest.php::testApprovingAnImportActivatesTheNewBesluitAndLapsesThePriorOne and tests/Unit/Service/MandateApprovalScenarioTest.php::testApprovalAdoptsTheNewDecisionWithEveryMandateAndLapsesThePrior (phpunit): the new decision becomes determined, every one of its mandates becomes active, the prior decision with the same number lapses with an expiry date, and a decision under another number is left alone. Spec drift: the code names the states determined and lapsed, and sets the prior decision's expiry to the moment of approval (which is the new decision's in-force date only when it declares none of its own), not the day before the new decision takes effect
 
 - GIVEN a concept MandateringsBesluit with concept Mandaat records and a prior active besluit
 - WHEN the user calls `POST /api/mandate/import/{importId}/approve`
@@ -275,6 +295,7 @@ The system SHALL invoke `MandaatCheckService.isAuthorized()` before any case dec
 mandate requirement executes, blocking and escalating on denial and proceeding on success.
 
 #### Scenario: Authorized decision proceeds and is logged
+@e2e exclude covered in part by tests/Unit/Service/MandaatCheckServiceTest.php::testAuthorizedWhenRoleHoldsAndUnderPlafond and tests/Unit/Service/MandaatGebruikServiceTest.php::testLogMandaatGebruikSavesTheRow (phpunit): a role that holds the mandate under its ceiling is authorized, and a use is saved as a row. Spec drift: no CaseDecisionActionListener exists at HEAD, so nothing calls `isAuthorized()` before a decision and nothing logs the use after it
 
 - GIVEN a case decision "Vergunning verlenen" requiring a mandate, attempted by a user who holds it
 - WHEN the decision action is triggered
@@ -283,6 +304,7 @@ mandate requirement executes, blocking and escalating on denial and proceeding o
 - AND a MandaatGebruik log entry SHALL be created after the decision completes
 
 #### Scenario: Unauthorized decision is blocked and escalated
+@e2e exclude covered in part by tests/Unit/Service/MandaatCheckServiceTest.php::testNotAuthorizedWhenRoleDoesNotHold and ::testPlafondOverschreden (phpunit): a mandate the role does not hold, or a ceiling exceeded, gives an unauthorized verdict; no CaseDecisionActionListener exists at HEAD, so the blocking of the decision and the dispatch of the escalation are spec drift
 
 - GIVEN a case decision requiring a mandate the user does not hold
 - WHEN the decision action is triggered
@@ -291,6 +313,7 @@ mandate requirement executes, blocking and escalating on denial and proceeding o
 - AND an escalation SHALL be dispatched and an error returned to the UI offering escalation
 
 #### Scenario: Decisions without a mandate requirement are unaffected
+@e2e exclude spec drift, no test can hold: no CaseDecisionActionListener exists at HEAD, so there is no listener that lets a decision without a mandate requirement through. The spec needs a decision: build the listener, or drop the scenario
 
 - GIVEN a case decision that has no mandate requirement
 - WHEN the decision action is triggered
@@ -302,6 +325,7 @@ The `MandaatGebruikService` SHALL create a write-once MandaatGebruik record per 
 decision, snapshotting role, mandate, and conditions, and SHALL reject mutation attempts.
 
 #### Scenario: Snapshot captured atomically on authorized decision
+@e2e exclude covered in part by tests/Unit/Service/MandaatGebruikServiceTest.php::testLogMandaatGebruikSavesTheRow (phpunit): the saved row carries `caseId`, `decisionId`, `mandateId`, `userId`, `moment`, the role snapshot, the terms used and `mandateVersionId`. Spec drift: `mandateVersionId` is set to the mandate id (there is no version id), no lock is set on the record, and nothing ties the write to the decision's own transaction
 
 - GIVEN an authorized decision by Alice (role "Senior Vergunningverlener") using mandate M.3.1.2
 - WHEN the MandaatGebruik entry is created
@@ -311,6 +335,7 @@ decision, snapshotting role, mandate, and conditions, and SHALL reject mutation 
 - AND the record SHALL be locked
 
 #### Scenario: Update attempt is rejected
+@e2e exclude spec drift, no test can hold: `MandaatGebruikService` has no update or delete and sets no lock, and no register fragment of this app declares the `mandaat-gebruik` schema as locked or answers 403, so an update through OpenRegister's API is not refused by anything in this repository. The spec needs a decision: declare the schema write-once, or drop the scenario
 
 - GIVEN an existing MandaatGebruik record
 - WHEN any client attempts to update or delete it via the API
@@ -329,6 +354,7 @@ The `MandaatQueryService` SHALL resolve the mandate version effective on a given
 authorization SHALL use that version.
 
 #### Scenario: Authorization uses the version effective on the decision date
+@e2e exclude spec drift, no test can hold: there is no `MandaatQueryService` or `getMandaatAsOf` at HEAD, and `MandaatCheckService` does not resolve a mandate version by date, so the plafond check cannot use the version in force on 2026-06-25. The spec needs a decision: build the as-of lookup, or drop the scenario
 
 - GIVEN mandate M.3.1.1 v1 (plafond €50.000, effective through 2026-06-30) and v2 (plafond
   €100.000, effective from 2026-07-01)
@@ -338,6 +364,7 @@ authorization SHALL use that version.
 - AND the system SHALL offer to schedule the decision for 2026-07-01 or later to use v2
 
 #### Scenario: Audit snapshot is not re-evaluated against later versions
+@e2e exclude covered in part by tests/Unit/Service/MandaatMatrixScenariosTest.php::testTheAuditTrailOfAZaakKeepsItsSnapshots (phpunit): the trail of a zaak returns the stored rows as they were saved, with their snapshots, and evaluates nothing. Not tested: a later version being activated, which does not exist at HEAD (see the scenario above)
 
 - GIVEN a decision made 2026-03-15 using v1
 - WHEN an auditor reviews the zaak on 2026-07-01 after v2 activated
@@ -507,6 +534,7 @@ Every new public service method SHALL carry an `@spec` tag, and admin documentat
 the mandate-matrix operations.
 
 #### Scenario: @spec tags present on new services
+@e2e exclude covered by tests/Unit/Service/MandaatServicesSpecTagsTest.php::testTheClassCarriesAFileLevelSpec and testEveryPublicMethodLinksToTheSpec (phpunit)
 
 - GIVEN the new mandate-matrix service classes
 - WHEN they are inspected
@@ -514,6 +542,7 @@ the mandate-matrix operations.
   relevant requirement via an `@spec` tag
 
 #### Scenario: Admin guide documents import and role management
+@e2e exclude covered by tests/Unit/Documentation/MandateMatrixAdminGuideTest.php::testTheGuideDescribesTheDecideskImport, testTheGuideDescribesTheRoleHierarchy, testTheGuideDescribesAssigningAWaarnemer and testTheGuideCoversMissingRolesAndValidationErrors (phpunit)
 
 - GIVEN the admin documentation
 - WHEN it is reviewed

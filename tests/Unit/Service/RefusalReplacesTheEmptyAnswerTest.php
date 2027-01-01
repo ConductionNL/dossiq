@@ -47,23 +47,26 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A store that could not be read is a refusal, not an empty result.
  *
- * @covers \OCA\Dossiq\Service\MandaatCheckService
- * @uses \OCA\Dossiq\Service\Mandate\MandateConditions
- * @uses \OCA\Dossiq\Service\Mandate\MandateRows
- * @covers \OCA\Dossiq\Service\RoleResolverService
- * @covers \OCA\Dossiq\Service\Support\RefusesWhenIndeterminate
- * @covers \OCA\Dossiq\Service\TenantAuthenticationService
- * @uses \OCA\Dossiq\Service\Tenant\MandateMatrix
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Routing\AreaRouting
- * @uses \OCA\Dossiq\Service\Routing\RoleResolutionCache
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Routing\CaseRoleSource
  */
+#[CoversClass(\OCA\Dossiq\Service\MandaatCheckService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\MandateConditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\MandateRows::class)]
+#[CoversClass(\OCA\Dossiq\Service\RoleResolverService::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\RefusesWhenIndeterminate::class)]
+#[CoversClass(\OCA\Dossiq\Service\TenantAuthenticationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\MandateMatrix::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\AreaRouting::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoleResolutionCache::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\CaseRoleSource::class)]
 class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	/**
 	 * A settings service whose object service throws on every search.
@@ -108,7 +111,7 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
@@ -133,7 +136,7 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	public function testAnUnreadableMandateRegisterRefusesInsteadOfAnsweringEmpty(): void {
 		$check = new MandaatCheckService(
 			settingsService: $this->settings(throws: true),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			conflictService: null,
 		);
 
@@ -160,7 +163,7 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	public function testAReadableMandateRegisterStillAnswers(): void {
 		$check = new MandaatCheckService(
 			settingsService: $this->settings(throws: false),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			conflictService: null,
 		);
 
@@ -180,7 +183,7 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	 * @return SettingsService The configured mock.
 	 */
 	private function findAllSettings(bool $throws): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->findAllStore(throws: $throws));
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
@@ -246,20 +249,20 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	 * @return RoleResolverService The configured service.
 	 */
 	private function roleResolver(bool $throws): RoleResolverService {
-		$strategy = $this->createMock(originalClassName: RoutingStrategyInterface::class);
+		$strategy = $this->createMock(RoutingStrategyInterface::class);
 		$strategy->method('resolve')->willReturn([]);
 
-		$registry = $this->createMock(originalClassName: StrategyRegistry::class);
+		$registry = $this->createMock(StrategyRegistry::class);
 		$registry->method('has')->willReturn(true);
 		$registry->method('get')->willReturn($strategy);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createLocal')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory->method('createLocal')->willReturn($this->createMock(ICache::class));
 
-		$delegation = $this->createMock(originalClassName: RoleDelegationResolver::class);
+		$delegation = $this->createMock(RoleDelegationResolver::class);
 		$delegation->method('apply')->willReturn([]);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		return new RoleResolverService(
 			registry: $registry,
 			roleSource: new CaseRoleSource(settingsService: $this->findAllSettings(throws: $throws), logger: $logger),
@@ -329,16 +332,16 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	 * @return TenantAuthenticationService The configured service.
 	 */
 	private function tenantAuth(bool $throws): TenantAuthenticationService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($this->findAllStore(throws: $throws));
 
 		return new TenantAuthenticationService(
 			appManager: $appManager,
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end tenantAuth()
 

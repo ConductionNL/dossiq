@@ -10,6 +10,7 @@ Move many cases to a new status at once. Each move goes through the engine, a pr
 Bulk execution SHALL call `StatusTransitionService::execute()` once per case — evaluating guards and dispatching side effects per case — and SHALL NOT write status by any other path. A request SHALL be rejected with 400 when it contains more than 100 case ids, zero case ids, or no transition id.
 
 #### Scenario: Guards evaluated per case
+@e2e exclude covered in part by tests/Unit/BulkAction/TransitionCasesActionTest.php::testARehearsedTransitionWhoseGuardsPassIsApplied and ::testAGuardFailureWithoutAMessageIsRefusedWithTheGenericRule (a member whose guards pass is applied, one a guard refuses is refused with a reason); the job reports counts per outcome, not the 2 succeeded, 1 failed summary this scenario words (phpunit)
 
 - **GIVEN** three cases where one is missing a required document for the transition
 - **WHEN** bulk execute runs with that transition
@@ -42,6 +43,7 @@ Bulk execution SHALL call `StatusTransitionService::execute()` once per case —
 The workflow board SHALL offer a selection mode where cases can be multi-selected within a single column; selecting a case in a different column SHALL clear the previous selection. When one or more cases are selected, a bulk-actions bar SHALL offer "Change status…" opening the bulk-transition dialog scoped to that column's available transitions.
 
 #### Scenario: Cross-column selection resets
+@e2e exclude covered in part by tests/vitest/workflowBoardSelectionEntry.spec.js::opens the Cases page in its board view (vitest): the board is the Cases page in its board view and that entry is asserted. Drift on the reset itself: neither dossiq nor the library resets a selection that crosses columns. The board's selection is the library's CnBoardView, whose toggleSelected adds a card in another column to the selection it already holds, and src/ has no handler that narrows it to one column. Either the scenario is reworded, or the reset is built (in CnBoardView) before a test can hold it; for whoever owns the spec
 
 - **GIVEN** two cases selected in the "Ontvangen" column
 - **WHEN** the user selects a case in "In behandeling"
@@ -49,6 +51,7 @@ The workflow board SHALL offer a selection mode where cases can be multi-selecte
 
 
 #### Scenario: Dialog previews then executes
+@e2e exclude covered by tests/vitest/bulkTransitionDialog.spec.js ('the first button rehearses and writes nothing', 'the rehearsed job replaces the form, so the counts are what is read next', 'names a case that would be skipped in the rehearsal before the reader confirms') (vitest)
 
 - **GIVEN** three selected cases in one column and a chosen transition
 - **WHEN** the user opens the bulk dialog
@@ -133,6 +136,7 @@ the gestures are reachable at all, so a build that dropped a handler from
 green. This scenario exists to make the strip itself checkable.
 
 #### Scenario: A case the engine refuses is reported per case
+@e2e exclude covered in part by tests/Unit/BulkAction/TransitionCasesActionTest.php::testAGuardFailureWithoutAMessageIsRefusedWithTheGenericRule and tests/vitest/bulkTransitionDialog.spec.js ('words every refusal, with the details it has', 'keeps the progress panel when a case did not change'); no test runs the 1 of 2 wording end to end (phpunit, vitest)
 
 - **GIVEN** two cases selected, one of which a transition guard refuses
 - **WHEN** you execute the transition
@@ -149,6 +153,7 @@ The bulk dialog SHALL say how many of the moved cases did not get all of their
 automatic actions.
 
 #### Scenario: One case moved without its actions
+@e2e exclude covered in part by tests/Unit/BulkAction/TransitionCasesActionTest.php::testMissedAutomaticActionsAreNamedInTheReason and ::testMissedActionsWithoutATypeGetTheGenericReason (the member is applied and its reason names the actions that did not run); the `succeeded` status, the `failedActions` field and the summary count are the earlier synchronous response, which the job's members replace (phpunit)
 
 - **GIVEN** two cases, where the engine answers `partial` for the second with one failed action
 - **WHEN** bulk execute runs

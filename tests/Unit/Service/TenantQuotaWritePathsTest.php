@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The `findAll`/`saveObject` seam this test drives.
@@ -69,11 +71,8 @@ interface QuotaWritePathObjectServiceStub {
 	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array;
 }
 
-/**
- * @covers \OCA\Dossiq\Service\TenantQuotaService
- *
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantQuotaService::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class TenantQuotaWritePathsTest extends TestCase {
 	/**
 	 * Every saveObject() payload, in order.
@@ -214,6 +213,34 @@ class TenantQuotaWritePathsTest extends TestCase {
 	}
 
 	/**
+	 * A seeded quota counts from zero and resets on the first day of next month, the hourly one in an hour.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-tier-based-quota-initialisation-req-005-a-req-005-e
+	 */
+	public function testASeededQuotaStartsAtZeroAndResetsOnTheFirstOfNextMonth(): void {
+		$this->quotaService()->initialize(tenantId: 'tenant-a', tier: 'basic');
+
+		$firstOfNextMonth = (new \DateTimeImmutable('first day of next month'))->format('Y-m-d');
+		$resets = array_column($this->saves, 'resetAt', 'quotaType');
+
+		ksort($resets);
+		$this->assertSame(['active_users', 'api_calls_per_hour', 'cases_per_month', 'storage_mb'], array_keys($resets));
+		foreach (['cases_per_month', 'storage_mb', 'active_users'] as $monthly) {
+			$this->assertSame($firstOfNextMonth, substr($resets[$monthly], 0, 10), $monthly . ' resets monthly');
+		}
+
+		$hourly = (new \DateTimeImmutable($resets['api_calls_per_hour']))->getTimestamp() - time();
+		$this->assertGreaterThan(3500, $hourly);
+		$this->assertLessThanOrEqual(3600, $hourly);
+		foreach ($this->saves as $row) {
+			$this->assertSame(0, $row['currentUsage']);
+			$this->assertSame(80, $row['softLimitWarningPercent']);
+		}
+	}
+
+	/**
 	 * An unlimited tier writes null to the Organisation rather than skipping it.
 	 *
 	 * Skipping the write would leave whatever the Organisation carried before,
@@ -329,6 +356,31 @@ class TenantQuotaWritePathsTest extends TestCase {
 		$this->quotaService(rows: [$row])->setLimit(tenantId: 'tenant-a', quotaType: 'cases_per_month', limit: 800);
 
 		$this->assertSame([['rbac' => true, 'multitenancy' => false]], $this->saveAccess);
+	}
+
+	/**
+	 * A tier upgrade raises the limit at once: the row is written with the new limit and the next decision uses it.
+	 *
+	 * Pins the scenario "Tier upgrade takes effect immediately" of tenant-quotas: a basic tenant
+	 * (100 cases a month) that upgrades to standard (1000) stops being blocked at 100.
+	 *
+	 * @return void
+	 */
+	public function testAnUpgradedTierLimitDecidesTheNextCaseAtOnce(): void {
+		$row = new ObjectEntity();
+		$row->setUuid('quota-5');
+		$row->setObject(['tenantRef' => 'tenant-a', 'quotaType' => 'cases_per_month', 'limit' => 100, 'currentUsage' => 100, 'enforcement' => 'block']);
+		$service = $this->quotaService(rows: [$row]);
+		$standard = TenantQuotaService::TIER_DEFAULTS['standard']['cases_per_month']['limit'];
+
+		$before = $service->decide(quota: ['limit' => 100, 'currentUsage' => 100, 'enforcement' => 'block']);
+		$upgraded = $service->setLimit(tenantId: 'tenant-a', quotaType: 'cases_per_month', limit: $standard);
+		$after = $service->decide(quota: $upgraded);
+
+		$this->assertSame(TenantQuotaService::DECISION_BLOCK, $before['decision']);
+		$this->assertSame(1000, $upgraded['limit']);
+		$this->assertSame(1000, $this->saves[0]['limit'], 'the new limit is stored, so enforcement reads it on its next request');
+		$this->assertSame(TenantQuotaService::DECISION_ALLOW, $after['decision']);
 	}
 
 	/**

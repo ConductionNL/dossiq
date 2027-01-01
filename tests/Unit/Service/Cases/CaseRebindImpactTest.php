@@ -29,23 +29,24 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for CaseRebindImpact.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseRebindImpact
- * @covers \OCA\Dossiq\Service\Cases\RebindValueConverter
- * @covers \OCA\Dossiq\Service\Cases\RebindAnswer
- * @covers \OCA\Dossiq\Service\Cases\RebindChoice
- * @covers \OCA\Dossiq\Service\Cases\RebindImpactRun
- * @covers \OCA\Dossiq\Service\Cases\RebindLanding
- *
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Service\Cases\CaseAnswerReader
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Cases\RebindImpactRows
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseRebindImpact::class)]
+#[CoversClass(\OCA\Dossiq\Service\Cases\RebindValueConverter::class)]
+#[CoversClass(\OCA\Dossiq\Service\Cases\RebindAnswer::class)]
+#[CoversClass(\OCA\Dossiq\Service\Cases\RebindChoice::class)]
+#[CoversClass(\OCA\Dossiq\Service\Cases\RebindImpactRun::class)]
+#[CoversClass(\OCA\Dossiq\Service\Cases\RebindLanding::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseAnswerReader::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindImpactRows::class)]
 class CaseRebindImpactTest extends TestCase {
 
 	use BuildsRebindConverter;
@@ -345,13 +346,13 @@ class CaseRebindImpactTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutACaseTypeReadsNoSourceDefinitions(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->expects($this->once())
 			->method('propertyDefinitionsFor')
 			->with('ct-dst')
 			->willReturn([['id' => 'dst-boomsoort', 'name' => 'boomsoort']]);
 
-		$store = new CaseTypeStore(settingsService: $this->createMock(originalClassName: SettingsService::class));
+		$store = new CaseTypeStore(settingsService: $this->createMock(SettingsService::class));
 		$impact = new CaseRebindImpact(
 			store: $store,
 			resolver: $resolver,

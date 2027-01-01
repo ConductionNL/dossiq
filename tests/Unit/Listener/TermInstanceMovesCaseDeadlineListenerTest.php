@@ -26,12 +26,11 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\TermInstanceMovesCaseDeadlineListener
- * @covers \OCA\Dossiq\Listener\Registrar\DeadlineTimerRegistrar
- */
+#[CoversClass(\OCA\Dossiq\Listener\TermInstanceMovesCaseDeadlineListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\DeadlineTimerRegistrar::class)]
 class TermInstanceMovesCaseDeadlineListenerTest extends TestCase {
 
 	/**

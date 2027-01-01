@@ -113,12 +113,13 @@ class TemplatesConnectionListener implements IEventListener {
 		}
 
 		try {
-			$this->status->recordTemplates();
+			$this->status->recordReportedCards();
 		} catch (Throwable $e) {
 			$this->logger->warning(
-				'Dossiq: could not report the Document templates connection after {changedApp} changed: {reason}',
+				'Dossiq: could not report the Document templates and Decision tables connections after {changedApp} changed: {reason}',
 				['app' => 'dossiq', 'changedApp' => $appId, 'reason' => $e->getMessage()]
 			);
 		}
+
 	}//end handle()
 }//end class

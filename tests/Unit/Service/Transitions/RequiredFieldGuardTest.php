@@ -30,15 +30,14 @@ use OCA\Dossiq\Service\Transitions\RequiredFieldGuard;
 use OCA\Dossiq\Service\Transitions\SensitiveAnswerCheck;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\RequiredFieldGuard
- *
- * @uses \OCA\Dossiq\Service\Transitions\GuardResult
- * @uses \OCA\Dossiq\Service\Archival\ArchivalNominationDeriver
- * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
- * @uses \OCA\Dossiq\Service\Transitions\SensitiveAnswerCheck
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\RequiredFieldGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Archival\ArchivalNominationDeriver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\SensitiveAnswerCheck::class)]
 class RequiredFieldGuardTest extends TestCase {
 	/**
 	 * @return void
@@ -236,7 +235,7 @@ class RequiredFieldGuardTest extends TestCase {
 				],
 			]
 		);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default

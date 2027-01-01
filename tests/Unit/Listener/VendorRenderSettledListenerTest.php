@@ -50,8 +50,8 @@ final class VendorRenderSettledListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->recorder = $this->createMock(originalClassName: VendorRenderRecorder::class);
-		$this->account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$this->recorder = $this->createMock(VendorRenderRecorder::class);
+		$this->account = $this->createMock(BackgroundServiceAccount::class);
 	}//end setUp()
 
 	/**
@@ -170,7 +170,7 @@ final class VendorRenderSettledListenerTest extends TestCase {
 		$refusal = new ServiceAccountUnavailableException(message: 'No usable background service account (unset).');
 		$this->account->method('runAs')->willThrowException($refusal);
 		$this->recorder->expects($this->never())->method('record');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq: a settled vendor render could not be recorded on its beschikking',
 			$this->callback(callback: static fn (array $context): bool => $context['vendorJob'] === 'job-1' && $context['case'] === 'case-1')

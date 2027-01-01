@@ -20,12 +20,12 @@ use OCA\Dossiq\Service\ProcessMining\StatusLabels;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\ProcessMining\StatusLabels
- * @uses   \OCA\Dossiq\Service\Support\TranslatedText
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\StatusLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class StatusLabelsTest extends TestCase {
 
 	/**

@@ -180,12 +180,7 @@ class ZtcTypeReferences {
 		}
 
 		// Fallback: if name lookup found nothing and it looks like a UUID, use as-is.
-		$bareUuid = $this->fieldValidator->extractUuid(url: $ref);
-		if ($bareUuid === null) {
-			return [];
-		}
-
-		return [$bareUuid];
+		return array_filter([$this->fieldValidator->extractUuid(url: $ref)]);
 	}//end resolveReference()
 
 	/**

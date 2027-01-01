@@ -29,11 +29,13 @@ use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CaseMarkerDerivationListener;
 use OCA\Dossiq\Listener\CasePriorityDerivationListener;
 use OCA\Dossiq\Listener\CaseRequesterProjectionListener;
-use OCA\Dossiq\Listener\ChecklistRunImmutabilityListener;
 use OCA\Dossiq\Listener\DerivedStatusListener;
 use OCA\Dossiq\Listener\IntakeFormBindingListener;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -41,21 +43,19 @@ use ReflectionMethod;
 /**
  * Every listener's schema check answers the same table for the schema its setting names.
  *
- * @covers \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses \OCA\Dossiq\Listener\BewijsstukImmutabilityListener
- * @uses \OCA\Dossiq\Listener\CaseMarkerDerivationListener
- * @uses \OCA\Dossiq\Listener\CaseRequesterProjectionListener
- * @uses \OCA\Dossiq\Listener\ChecklistRunImmutabilityListener
- * @uses \OCA\Dossiq\Listener\IntakeFormBindingListener
- * @uses \OCA\Dossiq\Listener\ApplicantTermNoteListener
- * @uses \OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener
- * @uses \OCA\Dossiq\Listener\CaseInheritedDeadlineListener
- * @uses \OCA\Dossiq\Listener\Support\InheritedCaseDeadline
- * @uses \OCA\Dossiq\Listener\CasePriorityDerivationListener
- * @uses \OCA\Dossiq\Listener\DerivedStatusListener
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Listener\BewijsstukImmutabilityListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CaseMarkerDerivationListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CaseRequesterProjectionListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\IntakeFormBindingListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\ApplicantTermNoteListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CaseInheritedDeadlineListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\InheritedCaseDeadline::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CasePriorityDerivationListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\DerivedStatusListener::class)]
 class SchemaMembershipTest extends TestCase {
 
 	/**
@@ -86,7 +86,6 @@ class SchemaMembershipTest extends TestCase {
 		return [
 			'intake form binding' => [IntakeFormBindingListener::class, 'isCaseTypeSchema', 'case_type_schema'],
 			'case priority' => [CasePriorityDerivationListener::class, 'isCaseSchema', 'case_schema'],
-			'checklist run' => [ChecklistRunImmutabilityListener::class, 'isChecklistRunSchema', 'inspection_checklist_run_schema'],
 			'deadline follows term' => [CaseDeadlineFollowsTermListener::class, 'isCaseSchema', 'case_schema'],
 			'inherited deadline' => [CaseInheritedDeadlineListener::class, 'isCaseSchema', 'case_schema'],
 			'bewijsstuk' => [BewijsstukImmutabilityListener::class, 'isBewijsstukSchema', 'bewijsstuk_schema'],
@@ -104,10 +103,9 @@ class SchemaMembershipTest extends TestCase {
 	 * @param string       $method Its private schema check.
 	 * @param string       $key    The setting that names its schema.
 	 *
-	 * @dataProvider listeners
-	 *
 	 * @return void
 	 */
+	#[DataProvider('listeners')]
 	public function testTheListenerAnswersTheTable(string $class, string $method, string $key): void {
 		foreach (self::payloads() as $name => [$payload, $expected]) {
 			$this->assertSame($expected, $this->ask(class: $class, method: $method, settings: [$key => 'target'], payload: $payload), $name);

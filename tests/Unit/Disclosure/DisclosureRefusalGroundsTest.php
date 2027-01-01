@@ -26,17 +26,18 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\RefusalGroundStore;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGroundsUnavailable;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-WRG-007 over the seeded rows of the real fragment.
- *
- * @covers \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DisclosureRefusalGroundsTest extends TestCase {
 
 	/**
@@ -133,7 +134,7 @@ class DisclosureRefusalGroundsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterTheListThrows(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$grounds = new DisclosureRefusalGrounds(settingsService: $settings, logger: new NullLogger());
 

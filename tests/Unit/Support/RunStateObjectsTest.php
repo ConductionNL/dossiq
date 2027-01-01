@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Support;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use stdClass;
@@ -97,16 +98,6 @@ class RunStateObjectsTest extends TestCase {
 					'documentRef' => '',
 					'reviewerId' => '',
 					'proposal' => [],
-				],
-			],
-			'InspectionCarryOverRun' => [
-				\OCA\Dossiq\Service\Inspection\InspectionCarryOverRun::class,
-				[
-					'schema' => '',
-					'object' => [],
-					'template' => NULL,
-					'answers' => [],
-					'snapshot' => [],
 				],
 			],
 			'ForfeitInvoiceRun' => [
@@ -240,9 +231,8 @@ class RunStateObjectsTest extends TestCase {
 	 * @param array<string, mixed> $defaults Property name to default.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider runStateProvider
 	 */
+	#[DataProvider('runStateProvider')]
 	public function testAFreshObjectHoldsItsDefaults(string $class, array $defaults): void {
 		$reflection = new ReflectionClass($class);
 		$this->assertTrue($reflection->isFinal(), $class . ' is final');
@@ -268,9 +258,8 @@ class RunStateObjectsTest extends TestCase {
 	 * @param array<string, mixed> $defaults Property name to default.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider runStateProvider
 	 */
+	#[DataProvider('runStateProvider')]
 	public function testTwoRunsShareNoState(string $class, array $defaults): void {
 		$first  = new $class();
 		$second = new $class();

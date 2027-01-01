@@ -31,17 +31,18 @@ use OCA\Dossiq\Service\Transitions\ActionResult;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Which templates the job sends, and with which claim.
- *
- * @covers \OCA\Dossiq\BackgroundJob\MessageMomentJob
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
- * @uses \OCA\Dossiq\Service\Transitions\ActionResult
- * @uses \OCA\Dossiq\Service\Notification\MomentTemplates
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\MomentTemplates::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\MessageMomentJob::class)]
 class MessageMomentJobTest extends TestCase {
 
 	/**
@@ -61,11 +62,11 @@ class MessageMomentJobTest extends TestCase {
 	 * @return MessageMomentJob
 	 */
 	private function job(array $templates, bool $succeeds = true, ?InstanceNoticeFallback $fallback = null): MessageMomentJob {
-		$cases = $this->createMock(originalClassName: CaseStatusStore::class);
+		$cases = $this->createMock(CaseStatusStore::class);
 		$cases->method('loadCase')->willReturn(value: ['id' => 'case-1', 'caseType' => ['id' => 'ct-1'], 'status' => 'st-2']);
-		$service = $this->createMock(originalClassName: EmailTemplateServiceInterface::class);
+		$service = $this->createMock(EmailTemplateServiceInterface::class);
 		$service->method('listTemplates')->with('ct-1')->willReturn(value: $templates);
-		$sender = $this->createMock(originalClassName: SendTemplateMessageHandlerInterface::class);
+		$sender = $this->createMock(SendTemplateMessageHandlerInterface::class);
 		$sender->method('handle')->willReturnCallback(
 			callback: function (array $actionConfig) use ($succeeds): ActionResult {
 				$this->sent[] = [$actionConfig['emailTemplate'], $actionConfig['onceKey']];
@@ -79,12 +80,12 @@ class MessageMomentJobTest extends TestCase {
 		);
 
 		return new MessageMomentJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			cases: $cases,
-			templates: new MomentTemplates(templates: $service, fallback: ($fallback ?? $this->createMock(originalClassName: InstanceNoticeFallback::class))),
+			templates: new MomentTemplates(templates: $service, fallback: ($fallback ?? $this->createMock(InstanceNoticeFallback::class))),
 			sender: $sender,
-			settings: $this->createMock(originalClassName: SettingsService::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			settings: $this->createMock(SettingsService::class),
+			userSession: $this->createMock(IUserSession::class),
 			logger: new NullLogger(),
 		);
 	}//end job()
@@ -154,7 +155,7 @@ class MessageMomentJobTest extends TestCase {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
 	 */
 	public function testNoTemplateOnTheMomentAsksForTheInstanceText(): void {
-		$fallback = $this->createMock(originalClassName: InstanceNoticeFallback::class);
+		$fallback = $this->createMock(InstanceNoticeFallback::class);
 		$fallback->expects($this->once())->method('send')
 			->with($this->callback(callback: static fn (array $case): bool => $case['id'] === 'case-1'), 'status-changed', 'st-2')
 			->willReturn(value: true);
@@ -175,7 +176,7 @@ class MessageMomentJobTest extends TestCase {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
 	 */
 	public function testATemplateOnTheMomentWinsOverTheInstanceText(): void {
-		$fallback = $this->createMock(originalClassName: InstanceNoticeFallback::class);
+		$fallback = $this->createMock(InstanceNoticeFallback::class);
 		$fallback->expects($this->never())->method('send');
 
 		$this->assertSame(
@@ -196,9 +197,9 @@ class MessageMomentJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInstanceTextNotSentCountsAsNothing(): void {
-		$declined = $this->createMock(originalClassName: InstanceNoticeFallback::class);
+		$declined = $this->createMock(InstanceNoticeFallback::class);
 		$declined->method('send')->willReturn(value: false);
-		$failing = $this->createMock(originalClassName: InstanceNoticeFallback::class);
+		$failing = $this->createMock(InstanceNoticeFallback::class);
 		$failing->method('send')->willThrowException(exception: new \RuntimeException('down'));
 		$argument = ['caseId' => 'case-1', 'moment' => 'decision-made', 'occurrence' => 'd-1'];
 

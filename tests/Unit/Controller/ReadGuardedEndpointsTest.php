@@ -36,18 +36,19 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * No session answers 401; an object the caller may not read answers 404, as a missing one does,
  * and the endpoint reads nothing further; a forged user id changes nothing; a failed read answers 503.
- *
- * @covers \OCA\Dossiq\Controller\CaseNextStatusController
- * @covers \OCA\Dossiq\Controller\CaseTypeTermsController
- * @covers \OCA\Dossiq\Controller\PartyTicketController
- * @covers \OCA\Dossiq\Controller\PersonReachabilityController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseNextStatusController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseTypeTermsController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PartyTicketController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PersonReachabilityController::class)]
 final class ReadGuardedEndpointsTest extends TestCase {
 
 	/**
@@ -98,7 +99,7 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(): IUserSession {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$uid = $this->actingUid;
 		$session->method('getUser')->willReturnCallback(
 			function () use ($uid): ?IUser {
@@ -106,7 +107,7 @@ final class ReadGuardedEndpointsTest extends TestCase {
 					return null;
 				}
 
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(IUser::class);
 				$user->method('getUID')->willReturn($uid);
 				return $user;
 			}
@@ -123,7 +124,7 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @return ReadableObjects
 	 */
 	private function readable(IUserSession $session): ReadableObjects {
-		$readable = $this->createMock(originalClassName: ReadableObjects::class);
+		$readable = $this->createMock(ReadableObjects::class);
 		$allowed = function (string $schema, string $id) use ($session): bool {
 			if ($this->readFails === true) {
 				throw new RuntimeException('register unreachable');
@@ -148,7 +149,7 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params = []): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$params += ['userId' => 'admin', 'uid' => 'admin'];
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
@@ -174,24 +175,24 @@ final class ReadGuardedEndpointsTest extends TestCase {
 		};
 
 		if ($endpoint === 'next-status') {
-			$service = $this->createMock(originalClassName: CaseNextStatus::class);
+			$service = $this->createMock(CaseNextStatus::class);
 			$service->method('forCase')->willReturnCallback($answer);
 			return (new CaseNextStatusController(appName: 'dossiq', request: $this->request(), nextStatus: $service, readable: $readable))->show(caseId: $id);
 		}
 
 		if ($endpoint === 'case-type-terms') {
-			$service = $this->createMock(originalClassName: CaseTypeTerms::class);
+			$service = $this->createMock(CaseTypeTerms::class);
 			$service->method('termsFor')->willReturnCallback($answer);
 			return (new CaseTypeTermsController(appName: 'dossiq', request: $this->request(), terms: $service, readable: $readable))->index(id: $id);
 		}
 
 		if ($endpoint === 'reachability') {
-			$service = $this->createMock(originalClassName: PersonReachability::class);
+			$service = $this->createMock(PersonReachability::class);
 			$service->method('forPerson')->willReturnCallback($answer);
 			return (new PersonReachabilityController(appName: 'dossiq', request: $this->request(), reachability: $service, readable: $readable))->show(id: $id);
 		}
 
-		$gateway = $this->createMock(originalClassName: PipelinqGateway::class);
+		$gateway = $this->createMock(PipelinqGateway::class);
 		$tickets = function (array $refs) use ($answer): array {
 			$answer();
 			$this->askedRefs = $refs;
@@ -231,9 +232,8 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @param string $schema   The schema of its object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testAReadableObjectIsAnswered(string $endpoint, string $schema): void {
 		$this->readableBy = [$schema => ['o-1']];
 
@@ -252,9 +252,8 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @param string $schema   The schema of its object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnUnreadableObjectIsNotFoundAndNotRead(string $endpoint, string $schema): void {
 		$this->readableBy = [$schema => ['o-1']];
 
@@ -276,9 +275,8 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @param string $schema   The schema of its object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnotherUserIsRefusedWhatBobMayRead(string $endpoint, string $schema): void {
 		$this->readableBy = [$schema => ['o-1']];
 		$this->actingUid = 'carla';
@@ -295,9 +293,8 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @param string $schema   The schema of its object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testNoSessionIsUnauthorised(string $endpoint, string $schema): void {
 		$this->readableBy = [$schema => ['o-1']];
 		$this->actingUid = null;
@@ -314,9 +311,8 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testAFailedReadIsUnavailable(string $endpoint): void {
 		$this->readFails = true;
 
@@ -341,9 +337,8 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @param string $schema   The schema of its object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpointsWithAMissingAnswer
 	 */
+	#[DataProvider('endpointsWithAMissingAnswer')]
 	public function testAnUnreadableObjectAnswersAsAMissingOne(string $endpoint, string $schema): void {
 		$this->readableBy = [$schema => ['o-1']];
 		$unreadable = $this->call(endpoint: $endpoint, id: 'o-2');

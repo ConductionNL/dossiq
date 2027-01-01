@@ -37,8 +37,8 @@ class DocumentJoinHomingTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->projection = $this->createMock(originalClassName: DocumentProjectionService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->projection = $this->createMock(DocumentProjectionService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->homing = new DocumentJoinHoming(projection: $this->projection, logger: $this->logger);
 	}//end setUp()
 

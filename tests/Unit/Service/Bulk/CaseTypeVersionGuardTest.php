@@ -31,17 +31,19 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A selection spanning two versions of one case type is refused; anything else passes.
  *
- * @covers \OCA\Dossiq\Service\Bulk\CaseTypeVersionGuard
- * @uses \OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\People\CoordinatorRequirement
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Bulk\CaseTypeVersionGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\People\CoordinatorRequirement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class CaseTypeVersionGuardTest extends TestCase {
 
 	/**
@@ -90,7 +92,7 @@ class CaseTypeVersionGuardTest extends TestCase {
 		};
 
 		$values = $config + ['register' => 'dossiq', 'case_schema' => 'case', 'case_type_schema' => 'caseType'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($values[$key] ?? $default)

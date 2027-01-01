@@ -70,8 +70,8 @@ class AanvullingsverzoekResolutionTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->requests = $this->createMock(originalClassName: AanvullingsverzoekService::class);
-		$this->act = $this->createMock(originalClassName: InformationRequestService::class);
+		$this->requests = $this->createMock(AanvullingsverzoekService::class);
+		$this->act = $this->createMock(InformationRequestService::class);
 	}//end setUp()
 
 	/**

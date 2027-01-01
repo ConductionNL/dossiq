@@ -21,14 +21,14 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseType\CaseTypeVersionChain
- * @uses   \OCA\Dossiq\Service\CaseType\DerivedCaseTypePayload
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses   \OCA\Dossiq\Service\Support\TranslatedText
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeVersionChain::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\DerivedCaseTypePayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class CaseTypeVersionChainTest extends TestCase {
 
 	/**
@@ -133,9 +133,11 @@ class CaseTypeVersionChainTest extends TestCase {
 	}//end testAnUnknownCaseTypeHasNoChainAndIdlessRowsAreSkipped()
 
 	/**
-	 * The current version is the published one nothing superseded.
+	 * The current version is the published one nothing superseded, so a draft beside it is never the one new cases use.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/workflow-definition-engine/spec.md#scenario-draft-and-active-versions-coexist-only-active-version-used-for-new-cases
 	 */
 	public function testTheCurrentVersionIsPublishedAndNotSuperseded(): void {
 		self::assertSame('v2', $this->chain()->currentOf(caseTypeId: 'v1')['id']);

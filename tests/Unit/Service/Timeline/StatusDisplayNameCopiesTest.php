@@ -31,23 +31,24 @@ use OCA\Dossiq\Kernel\Contracts\StatusTypeLookupInterface;
 use OCA\Dossiq\Listener\DerivedStatusTimelineListener;
 use OCA\Dossiq\Service\Timeline\StatusMoveEntry;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both timeline writers show the same name for the same status.
  *
- * @covers \OCA\Dossiq\Listener\DerivedStatusTimelineListener
- * @covers \OCA\Dossiq\Service\Timeline\StatusMoveEntry
- * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
  */
+#[CoversClass(\OCA\Dossiq\Listener\DerivedStatusTimelineListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\Timeline\StatusMoveEntry::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\StatusDisplayName::class)]
 class StatusDisplayNameCopiesTest extends TestCase {
 	/**
 	 * Both writers.
@@ -66,12 +67,11 @@ class StatusDisplayNameCopiesTest extends TestCase {
 	 *
 	 * @param class-string $class The writer.
 	 *
-	 * @dataProvider writers
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writers')]
 	public function testNoIdShowsNothing(string $class): void {
-		$lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$lookup = $this->createMock(StatusTypeLookup::class);
 		$lookup->expects(self::never())->method('nameFor');
 
 		self::assertSame(expected: '', actual: $this->statusName(class: $class, lookup: $lookup));
@@ -82,12 +82,11 @@ class StatusDisplayNameCopiesTest extends TestCase {
 	 *
 	 * @param class-string $class The writer.
 	 *
-	 * @dataProvider writers
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writers')]
 	public function testANamedStatusShowsItsName(string $class): void {
-		$lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$lookup = $this->createMock(StatusTypeLookup::class);
 		$lookup->expects(self::once())->method('nameFor')->with('st-1')->willReturn('  In behandeling ');
 
 		self::assertSame(expected: 'In behandeling', actual: $this->statusName(class: $class, lookup: $lookup, id: 'st-1'));
@@ -98,12 +97,11 @@ class StatusDisplayNameCopiesTest extends TestCase {
 	 *
 	 * @param class-string $class The writer.
 	 *
-	 * @dataProvider writers
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writers')]
 	public function testAnUnnamedStatusShowsItsId(string $class): void {
-		$lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$lookup = $this->createMock(StatusTypeLookup::class);
 		$lookup->method('nameFor')->willReturn('   ');
 
 		self::assertSame(expected: 'st-1', actual: $this->statusName(class: $class, lookup: $lookup, id: 'st-1'));
@@ -114,12 +112,11 @@ class StatusDisplayNameCopiesTest extends TestCase {
 	 *
 	 * @param class-string $class The writer.
 	 *
-	 * @dataProvider writers
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writers')]
 	public function testAFailingLookupShowsTheId(string $class): void {
-		$lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$lookup = $this->createMock(StatusTypeLookup::class);
 		$lookup->method('nameFor')->willThrowException(new RuntimeException('register down'));
 
 		self::assertSame(expected: 'st-1', actual: $this->statusName(class: $class, lookup: $lookup, id: 'st-1'));
@@ -139,7 +136,7 @@ class StatusDisplayNameCopiesTest extends TestCase {
 		foreach ((new ReflectionClass($class))->getConstructor()->getParameters() as $parameter) {
 			$type = $parameter->getType();
 			self::assertInstanceOf(expected: ReflectionNamedType::class, actual: $type);
-			$arguments[] = (in_array($type->getName(), [StatusTypeLookup::class, StatusTypeLookupInterface::class], true) === true) ? $lookup : $this->createMock(originalClassName: $type->getName());
+			$arguments[] = (in_array($type->getName(), [StatusTypeLookup::class, StatusTypeLookupInterface::class], true) === true) ? $lookup : $this->createMock($type->getName());
 		}
 
 		$subject = new $class(...$arguments);

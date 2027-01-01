@@ -31,14 +31,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The sub-case list is guarded on read, counts take an array of ids, and unlink needs handle access.
- *
- * @covers \OCA\Dossiq\Controller\SubCaseController
  */
+#[CoversClass(\OCA\Dossiq\Controller\SubCaseController::class)]
 class SubCaseControllerCoverageTest extends TestCase {
 
 	/**
@@ -68,9 +68,9 @@ class SubCaseControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->service = $this->createMock(originalClassName: SubCaseServiceInterface::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->service = $this->createMock(SubCaseServiceInterface::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->request = $this->createMock(IRequest::class);
 	}//end setUp()
 
 	/**
@@ -83,10 +83,10 @@ class SubCaseControllerCoverageTest extends TestCase {
 	private function controller(bool $signedIn = true): SubCaseController {
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new SubCaseController(

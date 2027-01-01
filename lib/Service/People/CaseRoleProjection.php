@@ -78,33 +78,56 @@ class CaseRoleProjection implements CaseRoleProjectionInterface {
 	 */
 	#[Override]
 	public function project(array $link): string {
-		$caseId = trim((string)($link['objectUuid'] ?? ''));
-		$personUid = trim((string)($link['contactUid'] ?? ''));
-		$roleTypeId = trim((string)($link['role'] ?? ''));
-		if ($caseId === '' || $personUid === '') {
+		$seat = $this->seatOf(link: $link);
+		$case = $this->caseOf(seat: $seat);
+		if ($seat === null || $case === null) {
+			// No case or no person named, or not a case: people live on every
+			// kind of object, and only a case has role records.
 			return '';
 		}
 
-		$case = $this->findRow(schemaKey: 'case_schema', id: $caseId);
-		if ($case === null) {
-			// Not a case: people live on every kind of object, and only a
-			// case has role records.
-			return '';
-		}
-
-		$seat = new PersonRoleOnCase(caseId: $caseId, personUid: $personUid, roleTypeId: $roleTypeId);
 		$roleType = $this->linkedRoleType(seat: $seat);
 		if ($roleType === null) {
 			return '';
 		}
 
-		$record = $this->roleRecord(link: $link, seat: $seat);
-
-		$uuid = $this->saveRole(record: $record);
+		$uuid = $this->saveRole(record: $this->roleRecord(link: $link, seat: $seat));
 		$this->nameInitiator(case: $case, link: $link, roleType: $roleType);
 
 		return $uuid;
 	}//end project()
+
+	/**
+	 * The case, the person and the role type a link names, or null when it names no case or no person.
+	 *
+	 * @param array<string, mixed> $link The link as OpenRegister stores it.
+	 *
+	 * @return PersonRoleOnCase|null The seat.
+	 */
+	private function seatOf(array $link): ?PersonRoleOnCase {
+		$caseId = trim((string)($link['objectUuid'] ?? ''));
+		$personUid = trim((string)($link['contactUid'] ?? ''));
+		if ($caseId === '' || $personUid === '') {
+			return null;
+		}
+
+		return new PersonRoleOnCase(caseId: $caseId, personUid: $personUid, roleTypeId: trim((string)($link['role'] ?? '')));
+	}//end seatOf()
+
+	/**
+	 * The case a seat is on, or null when there is no seat or the object is not a case.
+	 *
+	 * @param PersonRoleOnCase|null $seat The seat.
+	 *
+	 * @return array<string, mixed>|null The case row.
+	 */
+	private function caseOf(?PersonRoleOnCase $seat): ?array {
+		if ($seat === null) {
+			return null;
+		}
+
+		return $this->findRow(schemaKey: 'case_schema', id: $seat->caseId);
+	}//end caseOf()
 
 	/**
 	 * The role type a link names, or null (logged) when this instance has no such role type.
@@ -160,32 +183,39 @@ class CaseRoleProjection implements CaseRoleProjectionInterface {
 	 */
 	#[Override]
 	public function retire(array $link): bool {
-		$caseId = trim((string)($link['objectUuid'] ?? ''));
-		$personUid = trim((string)($link['contactUid'] ?? ''));
-		if ($caseId === '' || $personUid === '') {
+		$seat = $this->seatOf(link: $link);
+		if ($seat === null) {
 			return false;
 		}
 
-		$record = $this->existingRole(
-			seat: new PersonRoleOnCase(caseId: $caseId, personUid: $personUid, roleTypeId: trim((string)($link['role'] ?? '')))
-		);
-		$uuid = trim((string)($record['id'] ?? ''));
-		$case = $this->findRow(schemaKey: 'case_schema', id: $caseId);
+		$uuid = trim((string)($this->existingRole(seat: $seat)['id'] ?? ''));
+		$case = $this->findRow(schemaKey: 'case_schema', id: $seat->caseId);
 		if ($case !== null) {
-			$this->clearInitiator(case: $case, personUid: $personUid);
+			$this->clearInitiator(case: $case, personUid: $seat->personUid);
 		}
 
 		if ($uuid === '') {
 			return false;
 		}
 
+		$this->deleteRole(uuid: $uuid);
+
+		return true;
+	}//end retire()
+
+	/**
+	 * Delete one role record.
+	 *
+	 * @param string $uuid The role record's uuid.
+	 *
+	 * @return void
+	 */
+	private function deleteRole(string $uuid): void {
 		[$objectService, $register] = $this->requireRegister();
 		$objectService->deleteObject(
 			new ObjectDeletion(uuid: $uuid, target: new ObjectFindTarget(register: $register, schema: $this->schema(key: 'role_schema')))
 		);
-
-		return true;
-	}//end retire()
+	}//end deleteRole()
 
 	/**
 	 * The role record this projection already wrote for a link, or a fresh one.
@@ -258,26 +288,30 @@ class CaseRoleProjection implements CaseRoleProjectionInterface {
 	 */
 	private function saveRole(array $record): string {
 		[$objectService, $register] = $this->requireRegister();
-		$schema = $this->schema(key: 'role_schema');
 		$uuid = trim((string)($record['id'] ?? ''));
 		unset($record['id']);
 
-		if ($uuid === '') {
-			return $this->uuidOf(
-				saved: $objectService->saveObject(
-					object: $record,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
-				)
-			);
-		}
-
 		return $this->uuidOf(
-			saved: $objectService->saveObject(
-				object: $record,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $uuid)
-			)
+			saved: $objectService->saveObject(object: $record, options: $this->roleSaveOptions(register: $register, uuid: $uuid))
 		);
 	}//end saveRole()
+
+	/**
+	 * Where a role record is saved: a new row, or the row with that uuid.
+	 *
+	 * @param string $register The register id.
+	 * @param string $uuid     The role record's uuid, '' for a new one.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function roleSaveOptions(string $register, string $uuid): ObjectSaveOptions {
+		$target = new ObjectFindTarget(register: $register, schema: $this->schema(key: 'role_schema'));
+		if ($uuid === '') {
+			return new ObjectSaveOptions(target: $target);
+		}
+
+		return new ObjectSaveOptions(target: $target, uuid: $uuid);
+	}//end roleSaveOptions()
 
 	/**
 	 * Name the case's initiator from a link in the generic initiator role.
@@ -363,16 +397,23 @@ class CaseRoleProjection implements CaseRoleProjectionInterface {
 
 		try {
 			[$objectService, $register] = $this->requireRegister();
-			$row = $this->findObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $this->schema(key: $schemaKey),
-				id: $id,
-			);
+			$row = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $this->schema(key: $schemaKey), id: $id);
 		} catch (Throwable) {
 			return null;
 		}
 
+		return $this->withId(row: $row, id: $id);
+	}//end findRow()
+
+	/**
+	 * A found row with its `id` set, or null when nothing was found.
+	 *
+	 * @param array<string, mixed>|null $row The row as read.
+	 * @param string                    $id  The uuid it was read by.
+	 *
+	 * @return array<string, mixed>|null The row with `id`.
+	 */
+	private function withId(?array $row, string $id): ?array {
 		if ($row === null || $row === []) {
 			return null;
 		}
@@ -381,7 +422,7 @@ class CaseRoleProjection implements CaseRoleProjectionInterface {
 		$row['id'] = trim((string)($row['id'] ?? ($self['id'] ?? $id)));
 
 		return $row;
-	}//end findRow()
+	}//end withId()
 
 	/**
 	 * A saved object's uuid.

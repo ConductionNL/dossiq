@@ -38,7 +38,8 @@ use OCA\Dossiq\Service\Term\DayCount;
  */
 class ComplaintPatternFigures {
 	/**
-	 * A category or department that rose by more than this share is flagged.
+	 * A category or department that rose by more than this share is flagged,
+	 * unless the `complaint_rise_flag_percent` setting names another share.
 	 */
 	public const RISE_FLAG_PERCENT = 50;
 
@@ -55,6 +56,13 @@ class ComplaintPatternFigures {
 	private const UPHELD = ['upheld', 'partly_upheld'];
 
 	/**
+	 * A rise above this share is flagged.
+	 *
+	 * @var integer
+	 */
+	private int $flagPercent = self::RISE_FLAG_PERCENT;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DayCount $days Counts the days between two moments.
@@ -63,6 +71,22 @@ class ComplaintPatternFigures {
 		private readonly DayCount $days = new DayCount(),
 	) {
 	}//end __construct()
+
+	/**
+	 * A copy that flags a rise above the given share instead of the default.
+	 *
+	 * @param int $percent A rise above this share is flagged.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-frequency-analysis-must-detect-patterns-in-complaints
+	 */
+	public function withRiseFlag(int $percent): self {
+		$copy = clone $this;
+		$copy->flagPercent = $percent;
+
+		return $copy;
+	}//end withRiseFlag()
 
 	/**
 	 * Every figure of one quarter.
@@ -147,7 +171,7 @@ class ComplaintPatternFigures {
 		}
 
 		$rise = (int)round(((float)($count - $before) / (float)$before) * 100.0);
-		if ($rise <= self::RISE_FLAG_PERCENT) {
+		if ($rise <= $this->flagPercent) {
 			return null;
 		}
 

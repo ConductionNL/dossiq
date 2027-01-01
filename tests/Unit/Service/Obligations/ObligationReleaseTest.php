@@ -40,22 +40,27 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\ConsultationService::consultationBlocks
- * @covers \OCA\Dossiq\Service\Obligations\ObligationDeclaration
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationRecords
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\ConsultationService
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
- * @uses \OCA\Dossiq\Service\Obligations\ObligationService
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
  *
  * @spec openspec/specs/consultation-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  */
+#[CoversMethod(\OCA\Dossiq\Service\ConsultationService::class, 'consultationBlocks')]
+#[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligationSettlement::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\ConsultationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
 class ObligationReleaseTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -75,14 +80,14 @@ class ObligationReleaseTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$settings = $this->createMock(SettingsService::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$repository = new ConsultationRepository(settingsService: $settings, logger: $logger);
 
 		$this->consultations = new ConsultationService(
 			settingsService: $settings,
 			logger: $logger,
-			adviceDelegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			adviceDelegation: $this->createMock(AdviceDelegationService::class),
 			records: new ConsultationRecords(
 				repository: $repository,
 				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
@@ -120,7 +125,7 @@ class ObligationReleaseTest extends TestCase {
 		);
 		self::assertFalse(
 			condition: $this->consultations->consultationBlocks(
-				consultation: ['mandatory' => true, 'status' => 'advice_uitgebracht'],
+				consultation: ['mandatory' => true, 'status' => 'advice_given'],
 			),
 		);
 		self::assertFalse(

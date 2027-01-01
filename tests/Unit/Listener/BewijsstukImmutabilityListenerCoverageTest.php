@@ -29,13 +29,12 @@ use OCA\Dossiq\Kernel\Contracts\BewijsstukServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Listener\BewijsstukImmutabilityListener
- */
+#[CoversClass(\OCA\Dossiq\Listener\BewijsstukImmutabilityListener::class)]
 class BewijsstukImmutabilityListenerCoverageTest extends TestCase {
 
 	/**
@@ -54,15 +53,15 @@ class BewijsstukImmutabilityListenerCoverageTest extends TestCase {
 				throw new RuntimeException('corrupt payload');
 			}//end jsonSerialize()
 		};
-		$service = $this->createMock(originalClassName: BewijsstukServiceInterface::class);
+		$service = $this->createMock(BewijsstukServiceInterface::class);
 		$service->expects($this->never())->method('assertMutable');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')
 			->with('Dossiq: bewijsstuk immutability listener could not read the stored payload: corrupt payload');
 
 		$event = new ObjectDeletingEvent($entity);
 		(new BewijsstukImmutabilityListener(
-			settingsService: $this->createMock(originalClassName: SettingsServiceInterface::class),
+			settingsService: $this->createMock(SettingsServiceInterface::class),
 			bewijsstukService: $service,
 			logger: $logger,
 		))->handle(event: $event);

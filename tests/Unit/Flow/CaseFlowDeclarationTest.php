@@ -536,7 +536,7 @@ class CaseFlowDeclarationTest extends TestCase {
 		}
 
 		$this->assertGreaterThan(
-			expected: 0,
+			0,
 			actual: $writesSeen,
 			message: 'The sweep found no advice request writes at all: the query, not the data, is broken.'
 		);

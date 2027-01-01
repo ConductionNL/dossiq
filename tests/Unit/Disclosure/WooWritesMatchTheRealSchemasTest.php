@@ -47,59 +47,61 @@ use OCP\App\IAppManager;
 use OCP\Files\IRootFolder;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Seed rows, decision, assessment, request and publication against the real schemas.
- *
- * @covers \OCA\Dossiq\Service\DecisionDocument\AssessedDecision
- * @covers \OCA\Dossiq\Review\DocumentAssessments
- * @covers \OCA\Dossiq\Service\Intake\RequestCaseIntake
- * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
- * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
- * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
- * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
- * @uses   \OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink
- * @uses   \OCA\Dossiq\Disclosure\DisclosureRequesterProperties
- * @uses   \OCA\Dossiq\Service\Intake\WrittenCase
- * @uses   \OCA\Dossiq\Service\Publication\CasePublicationState
- * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestForm
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Dossiq\Service\Publication\PublicationCategory
- * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
- * @uses \OCA\Dossiq\Service\Intake\CollectionCaseLinks
- * @uses \OCA\Dossiq\Service\Intake\SystemCaseStore
- * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
- * @uses \OCA\Dossiq\Review\OutstandingDocuments
- * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer
- * @uses \OCA\Dossiq\Service\DecisionDocument\PublicationReadiness
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Publication\PublicationSources
- * @uses \OCA\Dossiq\Service\Publication\CatalogTransport
- * @uses \OCA\Dossiq\Service\Publication\PublishPreconditions
- * @uses \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
- * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses   \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
- * @uses   \OCA\Dossiq\Service\Support\ReadableDay
- * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
- * @uses \OCA\Dossiq\Disclosure\IntakeRegister
- * @uses \OCA\Dossiq\Review\CaseDocumentScope
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
- * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
- * @uses \OCA\Dossiq\Service\Intake\CollectionLink
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Disclosure\DisclosurePublicationSummary
- * @uses \OCA\Dossiq\Service\AssembledDecision
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionRaiser
- * @uses \OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord
- * @uses \OCA\Dossiq\Service\DisclosureDecisionSubject
- * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
- * @uses \OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecision::class)]
+#[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
+#[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\PartlyPublicRows::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequesterProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\WrittenCase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestForm::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CollectionCaseLinks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\SystemCaseStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
+#[UsesClass(\OCA\Dossiq\Review\OutstandingDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PublicationReadiness::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\CatalogTransport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublishPreconditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\DecisionPublicationRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseOpeningDefaults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\IntakeRegister::class)]
+#[UsesClass(\OCA\Dossiq\Review\CaseDocumentScope::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentBatchWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseTypeProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CollectionLink::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosurePublicationSummary::class)]
+#[UsesClass(\OCA\Dossiq\Service\AssembledDecision::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionRaiser::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\DisclosureDecisionSubject::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness::class)]
 class WooWritesMatchTheRealSchemasTest extends TestCase {
 
 	private const CASE = '3c0f5a00-0000-4000-a000-0000000c0001';
@@ -191,7 +193,7 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAssembledDecisionFitsTheDecisionSchema(): void {
-		$assessments = $this->createMock(originalClassName: DocumentAssessments::class);
+		$assessments = $this->createMock(DocumentAssessments::class);
 		$assessments->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
 		$assessments->method('getDocumentsUnderReview')->willReturn([['id' => 'io-1']]);
 		$this->store->seed(schema: 'case', uuid: self::CASE, row: ['title' => 'Parkeren', 'caseType' => RequestCaseIntake::CASE_TYPE_ID]);
@@ -202,8 +204,8 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 		$service = new AssessedDecision(
 			settingsService: $this->settings,
 			assessmentService: $assessments,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class),
 			decisionDelegation: $delegation
 		);
 		$result = $service->assembleDecision(caseId: self::CASE);
@@ -231,8 +233,8 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 
 		$service = new DocumentAssessments(
 			settingsService: $this->settings,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$service->bulkUpsert(caseId: self::CASE, assessments: [['documentRef' => 'io-1', 'classification' => 'deels_openbaar', 'weigeringsgronden' => ['5.1.2.e']]]);
 
@@ -295,19 +297,19 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 			apiClient: $client,
 			publicationCategory: new PublicationCategory(),
 			appManager: $apps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dossierReturn: null,
 			caseLedger: new CasePublicationState(
 				settingsService: $this->settings,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				urlGenerator: $urls
 			),
 			sources: new PublicationSources(
 				settingsService: $this->settings,
 				caseDocuments: new DisclosureCaseDocuments(
 					settingsService: $this->settings,
-					rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					rootFolder: $this->createMock(IRootFolder::class),
+					logger: $this->createMock(LoggerInterface::class)
 				),
 			),
 		);

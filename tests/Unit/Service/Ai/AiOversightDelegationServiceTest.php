@@ -20,6 +20,7 @@ use OCA\Dossiq\Service\Ai\AiOversightDelegationService;
 use OCA\Hermiq\Event\AiOversightRecordedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
@@ -174,9 +175,8 @@ class AiOversightDelegationServiceTest extends TestCase {
 	 * @param string $hermiq The hermiq humanAction.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actionProvider
 	 */
+	#[DataProvider('actionProvider')]
 	public function testActionsMap(string $procest, string $hermiq): void {
 		$this->service()->delegate($this->entry(['userAction' => $procest]));
 

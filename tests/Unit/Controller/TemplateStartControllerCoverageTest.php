@@ -33,6 +33,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,9 +41,8 @@ use RuntimeException;
 
 /**
  * A failing template read answers 500; a case scopes the templates to its case type.
- *
- * @covers \OCA\Dossiq\Controller\TemplateStartController
  */
+#[CoversClass(\OCA\Dossiq\Controller\TemplateStartController::class)]
 class TemplateStartControllerCoverageTest extends TestCase {
 
 	/**
@@ -79,10 +79,10 @@ class TemplateStartControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->cases = $this->createMock(originalClassName: CaseTemplateServiceInterface::class);
-		$this->content = $this->createMock(originalClassName: ContentTemplateServiceInterface::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->cases = $this->createMock(CaseTemplateServiceInterface::class);
+		$this->content = $this->createMock(ContentTemplateServiceInterface::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -94,12 +94,12 @@ class TemplateStartControllerCoverageTest extends TestCase {
 	 * @return TemplateStartController
 	 */
 	private function controller(array $params = [], ?CaseRecordStore $caseRecords = null): TemplateStartController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
 
 		return new TemplateStartController(
 			request: $request,
@@ -167,7 +167,7 @@ class TemplateStartControllerCoverageTest extends TestCase {
 	 */
 	public function testACaseWithoutAReadableTypeScopesNothing(): void {
 		$this->guard->method('allowsRead')->willReturn(true);
-		$records = $this->createMock(originalClassName: CaseRecordStore::class);
+		$records = $this->createMock(CaseRecordStore::class);
 		$records->method('read')->with('case-1')->willReturn(null);
 		$records->expects($this->never())->method('caseTypeIdOf');
 		$this->content->expects($this->exactly(count: 2))

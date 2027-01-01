@@ -83,7 +83,7 @@ class AssessmentBatchWriterTest extends TestCase {
 		?LoggerInterface $logger = null,
 		bool $withOr = true,
 	): AssessmentBatchWriter {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$objectService = null;
 		if ($withOr === true) {
 			$objectService = $this->register;
@@ -93,13 +93,13 @@ class AssessmentBatchWriterTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$groundSettings = $this->createMock(originalClassName: SettingsService::class);
+		$groundSettings = $this->createMock(SettingsService::class);
 		$groundSettings->method('getObjectService')->willReturn(RefusalGroundStore::seeded());
 		$logger = ($logger ?? new NullLogger());
 
 		$records = new AssessmentRecords(
 			settingsService: $settings,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			reviewerAccess: $access
 		);
 
@@ -141,7 +141,7 @@ class AssessmentBatchWriterTest extends TestCase {
 	 */
 	public function testASecondVerdictUpdatesTheStoredOne(): void {
 		$this->register->seed(schema: self::SCHEMA, uuid: 'a-1', row: ['caseRef' => 'case-1', 'documentRef' => 'doc-1', 'classification' => 'openbaar']);
-		$access = $this->createMock(originalClassName: CaseReviewerAccess::class);
+		$access = $this->createMock(CaseReviewerAccess::class);
 		$access->method('refusalFor')->willReturn(null);
 		$access->expects($this->once())->method('reconcileAfterCreate')->with('case-1', 1);
 
@@ -166,7 +166,7 @@ class AssessmentBatchWriterTest extends TestCase {
 	 */
 	public function testInvalidAndRefusedVerdictsAreErrors(): void {
 		$this->register->seed(schema: self::SCHEMA, uuid: 'a-1', row: ['caseRef' => 'case-1', 'documentRef' => 'doc-1', 'assessedBy' => 'someone-else']);
-		$access = $this->createMock(originalClassName: CaseReviewerAccess::class);
+		$access = $this->createMock(CaseReviewerAccess::class);
 		$access->method('refusalFor')->willReturn(['documentRef' => 'doc-1', 'errors' => ['owner' => 'Not yours.']]);
 
 		$result = $this->writer(access: $access)->write(
@@ -191,14 +191,14 @@ class AssessmentBatchWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testJudgedDocumentsAreMarkedInScope(): void {
-		$pages = $this->createMock(originalClassName: PagesSeenInterface::class);
+		$pages = $this->createMock(PagesSeenInterface::class);
 		$pages->method('refusalFor')->willReturn([]);
-		$reviews = $this->createMock(originalClassName: DocumentRelevanceInterface::class);
+		$reviews = $this->createMock(DocumentRelevanceInterface::class);
 		$reviews->method('pages')->willReturn($pages);
 		$reviews->expects($this->once())->method('markInScopeWhereUnmarked')
 			->with('case-1', ['doc-1'], 'reviewer-1')
 			->willThrowException(new RefusedException(rule: 'review-unwritable', sentence: 'Cannot write.'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		$result = $this->writer(reviews: $reviews, logger: $logger)->write(
@@ -216,9 +216,9 @@ class AssessmentBatchWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnseenPageRefusesTheVerdict(): void {
-		$pages = $this->createMock(originalClassName: PagesSeenInterface::class);
+		$pages = $this->createMock(PagesSeenInterface::class);
 		$pages->method('refusalFor')->willReturn(['pagesSeen' => 'Page 3 not seen.']);
-		$reviews = $this->createMock(originalClassName: DocumentRelevanceInterface::class);
+		$reviews = $this->createMock(DocumentRelevanceInterface::class);
 		$reviews->method('pages')->willReturn($pages);
 
 		$result = $this->writer(reviews: $reviews)->write(

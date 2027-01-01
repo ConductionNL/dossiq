@@ -25,14 +25,15 @@ use OCA\Dossiq\Service\QuotaGate;
 use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler
- */
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\ExecutableContentCheck::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler::class)]
 class DossierUploadHandlerTest extends TestCase {
 
 	/**

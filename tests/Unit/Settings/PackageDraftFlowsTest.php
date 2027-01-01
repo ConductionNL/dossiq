@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
 use OCA\Dossiq\Service\Workflow\WorkflowJsonProperty;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use OCA\Dossiq\Service\WorkflowDefinitionService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -39,10 +40,10 @@ use Psr\Log\NullLogger;
  * names as its default, or a flow whose three lifecycle fields disagree, is a
  * draft somebody is offered.
  *
- * @coversNothing
  *
  * @spec openspec/specs/vth-workflow-templates/spec.md
  */
+#[CoversNothing]
 class PackageDraftFlowsTest extends TestCase {
 
 	/**

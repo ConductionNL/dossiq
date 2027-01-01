@@ -20,12 +20,13 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for DecisionTemplateEngine.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionTemplateEngine
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionTemplateEngine::class)]
 class DecisionTemplateEngineTest extends TestCase {
 
 	/**

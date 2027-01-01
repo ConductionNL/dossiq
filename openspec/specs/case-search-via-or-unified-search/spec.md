@@ -289,7 +289,7 @@ detail page SHALL link to that page, not to a case.
 #### Scenario: A bezwaar decision opens its own page
 @e2e exclude covered by tests/Unit/Settings/CaseSearchDeclarationsTest.php::testABezwaarDecisionOpensItsOwnPage (phpunit)
 
-- **GIVEN** a `bezwaarDecision` the handler may read
+- **GIVEN** a `objectionDecision` the handler may read
 - **WHEN** the handler searches its title
 - **THEN** the hit SHALL carry the url `/apps/dossiq/bezwaar-decisions/<uuid>`
 
@@ -399,6 +399,7 @@ Paging and sorting keys SHALL still be dropped, because they describe the
 page rather than the result.
 
 #### Scenario: The term reaches the job
+@e2e exclude covered by tests/vitest/selectAllScope.spec.js ('hands the job both the term and the case type, and no paging or sorting key') (vitest)
 
 - **GIVEN** a Cases list narrowed by a search term and a case type
 - **WHEN** the selection is widened to the whole result

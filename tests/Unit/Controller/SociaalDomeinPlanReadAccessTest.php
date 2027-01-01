@@ -38,16 +38,17 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Both plan reads check the case first.
- *
- * @covers \OCA\Dossiq\Controller\SociaalDomeinPlanController
- * @covers \OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess
- * @uses \OCA\Dossiq\Controller\Support\TranslatesRefusals
  */
+#[UsesTrait(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SociaalDomeinPlanController::class)]
+#[CoversClass(\OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess::class)]
 class SociaalDomeinPlanReadAccessTest extends TestCase {
 
 	/**
@@ -78,18 +79,18 @@ class SociaalDomeinPlanReadAccessTest extends TestCase {
 	private function controller(array $mayRead, bool $loggedIn = true): SociaalDomeinPlanController {
 		$user = null;
 		if ($loggedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('consulent');
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$plans = [
 			self::PLAN_ID => ['id' => self::PLAN_ID, 'caseId' => self::CASE_ID, 'preparedDate' => '2026-10-18'],
 			'plan-without-case' => ['id' => 'plan-without-case'],
 		];
-		$store = $this->createMock(originalClassName: SociaalDomeinStore::class);
+		$store = $this->createMock(SociaalDomeinStore::class);
 		$store->method('read')->willReturnCallback(
 			static fn (string $schema, string $id): ?array => ($plans[$id] ?? null)
 		);
@@ -100,34 +101,34 @@ class SociaalDomeinPlanReadAccessTest extends TestCase {
 			}
 		);
 
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsRead')->willReturnCallback(
 			static fn (string $caseId, IUser $user): bool => in_array(needle: $caseId, haystack: $mayRead, strict: true)
 		);
 		$guard->method('allowsHandle')->willReturn(false);
 
-		$goals = $this->createMock(originalClassName: CasePlanGoals::class);
+		$goals = $this->createMock(CasePlanGoals::class);
 		$goals->method('ofPlan')->willReturnCallback(
 			function (string $planId): array {
 				$this->reads[] = 'goals';
 				return [];
 			}
 		);
-		$interventions = $this->createMock(originalClassName: CasePlanInterventions::class);
+		$interventions = $this->createMock(CasePlanInterventions::class);
 		$interventions->method('ofPlan')->willReturn([]);
-		$review = $this->createMock(originalClassName: CasePlanReview::class);
+		$review = $this->createMock(CasePlanReview::class);
 		$review->method('isDue')->willReturn(false);
 
 		return new SociaalDomeinPlanController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			store: $store,
 			goals: $goals,
 			interventions: $interventions,
 			review: $review,
-			existence: $this->createMock(originalClassName: CrossDomainExistence::class),
+			existence: $this->createMock(CrossDomainExistence::class),
 			planAccess: new FamilyPlanAccess(store: $store, caseAccessGuard: $guard, userSession: $session),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end controller()
 

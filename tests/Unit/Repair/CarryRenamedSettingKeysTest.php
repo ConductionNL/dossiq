@@ -25,12 +25,11 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\CarryRenamedSettingKeys;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Repair\CarryRenamedSettingKeys
- */
+#[CoversClass(\OCA\Dossiq\Repair\CarryRenamedSettingKeys::class)]
 final class CarryRenamedSettingKeysTest extends TestCase {
 
 	/**
@@ -96,7 +95,7 @@ final class CarryRenamedSettingKeysTest extends TestCase {
 			'dwangsom_callback_secret' => 's3cret',
 			'ingebrekestelling_schema' => '40',
 		];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains(string: 'Carried 4'));
 
 		$this->step()->run($output);

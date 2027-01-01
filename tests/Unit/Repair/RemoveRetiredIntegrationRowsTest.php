@@ -104,13 +104,13 @@ class RemoveRetiredIntegrationRowsTest extends TestCase {
 				return true;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq'][$key] ?? $default)
 		);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->step = new RemoveRetiredIntegrationRows(
 			appConfig: $this->appConfig,
 			settingsService: $settings,
@@ -147,7 +147,7 @@ class RemoveRetiredIntegrationRowsTest extends TestCase {
 		];
 		$this->appConfig->expects($this->once())->method('deleteKey')
 			->with(Application::APP_ID, RemoveRetiredIntegrationRows::SCHEMA_KEY);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains(string: 'removed 2'));
 
 		$this->step->run(output: $output);
@@ -167,7 +167,7 @@ class RemoveRetiredIntegrationRowsTest extends TestCase {
 		$this->objects->refuse = ['row-a'];
 		$this->logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'row-a'));
 		$this->appConfig->expects($this->never())->method('deleteKey');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains(string: 'removed 1 old connection-status row(s), kept 1'));
 
 		$this->step->run(output: $output);
@@ -184,7 +184,7 @@ class RemoveRetiredIntegrationRowsTest extends TestCase {
 		$this->stored(schema: '');
 		$this->objects->rows = [['id' => 'not-ours']];
 		$this->appConfig->expects($this->never())->method('deleteKey');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->never())->method('info');
 
 		$this->step->run(output: $output);
@@ -203,7 +203,7 @@ class RemoveRetiredIntegrationRowsTest extends TestCase {
 		$this->appConfig->expects($this->once())->method('deleteKey')
 			->with(Application::APP_ID, RemoveRetiredIntegrationRows::SCHEMA_KEY);
 
-		$this->step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step->run(output: $this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [], actual: $this->objects->deleted);
 	}//end testASchemaThatIsGoneReadsAsEmpty()
@@ -214,13 +214,13 @@ class RemoveRetiredIntegrationRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterTheKeyStays(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('dossiq');
 		$step = new RemoveRetiredIntegrationRows(appConfig: $this->appConfig, settingsService: $settings, logger: $this->logger);
 		$this->stored(schema: '412');
 		$this->appConfig->expects($this->never())->method('deleteKey');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains(string: 'unavailable'));
 
 		$step->run(output: $output);

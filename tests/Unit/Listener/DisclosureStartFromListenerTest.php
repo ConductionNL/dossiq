@@ -17,10 +17,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
- * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordReaders
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
  */
 
 declare(strict_types=1);
@@ -37,20 +33,22 @@ use OCA\Dossiq\Disclosure\DisclosureSearchPlans;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Listener\DisclosureStartFromListener
- * @uses   \OCA\Dossiq\Disclosure\DisclosureSearchPlans
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
- * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Listener\DisclosureStartFromListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureSearchPlans::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DisclosureStartFromListenerTest extends TestCase {
 
 	use MakesCaseReviewerAccess;
@@ -83,11 +81,11 @@ class DisclosureStartFromListenerTest extends TestCase {
 		return new DisclosureStartFromListener(
 			plans: new DisclosureSearchPlans(
 				settingsService: $settings,
-				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				templates: $this->createMock(RecordTemplateReader::class),
 				access: $this->caseReviewerAccessOver(settings: $settings)
 			),
 			slugResolver: $slugs,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end listener()
 

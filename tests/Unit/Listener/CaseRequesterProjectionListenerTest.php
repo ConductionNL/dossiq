@@ -31,18 +31,19 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Dossiq\Listener\CaseRequesterProjectionListener
- * @covers \OCA\Dossiq\Service\People\RequesterProjection
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\TrustedRevealRead
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Listener\CaseRequesterProjectionListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\People\RequesterProjection::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TrustedRevealRead::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseRequesterProjectionListenerTest extends TestCase {
 
 	private const PERSON = 'uuid-person-1';
@@ -58,7 +59,7 @@ class CaseRequesterProjectionListenerTest extends TestCase {
 	 */
 	private function entity(array $payload): ObjectEntity {
 		$payload['@self'] = ['schema' => 'case'];
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($payload);
 
 		return $entity;
@@ -77,7 +78,7 @@ class CaseRequesterProjectionListenerTest extends TestCase {
 		$register->seed(schema: 'brpPerson', uuid: self::PERSON, row: ['citizenServiceNumber' => '999990627', 'name' => ['givenNames' => 'Stephan', 'surname' => 'Janssen']]);
 		$register->seed(schema: 'kvkCompany', uuid: self::COMPANY, row: ['kvkNumber' => '24157431', 'tradeName' => 'Visser Bouw B.V.']);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['case_schema' => 'case', 'register' => 'dossiq'][$key] ?? ''

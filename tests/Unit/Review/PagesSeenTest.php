@@ -26,22 +26,25 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Review\DocumentRelevance;
 use OCA\Dossiq\Review\PagesSeen;
 use OCA\Dossiq\Review\ReviewDepth;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Recording displayed pages, and the unseen required pages a verdict, decision or publication waits on.
  *
- * @covers \OCA\Dossiq\Review\PagesSeen
  *
  * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Listener\LinkMarkerListener
- * @uses \OCA\Dossiq\Listener\Support\ReadsEventObjects
- * @uses \OCA\Dossiq\Review\DocumentRelevance
- * @uses \OCA\Dossiq\Review\ReviewDepth
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\PagesSeen::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
+#[UsesTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewDepth::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PagesSeenTest extends TestCase {
 
 	/**
@@ -141,19 +144,19 @@ class PagesSeenTest extends TestCase {
 	public function testRecordingAppendsOncePerReviewerAndPage(): void {
 		$pagesSeen = $this->pagesSeen();
 
-		$saved = $pagesSeen->record(caseId: 'case-x', documentRef: 'doc-1', pages: [6, 7, 7, 0], pageCount: 9, userId: 'a');
+		$saved = $pagesSeen->record(caseId: 'case-x', documentRef: 'doc-1', view: ['pages' => [6, 7, 7, 0], 'pageCount' => 9, 'by' => 'a']);
 
 		$this->assertSame([6, 7], array_column($saved['pagesSeen'], 'page'));
 		$this->assertSame(9, $saved['pageCount']);
 		$this->assertSame(range(1, 9), $saved['pagesRequired']);
 		$this->assertSame([1, 2, 3, 4, 5, 8, 9], $pagesSeen->unseenPages(review: $saved));
 
-		$again = $pagesSeen->record(caseId: 'case-x', documentRef: 'doc-1', pages: [7], pageCount: 4, userId: 'b');
+		$again = $pagesSeen->record(caseId: 'case-x', documentRef: 'doc-1', view: ['pages' => [7], 'pageCount' => 4, 'by' => 'b']);
 		$this->assertSame(9, $again['pageCount']);
 		$this->assertSame([6, 7, 7], array_column($again['pagesSeen'], 'page'));
 
 		$this->expectException(RefusedException::class);
-		$pagesSeen->record(caseId: 'case-x', documentRef: 'doc-1', pages: [0], pageCount: null, userId: 'a');
+		$pagesSeen->record(caseId: 'case-x', documentRef: 'doc-1', view: ['pages' => [0], 'pageCount' => null, 'by' => 'a']);
 	}//end testRecordingAppendsOncePerReviewerAndPage()
 
 	/**
@@ -190,7 +193,7 @@ class PagesSeenTest extends TestCase {
 
 		$this->store->stale = $this->store->searchObjectsBySlug('dossiq', 'documentReview', ['case' => 'case-x']);
 		$reviews->mark(caseId: 'case-x', documentRef: 'doc-1', relevance: 'out-of-scope', userId: 'a');
-		$pagesSeen->record(caseId: 'case-x', documentRef: 'doc-1', pages: [7], pageCount: null, userId: 'a');
+		$pagesSeen->record(caseId: 'case-x', documentRef: 'doc-1', view: ['pages' => [7], 'pageCount' => null, 'by' => 'a']);
 		$this->store->stale = null;
 
 		$row = $this->store->row(schema: 'documentReview', uuid: 'r-1');
@@ -214,7 +217,7 @@ class PagesSeenTest extends TestCase {
 			$this->assertSame(409, $e->getStatus());
 		}
 
-		$pagesSeen->record(caseId: 'case-x', documentRef: 'doc-1', pages: [7], pageCount: null, userId: 'a');
+		$pagesSeen->record(caseId: 'case-x', documentRef: 'doc-1', view: ['pages' => [7], 'pageCount' => null, 'by' => 'a']);
 		$pagesSeen->assertAllSeen(caseId: 'case-x');
 		$this->assertSame([], $pagesSeen->unseenInCase(caseId: 'case-x'));
 	}//end testTheDecisionWaitsForTheLastPage()
@@ -239,7 +242,7 @@ class PagesSeenTest extends TestCase {
 			$this->assertSame('review-pages-unseen', $e->getRule());
 		}
 
-		$pagesSeen->record(caseId: 'case-x', documentRef: 'doc-1', pages: [7], pageCount: null, userId: 'a');
+		$pagesSeen->record(caseId: 'case-x', documentRef: 'doc-1', view: ['pages' => [7], 'pageCount' => null, 'by' => 'a']);
 		$pagesSeen->assertAllSeen(caseId: 'case-x');
 		$this->assertCount($before, $this->store->all('documentReview'));
 	}//end testTheDecisionWaitsForPagesOnReviewsTheCallerCannotRead()

@@ -434,7 +434,7 @@ class ZuiddrechtRegulierV4V5CompleteTest extends TestCase {
 
 		$order = array_keys($changes);
 		$this->assertLessThan(
-			expected: array_search('zaaktype-omgevingsvergunning-regulier-v4-gepubliceerd', $order, true),
+			array_search('zaaktype-omgevingsvergunning-regulier-v4-gepubliceerd', $order, true),
 			actual: array_search('zaaktype-omgevingsvergunning-regulier-v4-variant-met-welstand', $order, true)
 		);
 		$this->assertTrue(condition: $this->effective(key: 'zaaktype-omgevingsvergunning-regulier')['isDraft']);

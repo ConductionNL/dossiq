@@ -42,14 +42,14 @@ final class DecisionAssemblyTest extends TestCase {
 	 * @return void
 	 */
 	public function testInvalidDataIs422AndAFailureALogged500(): void {
-		$decisions = $this->createMock(originalClassName: AssessedDecisionInterface::class);
+		$decisions = $this->createMock(AssessedDecisionInterface::class);
 		$decisions->method('assembleDecision')->willReturnOnConsecutiveCalls(
 			$this->throwException(exception: new InvalidArgumentException('no outcome')),
 			$this->throwException(exception: new RuntimeException('store down'))
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
-		$assembly = new DecisionAssembly(decisionService: $decisions, l10n: $this->createMock(originalClassName: IL10N::class), logger: $logger);
+		$assembly = new DecisionAssembly(decisionService: $decisions, l10n: $this->createMock(IL10N::class), logger: $logger);
 
 		$invalid = $assembly->assemble(id: 'c-1', choice: ['decisionData' => [], 'letter' => '']);
 		$failed = $assembly->assemble(id: 'c-1', choice: ['decisionData' => [], 'letter' => '']);

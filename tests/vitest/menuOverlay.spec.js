@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -114,6 +114,11 @@ describe('withProfileOverlay', () => {
 		const file = withProfileOverlay(simpleFile, { menu: [{ id: removed }] })
 		expect(file.removals).not.toContain(removed)
 		expect(simpleFile.removals).toContain(removed)
+	})
+
+	it('keeps an integrations section id the overlay brings back as a menu entry', () => {
+		const file = withProfileOverlay({ integrationsSection: ['calendar'] }, { menu: [{ id: 'calendar' }] })
+		expect(file.integrationsSection).toEqual(['calendar'])
 	})
 
 	it('merges nav and relocations key by key', () => {

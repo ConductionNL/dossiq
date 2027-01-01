@@ -44,14 +44,16 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of CaseDestructionService.
  *
- * @covers \OCA\Dossiq\Service\Recycle\CaseDestructionService
- * @uses \OCA\Dossiq\Service\Recycle\CasePurge
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\CaseDestructionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\CasePurge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 class CaseDestructionServiceEdgesTest extends TestCase {
 
 	private const SCOPE_SERVICE = 'OCA\\OpenRegister\\Service\\Deletion\\DestructionScopeService';
@@ -127,13 +129,13 @@ class CaseDestructionServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->recycle = $this->createMock(originalClassName: CaseRecycleService::class);
-		$this->clocks = $this->createMock(originalClassName: RetentionClocks::class);
-		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->recycle = $this->createMock(CaseRecycleService::class);
+		$this->clocks = $this->createMock(RetentionClocks::class);
+		$this->caseTypes = $this->createMock(CaseTypeResolver::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->recycle->method('window')->willReturn(['lapsed' => true]);
 		$this->clocks->method('clocksFor')->willReturn(['disagree' => false]);
@@ -218,7 +220,7 @@ class CaseDestructionServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	private function signedIn(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
 		$user->method('getDisplayName')->willReturn('Behandelaar');
 		$this->userSession->method('getUser')->willReturn($user);
@@ -387,7 +389,7 @@ class CaseDestructionServiceEdgesTest extends TestCase {
 		$this->groupManager->method('isAdmin')->willReturn(true);
 		$this->recycle->method('findDeleted')->willReturn(new \stdClass());
 		$this->caseTypes->expects($this->never())->method('effectiveCaseType');
-		$this->clocks = $this->createMock(originalClassName: RetentionClocks::class);
+		$this->clocks = $this->createMock(RetentionClocks::class);
 		$this->clocks->expects($this->once())->method('clocksFor')->with(case: [])->willReturn(['disagree' => false]);
 
 		$this->assertSame('', $this->service()->preview(caseId: 'case-9')['destroyingRole']);
@@ -441,7 +443,7 @@ class CaseDestructionServiceEdgesTest extends TestCase {
 			}
 		};
 		$this->openRegisterClasses[self::RECORDER] = $recorder;
-		$audit = $this->createMock(originalClassName: AuditTrailMapper::class);
+		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->expects($this->never())->method('recordObjectEvent');
 		$this->openRegisterClasses[CaseRecycleService::AUDIT_MAPPER] = $audit;
 
@@ -482,7 +484,7 @@ class CaseDestructionServiceEdgesTest extends TestCase {
 				throw new RuntimeException('recorder down');
 			}
 		};
-		$audit = $this->createMock(originalClassName: AuditTrailMapper::class);
+		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->expects($this->once())->method('recordObjectEvent')->willThrowException(new RuntimeException('db locked'));
 		$this->openRegisterClasses[CaseRecycleService::AUDIT_MAPPER] = $audit;
 		$this->logger->expects($this->once())->method('warning')->with('Dossiq: OpenRegister could not record the destruction: recorder down');

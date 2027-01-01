@@ -28,14 +28,16 @@ use OCA\Dossiq\Service\Support\TrustedRevealRead;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for PersonReachability at its edges.
  *
- * @covers \OCA\Dossiq\Service\People\PersonReachability
- * @uses \OCA\Dossiq\Service\Support\TrustedRevealRead
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\People\PersonReachability::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TrustedRevealRead::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PersonReachabilityEdgeTest extends TestCase {
 
 	/**

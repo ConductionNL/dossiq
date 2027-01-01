@@ -38,13 +38,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The store paths of tenant billing.
  *
- * @covers \OCA\Dossiq\Service\TenantBillingService
- * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantBillingService::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class TenantBillingServiceStoreTest extends TestCase {
 
 	/**
@@ -224,7 +226,8 @@ class TenantBillingServiceStoreTest extends TestCase {
 	public function testAnEmittedEventIsWrittenUnbilled(): void {
 		$store = $this->store();
 
-		$saved = $this->service(objectService: $store)->emitEvent('t-1', 'storage_increment', 3.0, 0.25, 'USD');
+		$amount = ['quantity' => 3.0, 'unitPrice' => 0.25, 'currency' => 'USD'];
+		$saved  = $this->service(objectService: $store)->emitEvent('t-1', 'storage_increment', $amount);
 
 		self::assertSame('ev-new', $saved['id']);
 		$object = $store->saved[0]['object'];
@@ -236,6 +239,24 @@ class TenantBillingServiceStoreTest extends TestCase {
 		self::assertSame('dossiq', $store->saved[0]['options']->target->register);
 		self::assertSame('tenantBillingEvent', $store->saved[0]['options']->target->schema);
 	}//end testAnEmittedEventIsWrittenUnbilled()
+
+	/**
+	 * A case-created event is one unit, in euro, unbilled, priced by the caller.
+	 *
+	 * @return void
+	 */
+	public function testACaseCreatedEventIsOneEuroUnitWithNoInvoice(): void {
+		$store = $this->store();
+
+		$this->service(objectService: $store)->emitEvent('t-1', 'case_created', ['unitPrice' => 4.5]);
+
+		$object = $store->saved[0]['object'];
+		self::assertSame(
+			['tenantRef' => 't-1', 'eventType' => 'case_created', 'quantity' => 1.0, 'unitPrice' => 4.5, 'currency' => 'EUR', 'invoiceRef' => null],
+			array_diff_key($object, ['occurredAt' => true])
+		);
+		self::assertNotFalse(\DateTimeImmutable::createFromFormat(DATE_ATOM, $object['occurredAt']));
+	}//end testACaseCreatedEventIsOneEuroUnitWithNoInvoice()
 
 	/**
 	 * A refused event write is logged and answers null.

@@ -53,34 +53,35 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The order of the engine's checks and writes.
  *
- * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
- * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
- * @covers \OCA\Dossiq\Service\Transitions\FreeFormMove
- * @covers \OCA\Dossiq\Service\Transitions\CaseStatusPanel
- * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
- * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
- * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
- * @uses \OCA\Dossiq\Service\Transitions\CaseMoveLedger
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
- * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
- * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
- * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
- * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
- * @uses \OCA\Dossiq\Lifecycle\EdgeJudgement
- * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Transitions\ActingUser
- * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\MoveOutcome::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\FreeFormMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusPanel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionAsk::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionStep::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseMoveLedger::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseEdgeGuard::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveAftermath::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveNotes::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveStamp::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\EdgeJudgement::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActingUser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionLabel::class)]
 class StatusTransitionServiceOrderTest extends TestCase {
 
 	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
@@ -512,7 +513,7 @@ class StatusTransitionServiceOrderTest extends TestCase {
 		$labelled = ['label' => ['nl' => 'Besluiten', 'en' => 'Decide']] + self::TRANSITION;
 		$this->world['transition'] = $labelled;
 		$this->world['template'] = ['transitions' => [$labelled]];
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('en');
 
 		$this->engine(labels: new TransitionLabel(reader: new TranslatedText(l10n: $l10n)))->execute('case-1', 't1', 'Klaar.', 'jan', 'rt-1');

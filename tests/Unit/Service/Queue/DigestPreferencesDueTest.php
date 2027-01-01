@@ -54,10 +54,10 @@ class DigestPreferencesDueTest extends TestCase {
 	 * @return DigestPreferences The preferences under test.
 	 */
 	private function build(bool $enabled, int $hour, string $lastSent): DigestPreferences {
-		$routing = $this->createMock(originalClassName: NotificationRouting::class);
+		$routing = $this->createMock(NotificationRouting::class);
 		$routing->method('digestEnabledFor')->willReturn(null);
 
-		$this->userConfig = $this->createMock(originalClassName: IUserConfig::class);
+		$this->userConfig = $this->createMock(IUserConfig::class);
 		$this->userConfig->method('getValueBool')->willReturn($enabled);
 		$this->userConfig->method('getValueInt')->willReturn($hour);
 		$this->userConfig->method('getValueString')

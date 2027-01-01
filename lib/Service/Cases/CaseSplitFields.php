@@ -116,17 +116,8 @@ final class CaseSplitFields {
 
 		$codec = new CaseRelationCodec();
 		$property = (string)$codec->typedProperty(natureRelationship: CaseSplitPlan::RELATION);
-		$links = $codec->withTypedLink(
-			links: $codec->typedLinks(case: $case),
-			natureRelationship: CaseSplitPlan::RELATION,
-			targetId: $newId
-		);
-		$relations = array_values(
-			array_filter(
-				$codec->decode(case: $case),
-				static fn (array $entry): bool => ($entry['caseId'] !== $newId || $entry['aardRelatie'] !== CaseSplitPlan::RELATION)
-			)
-		);
+		$links = $this->linksWith(case: $case, newId: $newId);
+		$relations = $this->relationsWithout(case: $case, newId: $newId);
 		$relations[] = $codec->buildEntry(caseId: $newId, natureRelationship: CaseSplitPlan::RELATION, notes: 'Split into this case by ' . $actor);
 
 		return [
@@ -134,6 +125,41 @@ final class CaseSplitFields {
 			'relatedCases' => (string)json_encode($relations),
 		];
 	}//end linkToSecondCase()
+
+	/**
+	 * The original's typed follow-up links with the second case added.
+	 *
+	 * @param array<string, mixed> $case  The original as it was read.
+	 * @param string               $newId The second case.
+	 *
+	 * @return array<string, mixed> The typed links by property.
+	 */
+	private function linksWith(array $case, string $newId): array {
+		$codec = new CaseRelationCodec();
+
+		return $codec->withTypedLink(
+			links: $codec->typedLinks(case: $case),
+			natureRelationship: CaseSplitPlan::RELATION,
+			targetId: $newId
+		);
+	}//end linksWith()
+
+	/**
+	 * The original's related-case entries, without an earlier split link to the second case.
+	 *
+	 * @param array<string, mixed> $case  The original as it was read.
+	 * @param string               $newId The second case.
+	 *
+	 * @return array<int, array<string, mixed>> The entries.
+	 */
+	private function relationsWithout(array $case, string $newId): array {
+		return array_values(
+			array_filter(
+				(new CaseRelationCodec())->decode(case: $case),
+				static fn (array $entry): bool => ($entry['caseId'] !== $newId || $entry['aardRelatie'] !== CaseSplitPlan::RELATION)
+			)
+		);
+	}//end relationsWithout()
 
 	/**
 	 * The original's earlier moved items followed by these, stamped now.

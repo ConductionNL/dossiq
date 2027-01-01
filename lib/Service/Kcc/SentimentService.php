@@ -232,34 +232,36 @@ class SentimentService {
 	 * @param string $text The transcript text.
 	 *
 	 * @return float Score in [-1.0, 1.0].
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T09
 	 */
 	private function scorePolarity(string $text): float {
-		$lower = mb_strtolower($text);
-		$tokens = preg_split('/[^a-zA-Zàáäâèéëêìíïîòóöôùúüû]+/u', $lower);
+		$tokens = preg_split('/[^a-zA-Zàáäâèéëêìíïîòóöôùúüû]+/u', mb_strtolower($text));
 		if ($tokens === false) {
 			$tokens = [];
 		}
 
 		$score = 0.0;
 		foreach ($tokens as $token) {
-			if (isset(self::NEGATIVE_WEIGHTS[$token]) === true) {
-				$score += self::NEGATIVE_WEIGHTS[$token];
-			} elseif (isset(self::POSITIVE_WEIGHTS[$token]) === true) {
-				$score += self::POSITIVE_WEIGHTS[$token];
-			}
+			$score += $this->weightOf(token: $token);
 		}
 
 		// Clamp to [-1, 1] for predictable consumer behaviour.
-		if ($score > 1.0) {
-			return 1.0;
-		}
-
-		if ($score < -1.0) {
-			return -1.0;
-		}
-
-		return $score;
+		return max(-1.0, min(1.0, $score));
 	}//end scorePolarity()
+
+	/**
+	 * The polarity weight of one token: negative first, then positive, else none.
+	 *
+	 * @param string $token A lower-cased word.
+	 *
+	 * @return float The weight.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T09
+	 */
+	private function weightOf(string $token): float {
+		return (float)(self::NEGATIVE_WEIGHTS[$token] ?? (self::POSITIVE_WEIGHTS[$token] ?? 0.0));
+	}//end weightOf()
 
 	/**
 	 * Map a polarity score to a Dutch sentiment label.

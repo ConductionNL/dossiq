@@ -134,7 +134,7 @@ class DocumentRecordStoreTest extends TestCase {
 			}
 		};
 
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 		$this->settings->method('getObjectService')->willReturn($this->objects);
 		$this->settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
@@ -258,10 +258,10 @@ class DocumentRecordStoreTest extends TestCase {
 			/** @var File The file addFile answers. */
 			public File $file;
 		};
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getId')->willReturn(4711);
 		$fileService->file = $file;
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getFileService')->willReturn($fileService);
 		$settings->method('getConfigValue')->willReturn('dossiq');
 		$store = new DocumentRecordStore(settingsService: $settings);
@@ -270,7 +270,7 @@ class DocumentRecordStoreTest extends TestCase {
 		$this->assertSame(expected: 'case-1', actual: $fileService->added[0]['object']);
 		$this->assertSame(expected: 'dossiq', actual: $fileService->added[0]['register']);
 
-		$without = $this->createMock(originalClassName: SettingsService::class);
+		$without = $this->createMock(SettingsService::class);
 		$without->method('getFileService')->willReturn(null);
 		$this->expectException(exception: RuntimeException::class);
 		(new DocumentRecordStore(settingsService: $without))->storeFileOnObject(objectId: 'case-1', fileName: 'a.pdf', content: 'PDF');
@@ -280,7 +280,7 @@ class DocumentRecordStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStoreRefusesToWorkWithoutOpenRegister(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$store = new DocumentRecordStore(settingsService: $settings);
 
@@ -360,7 +360,7 @@ class DocumentRecordStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfiguredSchemaIsRefused(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($key === 'register' ? 'dossiq' : '')
@@ -400,7 +400,7 @@ class DocumentRecordStoreTest extends TestCase {
 				};
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
@@ -438,7 +438,7 @@ class DocumentRecordStoreTest extends TestCase {
 				return ['fileId' => 9];
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getFileService')->willReturn($fileService);
 		$settings->method('getConfigValue')->willReturn('dossiq');
 		$store = new DocumentRecordStore(settingsService: $settings);

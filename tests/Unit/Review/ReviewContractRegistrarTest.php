@@ -41,14 +41,15 @@ use OCA\Dossiq\Review\ReviewWrites;
 use OCA\Dossiq\Review\StoppingRules;
 use OCA\Dossiq\Review\TriageRules;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Review\ReviewContractRegistrar
- * @covers \OCA\Dossiq\Review\ReviewPlanContractRegistrar
  *
  * @spec exclude Composition root wiring, no functional requirement.
  */
+#[CoversClass(\OCA\Dossiq\Review\ReviewContractRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewPlanContractRegistrar::class)]
 class ReviewContractRegistrarTest extends TestCase {
 
 	/**
@@ -77,7 +78,7 @@ class ReviewContractRegistrarTest extends TestCase {
 	 */
 	public function testRegistersEachContractAliasOnce(): void {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->exactly(count: count(value: self::EXPECTED)))
 			->method(constraint: 'registerServiceAlias')
 			->willReturnCallback(
@@ -101,7 +102,7 @@ class ReviewContractRegistrarTest extends TestCase {
 	 */
 	public function testThePlanRegistrarBindsItsSix(): void {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->exactly(count: 6))
 			->method(constraint: 'registerServiceAlias')
 			->willReturnCallback(

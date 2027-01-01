@@ -28,14 +28,13 @@ use OCA\Dossiq\Portal\PortalMessageBoxRecipient;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Portal\PortalMessageBoxRecipient
- */
+#[CoversClass(\OCA\Dossiq\Portal\PortalMessageBoxRecipient::class)]
 class PortalMessageBoxRecipientFailuresTest extends TestCase {
 
 	/**
@@ -47,7 +46,7 @@ class PortalMessageBoxRecipientFailuresTest extends TestCase {
 	 * @return PortalMessageBoxRecipient
 	 */
 	private function service(ObjectServiceInterface $objects, LoggerInterface $logger): PortalMessageBoxRecipient {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => [
 			'register' => 'dossiq',
@@ -63,11 +62,11 @@ class PortalMessageBoxRecipientFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadNamesNobody(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
 		$objects->method('find')->willThrowException(new RuntimeException('999993653 not readable'));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: the message box recipient could not be read',
 			['exception' => RuntimeException::class]
@@ -86,10 +85,10 @@ class PortalMessageBoxRecipientFailuresTest extends TestCase {
 			'msg-letter' => ['direction' => 'handler_to_citizen', 'caseId' => 'case-1', 'recipientRef' => 'subject-a'],
 			'case-1' => ['initiatorType' => 'person', 'initiatorSourceId' => '000000000', 'portalSubject' => 'subject-a'],
 		];
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
 		$objects->method('find')->willReturnCallback(function ($id) use ($rows) {
-			$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+			$entity = $this->createMock(ObjectEntityInterface::class);
 			$entity->method('jsonSerialize')->willReturn($rows[$id]);
 			return $entity;
 		});

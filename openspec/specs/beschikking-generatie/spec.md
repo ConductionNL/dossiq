@@ -26,6 +26,8 @@ The system SHALL compose a conceptbeschikking from a template (Docudesk) and the
 
 #### Scenario: Missing required fields are marked and block progression
 
+@e2e exclude covered in part by tests/Unit/Service/BeschikkingServiceTest.php::testAFieldTheHandlerMustStillFillIsMarkedRequired (phpunit): a beschikking composed without its motivering or its addressee name comes back with `motivering_required` and `geadresseerde_required` set, and one with both comes back without them. Spec drift, not built: the flags are `motivering_required` and `geadresseerde_required`, not a `_required` mark on the field, and no code refuses a move past `ontwerp` or answers a PATCH to `akkoord` with HTTP 400 for them
+
 - **GIVEN** a required field in the template cannot be filled from zaak data (e.g., motivering must be entered by hand)
 - **WHEN** the conceptbeschikking is displayed
 - **THEN** the missing field SHALL be visually marked as `_required: true` in the composed beschikking
@@ -55,6 +57,7 @@ Before a beschikking can transition from `ontwerp` to `akkoord-mandaat`, the sys
 @e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testMandaatRejectedWhenOverLimit (phpunit)
 
 #### Scenario: Authorized mandaatlevel is accepted and recorded
+@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/DecisionDocumentTest.php::testABeschikkingIsApprovedUnderMandateOrNotAtAll (phpunit): the mandate is checked through the decision type's act, the state becomes `approved-mandate` and the act and allocation are recorded; the actor, the timestamp and the log entry are not asserted there
 
 - **GIVEN** an afdelingsmanager with valid mandaat
 - **WHEN** the handler submits PATCH `/api/beschikkingen/{id}/akkoord` with `akkoordDoor: afdelingsmanager-wmo-15`
@@ -70,6 +73,7 @@ Signing of a beschikking SHALL occur via an eIDAS-qualified Trust Service Provid
 **Feature tier**: V1
 
 #### Scenario: Valid signature is recorded and beschikking transitions to ondertekend
+@e2e exclude covered in part by tests/Unit/Service/BeschikkingServiceTest.php::testFilinqsSignedRequestSignsTheDecisionWithItsDocument (phpunit): a concluded signing request moves the decision to `signed`, links the signed document and records the signature; the TSP certificate fields and the log entry's evidence are not asserted
 
 - **GIVEN** the beschikking has status `akkoord-mandaat` and the handler initiates signing
 - **WHEN** the TSP flow is invoked via OpenConnector
@@ -81,6 +85,7 @@ Signing of a beschikking SHALL occur via an eIDAS-qualified Trust Service Provid
 - **AND** a `StateMachineLog` entry SHALL be created with `bewijsMateriaal.soort: tsp-handtekening-rapport`
 
 #### Scenario: Invalid signature blocks transition
+@e2e exclude covered in part by tests/Unit/Service/BeschikkingServiceTest.php::testARequestThatEndsUnsignedIsShownAsNotConcluded (phpunit): an expired, declined or cancelled request leaves the decision at `approved-mandate` with no signature and a new request can be asked; the warning to the handler is not asserted
 
 - **GIVEN** the TSP returns an invalid or expired certificate
 - **WHEN** the system processes the TSP response
@@ -88,36 +93,27 @@ Signing of a beschikking SHALL occur via an eIDAS-qualified Trust Service Provid
 - **AND** the error SHALL be logged with a warning to the handler
 - **AND** the handler SHALL be prompted to retry
 
-### Requirement: Berichtenbox-aanlevering met kanaalkeuze burger/bedrijf (REQ-BES-004)
+### Requirement: A sent beschikking records what the delivery transport answered (REQ-BES-004)
 
-Delivery of a signed beschikking to the addressee SHALL occur via the correct Berichtenbox channel: MijnOverheid for burgers (BSN), eHerkenning OIN for businesses, or print-post as fallback.
+Dossiq holds no delivery code. When the handler sends a signed beschikking, the delivery transport (Integriq) chooses the channel, takes the beschikking and answers with the channel, a message id and the time it sent. Dossiq SHALL store that answer on the decision and SHALL NOT pick MijnOverheid, eHerkenning or print-post itself. When no transport can deliver the beschikking, the send SHALL be refused and the decision SHALL stay signed.
 
 **Feature tier**: V1
 
-#### Scenario: Burger with MijnOverheid is delivered via MijnOverheid
+#### Scenario: A sent decision records what the transport answered
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentSendingTest.php::testASentBeschikkingIsStoredWithItsTermAndStartsTheClock (phpunit): a service rule with no rendered surface; the test asserts the decision is stored as `sent` with the channel, message id and time sent that the transport answered
 
-- **GIVEN** the addressee is a burger with BSN and MijnOverheid Berichtenbox activated
-- **WHEN** the handler initiates delivery via PATCH `/api/beschikkingen/{id}/verzend`
-- **THEN** OpenConnector SHALL submit the beschikking to the MijnOverheid API
-- **AND** `verzending.berichtId` SHALL be recorded from the MijnOverheid response
-- **AND** `verzending.verzondenOp` SHALL be set to the current timestamp
-- **AND** the state SHALL transition to `verzonden`
+- **GIVEN** a signed beschikking and a delivery transport that takes it
+- **WHEN** the handler sends it
+- **THEN** the decision SHALL be stored as `sent` with the channel, the message id and the time sent that the transport answered
+- **AND** the objection term and its reminder SHALL be set from the day of sending
 
-#### Scenario: Bedrijf with OIN is delivered via eHerkenning
+#### Scenario: A decision no transport takes asks for an address
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentSendingTest.php::testABeschikkingNoTransportTookIsNotSavedAndStartsNoClock and tests/Unit/Service/DecisionDocument/DecisionDocumentSendRecorderTest.php::testNoChannelAsksForAnAddress (phpunit): a service rule with no rendered surface; the tests assert nothing is saved and no term starts, and that the refusal is `beschikking-no-address` with a sentence asking for an address
 
-- **GIVEN** the addressee is a bedrijf with OIN
-- **WHEN** delivery is initiated
-- **THEN** OpenConnector SHALL submit the beschikking to the eHerkenning OIN Berichtenbox endpoint
-- **AND** `verzending.berichtId` and `verzending.verzondenOp` SHALL be recorded
-
-#### Scenario: No Berichtenbox → print-post fallback
-
-- **GIVEN** the addressee has no Berichtenbox activated
-- **WHEN** delivery is initiated
-- **THEN** the system SHALL detect the absence and mark the beschikking for print-post
-- **AND** a print-job SHALL be created for the postkamer
-- **AND** `verzending.kanaal` SHALL be set to `print-post`
-- **AND** the state SHALL transition to `verzonden`
+- **GIVEN** a signed beschikking that no transport can deliver
+- **WHEN** the handler sends it
+- **THEN** the send SHALL be refused with `beschikking-no-address`
+- **AND** the decision SHALL stay `signed`, with no objection term started
 
 ### Requirement: State-machine voor beschikkingsstatus (REQ-BES-005)
 
@@ -176,6 +172,8 @@ After the bezwaar term expires (or bezwaar is denied/withdrawn), the beschikking
 **Feature tier**: V1
 
 #### Scenario: Beschikking is archived after bezwaar-term expiry
+
+@e2e exclude covered in part by tests/Unit/Service/Term/RemedyExpiryActsTest.php::testADeclaredArchiveArchivesTheDecision and tests/Unit/Service/DecisionDocument/DecisionDocumentArchiveTest.php::testAnArchivedBeschikkingCarriesTheArchivesAnswer (phpunit): when the remedy term runs out the declared `archiveDecision` act archives the decision, and archiving ingests it with TMLO-1.2 metadata, records the archive id, the destruction date and the archive time, and moves the status to archived. Not asserted: the daily batch itself and the comparison of the term end date with the run date, which the term capability owns; the state is `archived` in code, `gearchiveerd` in the spec
 
 - **GIVEN** a beschikking with `bezwaarTermijnEindDatum: 2026-05-14` and no bezwaar received
 - **WHEN** a daily batch job runs on 2026-05-15
@@ -264,6 +262,7 @@ The system SHALL provide an exportable audit-proof package containing all state 
 **Feature tier**: V1
 
 #### Scenario: Audit-pakket is exported with all evidence
+@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/AuditPacketBuilderTest.php::testThePacketCarriesFiveEntriesWithTheReportLogsAndManifest and tests/Unit/Controller/BeschikkingControllerContractTest.php::testAuditPakketExportsThePacketForTheIdInThePath (phpunit): the ZIP holds the decision, the state-machine log, the validation report, a manifest and a SHA-256 signature entry, and the route exports the id from the path; the archived PDF, the mandaat regeling, delivery proofs and a real PKCS#7 signature are not in the packet, and the zip content-type and download headers are not testable because symfony/http-foundation is absent from the unit-test vendor tree
 
 - **GIVEN** a request to export an audit-pakket for a beschikking
 - **WHEN** the handler calls `GET /api/beschikkingen/{id}/audit-pakket` (download-endpoint)
@@ -279,6 +278,7 @@ The system SHALL provide an exportable audit-proof package containing all state 
 - **AND** the response SHALL include `Content-Type: application/zip` with appropriate download headers
 
 #### Scenario: eIDAS-signature is verifiable in audit-pakket
+@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/AuditPacketBuilderTest.php::testWithoutASignatureTheReportIsEmpty (phpunit): the packet carries the validation report id and says no report is available; verifying the certificate chain against the Trust List needs a TSP and is not tested here
 
 - **GIVEN** an audit-pakket for a beschikking
 - **WHEN** the TSP validatierapport and the signed PDF are verified
@@ -292,6 +292,7 @@ Beschikking templates in Docudesk SHALL be versioned with an effective date (`in
 **Feature tier**: V1
 
 #### Scenario: Correct template version is selected based on known date
+@e2e exclude covered in part by tests/Unit/Service/BeschikkingServiceTest.php::testComposeAsksForTheTemplateVersionInForceOnTheDayOfComposing and ::testComposeStoresTheResolvedTemplateVersion, and tests/Unit/Service/DecisionDocument/FilinqTemplateEngineAdapterTest.php::testResolveVersionAsksFilinqForTheVersionInForceAtTheEndOfTheDate (phpunit): composing asks for the version in force on the day of composing, filinq answers from its version chain, and the answer is stored on the beschikking. Not tested: the choice between version 3 and 4 by `ingangsdatum`, which filinq owns
 
 - **GIVEN** template `tpl-wmo-toekenning-huishoudelijke-hulp` has:
   - version 3 with `ingangsdatum: 2025-01-01`
@@ -300,6 +301,7 @@ Beschikking templates in Docudesk SHALL be versioned with an effective date (`in
 - **THEN** version 4 SHALL be used (since 2026-04-01 ≥ 2026-01-01)
 
 #### Scenario: Old beschikking re-issued uses original template version
+@e2e exclude spec drift, no test can hold: `BeschikkingService::compose` always asks for the version in force on today's date; it has no `bekendmakingDatum` input, and a correction is composed as a new numbered beschikking, so a re-issue does not use the original template version. The spec needs a decision: let compose take the original bekendmakingsdatum, or drop the scenario
 
 - **GIVEN** a beschikking from 2025 is re-issued (corrected copy)
 - **WHEN** the composition occurs with the original `bekendmakingDatum: 2025-06-15`

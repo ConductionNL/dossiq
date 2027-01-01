@@ -40,16 +40,17 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Controller\CaseSharingController
- * @covers \OCA\Dossiq\Controller\CaseFederationController
- * @covers \OCA\Dossiq\Service\CaseTransferService
- * @covers \OCA\Dossiq\Service\CaseTransfer\TransferStore
- * @uses \OCA\Dossiq\Controller\Support\FederatedTokenCalls
- */
+#[UsesClass(\OCA\Dossiq\Controller\Support\FederatedTokenCalls::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseSharingController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseFederationController::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseTransferService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseTransfer\TransferStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CustodyMove::class)]
 class CaseTransferActingUserTest extends TestCase {
 	use MakesRecordedCaseTransfers;
 
@@ -280,8 +281,8 @@ class CaseTransferActingUserTest extends TestCase {
 			userSession: $this->session(uid: null),
 			tokens: new FederatedTokenCalls(
 				caseTransferService: $this->recordedTransferService(behaviour: $behaviour + ['find' => ['t-1' => self::PENDING]]),
-				throttler: $this->createMock(originalClassName: IThrottler::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				throttler: $this->createMock(IThrottler::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 		);
 	}//end federation()

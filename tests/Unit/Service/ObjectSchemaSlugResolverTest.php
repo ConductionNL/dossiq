@@ -24,12 +24,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Turning the schema value of an OpenRegister payload into a slug.
  *
- * @covers \OCA\Dossiq\Service\ObjectSchemaSlugResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\ObjectSchemaSlugResolver::class)]
 class ObjectSchemaSlugResolverTest extends TestCase {
 
 	/**
@@ -52,8 +53,8 @@ class ObjectSchemaSlugResolverTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**

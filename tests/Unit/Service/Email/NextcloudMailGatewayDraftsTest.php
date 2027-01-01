@@ -40,22 +40,24 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../../Support/Mail/LocalMessage.php';
 
 /**
  * Drafts and connected messages through the Mail gateway.
  *
- * @covers \OCA\Dossiq\Service\Email\NextcloudMailGateway
- * @uses \OCA\Dossiq\Service\Email\MailServices
- * @uses \OCA\Dossiq\Service\Email\MailEntityValues
- * @covers \OCA\Dossiq\Service\Email\MailMessageCalls
- * @uses \OCA\Dossiq\Service\Email\MailSenderChecks
- * @uses \OCA\Dossiq\Service\Email\MailOutboxDelivery
- * @uses \OCA\Dossiq\Service\Email\ThreadingLookup
- * @covers \OCA\Dossiq\Service\Email\MailDraftHandoff
- * @uses \OCA\Dossiq\Service\Email\ConnectedMessageReader
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\NextcloudMailGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailServices::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailEntityValues::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\MailMessageCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailSenderChecks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailOutboxDelivery::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\ThreadingLookup::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\MailDraftHandoff::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\ConnectedMessageReader::class)]
 class NextcloudMailGatewayDraftsTest extends TestCase {
 
 	/**

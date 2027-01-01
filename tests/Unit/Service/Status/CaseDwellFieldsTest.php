@@ -35,14 +35,16 @@ use OCA\Dossiq\Service\Status\StatusDwellService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Status\StatusDwellService
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  *
  * @spec openspec/specs/doorlooptijd-dashboard/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Status\StatusDwellService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
 class CaseDwellFieldsTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -200,6 +202,27 @@ class CaseDwellFieldsTest extends TestCase {
 			),
 		);
 	}//end testTheTotalsFoldInTheStatusStillRunning()
+
+	/**
+	 * Two stored entries for one status add up, as an older list may hold a status twice.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
+	 */
+	public function testTwoStoredEntriesOfOneStatusAddUp(): void {
+		$case = [
+			'statusDwellTotals' => [
+				['statusType' => 'intake', 'workingDays' => 4],
+				['statusType' => 'intake', 'workingDays' => 3],
+			],
+		];
+
+		self::assertSame(
+			expected: ['intake' => 7],
+			actual: $this->dwell->totalsFor(case: $case, now: new DateTimeImmutable('2026-06-08T09:00:00+02:00')),
+		);
+	}//end testTwoStoredEntriesOfOneStatusAddUp()
 
 	/**
 	 * Nothing about the dwell touches the term.

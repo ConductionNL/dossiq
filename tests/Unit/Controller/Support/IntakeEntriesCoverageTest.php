@@ -33,14 +33,14 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\IntakeEntries
- * @uses   \OCA\Dossiq\Controller\Support\IntakeRoleGate
- * @uses   \OCA\Dossiq\Service\Email\InboundMessage
- * @uses   \OCA\Dossiq\Service\Email\InboundMessageRow
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\IntakeEntries::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\IntakeRoleGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessageRow::class)]
 class IntakeEntriesCoverageTest extends TestCase {
 
 	/**
@@ -56,21 +56,21 @@ class IntakeEntriesCoverageTest extends TestCase {
 	private function entries(IntakeLogInterface $log, bool $mayRun, bool $signedIn = true, ?CaseAccessQuestionInterface $guard = null): IntakeEntries {
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			// OCP\IUser::getUID() declares no return type on every supported server, so an unstubbed mock answers null.
 			$user->method('getUID')->willReturn('handler');
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(originalClassName: IntakePolicyInterface::class);
+		$policy = $this->createMock(IntakePolicyInterface::class);
 		$policy->method('mayRunIntake')->willReturn($mayRun);
 
 		return new IntakeEntries(
 			log: $log,
 			roleGate: new IntakeRoleGate(userSession: $session, policy: $policy),
 			userSession: $session,
-			caseAccessGuard: ($guard ?? $this->createMock(originalClassName: CaseAccessQuestionInterface::class)),
+			caseAccessGuard: ($guard ?? $this->createMock(CaseAccessQuestionInterface::class)),
 		);
 	}//end entries()
 
@@ -80,7 +80,7 @@ class IntakeEntriesCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusedCallerReadsNothing(): void {
-		$log = $this->createMock(originalClassName: IntakeLogInterface::class);
+		$log = $this->createMock(IntakeLogInterface::class);
 		$log->expects($this->never())->method('find');
 
 		$answer = $this->entries(log: $log, mayRun: false)->requireWorkable(entryId: 'e-1');
@@ -95,7 +95,7 @@ class IntakeEntriesCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFoundEntryIsAnswered(): void {
-		$log = $this->createMock(originalClassName: IntakeLogInterface::class);
+		$log = $this->createMock(IntakeLogInterface::class);
 		$log->expects($this->once())->method('find')->with('e-1')->willReturn(['id' => 'e-1', 'subject' => 'Aanvraag']);
 
 		$this->assertSame(
@@ -110,7 +110,7 @@ class IntakeEntriesCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testCaseReaderNeedsASession(): void {
-		$answer = $this->entries(log: $this->createMock(originalClassName: IntakeLogInterface::class), mayRun: true, signedIn: false)
+		$answer = $this->entries(log: $this->createMock(IntakeLogInterface::class), mayRun: true, signedIn: false)
 			->requireCaseReader(caseId: 'c-1');
 
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $answer?->getStatus());
@@ -122,11 +122,11 @@ class IntakeEntriesCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testCaseReaderPasses(): void {
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->expects($this->once())->method('allowsRead')->willReturn(true);
 
 		$this->assertNull(
-			actual: $this->entries(log: $this->createMock(originalClassName: IntakeLogInterface::class), mayRun: true, guard: $guard)
+			actual: $this->entries(log: $this->createMock(IntakeLogInterface::class), mayRun: true, guard: $guard)
 				->requireCaseReader(caseId: 'c-1')
 		);
 	}//end testCaseReaderPasses()
@@ -137,7 +137,7 @@ class IntakeEntriesCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testMessageWithoutOriginal(): void {
-		$message = $this->entries(log: $this->createMock(originalClassName: IntakeLogInterface::class), mayRun: true)
+		$message = $this->entries(log: $this->createMock(IntakeLogInterface::class), mayRun: true)
 			->messageOf(entry: ['accountId' => 3, 'mailbox' => 'INBOX', 'uid' => 12, 'subject' => 'Aanvraag', 'sender' => 'a@b.nl']);
 
 		$this->assertSame(expected: 3, actual: $message->accountId);
@@ -155,7 +155,7 @@ class IntakeEntriesCoverageTest extends TestCase {
 	 */
 	public function testMessageWithOriginal(): void {
 		$source = "Subject: Aanvraag\r\nFrom: a@b.nl\r\n\r\nGraag een vergunning.";
-		$message = $this->entries(log: $this->createMock(originalClassName: IntakeLogInterface::class), mayRun: true)
+		$message = $this->entries(log: $this->createMock(IntakeLogInterface::class), mayRun: true)
 			->messageOf(entry: ['accountId' => 3, 'mailbox' => 'INBOX', 'uid' => 12, 'subject' => 'Aanvraag', 'sender' => 'a@b.nl', 'original' => $source]);
 
 		$this->assertSame(expected: $source, actual: $message->source);

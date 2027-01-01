@@ -28,13 +28,12 @@ use OCA\Dossiq\Service\Documents\FileVersionReader;
 use OCP\Files\File;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use stdClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Documents\FileVersionReader
- */
+#[CoversClass(\OCA\Dossiq\Service\Documents\FileVersionReader::class)]
 class FileVersionReaderCoverageTest extends TestCase {
 
 	/**
@@ -45,10 +44,10 @@ class FileVersionReaderCoverageTest extends TestCase {
 	 * @return FileVersionReader The reader.
 	 */
 	private function reader(mixed $manager): FileVersionReader {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($manager);
 
-		return new FileVersionReader(container: $container, userManager: $this->createMock(originalClassName: IUserManager::class));
+		return new FileVersionReader(container: $container, userManager: $this->createMock(IUserManager::class));
 	}//end reader()
 
 	/**
@@ -57,8 +56,8 @@ class FileVersionReaderCoverageTest extends TestCase {
 	 * @return File The file.
 	 */
 	private function file(): File {
-		$file = $this->createMock(originalClassName: File::class);
-		$file->method('getOwner')->willReturn($this->createMock(originalClassName: IUser::class));
+		$file = $this->createMock(File::class);
+		$file->method('getOwner')->willReturn($this->createMock(IUser::class));
 		return $file;
 	}//end file()
 

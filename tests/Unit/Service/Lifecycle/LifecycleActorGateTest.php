@@ -29,11 +29,11 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Lifecycle\LifecycleActorGate
- * @uses   \OCA\Dossiq\Exception\RefusedException
- */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\LifecycleActorGate::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class LifecycleActorGateTest extends TestCase {
 
 	/**

@@ -32,19 +32,20 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Patterns that cannot be read.
- *
- * @covers \OCA\Dossiq\Controller\ComplaintPatternsController
- *
- * @uses \OCA\Dossiq\Controller\Support\ReportingAudienceGuard
- * @uses \OCA\Dossiq\Service\Complaint\QuarterParam
- * @uses \OCA\Dossiq\Service\Complaint\QuarterPeriod
  */
+#[UsesTrait(\OCA\Dossiq\Controller\Support\ReportingAudienceGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Complaint\QuarterParam::class)]
+#[UsesClass(\OCA\Dossiq\Service\Complaint\QuarterPeriod::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ComplaintPatternsController::class)]
 class ComplaintPatternsControllerCoverageTest extends TestCase {
 
 	/**
@@ -53,20 +54,20 @@ class ComplaintPatternsControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingReadIs500(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
-		$audience = $this->createMock(originalClassName: ReportingAudienceInterface::class);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$audience = $this->createMock(ReportingAudienceInterface::class);
 		$audience->method('isInProcessAnalysisAudience')->willReturn(true);
-		$patterns = $this->createMock(originalClassName: ComplaintPatternsInterface::class);
+		$patterns = $this->createMock(ComplaintPatternsInterface::class);
 		$patterns->expects($this->once())->method('forQuarter')->willThrowException(new RuntimeException('down'));
-		$pdf = $this->createMock(originalClassName: ComplaintPatternsPdfInterface::class);
+		$pdf = $this->createMock(ComplaintPatternsPdfInterface::class);
 		$pdf->expects($this->never())->method($this->anything());
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Complaint patterns could not be read', ['error' => 'down']);
 
 		$controller = new ComplaintPatternsController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			logger: $logger,
 			audience: $audience,

@@ -31,12 +31,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Golden test for CommitteeDelegationService::ensureGovernanceBody(): the answer or refusal, the command and the logs.
  *
- * @covers \OCA\Dossiq\Service\Objection\CommitteeDelegationService
  */
+#[CoversClass(\OCA\Dossiq\Service\Objection\CommitteeDelegationService::class)]
 class CommitteeDelegationServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -71,7 +72,7 @@ class CommitteeDelegationServiceGoldenTest extends TestCase {
 		};
 
 		$commands = [];
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (Event $event) use (&$commands, $world): void {
 				$commands[] = $event;

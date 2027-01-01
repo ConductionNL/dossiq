@@ -297,18 +297,11 @@ class CaseResultWriter implements CaseResultWriterInterface {
 			throw new RuntimeException('result_schema_not_configured');
 		}
 
-		$payload = [
-			'case' => $caseId,
-			'resultType' => $resultTypeId,
-			'name' => $this->lookupResultTypeName(resultTypeId: $resultTypeId),
-		];
+		$payload = ['case' => $caseId, 'resultType' => $resultTypeId, 'name' => $this->lookupResultTypeName(resultTypeId: $resultTypeId)];
+		$target = new ObjectFindTarget(register: $context['register'], schema: $context['schema']);
+		$saved = $context['objectService']->saveObject(object: $payload, options: new ObjectSaveOptions(target: $target));
 
-		return $this->toArray(
-			value: $context['objectService']->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $context['register'], schema: $context['schema']))
-			),
-		);
+		return $this->toArray(value: $saved);
 	}//end writeResult()
 
 	/**

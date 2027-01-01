@@ -1,9 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Kadaster (BRK) and WOZ form writes the keys IntegrationMode reads, and
- * the API keys are write-only.
+ * The Kadaster (BRK) and WOZ form writes the source keys IntegrationMode reads.
  *
  * @spec openspec/specs/admin-settings/spec.md
  */
@@ -33,14 +32,10 @@ function t(app, text, vars = {}) {
 describe('the Kadaster and WOZ form', () => {
 	const fields = kadasterFields(t)
 
-	it('asks for a source, an address and a key per binding', () => {
+	it('asks for a source per binding, and for no address or key', () => {
 		expect(fields.map((field) => field.key)).toEqual([
 			'integration.brk.mode',
-			'integration.brk.baseUrl',
-			'integration.brk.apiKey',
 			'integration.woz.mode',
-			'integration.woz.baseUrl',
-			'integration.woz.apiKey',
 		])
 	})
 
@@ -50,11 +45,6 @@ describe('the Kadaster and WOZ form', () => {
 			expect(configKeys).toContain(`'${key}',`)
 		},
 	)
-
-	it('takes the API keys as secrets, which are never shown back', () => {
-		const secrets = fields.filter((field) => field.key.endsWith('.apiKey'))
-		expect(secrets.map((field) => field.type)).toEqual(['secret', 'secret'])
-	})
 
 	it('offers the three modes IntegrationMode knows, off by default', () => {
 		const mode = fields[0]

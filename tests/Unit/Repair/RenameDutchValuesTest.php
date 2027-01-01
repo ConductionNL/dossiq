@@ -322,7 +322,7 @@ final class RenameDutchValuesTest extends TestCase {
 		$log = [];
 		$step = new RenameDutchValues(gateway: $this->fakePort(tables: ['oc_openregister_table_9'], columns: [], log: $log), decisions: $this->decisions);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects(self::once())
 			->method('info')
 			->with($this->decisions->summaryMessage(updated: 0));

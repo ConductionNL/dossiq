@@ -34,27 +34,29 @@ use OCP\Files\IRootFolder;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-DAS-001 over the real assessment service, record store and an in-memory register.
  *
- * @covers \OCA\Dossiq\Service\Assessment\OutstandingDocuments
- *
- * @uses \OCA\Dossiq\Review\DocumentAssessments
- * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
- * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
- * @uses \OCA\Dossiq\Review\OutstandingDocuments
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Review\CaseDocumentScope
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Assessment\OutstandingDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
+#[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\PartlyPublicRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Review\OutstandingDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Review\CaseDocumentScope::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentBatchWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class OutstandingDocumentsTest extends TestCase {
 
 	/**
@@ -103,7 +105,7 @@ class OutstandingDocumentsTest extends TestCase {
 
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(IRootFolder::class),
 			logger: new NullLogger(),
 		);
 
@@ -143,7 +145,7 @@ class OutstandingDocumentsTest extends TestCase {
 	public function testADraftedLetterIsNotADocumentToAssess(): void {
 		$this->store->seed(schema: 'informatieobject', uuid: 'io-letter', row: ['title' => 'Besluit Woo-verzoek', 'informatieobjecttype' => 'iot-besluit']);
 		$this->store->seed(schema: 'zaakinformatieobject', uuid: 'j-letter', row: ['case' => 'case-1', 'informatieobject' => 'io-letter']);
-		$drafts = $this->createMock(originalClassName: CaseDocumentDrafts::class);
+		$drafts = $this->createMock(CaseDocumentDrafts::class);
 		$drafts->method('documentTypesForCase')->willReturn(['Besluit', 'iot-besluit']);
 
 		$answer = $this->service(drafts: $drafts)->forCase(caseId: 'case-1');

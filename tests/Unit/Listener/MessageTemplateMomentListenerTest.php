@@ -37,6 +37,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,11 +46,11 @@ use RuntimeException;
 
 /**
  * Which jobs a case save queues.
- *
- * @covers \OCA\Dossiq\Listener\MessageTemplateMomentListener
- * @uses   \OCA\Dossiq\Service\Notification\MessageMoments
- * @uses   \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Listener\MessageTemplateMomentListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\MessageMoments::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\QuietWrite::class)]
 class MessageTemplateMomentListenerTest extends TestCase {
 
 	/**
@@ -158,6 +160,27 @@ class MessageTemplateMomentListenerTest extends TestCase {
 			$added->getArrayCopy()
 		);
 	}//end testAStatusChangeQueuesOneJob()
+
+	/**
+	 * A status a resync replays queues no message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/quiet-resync-notifies-nobody/specs/case-notifications/spec.md
+	 */
+	public function testAQuietStatusChangeQueuesNothing(): void {
+		$added = $this->recordJobs();
+		$this->caseTypes->method('isFinalStatus')->willReturn(false);
+
+		$quiet = new class($this->entity(data: ['status' => 'st-2', 'currentStatusEnteredAt' => '2026-12-07T10:00:00Z']), $this->entity(data: ['status' => 'st-1'])) extends ObjectUpdatedEvent {
+			public function isQuiet(): bool {
+				return true;
+			}
+		};
+		$this->listener()->handle(event: $quiet);
+
+		self::assertSame([], $added->getArrayCopy());
+	}//end testAQuietStatusChangeQueuesNothing()
 
 	/**
 	 * A move onto a final status with a new decision queues all three moments, in order.

@@ -29,17 +29,17 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\MapDisclosureRefusalGroundCodes
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Repair\RefusalGroundMapping
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Repair\MapDisclosureRefusalGroundCodes::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Repair\RefusalGroundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MapDisclosureRefusalGroundCodesEdgesTest extends TestCase {
 
 	/**
@@ -76,7 +76,7 @@ class MapDisclosureRefusalGroundCodesEdgesTest extends TestCase {
 	 * @return MapDisclosureRefusalGroundCodes The step.
 	 */
 	private function step(array $config, DisclosureRefusalGrounds $grounds, ?LoggerInterface $logger = null): MapDisclosureRefusalGroundCodes {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
@@ -85,7 +85,7 @@ class MapDisclosureRefusalGroundCodesEdgesTest extends TestCase {
 		return new MapDisclosureRefusalGroundCodes(
 			settingsService: $settings,
 			grounds: $grounds,
-			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $logger ?? $this->createMock(LoggerInterface::class),
 		);
 	}//end step()
 
@@ -97,7 +97,7 @@ class MapDisclosureRefusalGroundCodesEdgesTest extends TestCase {
 	 * @return DisclosureRefusalGrounds The list.
 	 */
 	private function grounds(array $codes): DisclosureRefusalGrounds {
-		$grounds = $this->createMock(originalClassName: DisclosureRefusalGrounds::class);
+		$grounds = $this->createMock(DisclosureRefusalGrounds::class);
 		$grounds->method('listWithRetired')->willReturn(
 			array_map(static fn (string $code): array => ['code' => $code], $codes)
 		);
@@ -113,7 +113,7 @@ class MapDisclosureRefusalGroundCodesEdgesTest extends TestCase {
 	 * @return void
 	 */
 	private function runStep(MapDisclosureRefusalGroundCodes $step): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(function (string $line): void {
 			$this->said[] = $line;
 		});
@@ -132,7 +132,7 @@ class MapDisclosureRefusalGroundCodesEdgesTest extends TestCase {
 	 */
 	public function testAnUnreadableSettledListSkipsTheMapping(): void {
 		$this->store->seed(schema: 'decision', uuid: 'd-1', row: ['refusalGrounds' => ['5.1.2e']]);
-		$grounds = $this->createMock(originalClassName: DisclosureRefusalGrounds::class);
+		$grounds = $this->createMock(DisclosureRefusalGrounds::class);
 		$grounds->method('listWithRetired')->willThrowException(new RuntimeException('no ground schema'));
 
 		$this->runStep(step: $this->step(config: ['register' => 'dossiq', 'decision_schema' => 'decision'], grounds: $grounds));
@@ -153,7 +153,7 @@ class MapDisclosureRefusalGroundCodesEdgesTest extends TestCase {
 	 */
 	public function testAnUnconfiguredSchemaIsPassedOverAndAnUnreadableOneIsLogged(): void {
 		$this->store->missingSchemas = ['decision'];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: the Woo refusal ground mapping could not read decision',
 			$this->callback(callback: static fn (array $context): bool => $context['app'] === 'dossiq' && str_contains($context['error'], 'decision'))

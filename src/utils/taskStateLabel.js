@@ -4,6 +4,20 @@
 import { translate as t } from '@nextcloud/l10n'
 
 /**
+ * The reader's word per engine state, each a literal `t()` call.
+ *
+ * @type {Record<string, function(): string>}
+ */
+const TASK_STATE_WORDS = {
+	available: () => t('dossiq', 'Waiting'),
+	enabled: () => t('dossiq', 'Ready to start'),
+	active: () => t('dossiq', 'In execution'),
+	completed: () => t('dossiq', 'Done'),
+	terminated: () => t('dossiq', 'Stopped'),
+	disabled: () => t('dossiq', 'Skipped'),
+}
+
+/**
  * The reader's word for an engine task state.
  *
  * The engine keeps its own vocabulary (`Task::STATES` in openregister:
@@ -15,7 +29,7 @@ import { translate as t } from '@nextcloud/l10n'
  * The words are DqTask's: an active task is "In uitvoering" ("In execution"),
  * which keeps it apart from a case "In behandeling".
  *
- * A switch of literal `t()` calls, so the l10n extractor sees every key. A
+ * A table of literal `t()` calls, so the l10n extractor sees every key. A
  * state nobody wrote a word for is shown as the engine wrote it.
  *
  * @param {string|null|undefined} state The engine state.
@@ -23,24 +37,8 @@ import { translate as t } from '@nextcloud/l10n'
  * @spec openspec/specs/task-management/spec.md
  */
 export function taskStateLabel(state) {
-	switch (String(state ?? '').trim()) {
-		case '':
-			return ''
-		case 'available':
-			return t('dossiq', 'Waiting')
-		case 'enabled':
-			return t('dossiq', 'Ready to start')
-		case 'active':
-			return t('dossiq', 'In execution')
-		case 'completed':
-			return t('dossiq', 'Done')
-		case 'terminated':
-			return t('dossiq', 'Stopped')
-		case 'disabled':
-			return t('dossiq', 'Skipped')
-		default:
-			return String(state).trim()
-	}
+	const key = String(state ?? '').trim()
+	return Object.hasOwn(TASK_STATE_WORDS, key) ? TASK_STATE_WORDS[key]() : key
 }
 
 /**

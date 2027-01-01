@@ -41,7 +41,7 @@ class CaseSearchScopeTest extends TestCase {
 	 */
 	public function testPropertiesReadBack(): void {
 		$objectService = new stdClass();
-		$owner = $this->createMock(originalClassName: IUser::class);
+		$owner = $this->createMock(IUser::class);
 		$subject = new CaseSearchScope(
 			objectService: $objectService,
 			register: 'register-value',

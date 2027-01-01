@@ -19,19 +19,22 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The writes of one registered pause.
  *
- * @covers \OCA\Dossiq\Service\DeadlinePauseService
- * @uses \OCA\Dossiq\Service\PauseRegistrationRun
- * @uses \OCA\Dossiq\Service\Term\DayCount
  */
+#[CoversClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
+#[UsesClass(\OCA\Dossiq\Service\PauseRegistrationRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class DeadlinePauseRegistrationFlowTest extends TestCase {
 
 	/**
@@ -86,6 +89,23 @@ class DeadlinePauseRegistrationFlowTest extends TestCase {
 		self::assertSame($today->format('Y-m-d'), $this->calls[1][7]->format('Y-m-d'));
 		self::assertSame(['id' => 't1', 'updated' => true], $result);
 	}//end testAPauseWithoutTheEngineWritesThePatchAndTheEvent()
+
+	/**
+	 * A pause of 14 days moves the deadline 2026-06-10 to 2026-06-24.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bezwaar-beroep-workflow/spec.md#scenario-opschorting-pauses-the-deadline-counter
+	 */
+	public function testAFortnightPauseMovesTheDeadlineByFourteenDays(): void {
+		$this->instance = ['id' => 't1', 'case' => 'c1', 'endDateCurrent' => '2026-06-10', 'status' => 'lopend'];
+
+		$this->service(timers: null)->registerPauze(termInstanceId: 't1', durationDays: 14, rationale: 'Stukken ontbreken', documentLink: 'doc://brief');
+
+		self::assertSame('update', $this->calls[0][0]);
+		self::assertSame('2026-06-24', $this->calls[0][2]['endDateCurrent']);
+		self::assertSame('paused', $this->calls[0][2]['status']);
+	}//end testAFortnightPauseMovesTheDeadlineByFourteenDays()
 
 	/**
 	 * With the engine, the beslistermijn is suspended and the helper armed
@@ -215,7 +235,7 @@ class DeadlinePauseRegistrationFlowTest extends TestCase {
 	 * @return DeadlinePauseService
 	 */
 	private function service(?TermTimerService $timers): DeadlinePauseService {
-		$store = $this->createMock(originalClassName: TermService::class);
+		$store = $this->createMock(TermService::class);
 		$store->method('getTermijnInstance')->willReturnCallback(fn (string $id): ?array => $this->instance);
 		$store->method('updateTermijnInstance')->willReturnCallback(
 			function (string $id, array $patch): array {
@@ -224,7 +244,8 @@ class DeadlinePauseRegistrationFlowTest extends TestCase {
 			}
 		);
 		$store->method('recordEvent')->willReturnCallback(
-			function (string $instanceId, string $type, string $basis, string $rationale, int $daysImpact, ?DateTimeImmutable $moment = null, string $documentLink = ''): ?array {
+			function (array $event): ?array {
+				[$instanceId, $type, $basis, $rationale, $daysImpact, $moment, $documentLink] = TermEventArgs::list(event: $event);
 				$this->calls[] = ['event', $instanceId, $type, $basis, $rationale, $daysImpact, $documentLink, $moment];
 				return null;
 			}
@@ -241,7 +262,7 @@ class DeadlinePauseRegistrationFlowTest extends TestCase {
 	 * @return TermTimerService
 	 */
 	private function timers(?string $timerId): TermTimerService {
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnCallback(
 			function (DateTimeImmutable $date): DateTimeImmutable {
 				$this->calls[] = ['roll'];

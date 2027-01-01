@@ -22,13 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The register fragment, the package seed and the case page agree on what is watched.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class TenderMaterialChangeTest extends TestCase {
 
 	/**

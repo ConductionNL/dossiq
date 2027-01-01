@@ -60,7 +60,7 @@ class VoorbeeldzakenTeamsTest extends TestCase {
 		foreach (array_keys($groups) as $group) {
 			$this->assertArrayHasKey(key: $group, array: $roles, message: "$group has no organisation role");
 			$this->assertNotSame(expected: '', actual: $roles[$group]['publicName'], message: "$group has no public name");
-			$this->assertLessThan(expected: $firstCase, actual: $roles[$group]['index'], message: "$group's role comes after a case");
+			$this->assertLessThan($firstCase, actual: $roles[$group]['index'], message: "$group's role comes after a case");
 		}
 	}//end testEveryCaseTeamHasANamedRoleBeforeTheCases()
 

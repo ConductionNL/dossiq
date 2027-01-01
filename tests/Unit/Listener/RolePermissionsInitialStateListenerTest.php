@@ -26,14 +26,15 @@ use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Dossiq's own logged-in pages get the current user's role permissions.
- *
- * @covers \OCA\Dossiq\Listener\RolePermissionsInitialStateListener
- * @uses \OCA\Dossiq\Listener\Support\OwnPageRender
  */
+#[CoversClass(\OCA\Dossiq\Listener\RolePermissionsInitialStateListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\OwnPageRender::class)]
 final class RolePermissionsInitialStateListenerTest extends TestCase {
 
 	/**

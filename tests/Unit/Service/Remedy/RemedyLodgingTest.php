@@ -75,7 +75,7 @@ class RemedyLodgingTest extends TestCase {
 		$this->remedy = $remedy;
 		$remedy->method('declarationOf')->willReturn(['kind' => 'bezwaar', 'termDays' => 42, 'body' => 'het college', 'enabled' => true, 'caseType' => $remedyCaseType]);
 
-		$this->links = $this->createMock(originalClassName: RoleLinkServiceInterface::class);
+		$this->links = $this->createMock(RoleLinkServiceInterface::class);
 		$this->links->method('roleTo')->willReturn($role);
 
 		return new RemedyLodging(
@@ -257,15 +257,15 @@ class RemedyLodgingTest extends TestCase {
 	 */
 	public function testATermEndingInAWeekendRunsToTheNextWorkingDay(): void {
 		// 2026-11-07 plus 42 days is Saturday 2026-12-19.
-		$timer = $this->createMock(originalClassName: \OCA\Dossiq\Service\TermTimerService::class);
+		$timer = $this->createMock(\OCA\Dossiq\Service\TermTimerService::class);
 		$timer->expects($this->atLeastOnce())
 			->method('rollTermEndFor')
 			->with($this->callback(static fn (DateTimeImmutable $d): bool => $d->format('Y-m-d') === '2026-12-19'))
 			->willReturn(new DateTimeImmutable('2026-12-21'));
 		$lodging = new RemedyLodging(
 			settingsService: $this->createMock(\OCA\Dossiq\Service\SettingsService::class),
-			caseRemedy: $this->createMock(originalClassName: \OCA\Dossiq\Service\DecisionDocument\CaseRemedy::class),
-			links: $this->createMock(originalClassName: RoleLinkServiceInterface::class),
+			caseRemedy: $this->createMock(\OCA\Dossiq\Service\DecisionDocument\CaseRemedy::class),
+			links: $this->createMock(RoleLinkServiceInterface::class),
 			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 			timerService: $timer,

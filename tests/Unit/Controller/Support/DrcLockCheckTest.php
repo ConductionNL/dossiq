@@ -25,17 +25,19 @@ use OCA\Dossiq\Controller\Support\DrcLockCheck;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for DrcLockCheck.
- *
- * @covers \OCA\Dossiq\Controller\Support\DrcLockCheck
- * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
- * @uses   \OCA\Dossiq\Controller\EioDocument
- * @uses   \OCA\Dossiq\Controller\EioUpdateRun
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Controller\EioDocument::class)]
+#[UsesClass(\OCA\Dossiq\Controller\EioUpdateRun::class)]
 class DrcLockCheckTest extends TestCase {
 
 	/**
@@ -67,7 +69,7 @@ class DrcLockCheckTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
 		$this->store = new DrcFakeObjectService();

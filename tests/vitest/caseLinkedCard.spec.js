@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -61,7 +61,7 @@ describe('the Linked side card on the case page', () => {
 		)
 	})
 
-	it('lists the leaves in the board order: documents, the pipelinq question, fees, contract, projects', () => {
+	it('lists the leaves in the board order: documents, the pipelinq question, fees, contract, projects, then the outside links', () => {
 		const ids = linked.content.leaves.map((leaf) =>
 			typeof leaf === 'object' ? leaf.id : leaf,
 		)
@@ -71,6 +71,7 @@ describe('the Linked side card on the case page', () => {
 			'shillinq-financial-documents-panel',
 			'shillinq-contracts-panel',
 			'planninq-projects',
+			'dossiq-contract-links',
 		])
 	})
 

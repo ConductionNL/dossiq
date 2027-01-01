@@ -26,15 +26,16 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\ISearchQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for CaseSearchProvider.
- *
- * @covers \OCA\Dossiq\Search\CaseSearchProvider
- * @uses \OCA\Dossiq\Search\SearchOutcome
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Search\CaseSearchProvider::class)]
+#[UsesClass(\OCA\Dossiq\Search\SearchOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseSearchProviderTest extends TestCase {
 
 	/**
@@ -71,14 +72,14 @@ class CaseSearchProviderTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => '5', 'case_schema' => '7'][$key] ?? ''
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://nc' . $path);
 
 		return new CaseSearchProvider(settingsService: $settings, l10n: $l10n, urls: $urls);
@@ -92,7 +93,7 @@ class CaseSearchProviderTest extends TestCase {
 	 * @return ISearchQuery
 	 */
 	private function query(string $term): ISearchQuery {
-		$query = $this->createMock(originalClassName: ISearchQuery::class);
+		$query = $this->createMock(ISearchQuery::class);
 		$query->method('getTerm')->willReturn($term);
 		$query->method('getLimit')->willReturn(5);
 		$query->method('getCursor')->willReturn(null);
@@ -106,7 +107,7 @@ class CaseSearchProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testATermFindsTheCaseAndLinksToItsPage(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$result = $this->provider()->search(user: $user, query: $this->query(term: '#2026-4833'))->jsonSerialize();
 
 		self::assertSame(expected: 'Cases', actual: $result['name']);
@@ -122,7 +123,7 @@ class CaseSearchProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyTermAsksNothing(): void {
-		$result = $this->provider()->search(user: $this->createMock(originalClassName: IUser::class), query: $this->query(term: ' '))->jsonSerialize();
+		$result = $this->provider()->search(user: $this->createMock(IUser::class), query: $this->query(term: ' '))->jsonSerialize();
 
 		self::assertSame(expected: [], actual: $result['entries']);
 		self::assertSame(expected: [], actual: $this->queries);
@@ -134,7 +135,7 @@ class CaseSearchProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFirstPageEndsWithAllResultsInDossiq(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$result = $this->provider()->search(user: $user, query: $this->query(term: 'lamp post'))->jsonSerialize();
 
 		self::assertCount(expectedCount: 2, haystack: $result['entries']);

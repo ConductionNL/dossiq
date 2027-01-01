@@ -22,6 +22,7 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 **Feature tier**: V1
 
 #### Scenario: Checklist guard evaluation
+@e2e exclude covered in part by tests/Unit/Service/Transitions/ChecklistGuardTest.php::testTheRefusalNamesTheUntickedItemAndOpensOnceItIsTicked (two of three items ticked refuse the move and name the unticked one) and ::testFailsAndListsMissingItems (phpunit); no browser test shows the disabled button or the tooltip
 
 - **WHEN** a transition has a checklist guard with 5 items
 - **AND** the case handler has checked 4 of 5 items
@@ -51,6 +52,7 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 - **THEN** the transition button SHALL NOT be visible to this user
 
 #### Scenario: All guards pass
+@e2e exclude covered in part by tests/Unit/Service/StatusTransitionServiceEnforcementTest.php::testMemberMovesTheCaseAndItsActionsAreDispatched (a move with its guards satisfied saves the target status and dispatches the transition's actions) (phpunit); no browser test shows the enabled button
 
 - **WHEN** all guards on a transition are satisfied
 - **THEN** the transition button SHALL be enabled
@@ -199,7 +201,6 @@ reason beside the stage.
 - **THEN** the stage In behandeling SHALL be offered with no reason beside it
 
 #### Scenario: The guard fails server-side too
-@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceEnforcementTest.php::testAnOpenRequiredChecklistItemRefusesThePostedTransition (phpunit)
 
 - **GIVEN** a case in Intake with a required item's task still open
 - **WHEN** the transition is posted to the API
@@ -493,12 +494,14 @@ The count the board shows is of what the board loaded, so the engine remains the
 authority; the column number is the affordance and the refusal is the control.
 
 #### Scenario: the column header carries the number
+@e2e tests/e2e/board-column-capacity.spec.ts
 
 - **GIVEN** a status with `capacity: 12` holding nine cases
 - **WHEN** a handler opens the board
 - **THEN** that column SHALL show nine of twelve
 
 #### Scenario: the card does not land in a full column
+@e2e tests/e2e/board-column-capacity.spec.ts
 
 - **GIVEN** a full column
 - **WHEN** a handler drags a card onto it

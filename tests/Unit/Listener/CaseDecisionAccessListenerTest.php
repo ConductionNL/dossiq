@@ -29,15 +29,15 @@ use OCA\OpenRegister\Event\DecisionChangeRequestedEvent;
 use OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent;
 use OCA\OpenRegister\Service\Decision\ReviewPolicy;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * REQ-CRA-006 and REQ-CRA-007.
- *
- * @covers \OCA\Dossiq\Listener\CaseDecisionAccessListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseDecisionAccessListener::class)]
 class CaseDecisionAccessListenerTest extends TestCase {
 
 	private const DOCUMENT = 'd0c00000-0000-4000-8000-000000000001';

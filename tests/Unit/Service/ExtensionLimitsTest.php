@@ -11,11 +11,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
- *
- * @covers \OCA\Dossiq\Service\ExtensionLimits
- * @uses \OCA\Dossiq\Service\ExtensionRun
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
 
 declare(strict_types=1);
@@ -29,9 +24,16 @@ use OCA\Dossiq\Service\ExtensionRun;
 use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Service\ExtensionLimits::class)]
+#[UsesClass(\OCA\Dossiq\Service\ExtensionRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class ExtensionLimitsTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -45,12 +47,12 @@ class ExtensionLimitsTest extends TestCase {
 	private function limits(?array $declared = null): ExtensionLimits {
 		$declarations = null;
 		if ($declared !== null) {
-			$declarations = $this->createMock(originalClassName: TermDeclarationReader::class);
+			$declarations = $this->createMock(TermDeclarationReader::class);
 			$declarations->method('forCase')->willReturn($declared);
 		}
 
 		return new ExtensionLimits(
-			termService: $this->createMock(originalClassName: TermService::class),
+			termService: $this->createMock(TermService::class),
 			dates: $this->caseDates(),
 			declarations: $declarations
 		);

@@ -65,32 +65,9 @@ class CreateSubCaseHandler implements ActionHandlerInterface, CreateSubCaseHandl
 	#[Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		try {
-			$objectService = $this->settingsService->getObjectService();
-			if ($objectService === null) {
-				return new ActionResult(succeeded: false, error: 'storage_unavailable');
-			}
+			$titled = ['title' => ($actionConfig['title'] ?? sprintf('Deelzaak na %s', $transitionContext['transitionLabel'] ?? ''))] + $actionConfig;
 
-			$target = $this->caseTarget();
-			if ($target === null) {
-				return new ActionResult(succeeded: false, error: 'case_schema_not_configured');
-			}
-
-			[$register, $caseSchema] = $target;
-
-			$subCase = ['title' => (string)($actionConfig['title'] ?? sprintf('Deelzaak na %s', $transitionContext['transitionLabel'] ?? ''))]
-				+ $this->subCaseRecord(actionConfig: $actionConfig, case: $case);
-
-			// On the flow path the engine's RegistryStepDispatcher already runs
-			// this handler inside `ObjectService::runAs()` as the run's acting
-			// identity (openregister#3332); on the interactive path the ambient
-			// session user answers the permission checks. No local wrap needed.
-			$created = $objectService->saveObject(
-				object: $subCase,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $caseSchema))
-			);
-			$subId = $this->createdId(created: $created);
-
-			return new ActionResult(succeeded: true, data: ['subCaseId' => $subId]);
+			return $this->created(actionConfig: $titled, case: $case);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'CreateSubCaseHandler failed',
@@ -99,6 +76,38 @@ class CreateSubCaseHandler implements ActionHandlerInterface, CreateSubCaseHandl
 			return new ActionResult(succeeded: false, error: 'create_sub_case_failed');
 		}//end try
 	}//end handle()
+
+	/**
+	 * Create the sub-case and answer its id, or why it could not be created.
+	 *
+	 * On the flow path the engine's RegistryStepDispatcher already runs
+	 * this handler inside `ObjectService::runAs()` as the run's acting
+	 * identity (openregister#3332); on the interactive path the ambient
+	 * session user answers the permission checks. No local wrap needed.
+	 *
+	 * @param array<string, mixed> $actionConfig      Action configuration.
+	 * @param array<string, mixed> $case              The parent case.
+	 *
+	 * @return ActionResult
+	 */
+	private function created(array $actionConfig, array $case): ActionResult {
+		$objectService = $this->settingsService->getObjectService();
+		if ($objectService === null) {
+			return new ActionResult(succeeded: false, error: 'storage_unavailable');
+		}
+
+		$target = $this->caseTarget();
+		if ($target === null) {
+			return new ActionResult(succeeded: false, error: 'case_schema_not_configured');
+		}
+
+		$subCase = ['title' => (string)$actionConfig['title']]
+			+ $this->subCaseRecord(actionConfig: $actionConfig, case: $case);
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $target[0], schema: $target[1]));
+		$created = $objectService->saveObject(object: $subCase, options: $options);
+
+		return new ActionResult(succeeded: true, data: ['subCaseId' => $this->createdId(created: $created)]);
+	}//end created()
 
 	/**
 	 * The configured register and case schema, or null when either is missing.

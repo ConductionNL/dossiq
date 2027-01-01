@@ -30,6 +30,8 @@ The declared step list and the reported step list SHALL agree in both directions
 - **AND** the outstanding optional step SHALL be offered (auto-opened once, dismissible) and re-runnable from the admin page
 
 #### Scenario: No step is offered that the wizard cannot fulfil
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testTheRetiredSeedStepIsNotReported, ::testEveryActionableManifestStepIsReported, ::testARecordedSeedDoesNotResurrectTheStep, ::testASeedThatInstalledThePackageRecordsTheStepAsDone, ::testASeedOfAnAlreadyInstalledPackageStillRecordsTheStepAsDone and ::testARefusedOrFailedSeedReportsTheInstallersOwnMessage (phpunit)
+
 
 - **GIVEN** the manifest declares no `seed` step
 - **WHEN** the wizard reads `GET /apps/dossiq/api/setup/status`
@@ -43,6 +45,8 @@ The declared step list and the reported step list SHALL agree in both directions
 dossiq SHALL expose `POST /apps/dossiq/api/setup/action/{actionId}` (admin-only, CSRF-protected) whose `seed` action installs the on-request case definition package `bezwaar-beroep` through the package installer **server-side**, in the admin's request, so OpenRegister `saveObject` succeeds regardless of what the browser could write. The wizard SHALL NOT write OpenRegister objects directly from the browser.
 
 #### Scenario: Wizard seed action succeeds where a browser write would be denied
+@e2e exclude covered in part by tests/Unit/Controller/SetupControllerStatusTest.php::testASeedThatInstalledThePackageRecordsTheStepAsDone and ::testASeedOfAnAlreadyInstalledPackageStillRecordsTheStepAsDone (phpunit): the action asks the installer for exactly the bezwaar-beroep package and answers success for an installed or current package; that the installer writes the case types, status types, role types and flows, and that the write is permitted, is PackageInstaller's and a live instance's behaviour and is not run here
+
 
 
 - **GIVEN** an admin and bezwaar/beroep not yet installed
@@ -334,6 +338,7 @@ The Case types step SHALL offer a "None for now" card and one card per valid on-
 The Example data step SHALL offer "Load example data" first and "Start empty" second. Nothing SHALL load until the administrator presses Next: the pick is posted with `POST /api/setup/config`, which imports the example set or records the decline. A failed import SHALL answer 422 and leave the step open.
 
 #### Scenario: Next loads the picked set
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testAKnownDatasetIsStoredAlongsideTheOtherFields and ::testAFailedLoadOnNextKeepsTheWizardOnTheStep (phpunit): Next on the picked set loads it and records the decision as installed, and a failed load answers 422 and records nothing, so the wizard stays on the step; the first fails when the load stops recording the decision. Which data the set holds is covered by the example-data scenarios
 
 - **WHEN** the administrator keeps "Load example data" and presses Next
 - **THEN** the example set is imported and the step is done

@@ -32,15 +32,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Covers what CaseRelationControllerTest leaves out.
- *
- * @covers \OCA\Dossiq\Controller\CaseRelationController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseRelationController::class)]
 class CaseRelationControllerCoverageTest extends TestCase {
 
 	/**
@@ -70,9 +70,9 @@ class CaseRelationControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->relations = $this->createMock(originalClassName: CaseRelationServiceInterface::class);
-		$this->details = $this->createMock(originalClassName: CaseRelationDetailsInterface::class);
-		$this->flows = $this->createMock(originalClassName: CaseFlowActionsInterface::class);
+		$this->relations = $this->createMock(CaseRelationServiceInterface::class);
+		$this->details = $this->createMock(CaseRelationDetailsInterface::class);
+		$this->flows = $this->createMock(CaseFlowActionsInterface::class);
 	}//end setUp()
 
 	/**
@@ -84,16 +84,16 @@ class CaseRelationControllerCoverageTest extends TestCase {
 	 * @return CaseRelationController
 	 */
 	private function controller(bool $signedIn = true, array $params = []): CaseRelationController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => $params[$key] ?? $default);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->method('allowsRead')->willReturn(true);
 
 		return new CaseRelationController(
@@ -103,7 +103,7 @@ class CaseRelationControllerCoverageTest extends TestCase {
 			caseAccessGuard: $guard,
 			caseRelationDetails: $this->details,
 			flowActions: $this->flows,
-			starter: $this->createMock(originalClassName: RelatedCaseStarterInterface::class),
+			starter: $this->createMock(RelatedCaseStarterInterface::class),
 		);
 	}//end controller()
 

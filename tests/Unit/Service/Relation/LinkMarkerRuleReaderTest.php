@@ -26,11 +26,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Relation;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Relation\LinkMarkerRuleReader;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Relation\LinkMarkerRuleReader
- * @uses \OCA\Dossiq\Service\Relation\LinkMarkerRule
- */
+#[CoversClass(\OCA\Dossiq\Service\Relation\LinkMarkerRuleReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\LinkMarkerRule::class)]
 class LinkMarkerRuleReaderTest extends TestCase {
 
 	/**

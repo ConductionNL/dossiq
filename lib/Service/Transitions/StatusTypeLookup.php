@@ -131,13 +131,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 			return false;
 		}
 
-		$statusType = $this->storedRowFor(statusTypeId: $statusTypeId);
-		$name = ($statusType['name'] ?? ($statusType['title'] ?? null));
-		if (is_array($name) === false) {
-			$name = [$name];
-		}
-
-		foreach ($name as $value) {
+		foreach ($this->namesOf(statusTypeId: $statusTypeId) as $value) {
 			if (is_string($value) === true && trim($value) === $wanted) {
 				return true;
 			}
@@ -145,6 +139,23 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 
 		return false;
 	}//end isNameOf()
+
+	/**
+	 * The stored name (or title) of a status type, as a list.
+	 *
+	 * @param string $statusTypeId The status type id.
+	 *
+	 * @return array<mixed>
+	 */
+	private function namesOf(string $statusTypeId): array {
+		$statusType = $this->storedRowFor(statusTypeId: $statusTypeId);
+		$name = ($statusType['name'] ?? ($statusType['title'] ?? null));
+		if (is_array($name) === false) {
+			$name = [$name];
+		}
+
+		return $name;
+	}//end namesOf()
 
 	/**
 	 * The words a status is announced in, or '' when it is not announced.
@@ -263,23 +274,34 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 		// Deterministic rather than "whichever the store returned first",
 		// because a flow that lands on a different phase between two runs of
 		// the same case type is the kind of thing nobody reproduces.
-		$best = '';
-		$bestOrder = null;
-		foreach ($this->statusRowsFor(caseTypeId: $caseTypeId) as $row) {
-			$id = (string)($row['id'] ?? ($row['uuid'] ?? ''));
-			if ($id === '' || strtolower(trim((string)($row['role'] ?? ''))) !== $wanted) {
-				continue;
-			}
-
-			$order = (int)($row['order'] ?? 0);
-			if ($bestOrder === null || $order < $bestOrder) {
-				$best = $id;
-				$bestOrder = $order;
-			}
-		}
-
-		return $best;
+		return self::lowestOrderedWithRole(rows: $this->statusRowsFor(caseTypeId: $caseTypeId), wanted: $wanted);
 	}//end idForRole()
+
+	/**
+	 * The id of the lowest-ordered status row with the wanted role; '' when none has it.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The case type's status rows.
+	 * @param string                         $wanted The role, trimmed and lower-cased.
+	 *
+	 * @return string
+	 */
+	private static function lowestOrderedWithRole(array $rows, string $wanted): string {
+		$withRole = array_filter(
+			array_map(
+				static fn(array $row): array => [
+					'id'    => (string)($row['id'] ?? ($row['uuid'] ?? '')),
+					'order' => (int)($row['order'] ?? 0),
+					'role'  => strtolower(trim((string)($row['role'] ?? ''))),
+				],
+				$rows
+			),
+			static fn(array $row): bool => $row['id'] !== '' && $row['role'] === $wanted
+		);
+		// A stable sort keeps the first of equal orders, as the strict comparison did.
+		usort($withRole, static fn(array $a, array $b): int => $a['order'] <=> $b['order']);
+
+		return (string)($withRole[0]['id'] ?? '');
+	}//end lowestOrderedWithRole()
 
 	/**
 	 * A case type's statuses as `id => name`.
@@ -428,22 +450,37 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 		}
 
 		try {
-			$found = $objectService->find($id, new ObjectFindOptions(register: $register, schema: $schema, render: $render));
+			$found = self::asArray(found: $objectService->find($id, new ObjectFindOptions(register: $register, schema: $schema, render: $render)));
 		} catch (Throwable $e) {
 			return [];
 		}
 
-		if (is_object($found) === true && method_exists($found, 'jsonSerialize') === true) {
-			$found = $found->jsonSerialize();
-		}
-
-		if (is_array($found) === false) {
+		if ($found === null) {
 			return [];
 		}
 
 		$this->kept[$key] = $found;
 		return $found;
 	}//end read()
+
+	/**
+	 * A found object as an array, or null when it is none.
+	 *
+	 * @param mixed $found What the object service returned.
+	 *
+	 * @return array<string, mixed>|null The array form.
+	 */
+	private static function asArray(mixed $found): ?array {
+		if (is_object($found) === true && method_exists($found, 'jsonSerialize') === true) {
+			$found = $found->jsonSerialize();
+		}
+
+		if (is_array($found) === false) {
+			return null;
+		}
+
+		return $found;
+	}//end asArray()
 
 	/**
 	 * Forget the status types read earlier in this request.

@@ -29,13 +29,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Listener\LateSubmissionAdmissionGuard
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
- */
+#[CoversClass(\OCA\Dossiq\Listener\LateSubmissionAdmissionGuard::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class LateSubmissionAdmissionGuardTest extends TestCase {
 
 	/**

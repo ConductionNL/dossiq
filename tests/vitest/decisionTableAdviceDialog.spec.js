@@ -10,6 +10,7 @@
  * the Decisions tab lists every stored advice of the case.
  *
  * @spec openspec/specs/enforcement-lhs/spec.md
+ * @spec openspec/specs/vth-lhso-classification/spec.md#requirement-lhso-classification-panel-with-override-enforcement
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -56,10 +57,10 @@ const stubs = {
 			'<div class="stub-select" :data-label="inputLabel" :data-taggable="String(!!taggable)"><button v-for="(o, i) in options" :key="i" class="stub-option" @click="$emit(\'update:modelValue\', o)">{{ o }}</button></div>',
 	},
 	NcTextArea: {
-		props: ['modelValue', 'label'],
+		props: ['modelValue', 'label', 'required'],
 		emits: ['update:modelValue'],
 		template:
-			'<textarea class="stub-reason" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+			'<textarea class="stub-reason" :value="modelValue" :required="required" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 	},
 }
 
@@ -217,6 +218,10 @@ describe('DecisionTableAdviceDialog', () => {
 		expect(wrapper.find('[data-testid="decision-advice-reason"]').exists()).toBe(
 			true,
 		)
+		// vth-lhso-classification "Override requires a reason": visible and required on a differing choice.
+		expect(
+			wrapper.find('[data-testid="decision-advice-reason"]').element.required,
+		).toBe(true)
 		expect(wrapper.find('[data-testid="decision-advice-save"]').text()).toBe(
 			'Record the deviation',
 		)

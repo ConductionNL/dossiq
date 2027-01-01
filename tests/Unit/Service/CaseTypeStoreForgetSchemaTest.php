@@ -72,7 +72,7 @@ class CaseTypeStoreForgetSchemaTest extends TestCase {
 			}//end find()
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => '28', 'case_type_schema' => '43'][$key] ?? ''

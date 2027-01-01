@@ -47,10 +47,10 @@ class PersonLinkListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->projection = $this->createMock(originalClassName: CaseRoleProjection::class);
+		$this->projection = $this->createMock(CaseRoleProjection::class);
 		$this->listener = new PersonLinkListener(
 			projection: $this->projection,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()
 

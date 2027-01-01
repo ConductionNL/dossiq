@@ -27,11 +27,11 @@ use OCA\Dossiq\Service\Onboarding\LegacyStepRows;
 use OCA\Dossiq\Service\Task\OnboardingSteps;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Onboarding\LegacyStepRows
- * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- */
+#[CoversClass(\OCA\Dossiq\Service\Onboarding\LegacyStepRows::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class LegacyStepRowsTest extends TestCase {
 
 	/**
@@ -70,16 +70,16 @@ class LegacyStepRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyAcceptedStepsCount(): void {
-		$steps = $this->createMock(originalClassName: OnboardingSteps::class);
+		$steps = $this->createMock(OnboardingSteps::class);
 		$steps->method('open')->willReturnMap(
 			valueMap: [
-				['tenant-a', 'contract', 'contract', 'pending', 'anna', ['onboardingRow' => 'row-1'], 'task-1'],
-				['tenant-a', 'branding', 'branding', 'pending', 'anna', ['onboardingRow' => 'row-2'], ''],
+				['tenant-a', 'contract', 'pending', 'anna', ['onboardingRow' => 'row-1'], 'task-1'],
+				['tenant-a', 'branding', 'pending', 'anna', ['onboardingRow' => 'row-2'], ''],
 			]
 		);
 		$carrier = new LegacyStepRows(
 			steps: $steps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			rowNormaliser: new OpenRegisterRowNormaliser()
 		);
 
@@ -103,11 +103,11 @@ class LegacyStepRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAnObjectServiceNothingIsCarried(): void {
-		$steps = $this->createMock(originalClassName: OnboardingSteps::class);
+		$steps = $this->createMock(OnboardingSteps::class);
 		$steps->expects($this->never())->method('open');
 		$carrier = new LegacyStepRows(
 			steps: $steps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			rowNormaliser: new OpenRegisterRowNormaliser()
 		);
 

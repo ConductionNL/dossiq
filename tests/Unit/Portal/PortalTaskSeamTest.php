@@ -25,11 +25,10 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 use OCA\Dossiq\Portal\PortalTaskSeam;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Service\Portal\PortalSubject;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Portal\PortalTaskSeam
- */
+#[CoversClass(\OCA\Dossiq\Portal\PortalTaskSeam::class)]
 final class PortalTaskSeamTest extends TestCase {
 
 	/**
@@ -53,7 +52,7 @@ final class PortalTaskSeamTest extends TestCase {
 	 */
 	public function testTheSeamComesFromOpenRegister(): void {
 		$service  = new \stdClass();
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($service);
 
 		$this->assertNull(actual: (new PortalTaskSeam())->tasks());

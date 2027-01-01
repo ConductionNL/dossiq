@@ -88,7 +88,7 @@ class ZuiddrechtPietersWorkTest extends TestCase {
 
 		$states = array_count_values(array_column($tasks, 'state'));
 		$this->assertSame(expected: 1, actual: ($states['completed'] ?? 0));
-		$this->assertGreaterThanOrEqual(expected: 1, actual: ($states['available'] ?? 0));
+		$this->assertGreaterThanOrEqual(1, actual: ($states['available'] ?? 0));
 
 		$pooled = array_filter($tasks, static fn (array $task): bool => isset($task['assignee']) === false);
 		$this->assertCount(expectedCount: 1, haystack: $pooled);

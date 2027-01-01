@@ -33,6 +33,9 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -70,24 +73,22 @@ interface DrcRelationSearchObjectServiceStub {
 	public function searchObjectsPaginated(array $query): array;
 }//end interface
 
-/**
- * @covers \OCA\Dossiq\Controller\DrcController
- * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
- * @uses \OCA\Dossiq\Controller\Support\DrcLockCheck
- * @uses \OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent
- *
- * @uses \OCA\Dossiq\Controller\ZgwController
- * @uses \OCA\Dossiq\Support\NormalisesObjectRows
- * @uses \OCA\Dossiq\Controller\EioRelationLookup
- * @uses \OCA\Dossiq\Service\Zgw\RelationSearch
- * @uses \OCA\Dossiq\Controller\Support\DrcChunkedUpload
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentActs
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentCreate
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
- * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
- */
+#[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentLocks::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentUpdate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Controller\EioRelationLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\RelationSearch::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcChunkedUpload::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentCreate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentRemoval::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 class DrcRelationSearchGoldenTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -150,8 +151,8 @@ class DrcRelationSearchGoldenTest extends TestCase {
 			zgwService: $zgw,
 			l10n: $l10n,
 			documents: $this->createMock(ZgwDocumentService::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end controller()

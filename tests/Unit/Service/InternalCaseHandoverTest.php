@@ -44,22 +44,23 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Handing a case internally, accepting it, refusing it back, and what stays outstanding.
  *
- * @covers \OCA\Dossiq\Service\Transfer\InternalHandover
- * @covers \OCA\Dossiq\Service\Transfer\TeamDirectory
- * @covers \OCA\Dossiq\Service\Transfer\CaseSeatReconciler
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Routing\RoutingNote
- * @uses \OCA\Dossiq\Service\People\CaseSeats
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Transfer\HandoverSettlement
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\InternalHandover::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transfer\TeamDirectory::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transfer\CaseSeatReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoutingNote::class)]
+#[UsesClass(\OCA\Dossiq\Service\People\CaseSeats::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transfer\HandoverSettlement::class)]
 class InternalCaseHandoverTest extends TestCase {
 
 	/**
@@ -97,7 +98,7 @@ class InternalCaseHandoverTest extends TestCase {
 			],
 		);
 
-		$this->notifier = $this->createMock(originalClassName: DoorzendingNotifier::class);
+		$this->notifier = $this->createMock(DoorzendingNotifier::class);
 		$this->notifier->method('announce')->willReturn(['announced' => false, 'reason' => 'internal-move']);
 	}//end setUp()
 
@@ -313,7 +314,7 @@ class InternalCaseHandoverTest extends TestCase {
 	 * @return InternalHandover The service under test.
 	 */
 	private function handover(array $teams): InternalHandover {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$settings = $this->settings();
 		$directory = new TeamDirectory(groups: $this->groupManager(teams: $teams));
 
@@ -335,14 +336,14 @@ class InternalCaseHandoverTest extends TestCase {
 	 * @return SettingsService&\PHPUnit\Framework\MockObject\MockObject The double.
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
 				$map = [
 					'register' => 'dossiq',
 					'case_schema' => 'case',
-					'case_transfer_schema' => 'casetransfer',
+					'case_transfer_schema' => 'caseTransfer',
 					'role_schema' => 'role',
 					'role_type_schema' => 'roleType',
 				];
@@ -362,7 +363,7 @@ class InternalCaseHandoverTest extends TestCase {
 	 * @return IGroupManager&\PHPUnit\Framework\MockObject\MockObject The double.
 	 */
 	private function groupManager(array $teams): IGroupManager {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('groupExists')->willReturnCallback(
 			static fn (string $gid): bool => array_key_exists($gid, $teams)
 		);

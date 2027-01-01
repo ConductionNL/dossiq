@@ -42,13 +42,13 @@ final class CaseIntakeActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedRefusalAndAFailedVerdictAreLogged500s(): void {
-		$refusal = $this->createMock(originalClassName: RefusalOutcomeInterface::class);
+		$refusal = $this->createMock(RefusalOutcomeInterface::class);
 		$refusal->method('refuse')->willThrowException(new RuntimeException('store down'));
-		$admissibility = $this->createMock(originalClassName: AdmissibilityJudgementInterface::class);
+		$admissibility = $this->createMock(AdmissibilityJudgementInterface::class);
 		$admissibility->method('judge')->willThrowException(new RuntimeException('store down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->exactly(count: 2))->method('error');
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('jdevries');
 
 		$acts = new CaseIntakeActs(refusal: $refusal, admissibility: $admissibility, logger: $logger);

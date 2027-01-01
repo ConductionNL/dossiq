@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\AssembledDecision;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
  *
- * @covers \OCA\Dossiq\Service\AssembledDecision
  */
+#[CoversClass(\OCA\Dossiq\Service\AssembledDecision::class)]
 class AssembledDecisionTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

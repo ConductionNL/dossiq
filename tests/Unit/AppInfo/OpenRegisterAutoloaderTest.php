@@ -96,7 +96,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 		// Throwable escaping it would fail the test here, and in production
 		// would abort the whole of Application::register().
 		$this->assertGreaterThan(
-			expected: 0,
+			0,
 			actual: $before,
 			message: 'The prelude must return control to its caller, never throw.'
 		);

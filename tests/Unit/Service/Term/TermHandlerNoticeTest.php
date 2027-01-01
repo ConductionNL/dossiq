@@ -31,13 +31,15 @@ use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The handler is told on the rungs the term definition names, and on no other.
  *
- * @covers \OCA\Dossiq\Service\Term\TermHandlerNotice
- * @uses \OCA\Dossiq\Service\DeadlineEscalationService
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermHandlerNotice::class)]
+#[UsesClass(\OCA\Dossiq\Service\DeadlineEscalationService::class)]
 class TermHandlerNoticeTest extends TestCase {
 
 	/**
@@ -253,7 +255,7 @@ class TermHandlerNoticeTest extends TestCase {
 		$raiser->method('raiseForThreshold')->willReturn('normal');
 
 		$escalation = new DeadlineEscalationService(
-			termService: $this->createMock(originalClassName: TermService::class),
+			termService: $this->createMock(TermService::class),
 			priorityRaiseService: $raiser,
 			logger: $this->createMock(LoggerInterface::class),
 			handlerNotice: $this->notice(),

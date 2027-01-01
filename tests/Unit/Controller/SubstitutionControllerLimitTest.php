@@ -34,14 +34,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pagination-hardening test for the substitution surface.
- *
- * @covers \OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[CoversClass(\OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard::class)]
 class SubstitutionControllerLimitTest extends TestCase {
 	/**
 	 * `allSubstitutions()` (private) MUST pass a `_limit` filter through to
@@ -50,7 +51,7 @@ class SubstitutionControllerLimitTest extends TestCase {
 	 * @return void
 	 */
 	public function testAllSubstitutionsAppliesLimit(): void {
-		$settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$settingsService = $this->createMock(SettingsService::class);
 		$settingsService->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
 				$map = [
@@ -89,8 +90,8 @@ class SubstitutionControllerLimitTest extends TestCase {
 
 		$accessGuard = new SubstitutionAccessGuard(
 			settingsService: $settingsService,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			userSession: $this->createMock(IUserSession::class),
+			groupManager: $this->createMock(IGroupManager::class),
 		);
 
 		$method = new \ReflectionMethod(SubstitutionAccessGuard::class, 'allSubstitutions');
@@ -99,6 +100,6 @@ class SubstitutionControllerLimitTest extends TestCase {
 
 		$this->assertIsArray(actual: $objectService->captured);
 		$this->assertArrayHasKey(key: '_limit', array: $objectService->captured);
-		$this->assertGreaterThan(expected: 0, actual: $objectService->captured['_limit']);
+		$this->assertGreaterThan(0, actual: $objectService->captured['_limit']);
 	}//end testAllSubstitutionsAppliesLimit()
 }//end class

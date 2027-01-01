@@ -28,13 +28,12 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\CaseDocumentMergeController
- */
+#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentMergeController::class)]
 class CaseDocumentMergeControllerTest extends TestCase {
 
 	/**
@@ -46,15 +45,15 @@ class CaseDocumentMergeControllerTest extends TestCase {
 	 * @return CaseDocumentMergeController
 	 */
 	private function controller(FilinqMergeClient&MockObject $merges, bool $mutate = true): CaseDocumentMergeController {
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsHandle')->willReturn(value: $mutate);
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn(value: $this->createMock(originalClassName: IUser::class));
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(value: $this->createMock(IUser::class));
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
 		return new CaseDocumentMergeController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			caseAccessGuard: $guard,
 			userSession: $session,
 			merges: $merges,
@@ -68,7 +67,7 @@ class CaseDocumentMergeControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testMergesTheChosenFilesThroughFilinq(): void {
-		$merges = $this->createMock(originalClassName: FilinqMergeClient::class);
+		$merges = $this->createMock(FilinqMergeClient::class);
 		$merges->expects($this->once())->method('merge')
 			->with([11, 12], 'Stukken.pdf', 'case-1')
 			->willReturn(value: ['status' => 'done', 'resultFileId' => 99]);
@@ -85,7 +84,7 @@ class CaseDocumentMergeControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusesACallerWhoMayNotAddToTheCase(): void {
-		$merges = $this->createMock(originalClassName: FilinqMergeClient::class);
+		$merges = $this->createMock(FilinqMergeClient::class);
 		$merges->expects($this->never())->method('merge');
 
 		$response = $this->controller(merges: $merges, mutate: false)->merge(caseId: 'case-1', fileIds: [11, 12]);
@@ -99,7 +98,7 @@ class CaseDocumentMergeControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSaysSoWhenFilinqIsAbsent(): void {
-		$merges = $this->createMock(originalClassName: FilinqMergeClient::class);
+		$merges = $this->createMock(FilinqMergeClient::class);
 		$merges->method('merge')->willThrowException(exception: new RuntimeException(message: 'filinq_unavailable: merge'));
 
 		$response = $this->controller(merges: $merges)->merge(caseId: 'case-1', fileIds: [11, 12]);
@@ -114,7 +113,7 @@ class CaseDocumentMergeControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusesFewerThanTwoFiles(): void {
-		$merges = $this->createMock(originalClassName: FilinqMergeClient::class);
+		$merges = $this->createMock(FilinqMergeClient::class);
 		$merges->expects($this->never())->method('merge');
 
 		$response = $this->controller(merges: $merges)->merge(caseId: 'case-1', fileIds: [11]);
@@ -128,7 +127,7 @@ class CaseDocumentMergeControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherFilinqRefusalIsUnprocessable(): void {
-		$merges = $this->createMock(originalClassName: FilinqMergeClient::class);
+		$merges = $this->createMock(FilinqMergeClient::class);
 		$merges->method('merge')->willThrowException(exception: new RuntimeException(message: 'file 12 is not a PDF'));
 
 		$response = $this->controller(merges: $merges)->merge(caseId: 'case-1', fileIds: [11, 12]);
@@ -143,17 +142,17 @@ class CaseDocumentMergeControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASignedOutCallerIsUnauthenticated(): void {
-		$merges = $this->createMock(originalClassName: FilinqMergeClient::class);
+		$merges = $this->createMock(FilinqMergeClient::class);
 		$merges->expects($this->never())->method('merge');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(value: null);
 
 		$controller = new CaseDocumentMergeController(
-			request: $this->createMock(originalClassName: IRequest::class),
-			caseAccessGuard: $this->createMock(originalClassName: CaseAccessQuestion::class),
+			request: $this->createMock(IRequest::class),
+			caseAccessGuard: $this->createMock(CaseAccessQuestion::class),
 			userSession: $session,
 			merges: $merges,
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 		);
 		$response = $controller->merge(caseId: 'case-1', fileIds: [11, 12]);
 

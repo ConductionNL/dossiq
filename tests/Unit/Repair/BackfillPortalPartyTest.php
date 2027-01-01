@@ -98,13 +98,13 @@ class BackfillPortalPartyTest extends TestCase {
 			'c-2' => ['id' => 'c-2', 'portalSubject' => 'subj-bob', 'portalParty' => 'kvk:12345678'],
 			'c-3' => ['id' => 'c-3'],
 		];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)
 		);
 		$config = [];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$config): string {
 				return ($config[$key] ?? $default);
@@ -116,8 +116,8 @@ class BackfillPortalPartyTest extends TestCase {
 				return true;
 			}
 		);
-		$step = new BackfillPortalParty(settingsService: $settings, appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$step = new BackfillPortalParty(settingsService: $settings, appConfig: $appConfig, logger: $this->createMock(LoggerInterface::class));
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains(string: '1 case(s)'));
 
 		$step->run(output: $output);

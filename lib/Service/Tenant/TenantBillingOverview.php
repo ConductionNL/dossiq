@@ -187,34 +187,55 @@ class TenantBillingOverview {
 	 * @return array<int, array{invoiceRef: string, month: string, title: string, amount: float, amountText: string}>
 	 */
 	private function invoices(array $events): array {
-		$byRef = [];
-		foreach ($events as $event) {
-			$ref = (string)($event['invoiceRef'] ?? '');
-			if ($ref === '') {
-				continue;
-			}
-
-			$byRef[$ref][] = $event;
-		}
-
 		$invoices = [];
-		foreach ($byRef as $ref => $billed) {
-			$month  = min(array_map(static fn (array $e): string => substr((string)($e['occurredAt'] ?? ''), 0, 7), $billed));
-			$amount = (float)$this->billing->aggregate(events: $billed)['totalAmount'];
-
-			$invoices[] = [
-				'invoiceRef' => (string)$ref,
-				'month' => $month,
-				'title' => $this->l10n->t('Invoice %s', [$this->words->monthAndYear(month: $month)]),
-				'amount' => $amount,
-				'amountText' => $this->words->money(amount: $amount),
-			];
+		foreach ($this->groupedByInvoice(events: $events) as $ref => $billed) {
+			$invoices[] = $this->invoiceOf(ref: (string)$ref, billed: $billed);
 		}
 
 		usort($invoices, static fn (array $a, array $b): int => strcmp($b['month'], $a['month']));
 
 		return $invoices;
 	}//end invoices()
+
+	/**
+	 * The events that carry an invoice reference, grouped by it.
+	 *
+	 * @param array<int, array<string, mixed>> $events Every event of the tenant.
+	 *
+	 * @return array<string, array<int, array<string, mixed>>> The events per invoice reference.
+	 */
+	private function groupedByInvoice(array $events): array {
+		$byRef = [];
+		foreach ($events as $event) {
+			$ref = (string)($event['invoiceRef'] ?? '');
+			if ($ref !== '') {
+				$byRef[$ref][] = $event;
+			}
+		}
+
+		return $byRef;
+	}//end groupedByInvoice()
+
+	/**
+	 * One invoice: its month, its title and what its events add up to.
+	 *
+	 * @param string                           $ref    The invoice reference.
+	 * @param array<int, array<string, mixed>> $billed The events billed on it.
+	 *
+	 * @return array{invoiceRef: string, month: string, title: string, amount: float, amountText: string} The invoice.
+	 */
+	private function invoiceOf(string $ref, array $billed): array {
+		$month  = min(array_map(static fn (array $e): string => substr((string)($e['occurredAt'] ?? ''), 0, 7), $billed));
+		$amount = (float)$this->billing->aggregate(events: $billed)['totalAmount'];
+
+		return [
+			'invoiceRef' => $ref,
+			'month' => $month,
+			'title' => $this->l10n->t('Invoice %s', [$this->words->monthAndYear(month: $month)]),
+			'amount' => $amount,
+			'amountText' => $this->words->money(amount: $amount),
+		];
+	}//end invoiceOf()
 
 	/**
 	 * The month the first tile reads: the latest of this year with events,

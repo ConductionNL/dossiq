@@ -700,7 +700,7 @@
 								"widget": "textarea"
 							},
 							"requester": {
-								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
+								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
 								"label": "Requester"
 							},
 							"confidentiality": {
@@ -1636,7 +1636,7 @@
 								"widget": "textarea"
 							},
 							"requester": {
-								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
+								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
 								"label": "Requester"
 							},
 							"confidentiality": {
@@ -2390,8 +2390,12 @@
 				"_quickFilterPlacementByViewNote": "Board DqCasesSort (cards view, Filter side panel open) draws the chips, the 'Nog 18 filters' overflow chip, Weergave opslaan, Filter and the view switch in ONE row, the search on the row under it. The page placement wrapped them onto three rows in the column the panel leaves (live-dossiq-3, 7 Dec); `toolbar` folds the chips that do not fit into the overflow chip instead. The table view (DqCases) keeps its chips on their own row.",
 				"allowExport": true,
 				"addLabel": "New case",
+				"createQueryFields": ["caseType"],
+				"_createQueryFieldsNote": "dossiq#10919: `/cases?new=1&caseTypeIdentifier=<identifier>` opens the New case dialog with that case type. The `?new=1` router guard (src/utils/newCaseDeepLink.js) looks up the version of the case type offered today and passes its uuid as `caseType`, which this key lets the address seed into the dialog. An identifier with no such version adds nothing, so the dialog opens without a preset.",
 				"_addLabelNote": "Decision of 30 Nov 2026 (coordinator, option a): the add button says 'New case', the words the dashboard and queue header action and REQ-FCF-001 use for the same act, instead of the library's generic 'Add Case'. One act, one label.",
 				"searchPlaceholder": "Search by case, number or requester",
+				"searchHandler": "caseOutsideKeySearch",
+				"_searchHandlerNote": "case-contract-link: a case does not hold its Jira key (integriq holds it on the contract), so a typed key (CON-1845) is read by `caseOutsideKeySearch`, which asks integriq for the cases linked to it and narrows the list to them. Any other term is sent as typed.",
 				"searchRefusal": {},
 				"_searchRefusalNote": "#5320, board DqZaken: a search term OpenRegister cannot read (an unclosed bracket or quote) keeps the rows and says so in an alert under the search field, instead of replacing the whole list. The empty object takes nextcloud-vue's own words ('Search term not understood at position {position}:' / 'The list is not filtered; adjust the term.'), translated in its catalogue.",
 				"searchPlaceholderByView": { "board": "Search by case or requester", "map": "Filter by case or applicant" },
@@ -4023,7 +4027,7 @@
 						"title": "Linked",
 						"_note": "DqCase Gekoppeld in the FULL profile, which has no side column: the same card the simple profile places after Handling (side-linked), here in the grid cell the standalone Projects widget had, so no profile loses the projects. nextcloud-vue linked-integrations-card mounts each leaf out of sight and lists the linked ones' rows, then one \"...: nothing linked\" line with the rest's actions. The simple profile drops this cell (`full-linked: null`) because its side column carries the card.",
 						"content": {
-							"leaves": ["filinq-documents", { "id": "pipelinq-requests", "register": "pipelinq", "schema": "ticket", "filter": { "caseReference": "@objectId", "ticketType": "request" }, "requiredApp": "pipelinq", "noun": "", "label": "Question in pipelinq", "href": "/apps/pipelinq/tickets/{id}", "icon": "MessageQuestionOutline" }, { "id": "shillinq-financial-documents-panel", "noun": "fees and payments" }, "shillinq-contracts-panel", "planninq-projects"]
+							"leaves": ["filinq-documents", { "id": "pipelinq-requests", "register": "pipelinq", "schema": "ticket", "filter": { "caseReference": "@objectId", "ticketType": "request" }, "requiredApp": "pipelinq", "noun": "", "label": "Question in pipelinq", "href": "/apps/pipelinq/tickets/{id}", "icon": "MessageQuestionOutline" }, { "id": "shillinq-financial-documents-panel", "noun": "fees and payments" }, "shillinq-contracts-panel", "planninq-projects", "dossiq-contract-links"]
 						}
 					},
 					{
@@ -6329,6 +6333,9 @@
 									"widgetId": "case-claim-banner"
 								},
 								{
+									"widgetId": "case-negative-advice"
+								},
+								{
 									"widgetId": "case-status-declaration"
 								},
 								{
@@ -6396,6 +6403,23 @@
 							"text": "{subject.@self.archived.reason}",
 							"visibleWhen": {
 								"field": "@self.archived",
+								"op": "notEmpty"
+							}
+						}
+					},
+					{
+						"id": "case-negative-advice",
+						"type": "banner",
+						"title": "Negative advice",
+						"_note": "consultation-management \"Negative advice blocks case progression\", decided 27 Dec 2026 (dossiq#10667): a mandatory advice that came back negative holds the case until a case worker takes note of it, board DqCase. The strip is shown while GET /api/cases/{id}/negative-advice names an advisory body (`advisors`, empty when nothing waits) and says who advised against. The Take note header action (Kennis genomen) records who and when and releases the case.",
+						"content": {
+							"variant": "error",
+							"icon": "AlertOctagonOutline",
+							"lead": "Negative advice received",
+							"text": "Negative advice received from {value}. The case stays on hold until you take note of it.",
+							"visibleWhen": {
+								"endpoint": "/apps/dossiq/api/cases/@objectId/negative-advice",
+								"field": "advisors",
 								"op": "notEmpty"
 							}
 						}
@@ -8699,6 +8723,25 @@
 						}
 					},
 					{
+						"id": "case-negative-advice-acknowledge",
+						"type": "api-call",
+						"label": "Take note",
+						"icon": "CheckDecagram",
+						"url": "/apps/dossiq/api/cases/@objectId/negative-advice/acknowledge",
+						"method": "POST",
+						"confirm": true,
+						"confirmTitle": "Take note of the negative advice",
+						"confirmMessage": "You confirm that you have read the negative advice. Your name and the time are recorded, and the case can then continue.",
+						"confirmLabel": "Take note",
+						"successMessage": "Noted. The case is released.",
+						"errorMessage": "The negative advice could not be noted.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/cases/@objectId/negative-advice",
+							"field": "advisors",
+							"op": "notEmpty"
+						}
+					},
+					{
 						"id": "request-information",
 						"type": "open-modal",
 						"target": "AanvullingVragenModal",
@@ -8976,7 +9019,7 @@
 						}
 					}
 				],
-				"_note": "OBJECTION-CASE archetype (AWB bezwaar), ADR-062 round 2. `bezwaar` is a supporting schema on a unified case (bezwaar.case) and declares NO comms linkedTypes — so NO files/notes/contacts/calendar leaves here; those live on the parent CaseDetail. The lead row pairs the field-scoped 'Objection' core widget (case/objection/status/awbReference/ontvangstdatum/decisionDeadline) with an in-grid KPI stats-block (advice-request and decision counts, replacing the deprecated header summaryAggregates). The AWB statutory-clock fields (verdaging/opschorting/hearing waiver/ingebrekestelling/dwangsom) are a genuinely distinct group and get their own 'Statutory clock & suspension' data widget. The two real child collections follow as FK-scoped object-lists side by side: committee advice requests (bacAdviceRequest.bezwaar) and decisions on the objection (bezwaarDecision.bezwaar), each deep-linking to its own detail page. lifecycleActions drive the bezwaar status (Ontvangen → … → Afgehandeld). Audit history stays a sidebar tab.",
+				"_note": "OBJECTION-CASE archetype (AWB bezwaar), ADR-062 round 2. `bezwaar` is a supporting schema on a unified case (bezwaar.case) and declares NO comms linkedTypes — so NO files/notes/contacts/calendar leaves here; those live on the parent CaseDetail. The lead row pairs the field-scoped 'Objection' core widget (case/objection/status/awbReference/ontvangstdatum/decisionDeadline) with an in-grid KPI stats-block (advice-request and decision counts, replacing the deprecated header summaryAggregates). The AWB statutory-clock fields (verdaging/opschorting/hearing waiver/ingebrekestelling/dwangsom) are a genuinely distinct group and get their own 'Statutory clock & suspension' data widget. The two real child collections follow as FK-scoped object-lists side by side: committee advice requests (bacAdviceRequest.bezwaar) and decisions on the objection (objectionDecision.bezwaar), each deep-linking to its own detail page. lifecycleActions drive the bezwaar status (Ontvangen → … → Afgehandeld). Audit history stays a sidebar tab.",
 				"documentationUrl": "https://dossiq.conduction.nl",
 				"widgets": [
 					{
@@ -9031,7 +9074,7 @@
 								{
 									"title": "Decisions",
 									"register": "dossiq",
-									"schema": "bezwaarDecision",
+									"schema": "objectionDecision",
 									"metric": "count",
 									"filter": {
 										"bezwaar": "@objectId"
@@ -9110,7 +9153,7 @@
 						"icon": "ScaleBalance",
 						"content": {
 							"register": "dossiq",
-							"schema": "bezwaarDecision",
+							"schema": "objectionDecision",
 							"filter": {
 								"bezwaar": "@objectId"
 							},
@@ -9231,7 +9274,7 @@
 			"title": "Beslissing op bezwaar",
 			"config": {
 				"register": "dossiq",
-				"schema": "bezwaarDecision",
+				"schema": "objectionDecision",
 				"_note": "DECISION-RECORD archetype (beslissing op bezwaar, AWB art. 7:11), ADR-062 round 2. No comms linkedTypes and no child schemas point at it. The 17-field schema splits into two genuinely distinct groups: 'Disposition & reasoning' (the legal substance — dispositionType, reasoning, legalBasis, advisoryOpinion, followsAdvice, deviationRationale, proceskostenvergoeding, status) paired with the Related panel (parent bezwaar and case), and 'Publication & documents' (the formal paper trail — replacementDecision, appealNotice, dates, decisionMaker, decisionDocument, publishedAt, notifiedRecipients) full-width below. lifecycleActions drive the status (draft → published). No files/notes leaves: document references are plain fields, not a files-leaf. Audit history is a sidebar tab.",
 				"documentationUrl": "https://dossiq.conduction.nl",
 				"widgets": [
@@ -10402,7 +10445,7 @@
 			"title": "Advice request",
 			"config": {
 				"register": "dossiq",
-				"schema": "adviesAanvraag",
+				"schema": "adviceRequestRecord",
 				"headerActions": [
 					{
 						"id": "advice-respond",
@@ -10420,7 +10463,7 @@
 						}
 					}
 				],
-				"_note": "ADVICE-REQUEST archetype (adviesAanvraag on a case). No comms linkedTypes and no child schemas point at it, so it stays lean: the Data widget carries the request and its clock (case, adviseur, type, onderwerp, deadline, requestedAt, receivedAt, the questions[] and the returned adviesDocument), a Related panel exposes the parent case and adviser links, and lifecycleActions drive the status (aangevraagd → ontvangen / verlopen) — deadline-vs-received being the primary at-a-glance signal. No files/notes/contacts/calendar leaves: the advice document is a plain field and comms live on the parent case. Audit history is a sidebar tab.",
+				"_note": "ADVICE-REQUEST archetype (adviceRequestRecord on a case). No comms linkedTypes and no child schemas point at it, so it stays lean: the Data widget carries the request and its clock (case, adviseur, type, onderwerp, deadline, requestedAt, receivedAt, the questions[] and the returned adviesDocument), a Related panel exposes the parent case and adviser links, and lifecycleActions drive the status (aangevraagd → ontvangen / verlopen) — deadline-vs-received being the primary at-a-glance signal. No files/notes/contacts/calendar leaves: the advice document is a plain field and comms live on the parent case. Audit history is a sidebar tab.",
 				"documentationUrl": "https://dossiq.conduction.nl",
 				"widgets": [
 					{
@@ -12009,7 +12052,7 @@
 							},
 							"presentation": "rows",
 							"title": "{title}",
-							"meta": "{text}",
+							"meta": "{text} {action}",
 							"chevron": false,
 							"headerLink": {
 								"label": "To the complaints",
@@ -12717,7 +12760,7 @@
 			"title": "Transfer",
 			"config": {
 				"register": "dossiq",
-				"schema": "casetransfer",
+				"schema": "caseTransfer",
 				"_note": "WORKFLOW-RECORD archetype (inter-organisation case handover). No comms/documents and no child schemas — a transfer is a small state machine, not a dossier. The single Data widget carries the request and its resolution (caseId, sourceOrganization, targetOrganization, reason, requestedDate, rejectionReason, completedAt), and lifecycleActions drive the status (pending → accepted / rejected). No object-lists (nothing is a child of a transfer), no content leaves. Audit history (the pending→accepted/rejected transition) is a sidebar tab.",
 				"documentationUrl": "https://dossiq.conduction.nl",
 				"widgets": [
@@ -14206,7 +14249,7 @@
 			"title": "Beroep",
 			"config": {
 				"register": "dossiq",
-				"schema": "beroep",
+				"schema": "appeal",
 				"_dossierExportNote": "four-unreachable-surfaces: GET /api/dossier/{caseId}/export answers the Awb-ordered plan DossierExportPlan builds, and no line of src/ had ever called it. It is NOT CaseDetail's Export dossier, which downloads the whole case file as a zip; this one is the submission ORDER, which is the part a court reads first. An api-call cannot host it, because the route answers JSON and would have handed the reader a file called dossier.zip holding JSON, which is the reason document-acts-reach-a-surface left it alone. So it is an open-modal onto DossierExportPanel, read-only: it renames nothing and writes nothing, and shows what the export would contain so the mistake is found before the submission.",
 				"headerActions": [
 					{
@@ -17943,7 +17986,7 @@
 								"widget": "textarea"
 							},
 							"requester": {
-								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
+								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
 								"label": "Requester"
 							},
 							"confidentiality": {
@@ -19109,7 +19152,7 @@
 								"widget": "textarea"
 							},
 							"requester": {
-								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
+								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
 								"label": "Requester"
 							},
 							"confidentiality": {
@@ -20161,7 +20204,7 @@
 		},
 		{
 			"registerSlug": "dossiq",
-			"schemaSlug": "beroep",
+			"schemaSlug": "appeal",
 			"urlTemplate": "/apps/dossiq/beroepen/{uuid}",
 			"displayName": "Beroep"
 		},
@@ -20179,13 +20222,13 @@
 		},
 		{
 			"registerSlug": "dossiq",
-			"schemaSlug": "bezwaarDecision",
+			"schemaSlug": "objectionDecision",
 			"urlTemplate": "/apps/dossiq/bezwaar-decisions/{uuid}",
 			"displayName": "Decision on objection"
 		},
 		{
 			"registerSlug": "dossiq",
-			"schemaSlug": "adviesAanvraag",
+			"schemaSlug": "adviceRequestRecord",
 			"urlTemplate": "/apps/dossiq/advice/{uuid}",
 			"displayName": "Advice request"
 		},
@@ -20197,7 +20240,7 @@
 		},
 		{
 			"registerSlug": "dossiq",
-			"schemaSlug": "casetransfer",
+			"schemaSlug": "caseTransfer",
 			"urlTemplate": "/apps/dossiq/transfers/{uuid}",
 			"displayName": "Case transfer"
 		},
@@ -20236,12 +20279,6 @@
 			"schemaSlug": "aanvullingsverzoek",
 			"urlTemplate": "/apps/dossiq/cases/{case}",
 			"displayName": "Request for more information"
-		},
-		{
-			"registerSlug": "dossiq",
-			"schemaSlug": "adviceRequest",
-			"urlTemplate": "/apps/dossiq/cases/{case}",
-			"displayName": "Advice request"
 		},
 		{
 			"registerSlug": "dossiq",
@@ -20383,7 +20420,7 @@
 		},
 		{
 			"registerSlug": "dossiq",
-			"schemaSlug": "handhavingsactie",
+			"schemaSlug": "enforcementAction",
 			"urlTemplate": "/apps/dossiq/cases/{case}",
 			"displayName": "Enforcement action"
 		},
@@ -20392,24 +20429,6 @@
 			"schemaSlug": "hearingSession",
 			"urlTemplate": "/apps/dossiq/cases/{case}",
 			"displayName": "Hearing session"
-		},
-		{
-			"registerSlug": "dossiq",
-			"schemaSlug": "inspectieRapport",
-			"urlTemplate": "/apps/dossiq/cases/{case}",
-			"displayName": "Inspection report"
-		},
-		{
-			"registerSlug": "dossiq",
-			"schemaSlug": "inspectionChecklistRun",
-			"urlTemplate": "/apps/dossiq/cases/{case}",
-			"displayName": "Inspection checklist"
-		},
-		{
-			"registerSlug": "dossiq",
-			"schemaSlug": "inspectionResult",
-			"urlTemplate": "/apps/dossiq/cases/{case}",
-			"displayName": "Inspection result"
 		},
 		{
 			"registerSlug": "dossiq",

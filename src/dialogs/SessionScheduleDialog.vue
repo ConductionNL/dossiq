@@ -107,6 +107,7 @@ import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import CalendarClock from 'vue-material-design-icons/CalendarClock.vue'
 import LabelledDatePicker from '../components/dialog/LabelledDatePicker.vue'
+import { refusalOf } from '../utils/refusalSentence.js'
 
 /**
  * The URL of a case's sessions.
@@ -118,17 +119,6 @@ function sessionsUrl(caseId) {
 	return generateUrl(
 		`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/sessions`,
 	)
-}
-
-/**
- * The message a refused call carries, else the fallback.
- *
- * @param {Error} e The axios error.
- * @param {string} fallback What to say when the server said nothing.
- * @return {string}
- */
-function refusalOf(e, fallback) {
-	return e?.response?.data?.message || e?.response?.data?.error || fallback
 }
 
 export default {

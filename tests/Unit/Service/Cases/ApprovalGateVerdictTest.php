@@ -36,17 +36,18 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What the gate answers when decidiq does not say yes.
  *
- * @covers \OCA\Dossiq\Service\Cases\ApprovalGate
- * @uses   \OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration
- *
  * @spec openspec/specs/besluitvorming-leaf/spec.md
- * @uses \OCA\Dossiq\Service\Cases\DecidiqAnswer
- * @uses \OCA\Dossiq\Service\Support\RowList
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\ApprovalGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\DecidiqAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 class ApprovalGateVerdictTest extends TestCase {
 
 	/**
@@ -83,11 +84,11 @@ class ApprovalGateVerdictTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
-		$this->decisions = $this->createMock(originalClassName: ContractDecisionDelegationService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->caseTypes = $this->createMock(CaseTypeResolver::class);
+		$this->decisions = $this->createMock(ContractDecisionDelegationService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $params = []): string => vsprintf($text, $params)
 		);

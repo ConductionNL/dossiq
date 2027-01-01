@@ -35,23 +35,24 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
 /**
  * The listener on OpenRegister's pre-persist events, on the neutral fixture record kind.
- *
- * @covers \OCA\Dossiq\Listener\FrozenRecordListener
- * @uses   \OCA\Dossiq\Service\FrozenRecord\FreezeRegistry
- * @uses   \OCA\Dossiq\Service\FrozenRecord\FreezeDefinition
- * @uses   \OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard
- * @uses   \OCA\Dossiq\Service\FrozenRecord\RecordSeal
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar
- * @uses \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\FrozenRecordListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FreezeRegistry::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FreezeDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\RecordSeal::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\CanonicalValue::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class FrozenRecordListenerTest extends TestCase {
 
 	/**

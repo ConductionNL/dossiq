@@ -65,26 +65,28 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Intake refuses a budget that does not reconcile; a draft carries its ground.
  *
- * @covers \OCA\Dossiq\Service\Grant\GrantService::createAanvraag
- * @covers \OCA\Dossiq\Service\Grant\GrantDecisionService::createDraft
- * @uses \OCA\Dossiq\Service\Grant\CofinancieringValidator
- * @uses \OCA\Dossiq\Service\Grant\StaatssteunClassifier
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Grant\GrantDecisionService
- * @uses \OCA\Dossiq\Service\Grant\GrantService
- * @uses \OCA\Dossiq\Service\Grant\GrantSchemaLookup
- *
  * @spec openspec/specs/subsidieverlening-keten/spec.md
- * @uses \OCA\Dossiq\Service\Support\RowList
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
- * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
  */
+#[CoversMethod(\OCA\Dossiq\Service\Grant\GrantService::class, 'createAanvraag')]
+#[CoversMethod(\OCA\Dossiq\Service\Grant\GrantDecisionService::class, 'createDraft')]
+#[UsesClass(\OCA\Dossiq\Service\Grant\CofinancieringValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\StaatssteunClassifier::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\GrantDecisionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
 class SubsidyGuardsAreConsultedTest extends TestCase {
 
 	/**
@@ -241,9 +243,9 @@ class SubsidyGuardsAreConsultedTest extends TestCase {
 	 * @return GrantDecisionService The service.
 	 */
 	private function beschikkingen(): GrantDecisionService {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new GrantDecisionService(
@@ -261,7 +263,7 @@ class SubsidyGuardsAreConsultedTest extends TestCase {
 	 * @return SettingsService The settings service.
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {

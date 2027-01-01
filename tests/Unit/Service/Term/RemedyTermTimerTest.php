@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Service\CaseTermsService;
+use OCA\Dossiq\Service\LeadTimeClock;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration;
@@ -33,18 +34,20 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A remedy term is armed the moment it is bound, so it runs out.
  *
- * @covers \OCA\Dossiq\Service\Term\RemedyTermTimer
- * @covers \OCA\Dossiq\Service\DecisionDocument\CaseRemedy
- * @uses   \OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration
- * @uses   \OCA\Dossiq\Service\TermKind
- *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
- * @uses \OCA\Dossiq\Service\Support\StoredArray
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\RemedyTermTimer::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\CaseRemedy::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
+#[UsesClass(\OCA\Dossiq\Service\LeadTimeClock::class)]
 final class RemedyTermTimerTest extends TestCase {
 	/**
 	 * The armed timer's id is stored on the instance; no timer leaves it as it was.
@@ -75,7 +78,7 @@ final class RemedyTermTimerTest extends TestCase {
 		$resolver->method('effectiveCaseType')->willReturn([RemedyClauseDeclaration::DECLARATION => ['kind' => 'bezwaar', 'termDays' => 42, 'body' => 'het college']]);
 		$caseTerms = $this->createMock(CaseTermsService::class);
 		$caseTerms->expects($this->once())->method('bindLeadTime')
-			->with('case-1', TermKind::REMEDY, 42, new DateTimeImmutable('2027-03-01'), ['decision' => 'dec-1'])
+			->with(new LeadTimeClock('case-1', TermKind::REMEDY, 42, new DateTimeImmutable('2027-03-01'), ['decision' => 'dec-1']))
 			->willReturn(['id' => 'ti-1', 'kind' => 'remedy']);
 		$timer = $this->createMock(RemedyTermTimer::class);
 		$timer->expects($this->once())->method('arm')->with(['id' => 'ti-1', 'kind' => 'remedy'], 42)->willReturn(['id' => 'ti-1', 'engineTimerId' => 't']);

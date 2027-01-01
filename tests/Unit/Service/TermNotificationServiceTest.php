@@ -36,39 +36,39 @@ use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\TermNotificationService
- * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
- * @uses \OCA\Dossiq\Service\Support\LetterDays
- * @uses \OCA\Dossiq\Service\Term\TermLetters
- * @uses \OCA\Dossiq\Service\Term\TermLetter
- *
- * @uses \OCA\Dossiq\Service\Term\TermNoticeSender
- * @uses \OCA\Dossiq\Service\Email\OutboundCaseMail
- * @uses \OCA\Dossiq\Service\Email\OutboundMailPolicy
- * @uses \OCA\Dossiq\Service\Email\MailTransportPolicy
- * @uses \OCA\Dossiq\Service\Email\SenderIdentity
- * @uses \OCA\Dossiq\Service\Email\IntakeAccount
- * @uses \OCA\Dossiq\Service\TermService
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitStore
- * @uses \OCA\Dossiq\Service\Term\TermDefinitions
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses \OCA\Dossiq\Service\Notification\RequesterNoticeSender
- * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
- * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
- * @uses \OCA\Dossiq\Exception\NoticeNotSentException
- * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
- * @uses \OCA\Dossiq\Service\Email\CaseMailOptOut
- * @uses \OCA\Dossiq\Service\OptOutGate
- * @uses   \OCA\Dossiq\Service\Support\ReadableDay
- * @uses   \OCA\Dossiq\Service\CaseNumberReader
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
- * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
- * @uses \OCA\Dossiq\Service\Term\TermStarts
- */
+#[CoversClass(\OCA\Dossiq\Service\TermNotificationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermNoticeSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LetterDays::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLetters::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLetter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNoticeSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\OutboundCaseMail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\OutboundMailPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailTransportPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SenderIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\RequesterNoticeSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\CaseNoticeLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\PortalInboxChannel::class)]
+#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseMailOptOut::class)]
+#[UsesClass(\OCA\Dossiq\Service\OptOutGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseNumberReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\EmailNoticeChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\NoticeTemplates::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNotice::class)]
 class TermNotificationServiceTest extends TestCase {
 	use MakesRealTermNoticeSender;
 
@@ -189,7 +189,7 @@ class TermNotificationServiceTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$service = new TermNotificationService(
 			notices: new TermNoticeSources(
-				termService: $this->createMock(originalClassName: TermService::class),
+				termService: $this->createMock(TermService::class),
 				sender: $this->realTermNoticeSender(),
 			),
 			logger: $logger
@@ -218,6 +218,7 @@ class TermNotificationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-every-requester-letter-names-the-case-by-its-number
+	 * @spec openspec/specs/quality-gates/spec.md#scenario-a-cases-number-is-read-for-a-letter
 	 */
 	public function testALetterHandedTheCaseUuidNamesTheCaseNumber(): void {
 		$uuid = '7849aeec-d7da-474e-8211-6215e9c6230f';
@@ -299,7 +300,7 @@ class TermNotificationServiceTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -309,10 +310,10 @@ class TermNotificationServiceTest extends TestCase {
 			}
 		);
 
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('getTermijnInstance')->willReturn(['id' => 'ti-1', 'endDateCurrent' => '2026-11-01']);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		return new TermNotificationService(
 			notices: new TermNoticeSources(
@@ -338,7 +339,7 @@ class TermNotificationServiceTest extends TestCase {
 	 */
 	public function testQueueingANotification(): void {
 		$logger = $this->createMock(LoggerInterface::class);
-		$notices = new TermNoticeSources(termService: $this->createMock(originalClassName: TermService::class), sender: $this->sender());
+		$notices = new TermNoticeSources(termService: $this->createMock(TermService::class), sender: $this->sender());
 		self::assertFalse(
 			condition: (new TermNotificationService(notices: $notices, logger: $logger))->queueTermijnNotification('ontvangstbevestiging', 'ti-1', 'u')
 		);

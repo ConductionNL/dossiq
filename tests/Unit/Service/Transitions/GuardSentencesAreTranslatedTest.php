@@ -75,7 +75,7 @@ REGEX;
 			}
 		}
 
-		self::assertGreaterThanOrEqual(expected: 30, actual: count($keys), message: 'Expected the guards to translate their refusals');
+		self::assertGreaterThanOrEqual(30, actual: count($keys), message: 'Expected the guards to translate their refusals');
 
 		$missing = [];
 		foreach ($keys as $key) {

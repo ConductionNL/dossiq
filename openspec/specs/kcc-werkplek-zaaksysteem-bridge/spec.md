@@ -26,6 +26,7 @@ On an inbound contact, the system MUST resolve the burger and return a case-voor
 - **THEN** `CaseVoorbladService::getCaseVoorblad(burgerId)` returns the burger's open zaken (capped at `max_zaken_voorblad`), recente contactmomenten (capped at `max_contactmomenten_history`), and a suggested topic
 
 #### Scenario: Missing burgerId is rejected, not silently listed
+@e2e exclude covered by tests/Unit/Controller/ContactMomentControllerCoverageTest.php::testIndexRequiresABurgerId (phpunit), which also proves nothing is read or recorded
 - **GIVEN** an authenticated KCC-medewerker
 - **WHEN** `GET /api/contactmomenten` is called without a `burgerId`
 - **THEN** the endpoint returns 400 (server-validated; no cross-burger leakage)
@@ -108,6 +109,7 @@ A warm doorverbinding MUST capture an immutable context snapshot (bellergegevens
 An admin MUST be able to configure identification method/threshold, voorblad limits, sentiment trigger words and belplan overflow thresholds from the Dossiq admin settings.
 
 #### Scenario: KCC integration settings render and persist
+@e2e exclude covered in part by tests/vitest/adminKccIntegrationControls.spec.js (vitest): the section draws the identification-threshold, voorblad-limit, sentiment trigger-word and both belplan-overflow controls, each saving under a key ConfigKeys keeps; opening the section in a browser and the save round trip through /api/settings are not run here
 - **GIVEN** an admin on `/settings/admin/dossiq`
 - **WHEN** the KCC-werkplek Integration section is opened
 - **THEN** the identification-threshold, sentiment trigger-word, voorblad-limit and belplan-overflow controls render and save through `/api/settings`

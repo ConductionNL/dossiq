@@ -25,19 +25,20 @@ use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Listener\ContactMomentPipelinqListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The bridge-failure path of ContactMomentPipelinqListener.
- *
- * @covers \OCA\Dossiq\Listener\ContactMomentPipelinqListener
- * @uses   \OCA\Dossiq\Listener\Support\CreatedCaseRecord
- * @uses   \OCA\Dossiq\Listener\Support\EventObjectPayload
- * @uses \OCA\Dossiq\Service\CaseAttentionConditionService
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Listener\ContactMomentPipelinqListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\CreatedCaseRecord::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseAttentionConditionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class ContactMomentPipelinqListenerEdgesTest extends TestCase {
 
 	/**

@@ -30,17 +30,18 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Every subject's wording, exactly.
- *
- * @covers \OCA\Dossiq\Notification\Notifier
- * @covers \OCA\Dossiq\Notification\NotificationText
- * @uses \OCA\Dossiq\Service\QuotaLimitLabel
- * @uses \OCA\Dossiq\Notification\DeadlineNotificationWording
  */
+#[CoversClass(\OCA\Dossiq\Notification\Notifier::class)]
+#[CoversClass(\OCA\Dossiq\Notification\NotificationText::class)]
+#[UsesClass(\OCA\Dossiq\Service\QuotaLimitLabel::class)]
+#[UsesClass(\OCA\Dossiq\Notification\DeadlineNotificationWording::class)]
 class NotifierWordingGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/../golden/notifier-wording.json';
 

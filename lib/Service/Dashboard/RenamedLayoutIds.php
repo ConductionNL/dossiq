@@ -121,6 +121,18 @@ final class RenamedLayoutIds {
 			return $value;
 		}
 
+		return $this->rewriteArray(value: $value, key: $key);
+	}//end rewrite()
+
+	/**
+	 * An array of a delta with every renamed id rewritten, by the key it sits under.
+	 *
+	 * @param array<array-key, mixed> $value The array.
+	 * @param string|null             $key   The key it sits under, null at the top.
+	 *
+	 * @return array<array-key, mixed> The array with renamed ids rewritten.
+	 */
+	private function rewriteArray(array $value, ?string $key): array {
 		if ($key === '__order') {
 			// `{"widgets": ["w2", "w1"]}`: each list names ids.
 			return array_map(static fn (mixed $list): mixed => self::renameList(list: $list), $value);
@@ -130,6 +142,17 @@ final class RenamedLayoutIds {
 			return self::renameList(list: $value);
 		}
 
+		return $this->rewriteChildren(value: $value);
+	}//end rewriteArray()
+
+	/**
+	 * The children of an array rewritten, and each renamed key with them.
+	 *
+	 * @param array<array-key, mixed> $value The array.
+	 *
+	 * @return array<array-key, mixed> The array with renamed keys and ids.
+	 */
+	private function rewriteChildren(array $value): array {
 		$out = [];
 		foreach ($value as $childKey => $child) {
 			if (is_int($childKey) === true) {
@@ -141,7 +164,7 @@ final class RenamedLayoutIds {
 		}
 
 		return $out;
-	}//end rewrite()
+	}//end rewriteChildren()
 
 	/**
 	 * A list of ids with each renamed id replaced.

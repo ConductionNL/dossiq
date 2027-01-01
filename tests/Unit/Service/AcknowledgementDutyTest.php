@@ -55,11 +55,15 @@ use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCA\Dossiq\Disclosure\DisclosureRequestForm;
 use OCA\Dossiq\Tests\Support\MakesRealTermNoticeSender;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An in-memory case store with the PATCH seam the writer prefers.
@@ -120,53 +124,52 @@ class AcknowledgementCaseStore {
 /**
  * Confirming receipt, recording it, and refusing when there is nowhere to send.
  *
- * @covers \OCA\Dossiq\Service\AcknowledgementService
- * @uses \OCA\Dossiq\Service\Notification\AcknowledgementOnCase
- * @uses \OCA\Dossiq\Service\Notification\AcknowledgementRefusals
- * @covers \OCA\Dossiq\Service\AcknowledgementDelivery
- * @covers \OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord
- * @covers \OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines
- * @covers \OCA\Dossiq\Service\AcknowledgementTerms
- * @covers \OCA\Dossiq\Service\AcknowledgementDeclaration
- * @uses \OCA\Dossiq\Service\Support\LetterDays
- *
- * @uses \OCA\Dossiq\Portal\PortalContributionProvider
- * @uses \OCA\Dossiq\Service\Term\TermNoticeSender
- * @uses \OCA\Dossiq\Service\Email\OutboundCaseMail
- * @uses \OCA\Dossiq\Service\Email\OutboundMailPolicy
- * @uses \OCA\Dossiq\Service\Email\MailTransportPolicy
- * @uses \OCA\Dossiq\Service\Email\SenderIdentity
- * @uses \OCA\Dossiq\Service\Email\IntakeAccount
- * @uses \OCA\Dossiq\Service\CaseFieldWriter
- * @uses \OCA\Dossiq\Service\CaseTypeAcknowledgement
- * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\TermNotificationService
- * @uses \OCA\Dossiq\Service\Term\TermNoticeSources
- * @uses \OCA\Dossiq\Service\Term\TermLetters
- * @uses \OCA\Dossiq\Service\Term\TermLetter
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses \OCA\Dossiq\Service\Notification\RequesterNoticeSender
- * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
- * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
- * @uses \OCA\Dossiq\Exception\NoticeNotSentException
- * @uses \OCA\Dossiq\Service\Email\CaseMailOptOut
- * @uses \OCA\Dossiq\Service\OptOutGate
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Disclosure\DisclosureReceivedAnswers
- * @uses \OCA\Dossiq\Disclosure\DisclosureRequestForm
- * @uses   \OCA\Dossiq\Service\Support\ReadableDay
- * @uses \OCA\Dossiq\Service\Term\TermNotice
- * @uses \OCA\Dossiq\Service\Term\TermNoticeRun
- * @uses \OCA\Dossiq\Portal\OverviewWords
- * @uses \OCA\Dossiq\Portal\PortalPages
- * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
- * @uses \OCA\Dossiq\Service\OptOutQuestion
- * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
- * @uses \OCA\Dossiq\Service\Notification\AcknowledgementLetterFiling
  */
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\AcknowledgementOnCase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\AcknowledgementRefusals::class)]
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementDelivery::class)]
+#[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord::class)]
+#[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines::class)]
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementTerms::class)]
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LetterDays::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNoticeSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\OutboundCaseMail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\OutboundMailPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailTransportPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SenderIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseFieldWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeAcknowledgement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermNotificationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNoticeSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLetters::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLetter::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\RequesterNoticeSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\CaseNoticeLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\PortalInboxChannel::class)]
+#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseMailOptOut::class)]
+#[UsesClass(\OCA\Dossiq\Service\OptOutGate::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureReceivedAnswers::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestForm::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNotice::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNoticeRun::class)]
+#[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\EmailNoticeChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\OptOutQuestion::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\NoticeTemplates::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\AcknowledgementLetterFiling::class)]
 class AcknowledgementDutyTest extends TestCase {
 	use MakesRealTermNoticeSender;
 
@@ -207,7 +210,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->store = new AcknowledgementCaseStore();
-		$this->timeline = $this->createMock(originalClassName: CaseTimeline::class);
+		$this->timeline = $this->createMock(CaseTimeline::class);
 	}//end setUp()
 
 	/**
@@ -224,9 +227,9 @@ class AcknowledgementDutyTest extends TestCase {
 		?RequesterNoticeSender $requester = null,
 		?AcknowledgementLetterFiling $filing = null,
 	): AcknowledgementService {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key): string {
@@ -238,20 +241,20 @@ class AcknowledgementDutyTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturnCallback(fn (): array => $this->caseType);
 
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->method('referenceId')->willReturnCallback(
 			static fn (mixed $value): string => (string)$value
 		);
 
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('getTermijnInstanceForZaak')->willReturnCallback(fn (): ?array => $this->term);
 
 		// The sender reads the same term back by its id, the way production does,
 		// so a term whose case link is a UUID reaches the letter the way it does live.
-		$noticeTerms = $this->createMock(originalClassName: TermService::class);
+		$noticeTerms = $this->createMock(TermService::class);
 		$noticeTerms->method('getTermijnInstance')->willReturnCallback(fn (): ?array => $this->term);
 
 		return new AcknowledgementService(
@@ -318,9 +321,8 @@ class AcknowledgementDutyTest extends TestCase {
 	 * @param string $channel The intake channel.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider electronicIntakePaths
 	 */
+	#[DataProvider('electronicIntakePaths')]
 	public function testAnElectronicIntakeIsConfirmedOnceAndRecorded(string $channel): void {
 		$caseId = $this->seedCase(overrides: ['intakeChannel' => $channel]);
 		$service = $this->service();
@@ -373,7 +375,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 */
 	public function testACaseTypeDeclaresAnEmailCopy(): void {
 		$asked = [];
-		$requester = $this->createMock(originalClassName: RequesterNoticeSender::class);
+		$requester = $this->createMock(RequesterNoticeSender::class);
 		$requester->method('momentFor')->willReturn('acknowledgement');
 		$requester->method('send')->willReturnCallback(
 			static function (array $case, string $template, array $rendered, string $moment, array $options) use (&$asked): array {
@@ -405,7 +407,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-case-type-may-send-its-acknowledgement-by-e-mail-as-well-req-ack-copy-001
 	 */
 	public function testACopyThatIsNotSentLeavesTheDutyMet(): void {
-		$requester = $this->createMock(originalClassName: RequesterNoticeSender::class);
+		$requester = $this->createMock(RequesterNoticeSender::class);
 		$requester->method('momentFor')->willReturn('acknowledgement');
 		$requester->method('send')->willReturnCallback(
 			static function (array $case, string $template, array $rendered, string $moment, array $options): array {
@@ -433,14 +435,16 @@ class AcknowledgementDutyTest extends TestCase {
 	 * @spec openspec/specs/burger-notifications/spec.md#scenario-the-duty-is-met-when-the-acknowledgement-went-out
 	 */
 	public function testAPortalAcknowledgementMeetsTheDutyWithTheSameSentAtInPublic(): void {
-		$requester = $this->createMock(originalClassName: RequesterNoticeSender::class);
+		$requester = $this->createMock(RequesterNoticeSender::class);
 		$requester->method('momentFor')->willReturn('acknowledgement');
 		$requester->method('send')->willReturn(
 			['status' => 'sent', 'channel' => 'portal-inbox', 'messageId' => 'pb-1', 'sentAt' => '2026-10-16T10:00:00+02:00', 'record' => []]
 		);
 		$entries = [];
 		$this->timeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = CaseTimeline::INTERNAL) use (&$entries): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$entries): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? CaseTimeline::INTERNAL;
 				$entries[] = ['message' => $message, 'fields' => $fields, 'visibility' => $visibility];
 				return 'entry-' . count($entries);
 			}
@@ -490,7 +494,7 @@ class AcknowledgementDutyTest extends TestCase {
 	public function testACaseTypeSwitchesTheFormsAcknowledgementOff(): void {
 		$caseId = $this->seedCase(overrides: ['intakeChannel' => 'forms']);
 		$this->caseType = ['acknowledgement' => ['intakeChannels' => ['email', 'website', 'zgw-api']]];
-		$sender = $this->createMock(originalClassName: TermNoticeSender::class);
+		$sender = $this->createMock(TermNoticeSender::class);
 		$sender->expects(self::never())->method('send');
 
 		$result = $this->service(sender: $sender)->acknowledge(caseId: $caseId);
@@ -518,7 +522,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 */
 	public function testADraftIsNotConfirmedUntilItIsSent(): void {
 		$caseId = $this->seedCase(overrides: ['intakeChannel' => 'forms', '@self' => ['status' => 'draft']]);
-		$sender = $this->createMock(originalClassName: TermNoticeSender::class);
+		$sender = $this->createMock(TermNoticeSender::class);
 		$sender->expects(self::once())->method('send')
 			->willReturn(['notificationChannel' => 'email', 'sent' => true, 'duplicate' => false]);
 		$service = $this->service(sender: $sender);
@@ -553,7 +557,7 @@ class AcknowledgementDutyTest extends TestCase {
 				'initiatorSourceId' => 'jan.example.nl',
 			]
 		);
-		$sender = $this->createMock(originalClassName: TermNoticeSender::class);
+		$sender = $this->createMock(TermNoticeSender::class);
 		$sender->expects(self::never())->method('send');
 
 		try {
@@ -859,7 +863,9 @@ class AcknowledgementDutyTest extends TestCase {
 		$caseId = $this->seedCase();
 		$entries = [];
 		$this->timeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = CaseTimeline::INTERNAL) use (&$entries): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$entries): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? CaseTimeline::INTERNAL;
 				$entries[] = ['message' => $message, 'fields' => $fields, 'visibility' => $visibility];
 				return 'entry-' . count($entries);
 			}
@@ -888,7 +894,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 * @return TermNoticeSender The sender.
 	 */
 	private function sentNotices(): TermNoticeSender {
-		$sender = $this->createMock(originalClassName: TermNoticeSender::class);
+		$sender = $this->createMock(TermNoticeSender::class);
 		$sender->method('send')->willReturn(['notificationChannel' => 'email', 'sent' => true, 'duplicate' => false]);
 
 		return $sender;
@@ -905,6 +911,8 @@ class AcknowledgementDutyTest extends TestCase {
 	 * starts on arrival), and the statutory term the case-created listener binds.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#scenario-the-requester-is-told-when-the-clock-started
 	 */
 	public function testTheAcknowledgementNamesTheStartAndTheDueDate(): void {
 		$answers = [
@@ -954,14 +962,14 @@ class AcknowledgementDutyTest extends TestCase {
 	public function testTheSentLetterIsFiledOnTheCase(): void {
 		$caseId = $this->seedCase();
 		$filed = [];
-		$collector = $this->createMock(originalClassName: CaseFileCollectorInterface::class);
+		$collector = $this->createMock(CaseFileCollectorInterface::class);
 		$collector->expects($this->once())->method('collect')->willReturnCallback(
 			static function (string $caseId, string $fileName, string $content, array $provenance, string $mimeType = '') use (&$filed): string {
 				$filed = ['caseId' => $caseId, 'fileName' => $fileName, 'content' => $content, 'provenance' => $provenance, 'mimeType' => $mimeType];
 				return 'doc-1';
 			}
 		);
-		$filing = new AcknowledgementLetterFiling(collector: $collector, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$filing = new AcknowledgementLetterFiling(collector: $collector, logger: $this->createMock(LoggerInterface::class));
 
 		$result = $this->service(filing: $filing)->acknowledge(caseId: $caseId);
 
@@ -984,9 +992,9 @@ class AcknowledgementDutyTest extends TestCase {
 	 */
 	public function testALetterThatCannotBeFiledLeavesTheDutyMet(): void {
 		$caseId = $this->seedCase();
-		$collector = $this->createMock(originalClassName: CaseFileCollectorInterface::class);
+		$collector = $this->createMock(CaseFileCollectorInterface::class);
 		$collector->method('collect')->willThrowException(new \RuntimeException('disk full'));
-		$filing = new AcknowledgementLetterFiling(collector: $collector, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$filing = new AcknowledgementLetterFiling(collector: $collector, logger: $this->createMock(LoggerInterface::class));
 
 		$result = $this->service(filing: $filing)->acknowledge(caseId: $caseId);
 

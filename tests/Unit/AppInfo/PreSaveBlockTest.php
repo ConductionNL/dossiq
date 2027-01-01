@@ -19,7 +19,9 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -32,10 +34,9 @@ use Psr\Container\ContainerInterface;
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
- *
- * @covers \OCA\Dossiq\Listener\Registrar\PreSaveBlock
- * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  */
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class PreSaveBlockTest extends TestCase {
 	/**
 	 * The creating-event order the registrars registered at priority 0
@@ -67,7 +68,7 @@ class PreSaveBlockTest extends TestCase {
 		'CaseTypeBoundFormsListener', 'CaseTypeIntakeListener', 'PagesSeenGuard', 'StoppingRuleGuard',
 		'RoleGenericRoleStampListener', 'RoleHolderUidStampListener', 'CaseRequesterProjectionListener',
 		'CaseReassignGuardListener', 'FrozenRecordListener', 'BewijsstukImmutabilityListener',
-		'ChecklistRunImmutabilityListener', 'DisclosureDeliveredSetGuard', 'CaseTypeParentCycleListener',
+		'DisclosureDeliveredSetGuard', 'CaseTypeParentCycleListener',
 		'StatusTypeUniqueNameListener', 'CaseTypeValidityWindowListener', 'CaseTypePortalWithdrawalListener',
 		'CaseTypePortalJointFilingListener', 'CaseTypeStatusActionKeysListener', 'CaseTypeDefaultGuard',
 		'MilestoneDependencyCycleListener', 'CasePortalThemeListener', 'CasePortalFactsListener',

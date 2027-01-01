@@ -3444,7 +3444,9 @@
                                 "default": "defaultValue",
                                 "calculation": "calculation",
                                 "conceptScheme": "conceptScheme",
-                                "hideOnCreate": "hideOnCreate"
+                                "hideOnCreate": "hideOnCreate",
+                                "readOnlyWhen": "readOnlyWhen",
+                                "readOnlyHint": "readOnlyHint"
                             },
                             "values": {
                                 "mode": "array",
@@ -4186,9 +4188,9 @@
                         "inputControl": "date-range",
                         "type": "string",
                         "format": "date-time",
-                        "readOnly": true,
+                        "immutable": true,
                         "title": "First response sent",
-                        "description": "When the first response actually went out. Written once, by the act that sent it.",
+                        "description": "When the first response actually went out. Written once, by the act that sent it or by an import; once set it never changes.",
                         "order": 30
                     },
                     "mergedInto": {
@@ -7349,10 +7351,10 @@
                     }
                 }
             },
-            "bezwaarDecision": {
-                "slug": "bezwaarDecision",
+            "objectionDecision": {
+                "slug": "objectionDecision",
                 "icon": "Gavel",
-                "version": "1.1.0",
+                "version": "1.2.0",
                 "x-schema-org": "schema:Action",
                 "x-zgw-equivalent": "BeslissingOpBezwaar",
                 "title": "Objection Decision",
@@ -7548,7 +7550,7 @@
                     "publishedAt": {
                         "type": "string",
                         "format": "date-time",
-                        "description": "Set on transition to published; once set the bezwaarDecision is immutable",
+                        "description": "Set on transition to published; once set the objectionDecision is immutable",
                         "title": "Published at"
                     },
                     "notifiedRecipients": {
@@ -7614,10 +7616,10 @@
                     }
                 }
             },
-            "beroep": {
-                "slug": "beroep",
+            "appeal": {
+                "slug": "appeal",
                 "icon": "ScaleBalance",
-                "version": "1.0.2",
+                "version": "1.1.0",
                 "x-schema-org": "schema:LegalAction",
                 "title": "Appeal",
                 "description": "Beroep escalation envelope: the municipality's tracking record around a citizen's appeal of a beslissing op bezwaar at the administrative court (rechtbank, Awb hoofdstuk 8). Dossiq does NOT run the court process; this schema captures filing window, court reference, chamber, file-inspection requests (Awb 8:42), judgment outcome, and cascade back into the bezwaar workflow. OpenRegister provides the per-save audit trail; the dwingend marker on the source bezwaar is set by the link marker rule the bezwaar-beroep package declares (link_marker_rules).",
@@ -7647,7 +7649,7 @@
                     "contestedDecision": {
                         "type": "string",
                         "format": "uuid",
-                        "$ref": "bezwaarDecision",
+                        "$ref": "objectionDecision",
                         "description": "The beslissing op bezwaar being contested: immutable after appellantFilingDate is set",
                         "title": "Contested Decision"
                     },
@@ -8278,7 +8280,7 @@
             "consultation": {
                 "slug": "consultation",
                 "icon": "CommentQuestionOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "x-schema-org": "schema:AskAction",
                 "title": "Consultation",
                 "description": "Inter-departmental consultation (adviesaanvraag): a first-class entity linked to a parent case with its own lifecycle, structured response, and deadline enforcement per Awb 3:5-3:9",
@@ -8347,7 +8349,7 @@
                             "open",
                             "received",
                             "in_handling",
-                            "advice_uitgebracht",
+                            "advice_given",
                             "closed",
                             "withdrawn"
                         ],
@@ -8420,6 +8422,17 @@
                         "type": "boolean",
                         "title": "Extension Approved",
                         "description": "Whether the deadline extension was approved"
+                    },
+                    "negativeAdviceAcknowledgedBy": {
+                        "type": "string",
+                        "title": "Negative advice acknowledged by",
+                        "description": "UID of the case worker who took note of a negative advice"
+                    },
+                    "negativeAdviceAcknowledgedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Negative advice acknowledged at",
+                        "description": "When the case worker took note of the negative advice; until then a mandatory request with a negative advice holds its case"
                     }
                 },
                 "configuration": {
@@ -8449,12 +8462,12 @@
                                 "from": [
                                     "in_handling"
                                 ],
-                                "to": "advice_uitgebracht",
+                                "to": "advice_given",
                                 "description": "Department submits their formal advice."
                             },
                             "close": {
                                 "from": [
-                                    "advice_uitgebracht"
+                                    "advice_given"
                                 ],
                                 "to": "closed",
                                 "description": "Case worker reviews and closes the consultation."
@@ -8483,101 +8496,6 @@
                                 "applicant"
                             ]
                         }
-                    }
-                }
-            },
-            "adviceResponse": {
-                "slug": "adviceResponse",
-                "icon": "CheckboxMarkedOutline",
-                "version": "1.0.2",
-                "searchable": false,
-                "title": "Advice Response",
-                "x-schema-org": "schema:Answer",
-                "description": "Formal advice response linked to a consultation, with structured conclusion and optional conditions",
-                "type": "object",
-                "required": [
-                    "consultation",
-                    "advies"
-                ],
-                "properties": {
-                    "consultation": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "consultation",
-                        "description": "Reference to the parent consultation UUID",
-                        "title": "Consultation"
-                    },
-                    "advies": {
-                        "type": "string",
-                        "enum": [
-                            "positive",
-                            "positief_with_terms",
-                            "negative",
-                            "non_from_application"
-                        ],
-                        "description": "Formal advice conclusion",
-                        "title": "Advice"
-                    },
-                    "notes": {
-                        "type": "string",
-                        "description": "Explanation (mandatory except for niet_van_toepassing)",
-                        "title": "Explanation"
-                    },
-                    "terms": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "description": {
-                                    "type": "string",
-                                    "title": "Description",
-                                    "description": "Description of this condition or requirement"
-                                },
-                                "priority": {
-                                    "type": "string",
-                                    "enum": [
-                                        "high",
-                                        "normal",
-                                        "low"
-                                    ],
-                                    "title": "Priority",
-                                    "description": "Priority level of this condition (high, normal, or low)"
-                                },
-                                "addressed": {
-                                    "type": "boolean",
-                                    "default": false,
-                                    "title": "Addressed",
-                                    "description": "Whether this condition has been addressed by the case worker"
-                                }
-                            }
-                        },
-                        "description": "Conditions (required when advies is positief_met_voorwaarden)",
-                        "title": "Conditions"
-                    },
-                    "date": {
-                        "type": "string",
-                        "format": "date",
-                        "description": "Date the advice was given",
-                        "title": "Date"
-                    },
-                    "attachments": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        },
-                        "description": "Uploaded advice document UUIDs",
-                        "title": "Attachments"
-                    },
-                    "respondentUid": {
-                        "type": "string",
-                        "description": "UID of the advisor who submitted the response",
-                        "title": "Respondent UID"
-                    },
-                    "submittedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "title": "Submitted At",
-                        "description": "Timestamp when the advice response was submitted"
                     }
                 }
             },
@@ -8637,8 +8555,8 @@
                     }
                 }
             },
-            "adviesAanvraag": {
-                "slug": "adviesAanvraag",
+            "adviceRequestRecord": {
+                "slug": "adviceRequestRecord",
                 "icon": "CommentQuestionOutline",
                 "version": "1.3.0",
                 "x-schema-org": "schema:AskAction",
@@ -8744,10 +8662,10 @@
                     }
                 }
             },
-            "handhavingsactie": {
-                "slug": "handhavingsactie",
+            "enforcementAction": {
+                "slug": "enforcementAction",
                 "icon": "Gavel",
-                "version": "1.1.0",
+                "version": "1.2.0",
                 "x-schema-org": "schema:LegalForceStatus",
                 "title": "Enforcement Action",
                 "description": "An enforcement action (handhavingsactie) on a case, classified per the Landelijke Handhavingsstrategie (LHS)",
@@ -9055,8 +8973,7 @@
                     "inspection": {
                         "type": "string",
                         "format": "uuid",
-                        "$ref": "inspectieRapport",
-                        "description": "Optional reference to the originating inspection rapport",
+                        "description": "Optional reference to the originating inspection task",
                         "title": "Inspection"
                     },
                     "severity": {
@@ -9153,264 +9070,6 @@
                         "type": "string",
                         "description": "NC UID of the authenticated user who invoked the recommendation. Server-derived; never trusted from request body.",
                         "title": "Recommended By"
-                    }
-                }
-            },
-            "inspectieChecklist": {
-                "slug": "inspectieChecklist",
-                "icon": "ClipboardCheckOutline",
-                "version": "1.1.1",
-                "searchable": false,
-                "x-schema-org": "schema:HowTo",
-                "title": "Inspection Checklist",
-                "description": "Configurable inspection checklist template linked to a case type, with versioning support",
-                "type": "object",
-                "required": [
-                    "name",
-                    "caseType"
-                ],
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "maxLength": 255,
-                        "description": "Name of this checklist (e.g. 'Bouwtoezicht fase 1 - Fundering')",
-                        "title": "Name"
-                    },
-                    "caseType": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "caseType",
-                        "description": "Reference to the case type this checklist belongs to",
-                        "title": "Case Type"
-                    },
-                    "version": {
-                        "type": "integer",
-                        "default": 1,
-                        "description": "Version number of this checklist (incremented on edit)",
-                        "title": "Version"
-                    },
-                    "status": {
-                        "type": "string",
-                        "enum": [
-                            "draft",
-                            "active",
-                            "archived"
-                        ],
-                        "default": "draft",
-                        "description": "Lifecycle status of this checklist version",
-                        "title": "Status"
-                    },
-                    "items": {
-                        "type": "array",
-                        "description": "Ordered list of checklist items",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "order": {
-                                    "type": "integer",
-                                    "description": "Display order of this item",
-                                    "title": "Order"
-                                },
-                                "label": {
-                                    "type": "string",
-                                    "description": "Label/question for this checklist item",
-                                    "title": "Label"
-                                },
-                                "type": {
-                                    "type": "string",
-                                    "enum": [
-                                        "yes_no_na",
-                                        "text",
-                                        "getal",
-                                        "photo",
-                                        "meerkeuze"
-                                    ],
-                                    "description": "Input type for this item",
-                                    "title": "Type"
-                                },
-                                "required": {
-                                    "type": "boolean",
-                                    "default": false,
-                                    "description": "Whether this item must be completed",
-                                    "title": "Required"
-                                },
-                                "photoRequired": {
-                                    "type": "boolean",
-                                    "default": false,
-                                    "description": "Whether a photo is required (especially on failure)",
-                                    "title": "Photo required"
-                                },
-                                "options": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    },
-                                    "description": "Options for meerkeuze type",
-                                    "title": "Options"
-                                },
-                                "helpText": {
-                                    "type": "string",
-                                    "description": "Guidance text for the inspector",
-                                    "title": "Help text"
-                                }
-                            }
-                        },
-                        "title": "items"
-                    }
-                },
-                "configuration": {
-                    "x-openregister-lifecycle": {
-                        "field": "status",
-                        "initial": "draft",
-                        "final": [
-                            "archived"
-                        ],
-                        "transitions": {
-                            "activate": {
-                                "from": [
-                                    "draft"
-                                ],
-                                "to": "active",
-                                "description": "Activate the checklist."
-                            },
-                            "archive": {
-                                "from": [
-                                    "active"
-                                ],
-                                "to": "archived",
-                                "description": "Archive the checklist."
-                            }
-                        }
-                    }
-                }
-            },
-            "inspectieRapport": {
-                "slug": "inspectieRapport",
-                "icon": "FileDocumentCheckOutline",
-                "version": "1.1.0",
-                "x-schema-org": "schema:Report",
-                "title": "Inspection Report",
-                "description": "A completed inspection report generated from a checklist, stored on the case",
-                "type": "object",
-                "required": [
-                    "case",
-                    "checklist",
-                    "inspector",
-                    "inspectionDate"
-                ],
-                "properties": {
-                    "case": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "case",
-                        "description": "Reference to the case (toezichtzaak) this report belongs to",
-                        "title": "Case"
-                    },
-                    "checklist": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "inspectieChecklist",
-                        "description": "Reference to the inspectieChecklist used",
-                        "title": "Checklist"
-                    },
-                    "inspector": {
-                        "type": "string",
-                        "description": "User UID of the inspector",
-                        "title": "Inspector"
-                    },
-                    "assignedInspectorRef": {
-                        "type": "string",
-                        "description": "Pseudonymous portal reference of the EXTERNAL field inspector this report is assigned to (ADR-046 inspector audience). Distinct from `inspector` (internal NC user UID): external inspectors have no Nextcloud account, so Portaliq scopes their reports by this server-stamped subject reference. Empty for internally-handled inspections.",
-                        "title": "Assigned inspector reference"
-                    },
-                    "inspectionDate": {
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "Date and time of the inspection",
-                        "title": "Inspection Date"
-                    },
-                    "location": {
-                        "type": "string",
-                        "description": "GPS coordinates or address of the inspection location",
-                        "title": "Location"
-                    },
-                    "result": {
-                        "type": "string",
-                        "enum": [
-                            "conform",
-                            "non_conform",
-                            "partly_conform"
-                        ],
-                        "description": "Overall inspection result (auto-calculated from items)",
-                        "title": "Result"
-                    },
-                    "failedItems": {
-                        "type": "integer",
-                        "default": 0,
-                        "description": "Count of failed checklist items",
-                        "title": "Failed Items"
-                    },
-                    "items": {
-                        "type": "array",
-                        "description": "Completed checklist item results",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "itemId": {
-                                    "type": "string",
-                                    "description": "Reference to the original checklist item",
-                                    "title": "Item ID"
-                                },
-                                "result": {
-                                    "type": "string",
-                                    "enum": [
-                                        "pass",
-                                        "fail",
-                                        "nvt"
-                                    ],
-                                    "description": "Result for this item",
-                                    "title": "Result"
-                                },
-                                "comment": {
-                                    "type": "string",
-                                    "description": "Free text comment",
-                                    "title": "Comment"
-                                },
-                                "measurement": {
-                                    "type": "number",
-                                    "description": "Numeric measurement value (for getal type)",
-                                    "title": "Measurement"
-                                },
-                                "photos": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    },
-                                    "description": "Nextcloud file IDs of photos for this item",
-                                    "title": "Photos"
-                                }
-                            }
-                        },
-                        "title": "items"
-                    },
-                    "photos": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        },
-                        "description": "All Nextcloud file IDs of photos taken during inspection",
-                        "title": "Photos"
-                    },
-                    "remarks": {
-                        "type": "string",
-                        "description": "General remarks about the inspection",
-                        "title": "Remarks"
-                    },
-                    "followUpRequired": {
-                        "type": "boolean",
-                        "default": false,
-                        "description": "Whether follow-up action is required",
-                        "title": "Follow-Up Required"
                     }
                 }
             },
@@ -9638,253 +9297,6 @@
                         "type": "string",
                         "description": "Idempotent seed identifier when shipped via repair-step seeds",
                         "title": "Seed Key"
-                    }
-                }
-            },
-            "inspectionChecklistRun": {
-                "slug": "inspectionChecklistRun",
-                "icon": "ClipboardCheckMultipleOutline",
-                "version": "1.3.0",
-                "x-schema-org": "schema:Action",
-                "title": "Inspection Checklist Run",
-                "description": "Per-inspection runtime instance of an inspectionChecklistTemplate. Once it is submitted (status=ingediend) the run is append-only, and further edits are rejected.",
-                "type": "object",
-                "configuration": {
-                    "linkedTypes": [
-                        "forms",
-                        "photos",
-                        "maps"
-                    ]
-                },
-                "required": [
-                    "case",
-                    "template",
-                    "templateVersion",
-                    "inspector",
-                    "status"
-                ],
-                "properties": {
-                    "case": {
-                        "type": "string",
-                        "format": "uuid",
-                        "description": "Parent case (zaak) reference",
-                        "title": "Case"
-                    },
-                    "inspection": {
-                        "type": "string",
-                        "format": "uuid",
-                        "description": "Optional parent inspection reference (mobiel-inspectie session)",
-                        "title": "Inspection"
-                    },
-                    "template": {
-                        "type": "string",
-                        "format": "uuid",
-                        "description": "inspectionChecklistTemplate reference chosen at run start",
-                        "title": "Template"
-                    },
-                    "templateVersion": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "description": "Template version captured at run start",
-                        "title": "Template version"
-                    },
-                    "templateSnapshot": {
-                        "type": "object",
-                        "description": "Frozen JSON copy of the template sections+items at run start: hidden from default API output",
-                        "additionalProperties": true,
-                        "title": "Template Snapshot"
-                    },
-                    "inspector": {
-                        "type": "string",
-                        "description": "NC user UID: server-derived from IUserSession, never accepted from body",
-                        "title": "Inspector"
-                    },
-                    "assignedInspectorRef": {
-                        "type": "string",
-                        "description": "Pseudonymous portal reference of the EXTERNAL field inspector this checklist run is assigned to (ADR-046 inspector audience). Distinct from `inspector` (internal NC user UID): external inspectors have no Nextcloud account, so Portaliq scopes their runs by this server-stamped subject reference. Empty for internally-handled runs.",
-                        "title": "Assigned inspector reference"
-                    },
-                    "startedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "When the run was created",
-                        "title": "Started At"
-                    },
-                    "completedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "When the run was submitted",
-                        "title": "Completed at"
-                    },
-                    "submittedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "Alias of completedAt; populated on submit",
-                        "title": "Submitted At"
-                    },
-                    "status": {
-                        "type": "string",
-                        "enum": [
-                            "draft",
-                            "in_execution",
-                            "submitted",
-                            "archived"
-                        ],
-                        "default": "draft",
-                        "description": "Run lifecycle status",
-                        "title": "Status"
-                    },
-                    "responses": {
-                        "type": "array",
-                        "description": "Per-item responses (append-only post-submit)",
-                        "items": {
-                            "type": "object",
-                            "required": [
-                                "itemId"
-                            ],
-                            "properties": {
-                                "itemId": {
-                                    "type": "string",
-                                    "description": "Reference to checklist item id",
-                                    "title": "Item ID"
-                                },
-                                "value": {
-                                    "type": "string",
-                                    "description": "Primary value (ja/nee/nvt, text, choice)",
-                                    "title": "Value"
-                                },
-                                "numericValue": {
-                                    "type": "number",
-                                    "description": "Numeric value for getal/meting",
-                                    "title": "Numeric Value"
-                                },
-                                "choice": {
-                                    "type": "string",
-                                    "description": "Selected option for meerkeuze",
-                                    "title": "Choice"
-                                },
-                                "comment": {
-                                    "type": "string",
-                                    "maxLength": 2000,
-                                    "description": "Free-text comment",
-                                    "title": "Comment"
-                                },
-                                "photos": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    },
-                                    "description": "Nextcloud file IDs for photos",
-                                    "title": "Photos"
-                                },
-                                "audio": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    },
-                                    "description": "Nextcloud file IDs for audio recordings",
-                                    "title": "Audio"
-                                },
-                                "respondedAt": {
-                                    "type": "string",
-                                    "format": "date-time",
-                                    "title": "Responded At",
-                                    "description": "Timestamp when this response was recorded"
-                                },
-                                "syncState": {
-                                    "type": "string",
-                                    "enum": [
-                                        "local",
-                                        "queued",
-                                        "synced"
-                                    ],
-                                    "description": "Offline-sync state for this response",
-                                    "title": "Sync State"
-                                },
-                                "gpsAtAnswer": {
-                                    "type": "object",
-                                    "title": "GPS at answer",
-                                    "description": "Where the answer was given, captured by the device when the answer first changed, or an address typed by hand when there was no good fix",
-                                    "properties": {
-                                        "lat": { "type": "number", "title": "Latitude", "description": "Geographic latitude" },
-                                        "lng": { "type": "number", "title": "Longitude", "description": "Geographic longitude" },
-                                        "accuracy": { "type": "number", "title": "Accuracy", "description": "Accuracy of the fix in metres" },
-                                        "at": { "type": "string", "format": "date-time", "title": "Captured at", "description": "When the device gave the fix" },
-                                        "low": { "type": "boolean", "title": "Inaccurate", "description": "True when there was no fix or it was less accurate than 50 metres" },
-                                        "address": { "type": "string", "title": "Address", "description": "An address the inspector typed by hand" }
-                                    }
-                                }
-                            }
-                        },
-                        "title": "Responses"
-                    },
-                    "photos": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        },
-                        "description": "All Nextcloud file IDs of photos attached to this run",
-                        "title": "Photos"
-                    },
-                    "location": {
-                        "type": "object",
-                        "properties": {
-                            "lat": {
-                                "type": "number",
-                                "title": "Lat",
-                                "description": "GPS latitude coordinate of the inspection location"
-                            },
-                            "lng": {
-                                "type": "number",
-                                "title": "Lng",
-                                "description": "GPS longitude coordinate of the inspection location"
-                            },
-                            "accuracy": {
-                                "type": "number",
-                                "title": "Accuracy",
-                                "description": "GPS accuracy radius in metres"
-                            },
-                            "source": {
-                                "type": "string",
-                                "title": "Source",
-                                "description": "Source of the location data (gps, manual, or address)"
-                            }
-                        },
-                        "description": "GPS context from mobiel-inspectie",
-                        "title": "Location"
-                    },
-                    "overallResult": {
-                        "type": "string",
-                        "enum": [
-                            "conform",
-                            "non_conform",
-                            "partly_conform"
-                        ],
-                        "description": "Aggregate result: derived on submit by ChecklistService::aggregateResult; user-supplied values are ignored",
-                        "title": "Overall Result"
-                    },
-                    "syncState": {
-                        "type": "string",
-                        "enum": [
-                            "local",
-                            "queued",
-                            "synced"
-                        ],
-                        "default": "local",
-                        "description": "Offline-sync state for the whole run",
-                        "title": "Sync State"
-                    },
-                    "followUpType": {
-                        "type": "string",
-                        "enum": [
-                            "herinspectie",
-                            "handhavingstaak",
-                            "documentRequest",
-                            "none"
-                        ],
-                        "default": "none",
-                        "description": "Highest-priority follow-up type dispatched on submit",
-                        "title": "Follow Up Type"
                     }
                 }
             },
@@ -10499,10 +9911,10 @@
                     }
                 }
             },
-            "casetransfer": {
-                "slug": "casetransfer",
+            "caseTransfer": {
+                "slug": "caseTransfer",
                 "icon": "SwapHorizontal",
-                "version": "1.2.0",
+                "version": "1.3.0",
                 "x-schema-org": "schema:Action",
                 "title": "Case transfer",
                 "description": "Hand-off of a case, to another organisation or to another team inside this one (initiate / accept / reject). One record shape answers where a case has been.",
@@ -10723,10 +10135,10 @@
                     }
                 }
             },
-            "bezwaaradviescommissie": {
-                "slug": "bezwaaradviescommissie",
+            "objectionAdvisoryCommittee": {
+                "slug": "objectionAdvisoryCommittee",
                 "icon": "AccountGroupOutline",
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "x-schema-org": "schema:GovernmentOrganization",
                 "title": "Objection Advisory Committee",
                 "description": "Independent advisory committee (BAC, VKK or VTH) that reviews objections under Awb Art. 7:13 and issues a written advice to the council. Long-lived configuration entity owned by the council; member independence is enforced per case at advice-request assignment.",
@@ -10880,7 +10292,7 @@
                     "committee": {
                         "type": "string",
                         "format": "uuid",
-                        "$ref": "bezwaaradviescommissie",
+                        "$ref": "objectionAdvisoryCommittee",
                         "description": "The assigned bezwaaradviescommissie",
                         "title": "Committee"
                     },
@@ -12716,250 +12128,6 @@
                     }
                 }
             },
-            "adviceRequest": {
-                "slug": "adviceRequest",
-                "icon": "MessageTextOutline",
-                "version": "1.1.1",
-                "title": "Advice request",
-                "x-schema-org": "schema:AskAction",
-                "description": "A request for advice from an internal or external adviser on a specific case. Tracks the full lifecycle from open to received or cancelled.",
-                "type": "object",
-                "required": [
-                    "case",
-                    "requestedBy",
-                    "advisor",
-                    "deadline",
-                    "status",
-                    "question"
-                ],
-                "properties": {
-                    "case": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "case",
-                        "description": "The case for which advice is requested.",
-                        "title": "Case"
-                    },
-                    "requestedBy": {
-                        "type": "string",
-                        "description": "UID of the user who submitted the advice request.",
-                        "title": "Requested by"
-                    },
-                    "advisor": {
-                        "type": "string",
-                        "description": "Name or UID of the adviser (person, team, or external party) being consulted.",
-                        "title": "Advisor"
-                    },
-                    "deadline": {
-                        "type": "string",
-                        "format": "date",
-                        "description": "Date by which the advice must be received.",
-                        "title": "Deadline"
-                    },
-                    "status": {
-                        "type": "string",
-                        "enum": [
-                            "open",
-                            "reminded",
-                            "received",
-                            "overdue",
-                            "cancelled"
-                        ],
-                        "default": "open",
-                        "description": "Lifecycle status of the advice request.",
-                        "title": "Status"
-                    },
-                    "question": {
-                        "type": "string",
-                        "description": "The question(s) put to the adviser.",
-                        "title": "Question"
-                    },
-                    "adviceText": {
-                        "type": "string",
-                        "description": "The advice text returned by the adviser once received.",
-                        "title": "Advice Text"
-                    },
-                    "addedToFile": {
-                        "type": "boolean",
-                        "default": false,
-                        "description": "Whether the received advice has been added to the case dossier.",
-                        "title": "Added to File"
-                    }
-                }
-            },
-            "checklistItem": {
-                "slug": "checklistItem",
-                "icon": "CheckboxOutline",
-                "version": "1.1.2",
-                "searchable": false,
-                "title": "Checklist item",
-                "x-schema-org": "schema:Question",
-                "description": "A single question or observation point within an inspection checklist. Supports boolean, enum, text, and photo answer types.",
-                "type": "object",
-                "required": [
-                    "question",
-                    "type",
-                    "required"
-                ],
-                "properties": {
-                    "question": {
-                        "type": "string",
-                        "description": "The question or observation text shown to the inspector.",
-                        "title": "Question"
-                    },
-                    "type": {
-                        "type": "string",
-                        "enum": [
-                            "boolean",
-                            "enum",
-                            "text",
-                            "photo"
-                        ],
-                        "description": "Answer type: boolean (yes/no), enum (predefined options), text (free-text), or photo (image attachment required).",
-                        "title": "Type"
-                    },
-                    "required": {
-                        "type": "boolean",
-                        "default": true,
-                        "description": "Whether an answer to this item is mandatory before the inspection run can be submitted.",
-                        "title": "Required"
-                    },
-                    "weight": {
-                        "type": "number",
-                        "minimum": 0,
-                        "description": "Relative weight of this item when computing an aggregate inspection score.",
-                        "title": "Weight"
-                    },
-                    "parent": {
-                        "type": "string",
-                        "description": "Slug or ID of a parent checklist item, enabling nested / conditional item hierarchies.",
-                        "title": "Parent"
-                    }
-                }
-            },
-            "inspectionChecklist": {
-                "slug": "inspectionChecklist",
-                "icon": "ClipboardCheckOutline",
-                "version": "1.0.2",
-                "searchable": false,
-                "title": "Inspection Checklist",
-                "x-schema-org": "schema:HowTo",
-                "description": "Reusable checklist template defining the inspection items for a given case type. A versioned master form that inspection runs are based on.",
-                "type": "object",
-                "required": [
-                    "name",
-                    "version",
-                    "caseTypeRef",
-                    "active"
-                ],
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "description": "Human-readable name of the checklist template.",
-                        "title": "Name"
-                    },
-                    "version": {
-                        "type": "integer",
-                        "description": "Template version number; increment when items are added or removed.",
-                        "minimum": 1,
-                        "title": "Version"
-                    },
-                    "caseTypeRef": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "caseType",
-                        "description": "The case type this checklist applies to.",
-                        "title": "Case type reference"
-                    },
-                    "items": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "checklistItem"
-                        },
-                        "description": "Ordered list of checklist items (questions) that make up this template.",
-                        "title": "items"
-                    },
-                    "active": {
-                        "type": "boolean",
-                        "default": true,
-                        "description": "Whether this checklist template is currently active and available for new inspection runs.",
-                        "title": "Active"
-                    },
-                    "validFrom": {
-                        "type": "string",
-                        "format": "date",
-                        "description": "Date from which this version of the checklist is valid.",
-                        "title": "Valid from"
-                    }
-                }
-            },
-            "inspectionResult": {
-                "slug": "inspectionResult",
-                "icon": "ClipboardTextOutline",
-                "version": "1.0.1",
-                "title": "Inspection Result",
-                "x-schema-org": "schema:Report",
-                "description": "The completed outcome of a single inspection run: which checklist was used, who completed it, and the recorded answers.",
-                "type": "object",
-                "required": [
-                    "case",
-                    "checklist",
-                    "completedBy",
-                    "completedAt"
-                ],
-                "properties": {
-                    "case": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "case",
-                        "description": "The case this inspection result belongs to.",
-                        "title": "Case"
-                    },
-                    "checklist": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "inspectionChecklist",
-                        "description": "The checklist template that was used for this inspection run.",
-                        "title": "Checklist"
-                    },
-                    "completedBy": {
-                        "type": "string",
-                        "description": "UID of the inspector who completed the checklist.",
-                        "title": "Completed by"
-                    },
-                    "completedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "Timestamp when the inspection run was finalised.",
-                        "title": "Completed at"
-                    },
-                    "answers": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "itemRef": {
-                                    "type": "string",
-                                    "description": "Reference to the checklist item (slug or ID) being answered.",
-                                    "title": "Item Ref"
-                                },
-                                "value": {
-                                    "type": "string",
-                                    "description": "The recorded answer value (coerced to string; interpret according to item type).",
-                                    "title": "Value"
-                                },
-                                "photoRef": {
-                                    "type": "string",
-                                    "description": "Nextcloud file ID or OpenRegister document reference for a photo answer.",
-                                    "title": "Photo Ref"
-                                }
-                            }
-                        },
-                        "description": "Recorded answers for each checklist item in this inspection run.",
-                        "title": "Answers"
-                    }
-                }
-            },
             "lhsMatrixCell": {
                 "slug": "lhsMatrixCell",
                 "icon": "TableLarge",
@@ -13190,14 +12358,11 @@
                     "appealDecision",
                     "mapLayer",
                     "case-location",
-                    "inspectieRapport",
-                    "handhavingsactie",
+                    "enforcementAction",
                     "lhsMatrix",
                     "lhsRecommendation",
-                    "inspectieChecklist",
                     "inspectionChecklistTemplate",
-                    "inspectionChecklistRun",
-                    "adviesAanvraag",
+                    "adviceRequestRecord",
                     "complaint",
                     "hearing",
                     "complaintDisposition",
@@ -13218,26 +12383,21 @@
                     "caseBerichtenboxMessage",
                     "supplierKpi",
                     "emailTemplate",
-                    "adviceRequest",
-                    "adviceResponse",
                     "advisoryBody",
                     "aiAuditEntry",
                     "automaticAction",
                     "bacAdviceRequest",
-                    "beroep",
-                    "bezwaarDecision",
-                    "bezwaaradviescommissie",
+                    "appeal",
+                    "objectionDecision",
+                    "objectionAdvisoryCommittee",
                     "caseFederatedActivity",
                     "caseFederatedShare",
                     "caseShare",
-                    "casetransfer",
+                    "caseTransfer",
                     "caseCustody",
                     "caseTakeover",
-                    "checklistItem",
                     "consultation",
                     "obligation",
-                    "inspectionChecklist",
-                    "inspectionResult",
                     "lhsMatrixCell",
                     "objectionProceeding",
                     "partnerOrganization",

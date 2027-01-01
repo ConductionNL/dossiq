@@ -15,12 +15,13 @@ use OCA\Dossiq\Service\Support\NamesTheSessionUser;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A signed-in user answers its uid; without one 'system' or ''.
  *
- * @covers \OCA\Dossiq\Service\Support\NamesTheSessionUser
  */
+#[CoversTrait(\OCA\Dossiq\Service\Support\NamesTheSessionUser::class)]
 final class NamesTheSessionUserTest extends TestCase {
 
 	/**
@@ -31,7 +32,7 @@ final class NamesTheSessionUserTest extends TestCase {
 	 * @return object
 	 */
 	private function subject(?IUser $user): object {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new class($session) {
@@ -56,7 +57,7 @@ final class NamesTheSessionUserTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignedInUserAnswersItsUid(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$subject = $this->subject(user: $user);
 

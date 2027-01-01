@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -121,7 +121,7 @@ test.describe('the Custody tab', () => {
 	})
 
 	test.afterAll(async () => {
-		await cleanupRunObjects(api, token, ['case', 'casetransfer'])
+		await cleanupRunObjects(api, token, ['case', 'caseTransfer'])
 		for (const group of [SENDING, RECEIVING]) {
 			await api.delete(
 				`/ocs/v2.php/cloud/groups/${encodeURIComponent(group)}?format=json`,
@@ -163,7 +163,7 @@ test.describe('the Custody tab', () => {
 		await dialog.getByTestId('cn-assign-dialog-confirm').click()
 		const response = await answered
 		expect(response.ok(), `handover -> ${response.status()}`).toBeTruthy()
-		trackCreatedObject('casetransfer', objectId(await response.json()))
+		trackCreatedObject('caseTransfer', objectId(await response.json()))
 
 		const pane = await openCustody(page, caseId)
 		const holdings = pane.getByTestId('case-custody-holding')

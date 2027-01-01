@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Kernel\Contracts\StoredDecisionTablesInterface;
 use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice;
 use OCA\Dossiq\Service\IntegrationStatusService;
@@ -42,6 +43,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for IntegrationStatusService.
@@ -49,10 +52,10 @@ use RuntimeException;
  * The integriq event classes come from tests/Stubs/Integriq/Event, which mirror
  * design D6 of the hydra change connection-registry.
  *
- * @covers \OCA\Dossiq\Service\IntegrationStatusService
- * @uses   \OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice
- * @uses   \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\IntegrationStatusService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class IntegrationStatusServiceTest extends TestCase {
 
 	/**
@@ -82,8 +85,8 @@ class IntegrationStatusServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->sent = [];
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
@@ -241,7 +244,7 @@ class IntegrationStatusServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingListenerNeverEscapes(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('registry down'));
 		$this->logger->expects($this->atLeastOnce())->method('warning')
 			->with($this->stringContains(string: 'could not send'), $this->anything());
@@ -339,12 +342,12 @@ class IntegrationStatusServiceTest extends TestCase {
 	 * @return IntegrationStatusService
 	 */
 	private function serviceForTemplates(bool $filinq, string $named): IntegrationStatusService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			static fn (string $id): bool => ($filinq === true && $id === 'filinq')
 		);
 		$appManager->method('isEnabledForUser')->willReturn($filinq);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($named);
 
 		return new IntegrationStatusService(
@@ -390,4 +393,63 @@ class IntegrationStatusServiceTest extends TestCase {
 		$this->assertSame('templates', $reports[0]->key);
 		$this->assertSame('configured', $reports[0]->status);
 	}//end testSavingTheTemplateKeyReportsTheCard()
+
+	/**
+	 * The Decision tables card reads Configured when OpenRegister's register answers.
+	 *
+	 * @return void
+	 */
+	public function testTheDecisionTablesCardIsConfiguredWhenTheRegisterAnswers(): void {
+		$tables = $this->createMock(StoredDecisionTablesInterface::class);
+		$tables->expects($this->once())->method('idOf')->with(StoredDecisionTablesInterface::KEY_PREFIX.'probe')->willReturn(null);
+		$service = new IntegrationStatusService(eventDispatcher: $this->dispatcher, logger: $this->logger, decisionTables: $tables);
+
+		$this->assertTrue($service->recordDmn());
+
+		$this->assertCount(1, $this->sent);
+		$this->assertSame('dmn', $this->sent[0]->key);
+		$this->assertSame('configured', $this->sent[0]->status);
+	}//end testTheDecisionTablesCardIsConfiguredWhenTheRegisterAnswers()
+
+	/**
+	 * A register that cannot be read makes the card Unavailable and says why.
+	 *
+	 * @return void
+	 */
+	public function testTheDecisionTablesCardIsUnavailableWhenTheRegisterThrows(): void {
+		$tables = $this->createMock(StoredDecisionTablesInterface::class);
+		$tables->method('idOf')->willThrowException(new RuntimeException('no register'));
+		$service = new IntegrationStatusService(eventDispatcher: $this->dispatcher, logger: $this->logger, decisionTables: $tables);
+
+		$status = $service->dmnStatus();
+
+		$this->assertSame('unavailable', $status['status']);
+		$this->assertStringContainsString('cannot be read', $status['message']);
+	}//end testTheDecisionTablesCardIsUnavailableWhenTheRegisterThrows()
+
+	/**
+	 * Without the probe nothing is reported, and the card is not driven by a save.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheProbeTheDecisionTablesCardSendsNothing(): void {
+		$this->assertNull($this->service()->dmnStatus());
+		$this->assertFalse($this->service()->recordDmn());
+		$this->assertSame([], $this->sent);
+		$this->assertArrayNotHasKey(key: 'dmn', array: IntegrationStatusService::SAVE_REQUIRED_KEYS);
+	}//end testWithoutTheProbeTheDecisionTablesCardSendsNothing()
+
+	/**
+	 * The reported cards go out together: the Decision tables card is sent even without the template readers.
+	 *
+	 * @return void
+	 */
+	public function testTheReportedCardsIncludeTheDecisionTablesCard(): void {
+		$tables = $this->createMock(StoredDecisionTablesInterface::class);
+		$tables->method('idOf')->willReturn(null);
+		$service = new IntegrationStatusService(eventDispatcher: $this->dispatcher, logger: $this->logger, decisionTables: $tables);
+
+		$this->assertTrue($service->recordReportedCards());
+		$this->assertSame(['dmn'], array_map(static fn (object $event): string => $event->key, $this->sent));
+	}//end testTheReportedCardsIncludeTheDecisionTablesCard()
 }//end class

@@ -179,31 +179,53 @@ class OptOutGate implements OptOutGateInterface {
 	 * @return array{send:bool,code:string,reason:string,unsubscribe:array<string,mixed>|null} The decision.
 	 */
 	private function read(Event $event, OptOutQuestion $question): array {
-		$category = $question->category;
-		$answer = null;
-		if (method_exists($event, 'isHandled') === true
-			&& $event->isHandled() === true
-			&& method_exists($event, 'getDecision') === true
-		) {
-			$answer = $event->getDecision($question->recipient);
-		}
-
+		$answer = $this->answerOf(event: $event, recipient: $question->recipient);
 		if (is_array($answer) === false || array_key_exists('send', $answer) === false) {
 			return $this->unavailable(question: $question, why: 'integriq did not answer for this recipient');
-		}
-
-		$unsubscribe = null;
-		if (is_array($answer['unsubscribe'] ?? null) === true && self::isExempt(category: $category) === false) {
-			$unsubscribe = $answer['unsubscribe'];
 		}
 
 		return $this->decision(
 			send: ($answer['send'] === true),
 			code: (string)($answer['code'] ?? ''),
 			reason: (string)($answer['reason'] ?? ''),
-			unsubscribe: $unsubscribe,
+			unsubscribe: $this->unsubscribeOf(answer: $answer, category: $question->category),
 		);
 	}//end read()
+
+	/**
+	 * The decision integriq put on the event; null when it was not handled or cannot answer.
+	 *
+	 * @param Event  $event     The answered event.
+	 * @param string $recipient The address as given.
+	 *
+	 * @return mixed
+	 */
+	private function answerOf(Event $event, string $recipient): mixed {
+		if (method_exists($event, 'isHandled') === true
+			&& $event->isHandled() === true
+			&& method_exists($event, 'getDecision') === true
+		) {
+			return $event->getDecision($recipient);
+		}
+
+		return null;
+	}//end answerOf()
+
+	/**
+	 * The unsubscribe link of an answer; none for an exempt category.
+	 *
+	 * @param array<string, mixed> $answer   The decision as integriq gave it.
+	 * @param string               $category The category of the message.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function unsubscribeOf(array $answer, string $category): array|null {
+		if (is_array($answer['unsubscribe'] ?? null) === true && self::isExempt(category: $category) === false) {
+			return $answer['unsubscribe'];
+		}
+
+		return null;
+	}//end unsubscribeOf()
 
 	/**
 	 * The fail-closed answer: exempt goes out without a link, the rest is refused.

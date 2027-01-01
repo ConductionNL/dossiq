@@ -17,12 +17,11 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- */
+#[CoversClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaWriter::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class ConfiguredSchemaWriterTest extends TestCase {
 
 	/**

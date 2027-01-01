@@ -44,13 +44,13 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Three readers, three answers.
- *
- * @covers \OCA\Dossiq\Controller\InspectController
  */
+#[CoversClass(\OCA\Dossiq\Controller\InspectController::class)]
 class InspectControllerTest extends TestCase {
 
 	/**
@@ -63,10 +63,7 @@ class InspectControllerTest extends TestCase {
 	 */
 	private function controller(?string $uid, bool $isAdmin): InspectController {
 		$session = $this->createMock(IUserSession::class);
-		$groupManager = $this->getMockBuilder(IGroupManager::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['isAdmin'])
-			->getMockForAbstractClass();
+		$groupManager = $this->createMock(IGroupManager::class);
 
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);

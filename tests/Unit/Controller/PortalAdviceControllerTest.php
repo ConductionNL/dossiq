@@ -28,15 +28,15 @@ use OCA\Dossiq\Service\Advice\ExternalAdviceCompletion;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see PortalAdviceController}.
- *
- * @covers \OCA\Dossiq\Controller\PortalAdviceController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PortalAdviceController::class)]
 final class PortalAdviceControllerTest extends TestCase {
 
 	/**
@@ -74,10 +74,10 @@ final class PortalAdviceControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->verifier  = $this->createMock(originalClassName: PortalAssertionVerifierInterface::class);
-		$this->advice    = $this->createMock(originalClassName: ExternalAdviceCompletion::class);
-		$this->throttler = $this->createMock(originalClassName: IThrottler::class);
-		$this->request   = $this->createMock(originalClassName: IRequest::class);
+		$this->verifier  = $this->createMock(PortalAssertionVerifierInterface::class);
+		$this->advice    = $this->createMock(ExternalAdviceCompletion::class);
+		$this->throttler = $this->createMock(IThrottler::class);
+		$this->request   = $this->createMock(IRequest::class);
 		$this->request->method('getHeader')->willReturn('jwt-token');
 		$this->request->method('getRemoteAddress')->willReturn('192.0.2.7');
 		$params = [
@@ -229,7 +229,7 @@ final class PortalAdviceControllerTest extends TestCase {
 			verifier: $this->verifier,
 			advice: $this->advice,
 			throttler: $this->throttler,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end controller()
 }//end class

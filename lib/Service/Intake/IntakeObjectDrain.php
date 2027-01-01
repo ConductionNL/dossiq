@@ -150,21 +150,20 @@ class IntakeObjectDrain implements IntakeObjectDrainInterface {
 	/**
 	 * Drain every source object.
 	 *
-	 * @param array<int, array<string, mixed>>                          $sources   The source objects.
-	 * @param array<string, mixed>                                      $plan      The plan.
-	 * @param callable(array<string, mixed>): string                    $existing  The id of a case already holding this
-	 *                                                                             reference, or the empty string.
-	 * @param callable(array<string, mixed>): array<string, mixed>      $submit    Writes the case; answers `id` or `findings`.
-	 * @param callable(array<string, mixed>, string): void              $markSource Records the case id on the source.
-	 * @param bool                                                      $apply     False: report only, write nothing.
+	 * @param array<int, array<string, mixed>> $sources The source objects.
+	 * @param array<string, mixed>             $plan    The plan.
+	 * @param array<string, callable>          $calls   The callbacks: `existing` answers the id of a case already holding this
+	 *                                                  reference (or the empty string), `submit` writes the case and answers `id` or
+	 *                                                  `findings`, `markSource` records the case id on the source.
+	 * @param bool                             $apply   False: report only, write nothing.
 	 *
 	 * @return array{delivered: array<int, array<string, string>>, already: array<int, string>, refused: array<int, array<string, mixed>>} The report.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 */
 	#[Override]
-	public function drain(array $sources, array $plan, callable $existing, callable $submit, callable $markSource, bool $apply): array {
-		$run = ['plan' => $plan, 'existing' => $existing, 'submit' => $submit, 'markSource' => $markSource, 'apply' => $apply];
+	public function drain(array $sources, array $plan, array $calls, bool $apply): array {
+		$run = ['plan' => $plan, 'existing' => $calls['existing'], 'submit' => $calls['submit'], 'markSource' => $calls['markSource'], 'apply' => $apply];
 		$report = ['delivered' => [], 'already' => [], 'refused' => []];
 
 		foreach ($sources as $source) {

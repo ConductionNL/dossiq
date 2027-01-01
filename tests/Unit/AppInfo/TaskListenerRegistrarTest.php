@@ -14,6 +14,7 @@ use OCA\Dossiq\Listener\MandateDecisionUseListener;
 use OCA\Dossiq\Listener\TaskCompletionEffectsListener;
 use OCA\Dossiq\Listener\TaskCompletionResumeListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,10 +29,10 @@ use PHPUnit\Framework\TestCase;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
- * @covers \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
  *
  * @spec openspec/specs/task-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar::class)]
 class TaskListenerRegistrarTest extends TestCase {
 
 	/**
@@ -43,7 +44,7 @@ class TaskListenerRegistrarTest extends TestCase {
 	 */
 	public function testBothTaskListenersAttachToTheTerminalEvent(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[] = [$event, $listener];
@@ -76,7 +77,7 @@ class TaskListenerRegistrarTest extends TestCase {
 	 */
 	public function testTheEventIsNotAnObjectUpdate(): void {
 		$events = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event) use (&$events): void {
 				$events[] = $event;

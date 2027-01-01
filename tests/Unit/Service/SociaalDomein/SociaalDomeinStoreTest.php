@@ -68,7 +68,7 @@ final class SociaalDomeinStoreTest extends TestCase {
 	 * @return SociaalDomeinStore
 	 */
 	private function store(bool $reachable = true, ?LoggerInterface $logger = null): SociaalDomeinStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(
 			match ($reachable) {
 				true => $this->objects,
@@ -197,7 +197,7 @@ final class SociaalDomeinStoreTest extends TestCase {
 	 */
 	public function testRowsLogsAndRefusesWhenUnreadable(): void {
 		$this->objects->brokenSchemas = ['casePlan'];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())
 			->method('warning')
 			->with(
@@ -284,7 +284,7 @@ final class SociaalDomeinStoreTest extends TestCase {
 				return 'saved';
 			}//end saveObject()
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$store = new SociaalDomeinStore(settingsService: $settings, logger: new NullLogger());
 

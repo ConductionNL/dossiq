@@ -37,7 +37,7 @@ Dossiq SHALL create a federated case share by building a purpose-made `caseFeder
 
 ### Requirement: Only The Case Snapshot And The Transfer Record Are Federatable, And A Share Names Its Payload
 
-The `caseFederatedShare` schema SHALL declare `configuration.federatable: true`, and so SHALL the `casetransfer`
+The `caseFederatedShare` schema SHALL declare `configuration.federatable: true`, and so SHALL the `caseTransfer`
 schema, whose record a cross-instance transfer points its read-write, object-scoped share at (see the transfer
 requirement below). No other dossiq schema SHALL declare it, so OpenRegister refuses a federated share of the live case
 or any other record. A federated case share
@@ -45,7 +45,7 @@ SHALL name what crosses as `["data"]`: the snapshot's fields and document refere
 Dossiq SHALL register no cloud federation provider of its own.
 
 #### Scenario: a case summary is shared
-
+@e2e exclude covered by tests/Unit/Service/Sharing/FederatedCaseShareServiceTest.php::testCreateRecordsMintsAndActivates and tests/Unit/Settings/CaseShareFederatableDeclarationTest.php::testOnlyTheSnapshotIsFederatable (phpunit)
 - **GIVEN** a handler shares a case summary with `bob@partner.example`
 - **WHEN** dossiq asks OpenRegister for the outgoing share
 - **THEN** the share points at the `caseFederatedShare` snapshot with `permissions: read` and `crosses: ["data"]`, and
@@ -63,7 +63,7 @@ Dossiq SHALL register no cloud federation provider of its own.
 
 - **GIVEN** a handler initiates a transfer with a `remoteCloudId`
 - **WHEN** dossiq asks OpenRegister for the transfer-scoped share
-- **THEN** OpenRegister accepts it because `casetransfer` declares itself federatable, and the share points at the
+- **THEN** OpenRegister accepts it because `caseTransfer` declares itself federatable, and the share points at the
   transfer record only
 
 ### Requirement: Federated Share Revocation Is Immediate And Single-Sourced
@@ -95,6 +95,7 @@ Dossiq SHALL revoke a federated case share by setting the underlying OpenRegiste
 Unlike `canUserAccessCase()` (which fails open when OpenRegister is unavailable, since there is nothing to protect on a same-instance-only setup), every federated-sharing, federated-activity and federated-transfer method SHALL fail closed — return an explicit error and perform no write — when OpenRegister or its federation classes (`FederationShareService`, `FederatedShareMapper`) are unavailable.
 
 #### Scenario: Federated share creation refuses to proceed without the OR federation leaf
+@e2e exclude covered by tests/Unit/Service/Sharing/FederatedCaseShareServiceTest.php::testCreateRefusesBeforeReading (phpunit)
 
 - **GIVEN** OpenRegister is not installed, or an older OpenRegister without the federation classes is installed
 - **WHEN** a handler attempts to create a federated case share
@@ -143,7 +144,7 @@ Dossiq SHALL provide a collaboration activity stream (`caseFederatedActivity`) s
 - **GIVEN** a case, a target organization, and a remote cloud id
 - **WHEN** `initiateTransfer` is called twice with the same case/target/remoteCloudId
 - **THEN** the second call SHALL return the existing transfer
-- **AND** no second `casetransfer` object SHALL be created
+- **AND** no second `caseTransfer` object SHALL be created
 
 #### Scenario: A remote org accepts a transfer addressed to it via its scoped token
 @e2e exclude covered by tests/Unit/Service/CaseTransferServiceFederationTest.php::testRemoteAcceptsTransferViaValidScopedToken (phpunit)

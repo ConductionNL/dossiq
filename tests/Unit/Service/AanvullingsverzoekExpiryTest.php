@@ -55,7 +55,7 @@ class AanvullingsverzoekExpiryTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->requests = $this->createMock(originalClassName: AanvullingsverzoekService::class);
+		$this->requests = $this->createMock(AanvullingsverzoekService::class);
 	}//end setUp()
 
 	/**
@@ -66,7 +66,7 @@ class AanvullingsverzoekExpiryTest extends TestCase {
 	private function service(): AanvullingsverzoekResolutionService {
 		return new AanvullingsverzoekResolutionService(
 			requests: $this->requests,
-			act: $this->createMock(originalClassName: InformationRequestService::class),
+			act: $this->createMock(InformationRequestService::class),
 			logger: new NullLogger()
 		);
 	}//end service()
@@ -253,7 +253,7 @@ class AanvullingsverzoekExpiryTest extends TestCase {
 		];
 
 		foreach ($cases as $label => [$extra, $expectedId]) {
-			$requests = $this->createMock(originalClassName: AanvullingsverzoekService::class);
+			$requests = $this->createMock(AanvullingsverzoekService::class);
 			$request  = array_merge($this->request(due: '2026-10-01'), ['id' => ''], $extra);
 			$requests->method('openFor')->willReturn($request);
 			$requests->expects($this->once())
@@ -263,7 +263,7 @@ class AanvullingsverzoekExpiryTest extends TestCase {
 
 			$service = new AanvullingsverzoekResolutionService(
 				requests: $requests,
-				act: $this->createMock(originalClassName: InformationRequestService::class),
+				act: $this->createMock(InformationRequestService::class),
 				logger: new NullLogger()
 			);
 

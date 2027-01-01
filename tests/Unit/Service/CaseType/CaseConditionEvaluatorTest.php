@@ -34,15 +34,18 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\CaseConditionEvaluator;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for CaseConditionEvaluator.
  *
- * @covers \OCA\Dossiq\Service\CaseType\CaseConditionEvaluator
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseConditionEvaluator::class)]
 class CaseConditionEvaluatorTest extends TestCase {
 
 	/**
@@ -53,11 +56,10 @@ class CaseConditionEvaluatorTest extends TestCase {
 	/**
 	 * Without OpenRegister's evaluator the condition is unanswerable: null, not false.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testWithoutTheEvaluatorTheAnswerIsNull(): void {
 		self::assertFalse(class_exists(self::EXPRESSIONS));
 
@@ -70,11 +72,10 @@ class CaseConditionEvaluatorTest extends TestCase {
 	 * The stand-in records what it was asked and answers a truthy or falsy
 	 * non-bool, so the test sees both the call shape and the cast.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testTheCaseIsReadUnderJsonAndTheAnswerIsABool(): void {
 		// A stand-in for OpenRegister's FlowExpression, declared in this process only.
 		eval(
@@ -105,11 +106,10 @@ class CaseConditionEvaluatorTest extends TestCase {
 	/**
 	 * With a container, `isTrue` is called on the service it returns.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testTheServiceFromTheContainerAnswers(): void {
 		// A stand-in for OpenRegister's FlowExpression as an instance service.
 		eval(
@@ -124,7 +124,7 @@ class CaseConditionEvaluatorTest extends TestCase {
 		);
 		$expressions = self::EXPRESSIONS;
 		$service = new $expressions();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(self::EXPRESSIONS)->willReturn(value: $service);
 		$condition = ['>' => [['var' => 'json.bouwkosten'], 100000]];
 
@@ -135,14 +135,13 @@ class CaseConditionEvaluatorTest extends TestCase {
 	/**
 	 * A container that cannot build the service leaves the condition unanswerable.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAContainerFailureAnswersNull(): void {
 		eval('namespace OCA\OpenRegister\Service\Flow; class FlowExpression {}');
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(exception: new class extends \Exception implements ContainerExceptionInterface {});
 
 		self::assertNull(actual: (new CaseConditionEvaluator(container: $container))->holds(condition: ['==' => [1, 1]], case: []));
@@ -151,11 +150,10 @@ class CaseConditionEvaluatorTest extends TestCase {
 	/**
 	 * Without a container, an OpenRegister whose `isTrue` is an instance method gives no answer.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testWithoutAContainerAnInstanceMethodAnswersNull(): void {
 		eval(
 			'namespace OCA\OpenRegister\Service\Flow;'

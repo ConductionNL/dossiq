@@ -27,21 +27,23 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Review\DocumentRelevance;
 use OCA\Dossiq\Review\ReviewWrites;
 use OCA\Dossiq\Review\StoppingRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Declaring the stopping rule before review, and only then.
  *
- * @covers \OCA\Dossiq\Review\StoppingRules
  *
  * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
  * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/tasks.md#1-the-stopping-rule
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Review\DocumentRelevance
- * @uses \OCA\Dossiq\Review\ReviewWrites
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\StoppingRules::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewWrites::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class StoppingRulesTest extends TestCase {
 
 	/**
@@ -72,11 +74,11 @@ class StoppingRulesTest extends TestCase {
 	 */
 	private function rules(?CaseReviewerAccess $access=null, ?LoggerInterface $logger=null): StoppingRules {
 		$config = ['register' => 'dossiq', 'document_review_schema' => 'documentReview', 'stopping_rule_schema' => 'stoppingRule'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
-		$logger = ($logger ?? $this->createMock(originalClassName: LoggerInterface::class));
-		$access = ($access ?? $this->createMock(originalClassName: CaseReviewerAccess::class));
+		$logger = ($logger ?? $this->createMock(LoggerInterface::class));
+		$access = ($access ?? $this->createMock(CaseReviewerAccess::class));
 
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $logger);
 
@@ -158,7 +160,7 @@ class StoppingRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testADeclaredRuleReconcilesItsCase(): void {
-		$access = $this->createMock(originalClassName: CaseReviewerAccess::class);
+		$access = $this->createMock(CaseReviewerAccess::class);
 		$access->expects($this->once())->method('reconcile')->with('case-x')
 			->willReturn(['status' => 'reconciled', 'granted' => 1, 'revoked' => 0, 'refused' => 0]);
 
@@ -171,9 +173,9 @@ class StoppingRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReconcileKeepsTheRuleAndIsLogged(): void {
-		$access = $this->createMock(originalClassName: CaseReviewerAccess::class);
+		$access = $this->createMock(CaseReviewerAccess::class);
 		$access->method('reconcile')->willThrowException(new \RuntimeException(message: 'grants down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: a stopping rule was stored but the reviewer access of its case could not be reconciled',
 			$this->callback(callback: static fn (array $context): bool => $context['case'] === 'case-x' && $context['exception'] === 'grants down')
@@ -191,7 +193,7 @@ class StoppingRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedRuleReconcilesNothing(): void {
-		$access = $this->createMock(originalClassName: CaseReviewerAccess::class);
+		$access = $this->createMock(CaseReviewerAccess::class);
 		$access->expects($this->never())->method('reconcile');
 
 		$this->expectException(exception: RefusedException::class);

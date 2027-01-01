@@ -152,27 +152,38 @@ class ConsultationReportController extends Controller {
 			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
+		return new JSONResponse($this->board->inbox(user: $user, mayRead: $this->accessGuard->readableFilter(), query: $this->inboxQuery()));
+	}//end inbox()
+
+	/**
+	 * The inbox query from the request: search, status, order, page and limit.
+	 *
+	 * @return array<string, string|int> The query.
+	 */
+	private function inboxQuery(): array {
+		[$field, $dir] = $this->orderOf();
+		return [
+			'search'         => (string)$this->request->getParam('_search', ''),
+			'status'         => (string)$this->request->getParam('status', ''),
+			'orderField'     => $field,
+			'orderDirection' => $dir,
+			'page'           => (int)$this->request->getParam('_page', 1),
+			'limit'          => (int)$this->request->getParam('_limit', 20),
+		];
+	}//end inboxQuery()
+
+	/**
+	 * The field and direction of `_order[field]=asc|desc`; no field and ascending when absent.
+	 *
+	 * @return array{0: string, 1: string} The field and the direction.
+	 */
+	private function orderOf(): array {
 		$order = $this->request->getParam('_order');
-		$field = '';
-		$dir   = 'asc';
-		if (is_array($order) === true && $order !== []) {
-			$field = (string)array_key_first($order);
-			$dir   = (string)$order[$field];
+		if (is_array($order) === false || $order === []) {
+			return ['', 'asc'];
 		}
 
-		return new JSONResponse(
-			$this->board->inbox(
-				user: $user,
-				mayRead: $this->accessGuard->readableFilter(),
-				query: [
-					'search'         => (string)$this->request->getParam('_search', ''),
-					'status'         => (string)$this->request->getParam('status', ''),
-					'orderField'     => $field,
-					'orderDirection' => $dir,
-					'page'           => (int)$this->request->getParam('_page', 1),
-					'limit'          => (int)$this->request->getParam('_limit', 20),
-				]
-			)
-		);
-	}//end inbox()
+		$field = (string)array_key_first($order);
+		return [$field, (string)$order[$field]];
+	}//end orderOf()
 }//end class

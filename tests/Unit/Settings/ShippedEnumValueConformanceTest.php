@@ -34,22 +34,23 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Repair\RenameDutchValueDecisions;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every value this app ships, or migrates a stored value to, is one its schema
  * declares.
  *
- * @covers \OCA\Dossiq\Repair\RenameDutchValueDecisions
  *
  * `RegisterFragmentMerger` is declared as USED, not covered: the sweep reads a
  * merged register to learn which values a schema allows, so it executes the
  * merger without asserting anything about it. Without the tag, PHPUnit's
  * strict-coverage mode marks the test risky, which only appears under a
  * coverage driver and so is green locally and red in CI.
- *
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Repair\RenameDutchValueDecisions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 final class ShippedEnumValueConformanceTest extends TestCase {
 
 	/**

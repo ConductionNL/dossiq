@@ -28,18 +28,19 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCA\Integriq\Event\DeliveryConcludedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The delivery outcome lands as the configured account, or not at all.
- *
- * @covers \OCA\Dossiq\Listener\DeliveryConcludedListener
- * @covers \OCA\Dossiq\Listener\Support\ConcludedDelivery
- * @covers \OCA\Dossiq\Listener\Support\PublicationDeliveryProjection
- * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  */
+#[CoversClass(\OCA\Dossiq\Listener\DeliveryConcludedListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\ConcludedDelivery::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\PublicationDeliveryProjection::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 class DeliveryConcludedListenerServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

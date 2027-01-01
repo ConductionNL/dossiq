@@ -38,16 +38,17 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Wire-contract tests for TemplateStartController.
- *
- * @covers \OCA\Dossiq\Controller\TemplateStartController
- * @uses \OCA\Dossiq\Service\Conversation\CaseRecordStore
  */
+#[CoversClass(\OCA\Dossiq\Controller\TemplateStartController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Conversation\CaseRecordStore::class)]
 class TemplateStartControllerTest extends TestCase {
 
 	/**
@@ -302,7 +303,7 @@ class TemplateStartControllerTest extends TestCase {
 	 * @return TemplateStartController
 	 */
 	private function controllerFor(array $params, CaseRecordStore $records): TemplateStartController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);

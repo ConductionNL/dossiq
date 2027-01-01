@@ -39,6 +39,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -46,10 +48,10 @@ use RuntimeException;
 /**
  * The link and unlink endpoints' refusals and answers.
  *
- * @covers \OCA\Dossiq\Controller\CaseDocumentsController
  *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentsController::class)]
 class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	/**
 	 * The case-file service double.
@@ -85,10 +87,10 @@ class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->files = $this->createMock(originalClassName: CaseDocumentsService::class);
-		$this->reader = $this->createMock(originalClassName: InformatieobjectReader::class);
-		$this->uploads = $this->createMock(originalClassName: DossierUploadHandler::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->files = $this->createMock(CaseDocumentsService::class);
+		$this->reader = $this->createMock(InformatieobjectReader::class);
+		$this->uploads = $this->createMock(DossierUploadHandler::class);
+		$this->session = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -109,10 +111,9 @@ class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 * @param string $store    The store call it would reach.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutAUserTheCallIsUnauthenticated(string $endpoint, string $store): void {
 		$this->session->method('getUser')->willReturn(null);
 		$this->uploads->expects(self::never())->method('hasCaseUploadAccess');
@@ -127,10 +128,9 @@ class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 * @param string $store    The store call it would reach.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutCaseAccessTheCallIsForbidden(string $endpoint, string $store): void {
 		$user = $this->signIn();
 		$this->uploads->expects(self::once())->method('hasCaseUploadAccess')->with($user, 'c-1')->willReturn(false);
@@ -146,10 +146,9 @@ class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 * @param string $store    The store call it would reach.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnUnreadableDocumentIsRefusedByTheReader(string $endpoint, string $store): void {
 		$user = $this->signIn();
 		$this->uploads->method('hasCaseUploadAccess')->willReturn(true);
@@ -166,10 +165,9 @@ class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 * @param string $store    The store call it reaches.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAStoreFailureIsUnavailable(string $endpoint, string $store): void {
 		$this->allow();
 		$this->files->expects(self::once())->method($store)->with('c-1', 'd-1')->willThrowException(new RuntimeException('register down'));
@@ -218,7 +216,7 @@ class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function signIn(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
 
 		return $user;
@@ -247,13 +245,13 @@ class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	private function call(string $endpoint): JSONResponse {
 		$controller = new CaseDocumentsController(
 			'dossiq',
-			$this->createMock(originalClassName: IRequest::class),
+			$this->createMock(IRequest::class),
 			$this->files,
 			$this->reader,
 			$this->uploads,
 			$this->session,
-			$this->createMock(originalClassName: DocumentApprovalClearance::class),
-			$this->createMock(originalClassName: DocumentWriteGate::class),
+			$this->createMock(DocumentApprovalClearance::class),
+			$this->createMock(DocumentWriteGate::class),
 		);
 
 		return $controller->$endpoint(caseId: 'c-1', infoObjectId: 'd-1');

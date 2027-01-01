@@ -32,10 +32,9 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Settings\OpenRegisterBridge
- */
+#[CoversClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
 class OpenRegisterBridgeCoverageTest extends TestCase {
 
 	/**
@@ -79,9 +78,9 @@ class OpenRegisterBridgeCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->container  = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger     = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appManager = $this->createMock(IAppManager::class);
+		$this->container  = $this->createMock(ContainerInterface::class);
+		$this->logger     = $this->createMock(LoggerInterface::class);
 		$this->bridge     = new OpenRegisterBridge(appManager: $this->appManager, container: $this->container, logger: $this->logger);
 	}//end setUp()
 

@@ -28,14 +28,15 @@ use OCA\Dossiq\Kernel\Contracts\ExternalConsultationLinkServiceInterface;
 use OCA\Dossiq\Service\Consultation\ConsultationAccess;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The optional password on an external consultation link.
- *
- * @covers \OCA\Dossiq\Controller\ConsultationLinkController
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationAccess
  */
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationAccess::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ConsultationLinkController::class)]
 class ConsultationLinkControllerCoverageTest extends TestCase {
 
 	/**
@@ -47,16 +48,16 @@ class ConsultationLinkControllerCoverageTest extends TestCase {
 	 * @return integer The response status.
 	 */
 	private function invite(array $body, ?string $password): int {
-		$guard = $this->createMock(originalClassName: ConsultationAccessGuardInterface::class);
+		$guard = $this->createMock(ConsultationAccessGuardInterface::class);
 		$guard->method('authorize')->willReturn(new ConsultationAccess());
 		$guard->method('requestBody')->willReturn($body);
 		$guard->method('currentUid')->willReturn('jan');
-		$links = $this->createMock(originalClassName: ExternalConsultationLinkServiceInterface::class);
+		$links = $this->createMock(ExternalConsultationLinkServiceInterface::class);
 		$links->expects($this->once())->method('invite')->with('cons-1', 'jan', $this->identicalTo(value: $password))->willReturn(['token' => 't']);
 
 		$controller = new ConsultationLinkController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			accessGuard: $guard,
 			externalLinks: $links,
 		);

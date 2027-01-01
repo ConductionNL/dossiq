@@ -36,34 +36,35 @@ use OCA\Dossiq\Disclosure\DisclosureCollection;
 use OCA\Dossiq\Disclosure\DisclosureSearchPlans;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Disclosure\DisclosureCollection
- * @uses   \OCA\Dossiq\Disclosure\DisclosureSearchPlans
- * @uses   \OCA\Dossiq\Review\DocumentAssessments
- * @uses   \OCA\Dossiq\Service\AssessmentBatchTarget
- * @uses   \OCA\Dossiq\Service\Assessment\PartlyPublicRows
- * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
- * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Dossiq\Review\DisclosureAssessmentValidator
- * @uses   \OCA\Dossiq\Review\OutstandingDocuments
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
- * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordReaders
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses   \OCA\Dossiq\Service\DisclosureAssessmentLocation
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCollection::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureSearchPlans::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
+#[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\PartlyPublicRows::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Review\OutstandingDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\DisclosureAssessmentLocation::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentBatchWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DisclosureCollectionConversationsTest extends TestCase {
 
 	use MakesCaseReviewerAccess;
@@ -100,7 +101,7 @@ class DisclosureCollectionConversationsTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(IRootFolder::class),
 			logger: $logger
 		);
 		$access = $this->caseReviewerAccessOver($settings);
@@ -111,13 +112,13 @@ class DisclosureCollectionConversationsTest extends TestCase {
 			store: new DocumentRecordStore(settingsService: $settings),
 			assessments: new DocumentAssessments(
 				settingsService: $settings,
-				userSession: $this->createMock(originalClassName: IUserSession::class),
+				userSession: $this->createMock(IUserSession::class),
 				logger: $logger,
 				caseDocuments: $caseDocuments
 			),
 			plans: new DisclosureSearchPlans(
 				settingsService: $settings,
-				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				templates: $this->createMock(RecordTemplateReader::class),
 				access: $access
 			),
 			provenance: new CaseDocumentProvenance(store: new DocumentRecordStore(settingsService: $settings), caseDocuments: $caseDocuments),

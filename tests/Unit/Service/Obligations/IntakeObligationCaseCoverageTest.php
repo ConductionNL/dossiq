@@ -22,13 +22,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The case seam answers null, [] or false where the store or the entry is not there.
  *
- * @covers \OCA\Dossiq\Service\Obligations\IntakeObligationCase
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\Obligations\IntakeObligationCase::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 final class IntakeObligationCaseCoverageTest extends TestCase {
 
 	/**
@@ -44,7 +46,7 @@ final class IntakeObligationCaseCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -56,7 +58,7 @@ final class IntakeObligationCaseCoverageTest extends TestCase {
 	 * @return IntakeObligationCase
 	 */
 	private function cases(?object $objectService, string $register = 'dossiq'): IntakeObligationCase {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -65,7 +67,7 @@ final class IntakeObligationCaseCoverageTest extends TestCase {
 				default => '',
 			}
 		);
-		$dates = $this->createMock(originalClassName: CaseDateNormaliser::class);
+		$dates = $this->createMock(CaseDateNormaliser::class);
 		$dates->method('nowAsMoment')->willReturn('2026-12-07T10:00:00+01:00');
 
 		return new IntakeObligationCase(settingsService: $settings, dates: $dates, logger: $this->logger);

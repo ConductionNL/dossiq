@@ -27,12 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Tenant;
 use OCA\Dossiq\Service\Tenant\BillingWords;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The language fallback for numbers, and a month that is not a month.
  *
- * @covers \OCA\Dossiq\Service\Tenant\BillingWords
  */
+#[CoversClass(\OCA\Dossiq\Service\Tenant\BillingWords::class)]
 class BillingWordsCoverageTest extends TestCase {
 
 	/**
@@ -44,7 +45,7 @@ class BillingWordsCoverageTest extends TestCase {
 	 * @return BillingWords
 	 */
 	private function words(string $language, string $locale): BillingWords {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn($language);
 		$l10n->method('getLocaleCode')->willReturn($locale);
 

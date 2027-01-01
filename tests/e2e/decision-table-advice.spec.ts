@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -341,6 +341,7 @@ test.describe("Advice from the case type's decision table", () => {
 	})
 
 	// @e2e openspec/specs/enforcement-lhs/spec.md#an-override-needs-a-reason
+	// @e2e vth-lhso-classification::override-requires-a-reason
 	test('the dialog shows the refusal when the handler deviates without a reason', async ({
 		page,
 	}) => {

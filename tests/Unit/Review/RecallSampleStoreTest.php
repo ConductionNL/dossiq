@@ -31,17 +31,19 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Review\RecallSampleStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for RecallSampleStore.
- *
- * @covers \OCA\Dossiq\Review\RecallSampleStore
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\RecallSampleStore::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class RecallSampleStoreTest extends TestCase {
 
 	/**
@@ -62,10 +64,10 @@ final class RecallSampleStoreTest extends TestCase {
 	private function store(string $schema = 'recallSample', ?LoggerInterface $logger = null): RecallSampleStore {
 		$this->register = new InMemoryRegister();
 		$config = ['register' => 'dossiq', 'recall_sample_schema' => $schema];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
-		return new RecallSampleStore(settingsService: $settings, logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class));
+		return new RecallSampleStore(settingsService: $settings, logger: $logger ?? $this->createMock(LoggerInterface::class));
 	}//end store()
 
 	/**
@@ -130,7 +132,7 @@ final class RecallSampleStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testARegisterThatWillNotStoreIsLoggedAndRefused(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq: a Recall sample could not be stored',
 			['exception' => 'Save refused for recallSample']
@@ -188,10 +190,10 @@ final class RecallSampleStoreTest extends TestCase {
 			}
 		};
 		$config = ['register' => 'dossiq', 'recall_sample_schema' => 'recallSample'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
-		$store = new RecallSampleStore(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$store = new RecallSampleStore(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 
 		$row = $store->save(sample: ['case' => 'case-x', 'documents' => ['doc-1']]);
 

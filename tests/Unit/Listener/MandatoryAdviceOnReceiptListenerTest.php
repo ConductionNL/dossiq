@@ -28,11 +28,10 @@ use OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener
- */
+#[CoversClass(\OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener::class)]
 class MandatoryAdviceOnReceiptListenerTest extends TestCase {
 
 	/**
@@ -44,13 +43,13 @@ class MandatoryAdviceOnReceiptListenerTest extends TestCase {
 	 * @return array<int, array<int, mixed>> The queued [job, argument] pairs.
 	 */
 	private function queuedFor(?array $received, string $slug='case'): array {
-		$receipt = $this->createMock(originalClassName: ReceiptMoment::class);
+		$receipt = $this->createMock(ReceiptMoment::class);
 		$receipt->method('receivedObject')->willReturn($received);
-		$schemas = $this->createMock(originalClassName: ObjectSchemaSlugResolverInterface::class);
+		$schemas = $this->createMock(ObjectSchemaSlugResolverInterface::class);
 		$schemas->method('resolveFromPayload')->willReturn($slug);
 
 		$queued = [];
-		$queue = $this->createMock(originalClassName: IJobList::class);
+		$queue = $this->createMock(IJobList::class);
 		$queue->method('add')->willReturnCallback(
 			static function (string $job, mixed $argument) use (&$queued): void {
 				$queued[] = [$job, $argument];
@@ -93,4 +92,30 @@ class MandatoryAdviceOnReceiptListenerTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->queuedFor(received: null));
 		$this->assertSame(expected: [], actual: $this->queuedFor(received: ['id' => 'x', 'caseType' => 'y'], slug: 'task'));
 	}//end testNothingReceivedOrAnotherObjectQueuesNothing()
+
+	/**
+	 * A quiet event asks no adviser for advice, even for a case that looks received.
+	 *
+	 * @return void
+	 */
+	public function testAQuietEventQueuesNothing(): void {
+		$receipt = $this->createMock(ReceiptMoment::class);
+		$receipt->method('receivedObject')->willReturn(['uuid' => 'case-1', 'caseType' => 'type-1']);
+		$schemas = $this->createMock(ObjectSchemaSlugResolverInterface::class);
+		$schemas->method('resolveFromPayload')->willReturn('case');
+		$queue = $this->createMock(IJobList::class);
+		$queue->expects($this->never())->method('add');
+
+		$quiet = new class() extends Event {
+			/**
+			 * Reports whether the write was quiet.
+			 *
+			 * @return bool
+			 */
+			public function isQuiet(): bool {
+				return true;
+			}
+		};
+		(new MandatoryAdviceOnReceiptListener(schemas: $schemas, queue: $queue, receipt: $receipt))->handle($quiet);
+	}//end testAQuietEventQueuesNothing()
 }//end class

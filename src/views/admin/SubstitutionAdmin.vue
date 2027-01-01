@@ -124,11 +124,8 @@ import AccountSwitch from 'vue-material-design-icons/AccountSwitch.vue'
 import BulkReassignModal from '../../modals/BulkReassignModal.vue'
 import SubstitutionFormModal from '../../modals/SubstitutionFormModal.vue'
 import { loadOnMount } from '../../mixins/loadOnMount.js'
-import {
-	fetchSubstitutionActions,
-	listSubstitutions,
-	revokeSubstitution,
-} from '../../services/substitutionApi.js'
+import { substitutionList } from '../../mixins/substitutionList.js'
+import { fetchSubstitutionActions } from '../../services/substitutionApi.js'
 
 export default {
 	name: 'SubstitutionAdmin',
@@ -142,12 +139,10 @@ export default {
 		BulkReassignModal,
 	},
 
-	mixins: [loadOnMount],
+	mixins: [loadOnMount, substitutionList],
 
 	data() {
 		return {
-			loading: true,
-			substitutions: [],
 			filterText: '',
 			showForm: false,
 			showReassign: false,
@@ -173,19 +168,6 @@ export default {
 
 	methods: {
 		/** @spec openspec/specs/handler-vervanging-waarneming/spec.md */
-		async load() {
-			this.loading = true
-			try {
-				this.substitutions = await listSubstitutions()
-			} catch (err) {
-				console.error('[SubstitutionAdmin] load failed', err)
-				this.substitutions = []
-			} finally {
-				this.loading = false
-			}
-		},
-
-		/** @spec openspec/specs/handler-vervanging-waarneming/spec.md */
 		async onCreated() {
 			this.showForm = false
 			await this.load()
@@ -195,19 +177,6 @@ export default {
 		async onReassigned() {
 			this.showReassign = false
 			await this.load()
-		},
-
-		/**
-		 * @param {string} id Identifier of the id.
-		 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
-		 */
-		async revoke(id) {
-			try {
-				await revokeSubstitution(id)
-				await this.load()
-			} catch (err) {
-				console.error('[SubstitutionAdmin] revoke failed', err)
-			}
 		},
 
 		/**

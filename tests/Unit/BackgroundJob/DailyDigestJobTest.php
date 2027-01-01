@@ -46,16 +46,16 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Config\IUserConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\BackgroundJob\DailyDigestJob
- * @covers \OCA\Dossiq\Service\Queue\DailyDigestComposer
- * @covers \OCA\Dossiq\Service\Queue\DigestPreferences
- * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
- */
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\DailyDigestJob::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\DailyDigestComposer::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\DigestPreferences::class)]
 class DailyDigestJobTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 
@@ -223,7 +223,7 @@ class DailyDigestJobTest extends TestCase {
 			settings: new DigestPreferences(
 				userConfig: $this->userConfig(),
 				routing: $this->unrouted(),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			composer: new DailyDigestComposer(queue: $queue),
 			dispatcher: $dispatcher,
@@ -363,7 +363,7 @@ class DailyDigestJobTest extends TestCase {
 			settings: new DigestPreferences(
 				userConfig: $this->userConfig(),
 				routing: $this->unrouted(),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			composer: new DailyDigestComposer(queue: $this->createMock(PersonalQueueService::class)),
 			dispatcher: $this->createMock(DigestDispatcher::class),
@@ -407,7 +407,7 @@ class DailyDigestJobTest extends TestCase {
 	 * @return NotificationRouting The seam.
 	 */
 	private function unrouted(): NotificationRouting {
-		$routing = $this->createMock(originalClassName: NotificationRouting::class);
+		$routing = $this->createMock(NotificationRouting::class);
 		$routing->method('digestEnabledFor')->willReturn(null);
 		$routing->method('digestDecidedBy')->willReturn(null);
 

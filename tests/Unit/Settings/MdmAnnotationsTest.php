@@ -24,11 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Repair\InitializeSettings
- */
+#[CoversClass(\OCA\Dossiq\Repair\InitializeSettings::class)]
 class MdmAnnotationsTest extends TestCase {
 	private const ANNOTATED_SCHEMAS = ['case', 'supplier', 'partnerOrganization'];
 
@@ -196,17 +195,17 @@ class MdmAnnotationsTest extends TestCase {
 		// reference the requester and the title rules make the whole score.
 		$total = array_sum(array_column($dedup['matchRules'], 'weight'));
 		$this->assertSame(expected: 1.0, actual: round($total, 4), message: 'the weights must sum to one, or the cut-off means nothing');
-		$this->assertGreaterThanOrEqual(expected: $dedup['threshold'], actual: $byField['permitApplicationRef'][0]['weight']);
+		$this->assertGreaterThanOrEqual($dedup['threshold'], actual: $byField['permitApplicationRef'][0]['weight']);
 
 		$withoutPermit = $total - $byField['permitApplicationRef'][0]['weight'];
 		$requesterAlone = $byField['requester'][0]['weight'] / $withoutPermit;
-		$this->assertLessThan(expected: $dedup['threshold'], actual: $requesterAlone, message: 'the same requester with an unrelated title is not a duplicate');
+		$this->assertLessThan($dedup['threshold'], actual: $requesterAlone, message: 'the same requester with an unrelated title is not a duplicate');
 
 		// The requester and a title that only looks alike ("Kosten nieuw
 		// zwembad" against "Kosten zwembad Sportpark Zuid" spells 0.38 alike)
 		// still clear the cut-off.
 		$titleSpelling = $byField['title'][1]['weight'] * 0.38;
-		$this->assertGreaterThanOrEqual(expected: $dedup['threshold'], actual: ($byField['requester'][0]['weight'] + $titleSpelling) / $withoutPermit);
+		$this->assertGreaterThanOrEqual($dedup['threshold'], actual: ($byField['requester'][0]['weight'] + $titleSpelling) / $withoutPermit);
 	}
 
 	/**

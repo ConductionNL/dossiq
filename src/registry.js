@@ -108,6 +108,7 @@ import { claimCase } from './utils/caseClaim.js'
 import { declareCaseMajor, startCaseConversation } from './utils/caseConversation.js'
 import { openCaseFileInEditor } from './utils/caseFileEditor.js'
 import { toggleCaseFollow } from './utils/caseFollow.js'
+import { caseOutsideKeySearch } from './utils/caseOutsideKeySearch.js'
 import { caseStatusTargets, moveCaseStatus } from './utils/caseStatusBoardMoves.js'
 import {
 	restoreWithdrawnCaseType,
@@ -484,14 +485,6 @@ const CaseTermsTab = lazyComponent(
 const DataSubjectRequestTab = lazyComponent(
 	() => import('./views/cases/components/DataSubjectRequestTab.vue'),
 	'DataSubjectRequestTab',
-)
-const MailIntakeLogView = lazyComponent(
-	() => import('./views/intake/MailIntakeLogView.vue'),
-	'MailIntakeLogView',
-)
-const ProcessingRegisterView = lazyComponent(
-	() => import('./views/settings/ProcessingRegisterView.vue'),
-	'ProcessingRegisterView',
 )
 const PublicAppointmentPage = lazyComponent(
 	() => import('./views/public/PublicAppointmentPage.vue'),
@@ -1578,16 +1571,6 @@ const registry = {
 		component: CaseTypeFlowView,
 		_note: 'The workflow canvas of one case type, opened from View as flow and Add a task on its Phases and tasks tab (case-type-page-follows-its-boards).',
 	},
-	MailIntakeLogView: {
-		kind: 'page',
-		component: MailIntakeLogView,
-		_note: 'Named by src/manifest.d/37-mail-intake.json. A custom page because the intake-role check lives in MailIntakeController, and an index page would read the generic object endpoint and show every processed message original to anyone the register lets read.',
-	},
-	ProcessingRegisterView: {
-		kind: 'page',
-		component: ProcessingRegisterView,
-		_note: "Named by src/manifest.d/38-processing-register.json. Board DqAdminAdvanced 'Verwerkingen (FG)' on its in-app page (admin-processing-register): three rows over OpenRegister's processing register, dossiq's case types and OpenRegister's subject access export.",
-	},
 	'kpi-target-gauge': {
 		// @custom-widget-ratchet exclude the library gauge reads only an aggregate of one schema and prints the value-to-target RATIO (89% for 80 against 90), while this KPI is computed server-side and must read as itself against its target
 		kind: 'widget',
@@ -1619,6 +1602,15 @@ const registry = {
 	// entry.
 	// @spec openspec/specs/case-management/spec.md
 	// @spec openspec/specs/dashboard/spec.md#requirement-req-dash-v1-006-workflow-board-view-v1
+	// The Cases page's `config.searchHandler`: a typed outside key (CON-1845) finds its case
+	// through integriq's contracts, because the case does not hold the key.
+	// @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-is-found-by-its-outside-key
+	caseOutsideKeySearch: {
+		kind: 'handler',
+		handler: caseOutsideKeySearch,
+		_note: "Named by the Cases page's `searchHandler`. A term shaped like an issue key (CON-1845) is looked up on integriq's contracts (GET /apps/integriq/api/contracts/by-key/{key}, kept to the cases the reader may read) and the list is narrowed to those cases with the note 'Cases linked to CON-1845'. Any other term, a key no contract holds, a failed read or an instance without integriq sends the term as typed.",
+	},
+
 	moveCaseStatus: {
 		kind: 'handler',
 		handler: moveCaseStatus,

@@ -225,7 +225,7 @@ class ProcessingTimeReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutAnyDeadlineIsNotAtRisk(): void {
-		$this->loader = $this->createMock(originalClassName: ProcessMiningDataLoader::class);
+		$this->loader = $this->createMock(ProcessMiningDataLoader::class);
 		$this->loader->method('loadCaseTypes')->willReturn(
 			[
 				['id' => 'type-permit', 'slug' => 'permit', 'title' => 'Permit', 'processingDeadline' => 'P10D'],
@@ -251,7 +251,7 @@ class ProcessingTimeReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOpenCaseNearItsDeadlineIsAtRiskWithItsFacts(): void {
-		$this->loader = $this->createMock(originalClassName: ProcessMiningDataLoader::class);
+		$this->loader = $this->createMock(ProcessMiningDataLoader::class);
 		$this->loader->method('loadCaseTypes')->willReturn([['id' => 'type-p', 'slug' => 'p', 'title' => 'Permit', 'processingDeadline' => 'P30D']]);
 		$this->loader->method('loadStatusTypes')->willReturn([['id' => 'st-open', 'isFinal' => false], ['id' => 'st-done', 'isFinal' => true]]);
 
@@ -276,7 +276,7 @@ class ProcessingTimeReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseTypeFilterNarrowsTheTrendAndCarriesItsTargetLine(): void {
-		$this->loader = $this->createMock(originalClassName: ProcessMiningDataLoader::class);
+		$this->loader = $this->createMock(ProcessMiningDataLoader::class);
 		$this->loader->method('loadCaseTypes')->willReturn(
 			[
 				['id' => 'type-p', 'slug' => 'p', 'title' => 'Permit', 'processingDeadline' => 'P30D'],
@@ -361,7 +361,7 @@ class ProcessingTimeReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCaseTypeFilterByIdentifierCoversEveryVersion(): void {
-		$this->loader = $this->createMock(originalClassName: ProcessMiningDataLoader::class);
+		$this->loader = $this->createMock(ProcessMiningDataLoader::class);
 		$this->loader->method('loadCaseTypes')->willReturn(
 			[
 				['id' => 'woo-1', 'identifier' => 'woo-verzoek', '@self' => ['slug' => 'woo-verzoek'], 'title' => 'Woo-verzoek', 'processingDeadline' => 'P28D'],
@@ -412,7 +412,7 @@ class ProcessingTimeReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testBreakdownHasOneRowPerCaseTypeNotPerVersion(): void {
-		$this->loader = $this->createMock(originalClassName: ProcessMiningDataLoader::class);
+		$this->loader = $this->createMock(ProcessMiningDataLoader::class);
 		$this->loader->method('loadCaseTypes')->willReturn(
 			[
 				['id' => 'woo-1', 'identifier' => 'woo-verzoek', 'title' => 'Woo-verzoek', 'processingDeadline' => 'P28D'],
@@ -443,7 +443,7 @@ class ProcessingTimeReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testComplianceHasOneRowPerCaseTypeNotPerVersion(): void {
-		$this->loader = $this->createMock(originalClassName: ProcessMiningDataLoader::class);
+		$this->loader = $this->createMock(ProcessMiningDataLoader::class);
 		$this->loader->method('loadCaseTypes')->willReturn(
 			[
 				['id' => 'woo-1', 'identifier' => 'woo-verzoek', 'title' => 'Woo-verzoek', 'processingDeadline' => 'P28D'],

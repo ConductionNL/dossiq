@@ -43,7 +43,7 @@ final class VendorRenderRecorderTest extends TestCase {
 	 * @return VendorRenderRecorder
 	 */
 	private function recorder(): VendorRenderRecorder {
-		$repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
+		$repository = $this->createMock(DecisionDocumentRepository::class);
 		$repository->method('findByCase')->willReturnCallback(fn (string $caseId): array => $this->onTheCase);
 		$repository->method('save')->willReturnCallback(
 			function (array $decision): array {

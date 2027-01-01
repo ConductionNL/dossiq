@@ -37,14 +37,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for PlannedSeriesLedger::occurrencesOf().
  *
- * @covers \OCA\Dossiq\Service\Flow\PlannedSeriesLedger
- * @uses \OCA\Dossiq\Service\Flow\OccurrenceRows
- * @uses \OCA\Dossiq\Service\Flow\SeriesFiringCount
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\PlannedSeriesLedger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\OccurrenceRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\SeriesFiringCount::class)]
 class PlannedSeriesOccurrencesTest extends TestCase {
 
 	/**

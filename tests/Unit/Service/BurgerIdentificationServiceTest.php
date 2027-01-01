@@ -29,12 +29,13 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for BurgerIdentificationService.
  *
- * @covers \OCA\Dossiq\Service\BurgerIdentificationService
  */
+#[CoversClass(\OCA\Dossiq\Service\BurgerIdentificationService::class)]
 class BurgerIdentificationServiceTest extends TestCase {
 
 	/**
@@ -57,9 +58,9 @@ class BurgerIdentificationServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
+		$container = $this->createMock(ContainerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->settingsService->method('getKccConfigValue')
 			->willReturnCallback(

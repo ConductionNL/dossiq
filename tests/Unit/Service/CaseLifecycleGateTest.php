@@ -37,13 +37,15 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The per-act, per-case-type role gate.
  *
- * @covers \OCA\Dossiq\Service\Lifecycle\LifecycleActorGate
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\LifecycleActorGate::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseLifecycleGateTest extends TestCase {
 
 	/**
@@ -63,17 +65,17 @@ class CaseLifecycleGateTest extends TestCase {
 	 * @return LifecycleActorGate The gate under test.
 	 */
 	private function gate(array $roles, array $memberOf = [], bool $admin = false): LifecycleActorGate {
-		$rules = $this->createMock(originalClassName: LifecycleCaseTypeRules::class);
+		$rules = $this->createMock(LifecycleCaseTypeRules::class);
 		$rules->method('roleFor')->willReturnCallback(
 			static fn (string $caseTypeId, string $act): string => ($roles[$act] ?? '')
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('ahmed');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($admin);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $group): bool => in_array($group, $memberOf, true)
@@ -83,8 +85,8 @@ class CaseLifecycleGateTest extends TestCase {
 			rules: $rules,
 			groupManager: $groups,
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			serviceAccount: $this->createMock(originalClassName: BackgroundServiceAccount::class),
+			logger: $this->createMock(LoggerInterface::class),
+			serviceAccount: $this->createMock(BackgroundServiceAccount::class),
 			l10n: $this->l10n(),
 		);
 	}//end gate()
@@ -194,18 +196,18 @@ class CaseLifecycleGateTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNoSessionMeansNoAct(): void {
-		$rules = $this->createMock(originalClassName: LifecycleCaseTypeRules::class);
+		$rules = $this->createMock(LifecycleCaseTypeRules::class);
 		$rules->method('roleFor')->willReturn('');
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
 		$gate = new LifecycleActorGate(
 			rules: $rules,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			serviceAccount: $this->createMock(originalClassName: BackgroundServiceAccount::class),
+			logger: $this->createMock(LoggerInterface::class),
+			serviceAccount: $this->createMock(BackgroundServiceAccount::class),
 			l10n: $this->l10n(),
 		);
 
@@ -223,15 +225,15 @@ class CaseLifecycleGateTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnresolvableCheckRefuses(): void {
-		$rules = $this->createMock(originalClassName: LifecycleCaseTypeRules::class);
+		$rules = $this->createMock(LifecycleCaseTypeRules::class);
 		$rules->method('roleFor')->willReturn('archivaris');
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('ahmed');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(false);
 		$groups->method('isInGroup')->willThrowException(new \RuntimeException('LDAP is down'));
 
@@ -239,8 +241,8 @@ class CaseLifecycleGateTest extends TestCase {
 			rules: $rules,
 			groupManager: $groups,
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			serviceAccount: $this->createMock(originalClassName: BackgroundServiceAccount::class),
+			logger: $this->createMock(LoggerInterface::class),
+			serviceAccount: $this->createMock(BackgroundServiceAccount::class),
 			l10n: $this->l10n(),
 		);
 
@@ -256,7 +258,7 @@ class CaseLifecycleGateTest extends TestCase {
 	 * @return IL10N The translator.
 	 */
 	private function l10n(string $prefix = ''): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => $prefix.vsprintf($text, $parameters)
 		);
@@ -272,24 +274,24 @@ class CaseLifecycleGateTest extends TestCase {
 	 * @spec openspec/specs/frontend-locale-completeness/spec.md
 	 */
 	public function testTheRefusalIsTranslated(): void {
-		$rules = $this->createMock(originalClassName: LifecycleCaseTypeRules::class);
+		$rules = $this->createMock(LifecycleCaseTypeRules::class);
 		$rules->method('roleFor')->willReturnMap(
 			[
 				['ct-1', 'finish', 'archivaris'],
 				['ct-1', 'archive', ''],
 			]
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('bea');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$gate = new LifecycleActorGate(
 			rules: $rules,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			serviceAccount: $this->createMock(originalClassName: BackgroundServiceAccount::class),
+			logger: $this->createMock(LoggerInterface::class),
+			serviceAccount: $this->createMock(BackgroundServiceAccount::class),
 			l10n: $this->l10n(prefix: 'NL: '),
 		);
 

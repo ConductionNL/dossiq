@@ -98,7 +98,7 @@ class CopyShippedStatusPhases implements IRepairStep {
 
 		$filled = 0;
 		foreach ($this->shipped->bySlug() as $slug => $phase) {
-			if ($this->fill(store: $store, where: $where, slug: $slug, phase: $phase) === true) {
+			if ($this->fill(store: $store, target: ($where + ['slug' => $slug, 'phase' => $phase])) === true) {
 				$filled++;
 			}
 		}
@@ -109,41 +109,60 @@ class CopyShippedStatusPhases implements IRepairStep {
 	/**
 	 * Give one stored status type the shipped phase, when it is held and names none.
 	 *
-	 * @param object                                 $store The OpenRegister object service.
-	 * @param array{register: string, schema: string} $where The register and the status type schema.
-	 * @param string                                 $slug  The shipped slug.
-	 * @param mixed                                  $phase The shipped phase.
+	 * @param object                                                         $store  The OpenRegister object service.
+	 * @param array{register: string, schema: string, slug: string, phase: mixed} $target The register, schema, shipped slug and shipped phase.
 	 *
 	 * @return bool Whether the row was written.
 	 */
-	private function fill(object $store, array $where, string $slug, mixed $phase): bool {
+	private function fill(object $store, array $target): bool {
 		try {
 			return (bool)$this->runAsSystemIfAvailable(
 				objectService: $store,
-				operation: function () use ($store, $where, $slug, $phase): bool {
-					$row = (
-						$this->findObjectAsArray(objectService: $store, register: $where['register'], schema: $where['schema'], id: $slug) ?? []
-					);
-					if ((string)($row['id'] ?? '') === '' || empty($row['phase']) === false) {
-						return false;
-					}
-
-					$this->patchObjectAsArray(
-						objectService: $store,
-						register: $where['register'],
-						schema: $where['schema'],
-						id: (string)$row['id'],
-						changes: ['phase' => $phase]
-					);
-					return true;
-				}
+				operation: fn (): bool => $this->copyPhase(store: $store, target: $target)
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'CopyShippedStatusPhases: a status type kept its row without a phase',
-				['statusType' => $slug, 'error' => $e->getMessage()]
+				['statusType' => $target['slug'], 'error' => $e->getMessage()]
 			);
 			return false;
 		}//end try
 	}//end fill()
+
+	/**
+	 * Write the shipped phase onto the stored status type, when it has none.
+	 *
+	 * @param object                                                         $store  The OpenRegister object service.
+	 * @param array{register: string, schema: string, slug: string, phase: mixed} $target The register, schema, shipped slug and shipped phase.
+	 *
+	 * @return bool Whether the row was written.
+	 */
+	private function copyPhase(object $store, array $target): bool {
+		$id = $this->phaselessRowId(store: $store, target: $target);
+		if ($id === '') {
+			return false;
+		}
+
+		$changes = ['phase' => $target['phase']];
+		$this->patchObjectAsArray(objectService: $store, register: $target['register'], schema: $target['schema'], id: $id, changes: $changes);
+
+		return true;
+	}//end copyPhase()
+
+	/**
+	 * The id of the stored status type, or '' when it is not held or already names a phase.
+	 *
+	 * @param object                                                         $store  The OpenRegister object service.
+	 * @param array{register: string, schema: string, slug: string, phase: mixed} $target The register, schema, shipped slug and shipped phase.
+	 *
+	 * @return string The row id, or ''.
+	 */
+	private function phaselessRowId(object $store, array $target): string {
+		$row = ($this->findObjectAsArray(objectService: $store, register: $target['register'], schema: $target['schema'], id: $target['slug']) ?? []);
+		if (empty($row['phase']) === false) {
+			return '';
+		}
+
+		return (string)($row['id'] ?? '');
+	}//end phaselessRowId()
 }//end class

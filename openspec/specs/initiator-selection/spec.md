@@ -201,6 +201,7 @@ Rows: `9.9` (dossiq matrix).
 When OpenRegister's live lookup for a person (`brp`) or a company (`kvk`) is not connected and integriq is installed, dossiq's requester lookup SHALL resolve the record through integriq's property source and take it over into the register as it does today. Otherwise it SHALL behave as before. The selection the picker emits SHALL be the same either way, and a person lookup SHALL pass dossiq's BSN guard and audit record first.
 
 #### Scenario: integriq has BRP
+@e2e exclude covered by tests/Unit/Service/People/PersonRegistryLookupTest.php::testIntegriqAnswersWhenOpenRegistersLookupIsNotConnected (phpunit: integriq's `brp` source answers and the person is stored as a `brpPerson`, with no notice) and tests/Unit/Service/People/PersonRegistryLookupTest.php::testTheGuardStillComesBeforeIntegriq (the BSN guard runs first). The case fields (`requester`, `initiatorType`, `initiatorSourceId`, `initiatorDisplayName`) are proven by tests/vitest/initiatorSearch.spec.js ('writes the uuid and the projection in one payload'). Not run in a browser.
 
 - **GIVEN** OpenRegister's BRP lookup is not connected and integriq resolves `brp`
 - **WHEN** a handler types a BSN that is not in the register yet in the requester picker

@@ -12,6 +12,7 @@ The system SHALL store and read its decision tables in OpenRegister's `decision-
 @e2e exclude unit only: no screen; StoredDecisionTablesTest validates every written row against OpenRegister's schema
 
 #### Scenario: A free-text key
+@e2e exclude covered by tests/Unit/Service/Dmn/StoredDecisionTablesTest.php::testKeysFollowOpenRegistersPattern ('LHS Matrix 2' becomes dossiq.lhs-matrix-2) and ::testASaveCreatesThenReplacesByKey (the stored row carries the key and the owner dossiq) (phpunit)
 
 - GIVEN a dossiq table with key `LHS Matrix 2`
 - WHEN it is stored
@@ -19,15 +20,27 @@ The system SHALL store and read its decision tables in OpenRegister's `decision-
 
 ### Requirement: The upgrade moves the stored tables (REQ-DTO-002)
 
-On upgrade the system SHALL copy every enabled table from its own `decisionTable` schema into the register, SHALL keep a table already stored under its key, SHALL leave a disabled table in dossiq, and SHALL NOT delete the old rows. When the register cannot be read it SHALL move nothing and warn.
+The old `decisionTable` schema is retired. On upgrade the system SHALL write every row still stored in that schema to dossiq's app data, `retired/decision-tables.json`, and SHALL report how many it wrote. With no row left it SHALL write no file. A failed write SHALL warn and SHALL NOT fail the upgrade. The system SHALL NOT ship the `decisionTable` schema, its schema-key mapping or the repair that moved its rows.
 
-@e2e exclude repair step; MoveDecisionTablesToOpenRegisterTest
+@e2e exclude repair step; ExportRetiredDecisionTablesTest
 
-#### Scenario: Two runs
+#### Scenario: Nothing is left to move
 
-- GIVEN an enabled table `toets` and a disabled table `uit`
-- WHEN the upgrade runs twice
-- THEN `dossiq.toets` is stored once and `uit` stays in dossiq
+- GIVEN an instance whose old schema holds no rows
+- WHEN the upgrade runs
+- THEN no file is written and the upgrade says none was left
+
+#### Scenario: Remaining rows are exported
+
+- GIVEN a switched-off table `off` and a refused table `refused` in the old schema
+- WHEN the upgrade runs
+- THEN `retired/decision-tables.json` holds both rows whole, `off` still switched off, and nothing is written to OpenRegister
+
+#### Scenario: The schema is gone
+
+- GIVEN the register files and the source
+- WHEN they are searched for the `decisionTable` schema
+- THEN `register.d/95-dmn-decision-tables.json`, the `SchemaSlugMap` entry and the move repair are absent
 
 ### Requirement: A translated decision step names its table (REQ-DTO-003)
 
@@ -35,6 +48,7 @@ A retired `dossiq.evaluateDecision` step SHALL translate to an `openregister.dec
 
 
 #### Scenario: Decision step
+@e2e exclude covered by tests/Unit/Service/Flow/RetiredNodeTranslatorTest.php::testADecisionNamesItsStoredTableAndWritesItsOutputs (tableRef dossiq.toets, no inline table) (phpunit)
 
 - GIVEN a retired step naming `toets`
 - WHEN it is translated
@@ -46,6 +60,7 @@ The LHS recommendation SHALL evaluate `dossiq.lhs-matrix-<version>` through the 
 
 
 #### Scenario: Version 3
+@e2e exclude covered by tests/Unit/Service/Enforcement/LhsDecisionTableLookupTest.php::testTheStoredTableAnswers and ::testAnotherVersionsTableIsNotUsed (the table named dossiq.lhs-matrix-3 answers matrix version 3, another version's does not) (phpunit)
 
 - GIVEN `dossiq.lhs-matrix-3` is stored
 - WHEN a recommendation for matrix version 3 is asked
@@ -69,3 +84,21 @@ The simple LHS lookup SHALL answer the intervention of the shipped grid cell for
 - GIVEN the `lhs-intervention` package's row is stored
 - WHEN the lookup is asked for each of the 16 positions
 - THEN every answer equals the grid cell on that position
+
+### Requirement: The Decision tables card is probed (REQ-DTO-006)
+
+The Decision tables connection SHALL declare no required setting. The system SHALL report it to integriq from a probe of OpenRegister's decision-tables register: `configured` when the register answers, `unavailable` with the reason when it cannot be read. It SHALL report at upgrade and when dossiq or integriq is enabled.
+
+@e2e exclude no screen of its own; IntegrationStatusServiceTest, ReportTemplatesConnectionTest, TemplatesConnectionListenerTest
+
+#### Scenario: The register answers
+
+- GIVEN OpenRegister's decision-tables register can be read
+- WHEN dossiq reports the card
+- THEN integriq receives `dmn` as `configured`
+
+#### Scenario: The register cannot be read
+
+- GIVEN reading OpenRegister's decision-tables register throws
+- WHEN dossiq reports the card
+- THEN integriq receives `dmn` as `unavailable` with a message saying the register cannot be read

@@ -164,7 +164,7 @@ final class CaseAttentionFlagWritePathTest extends TestCase {
 	 * @return CaseAttentionFlagService
 	 */
 	private function service(): CaseAttentionFlagService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnMap([
 			['register', '', 'dossiq'],

@@ -36,21 +36,22 @@ use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins the refusal before ingest, the archive record with its TMLO metadata, and the audit packet's source.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive
- *
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Exception\InvalidTransitionException
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
 class DecisionDocumentArchiveTest extends TestCase {
 
 	/**
@@ -88,10 +89,10 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
-		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
-		$this->adapter = $this->createMock(originalClassName: ArchivalAdapterInterface::class);
-		$this->packet = $this->createMock(originalClassName: AuditPacketBuilder::class);
+		$this->stateMachine = $this->createMock(DecisionMoves::class);
+		$this->repository = $this->createMock(DecisionDocumentRepository::class);
+		$this->adapter = $this->createMock(ArchivalAdapterInterface::class);
+		$this->packet = $this->createMock(AuditPacketBuilder::class);
 	}//end setUp()
 
 	/**
@@ -100,12 +101,12 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 * @return DecisionDocumentArchive
 	 */
 	private function archive(): DecisionDocumentArchive {
-		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
+		$kinds = $this->createMock(MandaatVerifier::class);
 		$kinds->method('definitionFor')->willReturn(new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS));
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$lifecycle = new DecisionDocumentLifecycle(
 			validator: new DecisionDocumentValidator(container: $container),
-			numberer: $this->createMock(originalClassName: DocumentSeriesNumberer::class),
+			numberer: $this->createMock(DocumentSeriesNumberer::class),
 			container: $container,
 		);
 
@@ -174,6 +175,8 @@ class DecisionDocumentArchiveTest extends TestCase {
 
 	/**
 	 * An archived beschikking carries the archive's answer and its TMLO metadata, and logs the move.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-beschikking-is-archived-after-bezwaar-term-expiry
 	 *
 	 * @return void
 	 */

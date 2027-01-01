@@ -40,20 +40,22 @@ use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The limit, the boundary, and the ways it must not bite.
  *
- * @covers \OCA\Dossiq\Service\Transitions\CapacityGuard
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Transitions\CaseTypeReader
- * @uses \OCA\Dossiq\Service\Transitions\StatusTypeLookup
- * @uses \OCA\Dossiq\Service\Transitions\GuardResult
- * @uses \OCA\Dossiq\Service\Transitions\StatusCapacity
- * @uses \OCA\Dossiq\Service\Queue\QueueCaseFacts
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CapacityGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseTypeReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusTypeLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusCapacity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
 class CapacityGuardTest extends TestCase {
 
 	/**

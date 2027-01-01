@@ -24,12 +24,11 @@ use OCA\Dossiq\Service\Flow\WaitingRunResumer;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Service\Flow\WaitingRunResumer
- */
+#[CoversClass(\OCA\Dossiq\Service\Flow\WaitingRunResumer::class)]
 class WaitingRunResumerUnmatchedTest extends TestCase {
 
 	/**
@@ -56,13 +55,13 @@ class WaitingRunResumerUnmatchedTest extends TestCase {
 			}//end getContext()
 		};
 
-		$mapper = $this->createMock(originalClassName: FlowRunMapper::class);
+		$mapper = $this->createMock(FlowRunMapper::class);
 		$mapper->expects(self::once())->method('findSuspendedBySubject')
 			->with('case-1')
 			->willReturn([$other, $noContext, $unreadable]);
-		$runner = $this->createMock(originalClassName: FlowRunService::class);
+		$runner = $this->createMock(FlowRunService::class);
 		$runner->expects(self::never())->method('signal');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::never())->method('warning');
 		$logger->expects(self::never())->method('error');
 
@@ -76,11 +75,11 @@ class WaitingRunResumerUnmatchedTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutSuspendedRunsSignalsNothing(): void {
-		$mapper = $this->createMock(originalClassName: FlowRunMapper::class);
+		$mapper = $this->createMock(FlowRunMapper::class);
 		$mapper->expects(self::once())->method('findSuspendedBySubject')->willReturn([]);
-		$runner = $this->createMock(originalClassName: FlowRunService::class);
+		$runner = $this->createMock(FlowRunService::class);
 		$runner->expects(self::never())->method('signal');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::never())->method('warning');
 
 		(new WaitingRunResumer(logger: $logger, runs: $mapper, runner: $runner))

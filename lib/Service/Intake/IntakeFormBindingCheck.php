@@ -270,22 +270,31 @@ class IntakeFormBindingCheck implements IntakeFormBindingCheckInterface {
 		$sourced = $this->binding->sourced(mapping: $mapping);
 		$findings = [];
 		foreach ($this->requirements->declarationFor(caseType: $caseType)['requiredBeforeCreation'] as $property) {
-			if (in_array($property, $sourced, true) === true) {
-				continue;
+			if (in_array($property, $sourced, true) === false) {
+				$findings[] = $this->unmappedFinding(property: $property);
 			}
-
-			$findings[] = [
-				'property' => $property,
-				'code' => self::REQUIRED_UNMAPPED,
-				'message' => sprintf(
-					'This case type asks for "%s" before a case exists, and no answer or fixed value of the intake form fills it.',
-					$property
-				),
-			];
 		}
 
 		return $findings;
 	}//end unmetRequirements()
+
+	/**
+	 * The finding for a required property the intake form does not fill.
+	 *
+	 * @param string $property The property.
+	 *
+	 * @return array{property: string, code: string, message: string}
+	 */
+	private function unmappedFinding(string $property): array {
+		return [
+			'property' => $property,
+			'code' => self::REQUIRED_UNMAPPED,
+			'message' => sprintf(
+				'This case type asks for "%s" before a case exists, and no answer or fixed value of the intake form fills it.',
+				$property
+			),
+		];
+	}//end unmappedFinding()
 
 	/**
 	 * The sentence a refused save answers with.
@@ -326,6 +335,18 @@ class IntakeFormBindingCheck implements IntakeFormBindingCheckInterface {
 			return null;
 		}
 
+		return $this->schemaById(mapper: $mapper, schemaId: $schemaId);
+	}//end caseSchema()
+
+	/**
+	 * Read one schema through OpenRegister's schema mapper, logging a failed read.
+	 *
+	 * @param object $mapper   OpenRegister's SchemaMapper.
+	 * @param string $schemaId The schema id.
+	 *
+	 * @return object|null The schema, or null when it cannot be read.
+	 */
+	private function schemaById(object $mapper, string $schemaId): ?object {
 		$schema = null;
 		try {
 			$schema = $mapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
@@ -341,5 +362,5 @@ class IntakeFormBindingCheck implements IntakeFormBindingCheckInterface {
 		}
 
 		return $schema;
-	}//end caseSchema()
+	}//end schemaById()
 }//end class

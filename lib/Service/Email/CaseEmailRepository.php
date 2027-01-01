@@ -134,21 +134,31 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 		$register = $this->settingsService->getConfigValue('register');
 		$schema = $this->settingsService->getConfigValue('case_schema');
 
-		$caseObj = $objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $schema));
-		if ($caseObj === null) {
-			return [];
-		}
-
-		if (is_object($caseObj) === true && method_exists($caseObj, 'jsonSerialize') === true) {
-			$caseObj = $caseObj->jsonSerialize();
-		}
-
-		if (is_array($caseObj) === false) {
-			return [];
-		}
-
-		return $caseObj;
+		return self::recordArray(
+			found: $objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $schema))
+		);
 	}//end loadCaseRecord()
+
+	/**
+	 * The found case as an array: serialised when it is an entity, [] when there is none.
+	 *
+	 * @param mixed $found What the object service found.
+	 *
+	 * @return array<string, mixed> The case record.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	private static function recordArray(mixed $found): array {
+		if (is_object($found) === true && method_exists($found, 'jsonSerialize') === true) {
+			$found = $found->jsonSerialize();
+		}
+
+		if (is_array($found) === false) {
+			return [];
+		}
+
+		return $found;
+	}//end recordArray()
 
 	/**
 	 * Project a raw case object onto the template variable names.
@@ -203,17 +213,7 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 		// The old spellings stay as aliases for the same reason the other
 		// renderer keeps its own: templates written against this projection are
 		// stored on instances and are not ours to rewrite.
-		$map = [
-			'zaakNummer' => $caseObj['identifier'] ?? '',
-			'titel' => $caseObj['title'] ?? '',
-			'startDate' => $caseObj['startDate'] ?? '',
-			'endDate' => $caseObj['endDate'] ?? '',
-			'deadline' => $caseObj['deadline'] ?? '',
-			'status' => $caseObj['status'] ?? '',
-			'handler' => $caseObj['assignee'] ?? '',
-			'contactNaam' => ($caseObj['contactName'] ?? ($caseObj['contact']['name'] ?? '')),
-			'contactEmail' => ($caseObj['contactEmail'] ?? ($caseObj['contact']['email'] ?? '')),
-			'contactTelefoon' => ($caseObj['contactPhone'] ?? ($caseObj['contact']['phone'] ?? '')),
+		$map = self::caseVariables(caseObj: $caseObj) + self::contactVariables(caseObj: $caseObj) + [
 			'zaaktypeNaam' => $caseObj['caseTypeTitle'] ?? '',
 			'zaaktypeOmschrijving' => $caseObj['caseTypeDescription'] ?? '',
 		];
@@ -224,6 +224,40 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 
 		return $map;
 	}//end flattenCaseVariables()
+
+	/**
+	 * The case's own fields as template variables.
+	 *
+	 * @param array<string, mixed> $caseObj The case as OpenRegister stored it.
+	 *
+	 * @return array<string, mixed> Number, title, dates, deadline, status and handler.
+	 */
+	private static function caseVariables(array $caseObj): array {
+		return [
+			'zaakNummer' => $caseObj['identifier'] ?? '',
+			'titel' => $caseObj['title'] ?? '',
+			'startDate' => $caseObj['startDate'] ?? '',
+			'endDate' => $caseObj['endDate'] ?? '',
+			'deadline' => $caseObj['deadline'] ?? '',
+			'status' => $caseObj['status'] ?? '',
+			'handler' => $caseObj['assignee'] ?? '',
+		];
+	}//end caseVariables()
+
+	/**
+	 * The case's contact as template variables: its own contact fields, else the nested contact's.
+	 *
+	 * @param array<string, mixed> $caseObj The case as OpenRegister stored it.
+	 *
+	 * @return array<string, mixed> `contactNaam`, `contactEmail` and `contactTelefoon`.
+	 */
+	private static function contactVariables(array $caseObj): array {
+		return [
+			'contactNaam' => ($caseObj['contactName'] ?? ($caseObj['contact']['name'] ?? '')),
+			'contactEmail' => ($caseObj['contactEmail'] ?? ($caseObj['contact']['email'] ?? '')),
+			'contactTelefoon' => ($caseObj['contactPhone'] ?? ($caseObj['contact']['phone'] ?? '')),
+		];
+	}//end contactVariables()
 
 	/**
 	 * Load case data for template variable resolution.
@@ -248,11 +282,8 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 	 * timeline line to this send. Decision on #3454: no `emailMessage`
 	 * schema, sending and threading stay in Nextcloud Mail.
 	 *
-	 * @param string $caseId      Case UUID
-	 * @param string $fromAddress The resolved envelope from-address
-	 * @param string $to          Recipient
-	 * @param string $subject     Subject
-	 * @param string $body        Body
+	 * @param array<string, string> $mail The mail: `caseId` (case UUID), `fromAddress` (the resolved envelope
+	 *                                    from-address), `to` (recipient), `subject` and `body`.
 	 *
 	 * @return string The message ID
 	 *
@@ -260,13 +291,7 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	public function recordSentEmail(
-		string $caseId,
-		string $fromAddress,
-		string $to,
-		string $subject,
-		string $body,
-	): string {
+	public function recordSentEmail(array $mail): string {
 		return self::newMessageId();
 	}//end recordSentEmail()
 
@@ -276,12 +301,8 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 	 * The mail stays in the Nextcloud Mail mailbox it arrived in; dossiq
 	 * keeps no copy (see {@see self::recordSentEmail()}).
 	 *
-	 * @param string $caseId    Case UUID
-	 * @param string $from      Sender
-	 * @param string $recipient Recipient (the mailbox the message arrived on)
-	 * @param string $subject   Subject
-	 * @param string $body      Body
-	 * @param string $inReplyTo Threading header
+	 * @param array<string, string> $email The mail: `caseId` (case UUID), `from` (sender), `recipient` (the mailbox
+	 *                                     the message arrived on), `subject`, `body` and `inReplyTo` (threading header).
 	 *
 	 * @return string The message ID
 	 *
@@ -290,14 +311,7 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	#[Override]
-	public function recordReceivedEmail(
-		string $caseId,
-		string $from,
-		string $recipient,
-		string $subject,
-		string $body,
-		string $inReplyTo,
-	): string {
+	public function recordReceivedEmail(array $email): string {
 		return self::newMessageId();
 	}//end recordReceivedEmail()
 
@@ -336,10 +350,6 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 			filters: ['identifier' => $identifier, '_limit' => 1],
 		);
 
-		if (count($results) > 0) {
-			return $results[0]['id'] ?? $results[0]['uuid'] ?? null;
-		}
-
-		return null;
+		return ($results[0]['id'] ?? $results[0]['uuid'] ?? null);
 	}//end findCaseIdByIdentifier()
 }//end class

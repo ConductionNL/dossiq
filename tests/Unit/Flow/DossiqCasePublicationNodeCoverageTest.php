@@ -30,13 +30,14 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\Dossiq\Flow\DossiqCasePublicationNode
- */
+#[CoversClass(\OCA\Dossiq\Flow\DossiqCasePublicationNode::class)]
+#[UsesClass(\OCA\Dossiq\Flow\FlowItemCaseId::class)]
 class DossiqCasePublicationNodeCoverageTest extends TestCase {
 
 	/**
@@ -73,10 +74,10 @@ class DossiqCasePublicationNodeCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->publications = $this->createMock(originalClassName: PublicationActs::class);
-		$this->session      = $this->createMock(originalClassName: IUserSession::class);
-		$this->urls         = $this->createMock(originalClassName: IURLGenerator::class);
-		$l10n               = $this->createMock(originalClassName: IL10N::class);
+		$this->publications = $this->createMock(PublicationActs::class);
+		$this->session      = $this->createMock(IUserSession::class);
+		$this->urls         = $this->createMock(IURLGenerator::class);
+		$l10n               = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:'.$text);
 		$this->node = new DossiqCasePublicationNode(
 			publications: $this->publications,
@@ -124,7 +125,7 @@ class DossiqCasePublicationNodeCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testItemWithoutCaseFails(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
 		$this->publications->expects($this->never())->method('requireHandlerToWithdraw');
 
 		$this->expectException(exception: UnexpectedValueException::class);

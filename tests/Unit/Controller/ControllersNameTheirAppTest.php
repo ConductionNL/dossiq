@@ -24,6 +24,8 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\AppInfo\Application;
 use OCP\AppFramework\Controller;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -35,25 +37,25 @@ use ReflectionNamedType;
  * controller without one names Application::APP_ID itself. Either way the
  * parent controller must hold `dossiq`.
  *
- * @covers \OCA\Dossiq\Controller\AcknowledgementController
- * @covers \OCA\Dossiq\Controller\AiController
- * @covers \OCA\Dossiq\Controller\CaseAssignmentController
- * @covers \OCA\Dossiq\Controller\CaseAttentionController
- * @covers \OCA\Dossiq\Controller\CaseCustodyController
- * @covers \OCA\Dossiq\Controller\CaseHandoverController
- * @covers \OCA\Dossiq\Controller\CaseTaskController
- * @covers \OCA\Dossiq\Controller\DocumentAssessmentController
- * @covers \OCA\Dossiq\Controller\FieldEvidenceController
- * @covers \OCA\Dossiq\Controller\FileRequestController
- * @covers \OCA\Dossiq\Controller\PipelinqContactMomentController
- * @covers \OCA\Dossiq\Controller\StarterContentController
- * @covers \OCA\Dossiq\Controller\StufController
- * @covers \OCA\Dossiq\Controller\SubstitutionController
- * @covers \OCA\Dossiq\Controller\TemplateStartController
- * @covers \OCA\Dossiq\Controller\ZrcController
  *
  * @spec exclude Pins how the controllers are constructed; no product behaviour.
  */
+#[CoversClass(\OCA\Dossiq\Controller\AcknowledgementController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AiController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseAssignmentController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseAttentionController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseCustodyController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseHandoverController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseTaskController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DocumentAssessmentController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\FieldEvidenceController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\FileRequestController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PipelinqContactMomentController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\StarterContentController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\StufController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SubstitutionController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\TemplateStartController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
 class ControllersNameTheirAppTest extends TestCase {
 
 	/**
@@ -94,10 +96,9 @@ class ControllersNameTheirAppTest extends TestCase {
 	 *
 	 * @param class-string<Controller> $class The controller.
 	 *
-	 * @dataProvider controllers
-	 *
 	 * @return void
 	 */
+	#[DataProvider('controllers')]
 	public function testTheControllerHoldsTheAppId(string $class): void {
 		$reflection = new ReflectionClass(objectOrClass: $class);
 		$arguments = [];
@@ -111,7 +112,7 @@ class ControllersNameTheirAppTest extends TestCase {
 			$arguments[$parameter->getName()] = match ($typeName) {
 				'string' => Application::APP_ID,
 				'array' => [],
-				default => $this->createMock(originalClassName: $typeName),
+				default => $this->createMock($typeName),
 			};
 		}
 

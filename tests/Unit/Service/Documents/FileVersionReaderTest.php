@@ -197,7 +197,7 @@ final class FileVersionReaderTest extends TestCase {
 	 * @return File
 	 */
 	private function file(?IUser $owner): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getMTime')->willReturn(3000);
 		$file->method('getOwner')->willReturn($owner);
 		return $file;
@@ -211,7 +211,7 @@ final class FileVersionReaderTest extends TestCase {
 	 * @return FileVersionReader
 	 */
 	private function reader(?IUserManager $users = null): FileVersionReader {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturnCallback(fn (string $id): bool => $this->hasManager === true && $id === FileVersionReader::VERSION_MANAGER);
 		$container->method('get')->willReturnCallback(function (string $id) {
 			if ($this->hasManager === false || $id !== FileVersionReader::VERSION_MANAGER) {
@@ -222,7 +222,7 @@ final class FileVersionReaderTest extends TestCase {
 			return $this->manager;
 		});
 
-		return new FileVersionReader(container: $container, userManager: $users ?? $this->createMock(originalClassName: IUserManager::class));
+		return new FileVersionReader(container: $container, userManager: $users ?? $this->createMock(IUserManager::class));
 	}
 
 	/**
@@ -231,7 +231,7 @@ final class FileVersionReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testListsEarlierVersionsNewestFirstAsTheOwner(): void {
-		$owner = $this->createMock(originalClassName: IUser::class);
+		$owner = $this->createMock(IUser::class);
 
 		$rows = $this->reader()->versions(file: $this->file(owner: $owner));
 
@@ -248,8 +248,8 @@ final class FileVersionReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testFallsBackToTheStoreAccount(): void {
-		$store = $this->createMock(originalClassName: IUser::class);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$store = $this->createMock(IUser::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->expects($this->once())->method('get')->with('openregister')->willReturn($store);
 
 		$this->reader(users: $users)->versions(file: $this->file(owner: null));
@@ -264,12 +264,12 @@ final class FileVersionReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadsTheManagerTheAppContainerOnlyResolvesThroughTheServer(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn(false);
 		$container->method('get')->with(FileVersionReader::VERSION_MANAGER)->willReturn($this->manager);
-		$reader = new FileVersionReader(container: $container, userManager: $this->createMock(originalClassName: IUserManager::class));
+		$reader = new FileVersionReader(container: $container, userManager: $this->createMock(IUserManager::class));
 
-		$rows = $reader->versions(file: $this->file(owner: $this->createMock(originalClassName: IUser::class)));
+		$rows = $reader->versions(file: $this->file(owner: $this->createMock(IUser::class)));
 
 		$this->assertSame(expected: ['2000', '1000'], actual: array_column($rows, 'revision'));
 	}
@@ -282,7 +282,7 @@ final class FileVersionReaderTest extends TestCase {
 	public function testAnswersNullWithoutABackend(): void {
 		$this->hasManager = false;
 		$reader = $this->reader();
-		$file   = $this->file(owner: $this->createMock(originalClassName: IUser::class));
+		$file   = $this->file(owner: $this->createMock(IUser::class));
 
 		$this->assertNull(actual: $reader->versions(file: $file));
 		$this->assertNull(actual: $reader->version(file: $file, revision: '1000'));
@@ -296,7 +296,7 @@ final class FileVersionReaderTest extends TestCase {
 	 */
 	public function testFindsReadsAndRestoresOneVersion(): void {
 		$reader = $this->reader();
-		$file   = $this->file(owner: $this->createMock(originalClassName: IUser::class));
+		$file   = $this->file(owner: $this->createMock(IUser::class));
 
 		$version = $reader->version(file: $file, revision: '1000');
 

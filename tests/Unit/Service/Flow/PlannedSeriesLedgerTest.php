@@ -38,19 +38,21 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for PlannedSeriesLedger.
  *
- * @covers \OCA\Dossiq\Service\Flow\PlannedSeriesLedger
- * @uses \OCA\Dossiq\Service\Flow\OccurrenceRows
- * @uses \OCA\Dossiq\Service\Flow\SeriesFiringCount
- * @uses \OCA\Dossiq\Service\Flow\PlannedFollowUpDocument
- * @uses \OCA\Dossiq\Service\Flow\PlannedFollowUp
- * @uses \OCA\Dossiq\Service\Flow\PlannedSeriesCalendar
- * @uses \OCA\Dossiq\Service\Flow\RetirementSweep
- * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\PlannedSeriesLedger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\OccurrenceRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\SeriesFiringCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedFollowUpDocument::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedFollowUp::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedSeriesCalendar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetirementSweep::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck::class)]
 class PlannedSeriesLedgerTest extends TestCase {
 
 	/**
@@ -100,13 +102,15 @@ class PlannedSeriesLedgerTest extends TestCase {
 	 */
 	private static function flow(string $uuid, string $recurrence, int $count, ?DateTimeImmutable $lastRunAt, bool $enabled = true): object {
 		$nodes = (new PlannedFollowUpDocument())->build(
-			caseId: 'case-1',
-			caseTypeId: 'type-controle',
-			due: new DateTimeImmutable('2026-10-15'),
-			title: 'Controle',
-			uid: 'behandelaar',
-			recurrence: $recurrence,
-			count: $count
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-controle',
+				'due' => new DateTimeImmutable('2026-10-15'),
+				'title' => 'Controle',
+				'uid' => 'behandelaar',
+				'recurrence' => $recurrence,
+				'count' => $count,
+			]
 		)['nodes'];
 
 		return new class ($uuid, (array)$nodes, $lastRunAt, $enabled) {

@@ -23,13 +23,12 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\MigrateCaseTeamsToGroups;
 use OCA\Dossiq\Service\Team\CaseTeamMigration;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\MigrateCaseTeamsToGroups
- */
+#[CoversClass(\OCA\Dossiq\Repair\MigrateCaseTeamsToGroups::class)]
 class MigrateCaseTeamsToGroupsTest extends TestCase {
 
 	/**

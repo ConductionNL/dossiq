@@ -31,14 +31,14 @@ use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
 use OCP\AppFramework\Http;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for SurfaceLoadEvents and PublicAssetDownloads.
- *
- * @covers \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
- * @covers \OCA\Dossiq\Controller\Support\PublicAssetDownloads
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\SurfaceLoadEvents::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\PublicAssetDownloads::class)]
 final class SurfaceLoadEventsTest extends TestCase {
 
 	/**
@@ -48,7 +48,7 @@ final class SurfaceLoadEventsTest extends TestCase {
 	 */
 	public function testEachPageDispatchesItsOwnInstalledEvents(): void {
 		$dispatched = [];
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->any())->method('dispatchTyped')->willReturnCallback(
 			callback: static function (Event $event) use (&$dispatched): void {
 				$dispatched[] = $event::class;

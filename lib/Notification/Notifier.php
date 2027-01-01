@@ -138,6 +138,11 @@ class Notifier implements INotifier, NotifierInterface {
 	public const SUBJECT_DSO_TRIAGE = 'dso_triage';
 
 	/**
+	 * An executable dropped into a case folder was removed (REQ-ZAK-005c).
+	 */
+	public const SUBJECT_EXECUTABLE_REFUSED = 'executable_refused';
+
+	/**
 	 * Every subject key this notifier can render.
 	 *
 	 * A subject that is not on this list is refused in `prepare()`, and
@@ -191,6 +196,7 @@ class Notifier implements INotifier, NotifierInterface {
 		self::SUBJECT_BACKGROUND_ACCOUNT_MISSING,
 		self::SUBJECT_QUOTA_SOFT_LIMIT,
 		self::SUBJECT_EMPLOYEE_COMPLAINT_THRESHOLD,
+		self::SUBJECT_EXECUTABLE_REFUSED,
 	];
 
 	/**
@@ -253,12 +259,9 @@ class Notifier implements INotifier, NotifierInterface {
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
 	 */
 	private function customText(NotificationText $text): string {
-		if ($this->appConfig === null) {
-			return '';
-		}
-
+		// No app config: no custom text (the null-safe read answers null, trimmed to '').
 		$subjectKey = (self::TEXT_KEY_ALIASES[$text->subjectKey] ?? $text->subjectKey);
-		$custom     = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::TEXT_KEY_PREFIX.$subjectKey, ''));
+		$custom     = trim((string)$this->appConfig?->getValueString(AppIdentity::APP_ID, self::TEXT_KEY_PREFIX.$subjectKey, ''));
 		if ($custom === '') {
 			return '';
 		}
@@ -383,7 +386,6 @@ class Notifier implements INotifier, NotifierInterface {
 	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md
 	 */
 	private function systemWording(NotificationText $text): array {
-		$subjectRaw = $text->parameters;
 		$l = $text->l;
 
 		return match ($text->subjectKey) {
@@ -393,9 +395,10 @@ class Notifier implements INotifier, NotifierInterface {
 			self::SUBJECT_APPLICANT_RESPONDED,
 			self::SUBJECT_APPLICANT_WITHDREW => $this->applicantText(text: $text),
 			self::SUBJECT_BACKGROUND_ACCOUNT_MISSING => $this->backgroundAccountText(l: $l),
-			self::SUBJECT_QUOTA_SOFT_LIMIT => $this->quotaSoftLimitText(subjectRaw: $subjectRaw, l: $l),
-			self::SUBJECT_EMPLOYEE_COMPLAINT_THRESHOLD => $this->employeeComplaintText(subjectRaw: $subjectRaw, l: $l),
-			default => $this->noteMentionText(subjectRaw: $subjectRaw, l: $l),
+			self::SUBJECT_QUOTA_SOFT_LIMIT => $this->quotaSoftLimitText(subjectRaw: $text->parameters, l: $l),
+			self::SUBJECT_EMPLOYEE_COMPLAINT_THRESHOLD => $this->employeeComplaintText(subjectRaw: $text->parameters, l: $l),
+			self::SUBJECT_EXECUTABLE_REFUSED => $this->executableRefusedText(subjectRaw: $text->parameters, l: $l),
+			default => $this->noteMentionText(subjectRaw: $text->parameters, l: $l),
 		};
 	}//end systemWording()
 
@@ -546,11 +549,7 @@ class Notifier implements INotifier, NotifierInterface {
 			$subject,
 			$l->t(
 				'Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s.',
-				[
-					(int)($subjectRaw['overdue'] ?? 0),
-					(string)($subjectRaw['averageDays'] ?? '–'),
-					(string)($subjectRaw['previousAverageDays'] ?? '–'),
-				]
+				[(int)($subjectRaw['overdue'] ?? 0), (string)($subjectRaw['averageDays'] ?? '–'), (string)($subjectRaw['previousAverageDays'] ?? '–')]
 			),
 		];
 	}//end adviceBottleneckText()
@@ -623,18 +622,9 @@ class Notifier implements INotifier, NotifierInterface {
 		$l = $text->l;
 
 		[$subject, $fallback] = match ($text->subjectKey) {
-			self::SUBJECT_ADVICE_RECEIVED => [
-				$l->t('Your advice request was answered'),
-				$l->t('Open the request to read the advice.'),
-			],
-			self::SUBJECT_ADVICE_REMINDER => [
-				$l->t('An advice request is still open'),
-				$l->t('Open the request and send your advice.'),
-			],
-			default => [
-				$l->t('You were asked for advice'),
-				$l->t('Open the request to see what is asked.'),
-			],
+			self::SUBJECT_ADVICE_RECEIVED => [$l->t('Your advice request was answered'), $l->t('Open the request to read the advice.')],
+			self::SUBJECT_ADVICE_REMINDER => [$l->t('An advice request is still open'), $l->t('Open the request and send your advice.')],
+			default => [$l->t('You were asked for advice'), $l->t('Open the request to see what is asked.')],
 		};
 
 		$message = trim((string)($text->parameters['message'] ?? ''));
@@ -669,6 +659,28 @@ class Notifier implements INotifier, NotifierInterface {
 			$l->t('No case type handles these activities: %s. Open the case and decide how to handle it.', [$activities]),
 		];
 	}//end dsoTriageText()
+
+	/**
+	 * The text for the person whose executable was removed from a case folder.
+	 *
+	 * @param array<string,mixed> $subjectRaw The stored subject parameters.
+	 * @param \OCP\IL10N $l The recipient's localisation.
+	 *
+	 * @return array{0:string,1:string} The [subject, message] pair.
+	 *
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-005-upload-must-present-a-metadata-dialog-and-require-informatieobjecttype-and-vertrouwelijkheidaanduiding
+	 */
+	private function executableRefusedText(array $subjectRaw, \OCP\IL10N $l): array {
+		$fileName = trim((string)($subjectRaw['fileName'] ?? ''));
+		if ($fileName === '') {
+			$fileName = $l->t('The file');
+		}
+
+		return [
+			$l->t('An executable was removed from a case folder'),
+			$l->t('%s was removed: executable files are not permitted in a case dossier, so no document was created for it.', [$fileName]),
+		];
+	}//end executableRefusedText()
 
 	/**
 	 * The text for an admin while the background jobs have no service account.
@@ -724,23 +736,14 @@ class Notifier implements INotifier, NotifierInterface {
 	 */
 	private function stufText(string $subjectKey, \OCP\IL10N $l): array {
 		if ($subjectKey === self::SUBJECT_STUF_TIMEOUT) {
-			return [
-				$l->t('A StUF message timed out'),
-				$l->t('The other system did not answer. Check the endpoint and try again.'),
-			];
+			return [$l->t('A StUF message timed out'), $l->t('The other system did not answer. Check the endpoint and try again.')];
 		}
 
 		if ($subjectKey === self::SUBJECT_STUF_PERMANENT_ERROR) {
-			return [
-				$l->t('A StUF message was refused'),
-				$l->t('The other system rejected it. Open the endpoint log to see why.'),
-			];
+			return [$l->t('A StUF message was refused'), $l->t('The other system rejected it. Open the endpoint log to see why.')];
 		}
 
-		return [
-			$l->t('A StUF connection was switched off'),
-			$l->t('Too many failures in a row. Check the endpoint settings.'),
-		];
+		return [$l->t('A StUF connection was switched off'), $l->t('Too many failures in a row. Check the endpoint settings.')];
 	}//end stufText()
 
 	/**
@@ -764,16 +767,10 @@ class Notifier implements INotifier, NotifierInterface {
 		if ($text->subjectKey === self::SUBJECT_APPLICANT_WITHDREW) {
 			$reason = trim((string)($text->parameters['reason'] ?? ''));
 			if ($reason !== '') {
-				return [
-					$l->t('The applicant withdrew a case you handle'),
-					$l->t('Reason given: %s', [$reason]),
-				];
+				return [$l->t('The applicant withdrew a case you handle'), $l->t('Reason given: %s', [$reason])];
 			}
 
-			return [
-				$l->t('The applicant withdrew a case you handle'),
-				$l->t('Open the case to close it the way its case type prescribes.'),
-			];
+			return [$l->t('The applicant withdrew a case you handle'), $l->t('Open the case to close it the way its case type prescribes.')];
 		}
 
 		$message = match ((string)($text->parameters['act'] ?? '')) {

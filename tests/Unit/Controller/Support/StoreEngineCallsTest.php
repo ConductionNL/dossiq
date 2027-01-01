@@ -40,7 +40,7 @@ final class StoreEngineCallsTest extends TestCase {
 	public function testTheDescriptorNamesDossiqsTemplateSchema(): void {
 		$engine = new StoreEngineCalls(
 			storeService: $this->getMockBuilder(className: GenericStoreService::class)->disableOriginalConstructor()->getMock(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$listing = $engine->descriptor()->listing;
@@ -59,7 +59,7 @@ final class StoreEngineCallsTest extends TestCase {
 			->onlyMethods(methods: ['resolve'])
 			->getMock();
 		$store->method('resolve')->willThrowException(new RuntimeException('timeout'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Dossiq store: resolve failed: timeout');
 
 		self::assertNull(actual: (new StoreEngineCalls(storeService: $store, logger: $logger))->resolve(slug: 'woo-basis'));

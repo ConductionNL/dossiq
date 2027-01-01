@@ -29,6 +29,9 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -36,14 +39,13 @@ use ReflectionMethod;
 /**
  * Reads, batches and budget of the silence sweep.
  *
- * @covers \OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob
- * @covers \OCA\Dossiq\BackgroundJob\SilenceSweepCursor
- * @covers \OCA\Dossiq\BackgroundJob\OpenCaseSweep
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- *
  * @spec openspec/specs/case-status-machinery/spec.md
  */
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\SilenceSweepCursor::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\OpenCaseSweep::class)]
 class AutoCloseOnSilenceBudgetTest extends TestCase {
 
 	/**
@@ -230,7 +232,7 @@ class AutoCloseOnSilenceBudgetTest extends TestCase {
 		$this->runSweep(store: $store);
 
 		$this->assertCount(expectedCount: 1000, haystack: $this->decided, message: 'one run evaluates at most its budget');
-		$this->assertLessThanOrEqual(expected: 100, actual: max(array_map(static fn (array $c): int => (int)($c['filters']['_limit'] ?? 0), array_slice($store->calls, 1))));
+		$this->assertLessThanOrEqual(100, actual: max(array_map(static fn (array $c): int => (int)($c['filters']['_limit'] ?? 0), array_slice($store->calls, 1))));
 		$this->assertSame(expected: ['type' => 'ct-a', 'offset' => 1000], actual: json_decode($this->config[SilenceSweepCursor::KEY_CURSOR], true));
 		$this->assertArrayNotHasKey(key: SilenceSweepCursor::KEY_DONE_AT, array: $this->config);
 

@@ -43,12 +43,12 @@ class LinkedDocumentsControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->rows = $this->createMock(originalClassName: LinkedDocumentsReader::class);
-		$this->reader = $this->createMock(originalClassName: InformatieobjectReader::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->rows = $this->createMock(LinkedDocumentsReader::class);
+		$this->reader = $this->createMock(InformatieobjectReader::class);
+		$this->session = $this->createMock(IUserSession::class);
 		$this->controller = new LinkedDocumentsController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			linkedDocuments: $this->rows,
 			reader: $this->reader,
 			userSession: $this->session,
@@ -71,7 +71,7 @@ class LinkedDocumentsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTheReadableRowsAreAnswered(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
 		$this->rows->method('linkedDocuments')->with('case-1')->willReturn([
 			['id' => 'rec-open', 'name' => 'a.pdf'],
 			['id' => 'rec-secret', 'name' => 'b.pdf'],
@@ -96,7 +96,7 @@ class LinkedDocumentsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARegisterThatIsDownIs503NotA500(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
 		$this->rows->method('linkedDocuments')->willThrowException(new RuntimeException('OpenRegister is not available'));
 
 		$response = $this->controller->index(caseId: 'case-1');

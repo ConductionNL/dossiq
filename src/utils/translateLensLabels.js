@@ -123,50 +123,79 @@ function translateTabsAndSections(content, translate) {
  * @spec openspec/changes/archive/2026-10-10-simple-list-and-dashboard/design.md
  */
 export function translateBannerCopy(manifest, translate) {
-	const banner = (widget) => {
-		const content = widget?.content
-		if (!content) {
-			return
-		}
-		// Stat captions ("+{newToday} today") and table link texts are drawn as
-		// written as well; placeholders stay in the text, the widget fills them.
-		for (const key of WIDGET_TEXT_KEYS) {
-			if (typeof content[key] === 'string') {
-				content[key] = translate(content[key])
-			}
-		}
-		translateTabsAndSections(content, translate)
-		// CnCountdownWidget draws its `label` as written, so the case page's
-		// Termijn tile read "Deadline" on a Dutch page (finding N-3).
-		if (widget?.type === 'countdown' && typeof content.label === 'string') {
-			content.label = translate(content.label)
-		}
-		if (widget?.type !== 'banner') {
-			return
-		}
-		for (const key of BANNER_TEXT_KEYS) {
-			if (typeof content[key] === 'string') {
-				content[key] = translate(content[key])
-			}
-		}
-		for (const action of content.actions ?? []) {
-			if (typeof action?.label === 'string') {
-				action.label = translate(action.label)
-			}
-		}
-	}
 	for (const page of manifest?.pages ?? []) {
-		const config = page?.config ?? {}
-		for (const widget of config.widgets ?? []) {
-			banner(widget)
-		}
-		for (const view of Object.values(config.views ?? {})) {
-			for (const widget of view?.widgets ?? []) {
-				banner(widget)
-			}
+		for (const widget of pageWidgets(page)) {
+			translateWidgetCopy(widget, translate)
 		}
 	}
 	return manifest
+}
+
+/**
+ * Every widget a page draws: its own, then each view's.
+ *
+ * @param {object} page The manifest page.
+ * @return {Array<object>} The widgets.
+ */
+function pageWidgets(page) {
+	const config = page?.config ?? {}
+	const views = Object.values(config.views ?? {})
+	return [...(config.widgets ?? []), ...views.flatMap((view) => view?.widgets ?? [])]
+}
+
+/**
+ * Run the copy one widget draws as written through the host translate.
+ *
+ * @param {object} widget The widget.
+ * @param {(text: string) => string} translate The host translate.
+ * @return {void}
+ */
+function translateWidgetCopy(widget, translate) {
+	const content = widget?.content
+	if (!content) {
+		return
+	}
+	// Stat captions ("+{newToday} today") and table link texts are drawn as
+	// written as well; placeholders stay in the text, the widget fills them.
+	translateKeys({ target: content, keys: WIDGET_TEXT_KEYS }, translate)
+	translateTabsAndSections(content, translate)
+	// CnCountdownWidget draws its `label` as written, so the case page's
+	// Termijn tile read "Deadline" on a Dutch page (finding N-3).
+	if (widget.type === 'countdown') {
+		translateKeys({ target: content, keys: ['label'] }, translate)
+	}
+	if (widget.type === 'banner') {
+		translateBannerParts(content, translate)
+	}
+}
+
+/**
+ * A banner's own copy and its action labels.
+ *
+ * @param {object} content The banner's content.
+ * @param {(text: string) => string} translate The host translate.
+ * @return {void}
+ */
+function translateBannerParts(content, translate) {
+	translateKeys({ target: content, keys: BANNER_TEXT_KEYS }, translate)
+	for (const action of content.actions ?? []) {
+		translateKeys({ target: action ?? {}, keys: ['label'] }, translate)
+	}
+}
+
+/**
+ * Translate the string values under some keys of an object, in place.
+ *
+ * @param {{target: object, keys: Array<string>}} where The object and the keys.
+ * @param {(text: string) => string} translate The host translate.
+ * @return {void}
+ */
+function translateKeys({ target, keys }, translate) {
+	for (const key of keys) {
+		if (typeof target[key] === 'string') {
+			target[key] = translate(target[key])
+		}
+	}
 }
 
 /** The keys under which a manifest declares per-field overrides. */

@@ -38,6 +38,9 @@ use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A stored row as an entity answers it.
@@ -239,16 +242,16 @@ final class GoldenPackageObjects {
  * Set GOLDEN_RECORD=1 to rewrite the golden file; a recording run compares
  * nothing, so run once more without it.
  *
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageWriter
- * @covers \OCA\Dossiq\Service\CaseDefinition\ComponentRows
- * @covers \OCA\Dossiq\Service\CaseDefinition\RowTarget
- * @uses \OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill
- * @uses \OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageSeedRules
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\CaseDefinition\RowMatchRun
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageWriter::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ComponentRows::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\RowTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageSeedRules::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\RowMatchRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PackageWriterGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

@@ -51,27 +51,17 @@ class LegalHoldApplier {
 	/**
 	 * Walk the candidate cases, reporting each and holding it when applying.
 	 *
+	 * @param HoldRun $run The mapper, the hold service and the apply and include-deleted switches.
 	 * @param array<string, array<string, mixed>> $candidates Cases keyed by UUID.
-	 * @param object $objectMapper OpenRegister object mapper.
-	 * @param object $legalHoldService OpenRegister legal hold service.
-	 * @param bool $apply Whether to write.
-	 * @param bool $includeDeleted Whether soft-deleted cases are in scope.
 	 * @param OutputInterface $output Console output.
 	 *
 	 * @return int Symfony command exit code.
 	 *
 	 * @spec openspec/specs/archief-edepot-handover/spec.md
 	 */
-	public function reportAndApply(
-		array $candidates,
-		object $objectMapper,
-		object $legalHoldService,
-		bool $apply,
-		bool $includeDeleted,
-		OutputInterface $output,
-	): int {
+	public function reportAndApply(HoldRun $run, array $candidates, OutputInterface $output): int {
 		return $this->holdAll(
-			run: new HoldRun(objectMapper: $objectMapper, legalHoldService: $legalHoldService, apply: $apply, includeDeleted: $includeDeleted),
+			run: $run,
 			report: ['candidates' => $candidates, 'output' => $output]
 		);
 	}//end reportAndApply()

@@ -18,13 +18,14 @@ use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\Dossiq\Service\Obligations\IntakeObligations;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Listener\IntakeObligationListener
  *
  * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
  */
+#[CoversClass(\OCA\Dossiq\Listener\IntakeObligationListener::class)]
 class IntakeObligationListenerTest extends TestCase {
 
 	/**

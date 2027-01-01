@@ -17,10 +17,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
- * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordReaders
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
  */
 
 declare(strict_types=1);
@@ -46,22 +42,24 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Controller\WooSourcesController
- * @covers \OCA\Dossiq\Controller\WooSourceSearch
- * @uses   \OCA\Dossiq\Disclosure\DisclosureSources
- * @uses   \OCA\Dossiq\Support\FleetAppId
- * @uses   \OCA\Dossiq\Disclosure\DisclosureSearchPlans
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
- * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureSources::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureSearchPlans::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[CoversClass(\OCA\Dossiq\Controller\WooSourcesController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\WooSourceSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
 class DisclosureSourcesControllerTest extends TestCase {
 
 	use MakesCaseReviewerAccess;
@@ -103,8 +101,8 @@ class DisclosureSourcesControllerTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->dispatcher = new InMemoryEventDispatcher();
-		$this->gatherAdd = $this->createMock(originalClassName: DisclosureGatherAdd::class);
-		$this->queries = $this->createMock(originalClassName: DisclosureCollectionQueries::class);
+		$this->gatherAdd = $this->createMock(DisclosureGatherAdd::class);
+		$this->queries = $this->createMock(DisclosureCollectionQueries::class);
 		$this->register = new InMemoryRegister();
 		$this->register->seed('wooSearchPlan', 'plan-1', [
 			'case' => self::CASE_ID,
@@ -166,7 +164,7 @@ class DisclosureSourcesControllerTest extends TestCase {
 			l10n: $l10n,
 			plans: new DisclosureSearchPlans(
 				settingsService: $planSettings,
-				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				templates: $this->createMock(RecordTemplateReader::class),
 				access: $this->caseReviewerAccessOver(settings: $planSettings)
 			),
 			queries: $this->queries,

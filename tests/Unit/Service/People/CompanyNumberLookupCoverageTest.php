@@ -28,10 +28,9 @@ use OCA\Dossiq\Service\People\CompanyNumberLookup;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\People\CompanyNumberLookup
- */
+#[CoversClass(\OCA\Dossiq\Service\People\CompanyNumberLookup::class)]
 class CompanyNumberLookupCoverageTest extends TestCase {
 
 	/**
@@ -40,11 +39,11 @@ class CompanyNumberLookupCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoStoreFindsNothing(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->once())->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('dossiq');
 
-		$answer = (new CompanyNumberLookup(settingsService: $settings, l10n: $this->createMock(originalClassName: IL10N::class)))
+		$answer = (new CompanyNumberLookup(settingsService: $settings, l10n: $this->createMock(IL10N::class)))
 			->find(kvkNumber: ' 12345678 ');
 
 		$this->assertSame(expected: ['results' => []], actual: $answer);

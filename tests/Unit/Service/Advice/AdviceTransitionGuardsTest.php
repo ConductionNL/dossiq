@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Advice\AdviceTransitionGuards;
+use OCA\Dossiq\Service\Audit\RecordEntryCommand;
 use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
@@ -33,14 +34,17 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The guards of an advice request's moves.
- *
- * @covers \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
- * @uses   \OCA\Dossiq\Service\Objection\ReadsPanelMembers
- * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Objection\ReadsPanelMembers::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryCommand::class)]
 class AdviceTransitionGuardsTest extends TestCase {
 
 	/**
@@ -65,9 +69,9 @@ class AdviceTransitionGuardsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->delegation   = $this->createMock(originalClassName: AdviceDelegationService::class);
-		$this->auditTrail   = $this->createMock(originalClassName: RecordEntryTrail::class);
-		$this->independence = $this->createMock(originalClassName: PanelIndependenceChecker::class);
+		$this->delegation   = $this->createMock(AdviceDelegationService::class);
+		$this->auditTrail   = $this->createMock(RecordEntryTrail::class);
+		$this->independence = $this->createMock(PanelIndependenceChecker::class);
 	}//end setUp()
 
 	/**
@@ -77,7 +81,7 @@ class AdviceTransitionGuardsTest extends TestCase {
 	 */
 	private function guards(): AdviceTransitionGuards {
 		return new AdviceTransitionGuards(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			adviceDelegation: $this->delegation,
 			auditTrail: $this->auditTrail,
 			independence: $this->independence,
@@ -139,11 +143,14 @@ class AdviceTransitionGuardsTest extends TestCase {
 	public function testAConflictingMemberIsRecordedAndRefused(): void {
 		$this->independence->method('check')->willReturn(['ok' => false, 'member' => 'bob', 'reason' => 'party']);
 		$this->auditTrail->expects($this->once())->method('recordRefusal')->with(
-			'reg',
-			'adviceRequest',
-			'req-1',
-			'independence-check-failed',
-			['conflictingMember' => 'bob', 'reason' => 'party'],
+			new RecordEntryCommand(
+				register: 'reg',
+				schema: 'adviceRequest',
+				objectUuid: 'req-1',
+				event: 'independence-check-failed',
+				payload: ['conflictingMember' => 'bob', 'reason' => 'party'],
+				tag: '',
+			),
 		);
 
 		$this->expectException(exception: GuardFailedException::class);
@@ -160,7 +167,7 @@ class AdviceTransitionGuardsTest extends TestCase {
 	public function testUnverifiableIndependenceIsRefused(): void {
 		$this->independence->method('check')->willReturn(['ok' => false, 'member' => null, 'reason' => 'no lookup']);
 		$this->auditTrail->expects($this->once())->method('recordRefusal')
-			->with($this->anything(), $this->anything(), $this->anything(), 'independence-check-unverifiable', $this->anything());
+			->with($this->callback(static fn (RecordEntryCommand $c): bool => $c->event === 'independence-check-unverifiable'));
 
 		$this->expectException(exception: GuardFailedException::class);
 		$this->expectExceptionMessage(message: 'Panel independence could not be verified (Awb Art. 7:13 lid 3): no lookup');

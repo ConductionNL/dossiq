@@ -95,6 +95,13 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	private array $notCarried = [];
 
 	/**
+	 * LanguageMapText helper this class owns.
+	 *
+	 * @var LanguageMapText
+	 */
+	private readonly LanguageMapText $text;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService        $settingsService Shared OR register/schema resolver.
@@ -102,7 +109,6 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	 * @param DerivedCaseTypePayload    $payloads        What a duplicate and a version look like.
 	 * @param DerivedCaseTypeReferences $references      Pointing the copy at its own children.
 	 * @param LoggerInterface           $logger          Logger.
-	 * @param LanguageMapText $text A translatable title or name as one string.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -110,8 +116,8 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 		private readonly DerivedCaseTypePayload $payloads,
 		private readonly DerivedCaseTypeReferences $references,
 		private readonly LoggerInterface $logger,
-		private readonly LanguageMapText $text = new LanguageMapText(),
 	) {
+		$this->text = new LanguageMapText();
 	}//end __construct()
 
 	/**
@@ -338,8 +344,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 			register: $target->register,
 			schema: $target->schema,
 			caseType: $created,
-			statusMap: $statusMap,
-			templateMap: $templateMap
+			maps: ['status' => $statusMap, 'template' => $templateMap]
 		);
 
 		$this->logger->info(

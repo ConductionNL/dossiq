@@ -134,6 +134,28 @@ class MilestoneStallTimerListenersTest extends TestCase {
 	}//end testAStatusMoveSyncsAndAStalledCaseIsTold()
 
 	/**
+	 * A resynced case still syncs its timer, and nobody is told it stalled.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/quiet-resync-notifies-nobody/specs/case-notifications/spec.md
+	 */
+	public function testAQuietSaveSyncsTheTimerAndTellsNobody(): void {
+		$this->timer->expects($this->once())->method('sync')->willReturn(MilestoneStallTimer::DUE);
+		$this->acts->expects($this->never())->method('notifyIfStalled');
+
+		$quiet = new class(
+			$this->entity(data: ['status' => 'st-2', 'startDate' => '2026-09-01'], schema: '3'),
+			$this->entity(data: ['status' => 'st-1', 'startDate' => '2026-09-01'], schema: '3')
+		) extends ObjectUpdatedEvent {
+			public function isQuiet(): bool {
+				return true;
+			}
+		};
+		$this->saved()->handle(event: $quiet);
+	}//end testAQuietSaveSyncsTheTimerAndTellsNobody()
+
+	/**
 	 * An unrelated case save and another schema are left alone.
 	 *
 	 * @return void

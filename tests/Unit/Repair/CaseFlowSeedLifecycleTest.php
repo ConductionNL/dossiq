@@ -68,6 +68,9 @@ class CaseFlowSeedLifecycleTest extends TestCase {
 			/** @var array<int, array<string, mixed>> */
 			public array $saved = [];
 
+			/** @var array<int, array<string, mixed>> */
+			public array $queries = [];
+
 			public function __construct(public array $caseType, public array $templates) {
 			}
 
@@ -76,6 +79,8 @@ class CaseFlowSeedLifecycleTest extends TestCase {
 			}
 
 			public function searchObjectsBySlug(string $register, string $schema, array $filters = []): array {
+				$this->queries[] = $filters;
+
 				return $this->templates;
 			}
 
@@ -174,6 +179,15 @@ class CaseFlowSeedLifecycleTest extends TestCase {
 
 		$this->assertSame([], $store->patches);
 	}//end testATemplateThatHasEveryEdgeIsNotWritten()
+
+	public function testATemplateWithoutAnIdIsNotWrittenAndTheLookupIsBounded(): void {
+		$store = $this->store(caseType: ['id' => 'ct-1', 'initialStatus' => 'st-intake'], templates: [['transitions' => json_encode([])]]);
+
+		$this->apply($store);
+
+		$this->assertSame([], $store->patches);
+		$this->assertSame(['caseType' => 'ct-1', '_limit' => 100], $store->queries[0]);
+	}//end testATemplateWithoutAnIdIsNotWrittenAndTheLookupIsBounded()
 
 	public function testACaseTypeWithNoTemplateGetsOnePinnedOnIt(): void {
 		$store = $this->store(caseType: ['id' => 'ct-1', 'title' => 'Kleine bouwactiviteit', 'initialStatus' => 'st-intake'], templates: []);

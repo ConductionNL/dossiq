@@ -37,7 +37,6 @@ The system SHALL store vervanging/waarneming registrations as objects of a dedic
 - **AND** Marieke MUST receive a notification that she has been registered as waarnemer for Jan for that period
 
 #### Scenario: Coordinator registers a substitution on behalf of an absent handler
-@e2e exclude covered by tests/Unit/Controller/SubstitutionControllerWriteTest.php::testOnlyACoordinatorRegistersAnotherUsersAbsence, tests/Unit/Service/Substitution/RegisteredOnBehalfRecipientsTest.php::testACoordinatorsRegistrationReachesTheAbsentee and ::testACreatedRegistrationNotifiesTheSubstituteAndTheAbsentee (phpunit)
 
 - **GIVEN** handler Jan is unexpectedly ill and a user with the dossiq coordinator role opens the substitution admin view
 - **WHEN** the coordinator registers Marieke as Jan's waarnemer starting today with reason `ziekte`
@@ -93,6 +92,7 @@ While a substitution is active (status `active` and today within the period), th
 - **AND** Jan's own notification delivery MUST be unchanged
 
 #### Scenario: Routing stops automatically when the period ends
+@e2e exclude covered in part by tests/Unit/Service/SubstitutionServiceTest.php::testActiveResolutionDateBoundaries (phpunit): on the day after the end date the substitution no longer applies and is persisted as `ended`, and the end day itself still counts; it fails when the end date is not honoured. The deadline notifications named in the scenario are not asserted (see "Deadline signals fan out to the waarnemer")
 
 - **GIVEN** a substitution where Marieke covers Jan through 2026-07-21
 - **WHEN** Marieke opens My Work on 2026-07-22
@@ -113,6 +113,7 @@ While a substitution is active (status `active` and today within the period), th
 Every mutation a substitute performs on a case or task that is in their werkvoorraad by virtue of an active substitution SHALL record the acting user, the absentee on whose behalf they acted, and the substitution id, and SHALL be rendered in the case timeline as acting "namens".
 
 #### Scenario: Timeline shows the substituted capacity
+@e2e exclude covered in part by tests/Unit/Service/SubstitutionAuditServiceTest.php::testStampsSubstitutedAction (phpunit): the audit entry holds `actedOnBehalfOf` and the `substitutionId`; it fails when the stamped absentee is wrong. How the timeline words it ("namens Jan (waarneming)") is a UI rendering that no test asserts
 
 
 - **GIVEN** an active substitution where Marieke covers Jan
@@ -186,7 +187,7 @@ A user with the dossiq coordinator role SHALL be able to permanently transfer al
 
 #### Scenario: Partial failure is reported per item
 
-@e2e exclude error-path outcome — covered by CaseReassignmentServiceTest::testPartialFailureReported (unit); a concurrent-modification failure is not deterministically reproducible from a Playwright UI run
+@e2e exclude error-path outcome — CaseReassignmentServiceTest::testPartialFailureReported does not exist (checked 28 Dec 2026), and the release now runs as a job, so no test asserts the per-item report yet; a concurrent-modification failure is not deterministically reproducible from a Playwright UI run
 - **GIVEN** a bulk reassignment where one case update fails (e.g. concurrent modification)
 - **WHEN** the batch completes
 - **THEN** the response MUST report per-item success/failure

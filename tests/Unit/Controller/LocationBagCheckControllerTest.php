@@ -28,13 +28,12 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\LocationBagCheckController
- *
- * @uses \OCA\Dossiq\Controller\Support\SignedIn
- */
+#[UsesClass(\OCA\Dossiq\Controller\Support\SignedIn::class)]
+#[CoversClass(\OCA\Dossiq\Controller\LocationBagCheckController::class)]
 class LocationBagCheckControllerTest extends TestCase {
 
 	/**
@@ -47,7 +46,7 @@ class LocationBagCheckControllerTest extends TestCase {
 	 * @return LocationBagCheckController
 	 */
 	private function controller(string $switch, string $readiness = '', bool $signedIn = true): LocationBagCheckController {
-		$mode = $this->createMock(originalClassName: IntegrationModeInterface::class);
+		$mode = $this->createMock(IntegrationModeInterface::class);
 		$mode->method('setting')->willReturnCallback(
 			static function (string $integration, string $key) use ($switch): string {
 				if ($integration === 'bag' && $key === 'check') {
@@ -57,19 +56,19 @@ class LocationBagCheckControllerTest extends TestCase {
 				return '';
 			}
 		);
-		$reader = $this->createMock(originalClassName: BagObjectReaderInterface::class);
+		$reader = $this->createMock(BagObjectReaderInterface::class);
 		$reader->method('readiness')->willReturn($readiness);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
 		return new LocationBagCheckController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			integrationMode: $mode,
 			bagReader: $reader,
 			userSession: $session,

@@ -90,7 +90,7 @@ class NarrowedSubscriptionRegistrar {
 	 *   `in_array($schemaSlug, ObservedProcedureRecords::SCHEMAS)` guard.
 	 * - Bezwaar/beroep legal hold: when an Awb proceeding (objection) is
 	 *   registered the linked case gets an OpenRegister legal hold; when the
-	 *   proceeding reaches its final outcome (bezwaarDecision / appealDecision,
+	 *   proceeding reaches its final outcome (objectionDecision / appealDecision,
 	 *   or an objection proceeding written into a final status) the hold is
 	 *   released. Updates are subscribed for that last case: a withdrawn or
 	 *   inadmissible proceeding produces no decision record. Hold storage +

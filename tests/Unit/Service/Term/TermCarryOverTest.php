@@ -22,18 +22,19 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Service\Term\TermCarryOver;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Term\TermCarryOver
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Term\CarriedTerm
- */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermCarryOver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CarriedTerm::class)]
 class TermCarryOverTest extends TestCase {
 
 	use MakesCaseDateNormaliser;
@@ -59,8 +60,8 @@ class TermCarryOverTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms = $this->createMock(originalClassName: TermService::class);
-		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
+		$this->terms = $this->createMock(TermService::class);
+		$this->timers = $this->createMock(TermTimerService::class);
 	}//end setUp()
 
 	/**
@@ -157,7 +158,7 @@ class TermCarryOverTest extends TestCase {
 			->willReturn('carried-timer');
 		$this->timers->expects(self::never())->method('suspendBeslistermijn');
 		$this->terms->expects(self::once())->method('recordEvent')
-			->with('term-1', 'verdaging', 'Basis 1', 'Zienswijzen', 14);
+			->with(TermEventArgs::starting('term-1', 'verdaging', 'Basis 1', 'Zienswijzen', 14));
 
 		$mapped = $this->mapped(open: true, suspended: false, deadline: '2026-04-06', extensions: 1);
 		$mapped['extensionReason'] = 'Zienswijzen';
@@ -198,7 +199,7 @@ class TermCarryOverTest extends TestCase {
 		);
 		$this->timers->method('armBeslistermijn')->with(self::callback(static fn (array $i): bool => $i['status'] === 'paused'), [])->willReturn('t2');
 		$this->timers->expects(self::once())->method('suspendBeslistermijn')
-			->with(self::callback(static fn (array $instance): bool => $instance['engineTimerId'] === 't2'), self::isType('string'), null)
+			->with(self::callback(static fn (array $instance): bool => $instance['engineTimerId'] === 't2'), self::callback('is_string'), null)
 			->willReturn(true);
 
 		$answer = $this->term()->carry(caseId: 'case-1', term: $this->mapped(open: true, suspended: true, deadline: '2026-03-09'), definitionSlug: 'type-a', extensionDays: 14);
@@ -273,7 +274,7 @@ class TermCarryOverTest extends TestCase {
 	public function testAClosedRequestCompletesTheTerm(): void {
 		$this->terms->method('instancesForCase')->willReturn($this->freshInstances());
 		$this->terms->expects(self::once())->method('markTermijnCompleted')
-			->with('term-1', self::callback(static fn ($d): bool => $d !== null && $d->format('Y-m-d') === '2026-02-05'), '', self::isType('string'));
+			->with('term-1', self::callback(static fn ($d): bool => $d !== null && $d->format('Y-m-d') === '2026-02-05'), '', self::callback('is_string'));
 		$this->timers->expects(self::never())->method('armBeslistermijn');
 
 		$answer = $this->term()->carry(caseId: 'case-1', term: $this->mapped(open: false, suspended: false, deadline: '2026-02-09', endDate: '2026-02-05'), definitionSlug: 'type-a', extensionDays: 14);

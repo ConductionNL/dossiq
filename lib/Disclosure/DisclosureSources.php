@@ -269,7 +269,17 @@ class DisclosureSources implements DisclosureSourcesInterface {
 			return null;
 		}
 
-		$result = $this->ask(relative: self::FETCH_EVENT, arguments: [AppIdentity::APP_ID, $this->connectionKey(), $userId, $handle]);
+		return self::fetched(result: $this->ask(relative: self::FETCH_EVENT, arguments: [AppIdentity::APP_ID, $this->connectionKey(), $userId, $handle]));
+	}//end fetchMicrosoft365()
+
+	/**
+	 * The file in integriq's fetch answer, or null when it holds none.
+	 *
+	 * @param array<string, mixed>|null $result Integriq's answer, null when it did not answer.
+	 *
+	 * @return array{fileName: string, mimeType: string, content: string}|null The file.
+	 */
+	private static function fetched(array|null $result): array|null {
 		if ($result === null || is_string($result['content'] ?? null) === false || trim((string)($result['fileName'] ?? '')) === '') {
 			return null;
 		}
@@ -279,7 +289,7 @@ class DisclosureSources implements DisclosureSourcesInterface {
 			'mimeType' => (string)($result['mimeType'] ?? 'application/octet-stream'),
 			'content' => $result['content'],
 		];
-	}//end fetchMicrosoft365()
+	}//end fetched()
 
 	/**
 	 * Why integriq's source cannot be searched now, or '' when it can.
@@ -321,8 +331,25 @@ class DisclosureSources implements DisclosureSourcesInterface {
 			return null;
 		}
 
+		$event = $this->dispatched(relative: $relative, make: static fn (): object => new $eventClass(...$arguments));
+		if ($event === null) {
+			return null;
+		}
+
+		return self::answerOf(event: $event);
+	}//end ask()
+
+	/**
+	 * Build one integriq command and dispatch it.
+	 *
+	 * @param string   $relative The event class, relative to integriq's namespace, for the log.
+	 * @param callable $make     Builds the event.
+	 *
+	 * @return Event|null The dispatched event, null when it could not be built or dispatched.
+	 */
+	private function dispatched(string $relative, callable $make): Event|null {
 		try {
-			$event = new $eventClass(...$arguments);
+			$event = $make();
 			if (($event instanceof Event) === false) {
 				return null;
 			}
@@ -333,6 +360,17 @@ class DisclosureSources implements DisclosureSourcesInterface {
 			return null;
 		}
 
+		return $event;
+	}//end dispatched()
+
+	/**
+	 * The result slot of a dispatched integriq command.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array<string, mixed>|null The answer, null when integriq did not answer.
+	 */
+	private static function answerOf(Event $event): array|null {
 		if (method_exists($event, 'isHandled') === false || $event->isHandled() !== true || method_exists($event, 'getResult') === false) {
 			return null;
 		}
@@ -343,7 +381,7 @@ class DisclosureSources implements DisclosureSourcesInterface {
 		}
 
 		return $result;
-	}//end ask()
+	}//end answerOf()
 
 	/**
 	 * One integriq hit as a dialog row.

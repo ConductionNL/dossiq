@@ -26,15 +26,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Definitions, case types, cases and status types are read from their own
  * schemas; an unconfigured schema or a failing store answers the safe value.
  *
- * @covers \OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository
- * @uses \OCA\Dossiq\Service\Workflow\DefinitionRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefinitionRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class WorkflowDefinitionRepositoryReadsTest extends TestCase {
 
 	/**
@@ -153,6 +155,24 @@ class WorkflowDefinitionRepositoryReadsTest extends TestCase {
 
 		$this->assertSame(['st-1', 'st-2'], $this->repository(store: $store)->listStatusTypeIds('ct-1'));
 	}//end testStatusTypeIdsAreListed()
+
+	/**
+	 * A case type with many statusTypes lists every one of them.
+	 *
+	 * @return void
+	 */
+	public function testEveryStatusTypeOfACaseTypeIsListed(): void {
+		$rows = [];
+		$expected = [];
+		for ($i = 1; $i <= 30; $i++) {
+			$rows[] = ['id' => 'st-' . $i, 'caseType' => 'ct-1'];
+			$expected[] = 'st-' . $i;
+		}
+
+		$store = $this->store(['statusType' => $rows]);
+
+		$this->assertSame($expected, $this->repository(store: $store)->listStatusTypeIds('ct-1'));
+	}//end testEveryStatusTypeOfACaseTypeIsListed()
 
 	/**
 	 * Whether a case type has cases; unknown, unconfigured or unreadable

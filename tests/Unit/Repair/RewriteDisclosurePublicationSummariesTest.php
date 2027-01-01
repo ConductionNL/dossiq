@@ -179,7 +179,7 @@ class RewriteDisclosurePublicationSummariesTest extends TestCase {
 		);
 		$settings->method('getWooPublicationConfigValue')->willReturn('publication');
 
-		return new RewriteDisclosurePublicationSummaries(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new RewriteDisclosurePublicationSummaries(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end step()
 
 	/**

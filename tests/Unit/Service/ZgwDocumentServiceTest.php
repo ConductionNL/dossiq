@@ -32,12 +32,13 @@ use OCP\Files\NotFoundException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Storing, reading, the upload in parts, the legacy fallback and deleting.
  *
- * @covers \OCA\Dossiq\Service\ZgwDocumentService
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwDocumentService::class)]
 final class ZgwDocumentServiceTest extends TestCase {
 
 	/**

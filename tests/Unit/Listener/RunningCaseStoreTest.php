@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\RunningCaseStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every property reads back what the constructor was given.
- *
- * @covers \OCA\Dossiq\Listener\RunningCaseStore
  */
+#[CoversClass(\OCA\Dossiq\Listener\RunningCaseStore::class)]
 class RunningCaseStoreTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

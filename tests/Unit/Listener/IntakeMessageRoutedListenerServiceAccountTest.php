@@ -39,25 +39,28 @@ use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCA\Integriq\Event\IntakeMessageRoutedEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * A routed message opens its case as the configured account, or not at all.
- *
- * @covers \OCA\Dossiq\Listener\IntakeMessageRoutedListener
- * @uses \OCA\Dossiq\Service\Intake\ChannelIntake
- * @uses \OCA\Dossiq\Service\Intake\MessageFacts
- * @uses \OCA\Dossiq\Service\Email\IntakeLog
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
- * @uses \OCA\Dossiq\Service\CommunicationChannel
- * @uses \OCA\Dossiq\Listener\Support\EventGetters
- * @uses \OCA\Dossiq\Service\Intake\RoutedMessage
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Intake\RoutedCaseFields
  */
+#[CoversClass(\OCA\Dossiq\Listener\IntakeMessageRoutedListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\ChannelIntake::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\MessageFacts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeLog::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\CommunicationChannel::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\EventGetters::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\RoutedMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\RoutedCaseFields::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeLogStore::class)]
 class IntakeMessageRoutedListenerServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

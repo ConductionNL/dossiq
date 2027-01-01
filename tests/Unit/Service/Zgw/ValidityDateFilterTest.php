@@ -24,14 +24,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ValidityDateFilter;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A Catalogi list asked with datumGeldigheid keeps the types valid on that date.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ValidityDateFilter
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ValidityDateFilter::class)]
 final class ValidityDateFilterTest extends TestCase {
 	/**
 	 * A type is valid from its start through its end, both inclusive; an empty or absent bound is open.
@@ -46,11 +46,12 @@ final class ValidityDateFilterTest extends TestCase {
 			['id' => 'ends', 'startValidity' => '2025-01-01', 'endValidity' => '2026-01-01'],
 			['id' => 'open', 'startValidity' => '', 'endValidity' => null],
 			['id' => 'bare'],
+			['id' => 'blank end', 'startValidity' => '2025-01-01', 'endValidity' => ''],
 		];
 
 		$kept = (new ValidityDateFilter())->keep(results: $types, date: '2026-01-01');
 
-		$this->assertSame(['starts', 'ends', 'open', 'bare'], array_column($kept, 'id'));
-		$this->assertSame([0, 1, 2, 3], array_keys($kept), 're-indexed');
+		$this->assertSame(['starts', 'ends', 'open', 'bare', 'blank end'], array_column($kept, 'id'));
+		$this->assertSame([0, 1, 2, 3, 4], array_keys($kept), 're-indexed');
 	}//end testATypeIsValidFromItsStartThroughItsEnd()
 }//end class

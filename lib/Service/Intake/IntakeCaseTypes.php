@@ -352,15 +352,8 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 			return [];
 		}
 
-		$byIdentifier = [];
-		foreach ($this->catalogue(source: $source) as $row) {
-			if (is_array($row) === true && $this->declaresReport(row: $row) === true) {
-				$byIdentifier[trim((string)($row['identifier'] ?? ($row['id'] ?? '')))][] = $row;
-			}
-		}
-
 		$offered = [];
-		foreach ($byIdentifier as $versions) {
+		foreach ($this->reportVersions(source: $source) as $versions) {
 			$row = $this->currentVersion(rows: $versions);
 			$id  = trim((string)($row['id'] ?? ($row['@self']['id'] ?? '')));
 			if ($id === '') {
@@ -378,6 +371,26 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 
 		return $offered;
 	}//end reportable()
+
+	/**
+	 * The versions of every case type that declares a report, grouped by identifier.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $source The object service, register and case type schema.
+	 *
+	 * @return array<string, array<int, array<string, mixed>>> The versions by identifier.
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	private function reportVersions(array $source): array {
+		$byIdentifier = [];
+		foreach ($this->catalogue(source: $source) as $row) {
+			if (is_array($row) === true && $this->declaresReport(row: $row) === true) {
+				$byIdentifier[trim((string)($row['identifier'] ?? ($row['id'] ?? '')))][] = $row;
+			}
+		}
+
+		return $byIdentifier;
+	}//end reportVersions()
 
 	/**
 	 * Whether a case type row declares that it takes reports: a declaration that names a custodian group.

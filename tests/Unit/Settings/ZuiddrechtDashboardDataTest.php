@@ -152,14 +152,14 @@ class ZuiddrechtDashboardDataTest extends TestCase {
 		$this->assertSame(expected: 'all', actual: $cover['scope']);
 		$this->assertSame(expected: 'active', actual: $cover['status']);
 		$this->assertSame(expected: 'verlof', actual: $cover['reason']);
-		$this->assertLessThanOrEqual(expected: 0, actual: $this->dayOf(token: $cover['startDate']));
-		$this->assertGreaterThan(expected: 0, actual: $this->dayOf(token: $cover['endDate']));
+		$this->assertLessThanOrEqual(0, actual: $this->dayOf(token: $cover['startDate']));
+		$this->assertGreaterThan(0, actual: $this->dayOf(token: $cover['endDate']));
 
 		$hers = array_filter(
 			$this->objectsOf(schema: 'case'),
 			static fn (array $case): bool => ($case['data']['assignee'] ?? '') === '{{cast:esra.uid}}'
 		);
-		$this->assertGreaterThanOrEqual(expected: 2, actual: count($hers));
+		$this->assertGreaterThanOrEqual(2, actual: count($hers));
 	}//end testPieterCoversForAColleague()
 
 	/**

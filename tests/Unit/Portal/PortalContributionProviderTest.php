@@ -33,29 +33,30 @@ use OCA\Dossiq\Service\Intake\IntakeCaseTypes;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Intake\RequestCaseIntake;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Portal\PortalContributionProvider
- * @uses   \OCA\Dossiq\Portal\PortalPages
- * @uses \OCA\Dossiq\Portal\DeclaredRows
- * @uses   \OCA\Dossiq\Portal\CitizenManifest
- * @uses   \OCA\Dossiq\Portal\PortalConversation
- * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestForm
- * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
- * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
- * @uses \OCA\Dossiq\Portal\CollectionPages
- * @uses \OCA\Dossiq\Portal\InspectorPortalContribution
- * @uses \OCA\Dossiq\Portal\OverviewWords
- * @uses \OCA\Dossiq\Portal\PortalStarts
- * @uses \OCA\Dossiq\Portal\PortalThemes
- * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
- * @uses \OCA\Dossiq\Portal\ResidentPortal
- * @uses \OCA\Dossiq\Portal\SharedCaseCollection
- * @uses \OCA\Dossiq\Portal\SupplierPortalContribution
- * @uses \OCA\Dossiq\Portal\PageStartAction
- */
+#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
+#[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestForm::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CollectionPages::class)]
+#[UsesClass(\OCA\Dossiq\Portal\InspectorPortalContribution::class)]
+#[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalStarts::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalThemes::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ResidentDocumentsPage::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ResidentPortal::class)]
+#[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\SupplierPortalContribution::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PageStartAction::class)]
 class PortalContributionProviderTest extends TestCase {
 	/**
 	 * The provider under test.
@@ -763,12 +764,11 @@ class PortalContributionProviderTest extends TestCase {
 	 * link in one go. No `type`, `register` or `schema`, so portaliq's flat
 	 * writer can never take it for a create of its own.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-woo-request-from-the-portal-req-portal-020
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testAResidentStartsAWooRequestFromTheirDossier(string $audience): void {
 		$actions = [];
 		foreach ($this->provider->getContribution(['audience' => $audience])['actions'] as $action) {
@@ -812,12 +812,11 @@ class PortalContributionProviderTest extends TestCase {
 	 * (DisclosureDecisionNotice) and only declares the key, so portaliq sends the
 	 * e-mail for it and writes nothing of its own.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-decision-notice-says-what-happened
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testTheWooDecisionNoticeIsADeclaredKeyNotAChangeRule(string $audience): void {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
 
@@ -827,12 +826,11 @@ class PortalContributionProviderTest extends TestCase {
 	/**
 	 * Every page names its menu group, and no page repeats the site's own case list or inbox.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testTheResidentPagesShareOneGroupAndDoNotRepeatTheSiteSections(string $audience): void {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
 
@@ -999,18 +997,22 @@ class PortalContributionProviderTest extends TestCase {
 	 * Portaliq drops a block whose reference does not resolve, and a page
 	 * whose blocks all drop, so a typo here would lose a page in silence.
 	 *
-	 * @dataProvider audienceProvider
-	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
 	 */
+	#[DataProvider('audienceProvider')]
 	public function testEveryPageHasAGroupAndResolvableBlocks(string $audience): void {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
 		$collections = array_column($contribution['collections'], 'id');
 		$actions = array_column($contribution['actions'], 'id');
 
-		$this->assertNotSame([], $contribution['pages']);
+		// The inspector has no record pages since the run schemas retired: their
+		// inspections are portal tasks, listed by portaliq's own task list.
+		if ($audience !== 'inspector') {
+			$this->assertNotSame([], $contribution['pages']);
+		}
+
 		foreach ($contribution['pages'] as $page) {
 			$this->assertNotSame('', $page['group']);
 			$this->assertNotSame('', $page['label']);
@@ -1210,28 +1212,18 @@ class PortalContributionProviderTest extends TestCase {
 	public function testInspectorContributionShape(): void {
 		$contribution = $this->provider->getContribution(['audience' => 'inspector']);
 		$this->assertIsArray($contribution);
-		$ids = array_column($contribution['collections'], 'id');
-		$this->assertSame(['inspectieRapporten', 'checklistRuns'], $ids);
-		foreach ($contribution['collections'] as $collection) {
-			$this->assertSame('assignedInspectorRef', $collection['scopeField']);
-		}
-		// The run submit ships as an UPDATE on a run the inspector already
-		// holds, which is what removes the write-IDOR rather than guarding it:
-		// the client sends no `case` and no `template` at all, and the status
-		// is the server's.
+		// The report and run collections and the run submit went with the
+		// run schemas (inspection-checklists-onto-task 5): an inspector works
+		// only through their portal tasks.
+		$this->assertSame([], $contribution['collections']);
 		$actions = $contribution['actions'];
-		$this->assertSame(expected: ['submitChecklistRun', 'completeChecklistTask'], actual: array_column($actions, 'id'));
-		$this->assertSame('update', $actions[0]['type']);
-		$this->assertSame('assignedInspectorRef', $actions[0]['scopeField']);
-		$this->assertNotContains('case', $actions[0]['fields']);
-		$this->assertNotContains('template', $actions[0]['fields']);
-		$this->assertSame(['status' => 'submitted'], $actions[0]['set']);
+		$this->assertSame(expected: ['completeChecklistTask'], actual: array_column($actions, 'id'));
 
 		// The external inspection task's own action (inspection-checklists-onto-task
 		// 4.3): an endpoint action portaliq opens from the task's completeVia,
 		// with the task uuid preset under taskField. No flat-writer vocabulary,
 		// and nothing the client could use to name a case or a party.
-		$complete = $actions[1];
+		$complete = $actions[0];
 		$this->assertSame(expected: '/index.php/apps/dossiq/api/portal/inspectie/checklist', actual: $complete['endpoint']);
 		$this->assertSame(expected: 'POST', actual: $complete['method']);
 		$this->assertSame(expected: 'taskId', actual: $complete['taskField']);
@@ -1244,9 +1236,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * Register-drift pin: every scopeField + projected field declared by every
 	 * collection AND action, across all three audiences, must exist as a
 	 * property on its schema.
-	 *
-	 * @dataProvider audienceProvider
 	 */
+	#[DataProvider('audienceProvider')]
 	public function testEveryDeclaredFieldExistsOnItsSchema(string $audience): void {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
 		$this->assertIsArray($contribution);
@@ -1366,10 +1357,9 @@ class PortalContributionProviderTest extends TestCase {
 	 * a projected collection projects it: portaliq projects before it maps, so
 	 * a name left out of `fields` would arrive empty.
 	 *
-	 * @dataProvider audienceProvider
-	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-005-an-inbox-collection-must-name-the-fields-that-carry-its-message
 	 */
+	#[DataProvider('audienceProvider')]
 	public function testEveryMessageFieldIsProjectedAndOnItsSchema(string $audience): void {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
 		foreach (($contribution['collections'] ?? []) as $collection) {

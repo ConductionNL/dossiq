@@ -50,23 +50,27 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Wire-contract tests for NrcController.
  *
- * @covers \OCA\Dossiq\Controller\NrcController
  *
  * NrcController extends ZgwController, which composes NormalisesObjectRows, so
  * exercising it necessarily runs code declared on both. CI runs phpunit.xml
  * with beStrictAboutCoverageMetadata="true" and failOnRisky="true", which marks
  * executed-but-unlisted code risky and fails the run.
- *
- * @uses \OCA\Dossiq\Controller\ZgwController
- * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  */
+#[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[CoversClass(\OCA\Dossiq\Controller\NrcController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 class NrcControllerContractTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -264,7 +268,7 @@ class NrcControllerContractTest extends TestCase {
 		$expected = new JSONResponse(data: ['url' => 'https://example.test/abonnementen/ab-1']);
 		$this->resourcesOf($this->zgwService)->expects($this->once())
 			->method('update')
-			->with($this->request, 'notificaties', 'abonnement', 'ab-1', true)
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'notificaties' && $r->resource === 'abonnement' && $r->uuid === 'ab-1'), true)
 			->willReturn($expected);
 
 		$response = $this->controller->patch(resource: 'abonnement', uuid: 'ab-1');
@@ -285,7 +289,7 @@ class NrcControllerContractTest extends TestCase {
 
 		$this->resourcesOf($this->zgwService)->expects($this->once())
 			->method('update')
-			->with($this->request, 'notificaties', 'kanaal', 'kan-9', true)
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'notificaties' && $r->resource === 'kanaal' && $r->uuid === 'kan-9'), true)
 			->willReturn(new JSONResponse(data: ['naam' => 'zaken']));
 
 		$response = $this->controller->patch(resource: 'kanaal', uuid: 'kan-9');

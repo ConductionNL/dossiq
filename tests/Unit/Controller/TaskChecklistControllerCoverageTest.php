@@ -30,16 +30,17 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Covers what TaskChecklistControllerTest leaves out.
- *
- * @covers \OCA\Dossiq\Controller\TaskChecklistController
- * @uses \OCA\Dossiq\Controller\ChecklistRunFailure
  */
+#[CoversClass(\OCA\Dossiq\Controller\TaskChecklistController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ChecklistRunFailure::class)]
 class TaskChecklistControllerCoverageTest extends TestCase {
 
 	/**
@@ -55,7 +56,7 @@ class TaskChecklistControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->runs = $this->createMock(originalClassName: InspectionRunServiceInterface::class);
+		$this->runs = $this->createMock(InspectionRunServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -69,15 +70,15 @@ class TaskChecklistControllerCoverageTest extends TestCase {
 	private function controller(bool $signedIn, array $params = []): TaskChecklistController {
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('inspecteur');
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->method('allowsRead')->willReturn(true);
 		$guard->method('allowsHandle')->willReturn(true);
 
@@ -85,7 +86,7 @@ class TaskChecklistControllerCoverageTest extends TestCase {
 			appName: 'dossiq',
 			request: $request,
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			caseAccessGuard: $guard,
 			runs: $this->runs,
 		);

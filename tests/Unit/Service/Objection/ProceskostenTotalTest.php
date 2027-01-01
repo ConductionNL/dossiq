@@ -19,10 +19,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 use OCA\Dossiq\Service\Objection\DecisionValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Objection\DecisionValidator
- */
+#[CoversClass(\OCA\Dossiq\Service\Objection\DecisionValidator::class)]
 class ProceskostenTotalTest extends TestCase {
 
 	/**

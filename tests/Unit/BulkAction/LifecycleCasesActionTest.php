@@ -24,16 +24,18 @@ use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The lifecycle action's refusal codes, the resume and extend writes, and
  * the failures of the lifecycle service.
- *
- * @covers \OCA\Dossiq\BulkAction\LifecycleCasesAction
- * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
+#[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
+#[CoversClass(\OCA\Dossiq\BulkAction\LifecycleCasesAction::class)]
 class LifecycleCasesActionTest extends TestCase {
 
 	/**
@@ -58,7 +60,7 @@ class LifecycleCasesActionTest extends TestCase {
 	 * @return IL10N The double.
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return $l10n;
@@ -88,11 +90,10 @@ class LifecycleCasesActionTest extends TestCase {
 	 * @param string               $expected The refusal code.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testARefusedGestureIsSkippedWithItsCode(string $gesture, array $state, string $expected): void {
-		$lifecycle = $this->createMock(originalClassName: CaseLifecycleService::class);
+		$lifecycle = $this->createMock(CaseLifecycleService::class);
 		$lifecycle->method('state')->with('case-1')->willReturn($state);
 		$lifecycle->expects($this->never())->method($gesture);
 
@@ -115,6 +116,9 @@ class LifecycleCasesActionTest extends TestCase {
 			'suspend twice'            => ['suspend', ['canSuspend' => false, 'suspended' => true], 'already_suspended'],
 			'extend without a limit'   => ['extend', ['canExtend' => false, 'extensionCount' => 5], 'extension_not_allowed'],
 			'extend below the limit'   => ['extend', ['canExtend' => false, 'extensionCount' => 0, 'maxExtensions' => 2], 'extension_not_allowed'],
+			'extend at the limit'      => ['extend', ['canExtend' => false, 'extensionCount' => 2, 'maxExtensions' => 2], 'extension_limit_reached'],
+			'extend past the limit'    => ['extend', ['canExtend' => false, 'extensionCount' => 3, 'maxExtensions' => 2], 'extension_limit_reached'],
+			'suspend when not allowed' => ['suspend', ['canSuspend' => false, 'suspended' => false], 'suspension_not_allowed'],
 			'canX not strictly true'   => ['resume', ['canResume' => 1], 'not_suspended'],
 		];
 	}//end refusals()
@@ -125,7 +129,7 @@ class LifecycleCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPermittedResumeWrites(): void {
-		$lifecycle = $this->createMock(originalClassName: CaseLifecycleService::class);
+		$lifecycle = $this->createMock(CaseLifecycleService::class);
 		$lifecycle->method('state')->willReturn(['canResume' => true]);
 		$lifecycle->expects($this->once())->method('resume')->with('case-1', 'Documents arrived')->willReturn([]);
 
@@ -140,7 +144,7 @@ class LifecycleCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPermittedExtensionWritesTheNewEndDate(): void {
-		$lifecycle = $this->createMock(originalClassName: CaseLifecycleService::class);
+		$lifecycle = $this->createMock(CaseLifecycleService::class);
 		$lifecycle->method('state')->willReturn(['canExtend' => true]);
 		$lifecycle->expects($this->once())->method('extend')->with('case-1', 'More time', '2027-01-31')->willReturn([]);
 
@@ -155,7 +159,7 @@ class LifecycleCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testASuspensionWithoutDaysWritesZero(): void {
-		$lifecycle = $this->createMock(originalClassName: CaseLifecycleService::class);
+		$lifecycle = $this->createMock(CaseLifecycleService::class);
 		$lifecycle->method('state')->willReturn(['canSuspend' => true]);
 		$lifecycle->expects($this->once())->method('suspend')->with('case-1', 'Waiting', 0)->willReturn([]);
 
@@ -171,7 +175,7 @@ class LifecycleCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWriteThatThrowsIsFailed(): void {
-		$lifecycle = $this->createMock(originalClassName: CaseLifecycleService::class);
+		$lifecycle = $this->createMock(CaseLifecycleService::class);
 		$lifecycle->method('state')->willReturn(['canExtend' => true]);
 		$lifecycle->method('extend')->willThrowException(new RuntimeException('end date is in the past'));
 
@@ -187,7 +191,7 @@ class LifecycleCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableStateIsFailed(): void {
-		$lifecycle = $this->createMock(originalClassName: CaseLifecycleService::class);
+		$lifecycle = $this->createMock(CaseLifecycleService::class);
 		$lifecycle->method('state')->willThrowException(new RuntimeException('case not found'));
 
 		$result = $this->applyTo($lifecycle, ['gesture' => 'suspend', 'reason' => 'r'], false);
@@ -202,7 +206,7 @@ class LifecycleCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutAnIdIsSkipped(): void {
-		$lifecycle = $this->createMock(originalClassName: CaseLifecycleService::class);
+		$lifecycle = $this->createMock(CaseLifecycleService::class);
 		$lifecycle->expects($this->never())->method('state');
 
 		$result = $this->applyTo($lifecycle, ['gesture' => 'suspend', 'reason' => 'r'], true, '');
@@ -218,7 +222,7 @@ class LifecycleCasesActionTest extends TestCase {
 	 */
 	public function testOnlyTheThreeGesturesAreAccepted(): void {
 		$action = new LifecycleCasesAction(
-			lifecycle: $this->createMock(originalClassName: CaseLifecycleService::class),
+			lifecycle: $this->createMock(CaseLifecycleService::class),
 			l10n: $this->l10n()
 		);
 
@@ -236,10 +240,10 @@ class LifecycleCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLabelAndDescriptionAreTranslated(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL: ' . $text);
 		$action = new LifecycleCasesAction(
-			lifecycle: $this->createMock(originalClassName: CaseLifecycleService::class),
+			lifecycle: $this->createMock(CaseLifecycleService::class),
 			l10n: $l10n
 		);
 

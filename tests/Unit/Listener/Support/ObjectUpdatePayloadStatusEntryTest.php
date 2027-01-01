@@ -27,6 +27,9 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -34,12 +37,11 @@ use PHPUnit\Framework\TestCase;
  * Only an update of an object in the configured schema that crosses into the
  * status counts; the id comes from `@self`, then `id`, then `uuid`.
  *
- * @covers \OCA\Dossiq\Listener\Support\ObjectUpdatePayload
- * @uses \OCA\Dossiq\Listener\Support\ReadsEventObjects
- *
  * @spec openspec/specs/bezwaar-hearing/spec.md
- * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
+#[UsesTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SerialisedObject::class)]
 class ObjectUpdatePayloadStatusEntryTest extends TestCase {
 
 	/**
@@ -61,7 +63,7 @@ class ObjectUpdatePayloadStatusEntryTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 		$this->settings->method('getConfigValue')->willReturnMap(
 			[
 				['hearing_schema', '', 'hearing'],

@@ -28,15 +28,15 @@ use OCA\Dossiq\BackgroundJob\IntakeObligationPlaceJob;
 use OCA\Dossiq\Service\Obligations\IntakeObligationCase;
 use OCA\Dossiq\Service\Obligations\IntakeObligations;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The queued job places a case's intake obligations once, as the system.
- *
- * @covers \OCA\Dossiq\BackgroundJob\IntakeObligationPlaceJob
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\IntakeObligationPlaceJob::class)]
 class IntakeObligationPlaceJobCoverageTest extends TestCase {
 
 	/**
@@ -59,8 +59,8 @@ class IntakeObligationPlaceJobCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->obligations = $this->createMock(originalClassName: IntakeObligations::class);
-		$this->cases       = $this->createMock(originalClassName: IntakeObligationCase::class);
+		$this->obligations = $this->createMock(IntakeObligations::class);
+		$this->cases       = $this->createMock(IntakeObligationCase::class);
 		$this->cases->method('asSystem')->willReturnCallback(
 			static fn (callable $operation, mixed $fallback): mixed => $operation()
 		);
@@ -75,7 +75,7 @@ class IntakeObligationPlaceJobCoverageTest extends TestCase {
 	 */
 	private function runJob(mixed $argument): void {
 		$job = new IntakeObligationPlaceJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			obligations: $this->obligations,
 			cases: $this->cases
 		);

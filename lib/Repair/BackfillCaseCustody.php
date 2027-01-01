@@ -196,11 +196,8 @@ class BackfillCaseCustody implements IRepairStep {
 		try {
 			$holding = $this->custody->begin(
 				caseId: $caseId,
-				organisationUnit: trim((string)($case['assignedGroup'] ?? '')),
-				handler: trim((string)($case['assignee'] ?? '')),
-				from: $this->startOf(case: $case),
-				reason: self::REASON,
-				movedBy: '',
+				holder: ['organisationUnit' => trim((string)($case['assignedGroup'] ?? '')), 'handler' => trim((string)($case['assignee'] ?? ''))],
+				credit: ['from' => $this->startOf(case: $case), 'reason' => self::REASON, 'movedBy' => ''],
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(

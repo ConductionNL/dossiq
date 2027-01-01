@@ -34,14 +34,14 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Coverage tests for EmailController.
- *
- * @covers \OCA\Dossiq\Controller\EmailController
  */
+#[CoversClass(\OCA\Dossiq\Controller\EmailController::class)]
 class EmailControllerCoverageTest extends TestCase {
 
 	/**
@@ -55,7 +55,7 @@ class EmailControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->service = $this->createMock(originalClassName: CaseEmailServiceInterface::class);
+		$this->service = $this->createMock(CaseEmailServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -66,14 +66,14 @@ class EmailControllerCoverageTest extends TestCase {
 	 * @return EmailController
 	 */
 	private function controller(bool $loggedIn = true): EmailController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(
-			$loggedIn === true ? $this->createMock(originalClassName: IUser::class) : null
+			$loggedIn === true ? $this->createMock(IUser::class) : null
 		);
 
 		return new EmailController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			emailService: $this->service,
 			userSession: $session
 		);

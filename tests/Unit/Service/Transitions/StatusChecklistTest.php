@@ -41,11 +41,11 @@ use OCA\Dossiq\Service\Transitions\StatusChecklist;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\StatusChecklist
- * @uses \OCA\Dossiq\Service\Support\StoredArray
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusChecklist::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
 class StatusChecklistTest extends TestCase {
 	/**
 	 * The two items of a status become two createTask actions.

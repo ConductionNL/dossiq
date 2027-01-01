@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,10 +38,9 @@ use RuntimeException;
 
 /**
  * A case type whose intake form binding has findings is refused before it is stored.
- *
- * @covers \OCA\Dossiq\Listener\IntakeFormBindingListener
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
  */
+#[CoversClass(\OCA\Dossiq\Listener\IntakeFormBindingListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class IntakeFormBindingListenerTest extends TestCase {
 
 	/**
@@ -69,15 +70,15 @@ class IntakeFormBindingListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
 				'case_type_schema' => 'caseType',
 				default => '',
 			}
 		);
-		$this->check = $this->createMock(originalClassName: IntakeFormBindingCheckInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->check = $this->createMock(IntakeFormBindingCheckInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->listener = new IntakeFormBindingListener(settingsService: $settings, check: $this->check, logger: $this->logger);
 	}//end setUp()
 
@@ -181,7 +182,7 @@ class IntakeFormBindingListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadablePayloadIsSkipped(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willThrowException(new RuntimeException('no data'));
 		$this->check->expects($this->never())->method('findingsFor');
 		$this->logger->expects($this->once())->method('debug')

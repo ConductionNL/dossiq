@@ -19,14 +19,18 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Mandate;
 
+use OCA\Dossiq\Service\Mandate\DayRange;
 use OCA\Dossiq\Service\Mandate\EndedRoleAssignments;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for picking the roles whose assignment ended on a day.
  *
- * @covers \OCA\Dossiq\Service\Mandate\EndedRoleAssignments
  */
+#[CoversClass(\OCA\Dossiq\Service\Mandate\EndedRoleAssignments::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\DayRange::class)]
 class EndedRoleAssignmentsTest extends TestCase {
 
 	/**
@@ -50,4 +54,42 @@ class EndedRoleAssignmentsTest extends TestCase {
 		);
 		self::assertSame(expected: [], actual: (new EndedRoleAssignments())->rolesEndedOn(assignments: $assignments, day: '2026-12-25'));
 	}//end testOnlyAssignmentsEndingThatDayNameTheirRole()
+
+	/**
+	 * A sweep that skipped nights picks the roles that ended on any of those days, each once.
+	 *
+	 * @return void
+	 */
+	public function testARangeOfDaysPicksEveryRoleThatEndedInIt(): void {
+		$assignments = [
+			['userId' => 'carol', 'roleId' => 'rol-manager', 'validUntil' => '2026-12-24'],
+			['userId' => 'dave', 'roleId' => 'rol-manager', 'validUntil' => '2026-12-26'],
+			['userId' => 'erin', 'roleId' => 'rol-hoofd-vv', 'validUntil' => '2026-12-25T08:00:00+01:00'],
+			['userId' => 'frank', 'roleId' => 'rol-griffier', 'validUntil' => '2026-12-22'],
+			['userId' => 'gina', 'roleId' => 'rol-voorzitter', 'validUntil' => '2026-12-27'],
+			['userId' => 'hank', 'roleId' => 'rol-lid', 'validUntil' => ''],
+		];
+
+		self::assertSame(
+			expected: ['rol-manager', 'rol-hoofd-vv'],
+			actual: (new EndedRoleAssignments())->rolesEndedBetween(assignments: $assignments, range: new DayRange(firstDay: '2026-12-24', lastDay: '2026-12-26'))
+		);
+	}//end testARangeOfDaysPicksEveryRoleThatEndedInIt()
+
+	/**
+	 * A day the sweep already covered is outside the range of the next one.
+	 *
+	 * @return void
+	 */
+	public function testADayAlreadySweptIsNotPickedAgain(): void {
+		$assignments = [
+			['userId' => 'carol', 'roleId' => 'rol-manager', 'validUntil' => '2026-12-25'],
+			['userId' => 'erin', 'roleId' => 'rol-hoofd-vv', 'validUntil' => '2026-12-26'],
+		];
+
+		self::assertSame(
+			expected: ['rol-hoofd-vv'],
+			actual: (new EndedRoleAssignments())->rolesEndedBetween(assignments: $assignments, range: new DayRange(firstDay: '2026-12-26', lastDay: '2026-12-26'))
+		);
+	}//end testADayAlreadySweptIsNotPickedAgain()
 }//end class

@@ -139,14 +139,9 @@
 						</option>
 					</select>
 
-					<NcButton
-						variant="tertiary"
-						:aria-label="t('dossiq', 'Remove guard')"
-						@click="removeGuard(index)">
-						<template #icon>
-							<CloseIcon :size="16" />
-						</template>
-					</NcButton>
+					<ConfigRowRemoveButton
+						:label="t('dossiq', 'Remove guard')"
+						@click="removeGuard(index)" />
 				</div>
 				<NcButton variant="secondary" @click="addGuard">
 					{{ t('dossiq', 'Add guard') }}
@@ -282,14 +277,9 @@
 							@input="emitUpdate" />
 					</template>
 
-					<NcButton
-						variant="tertiary"
-						:aria-label="t('dossiq', 'Remove action')"
-						@click="removeAction(index)">
-						<template #icon>
-							<CloseIcon :size="16" />
-						</template>
-					</NcButton>
+					<ConfigRowRemoveButton
+						:label="t('dossiq', 'Remove action')"
+						@click="removeAction(index)" />
 				</div>
 				<NcButton variant="secondary" @click="addAction">
 					{{ t('dossiq', 'Add action') }}
@@ -309,6 +299,7 @@
 <script>
 import { NcButton } from '@nextcloud/vue'
 import CloseIcon from 'vue-material-design-icons/Close.vue'
+import ConfigRowRemoveButton from './ConfigRowRemoveButton.vue'
 import { labelText, withLabelText } from '../../../utils/translatableLabel.js'
 import { parseJsonList } from './workflowConfigParsing.js'
 
@@ -317,6 +308,7 @@ export default {
 	components: {
 		NcButton,
 		CloseIcon,
+		ConfigRowRemoveButton,
 	},
 
 	props: {

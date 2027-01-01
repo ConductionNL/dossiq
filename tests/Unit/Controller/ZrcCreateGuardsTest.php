@@ -29,21 +29,21 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
-/**
- * @covers \OCA\Dossiq\Controller\ZrcController
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
- * @uses \OCA\Dossiq\Controller\Support\ZrcCreateChecks
- * @uses \OCA\Dossiq\Controller\Support\ZrcPermissionDenied
- * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
- * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
- */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCreateChecks::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcPermissionDenied::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcWriteParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwParentStateResolver::class)]
 class ZrcCreateGuardsTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -117,7 +117,7 @@ class ZrcCreateGuardsTest extends TestCase {
 		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
 		$this->bridgeOf($zgw)->method('objectService')->willReturnCallback(fn (): ?object => $this->store);
 		$this->answersOf($zgw)->method('unavailable')->willReturn(new JSONResponse(['detail' => 'unavailable'], 503));
-		$mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
+		$mappings = $this->createMock(ZgwMappingServiceInterface::class);
 		$mappings->method('getMapping')->willThrowException(new \RuntimeException('products check reached'));
 		$this->partsOf($zgw)->method('body')->willReturnCallback(
 			function (): array {

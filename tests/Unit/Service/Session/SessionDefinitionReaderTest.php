@@ -25,11 +25,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Session;
 use OCA\Dossiq\Service\Session\SessionDefinition;
 use OCA\Dossiq\Service\Session\SessionDefinitionReader;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Session\SessionDefinitionReader
- * @uses \OCA\Dossiq\Service\Session\SessionDefinition
- */
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionDefinitionReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
 class SessionDefinitionReaderTest extends TestCase {
 
 	/**
@@ -72,4 +72,34 @@ class SessionDefinitionReaderTest extends TestCase {
 		$this->expectExceptionMessage("Session 'hearing' is declared twice.");
 		(new SessionDefinitionReader())->allOf(caseType: ['sessions' => [['key' => 'hearing'], ['key' => 'hearing']]]);
 	}//end testADuplicateKeyIsRefused()
+
+	/**
+	 * The declared session of a key is returned, and an undeclared key is refused with its name.
+	 *
+	 * @return void
+	 */
+	public function testADeclaredSessionIsFoundByKeyAndAnUndeclaredOneIsRefused(): void {
+		$reader      = new SessionDefinitionReader();
+		$definitions = $reader->allOf(caseType: ['sessions' => [['key' => 'hearing', 'label' => 'Hearing']]]);
+
+		self::assertSame('Hearing', $reader->declared(definitions: $definitions, sessionKey: 'hearing')->label);
+
+		$this->expectExceptionMessage("This case type declares no session 'visit'.");
+		$reader->declared(definitions: $definitions, sessionKey: 'visit');
+	}//end testADeclaredSessionIsFoundByKeyAndAnUndeclaredOneIsRefused()
+
+	/**
+	 * Each declared session is described in order, as a list.
+	 *
+	 * @return void
+	 */
+	public function testDeclaredSessionsAreDescribedInOrderAsAList(): void {
+		$reader    = new SessionDefinitionReader();
+		$described = $reader->describe(
+			definitions: $reader->allOf(caseType: ['sessions' => [['key' => 'hearing'], ['key' => 'visit']]])
+		);
+
+		self::assertSame(['hearing', 'visit'], array_column($described, 'key'));
+		self::assertSame([0, 1], array_keys($described));
+	}//end testDeclaredSessionsAreDescribedInOrderAsAList()
 }//end class

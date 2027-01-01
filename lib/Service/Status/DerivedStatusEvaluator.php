@@ -123,6 +123,20 @@ class DerivedStatusEvaluator {
 			return $this->hasDocumentOfType(case: $case, documentType: (string)($condition['documentType'] ?? ''));
 		}
 
+		return $this->fieldHolds(condition: $condition, case: $case);
+	}//end holds()
+
+	/**
+	 * Whether a field condition (`fieldEquals` or `fieldPresent`) holds on this case.
+	 *
+	 * @param array<string, mixed> $condition The normalised condition.
+	 * @param array<string, mixed> $case      The case.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	private function fieldHolds(array $condition, array $case): bool {
 		$field = (string)($condition['field'] ?? '');
 		if ($field === '') {
 			return false;
@@ -130,12 +144,12 @@ class DerivedStatusEvaluator {
 
 		$value = $this->read(case: $case, path: $field);
 
-		if ($kind === 'fieldEquals') {
+		if ((string)($condition['kind'] ?? '') === 'fieldEquals') {
 			return $this->scalar(value: $value) === (string)($condition['value'] ?? '');
 		}
 
 		return $this->isPresent(value: $value);
-	}//end holds()
+	}//end fieldHolds()
 
 	/**
 	 * Whether the case carries a document of the named type.
@@ -159,26 +173,57 @@ class DerivedStatusEvaluator {
 
 		$wanted = strtolower(trim($documentType));
 		foreach (self::DOCUMENT_FIELDS as $field) {
-			$documents = ($case[$field] ?? null);
-			if (is_array($documents) === false) {
-				continue;
-			}
-
-			foreach ($documents as $document) {
-				if (is_array($document) === false) {
-					continue;
-				}
-
-				foreach (['documentType', 'type', 'documentTypeSlug'] as $key) {
-					if (strtolower(trim((string)($document[$key] ?? ''))) === $wanted) {
-						return true;
-					}
-				}
+			if ($this->listHoldsType(documents: ($case[$field] ?? null), wanted: $wanted) === true) {
+				return true;
 			}
 		}
 
 		return false;
 	}//end hasDocumentOfType()
+
+	/**
+	 * Whether one of the case's document lists holds a document of the wanted type.
+	 *
+	 * @param mixed  $documents The list as the case carries it (anything not a list holds none).
+	 * @param string $wanted    The type, lower-cased and trimmed.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	private function listHoldsType(mixed $documents, string $wanted): bool {
+		if (is_array($documents) === false) {
+			return false;
+		}
+
+		foreach ($documents as $document) {
+			if (is_array($document) === true && $this->isOfType(document: $document, wanted: $wanted) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end listHoldsType()
+
+	/**
+	 * Whether one document names the wanted type by uuid or slug.
+	 *
+	 * @param array<array-key, mixed> $document The document.
+	 * @param string                  $wanted   The type, lower-cased and trimmed.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	private function isOfType(array $document, string $wanted): bool {
+		foreach (['documentType', 'type', 'documentTypeSlug'] as $key) {
+			if (strtolower(trim((string)($document[$key] ?? ''))) === $wanted) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isOfType()
 
 	/**
 	 * Read a dotted property path off the case.

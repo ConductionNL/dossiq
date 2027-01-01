@@ -26,16 +26,17 @@ use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Term\CaseDeadlineMirror
- * @uses   \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses   \OCA\Dossiq\Service\TermKind
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
- * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
- */
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\SettledTermMarks::class)]
 class CaseDeadlineMirrorTest extends TestCase {
 
 	/**
@@ -343,7 +344,7 @@ class CaseDeadlineMirrorTest extends TestCase {
 		$this->objects->seed('case', ['id' => 'case-1', 'deadline' => '2026-10-01']);
 		$this->instance(id: 't1', fields: ['endDateCurrent' => '2026-11-12']);
 		$caseSchemaReads = 0;
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key) use (&$caseSchemaReads): string {
@@ -364,7 +365,7 @@ class CaseDeadlineMirrorTest extends TestCase {
 				};
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::never())->method('warning');
 		$mirror = new CaseDeadlineMirror(
 			settingsService: $settings,

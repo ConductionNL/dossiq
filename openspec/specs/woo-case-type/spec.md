@@ -13,6 +13,7 @@ Provides a pre-configured WOO-verzoek zaaktype template that municipalities acti
 The system MUST provide a pre-configured zaaktype template for WOO verzoeken that can be activated from a template library and customized per municipality.
 
 #### Scenario: Activate WOO zaaktype from template library
+@e2e exclude covered in part by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testTheEightStagesComeInTheStatutoryOrder, ::testTheIntakeRequiresTheRequesterAndTheSubjectAndHidesTheReceiptDate and ::testEachActivationCreatesItsOwnIndependentSet (the library loads the WOO Verzoek template with its eight statuses and intake properties, and each activation saves its own case type and statuses) (phpunit); the document, role, result and decision types and the redirect to the new case type have no test
 - **GIVEN** a Dossiq admin navigating to the case type settings at `CaseTypeAdmin.vue`
 - **WHEN** they open the template library and select "WOO Verzoek"
 - **THEN** the system MUST create a new zaaktype object in OpenRegister using the `caseType` schema
@@ -20,6 +21,7 @@ The system MUST provide a pre-configured zaaktype template for WOO verzoeken tha
 - **AND** redirect the admin to `CaseTypeDetail.vue` for the new zaaktype
 
 #### Scenario: Customize template before activation
+@e2e exclude covered in part by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testEachActivationCreatesItsOwnIndependentSet (activating the template leaves the template itself unchanged, so later activations start from the original) (phpunit); that a changed stage name or added property reaches the created case type has no test
 - **GIVEN** an admin previewing the "WOO Verzoek" template
 - **WHEN** they modify the template configuration (e.g., change a stage name, add a property)
 - **THEN** the customizations MUST be applied to the created zaaktype
@@ -67,6 +69,7 @@ The WOO zaaktype MUST define eight ordered stages reflecting the statutory WOO p
 - **AND** skipping stages (e.g., going from "Ontvangst" directly to "Besluit") MUST be blocked unless the admin has configured skip-ahead for specific stages
 
 #### Scenario: Stage-specific required actions
+@e2e exclude covered in part by tests/Unit/Service/Transitions/DocumentAssessmentGuardGoldenTest.php::testAssessedNeedsDocumentsAndNoneOutstanding (phpunit: the documentAssessment guard with require assessed refuses while documents wait for an assessment, naming "2 of 3 documents are still waiting for an assessment", and passes when none is outstanding). Not asserted: that the Beoordelen to Lakken transition carries this guard
 - **GIVEN** a WOO case in stage "Beoordelen documenten"
 - **WHEN** the case worker attempts to advance to "Lakken / Anonimiseren"
 - **THEN** the system MUST verify that all collected documents have been assessed (openbaar/deels openbaar/niet openbaar)
@@ -218,6 +221,7 @@ The system MUST support searching, collecting, and inventorying documents releva
 - **AND** this metadata MUST be included in the inventarislijst
 
 #### Scenario: Mark document collection complete
+@e2e exclude covered in part by tests/Unit/Service/Transitions/DocumentAssessmentGuardGoldenTest.php::testGatheredNeedsDocumentsOnlyAndDoesNotAskForOutstanding and ::testAssessedNeedsDocumentsAndNoneOutstanding (phpunit: the documentAssessment guard with require gathered passes with at least one document and refuses a case with none). Not asserted: the case advancing to Beoordelen documenten
 - **GIVEN** a WOO case in stage "Zoeken documenten"
 - **WHEN** the case worker marks document collection as complete
 - **THEN** the system MUST verify at least one document has been collected
@@ -256,7 +260,7 @@ Each document in a WOO case MUST be individually assessed for disclosure with ma
 - **AND** the progress MUST be visible in both the case detail and the case list overview
 
 #### Scenario: Bulk assessment for similar documents
-@e2e exclude Unchanged by woo-refusal-grounds-list; carried whole because the requirement is modified.
+@e2e exclude covered by tests/Unit/Review/DocumentAssessmentsTest.php::testABulkAssessmentGivesEverySelectedDocumentTheSameVerdict (phpunit); no assessment screen posts to the bulk route yet
 - **GIVEN** multiple documents that share the same assessment (e.g., all internal meeting notes are "Niet openbaar" under 5.2.1)
 - **WHEN** the case worker selects multiple documents and applies a bulk assessment
 - **THEN** all selected documents MUST receive the same assessment and weigeringsgrond
@@ -268,6 +272,7 @@ Documents assessed as "Deels openbaar" MUST be redacted through filinq, with a n
 
 
 #### Scenario: Send document for redaction
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testTheRulesFloorSpansAreStoredWithFilinqsAndHermiqs and ::testAPublicDocumentIsNotRedacted (phpunit)
 
 - **GIVEN** a document assessed as "Deels openbaar"
 - **WHEN** the case worker starts its redaction
@@ -282,6 +287,7 @@ Documents assessed as "Deels openbaar" MUST be redacted through filinq, with a n
 - **AND** the case worker MUST be able to accept, adjust or drop each one and add passages that were missed
 
 #### Scenario: Store anonymized version
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testTheOriginalIsPreservedBesideTheCopy and ::testACheckedListIsRedactedAndTheCopyRecorded (phpunit)
 
 - **GIVEN** the case worker checked the passages and asked for the redacted copy
 - **WHEN** filinq wrote it
@@ -304,6 +310,7 @@ Documents assessed as "Deels openbaar" MUST be redacted through filinq, with a n
 - **AND** the system MUST track progress per document and notify when each is ready for review
 
 #### Scenario: Complete redaction stage gate
+@e2e exclude covered in part by tests/Unit/Service/Transitions/DocumentAssessmentGuardGoldenTest.php::testRedactedAsksForCopiesOnly (phpunit: the documentAssessment guard with require redacted refuses while partly public documents wait for a redacted version, naming how many). Not asserted: that the Lakken to Besluit transition carries this guard
 
 - **GIVEN** a WOO case in stage "Lakken / Anonimiseren"
 - **WHEN** the case worker attempts to advance to "Besluit"
@@ -335,6 +342,7 @@ The system MUST support formal WOO decision recording with per-document disposit
 - **AND** the generated document MUST be stored as a case document
 
 #### Scenario: Include bezwaarclausule
+@e2e exclude covered by tests/Unit/Service/RemedyClauseDeclarationTest.php::testTheClauseCarriesTheDeclaredKindTermAndBody and tests/Unit/Service/RemedyTermBindingTest.php::testSendingBindsARemedyTermOfTheDeclaredLength (phpunit: the clause prints the declared bezwaar kind, term and body; sending binds a term of the declared length to the case)
 - **GIVEN** a generated WOO beschikking
 - **THEN** the document MUST include a standard bezwaarclausule informing the verzoeker of their right to object within 6 weeks
 - **AND** the bezwaar deadline MUST be calculated and stored on the case for tracking
@@ -356,6 +364,7 @@ The system MUST support formal WOO decision recording with per-document disposit
 The system MUST support publication of WOO documents to a publicly accessible reading room.
 
 #### Scenario: Prepare publication package
+@e2e exclude covered in part by tests/Unit/Service/WooPublicationServiceTest.php::testMixedAssessmentSetDisclosesOnlySafeDocuments (phpunit: of openbaar, niet-openbaar, redacted deels-openbaar and unredacted deels-openbaar documents only the openbaar one and the redacted copy are disclosed). Not asserted: the beschikking and the inventarislijst in the package
 - **GIVEN** a completed WOO case with an approved decision
 - **WHEN** the case worker triggers "Publicatie voorbereiden"
 - **THEN** the system MUST assemble a publication package containing:
@@ -403,6 +412,7 @@ so it shows among the case's terms; the case detail has no separate bezwaar
 deadline field (amended 22 Dec 2026 to the shipped product).
 
 #### Scenario: Register incoming bezwaar
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testAnObjectionOpensItsOwnCase (phpunit: lodging an objection with its received date, channel and grounds opens a linked bezwaar case that carries the contesting party and that start date)
 - **GIVEN** a WOO case in the bezwaar period
 - **WHEN** an objection is received from the verzoeker
 - **THEN** the case worker MUST be able to register the bezwaar with: ontvangstdatum, bezwaargronden (text), and the objecting party's details
@@ -478,6 +488,7 @@ When filinq refuses to anonymise a document because no entity detector is live, 
 The Woo request's screens MUST say where the case is in words and dates the reader reads. The delivered-sets list MUST show its dates in the reader's locale and its states as words. A status after the decision MUST NOT carry the role of the handling steps, so the what-now card does not send the case back to handling. The Dutch catalogue MUST mark an optional field with one wording, the library's "(niet verplicht)".
 
 #### Scenario: The delivered sets read as dates and words
+@e2e exclude covered in part by tests/vitest/manifestWooDeliveredSets.spec.js (vitest: the delivered-sets list formats the delivery and withdrawal dates as date-times and labels every state of the schema with a translated word). Not asserted: the Dutch wording "Aangeleverd en vastgelegd" itself
 
 - **GIVEN** a published Woo request with one delivered set
 - **WHEN** a Dutch reader opens the Aangeleverde sets section
@@ -551,6 +562,7 @@ audit trail, and the case page SHALL show the plan and its history.
 - **THEN** the search SHALL be refused with 409 and the plan sentence
 
 #### Scenario: The plan is held with the request
+
 - **GIVEN** a handler records a plan with custodians "Wethouder Ruimte" and "Afdeling Vergunningen", systems files and sharepoint, period 2025-01-01 to 2025-12-31, and terms "Stationsweg"
 - **WHEN** the case is read afterwards
 - **THEN** the plan SHALL be on the case with those values, `recordedBy` and `recordedAt`
@@ -625,12 +637,14 @@ GET `/api/cases/{id}/woo/plan` SHALL answer `templateSchema`, the schema id the 
 under.
 
 #### Scenario: Start from the last request
+
 - **GIVEN** a closed Woo case with custodians A and B, systems files and sharepoint, and terms "Stationsweg"
 - **WHEN** a handler starts a new Woo case from it
 - **THEN** the new case's draft plan SHALL carry A, B, both systems and the terms, with no period
 - **AND** `copiedFrom` SHALL name the closed case
 
 #### Scenario: Start from a named template
+@e2e exclude covered in part by tests/Unit/Disclosure/DisclosureSearchPlansTest.php::testANewRequestStartsFromANamedTemplate (phpunit: the draft carries the template's custodian, system and terms without a period and copiedFrom names the template). Not asserted: the handler giving the period in the dialog and recording the plan
 - **GIVEN** a record template "Ruimtelijke verzoeken" with custodian "Wethouder Ruimte", system files and terms "Stationsweg"
 - **WHEN** a handler picks it in the search plan dialog of a new Woo case, gives the period and records the plan
 - **THEN** the plan SHALL carry the custodian, the system and the terms with the handler's period
@@ -735,6 +749,7 @@ a reload and without any API call outside the page.
 - **AND** no step SHALL have needed a call the page does not make
 
 #### Scenario: Outstanding documents block the decision
+
 - **GIVEN** a Woo case with one document outstanding
 - **WHEN** the handler opens the `Woo decision` dialog
 - **THEN** the submit button SHALL be disabled and the dialog SHALL name the outstanding document

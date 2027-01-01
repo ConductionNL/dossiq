@@ -25,16 +25,17 @@ use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The redistribution's write: what reaches the assignee writer, the batch id,
  * the rehearsal and the failures.
- *
- * @covers \OCA\Dossiq\BulkAction\ReassignCasesAction
- * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
+#[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
+#[CoversClass(\OCA\Dossiq\BulkAction\ReassignCasesAction::class)]
 class ReassignCasesActionTest extends TestCase {
 
 	/**
@@ -43,7 +44,7 @@ class ReassignCasesActionTest extends TestCase {
 	 * @return IL10N The double.
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return $l10n;
@@ -85,15 +86,15 @@ class ReassignCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testACommittedReassignmentReachesTheWriter(): void {
-		$actor = $this->createMock(originalClassName: IUser::class);
+		$actor = $this->createMock(IUser::class);
 		$actor->method('getUID')->willReturn('coordinator');
 		$case = ['assignee' => 'handler-1', 'title' => 'Permit'];
 
-		$writer = $this->createMock(originalClassName: CaseAssigneeWriter::class);
+		$writer = $this->createMock(CaseAssigneeWriter::class);
 		$writer->expects($this->never())->method('newBatchId');
 		$writer->expects($this->once())
 			->method('reassignOne')
-			->with('case-1', ['id' => 'case-1'] + $case, 'handler-2', 'coordinator', 'batch-7')
+			->with('case-1', ['id' => 'case-1'] + $case, ['toUser' => 'handler-2', 'actorId' => 'coordinator', 'batchId' => 'batch-7'])
 			->willReturn(true);
 
 		$result = $this->applyTo($writer, $case, ['toUser' => ' handler-2 ', 'reason' => 'r', 'batchId' => 'batch-7'], true, $actor);
@@ -108,11 +109,11 @@ class ReassignCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingBatchIdIsMintedAndAMissingActorIsEmpty(): void {
-		$writer = $this->createMock(originalClassName: CaseAssigneeWriter::class);
+		$writer = $this->createMock(CaseAssigneeWriter::class);
 		$writer->expects($this->once())->method('newBatchId')->willReturn('batch-new');
 		$writer->expects($this->once())
 			->method('reassignOne')
-			->with('case-1', ['id' => 'case-1'], 'handler-2', '', 'batch-new')
+			->with('case-1', ['id' => 'case-1'], ['toUser' => 'handler-2', 'actorId' => '', 'batchId' => 'batch-new'])
 			->willReturn(true);
 
 		$result = $this->applyTo($writer, [], ['toUser' => 'handler-2', 'reason' => 'r']);
@@ -126,7 +127,7 @@ class ReassignCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testARehearsalWritesNothing(): void {
-		$writer = $this->createMock(originalClassName: CaseAssigneeWriter::class);
+		$writer = $this->createMock(CaseAssigneeWriter::class);
 		$writer->expects($this->never())->method('reassignOne');
 		$writer->expects($this->never())->method('newBatchId');
 
@@ -142,14 +143,14 @@ class ReassignCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testWriterFailuresAreFailed(): void {
-		$writer = $this->createMock(originalClassName: CaseAssigneeWriter::class);
+		$writer = $this->createMock(CaseAssigneeWriter::class);
 		$writer->method('reassignOne')->willThrowException(new RuntimeException('user does not exist'));
 
 		$result = $this->applyTo($writer, [], ['toUser' => 'ghost', 'reason' => 'r', 'batchId' => 'b']);
 		$this->assertSame(expected: BulkJobMember::OUTCOME_FAILED, actual: $result->getOutcome());
 		$this->assertSame(expected: 'user does not exist', actual: $result->getReason());
 
-		$writer = $this->createMock(originalClassName: CaseAssigneeWriter::class);
+		$writer = $this->createMock(CaseAssigneeWriter::class);
 		$writer->method('reassignOne')->willReturn(false);
 
 		$result = $this->applyTo($writer, [], ['toUser' => 'handler-2', 'reason' => 'r', 'batchId' => 'b']);
@@ -162,7 +163,7 @@ class ReassignCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutAnIdIsSkipped(): void {
-		$writer = $this->createMock(originalClassName: CaseAssigneeWriter::class);
+		$writer = $this->createMock(CaseAssigneeWriter::class);
 		$writer->expects($this->never())->method('reassignOne');
 
 		$result = $this->applyTo($writer, ['assignee' => 'handler-2'], ['toUser' => 'handler-2', 'reason' => 'r'], true, null, '');
@@ -178,7 +179,7 @@ class ReassignCasesActionTest extends TestCase {
 	 */
 	public function testAReassignmentNeedsAReceiver(): void {
 		$action = new ReassignCasesAction(
-			writer: $this->createMock(originalClassName: CaseAssigneeWriter::class),
+			writer: $this->createMock(CaseAssigneeWriter::class),
 			l10n: $this->l10n()
 		);
 

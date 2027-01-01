@@ -68,7 +68,7 @@ class MoveDocumentsIntoCaseFoldersTest extends TestCase {
 				return $this->records;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ([
@@ -76,10 +76,10 @@ class MoveDocumentsIntoCaseFoldersTest extends TestCase {
 				'dossier_informatieobject_schema' => 'informatieobject',
 			][$key] ?? $default)
 		);
-		$this->store = $this->createMock(originalClassName: DocumentRecordStore::class);
-		$this->projection = $this->createMock(originalClassName: DocumentProjectionService::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->store = $this->createMock(DocumentRecordStore::class);
+		$this->projection = $this->createMock(DocumentProjectionService::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->step = new MoveDocumentsIntoCaseFolders(
 			settingsService: $settings,
 			store: $this->store,
@@ -97,7 +97,7 @@ class MoveDocumentsIntoCaseFoldersTest extends TestCase {
 	 * @return Folder&MockObject The folder.
 	 */
 	private function folder(bool $holdsFile): Folder&MockObject {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('nodeExists')->willReturn($holdsFile);
 		return $folder;
 	}//end folder()
@@ -134,7 +134,7 @@ class MoveDocumentsIntoCaseFoldersTest extends TestCase {
 		);
 		$this->appConfig->expects($this->once())->method('setValueString')
 			->with(Application::APP_ID, MoveDocumentsIntoCaseFolders::DONE_KEY, MoveDocumentsIntoCaseFolders::DONE_VERSION);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains(string: 'moved 2 file(s)'));
 
 		$this->step->run(output: $output);
@@ -157,7 +157,7 @@ class MoveDocumentsIntoCaseFoldersTest extends TestCase {
 		$this->projection->expects($this->never())->method('homeDocument');
 		$this->logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'rec-9'));
 
-		$this->step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step->run(output: $this->createMock(IOutput::class));
 	}//end testARecordJoinedToNoCaseIsNamedAndLeftAlone()
 
 	/**
@@ -181,7 +181,7 @@ class MoveDocumentsIntoCaseFoldersTest extends TestCase {
 			}
 		);
 		$this->logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'storage gone'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains(string: 'moved 1 file(s)'));
 
 		$this->step->run(output: $output);
@@ -196,7 +196,7 @@ class MoveDocumentsIntoCaseFoldersTest extends TestCase {
 		$this->projection->expects($this->never())->method('folderOf');
 		$this->appConfig->expects($this->never())->method('setValueString');
 
-		$this->step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step->run(output: $this->createMock(IOutput::class));
 		$this->addToAssertionCount(count: 1);
 	}//end testASecondRunMovesNothing()
 
@@ -211,7 +211,7 @@ class MoveDocumentsIntoCaseFoldersTest extends TestCase {
 		$this->appConfig->expects($this->once())->method('setValueString')
 			->with(Application::APP_ID, MoveDocumentsIntoCaseFolders::DONE_KEY, MoveDocumentsIntoCaseFolders::DONE_VERSION);
 
-		$this->step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step->run(output: $this->createMock(IOutput::class));
 	}//end testAFirstVersionRunRunsAgain()
 
 	/**
@@ -223,7 +223,7 @@ class MoveDocumentsIntoCaseFoldersTest extends TestCase {
 		$this->projection->expects($this->never())->method('folderOf');
 		$this->projection->expects($this->never())->method('homeDocument');
 
-		$this->step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step->run(output: $this->createMock(IOutput::class));
 		$this->addToAssertionCount(count: 1);
 	}//end testARecordWithoutAFileIsSkippedWithoutALookup()
 
@@ -241,7 +241,7 @@ class MoveDocumentsIntoCaseFoldersTest extends TestCase {
 		$this->projection->expects($this->once())->method('homeDocument')
 			->with('rec-set', 'case-set')->willReturn(true);
 
-		$this->step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step->run(output: $this->createMock(IOutput::class));
 	}//end testARecordWithAnAttachedFileButNoFileIdMoves()
 
 	/**
@@ -255,7 +255,7 @@ class MoveDocumentsIntoCaseFoldersTest extends TestCase {
 		$this->appConfig->expects($this->once())->method('setValueString')
 			->with(Application::APP_ID, MoveDocumentsIntoCaseFolders::DONE_KEY, MoveDocumentsIntoCaseFolders::DONE_VERSION);
 
-		$this->step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step->run(output: $this->createMock(IOutput::class));
 	}//end testASecondVersionRunRunsAgain()
 	/**
 	 * @return void
@@ -276,7 +276,7 @@ class MoveDocumentsIntoCaseFoldersTest extends TestCase {
 		$this->projection->method('folderOf')->willReturn($this->folder(holdsFile: true));
 		$this->store->method('joinsFor')->willReturn([['case' => 'case-1', 'registrationDate' => '2026-01-01T00:00:00Z']]);
 		$this->projection->expects($this->once())->method('homeDocument')->with('rec-1', 'case-1')->willReturn(false);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with($this->stringContains(string: 'moved 0 file(s) into their case, left 1 already home'));
 
@@ -287,13 +287,13 @@ class MoveDocumentsIntoCaseFoldersTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheDossierSchemasNothingMovesAndNothingIsMarkedDone(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturn('');
 		$this->appConfig->method('getValueString')->willReturn('');
 		$this->appConfig->expects($this->never())->method('setValueString');
 		$this->projection->expects($this->never())->method('homeDocument');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('Dossiq documents: dossier schemas not configured; documents stay where they are.');
 

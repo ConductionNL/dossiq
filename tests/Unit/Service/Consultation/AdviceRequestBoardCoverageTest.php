@@ -39,6 +39,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(AdviceRequestBoard::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Consultation\AdviceBodyTallies::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Consultation\AdviceInboxRows::class)]
 class AdviceRequestBoardCoverageTest extends TestCase {
 
 	/**

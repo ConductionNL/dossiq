@@ -46,40 +46,41 @@ use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for CaseRebindService.
  *
- * @covers \OCA\Dossiq\Service\CaseRebindService
- *
- * @uses \OCA\Dossiq\Service\Cases\CaseRebindGate
- * @uses \OCA\Dossiq\Service\Cases\CaseRebindImpact
- * @uses \OCA\Dossiq\Service\Cases\RebindMove
- * @uses \OCA\Dossiq\Service\Cases\RebindValueConverter
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Cases\CaseAnswerReader
- * @uses \OCA\Dossiq\Service\CaseTypeResolver
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\CaseTypeSlugResolver
- * @uses \OCA\Dossiq\Service\CaseType\EngineRunMigration
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Term\TermRearm
- * @uses \OCA\Dossiq\Service\Cases\CaseRebindTerms
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Transitions\StatusPublicLabels
- * @uses \OCA\Dossiq\Service\CaseType\RowOrigins
- * @uses \OCA\Dossiq\Service\Cases\RebindAnswer
- * @uses \OCA\Dossiq\Service\Cases\RebindChoice
- * @uses \OCA\Dossiq\Service\Cases\RebindImpactRows
- * @uses \OCA\Dossiq\Service\Cases\RebindImpactRun
- * @uses \OCA\Dossiq\Service\Cases\RebindLanding
- * @uses \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords
- * @uses \OCA\Dossiq\Service\Support\CaseRecordAccess
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseRebindService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseRebindGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseRebindImpact::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindValueConverter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseAnswerReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\EngineRunMigration::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermRearm::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseRebindTerms::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusPublicLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\RowOrigins::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindChoice::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindImpactRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindImpactRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindLanding::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseRecordAccess::class)]
 class CaseRebindServiceTest extends TestCase {
 
 	use BuildsRebindConverter;
@@ -498,13 +499,15 @@ class CaseRebindServiceTest extends TestCase {
 	public function testAMissingRequiredPropertyRefusesTheRebind(): void {
 		try {
 			$this->service()->rebind(
-				caseId: 'case-1',
-				targetCaseTypeId: 'ct-omg',
-				targetStatusId: 'omg-toetsing',
-				reason: 'Verkeerd ingeboekt',
-				properties: ['bouwjaar' => '1974'],
-				actorUid: 'coordinator',
-				confirmDropped: ['boomsoort'],
+				request: [
+					'caseId' => 'case-1',
+					'targetCaseTypeId' => 'ct-omg',
+					'targetStatusId' => 'omg-toetsing',
+					'reason' => 'Verkeerd ingeboekt',
+					'properties' => ['bouwjaar' => '1974'],
+					'actorUid' => 'coordinator',
+					'confirmDropped' => ['boomsoort'],
+				]
 			);
 			self::fail('A rebind missing a required property must be refused.');
 		} catch (RefusedException $e) {
@@ -531,13 +534,15 @@ class CaseRebindServiceTest extends TestCase {
 
 		try {
 			$service->rebind(
-				caseId: 'case-1',
-				targetCaseTypeId: 'ct-omg',
-				targetStatusId: 'omg-behandeling',
-				reason: 'Verkeerd ingeboekt',
-				properties: [],
-				actorUid: 'coordinator',
-				confirmDropped: ['boomsoort'],
+				request: [
+					'caseId' => 'case-1',
+					'targetCaseTypeId' => 'ct-omg',
+					'targetStatusId' => 'omg-behandeling',
+					'reason' => 'Verkeerd ingeboekt',
+					'properties' => [],
+					'actorUid' => 'coordinator',
+					'confirmDropped' => ['boomsoort'],
+				]
 			);
 			self::fail('An engine refusal must stop the rebind.');
 		} catch (RefusedException $e) {
@@ -565,12 +570,14 @@ class CaseRebindServiceTest extends TestCase {
 
 		try {
 			$service->rebind(
-				caseId: 'case-1',
-				targetCaseTypeId: 'ct-omg',
-				targetStatusId: 'omg-behandeling',
-				reason: 'Verkeerd ingeboekt',
-				properties: [],
-				actorUid: 'handler',
+				request: [
+					'caseId' => 'case-1',
+					'targetCaseTypeId' => 'ct-omg',
+					'targetStatusId' => 'omg-behandeling',
+					'reason' => 'Verkeerd ingeboekt',
+					'properties' => [],
+					'actorUid' => 'handler',
+				]
 			);
 			self::fail('A handler outside the coordinators must be refused.');
 		} catch (RefusedException $e) {
@@ -600,12 +607,14 @@ class CaseRebindServiceTest extends TestCase {
 		$this->expectExceptionMessage('rebind_target_is_a_draft');
 
 		$this->service()->rebind(
-			caseId: 'case-1',
-			targetCaseTypeId: 'ct-draft',
-			targetStatusId: 'omg-behandeling',
-			reason: 'Verkeerd ingeboekt',
-			properties: [],
-			actorUid: 'coordinator',
+			request: [
+				'caseId' => 'case-1',
+				'targetCaseTypeId' => 'ct-draft',
+				'targetStatusId' => 'omg-behandeling',
+				'reason' => 'Verkeerd ingeboekt',
+				'properties' => [],
+				'actorUid' => 'coordinator',
+			]
 		);
 	}//end testADraftTargetIsRefused()
 
@@ -623,12 +632,14 @@ class CaseRebindServiceTest extends TestCase {
 		$this->expectExceptionMessage('rebind_status_is_not_the_targets');
 
 		$this->service()->rebind(
-			caseId: 'case-1',
-			targetCaseTypeId: 'ct-omg',
-			targetStatusId: 'kap-behandeling',
-			reason: 'Verkeerd ingeboekt',
-			properties: [],
-			actorUid: 'coordinator',
+			request: [
+				'caseId' => 'case-1',
+				'targetCaseTypeId' => 'ct-omg',
+				'targetStatusId' => 'kap-behandeling',
+				'reason' => 'Verkeerd ingeboekt',
+				'properties' => [],
+				'actorUid' => 'coordinator',
+			]
 		);
 	}//end testAStatusOfAnotherCaseTypeIsRefused()
 
@@ -642,12 +653,14 @@ class CaseRebindServiceTest extends TestCase {
 		$this->expectExceptionMessage('rebind_needs_a_reason');
 
 		$this->service()->rebind(
-			caseId: 'case-1',
-			targetCaseTypeId: 'ct-omg',
-			targetStatusId: 'omg-behandeling',
-			reason: '   ',
-			properties: [],
-			actorUid: 'coordinator',
+			request: [
+				'caseId' => 'case-1',
+				'targetCaseTypeId' => 'ct-omg',
+				'targetStatusId' => 'omg-behandeling',
+				'reason' => '   ',
+				'properties' => [],
+				'actorUid' => 'coordinator',
+			]
 		);
 	}//end testARebindWithoutAReasonIsRefused()
 
@@ -663,13 +676,15 @@ class CaseRebindServiceTest extends TestCase {
 	 */
 	public function testTheHappyPathMovesTheBlueprintAndKeepsTheNumber(): void {
 		$result = $this->service()->rebind(
-			caseId: 'case-1',
-			targetCaseTypeId: 'ct-omg',
-			targetStatusId: 'omg-toetsing',
-			reason: 'Verkeerd ingeboekt bij intake',
-			properties: ['bouwjaar' => '1974', 'oppervlakte' => 120],
-			actorUid: 'coordinator',
-			confirmDropped: ['boomsoort'],
+			request: [
+				'caseId' => 'case-1',
+				'targetCaseTypeId' => 'ct-omg',
+				'targetStatusId' => 'omg-toetsing',
+				'reason' => 'Verkeerd ingeboekt bij intake',
+				'properties' => ['bouwjaar' => '1974', 'oppervlakte' => 120],
+				'actorUid' => 'coordinator',
+				'confirmDropped' => ['boomsoort'],
+			]
 		);
 
 		self::assertTrue($result['rebound']);
@@ -753,12 +768,14 @@ class CaseRebindServiceTest extends TestCase {
 	public function testAnUnconfirmedDropIsRefusedWithNothingWritten(): void {
 		try {
 			$this->service()->rebind(
-				caseId: 'case-1',
-				targetCaseTypeId: 'ct-omg',
-				targetStatusId: 'omg-behandeling',
-				reason: 'Verkeerd ingeboekt',
-				properties: [],
-				actorUid: 'coordinator',
+				request: [
+					'caseId' => 'case-1',
+					'targetCaseTypeId' => 'ct-omg',
+					'targetStatusId' => 'omg-behandeling',
+					'reason' => 'Verkeerd ingeboekt',
+					'properties' => [],
+					'actorUid' => 'coordinator',
+				]
 			);
 			self::fail('A rebind that drops an unconfirmed answer must be refused.');
 		} catch (RefusedException $e) {
@@ -776,13 +793,15 @@ class CaseRebindServiceTest extends TestCase {
 	 */
 	public function testARemappedAnswerIsWrittenOntoTheChosenField(): void {
 		$result = $this->service()->rebind(
-			caseId: 'case-1',
-			targetCaseTypeId: 'ct-omg',
-			targetStatusId: 'omg-behandeling',
-			reason: 'Verkeerd ingeboekt',
-			properties: [],
-			actorUid: 'coordinator',
-			remap: ['boomsoort' => 'soort'],
+			request: [
+				'caseId' => 'case-1',
+				'targetCaseTypeId' => 'ct-omg',
+				'targetStatusId' => 'omg-behandeling',
+				'reason' => 'Verkeerd ingeboekt',
+				'properties' => [],
+				'actorUid' => 'coordinator',
+				'remap' => ['boomsoort' => 'soort'],
+			]
 		);
 
 		self::assertSame([], $result['properties']['dropped']);

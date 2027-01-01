@@ -29,11 +29,11 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Notification\CaseNoticeLog
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- */
+#[CoversClass(\OCA\Dossiq\Service\Notification\CaseNoticeLog::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class CaseNoticeLogTest extends TestCase {
 
 	/**
@@ -42,7 +42,7 @@ class CaseNoticeLogTest extends TestCase {
 	 * @return void
 	 */
 	public function testARecordCarriesTheResultAndOnlyThePresentOptionalFields(): void {
-		$log = new CaseNoticeLog(writer: null, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$log = new CaseNoticeLog(writer: null, logger: $this->createMock(LoggerInterface::class));
 		$result = [
 			'moment' => 'extension',
 			'template' => 'extension',
@@ -172,7 +172,7 @@ class CaseNoticeLogTest extends TestCase {
 	 */
 	public function testANoticeIsAppendedToTheStoredList(): void {
 		$store = $this->objectService(found: ['id' => 'case-1', 'outboundCommunications' => [['moment' => 'received']]]);
-		$writer = $this->createMock(originalClassName: CaseFieldWriter::class);
+		$writer = $this->createMock(CaseFieldWriter::class);
 		$writer->expects($this->once())->method('write')->with(
 			$store,
 			'dossiq',
@@ -180,7 +180,7 @@ class CaseNoticeLogTest extends TestCase {
 			['id' => 'case-1'],
 			['outboundCommunications' => [['moment' => 'received'], ['moment' => 'extension']]]
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
 		(new CaseNoticeLog(writer: $writer, logger: $logger))->append(location: [$store, 'dossiq', 'case', 'case-1'], record: ['moment' => 'extension']);
@@ -199,7 +199,7 @@ class CaseNoticeLogTest extends TestCase {
 	public function testAMissingOrMalformedListStartsFresh(): void {
 		foreach ([['id' => 'case-1'], ['id' => 'case-1', 'outboundCommunications' => 'garbage'], new DoesNotExistException('gone')] as $found) {
 			$store = $this->objectService(found: $found, runsAsSystem: false);
-			$writer = $this->createMock(originalClassName: CaseFieldWriter::class);
+			$writer = $this->createMock(CaseFieldWriter::class);
 			$writer->expects($this->once())->method('write')->with(
 				$store,
 				'dossiq',
@@ -208,7 +208,7 @@ class CaseNoticeLogTest extends TestCase {
 				['outboundCommunications' => [['moment' => 'extension']]]
 			);
 
-			(new CaseNoticeLog(writer: $writer, logger: $this->createMock(originalClassName: LoggerInterface::class)))
+			(new CaseNoticeLog(writer: $writer, logger: $this->createMock(LoggerInterface::class)))
 				->append(location: [$store, 'dossiq', 'case', 'case-1'], record: ['moment' => 'extension']);
 		}
 	}//end testAMissingOrMalformedListStartsFresh()
@@ -220,9 +220,9 @@ class CaseNoticeLogTest extends TestCase {
 	 */
 	public function testAFailingWriteIsLoggedNotThrown(): void {
 		$store = $this->objectService(found: ['id' => 'case-1']);
-		$writer = $this->createMock(originalClassName: CaseFieldWriter::class);
+		$writer = $this->createMock(CaseFieldWriter::class);
 		$writer->method('write')->willThrowException(new RuntimeException('locked'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq requester notice: case {case} could not record the notice',
 			['case' => 'case-1', 'reason' => 'locked']
@@ -238,9 +238,9 @@ class CaseNoticeLogTest extends TestCase {
 	 */
 	public function testAFailingReadWritesNothing(): void {
 		$store = $this->objectService(found: new RuntimeException('db down'));
-		$writer = $this->createMock(originalClassName: CaseFieldWriter::class);
+		$writer = $this->createMock(CaseFieldWriter::class);
 		$writer->expects($this->never())->method('write');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq requester notice: case {case} could not record the notice',
 			['case' => 'case-1', 'reason' => 'db down']
@@ -255,7 +255,7 @@ class CaseNoticeLogTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryPresentOptionalFieldIsCarried(): void {
-		$log = new CaseNoticeLog(writer: null, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$log = new CaseNoticeLog(writer: null, logger: $this->createMock(LoggerInterface::class));
 		$result = [
 			'moment' => 'decision',
 			'template' => 't-1',

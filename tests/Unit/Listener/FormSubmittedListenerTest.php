@@ -23,6 +23,8 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\FormSubmittedListener;
 use OCA\Dossiq\Service\FormsIntakeService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -30,9 +32,8 @@ use Psr\Log\LoggerInterface;
 /**
  * A Forms submission opens a case for its form, with its answers read by the
  * submission id the event names, keyed by question text.
- *
- * @covers \OCA\Dossiq\Listener\FormSubmittedListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\FormSubmittedListener::class)]
 class FormSubmittedListenerTest extends TestCase {
 
 	/**
@@ -50,7 +51,7 @@ class FormSubmittedListenerTest extends TestCase {
 		];
 		$texts = [1 => 'Name', 2 => 'Choices'];
 
-		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
+		$intake = $this->createMock(FormsIntakeService::class);
 		$intake->expects($this->once())->method('caseFor')->with(
 			'abc123',
 			['Name' => 'Ada', 'Choices' => ['a', 'b'], '9' => 'gone']
@@ -66,14 +67,14 @@ class FormSubmittedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testFormsAbsentOpensTheCaseWithoutAnswers(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn(false);
 		$container->expects($this->never())->method('get');
 
-		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
+		$intake = $this->createMock(FormsIntakeService::class);
 		$intake->expects($this->once())->method('caseFor')->with('h-1', []);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		(new FormSubmittedListener(intake: $intake, container: $container, logger: $logger))
@@ -88,7 +89,7 @@ class FormSubmittedListenerTest extends TestCase {
 	public function testASubmissionNotFoundGivesNoAnswers(): void {
 		$container = $this->container(answers: new \RuntimeException('Did expect one result but found none'), texts: [], expect: 7);
 
-		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
+		$intake = $this->createMock(FormsIntakeService::class);
 		$intake->expects($this->once())->method('caseFor')->with('h-2', []);
 
 		$this->listener(intake: $intake, container: $container)
@@ -101,10 +102,10 @@ class FormSubmittedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSubmissionIdReadsNothing(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
-		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
+		$intake = $this->createMock(FormsIntakeService::class);
 		$intake->expects($this->once())->method('caseFor')->with('h-3', []);
 
 		$this->listener(intake: $intake, container: $container)
@@ -130,12 +131,11 @@ class FormSubmittedListenerTest extends TestCase {
 	 *
 	 * @param Event $event The event.
 	 *
-	 * @dataProvider nothing
-	 *
 	 * @return void
 	 */
+	#[DataProvider('nothing')]
 	public function testNoHashOpensNothing(Event $event): void {
-		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
+		$intake = $this->createMock(FormsIntakeService::class);
 		$intake->expects($this->never())->method('caseFor');
 
 		$this->listener(intake: $intake)->handle($event);
@@ -152,8 +152,8 @@ class FormSubmittedListenerTest extends TestCase {
 	private function listener(FormsIntakeService $intake, ?ContainerInterface $container = null): FormSubmittedListener {
 		return new FormSubmittedListener(
 			intake: $intake,
-			container: ($container ?? $this->createMock(originalClassName: ContainerInterface::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			container: ($container ?? $this->createMock(ContainerInterface::class)),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end listener()
 
@@ -222,7 +222,7 @@ class FormSubmittedListenerTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn(true);
 		$container->method('get')->willReturnMap(
 			[

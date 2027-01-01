@@ -26,19 +26,21 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseActsController;
 use OCA\Dossiq\Controller\CaseArchiveController;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * Every case-act route reaches a public method of its controller, and every public method is routed.
- *
- * @covers \OCA\Dossiq\Controller\CaseArchiveController
- * @covers \OCA\Dossiq\Controller\CaseActsController
- * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
+#[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseArchiveController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseActsController::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class CaseArchiveControllerTest extends TestCase {
 
 	/**
@@ -100,7 +102,7 @@ class CaseArchiveControllerTest extends TestCase {
 		sort($acts);
 		$this->assertSame(expected: $acts, actual: $this->routable(class: CaseActsController::class));
 		$this->assertLessThanOrEqual(
-			expected: 9,
+			9,
 			actual: count($acts),
 			message: 'nine routed methods and the constructor are the ten phpmd allows without a suppression'
 		);

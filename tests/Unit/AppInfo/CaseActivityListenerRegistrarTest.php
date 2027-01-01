@@ -30,14 +30,15 @@ use OCA\Dossiq\Listener\CaseCreationActivityStampListener;
 use OCA\Dossiq\Listener\CaseLastActivityListener;
 use OCA\Dossiq\Listener\TransferredCaseActListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the case activity listener registrar.
- *
- * @covers \OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar::class)]
 class CaseActivityListenerRegistrarTest extends TestCase {
 
 	/**
@@ -48,7 +49,7 @@ class CaseActivityListenerRegistrarTest extends TestCase {
 	 */
 	public function testTheListenerHearsEveryKindOfWork(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[$event][] = $listener;

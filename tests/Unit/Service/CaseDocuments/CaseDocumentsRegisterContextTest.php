@@ -31,24 +31,26 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\CaseDocuments\DossierRecords;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every one of these services reads the register the same way.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @covers \OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle
- * @covers \OCA\Dossiq\Service\CaseDocuments\DossierRecords
- * @uses \OCA\Dossiq\Service\DocumentUpload
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DossierRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\DocumentUpload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 class CaseDocumentsRegisterContextTest extends TestCase {
 	/**
 	 * Each service with the name of its private register reading.
@@ -69,10 +71,9 @@ class CaseDocumentsRegisterContextTest extends TestCase {
 	 * @param class-string $class   The service.
 	 * @param string       $context Its register reading.
 	 *
-	 * @dataProvider services
-	 *
 	 * @return void
 	 */
+	#[DataProvider('services')]
 	public function testContextIsTheObjectServiceAndTheRegister(string $class, string $context): void {
 		$service = new stdClass();
 		$subject = $this->build(class: $class, settings: $this->settings(service: $service, config: ['register' => 'dossiq']));
@@ -86,12 +87,11 @@ class CaseDocumentsRegisterContextTest extends TestCase {
 	 * @param class-string $class   The service.
 	 * @param string       $context Its register reading.
 	 *
-	 * @dataProvider services
-	 *
 	 * @return void
 	 */
+	#[DataProvider('services')]
 	public function testContextRefusesWithoutOpenRegister(string $class, string $context): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->expects(self::never())->method('getConfigValue');
 		$subject = $this->build(class: $class, settings: $settings);
@@ -107,10 +107,9 @@ class CaseDocumentsRegisterContextTest extends TestCase {
 	 * @param class-string $class   The service.
 	 * @param string       $context Its register reading.
 	 *
-	 * @dataProvider services
-	 *
 	 * @return void
 	 */
+	#[DataProvider('services')]
 	public function testContextRefusesWithoutARegister(string $class, string $context): void {
 		$subject = $this->build(class: $class, settings: $this->settings(service: new stdClass(), config: []));
 
@@ -128,7 +127,7 @@ class CaseDocumentsRegisterContextTest extends TestCase {
 	 * @return SettingsService The settings double.
 	 */
 	private function settings(?object $service, array $config): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($service);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
@@ -173,7 +172,7 @@ class CaseDocumentsRegisterContextTest extends TestCase {
 			return $settings;
 		}
 
-		return $this->createMock(originalClassName: $type);
+		return $this->createMock($type);
 	}//end argument()
 
 	/**

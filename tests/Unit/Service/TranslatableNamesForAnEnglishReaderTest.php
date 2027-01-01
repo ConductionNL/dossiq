@@ -44,26 +44,28 @@ use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the reader's language on translatable type names.
  *
- * @covers \OCA\Dossiq\Service\Support\TranslatedText
- * @covers \OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer
- * @uses \OCA\Dossiq\Service\ProcessMining\DwellWindow
- * @uses \OCA\Dossiq\Service\ProcessMining\CaseDwell
- * @uses \OCA\Dossiq\Service\ProcessMining\StatusVisit
- * @covers \OCA\Dossiq\Service\ProcessMining\TransitionMatrixBuilder
- * @covers \OCA\Dossiq\Service\Intake\RequestCatalogue
- * @covers \OCA\Dossiq\Service\Transitions\CaseStatusStore
- * @covers \OCA\Dossiq\Service\Transitions\TransitionPreconditions
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Transitions\StatusTypeLookup
- * @uses \OCA\Dossiq\Service\Ai\CaseTypeAiFeatures
- * @uses \OCA\Dossiq\Service\ProcessMining\StatusLabels
- * @uses \OCA\Dossiq\Service\Transitions\TransitionDestination
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\DwellWindow::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\CaseDwell::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\StatusVisit::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\TransitionMatrixBuilder::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCatalogue::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionPreconditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusTypeLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\CaseTypeAiFeatures::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\StatusLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionDestination::class)]
 class TranslatableNamesForAnEnglishReaderTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

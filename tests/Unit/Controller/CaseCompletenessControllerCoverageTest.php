@@ -31,14 +31,13 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\CaseCompletenessController
- */
+#[CoversClass(\OCA\Dossiq\Controller\CaseCompletenessController::class)]
 class CaseCompletenessControllerCoverageTest extends TestCase {
 
 	/**
@@ -68,14 +67,14 @@ class CaseCompletenessControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->completeness = $this->createMock(originalClassName: CaseCompletenessInterface::class);
-		$this->logger       = $this->createMock(originalClassName: LoggerInterface::class);
-		$session            = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
-		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$this->completeness = $this->createMock(CaseCompletenessInterface::class);
+		$this->logger       = $this->createMock(LoggerInterface::class);
+		$session            = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$access = $this->createMock(CaseAccessQuestionInterface::class);
 		$access->method('allowsRead')->willReturn(true);
 		$this->controller = new CaseCompletenessController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			caseAccess: $access,
 			completeness: $this->completeness,
 			userSession: $session,

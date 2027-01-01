@@ -26,6 +26,9 @@ use OCA\Dossiq\Repair\LoadDefaultZgwMappings;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,18 +37,18 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * What the step writes into a fresh and into an older instance, and how it degrades.
  *
- * @covers \OCA\Dossiq\Repair\LoadDefaultZgwMappings
- * @uses \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
- * @uses \OCA\Dossiq\Repair\Support\DefaultTestConsumers
- * @uses \OCA\Dossiq\Repair\Support\DefaultNotificationChannels
- * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
- * @uses \OCA\Dossiq\Repair\Support\ZgwDefaultMappings
- * @uses \OCA\Dossiq\Repair\Support\DefaultMappingTables
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
- * @uses \OCA\Dossiq\Repair\Support\StoredZgwWireNames
- * @uses \OCA\Dossiq\Repair\Support\ZgwWireNames
  */
+#[CoversClass(\OCA\Dossiq\Repair\LoadDefaultZgwMappings::class)]
+#[UsesTrait(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\DefaultTestConsumers::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\DefaultNotificationChannels::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwDefaultMappings::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\DefaultMappingTables::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\StoredZgwWireNames::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwWireNames::class)]
 class LoadDefaultZgwMappingsRunTest extends TestCase {
 
 	/**
@@ -334,7 +337,7 @@ class LoadDefaultZgwMappingsRunTest extends TestCase {
 	 * @return LoadDefaultZgwMappings
 	 */
 	private function repair(string $register, bool $schemas = true, ?string $mappingsThrowFor = null, ?string $drop = null): LoadDefaultZgwMappings {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			fn (string $key, string $default = ''): string => (['register' => $register] + $this->config)[$key] ?? $default
 		);
@@ -353,7 +356,7 @@ class LoadDefaultZgwMappingsRunTest extends TestCase {
 			}
 		);
 
-		$store = $this->createMock(originalClassName: ZgwMappingService::class);
+		$store = $this->createMock(ZgwMappingService::class);
 		$store->method('getMapping')->willReturnCallback(
 			function (string $resourceKey) use ($mappingsThrowFor): ?array {
 				if ($resourceKey === $mappingsThrowFor) {
@@ -372,7 +375,7 @@ class LoadDefaultZgwMappingsRunTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['info', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message) use ($level): void {
@@ -390,7 +393,7 @@ class LoadDefaultZgwMappingsRunTest extends TestCase {
 	 * @return IOutput
 	 */
 	private function recordingOutput(): IOutput {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(
 				function (string $message) use ($level): void {

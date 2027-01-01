@@ -82,6 +82,7 @@ The contact and organisation side cards SHALL show the address as two lines of o
 A contact page SHALL show the contact's account owner, the colleague who manages the contact, with the contact's other facts. It mirrors pipelinq `unify-client-contact` REQ-PUCC-008 (decision 305). Ownership SHALL NOT restrict who may read or edit the contact.
 
 #### Scenario: DqContact Accounteigenaar names the managing colleague
+@e2e exclude covered in part by tests/vitest/partyOverviewCardOrder.spec.js (vitest: the contact card declares the Account owner field from accountOwner as a user). Not asserted: the line "de collega die dit contact beheert"
 
 - **GIVEN** Sanne de Vries, managed by Pieter Jansen
 - **THEN** her facts read "Accounteigenaar" with "Pieter Jansen, de collega die dit contact beheert"
@@ -117,11 +118,13 @@ A contact page SHALL offer, under Meer, "Contact verwijderen", "Gegevens exporte
 The board's sentence "hangt aan 8 zaken en 4 tickets" reads wrong at one case or one ticket ("1 zaken"); the label-and-number form says the same for every count.
 
 #### Scenario: DqContact access export
+@e2e exclude covered in part by tests/vitest/contactAvgRequests.spec.js::'contact-avg-export files a inzage case for this contact' (the Meer action files an access-request case for the contact and is hidden from anyone who may not file a case) (vitest); the exported file, its CSV form and its contents belong to the case's own export and have no test here
 
 - **WHEN** a handler with the right chooses Gegevens exporteren (inzage)
 - **THEN** one file is offered with the data, the cases, the tickets, the contact moments and the notes, also as CSV
 
 #### Scenario: DqContact erasure preview
+@e2e exclude covered in part by tests/vitest/contactAvgRequests.spec.js::'contact-avg-erasure files a verwijdering case for this contact' (the Meer action files an erasure-request case for the contact and is hidden from anyone who may not file a case) (vitest); the preview text, the anonymised name and the logged reference belong to the case's own tab and have no test here
 
 - **WHEN** a handler with the right chooses Gegevens wissen (verwijderverzoek)
 - **THEN** the preview lists what is erased and that the cases and tickets stay with the name "Geanonimiseerd"
@@ -178,6 +181,7 @@ kind, and every kind it accepts SHALL name its identity shapes, so that a collea
 checked against pipelinq's role kinds in one vocabulary.
 
 #### Scenario: Lars de Koning on a case
+@e2e exclude covered in part by tests/vitest/colleaguePartySurface.spec.js (vitest: the case parties card adds colleagues from the dossiq colleague schema beside residents and organisations). Not asserted: that a colleague linked in the role Adviseur is accepted without "Soort niet geaccepteerd"
 
 - **GIVEN** the colleague Lars de Koning (user `lars`) linked to a case in the role Adviseur
 - **THEN** the case's parties show him without "Soort niet geaccepteerd"
@@ -215,6 +219,7 @@ The organisation page SHALL show the board's six tabs in its strip: Overview, Ca
 Files and Record history. The main contact card's link SHALL open the Contact persons tab.
 
 #### Scenario: DqOrganisation six tabs
+@e2e exclude covered in part by tests/vitest/contactPersonsTabInActions.spec.js (vitest: the strip holds the six board tabs, cases, contact moments, contact persons, files and history, with the overview first, and the main contact card's link opens the contact persons tab). Not asserted: the Dutch tab labels, the "Alle 2 contactpersonen" count and the rendered strip
 
 - **GIVEN** Buurtvereniging Oost with two contact persons
 - **THEN** the strip reads Overzicht, Zaken, Contactmomenten, Contactpersonen, Bestanden, Historie
@@ -245,6 +250,7 @@ residence to their values, leave the rest of the width to the description, and l
 The contacts list's name column SHALL wrap (`cellClass: "cn-cell--wrap"`), so an address longer than the column reads in full over two lines instead of ending in an ellipsis. The avatar widget wraps its secondary line in such a cell from nextcloud-vue `avatar-cell-wraps` on.
 
 #### Scenario: Ans Bos on Oosthavenweg
+@e2e exclude covered in part by tests/vitest/contactsColumnWidths.spec.js (the name column is 250px and its cell wraps, so the address reads in full) (vitest)
 
 
 - **GIVEN** Ans Bos, Oosthavenweg 12, Zuiddrecht, in a 250px name column
@@ -354,6 +360,7 @@ The Overview tab of a contact page and of an organisation page SHALL show, in th
 organisation card, the cases, the tickets, and the latest contact moments.
 
 #### Scenario: DqContact Overview sections
+@e2e exclude covered by tests/vitest/partyOverviewCardOrder.spec.js::overview (vitest: the Overview lists the contact card, cases, tickets, latest contact moments in that order, with documents and notes on the contact page)
 
 - **GIVEN** Sanne de Vries's contact page
 - **THEN** the Overview reads Contact, Zaken, Tickets, Laatste contactmomenten
@@ -365,6 +372,7 @@ with the organisation's first open ticket: its title, type, status pill and term
 the card.
 
 #### Scenario: DqOrganisation Open tickets in the side column
+@e2e exclude covered in part by tests/vitest/organisationOpenTickets.spec.js ('lists the open tickets from dossiq, only when pipelinq is installed' and 'is part of the Overview tab') (vitest); the ticket rows read from pipelinq at run time and are not drawn here
 
 - **GIVEN** Buurtvereniging Oost with the open ticket "Aanvraag collectevergunning buurtfeest"
 - **THEN** the side column shows "Open tickets" with that ticket under "Lopende zaken"
@@ -375,6 +383,8 @@ The Tickets card on a contact page and on an organisation page SHALL carry a hea
 that opens pipelinq's ticket list on that party's tickets.
 
 #### Scenario: DqContact all tickets link
+@e2e exclude covered in part by tests/vitest/partyTicketsLink.spec.js (vitest: the Tickets card links to pipelinq tickets for the party by its master entity, labelled "Alle 2 tickets bekijken" for two). Not asserted: pipelinq opening its list
+@e2e exclude covered in part by tests/vitest/partyTicketsLink.spec.js (the link goes to the party's tickets in pipelinq by its master entity, and names the count in the singular or the plural) (vitest); that pipelinq then opens its own list is pipelinq's and has no test here
 
 - **GIVEN** Sanne de Vries with two open tickets
 - **WHEN** the reader follows "Alle 2 tickets bekijken"
@@ -400,6 +410,7 @@ Voorzitter, Secretaris, Penningmeester and Contactpersoon out of the box. A role
 only, and a role the app has no word for SHALL show the label the schema declares.
 
 #### Scenario: the shipped roles
+@e2e exclude covered by tests/Unit/Settings/OrganisationContactPersonsTest.php::testTheOrganisationTakesContactPersonsInConfiguredRoles (phpunit: kvkCompany accepts person parties in the roles chair, secretary, treasurer and contact; the schema labels are English, the Dutch Voorzitter, Secretaris, Penningmeester and Contactpersoon come from the translation catalogue)
 
 - **GIVEN** a fresh install
 - **THEN** `kvkCompany` accepts person parties in the roles `chair`, `secretary`, `treasurer` and `contact`, labelled
@@ -411,6 +422,7 @@ Linking, unlinking and replacing the main contact SHALL need the organisation's 
 on the server. A user who may only read the organisation SHALL be refused, and nothing SHALL change.
 
 #### Scenario: a reader cannot link or unlink
+@e2e exclude covered by tests/Unit/Settings/OrganisationContactPersonsTest.php::testOnlyWhoMayUpdateTheOrganisationChangesItsContactPersons (phpunit: the register authorization lets only the staff and the background account update, so OpenRegister refuses a read-only user; the 403 itself is answered by OpenRegister and tested there)
 
 - **GIVEN** a user who may read Buurtvereniging Oost but not update it
 - **WHEN** that user links a person as Penningmeester, or takes Marja off
@@ -421,6 +433,7 @@ on the server. A user who may only read the organisation SHALL be refused, and n
 A person party SHALL be valid with only a name and an address. A BSN, when given, SHALL still be checked.
 
 #### Scenario: Kees de Wit, secretary without a BSN
+@e2e exclude covered by tests/Unit/Settings/OrganisationContactPersonsTest.php::testBuurtverenigingOostHasMarjaAsMainContactAndASecretary and tests/Unit/Settings/OrganisationContactPersonsTest.php::testAContactPersonNeedsNoBsnAndCarriesOwnAddresses (phpunit: the person schema needs no BSN and the seeded organisation lists Kees de Wit as secretary)
 
 - **GIVEN** a person with a name and an address and no BSN
 - **WHEN** the person is saved and linked to Buurtvereniging Oost as Secretaris
@@ -491,6 +504,7 @@ The contact detail page SHALL list, beside the contact's cases, the documents li
 Rows: `5.4` (dossiq matrix).
 
 #### Scenario: A contact with a letter and a phone call
+@e2e exclude covered in part by tests/vitest/contactDocuments.spec.js (both party pages declare a documents widget scoped to this contact, with the direction on every row) (vitest); the rows drawn from real documents and moments are not asserted
 - **GIVEN** a contact with one linked document and one logged phone call
 - **WHEN** you open the contact page
 - **THEN** the documents list shows the letter and the communication list shows the phone call
@@ -506,6 +520,7 @@ Source card for a source-owned person and SHALL NOT offer "Delete contact" for i
 page SHALL show the same card for a source-owned company.
 
 #### Scenario: A person the BRP synchronisation maintains
+@e2e exclude covered in part by tests/vitest/partyOwnershipSource.spec.js (vitest: the Source card sits in the side column and shows only when dossiq's ownership answer says sourceOwned, and delete is offered only for a party no source owns). Not asserted: integriq owning a real person
 
 - **GIVEN** integriq is installed and its BRP synchronisation owns the person (`mode: source`)
 - **WHEN** a handler opens the contact

@@ -22,15 +22,16 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\AutorisatieScopeFields;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Ac-003: the fields an autorisatie lacks for its component and scopes.
  *
- * @covers \OCA\Dossiq\Controller\Support\AutorisatieScopeFields
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\AutorisatieScopeFields::class)]
 class AutorisatieScopeFieldsTest extends TestCase {
 
 	/**
@@ -39,7 +40,7 @@ class AutorisatieScopeFieldsTest extends TestCase {
 	 * @return AutorisatieScopeFields
 	 */
 	private function fields(): AutorisatieScopeFields {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new AutorisatieScopeFields(l10n: $l10n);

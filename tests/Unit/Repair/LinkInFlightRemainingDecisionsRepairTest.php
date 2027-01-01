@@ -102,7 +102,7 @@ class LinkInFlightRemainingDecisionsRepairTest extends TestCase {
 		$step->run($this->createMock(IOutput::class));
 
 		self::assertSame(
-			['bezwaarDecision', 'adviesAanvraag', 'consultation'],
+			['objectionDecision', 'adviceRequestRecord', 'consultation'],
 			array_column($spy->searches, 'schema'),
 			'the schema must reach OpenRegister as a slug, never as the config value'
 		);

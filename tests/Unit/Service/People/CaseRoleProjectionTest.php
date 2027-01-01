@@ -185,7 +185,7 @@ class CaseRoleProjectionTest extends TestCase {
 			}
 		};
 
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 		$this->settings->method('getObjectService')->willReturn($this->objects);
 		$this->settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
@@ -194,7 +194,7 @@ class CaseRoleProjectionTest extends TestCase {
 		$this->projection = new CaseRoleProjection(
 			settingsService: $this->settings,
 			people: new PersonLinkReader(settingsService: $this->settings),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -265,6 +265,51 @@ class CaseRoleProjectionTest extends TestCase {
 	}//end testProjectingTwiceUpdatesTheSameRecord()
 
 	/**
+	 * The same person in two roles gets one role record per role.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/roles-decisions/spec.md#req-role-001-role-assignment-on-cases
+	 */
+	public function testTheSamePersonInTwoRolesGetsTwoRoleRecords(): void {
+		$this->seed();
+		$this->objects->rows['rt-2'] = ['@self' => ['id' => 'rt-2'], '@schema' => 'roleType', 'name' => 'Coordinator', 'genericRole' => 'coordinator'];
+		$this->objects->answers['role'] = [
+			['@self' => ['id' => 'role-7'], 'case' => 'case-1', 'participant' => 'user:jan', 'roleType' => 'rt-1', 'name' => 'Jan'],
+		];
+
+		$coordinator = $this->projection->project(
+			link: ['objectUuid' => 'case-1', 'contactUid' => 'user:jan', 'role' => 'rt-2', 'displayName' => 'Jan de Vries']
+		);
+
+		$this->assertNotSame(expected: 'role-7', actual: $coordinator);
+		$this->assertCount(expectedCount: 1, haystack: $this->objects->saves);
+		$this->assertSame(expected: 'rt-2', actual: $this->objects->saves[0]['object']['roleType']);
+		$this->assertSame(expected: 'user:jan', actual: $this->objects->saves[0]['object']['participant']);
+	}//end testTheSamePersonInTwoRolesGetsTwoRoleRecords()
+
+	/**
+	 * Removing one role of a person leaves the person's other role in place.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/roles-decisions/spec.md#req-role-001-role-assignment-on-cases
+	 */
+	public function testRemovingOneRoleKeepsTheOtherRoleOfThePerson(): void {
+		$this->seed();
+		$this->objects->rows['rt-2'] = ['@self' => ['id' => 'rt-2'], '@schema' => 'roleType', 'name' => 'Coordinator', 'genericRole' => 'coordinator'];
+		$this->objects->answers['role'] = [
+			['@self' => ['id' => 'role-7'], 'case' => 'case-1', 'participant' => 'user:jan', 'roleType' => 'rt-1'],
+			['@self' => ['id' => 'role-8'], 'case' => 'case-1', 'participant' => 'user:jan', 'roleType' => 'rt-2'],
+		];
+
+		$removed = $this->projection->retire(link: ['objectUuid' => 'case-1', 'contactUid' => 'user:jan', 'role' => 'rt-2']);
+
+		$this->assertTrue(condition: $removed);
+		$this->assertSame(expected: ['role-8'], actual: $this->objects->deleted);
+	}//end testRemovingOneRoleKeepsTheOtherRoleOfThePerson()
+
+	/**
 	 * A link on something that is not a case writes nothing.
 	 *
 	 * @return void
@@ -288,7 +333,7 @@ class CaseRoleProjectionTest extends TestCase {
 	 */
 	public function testARoleThatNamesNoRoleTypeWritesNothing(): void {
 		$this->seed();
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			$this->stringContains(string: 'names no role type'),
 			$this->callback(callback: static fn (array $context): bool => ($context['role'] ?? null) === 'made-up')
@@ -397,8 +442,11 @@ class CaseRoleProjectionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIncompleteLinkIsIgnored(): void {
-		$this->assertSame(expected: '', actual: $this->projection->project(link: ['contactUid' => 'user:jan']));
-		$this->assertSame(expected: '', actual: $this->projection->project(link: ['objectUuid' => 'case-1']));
+		// The case and the role type exist, so only the missing part stops the write.
+		$this->seed();
+
+		$this->assertSame(expected: '', actual: $this->projection->project(link: ['contactUid' => 'user:jan', 'role' => 'rt-1']));
+		$this->assertSame(expected: '', actual: $this->projection->project(link: ['objectUuid' => 'case-1', 'role' => 'rt-1']));
 		$this->assertFalse(condition: $this->projection->retire(link: []));
 		$this->assertSame(expected: [], actual: $this->objects->saves);
 	}//end testAnIncompleteLinkIsIgnored()
@@ -410,13 +458,13 @@ class CaseRoleProjectionTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterNothingIsProjected(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('');
 		$projection = new CaseRoleProjection(
 			settingsService: $settings,
 			people: new PersonLinkReader(settingsService: $settings),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$link = ['objectUuid' => 'case-1', 'contactUid' => 'user:jan', 'role' => 'rt-1'];
@@ -513,7 +561,7 @@ class CaseRoleProjectionTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($entityService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
@@ -521,7 +569,7 @@ class CaseRoleProjectionTest extends TestCase {
 		$projection = new CaseRoleProjection(
 			settingsService: $settings,
 			people: new PersonLinkReader(settingsService: $settings),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(
@@ -561,6 +609,8 @@ class CaseRoleProjectionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyUuidAndAnEmptyRowFindNothing(): void {
+		// The role type exists, so only the empty case row stops the write.
+		$this->seed();
 		// A case that answers an empty row is not a case.
 		$this->objects->rows['case-1'] = ['@schema' => 'case'];
 
@@ -599,7 +649,7 @@ class CaseRoleProjectionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfiguredSchemaStopsTheProjection(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
@@ -613,7 +663,7 @@ class CaseRoleProjectionTest extends TestCase {
 		$projection = new CaseRoleProjection(
 			settingsService: $settings,
 			people: new PersonLinkReader(settingsService: $settings),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(
@@ -630,13 +680,13 @@ class CaseRoleProjectionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfiguredRegisterStopsTheProjection(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturn('');
 		$projection = new CaseRoleProjection(
 			settingsService: $settings,
 			people: new PersonLinkReader(settingsService: $settings),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(

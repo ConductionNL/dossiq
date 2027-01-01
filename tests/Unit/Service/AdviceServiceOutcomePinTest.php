@@ -61,22 +61,22 @@ final class AdviceServiceOutcomePinTest extends TestCase {
 	 * @return AdviceService
 	 */
 	private function service(array $current): AdviceService {
-		$settings         = $this->createMock(originalClassName: SettingsService::class);
-		$this->repository = $this->createMock(originalClassName: AdviceRepository::class);
+		$settings         = $this->createMock(SettingsService::class);
+		$this->repository = $this->createMock(AdviceRepository::class);
 		$this->repository->method('find')->willReturn($current);
-		$this->notifier = $this->createMock(originalClassName: AdviceNotifier::class);
+		$this->notifier = $this->createMock(AdviceNotifier::class);
 
 		return new AdviceService(
 			settingsService: $settings,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class),
 			filing: new AdviceRequestFiling(
-				delegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+				delegation: $this->createMock(AdviceDelegationService::class),
 				settingsService: $settings,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 			repository: $this->repository,
-			guard: $this->createMock(originalClassName: AdviceAuthorizationGuard::class),
+			guard: $this->createMock(AdviceAuthorizationGuard::class),
 			notifier: $this->notifier,
 			dates: $this->caseDates(),
 		);

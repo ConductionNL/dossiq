@@ -36,16 +36,16 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Recycle\CaseRecycleService
- * @uses   \OCA\Dossiq\Service\Recycle\DeletedCaseVisibility
- * @uses   \OCA\Dossiq\Service\Recycle\DeletionWindowReader
- * @uses   \OCA\Dossiq\Service\Recycle\LiveCaseReader
- * @uses   \OCA\Dossiq\Service\Term\DayCount
- * @uses   \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses   \OCA\Dossiq\Service\Recycle\CaseStoreLocation
- */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\CaseRecycleService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\DeletedCaseVisibility::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\DeletionWindowReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\LiveCaseReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\CaseStoreLocation::class)]
 class CaseRecycleServiceCoverageTest extends TestCase {
 
 	/**
@@ -135,7 +135,7 @@ class CaseRecycleServiceCoverageTest extends TestCase {
 	 * @return CaseRecycleService The service.
 	 */
 	private function service(?object $mapper, ?object $audit, LoggerInterface $logger, string $caseSchema = 'case'): CaseRecycleService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {
 				'register' => 'dossiq',
@@ -150,10 +150,10 @@ class CaseRecycleServiceCoverageTest extends TestCase {
 				default => null,
 			}
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
 		$user->method('getDisplayName')->willReturn('Anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new CaseRecycleService(
@@ -170,7 +170,7 @@ class CaseRecycleServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoMapperListsNothing(): void {
-		$result = $this->service(mapper: null, audit: null, logger: $this->createMock(originalClassName: LoggerInterface::class))
+		$result = $this->service(mapper: null, audit: null, logger: $this->createMock(LoggerInterface::class))
 			->deletedCases(forUser: 'anna', isAdmin: true);
 
 		$this->assertSame(expected: ['results' => [], 'total' => 0], actual: $result);
@@ -183,7 +183,7 @@ class CaseRecycleServiceCoverageTest extends TestCase {
 	 */
 	public function testRestoreWithoutAuditMapper(): void {
 		$mapper = $this->mapper(row: self::deletedCase());
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$result = $this->service(mapper: $mapper, audit: null, logger: $logger)->restore(caseId: 'case-9');
@@ -211,7 +211,7 @@ class CaseRecycleServiceCoverageTest extends TestCase {
 			}//end recordObjectEvent()
 		};
 		$mapper = $this->mapper(row: self::deletedCase());
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with('Dossiq: the case was restored but the record could not be written: audit down');
 
@@ -230,7 +230,7 @@ class CaseRecycleServiceCoverageTest extends TestCase {
 		$service = $this->service(
 			mapper: $this->mapper(row: self::deletedCase()),
 			audit: null,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			caseSchema: ''
 		);
 
@@ -246,7 +246,7 @@ class CaseRecycleServiceCoverageTest extends TestCase {
 		$service = $this->service(
 			mapper: $this->mapper(row: new \stdClass()),
 			audit: null,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertNull(actual: $service->findDeleted(caseId: 'case-9'));
@@ -262,7 +262,7 @@ class CaseRecycleServiceCoverageTest extends TestCase {
 	public function testMapperGoneBeforeRestoreRefuses(): void {
 		$mapper = $this->mapper(row: self::deletedCase());
 		$magicReads = 0;
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {
 				'register' => 'dossiq',
@@ -280,11 +280,11 @@ class CaseRecycleServiceCoverageTest extends TestCase {
 				return ($magicReads === 1) ? $mapper : null;
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$service = new CaseRecycleService(
 			settingsService: $settings,
 			windowReader: new DeletionWindowReader(settingsService: $settings, logger: $logger),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			logger: $logger,
 		);
 

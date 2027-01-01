@@ -6,7 +6,7 @@
  * The complete Awb validity matrix for a beslissing op bezwaar. Split out
  * of DecisionService so that service keeps only the draft/publish
  * orchestration and the hand-off to decidesk: the rules for what makes a
- * bezwaarDecision legally sound — the canonical art. 7:11 disposition
+ * objectionDecision legally sound — the canonical art. 7:11 disposition
  * enum, the art. 7:12 motivering, the replacementDecision compatibility
  * matrix, the art. 7:13 lid 7 deviation rationale, the art. 6:23
  * rechtsmiddelenclausule completeness check, and the art. 7:15 lid 2
@@ -42,7 +42,7 @@ namespace OCA\Dossiq\Service\Objection;
 use RuntimeException;
 
 /**
- * Validates a bezwaarDecision payload against the Awb validity matrix.
+ * Validates a objectionDecision payload against the Awb validity matrix.
  *
  * @spec openspec/specs/bezwaar-decision/spec.md
  */
@@ -108,7 +108,7 @@ class DecisionValidator {
 	];
 
 	/**
-	 * Assert the draft-time Awb guards on a bezwaarDecision payload.
+	 * Assert the draft-time Awb guards on a objectionDecision payload.
 	 *
 	 * @param array<string, mixed> $payload Decision properties.
 	 *

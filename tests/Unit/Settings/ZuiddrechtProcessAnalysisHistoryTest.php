@@ -70,7 +70,7 @@ class ZuiddrechtProcessAnalysisHistoryTest extends TestCase {
 			$this->assertNotSame(expected: '{{cast:pieter.uid}}', actual: $data['assignee'], message: $key);
 			$this->assertSame(expected: '{{lookup:status}}', actual: end($history)['status'], message: $key);
 			$this->assertSame(expected: end($history)['enteredAt'], actual: $data['currentStatusEnteredAt'], message: $key);
-			$this->assertLessThanOrEqual(expected: -21, actual: $this->day(placeholder: $data['currentStatusEnteredAt']), message: $key);
+			$this->assertLessThanOrEqual(-21, actual: $this->day(placeholder: $data['currentStatusEnteredAt']), message: $key);
 
 			$days = array_map(fn(array $entry): int => $this->day(placeholder: $entry['enteredAt']), $history);
 			$sorted = $days;

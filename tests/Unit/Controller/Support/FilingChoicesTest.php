@@ -25,13 +25,13 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\ManualFiling;
 use OCA\Dossiq\Controller\Support\FilingChoices;
 use OCA\Dossiq\Kernel\Contracts\FilingFollowUpsInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\FilingChoices
- * @uses   \OCA\Dossiq\Controller\ManualFiling
- * @uses   \OCA\Dossiq\Service\Intake\MessagePreview
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\FilingChoices::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ManualFiling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\MessagePreview::class)]
 class FilingChoicesTest extends TestCase {
 
 	/**
@@ -60,7 +60,7 @@ class FilingChoicesTest extends TestCase {
 	 * @return void
 	 */
 	public function testBothChoicesRunWithTheSendersName(): void {
-		$followUps = $this->createMock(originalClassName: FilingFollowUpsInterface::class);
+		$followUps = $this->createMock(FilingFollowUpsInterface::class);
 		$followUps->expects($this->once())
 			->method('addSenderAsParty')
 			->with('case-114', 'henk@example.org', 'Henk Bakker')
@@ -85,7 +85,7 @@ class FilingChoicesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAddressNamesASenderWithoutAName(): void {
-		$followUps = $this->createMock(originalClassName: FilingFollowUpsInterface::class);
+		$followUps = $this->createMock(FilingFollowUpsInterface::class);
 		$followUps->expects($this->never())->method('addSenderAsParty');
 		$followUps->expects($this->once())
 			->method('notifyHandler')
@@ -107,7 +107,7 @@ class FilingChoicesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoChoiceRunsNothing(): void {
-		$followUps = $this->createMock(originalClassName: FilingFollowUpsInterface::class);
+		$followUps = $this->createMock(FilingFollowUpsInterface::class);
 		$followUps->expects($this->never())->method('addSenderAsParty');
 		$followUps->expects($this->never())->method('notifyHandler');
 

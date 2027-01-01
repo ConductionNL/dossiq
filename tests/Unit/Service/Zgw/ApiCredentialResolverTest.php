@@ -43,10 +43,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\ApiCredentialResolver
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ApiCredentialResolver::class)]
 class ApiCredentialResolverTest extends TestCase {
 
 	private const FINGERPRINT = 'ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12';
@@ -202,8 +201,8 @@ class ApiCredentialResolverTest extends TestCase {
 			ipFactory: $this->ipFactory(),
 			userManager: $users,
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			container: $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
+			container: $this->createMock(\Psr\Container\ContainerInterface::class),
 			consumerMapper: $mapper,
 		);
 	}
@@ -264,6 +263,14 @@ class ApiCredentialResolverTest extends TestCase {
 		$this->assertSame([], $this->bound, 'a refused request binds nobody');
 	}
 
+	/**
+	 * A ZGW client's bearer token binds its consumer's user to the request, so
+	 * the read OpenRegister logs names that client, not a generic system user.
+	 *
+	 * @spec openspec/specs/avg-verwerkingenlogging/spec.md#scenario-zgw-client-access-carries-client-identity
+	 *
+	 * @return void
+	 */
 	public function testAValidJwtResolvesItsConsumerAndBindsItsUserOnce(): void {
 		$this->headers['Authorization'] = 'Bearer a.b.c';
 		$this->jwt->expects($this->once())->method('consumerFor')->with('Bearer a.b.c')->willReturn($this->consumers[0]);

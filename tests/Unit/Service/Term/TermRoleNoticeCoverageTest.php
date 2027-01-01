@@ -32,12 +32,13 @@ use OCP\Notification\IManager as INotificationManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An escalation that fails or finds nobody tells nobody and says why in the log.
  *
- * @covers \OCA\Dossiq\Service\Term\TermRoleNotice
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermRoleNotice::class)]
 class TermRoleNoticeCoverageTest extends TestCase {
 
 	/**
@@ -70,17 +71,17 @@ class TermRoleNoticeCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoRoleSchemaMeansNobodyIsTold(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(self::objects());
 		$config = ['register' => '1', 'case_schema' => '2', 'case_type_schema' => '3'];
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
-		$writer = $this->createMock(originalClassName: CaseFieldWriter::class);
+		$writer = $this->createMock(CaseFieldWriter::class);
 		$writer->expects($this->never())->method('write');
-		$notifications = $this->createMock(originalClassName: INotificationManager::class);
+		$notifications = $this->createMock(INotificationManager::class);
 		$notifications->expects($this->never())->method('notify');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			'Dossiq termijn: an overdue case has nobody in the role to escalate to',
 			['case' => 'case-1', 'role' => 'coordinator']
@@ -91,7 +92,7 @@ class TermRoleNoticeCoverageTest extends TestCase {
 			settingsService: $settings,
 			writer: $writer,
 			notifications: $notifications,
-			users: $this->createMock(originalClassName: IUserManager::class),
+			users: $this->createMock(IUserManager::class),
 			logger: $logger,
 		);
 
@@ -104,10 +105,10 @@ class TermRoleNoticeCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingEscalationIsLoggedAndSwallowed(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willThrowException(new RuntimeException('register down'));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq termijn: the overdue escalation failed: register down',
 			['case' => 'case-9']
@@ -115,9 +116,9 @@ class TermRoleNoticeCoverageTest extends TestCase {
 
 		$notice = new TermRoleNotice(
 			settingsService: $settings,
-			writer: $this->createMock(originalClassName: CaseFieldWriter::class),
-			notifications: $this->createMock(originalClassName: INotificationManager::class),
-			users: $this->createMock(originalClassName: IUserManager::class),
+			writer: $this->createMock(CaseFieldWriter::class),
+			notifications: $this->createMock(INotificationManager::class),
+			users: $this->createMock(IUserManager::class),
 			logger: $logger,
 		);
 

@@ -163,7 +163,7 @@ trait StubsZgwServiceParts {
 		if (isset($mocks[$accessor]) === false) {
 			$mocks[$accessor] = match ($class) {
 				ZgwFieldMapping::class => $this->fieldMappingMock(),
-				default => $this->createMock(originalClassName: $class),
+				default => $this->createMock($class),
 			};
 			$zgw->method($accessor)->willReturn($mocks[$accessor]);
 			$this->zgwPartMocks[$zgw] = $mocks;

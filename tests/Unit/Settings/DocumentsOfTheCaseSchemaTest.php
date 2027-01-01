@@ -27,13 +27,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The `keywords` and `direction` properties of `informatieobject`.
- *
- * @covers \OCA\Dossiq\Service\SettingsService
  */
+#[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
 class DocumentsOfTheCaseSchemaTest extends TestCase {
 
 	/**

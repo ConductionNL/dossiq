@@ -66,9 +66,8 @@ class AccruingAmountSettler implements AccruingAmountSettlerInterface {
 	 * @param string                 $schemaConfigKey The app config key naming the schema.
 	 * @param string                 $id              The object id.
 	 * @param string                 $status          The status the object moves to.
-	 * @param DateTimeImmutable|null $stopAt          The stop moment (now when null).
-	 * @param string                 $amountField     The materialised accrued amount.
-	 * @param string                 $lockField       The field the amount is locked into.
+	 * @param array<string, mixed> $options Optional `stopAt` (DateTimeImmutable, now when absent), `amountField` (default
+	 *                                  cumulativeAmount) and `lockField` (default definitiveAmount).
 	 *
 	 * @return array<string, mixed>|null The settled object, or null when it does not exist.
 	 *
@@ -81,15 +80,26 @@ class AccruingAmountSettler implements AccruingAmountSettlerInterface {
 		string $schemaConfigKey,
 		string $id,
 		string $status,
-		?DateTimeImmutable $stopAt = null,
-		string $amountField = 'cumulativeAmount',
-		string $lockField = 'definitiveAmount',
+		array $options = [],
 	): ?array {
 		return $this->settled(
 			store: $this->storeFor(schemaConfigKey: $schemaConfigKey),
-			settlement: ['id' => $id, 'status' => $status, 'stopAt' => $stopAt, 'amountField' => $amountField, 'lockField' => $lockField]
+			settlement: self::withDefaults(settlement: ['id' => $id, 'status' => $status] + $options)
 		);
 	}//end settle()
+
+	/**
+	 * A settlement with the option defaults filled in where an option is absent or null.
+	 *
+	 * @param array<string, mixed> $settlement The `id`, `status` and the caller's options.
+	 *
+	 * @return array<string, mixed> The settlement with `stopAt`, `amountField` and `lockField` set.
+	 */
+	private static function withDefaults(array $settlement): array {
+		$given = array_filter($settlement, static fn (mixed $value): bool => $value !== null);
+
+		return $given + ['stopAt' => null, 'amountField' => 'cumulativeAmount', 'lockField' => 'definitiveAmount'];
+	}//end withDefaults()
 
 	/**
 	 * Stop the stored object's accrual, set its status and lock the accrued amount.

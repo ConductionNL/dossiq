@@ -34,16 +34,17 @@ use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The case a split reads, or the refusal that stops it.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitStore
- * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses   \OCA\Dossiq\Exception\RefusedException
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseSplitStoreRequireCaseTest extends TestCase {
 	/**
 	 * A case the register finds comes back as stored, read from the configured register and schema.
@@ -192,12 +193,12 @@ class CaseSplitStoreRequireCaseTest extends TestCase {
 	 * @return CaseSplitStore The store.
 	 */
 	private function store(?object $service, array $config): CaseSplitStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($service);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		return new CaseSplitStore(settingsService: $settings, ledger: $this->createMock(originalClassName: CaseMoveLedger::class));
+		return new CaseSplitStore(settingsService: $settings, ledger: $this->createMock(CaseMoveLedger::class));
 	}//end store()
 }//end class

@@ -124,10 +124,10 @@ class AanvullingsverzoekServiceStoreTest extends TestCase {
 	 * @return AanvullingsverzoekService
 	 */
 	private function service(object $store, array &$logged, ?ResidentQuestionTask $portalTask = null): AanvullingsverzoekService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturn('dossiq');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				static function (string $message, array $context = []) use (&$logged, $level): void {
@@ -137,7 +137,7 @@ class AanvullingsverzoekServiceStoreTest extends TestCase {
 		}
 
 		return new AanvullingsverzoekService(
-			act: $this->createMock(originalClassName: InformationRequestService::class),
+			act: $this->createMock(InformationRequestService::class),
 			settingsService: $settings,
 			logger: $logger,
 			portalTask: $portalTask,

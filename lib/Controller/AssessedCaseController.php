@@ -37,6 +37,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUser;
 use OCP\IUserSession;
 
 /**
@@ -96,17 +97,10 @@ class AssessedCaseController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function bulkAssess(string $id): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		$refusal = $this->changeGate->refusal(caseId: $id, user: $user);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return $this->assessments->bulkUpsert(caseId: $id, assessments: $this->jsonParam(name: 'assessments'));
+		return $this->asChanger(
+			id: $id,
+			act: fn (): JSONResponse => $this->assessments->bulkUpsert(caseId: $id, assessments: $this->jsonParam(name: 'assessments')),
+		);
 	}//end bulkAssess()
 
 	/**
@@ -122,17 +116,10 @@ class AssessedCaseController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function extendDeadline(string $id): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		$refusal = $this->changeGate->refusal(caseId: $id, user: $user);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return $this->termExtension->extend(caseId: $id, reason: $this->request->getParam('reason', ''));
+		return $this->asChanger(
+			id: $id,
+			act: fn (): JSONResponse => $this->termExtension->extend(caseId: $id, reason: $this->request->getParam('reason', '')),
+		);
 	}//end extendDeadline()
 
 	/**
@@ -147,6 +134,29 @@ class AssessedCaseController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function createDecision(string $id): JSONResponse {
+		// A chosen letter must be a document of this case, checked before anything is written.
+		return $this->asChanger(
+			id: $id,
+			act: fn (): JSONResponse => $this->decisions->assemble(
+				id: $id,
+				choice: [
+					'decisionData' => $this->jsonParam(name: 'decision'),
+					'letter'       => trim((string)$this->request->getParam('letter', '')),
+				]
+			),
+		);
+	}//end createDecision()
+
+	/**
+	 * Run one act for a signed-in caller who may change the case: 401 without a user, the gate's refusal when
+	 * the caller may not change it.
+	 *
+	 * @param string                    $id  The case UUID
+	 * @param callable(IUser): JSONResponse $act The act, given the caller
+	 *
+	 * @return JSONResponse The act's answer, or the refusal
+	 */
+	private function asChanger(string $id, callable $act): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
@@ -157,12 +167,8 @@ class AssessedCaseController extends Controller {
 			return $refusal;
 		}
 
-		$decisionData = $this->jsonParam(name: 'decision');
-
-		// A chosen letter must be a document of this case, checked before anything is written.
-		$letter = trim((string)$this->request->getParam('letter', ''));
-		return $this->decisions->assemble(id: $id, choice: ['decisionData' => $decisionData, 'letter' => $letter]);
-	}//end createDecision()
+		return $act($user);
+	}//end asChanger()
 
 	/**
 	 * A request parameter that may arrive as JSON text, decoded; unreadable text reads as an empty list.
@@ -259,20 +265,13 @@ class AssessedCaseController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function proposeRedaction(string $id, string $documentRef): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		$refusal = $this->changeGate->refusal(caseId: $id, user: $user);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return $this->redactions->propose(
-			document: ['caseId' => $id, 'documentRef' => $documentRef],
-			user: $user,
-			text: (string)$this->request->getParam('text', ''),
+		return $this->asChanger(
+			id: $id,
+			act: fn (IUser $user): JSONResponse => $this->redactions->propose(
+				document: ['caseId' => $id, 'documentRef' => $documentRef],
+				user: $user,
+				text: (string)$this->request->getParam('text', ''),
+			),
 		);
 	}//end proposeRedaction()
 
@@ -292,20 +291,13 @@ class AssessedCaseController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function reviewRedactionProposal(string $id, string $documentRef): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		$refusal = $this->changeGate->refusal(caseId: $id, user: $user);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return $this->redactions->review(
-			document: ['caseId' => $id, 'documentRef' => $documentRef],
-			user: $user,
-			review: ['decision' => (string)$this->request->getParam('decision', ''), 'spans' => $this->editedSpans()],
+		return $this->asChanger(
+			id: $id,
+			act: fn (IUser $user): JSONResponse => $this->redactions->review(
+				document: ['caseId' => $id, 'documentRef' => $documentRef],
+				user: $user,
+				review: ['decision' => (string)$this->request->getParam('decision', ''), 'spans' => $this->editedSpans()],
+			),
 		);
 	}//end reviewRedactionProposal()
 

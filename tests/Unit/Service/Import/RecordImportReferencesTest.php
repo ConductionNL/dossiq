@@ -29,12 +29,13 @@ use OCA\Dossiq\Service\Import\RecordImportReferences;
 use OCA\Dossiq\Service\Import\RecordImportStore;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for RecordImportReferences::rememberNumber() and placement().
  *
- * @covers \OCA\Dossiq\Service\Import\RecordImportReferences
  */
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportReferences::class)]
 class RecordImportReferencesTest extends TestCase {
 
 	/**
@@ -44,8 +45,8 @@ class RecordImportReferencesTest extends TestCase {
 	 */
 	private function references(): RecordImportReferences {
 		return new RecordImportReferences(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			store: $this->createMock(originalClassName: RecordImportStore::class),
+			settingsService: $this->createMock(SettingsService::class),
+			store: $this->createMock(RecordImportStore::class),
 		);
 	}//end references()
 

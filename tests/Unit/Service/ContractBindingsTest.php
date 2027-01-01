@@ -25,12 +25,13 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IContainer;
 use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every Kernel contract is aliased once, to a class that implements it.
  *
- * @covers \OCA\Dossiq\Service\ContractBindings
  */
+#[CoversClass(\OCA\Dossiq\Service\ContractBindings::class)]
 class ContractBindingsTest extends TestCase {
 
 	/**
@@ -83,7 +84,7 @@ class ContractBindingsTest extends TestCase {
 		// Names that do not exist still pass through every autoloader, so the watcher sees them.
 		interface_exists(interface: ContractBindings::CONTRACT_NAMESPACE . 'NoSuchContractForContractBindingsTest');
 		$bound = count(value: $aliases);
-		$this->assertGreaterThan(expected: 400, actual: $bound, message: 'the first contract binds every contract');
+		$this->assertGreaterThan(400, actual: $bound, message: 'the first contract binds every contract');
 
 		interface_exists(interface: ContractBindings::CONTRACT_NAMESPACE . 'AnotherMissingContractForContractBindingsTest');
 		$this->assertSame(expected: $bound, actual: count(value: $aliases), message: 'the watcher binds once and steps aside');
@@ -143,16 +144,16 @@ class ContractBindingsTest extends TestCase {
 	 */
 	public function testAContainerWithoutAliasesGetsThemThroughTheContext(): void {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerServiceAlias')->willReturnCallback(
 			callback: function (string $alias, string $target) use (&$aliases): void {
 				$aliases[] = [$alias, $target];
 			}
 		);
 
-		(new ContractBindings())->register(context: $context, container: $this->createMock(originalClassName: ContainerInterface::class));
+		(new ContractBindings())->register(context: $context, container: $this->createMock(ContainerInterface::class));
 
-		$this->assertGreaterThan(expected: 400, actual: count(value: $aliases), message: 'every contract is bound through the context');
+		$this->assertGreaterThan(400, actual: count(value: $aliases), message: 'every contract is bound through the context');
 	}//end testAContainerWithoutAliasesGetsThemThroughTheContext()
 
 	/**
@@ -164,7 +165,7 @@ class ContractBindingsTest extends TestCase {
 	 * @spec exclude Composition root wiring, no functional requirement.
 	 */
 	public function testAContainerWithAliasesIsBoundOnFirstUseNotThroughTheContext(): void {
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->never())->method('registerServiceAlias');
 		$aliases = [];
 
@@ -172,7 +173,7 @@ class ContractBindingsTest extends TestCase {
 		$this->assertSame(expected: [], actual: $aliases, message: 'nothing is bound before a contract is loaded');
 
 		interface_exists(interface: ContractBindings::CONTRACT_NAMESPACE . 'RegisteredMissingContractForContractBindingsTest');
-		$this->assertGreaterThan(expected: 400, actual: count(value: $aliases), message: 'the first contract binds every contract into the container');
+		$this->assertGreaterThan(400, actual: count(value: $aliases), message: 'the first contract binds every contract into the container');
 	}//end testAContainerWithAliasesIsBoundOnFirstUseNotThroughTheContext()
 
 	/**
@@ -183,7 +184,7 @@ class ContractBindingsTest extends TestCase {
 	 * @return IContainer
 	 */
 	private function recordingContainer(array &$aliases): IContainer {
-		$container = $this->createMock(originalClassName: IContainer::class);
+		$container = $this->createMock(IContainer::class);
 		$container->method('registerAlias')->willReturnCallback(
 			callback: function (string $alias, string $target) use (&$aliases): void {
 				$aliases[] = [$alias, $target];

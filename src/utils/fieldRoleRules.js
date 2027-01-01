@@ -145,26 +145,54 @@ function names(value) {
  * @spec openspec/specs/security-hardening/spec.md
  */
 export function roleRuleSentence(row) {
-	const groups = row?.groups?.join(', ') ?? ''
-	const heldBy = row?.heldBy?.join(', ') ?? ''
+	const groups = namesOf(row?.groups)
+	const heldBy = namesOf(row?.heldBy)
 
-	if (row?.rule === 'hidden' && heldBy !== '') {
+	return row?.rule === 'hidden'
+		? hiddenSentence(groups, heldBy)
+		: readOnlySentence(groups, heldBy)
+}
+
+/**
+ * Names joined for a sentence; '' without a list.
+ *
+ * @param {Array<string>|undefined} list The names.
+ * @return {string} The names, comma-separated.
+ */
+function namesOf(list) {
+	return list?.join(', ') ?? ''
+}
+
+/**
+ * The sentence for a field some groups do not see.
+ *
+ * @param {string} groups The groups the field is hidden from.
+ * @param {string} heldBy The roles that still see it, '' for none.
+ * @return {string} The sentence.
+ */
+function hiddenSentence(groups, heldBy) {
+	if (heldBy !== '') {
 		return t('dossiq', '{groups} do not see this field. {heldBy} do.', {
 			groups,
 			heldBy,
 		})
 	}
+	return t('dossiq', '{groups} do not see this field.', { groups })
+}
 
-	if (row?.rule === 'hidden') {
-		return t('dossiq', '{groups} do not see this field.', { groups })
-	}
-
+/**
+ * The sentence for a field some groups cannot change.
+ *
+ * @param {string} groups The groups the field is read-only for.
+ * @param {string} heldBy The roles that still change it, '' for none.
+ * @return {string} The sentence.
+ */
+function readOnlySentence(groups, heldBy) {
 	if (heldBy !== '') {
 		return t('dossiq', '{groups} cannot change this field. {heldBy} can.', {
 			groups,
 			heldBy,
 		})
 	}
-
 	return t('dossiq', '{groups} cannot change this field.', { groups })
 }

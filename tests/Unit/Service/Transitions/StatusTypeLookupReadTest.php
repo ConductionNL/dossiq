@@ -37,13 +37,12 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\StatusTypeLookup
- *
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusTypeLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 class StatusTypeLookupReadTest extends TestCase {
 
 	/**
@@ -89,12 +88,12 @@ class StatusTypeLookupReadTest extends TestCase {
 			static fn (string $key): string => ($config[$key] ?? '')
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn($language);
 
 		return new StatusTypeLookup(
 			settingsService: $settings,
-			caseTypeResolver: ($resolver ?? $this->createMock(originalClassName: CaseTypeResolver::class)),
+			caseTypeResolver: ($resolver ?? $this->createMock(CaseTypeResolver::class)),
 			text: new LanguageMapText(),
 			reader: new TranslatedText(l10n: $l10n),
 		);
@@ -293,16 +292,16 @@ class StatusTypeLookupReadTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => (['register' => 'dossiq', 'status_type_schema' => 'statusType'][$key] ?? '')
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('en');
 		$lookup = new StatusTypeLookup(
 			settingsService: $settings,
-			caseTypeResolver: $this->createMock(originalClassName: CaseTypeResolver::class),
+			caseTypeResolver: $this->createMock(CaseTypeResolver::class),
 			text: new LanguageMapText(),
 			reader: new TranslatedText(l10n: $l10n),
 		);
@@ -347,17 +346,17 @@ class StatusTypeLookupReadTest extends TestCase {
 				return ['id' => $id, 'name' => 'Intake'];
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => (['register' => 'dossiq', 'status_type_schema' => 'statusType'][$key] ?? '')
 		);
-		$store = $this->createMock(originalClassName: CaseTypeStoreInterface::class);
+		$store = $this->createMock(CaseTypeStoreInterface::class);
 		$store->expects($this->once())->method('forgetSchema')->with('schema-7');
 		$store->expects($this->never())->method('forget');
 		$lookup = new StatusTypeLookup(
 			settingsService: $settings,
-			caseTypeResolver: $this->createMock(originalClassName: CaseTypeResolver::class),
+			caseTypeResolver: $this->createMock(CaseTypeResolver::class),
 			store: $store,
 		);
 

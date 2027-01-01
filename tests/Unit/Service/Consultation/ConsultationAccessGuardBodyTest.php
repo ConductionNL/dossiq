@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Consultation;
 
+use OCA\Dossiq\Tests\Unit\Support\RequestWithBody;
 use OCA\Dossiq\Service\Consultation\ConsultationAccessGuard;
 use OCA\Dossiq\Service\ConsultationService;
 use OCP\IGroupManager;
@@ -39,9 +40,9 @@ class ConsultationAccessGuardBodyTest extends TestCase {
 	private function guard(IRequest $request): ConsultationAccessGuard {
 		return new ConsultationAccessGuard(
 			request: $request,
-			consultationService: $this->createMock(originalClassName: ConsultationService::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			consultationService: $this->createMock(ConsultationService::class),
+			userSession: $this->createMock(IUserSession::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			caseAccess: $this->createMock(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class),
 			serviceAccount: $this->createMock(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class),
 		);
@@ -57,7 +58,7 @@ class ConsultationAccessGuardBodyTest extends TestCase {
 		// The suite's own request stubs expose a public getContent(); the
 		// controller contract test has one. Anything genuinely callable is
 		// read, which is what keeps the decoding path drivable from a test.
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$guard = $this->guard(request: $request);
 
 		$this->assertFalse(
@@ -79,7 +80,7 @@ class ConsultationAccessGuardBodyTest extends TestCase {
 	public function testAnUnreachableGetContentFallsBackInsteadOfThrowing(): void {
 		$this->assertSame(
 			expected: [],
-			actual: $this->guard(request: $this->createMock(originalClassName: IRequest::class))->requestBody(),
+			actual: $this->guard(request: $this->createMock(IRequest::class))->requestBody(),
 		);
 	}//end testAnUnreachableGetContentFallsBackInsteadOfThrowing()
 
@@ -114,7 +115,7 @@ class ConsultationAccessGuardBodyTest extends TestCase {
 	 * @return IRequest The request.
 	 */
 	private function requestWithContent(string $content): IRequest {
-		$request = $this->getMockBuilder(className: IRequest::class)->addMethods(methods: ['getContent'])->getMockForAbstractClass();
+		$request = $this->createMock(RequestWithBody::class);
 		$request->method('getContent')->willReturn($content);
 
 		return $request;

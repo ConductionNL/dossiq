@@ -20,11 +20,10 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\ReadsStringParams;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\ReadsStringParams
- */
+#[CoversTrait(\OCA\Dossiq\Controller\Support\ReadsStringParams::class)]
 class ReadsStringParamsTest extends TestCase {
 
 	public function testStringParam(): void {

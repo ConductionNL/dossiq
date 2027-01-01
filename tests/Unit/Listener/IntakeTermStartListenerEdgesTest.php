@@ -38,6 +38,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,13 +49,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 /**
  * The quiet paths of IntakeTermStartListener.
  *
- * @covers \OCA\Dossiq\Listener\IntakeTermStartListener
- * @uses   \OCA\Dossiq\Listener\ReceiptClock
- * @uses   \OCA\Dossiq\Service\Intake\ReceiptMoment
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- *
  * @spec openspec/specs/burger-notifications/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Listener\IntakeTermStartListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\ReceiptClock::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class IntakeTermStartListenerEdgesTest extends TestCase {
 
 	/**

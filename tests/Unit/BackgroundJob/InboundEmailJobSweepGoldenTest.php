@@ -30,6 +30,8 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -38,11 +40,10 @@ use RuntimeException;
 /**
  * The sweep matches its recording in every world.
  *
- * @covers \OCA\Dossiq\BackgroundJob\InboundEmailJob
- * @uses \OCA\Dossiq\BackgroundJob\MailIntakeSource
- *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  */
+#[UsesClass(\OCA\Dossiq\BackgroundJob\MailIntakeSource::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\InboundEmailJob::class)]
 class InboundEmailJobSweepGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -160,21 +161,21 @@ class InboundEmailJobSweepGoldenTest extends TestCase {
 	 */
 	public function testAnIntervalUnderAMinuteFallsBackToTheDefault(): void {
 		foreach (['120' => 120, '60' => 60, '59' => 300, '0' => 300, 'often' => 300] as $configured => $interval) {
-			$config = $this->createMock(originalClassName: IAppConfig::class);
+			$config = $this->createMock(IAppConfig::class);
 			$config->method('getValueString')->willReturnMap(
 				[['dossiq', 'email_poll_interval', '300', false, (string)$configured]]
 			);
 			$job = new InboundEmailJob(
-				time: $this->createMock(originalClassName: ITimeFactory::class),
+				time: $this->createMock(ITimeFactory::class),
 				appConfig: $config,
-				appManager: $this->createMock(originalClassName: IAppManager::class),
+				appManager: $this->createMock(IAppManager::class),
 				mail: new MailIntakeSource(
-					gateway: $this->createMock(originalClassName: MailGatewayInterface::class),
-					account: $this->createMock(originalClassName: IntakeAccount::class),
-					intake: $this->createMock(originalClassName: InboundMailIntake::class)
+					gateway: $this->createMock(MailGatewayInterface::class),
+					account: $this->createMock(IntakeAccount::class),
+					intake: $this->createMock(InboundMailIntake::class)
 				),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
-				serviceAccount: $this->createMock(originalClassName: BackgroundServiceAccount::class)
+				logger: $this->createMock(LoggerInterface::class),
+				serviceAccount: $this->createMock(BackgroundServiceAccount::class)
 			);
 
 			$this->assertSame(expected: $interval, actual: $job->getInterval(), message: (string)$configured);

@@ -27,20 +27,21 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\RealignLhsActorTypeVocabulary;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A realignment whose register read fails is logged and reported, not thrown.
- *
- * @covers \OCA\Dossiq\Repair\RealignLhsActorTypeVocabulary
- *
- * @uses \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
- * @uses \OCA\Dossiq\Repair\Support\StoredValueRewriter
- * @uses \OCA\Dossiq\Repair\Support\ValueRewrite
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\RealignLhsActorTypeVocabulary::class)]
+#[UsesTrait(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\StoredValueRewriter::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ValueRewrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class RealignLhsActorTypeVocabularyCoverageTest extends TestCase {
 
 	/**
@@ -62,13 +63,13 @@ class RealignLhsActorTypeVocabularyCoverageTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with('Dossiq: LHS actorType realignment failed', ['exception' => 'register offline']);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())
 			->method('warning')
 			->with('Dossiq: LHS actorType realignment could not run: register offline');

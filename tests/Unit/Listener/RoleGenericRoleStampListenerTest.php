@@ -27,6 +27,8 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,12 +39,11 @@ use RuntimeException;
  * save typed; a role type that cannot be read or has none leaves the row
  * without one; another schema is left alone.
  *
- * @covers \OCA\Dossiq\Listener\RoleGenericRoleStampListener
- * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-reads-the-cases-shared-with-them-req-portal-031
  */
+#[CoversClass(\OCA\Dossiq\Listener\RoleGenericRoleStampListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class RoleGenericRoleStampListenerTest extends TestCase {
 
 	/**
@@ -106,12 +107,12 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$config = ['register' => '7', 'role_schema' => self::ROLE_SCHEMA, 'role_type_schema' => '13'];
-		$this->settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$this->settings = $this->createMock(SettingsServiceInterface::class);
 		$this->settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 		$this->settings->method('getObjectService')->willReturn($this->store());
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -251,6 +252,27 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 		$this->assertSame(expected: ['genericRole' => null], actual: $withoutGeneric->getModifiedData());
 		$this->assertSame(expected: ['genericRole' => null], actual: $withoutType->getModifiedData());
 	}//end testNoGenericRoleClearsTheField()
+
+	/**
+	 * Without a configured role type schema nothing is read and nothing is reported: no generic role.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredRoleTypeSchemaIsNotReadAndNotReported(): void {
+		$config = ['register' => '7', 'role_schema' => self::ROLE_SCHEMA];
+		$settings = $this->createMock(SettingsServiceInterface::class);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
+		);
+		$settings->method('getObjectService')->willReturn($this->store());
+		$this->readThrows = true;
+		$this->logger->expects($this->never())->method('warning');
+		$event = new ObjectCreatingEvent($this->entity(payload: ['case' => 'case-1', 'roleType' => 'rt-co', 'genericRole' => 'co_initiator']));
+
+		(new RoleGenericRoleStampListener(settingsService: $settings, logger: $this->logger))->handle($event);
+
+		$this->assertSame(expected: ['genericRole' => null], actual: $event->getModifiedData());
+	}//end testAnUnconfiguredRoleTypeSchemaIsNotReadAndNotReported()
 
 	/**
 	 * A role type that cannot be read fails closed and says so.

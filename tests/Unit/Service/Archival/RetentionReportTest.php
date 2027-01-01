@@ -79,6 +79,24 @@ class RetentionReportTest extends TestCase {
 	}//end testTheYearsDestroyedAndTransferredCases()
 
 	/**
+	 * A waiting case whose action date is today is not overdue yet; one a day past it is.
+	 *
+	 * @return void
+	 */
+	public function testACaseDueTodayIsNotOverdue(): void {
+		$figures = (new RetentionFigures())->compute(
+			cases: [
+				$this->closed(id: 'today', nomination: 'vernietigen', date: '2026-12-08', status: 'nog_te_archiveren'),
+				$this->closed(id: 'yesterday', nomination: 'vernietigen', date: '2026-12-07', status: 'nog_te_archiveren'),
+			],
+			year: 2026,
+			today: '2026-12-08'
+		);
+
+		$this->assertSame(expected: 1, actual: $figures['overdue']);
+	}//end testACaseDueTodayIsNotOverdue()
+
+	/**
 	 * The service reads the closed cases; without OpenRegister the report is empty.
 	 *
 	 * @return void
@@ -105,7 +123,7 @@ class RetentionReportTest extends TestCase {
 				return [['id' => 'c', 'archiveNomination' => 'vernietigen', 'archiveActionDate' => '2026-04-01']];
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ['register' => '1', 'case_schema' => '2'][$key] ?? $default
@@ -115,7 +133,7 @@ class RetentionReportTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $report['toDestroy']);
 		$this->assertTrue(condition: $store->queries[0]['isFinalStatus']);
 
-		$absent = $this->createMock(originalClassName: SettingsService::class);
+		$absent = $this->createMock(SettingsService::class);
 		$absent->method('getObjectService')->willReturn(null);
 		$empty = (new RetentionReport(settingsService: $absent))->forYear(year: 2026, today: new DateTimeImmutable('2026-12-08'));
 		$this->assertSame(expected: [0, 0, [], []], actual: [$empty['toDestroy'], $empty['overdue'], $empty['byYear'], $empty['cases']]);
@@ -127,7 +145,7 @@ class RetentionReportTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheControllerIsForTheReportingAudience(): void {
-		$report = $this->createMock(originalClassName: RetentionReportInterface::class);
+		$report = $this->createMock(RetentionReportInterface::class);
 		$report->expects($this->once())->method('forYear')
 			->with($this->identicalTo(value: 2025))
 			->willReturn(['year' => 2025]);
@@ -135,11 +153,32 @@ class RetentionReportTest extends TestCase {
 		$answer = $this->controller(report: $report, inAudience: true)->index(year: '2025');
 		$this->assertSame(expected: [Http::STATUS_OK, 2025], actual: [$answer->getStatus(), $answer->getData()['year']]);
 
-		$refusedReport = $this->createMock(originalClassName: RetentionReportInterface::class);
+		$refusedReport = $this->createMock(RetentionReportInterface::class);
 		$refusedReport->expects($this->never())->method('forYear');
 		$refused = $this->controller(report: $refusedReport, inAudience: false)->index();
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $refused->getStatus());
 	}//end testTheControllerIsForTheReportingAudience()
+
+	/**
+	 * Opening the Archiving card asks for no year, so the report opens on the current year;
+	 * an unreadable year is treated the same way.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/retention-report/spec.md#requirement-the-archiving-card-opens-the-retention-report
+	 */
+	public function testTheCardOpensTheCurrentYear(): void {
+		$thisYear = (int)(new DateTimeImmutable('today'))->format('Y');
+		foreach (['', '25', 'next'] as $asked) {
+			$report = $this->createMock(RetentionReportInterface::class);
+			$report->expects($this->once())->method('forYear')
+				->with($this->identicalTo(value: $thisYear))
+				->willReturn(['year' => $thisYear]);
+
+			$answer = $this->controller(report: $report, inAudience: true)->index(year: $asked);
+			$this->assertSame(expected: $thisYear, actual: $answer->getData()['year'], message: "year '$asked'");
+		}
+	}//end testTheCardOpensTheCurrentYear()
 
 	/**
 	 * The controller for a signed-in reader.
@@ -150,13 +189,13 @@ class RetentionReportTest extends TestCase {
 	 * @return RetentionReportController The controller.
 	 */
 	private function controller(RetentionReportInterface $report, bool $inAudience): RetentionReportController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
-		$audience = $this->createMock(originalClassName: ReportingAudienceInterface::class);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$audience = $this->createMock(ReportingAudienceInterface::class);
 		$audience->method('isInAudience')->willReturn($inAudience);
 
 		return new RetentionReportController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			audience: $audience,
 			report: $report

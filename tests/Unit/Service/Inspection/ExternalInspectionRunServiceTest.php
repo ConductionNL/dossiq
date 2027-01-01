@@ -34,20 +34,22 @@ use OCA\OpenRegister\Service\Portal\PortalSubject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * Tests for {@see ExternalInspectionRunService}.
  *
- * @covers \OCA\Dossiq\Service\Inspection\ExternalInspectionRunService
- * @uses   \OCA\Dossiq\Service\Inspection\InspectionAnswers
- * @uses   \OCA\Dossiq\Service\ChecklistService
- * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Portal\ChecklistTaskItems
- * @uses \OCA\Dossiq\Portal\PortalTaskSeam
  */
+#[CoversClass(\OCA\Dossiq\Service\Inspection\ExternalInspectionRunService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionAnswers::class)]
+#[UsesClass(\OCA\Dossiq\Service\ChecklistService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ChecklistPayloadReader::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ChecklistTaskItems::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalTaskSeam::class)]
 final class ExternalInspectionRunServiceTest extends TestCase {
 
 	/**
@@ -77,14 +79,14 @@ final class ExternalInspectionRunServiceTest extends TestCase {
 				return ExternalInspectionRunServiceTest::task(row: ['uuid' => 'task-9'] + $data);
 			}
 		};
-		$runs = $this->createMock(originalClassName: InspectionRunServiceInterface::class);
+		$runs = $this->createMock(InspectionRunServiceInterface::class);
 		$runs->expects($this->once())->method('templateFor')->with('t-1')->willReturn(self::template());
 		$runs->method('asRun')->willReturnCallback(static fn (array $task): array => ['id' => $task['uuid'], 'state' => $task['state']]);
 
 		$service = new ExternalInspectionRunService(
 			settingsService: $this->settings(class: $tasks),
 			runs: $runs,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$run = $service->assign(
 			caseId: 'case-1',
@@ -134,12 +136,12 @@ final class ExternalInspectionRunServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAssigningWithoutAUsableReferenceIsRefused(): void {
-		$runs = $this->createMock(originalClassName: InspectionRunServiceInterface::class);
+		$runs = $this->createMock(InspectionRunServiceInterface::class);
 		$runs->expects($this->never())->method('templateFor');
 		$service = new ExternalInspectionRunService(
 			settingsService: $this->settings(class: null),
 			runs: $runs,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		foreach (['', '   ', 'two words'] as $ref) {
@@ -158,12 +160,12 @@ final class ExternalInspectionRunServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAssigningWithoutTheTaskLayerIsRefused(): void {
-		$runs = $this->createMock(originalClassName: InspectionRunServiceInterface::class);
+		$runs = $this->createMock(InspectionRunServiceInterface::class);
 		$runs->method('templateFor')->willReturn(self::template());
 		$service = new ExternalInspectionRunService(
 			settingsService: $this->settings(class: null),
 			runs: $runs,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->expectException(exception: RuntimeException::class);
@@ -346,7 +348,7 @@ final class ExternalInspectionRunServiceTest extends TestCase {
 		);
 		$this->assertSame(expected: 409, actual: $result['status']);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$portal = self::portal(task: self::openTask(), throws: new RuntimeException('database gone'));
 		$result = (new ExternalInspectionRunService(settingsService: $this->settings(class: $portal), runs: $this->runs(), logger: $logger))
@@ -393,7 +395,7 @@ final class ExternalInspectionRunServiceTest extends TestCase {
 		return new ExternalInspectionRunService(
 			settingsService: $this->settings(class: $portal),
 			runs: $this->runs(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 
@@ -403,7 +405,7 @@ final class ExternalInspectionRunServiceTest extends TestCase {
 	 * @return InspectionRunServiceInterface The stub.
 	 */
 	private function runs(): InspectionRunServiceInterface {
-		$runs = $this->createMock(originalClassName: InspectionRunServiceInterface::class);
+		$runs = $this->createMock(InspectionRunServiceInterface::class);
 		$runs->method('asRun')->willReturnCallback(static fn (array $task): array => ['id' => $task['uuid'], 'result' => ($task['outcome'] ?? '')]);
 
 		return $runs;
@@ -417,7 +419,7 @@ final class ExternalInspectionRunServiceTest extends TestCase {
 	 * @return SettingsService The stub.
 	 */
 	private function settings(?object $class): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($class);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', '7'], ['case_schema', '', '11']]);
 

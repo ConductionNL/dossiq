@@ -327,7 +327,7 @@ class TermResolutionTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePickIsReadOffTheCaseType(): void {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturn([
 			$this->definition(overrides: ['id' => 'td-committee', 'standardDurationDays' => 70, 'pickedByCaseType' => true]),
 			$this->definition(overrides: ['id' => 'td-default', 'standardDurationDays' => 42]),
@@ -349,7 +349,7 @@ class TermResolutionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCaseTypeFallsBackToTheDefaultTerm(): void {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturn([
 			$this->definition(overrides: ['id' => 'td-committee', 'standardDurationDays' => 70, 'pickedByCaseType' => true]),
 			$this->definition(overrides: ['id' => 'td-default', 'standardDurationDays' => 42]),
@@ -375,11 +375,11 @@ class TermResolutionTest extends TestCase {
 	 */
 	public function testADerivedCaseTypeRunsOnItsParentsTerm(): void {
 		$woo = $this->definition(['id' => 'woo', 'caseType' => 'woo-verzoek', 'standardDurationDays' => 28]);
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturnCallback(
 			static fn (string $caseType): array => ($caseType === 'woo-verzoek' ? [$woo] : [])
 		);
-		$types = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$types = $this->createMock(CaseTypeResolverInterface::class);
 		$types->method('chainFor')->willReturnCallback(
 			static fn (string $id): array => ($id === 'site-uuid'
 				? [['id' => 'site-uuid', 'identifier' => 'woo-verzoek-site'], ['id' => 'woo-uuid', 'identifier' => ' '], ['id' => 'woo-uuid', 'identifier' => 'woo-verzoek']]
@@ -399,15 +399,43 @@ class TermResolutionTest extends TestCase {
 	}//end testADerivedCaseTypeRunsOnItsParentsTerm()
 
 	/**
+	 * An ancestor named only by `slug` is found by it, and an ancestor without a name is skipped without asking for its terms.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
+	 */
+	public function testAnAncestorIsFoundByItsSlugAndANamelessOneIsSkipped(): void {
+		$woo = $this->definition(['id' => 'woo', 'caseType' => 'woo-verzoek', 'standardDurationDays' => 28]);
+		$asked = [];
+		$terms = $this->createMock(TermService::class);
+		$terms->method('definitionsFor')->willReturnCallback(
+			static function (string $caseType) use ($woo, &$asked): array {
+				$asked[] = $caseType;
+				return ($caseType === 'woo-verzoek' ? [$woo] : []);
+			}
+		);
+		$types = $this->createMock(CaseTypeResolverInterface::class);
+		$types->method('chainFor')->willReturn(
+			[['id' => 'site-uuid', 'identifier' => 'woo-verzoek-site'], ['id' => 'blank-uuid'], ['id' => 'woo-uuid', 'slug' => 'woo-verzoek']]
+		);
+
+		$answer = (new TermResolution(terms: $terms, types: $types))->resolve(caseType: 'woo-verzoek-site', context: ['caseTypeId' => 'site-uuid']);
+
+		$this->assertSame('woo', $answer['definition']['id']);
+		$this->assertSame(['woo-verzoek-site', 'woo-verzoek'], $asked);
+	}//end testAnAncestorIsFoundByItsSlugAndANamelessOneIsSkipped()
+
+	/**
 	 * A child's own definition wins over its parent's.
 	 *
 	 * @return void
 	 */
 	public function testAChildsOwnTermWinsOverItsParents(): void {
 		$own = $this->definition(['id' => 'own', 'standardDurationDays' => 10]);
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturn([$own]);
-		$types = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$types = $this->createMock(CaseTypeResolverInterface::class);
 		$types->expects($this->never())->method('chainFor');
 
 		$answer = (new TermResolution(terms: $terms, types: $types))->resolve(caseType: 'child', context: ['caseTypeId' => 'child-uuid']);
@@ -509,7 +537,7 @@ class TermResolutionTest extends TestCase {
 	 * @return TermResolution The service under test.
 	 */
 	private function resolution(array $definitions): TermResolution {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturn($definitions);
 
 		return new TermResolution(terms: $terms);

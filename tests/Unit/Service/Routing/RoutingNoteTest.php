@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Routing;
 
 use OCA\Dossiq\Service\Routing\RoutingNote;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Routing\RoutingNote
- */
+#[CoversClass(\OCA\Dossiq\Service\Routing\RoutingNote::class)]
 class RoutingNoteTest extends TestCase {
 
 	public function testARefusedHandoverIsAnError(): void {

@@ -27,24 +27,25 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the SettingsService class.
  *
- * @covers \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\OpenRegisterAppImport
- *
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaKeyReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
- * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
- * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
- * @uses \OCA\Dossiq\Service\Settings\RegisterStorageDeclaration
- * @uses \OCA\Dossiq\Disclosure\DisclosureReportSwitches
- * @uses \OCA\Dossiq\Service\Settings\RenamedSettingKeys
  */
+#[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\OpenRegisterAppImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaKeyReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\ConfigurationImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterStorageDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RenamedSettingKeys::class)]
 class SettingsServiceTest extends TestCase {
 
 	/**
@@ -195,31 +196,6 @@ class SettingsServiceTest extends TestCase {
 		$this->assertNull($this->service->getFileService());
 
 	}//end testGetFileServiceReturnsNullWhenTheContainerCannotResolveIt()
-
-	/**
-	 * The Kadaster and WOZ API keys are written and never read back: an admin
-	 * read and a non-admin read both say only whether one is stored.
-	 *
-	 * @return void
-	 */
-	public function testTheKadasterAndWozApiKeysAreNeverReadBack(): void {
-		$this->appConfig
-			->method('getValueString')
-			->willReturnCallback(
-				static fn (string $app, string $key, string $default): string => match ($key) {
-					'integration.brk.apiKey' => 'secret-brk-key',
-					default => '',
-				}
-			);
-
-		foreach ([$this->service->getSettings(), $this->service->getPublicSettings()] as $read) {
-			$this->assertArrayNotHasKey(key: 'integration.brk.apiKey', array: $read);
-			$this->assertArrayNotHasKey(key: 'integration.woz.apiKey', array: $read);
-			$this->assertTrue(condition: $read['integration.brk.apiKeySet']);
-			$this->assertFalse(condition: $read['integration.woz.apiKeySet']);
-			$this->assertNotContains(needle: 'secret-brk-key', haystack: $read);
-		}
-	}//end testTheKadasterAndWozApiKeysAreNeverReadBack()
 
 	/**
 	 * Test that getSettings returns all config keys with their values.

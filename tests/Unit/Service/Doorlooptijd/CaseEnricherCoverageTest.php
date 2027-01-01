@@ -28,16 +28,18 @@ use OCA\Dossiq\Service\Doorlooptijd\CaseEnricher;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A case type without a usable processing term derives no deadline.
  *
- * @covers \OCA\Dossiq\Service\Doorlooptijd\CaseEnricher
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses   \OCA\Dossiq\Service\Term\DayCount
- * @uses   \OCA\Dossiq\Service\Doorlooptijd\CaseEnrichmentBasis
  */
+#[CoversClass(\OCA\Dossiq\Service\Doorlooptijd\CaseEnricher::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Doorlooptijd\CaseEnrichmentBasis::class)]
 class CaseEnricherCoverageTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -47,7 +49,7 @@ class CaseEnricherCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyOrUnparseableTermDerivesNoDeadline(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('debug')
 			->with(

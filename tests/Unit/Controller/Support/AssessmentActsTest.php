@@ -38,7 +38,7 @@ final class AssessmentActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnstoredAssessmentIs422(): void {
-		$service = $this->createMock(originalClassName: DocumentAssessmentServiceInterface::class);
+		$service = $this->createMock(DocumentAssessmentServiceInterface::class);
 		$service->method('bulkUpsert')->willReturn(['stored' => 0, 'errors' => ['ground not on the list']]);
 
 		$response = (new AssessmentActs(assessmentService: $service))->bulkUpsert(caseId: 'c-1', assessments: [['documentRef' => 'd-1']]);

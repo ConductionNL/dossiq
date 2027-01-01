@@ -32,18 +32,19 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Dossiq's page gets `woo_reports`, offering the throughput only to a reader while it is on.
  *
- * @covers \OCA\Dossiq\Listener\DisclosureReportsInitialStateListener
- * @covers \OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar
- * @covers \OCA\Dossiq\Disclosure\DisclosureReportSwitches
- *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-both-reports-are-opt-in-per-organisation-off-by-default-req-wrr-001
- * @uses \OCA\Dossiq\Listener\Support\OwnPageRender
  */
+#[CoversClass(\OCA\Dossiq\Listener\DisclosureReportsInitialStateListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\OwnPageRender::class)]
 class DisclosureReportsInitialStateListenerTest extends TestCase {
 
 	/**

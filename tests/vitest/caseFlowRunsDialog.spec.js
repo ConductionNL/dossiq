@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -77,12 +77,15 @@ describe('View flow runs on the case', () => {
 		const w = mount(CaseFlowRunsDialog, { props: { caseId: 'case-1' } })
 		await flushPromises()
 
-		for (const [, options] of get.mock.calls) {
-			expect(options.params.subject).toBe('case-1')
+		for (const [url, options] of get.mock.calls) {
+			if (url.includes('flow-runs/')) {
+				expect(options.params.subject).toBe('case-1')
+			}
 		}
 		expect(get.mock.calls.map(([url]) => url)).toEqual([
 			'/index.php/apps/openregister/api/flow-runs/active',
 			'/index.php/apps/openregister/api/flow-runs/completed',
+			'/index.php/apps/openregister/api/objects/dossiq/case/case-1/audit-trails',
 		])
 		const links = w.findAll('[data-testid="case-flow-runs-link"]')
 		expect(links.map((a) => a.text())).toEqual(['Ontvangst', 'Intake'])
@@ -90,6 +93,39 @@ describe('View flow runs on the case', () => {
 			'/index.php/apps/openregister/flow-runs/r-2',
 			'/index.php/apps/openregister/flow-runs/r-1',
 		])
+	})
+
+	it('lists a sync run that wrote the case, with the step that wrote it', async () => {
+		answer({
+			'flow-runs/active': { results: [] },
+			'flow-runs/completed': { results: [] },
+			'case-1/audit-trails': {
+				results: [
+					{
+						flowRun: 'sync-1',
+						flowNode: 'upsert',
+						flowStep: 3,
+						created: '2026-12-30',
+					},
+				],
+			},
+			'flow-runs/sync-1': {
+				uuid: 'sync-1',
+				flowName: 'jira-issue-upsert',
+				status: 'completed',
+			},
+		})
+		const w = mount(CaseFlowRunsDialog, { props: { caseId: 'case-1' } })
+		await flushPromises()
+
+		const links = w.findAll('[data-testid="case-flow-runs-link"]')
+		expect(links.map((a) => a.text())).toEqual(['jira-issue-upsert'])
+		expect(links[0].attributes('href')).toBe(
+			'/index.php/apps/openregister/flow-runs/sync-1',
+		)
+		expect(w.find('[data-testid="case-flow-runs-writer"]').text()).toBe(
+			'Wrote this case in step upsert #3',
+		)
 	})
 
 	it('says so when no flow ran on the case', async () => {

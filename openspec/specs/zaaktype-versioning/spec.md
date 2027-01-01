@@ -54,6 +54,8 @@ The system SHALL store the workflow template version reference on each case so t
 - **THEN** the case SHALL store `workflowVersion: 3` and a reference to the workflow template UUID + version
 - **AND** all status transitions and steps SHALL be computed from version 3
 
+@e2e exclude covered by tests/Unit/Listener/CaseFlowPinListenerTest.php::testANewCaseIsPinnedToTheDefinitionItResolvesTo (a new case stores workflowTemplate and workflowVersion of the definition it resolves to), tests/Unit/Service/WorkflowTemplateLoaderRegressionTest.php::testGetActiveTemplateUsesSearchObjectsWithSelfBlock (an unpinned case resolves to the case type's active template) and tests/Unit/Service/WorkflowTemplateLoaderVariantTest.php::testAPinnedCaseRunsItsOwnRouteAndNotTheDefault (a pinned case's transitions come from its own version) (phpunit); a listener and a loader with no screen of their own
+
 #### Scenario: Case with outdated workflow version
 
 - **WHEN** a case is bound to workflow version 2 but version 3 is now active
@@ -380,6 +382,7 @@ for every reader, so two statuses with different names SHALL never merge
 into one. The literal "Array" SHALL never be shown.
 
 #### Scenario: Status options are separate and readable
+@e2e exclude covered in part by tests/Unit/Service/CaseRebindServiceTest.php::testLanguageMapsReadAsTextInTheReadersLanguage (phpunit: the rebind preview lists each status of the target case type as its own option named in plain text from its language map, never "Array"). The test uses two statuses where the scenario has three
 
 - GIVEN a case type whose statuses are stored as `{"nl": "Ontvangen"}`,
   `{"nl": "In behandeling"}` and `{"nl": "Afgehandeld"}`

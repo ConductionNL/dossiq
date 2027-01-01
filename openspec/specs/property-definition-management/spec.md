@@ -15,6 +15,7 @@ case type. Property definitions specify domain-specific required fields with for
 validation.
 
 #### Scenario: View property definitions tab
+@e2e exclude covered by tests/vitest/propertyDefinitionTab.spec.js::lists the property definitions linked to the case being edited and tests/vitest/propertyDefinitionTab.spec.js::shows the name, the kind and the required flag of each row and tests/vitest/propertyDefinitionTab.spec.js::offers an Add button that opens a create form on the same schema (vitest)
 - GIVEN an admin editing case type "Omgevingsvergunning"
 - WHEN they click the "Properties" tab
 - THEN the system MUST display all property definitions linked to this case type
@@ -22,6 +23,7 @@ validation.
 - AND an "Add" button MUST be visible
 
 #### Scenario: Add a property definition
+@e2e exclude covered by tests/vitest/propertyDefinitionTab.spec.js::offers an Add button that opens a create form on the same schema and tests/vitest/propertyDefinitionTab.spec.js::needs only a name, so a field saved with a name, a kind and required is valid (vitest)
 - GIVEN an admin on the Properties tab for case type "Omgevingsvergunning"
 - WHEN they click "Add" and submit Name "Kadastraal perceelnummer",
   propertyType "text", isRequired true
@@ -29,16 +31,19 @@ validation.
 - AND the new property MUST appear in the tab list
 
 #### Scenario: Property type options
+@e2e exclude covered by tests/vitest/propertyDefinitionTab.spec.js::offers the number and date kinds the scenario names (the kinds are now OpenRegister's property vocabulary; text and datetime are string and a date format) (vitest)
 - GIVEN the property definition creation form
 - WHEN the admin opens the `propertyType` dropdown
 - THEN the options MUST include: text, number, date, datetime
 
 #### Scenario: Edit a property definition
+@e2e exclude covered by tests/vitest/propertyDefinitionTab.spec.js::edits a row in place and titles the form for an edit (vitest)
 - GIVEN a property definition "Kadastraal perceelnummer" with `isRequired = false`
 - WHEN the admin sets `isRequired = true`
 - THEN the property definition MUST be updated
 
 #### Scenario: Delete a property definition
+@e2e tests/e2e/case-type-fields-delete-undo-and-choices.spec.ts
 - GIVEN a property definition "Bouwlagen" not used on any active cases
 - WHEN the admin deletes it
 - THEN the property definition MUST be removed
@@ -326,6 +331,7 @@ vocabulary also holds, and SHALL NOT evaluate an expression itself.
 - **THEN** the computed value SHALL be set by the engine
 
 #### Scenario: a Twig expression is not accepted on a case-type property
+@e2e exclude covered by tests/Unit/Settings/CaseTypeCalculationForwardingTest.php::testATwigComputedExpressionIsNotForwardedToTheCaseSchema (phpunit)
 
 - **GIVEN** a property definition carrying a Twig `computed` expression
 - **WHEN** the case type is published

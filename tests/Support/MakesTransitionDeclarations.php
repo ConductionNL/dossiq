@@ -49,7 +49,7 @@ trait MakesTransitionDeclarations {
 	 * @return TransitionDeclarations
 	 */
 	private function undeclaredTransitions(): TransitionDeclarations {
-		$declarations = $this->createMock(originalClassName: TransitionDeclarations::class);
+		$declarations = $this->createMock(TransitionDeclarations::class);
 		$declarations->method('withheldReasons')->willReturn([]);
 		$declarations->method('explanationOf')->willReturn('');
 		$declarations->method('fourEyesRefusal')->willReturn(null);

@@ -31,17 +31,19 @@ use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A missing case, a resume of a running case and a reopen without a usable
  * initial status are refused; a suspension without a length pauses 14 days.
  *
- * @covers \OCA\Dossiq\Service\CaseLifecycleService
- * @uses   \OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices
- * @uses   \OCA\Dossiq\Service\Support\RowList
- * @uses   \OCA\Dossiq\Service\CaseReopening
- * @uses \OCA\Dossiq\Service\Lifecycle\ExtensionEndDate
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseLifecycleService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseReopening::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\ExtensionEndDate::class)]
 class CaseLifecycleServiceCoverageTest extends TestCase {
 
 	/**

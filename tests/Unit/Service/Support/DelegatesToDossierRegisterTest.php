@@ -17,13 +17,15 @@ use OCA\Dossiq\Service\Support\DelegatesToDossierRegister;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The register's answers, and its refusals, pass through unchanged.
  *
- * @covers \OCA\Dossiq\Service\Support\DelegatesToDossierRegister
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[CoversTrait(\OCA\Dossiq\Service\Support\DelegatesToDossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 final class DelegatesToDossierRegisterTest extends TestCase {
 
 	/**

@@ -32,13 +32,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Covers the branches PdokServiceTest leaves out.
  *
- * @covers \OCA\Dossiq\Service\PdokService
- * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\PdokService::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class PdokServiceCoverageTest extends TestCase {
 
 	/**
@@ -61,8 +63,8 @@ class PdokServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->locatieserver = $this->createMock(originalClassName: PdokLocatieserverService::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->locatieserver = $this->createMock(PdokLocatieserverService::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 	}//end setUp()
 
 	/**
@@ -71,14 +73,14 @@ class PdokServiceCoverageTest extends TestCase {
 	 * @return PdokService
 	 */
 	private function service(): PdokService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(static fn (string $app): bool => $app === 'integriq');
 
 		return new PdokService(
 			appManager: $appManager,
 			appConfig: $this->appConfig,
 			locatieserver: $this->locatieserver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end service()
 

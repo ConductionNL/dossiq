@@ -1,28 +1,22 @@
 # case-type-navigation Specification
 
 ## Purpose
-Model objections, appeals and subsidies as case TYPES rather than standalone navigation areas: the "Cases" group carries one navigation child per case type, resolved from live OpenRegister data via a backend `/api/manifest` delta, and the Cases index offers a map view.
+Model objections, appeals and subsidies as case TYPES rather than standalone navigation areas: each case type a user pinned is a view of the Cases list, added by a backend `/api/manifest` delta, and the Cases index offers a map view.
 
 ## Requirements
 
-### Requirement: REQ-CTN-001 — One Navigation Child Per Case Type Via /api/manifest Delta
+### Requirement: REQ-CTN-001 — The /api/manifest Delta Never Breaks The Shell
 
-dossiq SHALL expose `GET /api/manifest` (authenticated, `#[NoAdminRequired]`) returning a `mergeStrategy: 'delta'` menu payload that adds one navigation child per `caseType` object the current user may see under the existing `CasesGroup`. Each child SHALL carry `id: 'ct-<uuid>'`, `label: <case-type name>`, `route: 'Cases'` and `query: { caseType: <uuid> }`, sorted deterministically by name. The frontend SHALL consume this delta through `useAppManifest('dossiq', builtManifest, { mergeStrategy: 'delta' })` so the resolved manifest — and thus the navigation — updates reactively when the delta lands.
-
-#### Scenario: Case types appear as Cases children
-
-- **GIVEN** the user may see two case types "Aanvraag" and "Bezwaar"
-- **WHEN** the app shell loads and fetches `/api/manifest`
-- **THEN** the `CasesGroup` menu group SHALL gain two children `ct-<uuid>` labelled "Aanvraag" and "Bezwaar"
-- **AND** each child SHALL navigate to the `Cases` route with `query.caseType` set to its case-type uuid
-- **AND** the children SHALL be ordered by name
+dossiq SHALL expose `GET /api/manifest` (authenticated, `#[NoAdminRequired]`), consumed by the frontend through `useAppManifest('dossiq', builtManifest, { mergeStrategy: 'delta' })`. Its menu payload SHALL always be empty: the case types a user pinned reach the shell as views of the Cases page (see "A pinned case type is a view of the case list"), never as navigation children. When there is nothing to add, the endpoint SHALL answer a no-op delta, and an anonymous caller SHALL be refused.
 
 #### Scenario: Delta never breaks the shell
+@e2e exclude covered in part by tests/Unit/Controller/ManifestControllerTest.php::testManifestReturnsEmptyWhenNoObjectService and ::testManifestReturnsEmptyWhenNoCaseTypes (both answer 200 with `{ menu: [] }`) and tests/Unit/Service/MenuCaseTypesServiceTest.php::testNoCaseTypesWhenTheRegisterIsNotConfigured; an anonymous caller is answered 401 with an empty body (::testManifestAnonymousReturnsUnauthorized), not the no-op delta this scenario words (phpunit)
 
-- **GIVEN** OpenRegister is unavailable, the register/schema is unconfigured, the user is anonymous, or no case types exist
+- **GIVEN** OpenRegister is unavailable, no case types exist, or the user pinned no case type that needs a view
 - **WHEN** the app shell fetches `/api/manifest`
 - **THEN** the endpoint SHALL return a no-op delta `{ "menu": [] }`
 - **AND** the app navigation SHALL render from the built manifest unchanged
+- **AND** an anonymous caller SHALL be answered 401 with an empty body
 
 ### Requirement: REQ-CTN-002 — Objections, Appeals And Subsidies Have No Dedicated Menu Group
 
@@ -37,6 +31,7 @@ dossiq SHALL NOT present dedicated navigation groups for objections/appeals or s
 - **AND** there SHALL be no "Objection decisions" or "Committee advice" menu item
 
 #### Scenario: Retired index pages stay deep-linkable
+@e2e exclude covered in part by tests/vitest/retiredListAddressesKeepTheirQuery.spec.js::/subsidies still opens default:subsidies with nothing else asked (vitest): the subsidy address opens the Cases list on its view, and fails when the redirect drops the view. Drift: `/bezwaren` and `/beroepen` have no index route any more (only the detail routes `/bezwaren/:id` and `/beroepen/:id`), and the subsidy address redirects to a view of the case list rather than rendering an index page of its own; that part wants rewording by whoever owns the spec
 
 - **GIVEN** the objection/appeal/subsidy menu leaves are gone
 - **WHEN** a user navigates directly to `/bezwaren`, `/beroepen` or the subsidy index route
@@ -47,6 +42,7 @@ dossiq SHALL NOT present dedicated navigation groups for objections/appeals or s
 The `Cases` index page SHALL offer a map view alongside table and cards (`viewModes: ["table","cards","map"]`), plotting the current filtered case rows on a map using the case `geometry` GeoJSON (`mapConfig` with `geoField: "geometry"`, `popupField: "title"`). A marker click SHALL behave like a case row click. The standalone `CaseMap` menu leaf SHALL be removed while its `/map` route stays reachable for deep links.
 
 #### Scenario: Map is a Cases view mode
+@e2e exclude covered by tests/vitest/caseLocationSurface.spec.js::offers the map view mode on the Cases page and ::still declares the geo field and the popup field (vitest): the Cases page offers the map view mode and plots `geometry`; both fail when the map mode or the geo field is removed. The map drawing itself is run by tests/e2e/spec-coverage/gis-integration.spec.ts
 
 - **GIVEN** the user opens the Cases index
 - **WHEN** the view-mode toggle is shown
@@ -54,6 +50,7 @@ The `Cases` index page SHALL offer a map view alongside table and cards (`viewMo
 - **AND** selecting it SHALL plot the filtered cases on a map by their `geometry`
 
 #### Scenario: Standalone Case Map menu retired
+@e2e exclude covered in part by tests/vitest/caseListPlace.spec.js::opens the Cases list in map view and ::is no page of its own any more (vitest): `/map` still answers and opens the Cases list in map view, and no CaseMap page is declared; the first fails when the redirect drops the map view. That no menu entry points at a map is checked by reading src/manifest.json, not yet by a test
 
 - **GIVEN** the Cases index now covers the map surface
 - **WHEN** an administrator inspects the menu
@@ -90,6 +87,7 @@ of the Cases page filtering on that case type, and SHALL add no menu entry of
 its own. The Woo request case type SHALL use the view the Cases page ships.
 
 #### Scenario: A user pinned two case types
+@e2e exclude covered by tests/Unit/Controller/ManifestControllerTest.php::testManifestReturnsAViewPerPinnedCaseTypeAndNoMenuEntries (a view per pinned case type, in order, and an empty menu delta) (phpunit)
 - GIVEN a user who pinned Klacht and Bezwaar
 - WHEN the app loads its manifest
 - THEN the Cases page has the default views case-type-<Klacht> and case-type-<Bezwaar>

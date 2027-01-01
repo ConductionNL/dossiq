@@ -12,14 +12,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
 use OCA\Dossiq\Disclosure\StoresDisclosureRows;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The trait, through a minimal host class.
- *
- * @covers \OCA\Dossiq\Disclosure\StoresDisclosureRows
  */
+#[CoversTrait(\OCA\Dossiq\Disclosure\StoresDisclosureRows::class)]
 final class StoresDisclosureRowsTest extends TestCase {
 
 	/**

@@ -29,15 +29,15 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Assistant\HermiqServiceCall
- * @covers \OCA\Dossiq\Service\Assistant\HermiqAssistantException
- * @covers \OCA\Dossiq\Service\Assistant\HermiqPost
- */
+#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqServiceCall::class)]
+#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
+#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqPost::class)]
 class HermiqServiceCallTest extends TestCase {
 	/**
 	 * A response with a status and a raw body.
@@ -122,10 +122,10 @@ class HermiqServiceCallTest extends TestCase {
 	}//end incompleteCredentials()
 
 	/**
-	 * @dataProvider incompleteCredentials
 	 *
 	 * @param array{0: string, 1: string} $credentials The credentials.
 	 */
+	#[DataProvider('incompleteCredentials')]
 	public function testIncompleteCredentialsAreLoggedAndRefused(array $credentials): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(

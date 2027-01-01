@@ -21,7 +21,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Registrar;
 
 use OCA\Dossiq\Service\External\Woz\WozAdapterInterface;
-use OCA\Dossiq\Service\External\Woz\WozApiAdapter;
+use OCA\Dossiq\Service\External\Woz\IntegriqWozAdapter;
+use OCA\Dossiq\Service\External\Integriq\IntegriqRecordSource;
 use OCA\Dossiq\Service\External\Woz\WozResponseMapper;
 use OCA\Dossiq\Service\External\Woz\LogWozAdapter;
 use OCA\Dossiq\Service\External\IntegrationMode;
@@ -32,15 +33,17 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The Woz seam binds the API adapter in test and live mode and the log adapter otherwise.
  *
- * @covers \OCA\Dossiq\Service\Registrar\WozRegistrar
- * @uses \OCA\Dossiq\Service\External\IntegrationMode
- * @uses \OCA\Dossiq\Service\External\Woz\WozApiAdapter
- * @uses \OCA\Dossiq\Service\External\Woz\LogWozAdapter
  */
+#[CoversClass(\OCA\Dossiq\Service\Registrar\WozRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\IntegrationMode::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\Woz\IntegriqWozAdapter::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\Woz\LogWozAdapter::class)]
 class WozRegistrarTest extends TestCase {
 
 	/**
@@ -105,6 +108,7 @@ class WozRegistrarTest extends TestCase {
 					IntegrationMode::class => $modeService,
 					'OCP\\Http\\Client\\IClientService' => $clients,
 					WozResponseMapper::class => $mapper,
+					IntegriqWozAdapter::class => new IntegriqWozAdapter(source: $this->createStub(type: IntegriqRecordSource::class), mapper: $mapper),
 					'Psr\\Log\\LoggerInterface' => $logger,
 					LogWozAdapter::class => $logAdapter,
 				};
@@ -130,31 +134,31 @@ class WozRegistrarTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testTestModeBuildsTheApiAdapter(): void {
+	public function testTestModeBuildsTheIntegriqAdapter(): void {
 		[, $factory] = $this->registered();
 		$log = new LogWozAdapter(logger: $this->createMock(LoggerInterface::class));
 
 		$adapter = $factory($this->container(mode: 'test', logAdapter: $log));
 
-		$this->assertInstanceOf(WozApiAdapter::class, $adapter);
+		$this->assertInstanceOf(IntegriqWozAdapter::class, $adapter);
 		$this->assertNotContains(LogWozAdapter::class, $this->asked);
 		$this->assertSame(['dossiq:integration.woz.mode:log'], $this->keys);
-	}//end testTestModeBuildsTheApiAdapter()
+	}//end testTestModeBuildsTheIntegriqAdapter()
 
 	/**
 	 * Live mode builds the API adapter too.
 	 *
 	 * @return void
 	 */
-	public function testLiveModeBuildsTheApiAdapter(): void {
+	public function testLiveModeBuildsTheIntegriqAdapter(): void {
 		[, $factory] = $this->registered();
 		$log = new LogWozAdapter(logger: $this->createMock(LoggerInterface::class));
 
 		$adapter = $factory($this->container(mode: ' LIVE ', logAdapter: $log));
 
-		$this->assertInstanceOf(WozApiAdapter::class, $adapter);
-		$this->assertContains('OCP\\Http\\Client\\IClientService', $this->asked);
-	}//end testLiveModeBuildsTheApiAdapter()
+		$this->assertInstanceOf(IntegriqWozAdapter::class, $adapter);
+		$this->assertNotContains('OCP\\Http\\Client\\IClientService', $this->asked);
+	}//end testLiveModeBuildsTheIntegriqAdapter()
 
 	/**
 	 * Log mode hands back the container's log adapter and builds no API client.

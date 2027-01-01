@@ -144,13 +144,7 @@ class ZgwRuleResults implements ZgwRuleResultsInterface {
 		array $invalidParams = [],
 		string $code = '',
 	): array {
-		$result = [
-			'valid' => false,
-			'status' => $status,
-			'detail' => $detail,
-			'invalidParams' => $invalidParams,
-			'enrichedBody' => [],
-		];
+		$result = ['valid' => false, 'status' => $status, 'detail' => $detail, 'invalidParams' => $invalidParams, 'enrichedBody' => []];
 		if ($code !== '') {
 			$result['code'] = $code;
 		}

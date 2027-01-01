@@ -87,6 +87,7 @@ The method MUST return the list of unresolved variable names so the frontend can
 @e2e exclude `EmailTemplateService::prefillDraft` variable resolution, unresolved-name return, and isFinal-reject are backend service logic covered by PHPUnit + the Newman draft-prefill endpoint; opening the actual NC Mail draft is cross-app (NC Mail), not a dossiq UI surface.
 
 #### Scenario: Template variables resolve before prefilling a draft
+@e2e exclude covered in part by tests/Unit/Service/EmailTemplateServiceCoverageTest.php::testUnknownPlaceholderStaysAndIsReportedOnce (phpunit): the case number and the assignee resolve in subject and body; the contact salutation variable is not tested here
 
 - **GIVEN** template body `Geachte {{contact.salutation}}, zaaknummer {{case.identifier}}`
 - **WHEN** the draft-prefill flow runs for case `ZAAK-2026-000142`
@@ -94,6 +95,7 @@ The method MUST return the list of unresolved variable names so the frontend can
 - **AND** the email MUST be opened as an NC Mail draft, NOT dispatched by dossiq
 
 #### Scenario: Unresolved variables are returned, not sent blind
+@e2e exclude covered by tests/Unit/Service/EmailTemplateServiceCoverageTest.php::testUnknownPlaceholderStaysAndIsReportedOnce (phpunit): a placeholder no key answers stays in the draft and its name is returned once in the unresolved list
 
 - **GIVEN** a template containing `{{case.nonExistentField}}`
 - **WHEN** the draft-prefill flow processes it
@@ -113,6 +115,7 @@ The method MUST return the list of unresolved variable names so the frontend can
 
 
 #### Scenario: Template update creates new version, old version retained
+@e2e exclude covered by tests/Unit/Service/EmailTemplateServiceCoverageTest.php::testUpdateKeepsTheOldVersionAndSavesTheNextOne (phpunit)
 
 - **GIVEN** template `Ontvangstbevestiging` at `version: 1`
 - **WHEN** an admin updates the body via `updateTemplate()`
@@ -146,18 +149,21 @@ The job MUST be scoped strictly to ingest + auto-link, and MUST record every lin
 @e2e exclude `InboundEmailJob` is a headless TimedJob ingesting a live IMAP mailbox and writing via the NC Mail leaf endpoint (cross-app); it has no dossiq UI surface. Auto-link/skip/no-queue behaviour and the ADR-022 exception doc are covered by PHPUnit + the static ADR check.
 
 #### Scenario: Subject-tagged inbound email auto-links via the leaf
+@e2e exclude covered in part by tests/Unit/Service/CaseEmailMatchServiceTest.php::testASubjectMatchLinksWithoutReadingTheBody and ::testTheLinkNamesTheCaseTheAccountAndTheMessage (phpunit): a case number in the subject links the mail to that case through the leaf, naming the case, the account and the message; the matching runs per opted-in user mailbox in CaseEmailMatchService, not in an InboundEmailJob over a shared mailbox
 
 - **GIVEN** a shared-mailbox email with subject `[ZAAK-2026-000142] Vraag over mijn vergunning`
 - **WHEN** `InboundEmailJob` runs and the regex matches case `ZAAK-2026-000142`
 - **THEN** the email MUST be linked to that case via the leaf link endpoint, NOT stored in a dossiq `emailMessage` object
 
 #### Scenario: Already-linked message is skipped
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testAnAlreadyLinkedMailIsNotLinkedTwice and ::testARerunOverTheSameMailMakesNoNewLinks (phpunit): a mail already linked to its case makes no second link, and a second run over the same mail links nothing
 
 - **GIVEN** a `mailMessageId` already linked to a case in the leaf link-table
 - **WHEN** `InboundEmailJob` encounters the same message during polling
 - **THEN** it MUST NOT create a duplicate link; the job MUST continue processing remaining messages
 
 #### Scenario: Unmatched email is left for the leaf's manual link affordance
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testAMailWithoutACaseNumberIsLeftAlone (phpunit): a mail with no case number is not searched against, links nothing and creates no object of its own
 
 - **GIVEN** a shared-mailbox email with no recognizable case tag
 - **WHEN** `InboundEmailJob` processes it
@@ -213,12 +219,14 @@ All routes MUST be registered in `appinfo/routes.php` BEFORE the Vue SPA catch-a
 @e2e exclude Controller endpoint routing + the absence of send/link routes are API/route-registration concerns covered by Newman + the route-reachability gate, not a dossiq UI surface.
 
 #### Scenario: API routes resolve before SPA catch-all
+@e2e exclude covered in part by tests/Unit/Architecture/CaseEmailRoutesStayInTheLeafTest.php::testTheTemplateListRouteResolvesToTheTemplateController (phpunit): the template list route is registered and names `emailTemplate#listTemplates`. Not tested: the dispatch order against the SPA fallback, which is a Newman concern
 
 - **GIVEN** `GET /index.php/apps/dossiq/api/casetypes/{caseTypeId}/email-templates` is requested
 - **WHEN** Nextcloud dispatches the request
 - **THEN** it MUST be handled by `EmailTemplateController::listTemplates()`, not the Vue SPA fallback
 
 #### Scenario: No bespoke email send/link endpoints are registered
+@e2e exclude covered in part by tests/Unit/Architecture/CaseEmailRoutesStayInTheLeafTest.php::testNoBespokeEmailListLinkOrSmtpTestRouteIsRegistered (phpunit): no route of appinfo/routes.php lists, links, discards or tests mail under the paths the scenario names (mutation-checked: adding `POST /api/cases/{caseId}/emails` fails it). The outbound `/api/email/{caseId}/send` routes are a different path and are not covered by this scenario
 
 - **GIVEN** `appinfo/routes.php` after this change
 - **WHEN** its routes are enumerated
@@ -291,12 +299,14 @@ Per ADR-001, `dossiq_register.json` MUST include realistic seed `emailTemplate` 
 
 
 #### Scenario: Seed templates load idempotently
+@e2e exclude covered in part by tests/Unit/Settings/EmailTemplateSeedsCarryAUniqueSlugTest.php (phpunit): every shipped emailTemplate seed carries a slug and no two share one, which is the key a second load matches on; that the second load then skips them is OpenRegister's load-register and is not run here
 
 - **GIVEN** `openregister:load-register` has already run once
 - **WHEN** it runs again with `force: false`
 - **THEN** no duplicate `emailTemplate` objects MUST be created; slug-matched objects are skipped
 
 #### Scenario: Seed templates appear in the draft-prefill selector
+@e2e exclude covered in part by tests/Unit/Settings/EmailTemplateSeedsFillThePrefillSelectorTest.php::testTheThreeStarterTemplatesAreActiveAndShareACaseType (phpunit): the three seeds are shipped active on one case type, which is what the selector's active-by-case-type read lists; opening the selector itself is a browser step
 
 - **GIVEN** the seed data is loaded and a case of the matching `caseType` is open
 - **WHEN** a handler opens the template selector to prefill a draft
@@ -401,6 +411,7 @@ instead, under whichever namespace this instance's integriq has.
 - **AND** the original `.msg` SHALL still be in the case folder, unmoved
 
 #### Scenario: A file that is not a message is refused rather than filed
+@e2e exclude covered in part by tests/Unit/Service/Email/SavedMailImportTest.php::testAParserThatThrowsKeepsTheFile and ::testAnEmptyFileIsRefusedBeforeIntegriqIsAsked (phpunit): a file the parser cannot read, or an empty one, files nothing on the case and the answer says it could not be read as a message. Not tested: the notice shown to the handler
 
 - **GIVEN** a row that is not a saved mail file
 - **WHEN** a handler picks Read as a message on it
@@ -437,6 +448,7 @@ wave the original defect straight through: measured, reintroducing it reddens
 nothing until the aliases are removed from the comparison.
 
 #### Scenario: A shipped template names only answerable keys
+@e2e exclude covered by tests/Unit/Service/TemplatePlaceholdersTest.php::testEveryShippedPlaceholderIsAnswerable, ::testTheGateCanFail and ::testBothSetsWereActuallyRead (phpunit)
 
 - **GIVEN** every template dossiq ships
 - **WHEN** its placeholders are compared with the keys the variable map answers
@@ -466,6 +478,7 @@ vocabulary: a template authored after this change SHALL be offered `handler` and
 never `behandelaar`.
 
 #### Scenario: A template stored before the rename renders again
+@e2e exclude covered by tests/Unit/Service/EmailTemplateServiceCoverageTest.php::testATemplateStoredBeforeTheRenameRendersWithNoPlaceholderLeft (phpunit): a stored body carrying {{behandelaar}} renders the assignee's name, no {{ remains in subject or body, and nothing is reported unresolved
 
 - **GIVEN** a stored template body carrying `{{behandelaar}}`
 - **WHEN** it is rendered against a case with an assignee

@@ -110,25 +110,27 @@ class IntakeRequirements implements IntakeRequirementsInterface {
 			$declared = [];
 		}
 
-		$beforeCreation = [];
-		if (array_key_exists('requiredBeforeCreation', $declared) === true
-			&& is_array($declared['requiredBeforeCreation']) === true
-		) {
-			$beforeCreation = $declared['requiredBeforeCreation'];
-		}
-
-		$beforeComplete = [];
-		if (array_key_exists('requiredBeforeComplete', $declared) === true
-			&& is_array($declared['requiredBeforeComplete']) === true
-		) {
-			$beforeComplete = $declared['requiredBeforeComplete'];
-		}
-
 		return [
-			'requiredBeforeCreation' => $this->fieldList(value: $beforeCreation),
-			'requiredBeforeComplete' => $this->fieldList(value: $beforeComplete),
+			'requiredBeforeCreation' => $this->fieldList(value: $this->declaredList(declared: $declared, key: 'requiredBeforeCreation')),
+			'requiredBeforeComplete' => $this->fieldList(value: $this->declaredList(declared: $declared, key: 'requiredBeforeComplete')),
 		];
 	}//end declarationFor()
+
+	/**
+	 * One declared list, empty when it is absent or not a list.
+	 *
+	 * @param array<string, mixed> $declared The declaration.
+	 * @param string               $key      The list's key.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function declaredList(array $declared, string $key): array {
+		if (array_key_exists($key, $declared) === true && is_array($declared[$key]) === true) {
+			return $declared[$key];
+		}
+
+		return [];
+	}//end declaredList()
 
 	/**
 	 * The fields on the before-creation list this case has not answered.

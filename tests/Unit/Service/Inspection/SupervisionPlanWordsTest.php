@@ -33,7 +33,7 @@ class SupervisionPlanWordsTest extends TestCase {
 			'%1$s and %2$s' => '%1$s en %2$s',
 			'as of %s'      => 'stand van %s',
 		];
-		$l10n  = $this->createMock(originalClassName: IL10N::class);
+		$l10n  = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, $params=[]): string => vsprintf(($dutch[$text] ?? $text), (array)$params)
 		);

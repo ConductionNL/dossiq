@@ -19,14 +19,14 @@ use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Listener\RequestCaseFactsListener
- * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
- */
+#[CoversClass(\OCA\Dossiq\Listener\RequestCaseFactsListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
 class RequestCaseFactsListenerTest extends TestCase {
 
 	/**
@@ -73,7 +73,7 @@ class RequestCaseFactsListenerTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -83,7 +83,7 @@ class RequestCaseFactsListenerTest extends TestCase {
 			}
 		);
 
-		$slugs = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$slugs = $this->createMock(ObjectSchemaSlugResolver::class);
 		$slugs->method('resolveFromPayload')->willReturnCallback(
 			static fn (array $payload): string => match ((string)($payload['@self']['schema'] ?? '')) {
 				'request-schema-id' => 'aanvullingsverzoek',
@@ -94,7 +94,7 @@ class RequestCaseFactsListenerTest extends TestCase {
 		return new RequestCaseFactsListener(
 			settingsService: $settings,
 			slugResolver: $slugs,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end listener()
 
@@ -184,7 +184,7 @@ class RequestCaseFactsListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCaseIsLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		$event = new ObjectCreatingEvent($this->entity(payload: ['case' => 'case-parking']));
@@ -193,12 +193,28 @@ class RequestCaseFactsListenerTest extends TestCase {
 	}//end testAnUnreadableCaseIsLogged()
 
 	/**
+	 * A request that already carries every fact does not read its case at all.
+	 *
+	 * @return void
+	 */
+	public function testACompleteRequestDoesNotReadItsCase(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$event = new ObjectCreatingEvent(
+			$this->entity(payload: ['case' => 'case-parking', 'portalSubject' => 'subject-1', 'caseTitle' => 'Melding', 'portalTheme' => 'parking'])
+		);
+		$this->listener(fails: true, logger: $logger)->handle($event);
+		$this->assertSame(expected: [], actual: $event->getModifiedData());
+	}//end testACompleteRequestDoesNotReadItsCase()
+
+	/**
 	 * With no case schema configured the case is not read and the save is left alone.
 	 *
 	 * @return void
 	 */
 	public function testAnUnconfiguredCaseSchemaLeavesTheSaveAlone(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$event = new ObjectCreatingEvent($this->entity(payload: ['case' => 'case-parking']));

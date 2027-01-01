@@ -117,7 +117,29 @@ class MoveOwnDeadlineClocksOntoTerms implements IRepairStep {
 	 */
 	public function run(IOutput $output): void {
 		$counts = [CaseClockRebind::BOUND => 0, CaseClockRebind::KEPT => 0, CaseClockRebind::UNBOUND => 0, 'moved' => 0];
-		$rebind = new CaseClockRebind(
+		$rebind = $this->rebind();
+
+		$sweep = $this->sweepOf(
+			each: function (array $case) use ($rebind, $output, &$counts): void {
+				$this->count(answer: $rebind->rebind(case: $case), case: $case, output: $output, counts: $counts);
+			}
+		);
+		if ((new CaseTimerSweeper(settingsService: $this->settingsService, logger: $this->logger))->sweep(sweep: $sweep) === false) {
+			$output->warning('OpenRegister or the case schema is not available. Skipping the move onto statutory terms.');
+			return;
+		}
+
+		$this->report(output: $output, counts: $counts);
+		$this->retireLeads(output: $output);
+	}//end run()
+
+	/**
+	 * The rebind that moves one case's own deadline clock onto its statutory term.
+	 *
+	 * @return CaseClockRebind The rebind.
+	 */
+	private function rebind(): CaseClockRebind {
+		return new CaseClockRebind(
 			terms: $this->terms,
 			resolution: $this->resolution,
 			slugs: $this->slugs,
@@ -125,18 +147,32 @@ class MoveOwnDeadlineClocksOntoTerms implements IRepairStep {
 			timers: new FlowTimerEngine(settingsService: $this->settingsService, logger: $this->logger, owner: 'Dossiq', timer: 'own deadline timer'),
 			timerSuffix: ':dso',
 		);
+	}//end rebind()
 
+	/**
+	 * The sweep over every open case.
+	 *
+	 * @param \Closure $each What to do with one case.
+	 *
+	 * @return CaseTimerSweep The sweep.
+	 */
+	private function sweepOf($each): CaseTimerSweep {
 		$sweep = new CaseTimerSweep();
 		$sweep->migration = 'own deadline clock';
 		$sweep->filters = ['dsoStatus' => self::OPEN_STATUSES, '_limit' => 1000];
-		$sweep->each = function (array $case) use ($rebind, $output, &$counts): void {
-			$this->count(answer: $rebind->rebind(case: $case), case: $case, output: $output, counts: $counts);
-		};
-		if ((new CaseTimerSweeper(settingsService: $this->settingsService, logger: $this->logger))->sweep(sweep: $sweep) === false) {
-			$output->warning('OpenRegister or the case schema is not available. Skipping the move onto statutory terms.');
-			return;
-		}
+		$sweep->each = $each;
+		return $sweep;
+	}//end sweepOf()
 
+	/**
+	 * Log and print how many cases were bound, kept, left unbound and moved.
+	 *
+	 * @param IOutput            $output The upgrade output.
+	 * @param array<string, int> $counts The counts.
+	 *
+	 * @return void
+	 */
+	private function report(IOutput $output, array $counts): void {
 		$this->logger->info('Dossiq: open cases moved onto their statutory term', $counts);
 		$output->info(
 			sprintf(
@@ -147,8 +183,7 @@ class MoveOwnDeadlineClocksOntoTerms implements IRepairStep {
 				$counts['moved']
 			)
 		);
-		$this->retireLeads(output: $output);
-	}//end run()
+	}//end report()
 
 	/**
 	 * Count one case's outcome, and list it when its date moved or no term could be bound.

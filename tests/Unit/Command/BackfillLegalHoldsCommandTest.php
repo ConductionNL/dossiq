@@ -28,6 +28,7 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,9 +41,8 @@ use Symfony\Component\Console\Tester\CommandTester;
  * Other tests in the suite declare empty OpenRegister classes, so whether
  * `class_exists()` holds depends on test order: the container here refuses
  * every lookup, which makes the refusal the outcome either way.
- *
- * @covers \OCA\Dossiq\Command\BackfillLegalHoldsCommand
  */
+#[CoversClass(\OCA\Dossiq\Command\BackfillLegalHoldsCommand::class)]
 class BackfillLegalHoldsCommandTest extends TestCase {
 
 	/**

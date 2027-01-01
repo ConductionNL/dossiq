@@ -28,16 +28,17 @@ use OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every advice row of both schemas is handed to the store, page by page, only with the task store.
- *
- * @covers \OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks
- * @uses   \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MoveAdviceRequestsOntoTasksTest extends TestCase {
 
 	/**
@@ -80,15 +81,15 @@ class MoveAdviceRequestsOntoTasksTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn($orUp);
 		$settings->method('getObjectService')->willReturn($objects);
-		$config   = ['register' => '5', 'advies_aanvraag_schema' => '7', 'consultation_schema' => '8'];
+		$config   = ['register' => '5', 'advice_request_record_schema' => '7', 'consultation_schema' => '8'];
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store = $this->createMock(AdviceTaskStore::class);
 		$store->method('writesTasks')->willReturn($writesTasks);
 		$store->method('move')->willReturnCallback(
 			function (string $slug, array $row): string {
@@ -100,7 +101,7 @@ class MoveAdviceRequestsOntoTasksTest extends TestCase {
 		return new MoveAdviceRequestsOntoTasks(
 			settingsService: $settings,
 			taskStore: $store,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end step()
 
@@ -114,13 +115,13 @@ class MoveAdviceRequestsOntoTasksTest extends TestCase {
 		$advice[0]['answer'] = 'present';
 		$advice[1]['answer'] = 'failed';
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('Advice onto tasks: 200 moved, 1 already there, 1 failed, 1 skipped.');
 
 		$this->step(rows: [7 => $advice, 8 => [['id' => 'c1'], ['id' => 'c2', 'answer' => 'skipped']]])->run(output: $output);
 
 		$this->assertCount(expectedCount: 203, haystack: $this->moved);
-		$this->assertSame(expected: 'adviesAanvraag/a201', actual: $this->moved[200]);
+		$this->assertSame(expected: 'adviceRequestRecord/a201', actual: $this->moved[200]);
 		$this->assertSame(expected: ['consultation/c1', 'consultation/c2'], actual: array_slice($this->moved, 201));
 	}//end testEveryRowOfBothSchemasIsMovedAndCounted()
 
@@ -131,7 +132,7 @@ class MoveAdviceRequestsOntoTasksTest extends TestCase {
 	 */
 	public function testNothingMovesWithoutTheTaskStore(): void {
 		foreach ([[false, true], [true, false]] as [$writesTasks, $orUp]) {
-			$output = $this->createMock(originalClassName: IOutput::class);
+			$output = $this->createMock(IOutput::class);
 			$output->expects($this->once())->method('info')->with('advice_store is not task, or OpenRegister is not available: no advice moved.');
 
 			$this->step(rows: [7 => [['id' => 'a1']]], writesTasks: $writesTasks, orUp: $orUp)->run(output: $output);

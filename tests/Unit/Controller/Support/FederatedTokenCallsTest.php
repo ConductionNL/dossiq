@@ -31,14 +31,14 @@ use OCA\Dossiq\Controller\Support\FederatedTokenCalls;
 use OCA\Dossiq\Kernel\Contracts\CaseTransferServiceInterface;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for FederatedTokenCalls.
- *
- * @covers \OCA\Dossiq\Controller\Support\FederatedTokenCalls
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\FederatedTokenCalls::class)]
 final class FederatedTokenCallsTest extends TestCase {
 
 	/**
@@ -47,14 +47,14 @@ final class FederatedTokenCallsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTransferIsAnsweredAsTheRemoteParty(): void {
-		$transfers = $this->createMock(originalClassName: CaseTransferServiceInterface::class);
+		$transfers = $this->createMock(CaseTransferServiceInterface::class);
 		$transfers->method('resolveFederatedTransferShare')->with('tok', 't-1')->willReturn(['sharedWith' => 'b@remote']);
 		$transfers->expects($this->once())->method('acceptTransfer')->with('t-1', 'b@remote')->willReturn(['status' => 'accepted']);
 		$transfers->expects($this->once())->method('rejectTransfer')->with('t-1', 'not ours', 'b@remote')->willReturn(['status' => 'rejected']);
 		$calls = new FederatedTokenCalls(
 			caseTransferService: $transfers,
-			throttler: $this->createMock(originalClassName: IThrottler::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			throttler: $this->createMock(IThrottler::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: ['sharedWith' => 'b@remote'], actual: $calls->verifiedTransfer(shareToken: 'tok', transferId: 't-1'));
@@ -79,7 +79,7 @@ final class FederatedTokenCallsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARejectedTokenIsCountedAndAFailingThrottlerIsLogged(): void {
-		$throttler = $this->createMock(originalClassName: IThrottler::class);
+		$throttler = $this->createMock(IThrottler::class);
 		$attempts = 0;
 		$throttler->expects($this->exactly(count: 2))->method('registerAttempt')
 			->with('the_action', '10.0.0.7')
@@ -91,10 +91,10 @@ final class FederatedTokenCallsTest extends TestCase {
 					}
 				}
 			);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'cache down'));
 		$calls = new FederatedTokenCalls(
-			caseTransferService: $this->createMock(originalClassName: CaseTransferServiceInterface::class),
+			caseTransferService: $this->createMock(CaseTransferServiceInterface::class),
 			throttler: $throttler,
 			logger: $logger,
 		);
@@ -112,7 +112,7 @@ final class FederatedTokenCallsTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);

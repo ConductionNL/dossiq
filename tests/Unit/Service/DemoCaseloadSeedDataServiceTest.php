@@ -171,7 +171,7 @@ final class DemoCaseloadSeedDataServiceTest extends TestCase {
 			$seen++;
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $seen);
+		$this->assertGreaterThan(0, actual: $seen);
 	}
 
 	/**
@@ -223,10 +223,10 @@ final class DemoCaseloadSeedDataServiceTest extends TestCase {
 	 */
 	public function testAnOpenRegisterWithoutTheSystemScopeRefusesTheSeed(): void {
 		$gateway = new DemoCaseloadGateway(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			appConfig: $this->createMock(IAppConfig::class),
+			container: $this->createMock(ContainerInterface::class),
 			logger: new NullLogger(),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			appManager: $this->createMock(IAppManager::class),
 		);
 		$ran = false;
 
@@ -280,6 +280,29 @@ final class DemoCaseloadSeedDataServiceTest extends TestCase {
 			$result['tasks'],
 			'The skipped case must not have its tasks recreated.'
 		);
+	}
+
+	/**
+	 * A given file is seeded instead of the shipped dataset.
+	 *
+	 * @return void
+	 */
+	public function testAGivenFileIsSeededInsteadOfTheShippedOne(): void {
+		$case = $this->seedFile['cases'][0];
+		$case['title'] = 'Woo-verzoek parkeerbeleid';
+		$file = tempnam(sys_get_temp_dir(), 'dossiq-seed-');
+		file_put_contents($file, json_encode(['cases' => [$case]]));
+
+		try {
+			$service = $this->service(existingCaseTitles: [], saved: $saved);
+			$result = $service->seed(new DateTimeImmutable('2026-09-02'), $file);
+		} finally {
+			unlink($file);
+		}
+
+		$this->assertSame(1, $result['cases'], 'Only the case of the given file is created.');
+		$this->assertSame(count($case['tasks']), $result['tasks'], 'Its tasks are created with it.');
+		$this->assertSame(0, $result['skipped']);
 	}
 
 	/**

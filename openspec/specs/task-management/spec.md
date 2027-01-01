@@ -185,6 +185,8 @@ The system MUST enforce the CMMN PlanItem lifecycle for task status transitions,
 - AND the error message MUST indicate that a task must be `active` before it can be `completed`
 - AND the task status MUST remain `available`
 
+@e2e exclude The transition rule is a pure function. `tests/vitest/taskLifecycle.spec.js` (`validateTransition` refuses `available` to `completed`; `getAllowedTransitions` lists only active, terminated and disabled from `available`) fails when the map allows it (seen failing). The wording of the error message is not asserted by any test yet.
+
 #### Scenario: Reject invalid transition - reactivate a completed task
 
 - GIVEN a task "Intake controle" with status `completed` and `completedDate` "2026-01-20T14:30:00Z"
@@ -192,6 +194,8 @@ The system MUST enforce the CMMN PlanItem lifecycle for task status transitions,
 - THEN the system MUST reject the transition
 - AND the `completedDate` MUST remain unchanged
 - AND similarly, disabled tasks MUST NOT be reactivatable (disabled is a terminal state)
+
+@e2e exclude The transition rule is a pure function. `tests/vitest/taskLifecycle.spec.js` (`validateTransition` refuses `completed` to `active`; `completed`, `terminated` and `disabled` have no outgoing transitions) fails when the map lets a completed task reactivate (seen failing). That `completedDate` stays unchanged is not asserted by any test yet.
 
 ---
 
@@ -212,6 +216,8 @@ The system MUST support assigning tasks to Nextcloud users by their user UID. Un
 - THEN the task `assignee` MUST be set to "jan.devries"
 - AND the task MUST appear in Jan de Vries's "My Work" view
 - AND the audit trail MUST record the assignment
+
+@e2e exclude covered for the assignment itself by tests/vitest/taskAssignDialog.spec.js ('assigns the route task to the picked colleague and refreshes the page') (vitest): the dialog posts the picked user to the engine's assign verb and refreshes the page (seen failing when the assign route is broken); the My Work view and the audit trail entry are not asserted by any test yet
 
 #### Scenario: Assign a task with notification
 
@@ -242,6 +248,8 @@ The system MUST support assigning tasks to Nextcloud users by their user UID. Un
 - WHEN the user attempts to assign it to "nonexistent.user"
 - THEN the system MUST reject the assignment
 - AND the error message MUST indicate that the user does not exist in Nextcloud
+
+@e2e exclude the dialog only offers users it found by search, so a non-existent uid cannot be typed in; a refusal from the engine stays in the dialog with the engine's own sentence (tests/vitest/taskAssignDialog.spec.js, "keeps the dialog open with the engine's own refusal") (vitest). A server-side refusal of an unknown uid is not asserted by any test yet
 
 ---
 
@@ -285,7 +293,6 @@ rendered; and the due date is a relative label, "Due in {days} days", built by
 
 #### Scenario: Sort tasks by due date
 
-@e2e exclude Requires multiple tasks with varying due dates; data-dependent sorting not testable without pre-seeded data.
 
 - GIVEN tasks with various due dates
 - WHEN the user sorts by due date ascending
@@ -294,7 +301,6 @@ rendered; and the due date is a relative label, "Due in {days} days", built by
 
 #### Scenario: Search tasks by title
 
-@e2e exclude Requires tasks with specific titles to search; data-dependent search not testable without pre-seeded data.
 
 - GIVEN tasks with titles including "bouwtekeningen", "constructie", "situatie"
 - WHEN the user searches for "bouwtekeningen"
@@ -1427,7 +1433,7 @@ All task management interfaces MUST comply with WCAG AA:
 - **Task API service**: `src/services/taskApi.js` -- `fetchTasksForCases()` for CalDAV task integration.
 - **Task CRUD**: Via the shared object store (`src/store/modules/object.js`) for OpenRegister-based tasks.
 - **My Work integration**: `src/views/MyWork.vue` includes tasks in the unified view with overdue highlighting, priority indicators, grouped sections (REQ-TASK-013).
-- **Dashboard widgets**: `lib/Dashboard/MyTasksWidget.php` and `src/views/widgets/MyTasksWidget.vue` -- Nextcloud dashboard widget showing assigned tasks. `src/views/dashboard/MyWorkPreview.vue` shows task summary on app dashboard.
+- **Dashboard widgets**: `lib/Dashboard/MyTasksWidget.php` and `src/views/widgets/MyTasksWidget.vue` -- Nextcloud dashboard widget showing assigned tasks. The "Mijn werk" widget (`lib/Dashboard/MyOpenWorkWidget.php`) shows the task summary on the app dashboard.
 - **Navigation**: The global task list stands under Cases in the menu (board DqSidebar; under My work in the full structure) and is also reached via Mijn werk. The `pages[]` entry for `id: "Tasks"` is preserved so that `/tasks` continues to resolve for deep links and `CaseTasksTab` navigation. `src/views/MyWork.vue` surfaces an explicit "All tasks" (`Alle taken`) button that navigates to `/tasks`.
 - **Router**: `src/router/index.js` includes routes for `/tasks`, `/tasks/new`, and `/tasks/:id`.
 - **Overdue highlighting**: Implemented in `MyWork.vue` with red indicators and "X days overdue" text (REQ-TASK-005, REQ-TASK-013).

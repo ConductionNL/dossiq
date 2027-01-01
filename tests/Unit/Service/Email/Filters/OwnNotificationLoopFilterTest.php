@@ -29,16 +29,18 @@ use OCA\Dossiq\Service\Email\Filters\OwnNotificationLoopFilter;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Mail dossiq sent itself is refused before it can open a case.
  *
- * @covers \OCA\Dossiq\Service\Email\Filters\OwnNotificationLoopFilter
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterOutcome
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
- * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\Filters\OwnNotificationLoopFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
 class OwnNotificationLoopFilterTest extends TestCase {
 
 	/**
@@ -73,9 +75,11 @@ class OwnNotificationLoopFilterTest extends TestCase {
 			accountId: 1,
 			mailbox: 'INBOX',
 			uid: 1,
-			subject: $subject,
-			from: $from,
-			headers: $headers,
+			fields: [
+				'subject' => $subject,
+				'from' => $from,
+				'headers' => $headers,
+			],
 		);
 	}//end message()
 

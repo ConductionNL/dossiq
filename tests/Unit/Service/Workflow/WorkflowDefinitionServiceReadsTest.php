@@ -36,16 +36,18 @@ use OCA\Dossiq\Service\WorkflowDefinitionService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Reads and early refusals of WorkflowDefinitionService.
  *
- * @covers \OCA\Dossiq\Service\WorkflowDefinitionService
- * @uses \OCA\Dossiq\Service\Workflow\DefinitionLifecycleRows
- * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
- * @uses \OCA\Dossiq\Service\Workflow\PublishCandidate
- * @uses \OCA\Dossiq\Service\Workflow\DefaultRoute
  */
+#[CoversClass(\OCA\Dossiq\Service\WorkflowDefinitionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefinitionLifecycleRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowJsonProperty::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\PublishCandidate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefaultRoute::class)]
 class WorkflowDefinitionServiceReadsTest extends TestCase {
 
 	/**
@@ -199,4 +201,50 @@ class WorkflowDefinitionServiceReadsTest extends TestCase {
 		self::assertNull($this->service->createDraft(['caseType' => 'ct-1']));
 		self::assertNull($this->service->createDraft(['caseType' => 'ct-1', 'title' => '']));
 	}//end testCreateDraftNeedsCaseTypeAndTitle()
+
+	/**
+	 * A new draft takes the next version of its case type and starts as an inactive draft.
+	 *
+	 * @return void
+	 */
+	public function testANewDraftTakesTheNextVersionAndIsNeitherActiveNorPublished(): void {
+		$this->repository->expects($this->once())->method('nextVersionFor')->with('ct-1')->willReturn(4);
+		$this->repository->expects($this->once())->method('save')
+			->willReturnCallback(static fn (array $payload): array => $payload + ['id' => 'wf-new']);
+
+		$draft = $this->service->createDraft(
+			['caseType' => 'ct-1', 'title' => 'Vergunning', 'steps' => [['id' => 's1']], 'transitions' => []]
+		);
+
+		self::assertSame('wf-new', $draft['id']);
+		self::assertSame(4, $draft['version']);
+		self::assertTrue($draft['isDraft']);
+		self::assertFalse($draft['isActive']);
+		self::assertSame(WorkflowLifecycleGuard::STATUS_DRAFT, $draft['lifecycleStatus']);
+		self::assertSame('ct-1', $draft['caseType']);
+		self::assertStringContainsString('s1', (string)$draft['steps']);
+	}//end testANewDraftTakesTheNextVersionAndIsNeitherActiveNorPublished()
+
+	/**
+	 * The active definition of a case type is its published, active version, not a draft or a retired one.
+	 *
+	 * @return void
+	 */
+	public function testTheActiveDefinitionIsThePublishedActiveVersion(): void {
+		$rows = [
+			['id' => 'v3-draft', 'version' => 3, 'isActive' => false, 'lifecycleStatus' => 'draft'],
+			['id' => 'v2', 'version' => 2, 'isActive' => true, 'lifecycleStatus' => 'published'],
+			['id' => 'v1', 'version' => 1, 'isActive' => false, 'lifecycleStatus' => 'published'],
+		];
+		$this->repository->method('listVersionsForCaseType')->with('ct-1')->willReturn($rows);
+		$this->guard->method('statusOf')->willReturnCallback(
+			static fn (array $row): string => (string)$row['lifecycleStatus']
+		);
+		$this->guard->method('defaultAmong')->willReturnCallback(
+			static fn (array $active): array => $active[0]
+		);
+
+		self::assertSame('v2', $this->service->getActiveDefinitionFor('ct-1')['id']);
+		self::assertSame([['id' => 'v2', 'version' => 2, 'isActive' => true, 'lifecycleStatus' => 'published']], $this->service->listActiveDefinitionsFor('ct-1'));
+	}//end testTheActiveDefinitionIsThePublishedActiveVersion()
 }//end class

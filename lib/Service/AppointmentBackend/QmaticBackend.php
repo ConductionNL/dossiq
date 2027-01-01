@@ -23,8 +23,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\AppointmentBackend;
 
-use OCP\Http\Client\IClientService;
-use Psr\Log\LoggerInterface;
 use Override;
 
 /**
@@ -36,14 +34,12 @@ class QmaticBackend extends RestAppointmentBackend {
 	/**
 	 * Constructor.
 	 *
-	 * @param IClientService $clientService The HTTP client service.
-	 * @param LoggerInterface $logger The logger.
+	 * @param IntegriqAppointmentSeam $seam The appointment seam.
 	 * @param string $apiUrl The Qmatic API base URL.
 	 * @param string $apiKey The Qmatic API auth token.
 	 */
 	public function __construct(
-		protected IClientService $clientService,
-		protected LoggerInterface $logger,
+		protected IntegriqAppointmentSeam $seam,
 		protected string $apiUrl,
 		protected string $apiKey,
 	) {
@@ -62,10 +58,7 @@ class QmaticBackend extends RestAppointmentBackend {
 	 */
 	#[Override]
 	public function getTimeslots(string $productId, string $locationId, string $date): array {
-		$data = $this->getJson(
-			url: $this->apiUrl . "/branches/{$locationId}/services/{$productId}/dates/{$date}/times",
-			options: ['headers' => $this->authHeaders()]
-		);
+		$data = $this->getJson(path: "/branches/{$locationId}/services/{$productId}/dates/{$date}/times");
 
 		return self::slotsOf(times: ($data['times'] ?? []));
 	}//end getTimeslots()

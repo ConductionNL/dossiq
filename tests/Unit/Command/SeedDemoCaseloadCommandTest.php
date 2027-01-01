@@ -28,15 +28,14 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\Dossiq\Command\SeedDemoCaseloadCommand
- */
+#[CoversClass(\OCA\Dossiq\Command\SeedDemoCaseloadCommand::class)]
 class SeedDemoCaseloadCommandTest extends TestCase {
 
 	/**
@@ -126,6 +125,38 @@ class SeedDemoCaseloadCommandTest extends TestCase {
 			$tester->getDisplay()
 		);
 	}//end testASeedPrintsTheResultAndTheReadBack()
+
+	/**
+	 * The --file option hands its path to the seeder; without it the seeder gets none.
+	 *
+	 * @return void
+	 */
+	public function testTheFileOptionReachesTheSeeder(): void {
+		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$this->seeder->expects($this->once())->method('seed')
+			->with(null, '/srv/demo/dawo-cases.json')
+			->willReturn(['cases' => 7, 'tasks' => 0, 'skipped' => 0]);
+		$this->report->method('buckets')->willReturn(self::buckets());
+
+		$tester = $this->runCommand(['--file' => '/srv/demo/dawo-cases.json']);
+
+		self::assertSame(Command::SUCCESS, $tester->getStatusCode());
+		self::assertStringContainsString('cases created = 7', $tester->getDisplay());
+	}//end testTheFileOptionReachesTheSeeder()
+
+	/**
+	 * Without --file the seeder is asked for the shipped dataset.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheFileOptionTheSeederGetsNoFile(): void {
+		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$this->seeder->expects($this->once())->method('seed')->with(null, null)
+			->willReturn(['cases' => 0, 'tasks' => 0, 'skipped' => 0]);
+		$this->report->method('buckets')->willReturn(self::buckets());
+
+		self::assertSame(Command::SUCCESS, $this->runCommand()->getStatusCode());
+	}//end testWithoutTheFileOptionTheSeederGetsNoFile()
 
 	/**
 	 * Verify-only reads back without seeding.

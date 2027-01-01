@@ -26,11 +26,10 @@ use OCA\Dossiq\Controller\AiSettingsController;
 use OCA\Dossiq\Kernel\Contracts\AiServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\AiSettingsController
- */
+#[CoversClass(\OCA\Dossiq\Controller\AiSettingsController::class)]
 class AiSettingsControllerCoverageTest extends TestCase {
 
 	/**
@@ -39,16 +38,16 @@ class AiSettingsControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUpdateSavesTheRequestParams(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn(['ai_enabled' => 'true']);
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->expects($this->once())->method('updateSettings')->with(['ai_enabled' => 'true'])
 			->willReturn(['ai_enabled' => 'true', 'saved' => true]);
 
 		$response = (new AiSettingsController(
 			appName: 'dossiq',
 			request: $request,
-			aiService: $this->createMock(originalClassName: AiServiceInterface::class),
+			aiService: $this->createMock(AiServiceInterface::class),
 			settingsService: $settings,
 		))->updateSettings();
 
@@ -61,14 +60,14 @@ class AiSettingsControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testHealthCheckAnswersTheReport(): void {
-		$ai = $this->createMock(originalClassName: AiServiceInterface::class);
+		$ai = $this->createMock(AiServiceInterface::class);
 		$ai->expects($this->once())->method('testHealth')->willReturn(['healthy' => false, 'error' => 'timeout']);
 
 		$response = (new AiSettingsController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			aiService: $ai,
-			settingsService: $this->createMock(originalClassName: SettingsServiceInterface::class),
+			settingsService: $this->createMock(SettingsServiceInterface::class),
 		))->healthCheck();
 
 		$this->assertSame(expected: ['healthy' => false, 'error' => 'timeout'], actual: $response->getData());

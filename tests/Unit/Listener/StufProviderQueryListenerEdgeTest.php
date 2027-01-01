@@ -16,6 +16,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Integriq\Event\StufCaseQueryEvent;
 use OCA\Integriq\Event\StufPersonQueryEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -24,9 +25,8 @@ use RuntimeException;
  * The StUF provider answers from what OpenRegister actually returns, leaves a
  * question unanswered when the case store cannot be read, and never maps a
  * zaaktype it cannot place.
- *
- * @covers \OCA\Dossiq\Listener\StufProviderQueryListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\StufProviderQueryListener::class)]
 class StufProviderQueryListenerEdgeTest extends TestCase {
 
 	/**

@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Service\Transitions\TransitionedCase;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\TransitionedCase
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionedCase::class)]
 class TransitionedCaseTest extends TestCase {
 
 	/**

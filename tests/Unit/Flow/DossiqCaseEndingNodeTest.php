@@ -45,13 +45,13 @@ class DossiqCaseEndingNodeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->endings = $this->createMock(originalClassName: CaseEndingActs::class);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->endings = $this->createMock(CaseEndingActs::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$this->node = new DossiqCaseEndingNode(
 			endings: $this->endings,
 			l10n: $l10n,
-			urls: $this->createMock(originalClassName: IURLGenerator::class),
+			urls: $this->createMock(IURLGenerator::class),
 		);
 	}//end setUp()
 

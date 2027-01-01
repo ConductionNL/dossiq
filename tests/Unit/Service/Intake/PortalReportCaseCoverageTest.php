@@ -30,13 +30,15 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A register that cannot be searched for an earlier case still opens the report's case, and says so.
  *
- * @covers \OCA\Dossiq\Service\Intake\PortalReportCase
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\PortalReportCase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PortalReportCaseCoverageTest extends TestCase {
 
 	/**
@@ -57,14 +59,14 @@ class PortalReportCaseCoverageTest extends TestCase {
 				throw new RuntimeException('index offline');
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)
 		);
 
 		$caseType = ['id' => 'type-report', 'title' => 'Melding', 'portalReportDeclaration' => ['custodianGroup' => 'vertrouwenspersonen']];
-		$cases = $this->createMock(originalClassName: SystemCaseStore::class);
+		$cases = $this->createMock(SystemCaseStore::class);
 		$cases->method('currentCaseType')->willReturn($caseType);
 		$cases->expects($this->once())
 			->method('write')
@@ -76,7 +78,7 @@ class PortalReportCaseCoverageTest extends TestCase {
 			)
 			->willReturn(['id' => 'case-new']);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -88,4 +90,34 @@ class PortalReportCaseCoverageTest extends TestCase {
 
 		$this->assertSame(expected: 'case-new', actual: $opener->open(report: ['id' => 'report-1', 'caseType' => 'type-report']));
 	}//end testAFailedExistingCaseSearchStillOpensTheCase()
+	/**
+	 * Without an object service, a register, or a case type on the report, the case type is never even read.
+	 *
+	 * @return void
+	 */
+	public function testAMissingSourceOrCaseTypeReadsNoCaseType(): void {
+		$service = new class {
+		};
+		$reports = [
+			'no object service' => [null, 'dossiq', ['id' => 'report-1', 'caseType' => 'type-report']],
+			'no register' => [$service, '', ['id' => 'report-1', 'caseType' => 'type-report']],
+			'no case type' => [$service, 'dossiq', ['id' => 'report-1', 'caseType' => '  ']],
+		];
+		foreach ($reports as $label => [$objects, $register, $report]) {
+			$settings = $this->createMock(SettingsService::class);
+			$settings->method('getObjectService')->willReturn($objects);
+			$settings->method('getConfigValue')->willReturnCallback(
+				static fn (string $key, string $default = ''): string => (['register' => $register, 'case_schema' => 'case'][$key] ?? $default)
+			);
+			$cases = $this->createMock(SystemCaseStore::class);
+			$cases->expects($this->never())->method('currentCaseType');
+			$cases->expects($this->never())->method('write');
+			$logger = $this->createMock(LoggerInterface::class);
+			$logger->expects($this->never())->method('warning');
+
+			$opener = new PortalReportCase(settingsService: $settings, logger: $logger, cases: $cases);
+
+			self::assertSame(expected: '', actual: $opener->open(report: $report), message: $label);
+		}
+	}//end testAMissingSourceOrCaseTypeReadsNoCaseType()
 }//end class

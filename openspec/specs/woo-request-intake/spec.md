@@ -310,6 +310,7 @@ OpenRegister, the dossiq register, the case type or the term engine is missing, 
 - **THEN** the case SHALL have one running statutory term, resolved from `woo-verzoek`'s definition, whose end date is the case `deadline` the submit answered
 
 #### Scenario: The requester is told when the clock started
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testTheAcknowledgementNamesTheStartAndTheDueDate (phpunit)
 - **GIVEN** a request received through `receiveWooRequest()` with `outcome` `armed`
 - **WHEN** the acknowledgement of receipt is sent to the requester
 - **THEN** its text SHALL name the receipt date 2026-11-27 and the due date 2026-12-28, the same `dueAt` the intake answered
@@ -456,6 +457,7 @@ and name come from the filinq template, not from the data. The `woo-besluit` and
 `woo-inventarislijst` templates themselves are filinq content (filinq's `woo-request-workflow`).
 
 #### Scenario: filinq drafts the besluit
+@e2e exclude covered by tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testTheWooDecisionIsDraftedFromItsCaseTypesTemplateAndFiled and tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testTheInventoryIsDraftedFromItsOwnTemplate and tests/Unit/Service/DecisionDocument/AssessedDecisionTest.php::testFilinqDraftsTheBesluitAndTheInventory (phpunit: the besluit and the inventory are each drafted from their template, filed on the case, and answered drafted)
 - **GIVEN** filinq installed with the organisation's `woo-besluit` template
 - **WHEN** the handler creates the decision on a fully assessed Woo case
 - **THEN** a besluit document and an inventory document SHALL be on the case, and the response SHALL say `drafted`

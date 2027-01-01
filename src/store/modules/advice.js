@@ -6,7 +6,9 @@
  */
 import { defineStore } from 'pinia'
 import { useEngineTaskStore } from './engineTask.js'
+import { fetchListed, saveListedChange } from './listedObjects.js'
 import { useObjectStore } from './object.js'
+import { guarded } from './storeRequest.js'
 
 /**
  * Save a new advice request, keep it in the store and, for an internal
@@ -18,7 +20,7 @@ import { useObjectStore } from './object.js'
  */
 async function saveNewRequest(store, requestData) {
 	const objectStore = useObjectStore()
-	const saved = await objectStore.saveObject('adviesAanvraag', {
+	const saved = await objectStore.saveObject('adviceRequestRecord', {
 		...requestData,
 		status: 'requested',
 		requestedAt: new Date().toISOString(),
@@ -79,7 +81,7 @@ async function saveExpiredRequest(store, requestId) {
  */
 function saveAsExpired(request) {
 	const objectStore = useObjectStore()
-	return objectStore.saveObject('adviesAanvraag', {
+	return objectStore.saveObject('adviceRequestRecord', {
 		...request,
 		status: 'expired',
 	})
@@ -176,26 +178,17 @@ export const useAdviceStore = defineStore('advice', {
 		 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-advice-management/tasks.md
 		 */
 		async fetchRequests(caseId) {
-			this.loading = true
-			this.error = null
-			try {
-				const objectStore = useObjectStore()
-				const response = await objectStore.fetchCollection(
-					'adviesAanvraag',
-					{
+			const found = await guarded(this, {
+				work: async () => {
+					this.requests = await fetchListed('adviceRequestRecord', {
 						case: caseId,
-						limit: 100,
-					},
-				)
-				this.requests = response?.results || response || []
-				return this.requests
-			} catch (error) {
-				this.error = error.message
-				console.error('Error fetching advice requests:', error)
-				return []
-			} finally {
-				this.loading = false
-			}
+					})
+					return this.requests
+				},
+				failed: (error) =>
+					console.error('Error fetching advice requests:', error),
+			})
+			return found ?? []
 		},
 
 		/**
@@ -230,24 +223,15 @@ export const useAdviceStore = defineStore('advice', {
 		async markReceived(requestId, documentId) {
 			this.loading = true
 			try {
-				const request = this.requests.find((r) => r.id === requestId)
-				if (!request) {
-					return null
-				}
-
-				const objectStore = useObjectStore()
-				const updated = await objectStore.saveObject('adviesAanvraag', {
-					...request,
-					status: 'received',
-					receivedAt: new Date().toISOString(),
-					adviceDocument: documentId || request.adviceDocument,
+				return await saveListedChange(this.requests, {
+					schema: 'adviceRequestRecord',
+					id: requestId,
+					changes: (request) => ({
+						status: 'received',
+						receivedAt: new Date().toISOString(),
+						adviceDocument: documentId || request.adviceDocument,
+					}),
 				})
-
-				const index = this.requests.findIndex((r) => r.id === requestId)
-				if (index >= 0) {
-					this.requests.splice(index, 1, updated)
-				}
-				return updated
 			} catch (error) {
 				this.error = error.message
 				return null

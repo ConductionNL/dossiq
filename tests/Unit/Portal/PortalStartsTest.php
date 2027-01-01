@@ -15,18 +15,18 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\CitizenManifest;
 use OCA\Dossiq\Portal\PortalStarts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Portal\PortalStarts
- * @uses   \OCA\Dossiq\Listener\CasePortalThemeListener
- * @uses   \OCA\Dossiq\Portal\CitizenManifest
- * @uses   \OCA\Dossiq\Portal\CitizenCaseCollection
- * @uses   \OCA\Dossiq\Portal\PortalConversation
- * @uses   \OCA\Dossiq\Portal\PortalThemes
- * @uses   \OCA\Dossiq\Portal\SharedCaseCollection
- * @uses \OCA\Dossiq\Portal\CaseTypeTheme
- */
+#[CoversClass(\OCA\Dossiq\Portal\PortalStarts::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CasePortalThemeListener::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalThemes::class)]
+#[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CaseTypeTheme::class)]
 class PortalStartsTest extends TestCase {
 
 	/**
@@ -124,6 +124,7 @@ class PortalStartsTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'theme', array: $actions[0]);
 		$this->assertArrayNotHasKey(key: 'iconPath', array: $actions[0]);
 		$this->assertSame(expected: 'Waar gaat het over?', actual: $actions[0]['fieldConfigs']['title']['label']);
+		$this->assertSame(expected: 'Vertel ons meer', actual: $actions[0]['fieldConfigs']['description']['label']);
 	}//end testOnlyACompleteStartIsOffered()
 
 	/**

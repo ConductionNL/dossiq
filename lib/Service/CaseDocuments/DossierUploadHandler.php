@@ -50,13 +50,6 @@ use Override;
  */
 class DossierUploadHandler implements DossierUploadHandlerInterface {
 	/**
-	 * File extensions rejected outright as executable content.
-	 *
-	 * @var array<int, string>
-	 */
-	private const BLOCKED_EXTENSIONS = ['exe', 'bat', 'cmd', 'com', 'msi', 'scr', 'sh', 'php', 'phar', 'dll'];
-
-	/**
 	 * The tenant quota an upload consumes.
 	 */
 	private const STORAGE_QUOTA = 'storage_mb';
@@ -67,6 +60,7 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 	 * @param CaseDocumentsService $fileService The dossier orchestrator.
 	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 * @param QuotaGate $quotaGate Refuses an upload past the tenant's storage quota and counts the stored ones.
+	 * @param ExecutableContentCheck $executables The executable test the folder projection shares.
 	 *
 	 * @return void
 	 */
@@ -74,6 +68,7 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 		private readonly CaseDocumentsService $fileService,
 		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly QuotaGate $quotaGate,
+		private readonly ExecutableContentCheck $executables = new ExecutableContentCheck(),
 	) {
 	}//end __construct()
 
@@ -149,11 +144,7 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 
 		$content = $this->uploadedContent(tmpName: $tmpName);
 		$megabytes = $this->megabytesOf(content: $content);
-		$refusal = $this->quotaGate->refusal(quotaType: self::STORAGE_QUOTA, amount: $megabytes);
-		if ($refusal !== null) {
-			throw new RuntimeException($refusal['message']);
-		}
-
+		$this->assertWithinQuota(megabytes: $megabytes);
 		$meta = $this->uploadMetadata(file: $file, metadata: $metadata);
 
 		$created = $this->fileService->uploadDocument(caseId: $caseId, fileName: $name, content: $content, metadata: $meta);
@@ -162,6 +153,24 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 
 		return ['name' => $name, 'success' => true, 'informatieobject' => $created];
 	}//end uploadFile()
+
+	/**
+	 * Refuse an upload the storage quota has no room for.
+	 *
+	 * @param integer $megabytes The size of the upload.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException With the quota's own message when it refuses.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
+	 */
+	private function assertWithinQuota(int $megabytes): void {
+		$refusal = $this->quotaGate->refusal(quotaType: self::STORAGE_QUOTA, amount: $megabytes);
+		if ($refusal !== null) {
+			throw new RuntimeException($refusal['message']);
+		}
+	}//end assertWithinQuota()
 
 	/**
 	 * The size of an upload in whole megabytes, rounded up.
@@ -254,7 +263,19 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 			return [$uploaded];
 		}
 
-		// Multi-file shape: ['name' => [...], 'tmp_name' => [...], ...].
+		return self::multiFileRows(uploaded: $uploaded);
+	}//end normaliseUploadedFiles()
+
+	/**
+	 * The multi-file shape (['name' => [...], 'tmp_name' => [...], ...]) as one array per file.
+	 *
+	 * @param array<string, mixed> $uploaded The upload, its fields keyed by file index.
+	 *
+	 * @return array<int, array<string, mixed>> A list of single-file arrays.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
+	 */
+	private static function multiFileRows(array $uploaded): array {
 		$files = [];
 		foreach (array_keys($uploaded['name']) as $index) {
 			$files[] = [
@@ -266,7 +287,7 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 		}
 
 		return $files;
-	}//end normaliseUploadedFiles()
+	}//end multiFileRows()
 
 	/**
 	 * Detect executable uploads via extension and magic bytes.
@@ -281,45 +302,6 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 	 */
 	#[Override]
 	public function isExecutable(string $name, string $tmpName): bool {
-		$extension = strtolower((string)pathinfo($name, PATHINFO_EXTENSION));
-		if (in_array($extension, self::BLOCKED_EXTENSIONS, true) === true) {
-			return true;
-		}
-
-		if ($tmpName === '' || is_readable($tmpName) === false) {
-			return false;
-		}
-
-		$handle = fopen($tmpName, 'rb');
-		if ($handle === false) {
-			return false;
-		}
-
-		$magic = (string)fread($handle, 4);
-		fclose($handle);
-
-		// MZ (PE/DOS), ELF (\x7fELF) and shell shebang.
-		return $this->hasExecutableMagic(magic: $magic);
+		return $this->executables->isExecutableUpload(name: $name, path: $tmpName);
 	}//end isExecutable()
-
-	/**
-	 * Whether the leading bytes identify an executable format.
-	 *
-	 * @param string $magic The first four bytes of the uploaded file.
-	 *
-	 * @return bool True for a PE/DOS, ELF or shebang header.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
-	 */
-	private function hasExecutableMagic(string $magic): bool {
-		if (str_starts_with($magic, 'MZ') === true) {
-			return true;
-		}
-
-		if (str_starts_with($magic, "\x7f" . 'ELF') === true) {
-			return true;
-		}
-
-		return str_starts_with($magic, '#!');
-	}//end hasExecutableMagic()
 }//end class

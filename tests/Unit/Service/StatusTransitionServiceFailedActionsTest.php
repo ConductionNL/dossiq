@@ -42,33 +42,34 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The answer names the actions that did not run.
  *
- * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
- * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
- * @covers \OCA\Dossiq\Service\Transitions\FreeFormMove
- * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
- * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
- * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
- * @uses \OCA\Dossiq\Service\Transitions\CaseMoveLedger
- * @uses \OCA\Dossiq\Service\Transitions\OfferedTransitions
- *
  * @spec openspec/specs/status-transition-engine/spec.md
- * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
- * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Transitions\ActingUser
- * @uses \OCA\Dossiq\Service\Transitions\CaseStatusPanel
- * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
- * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
- * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
- * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
- * @uses \OCA\Dossiq\Lifecycle\EdgeJudgement
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\MoveOutcome::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\FreeFormMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionAsk::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionStep::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseMoveLedger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\OfferedTransitions::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseEdgeGuard::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActingUser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusPanel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionLabel::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveAftermath::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveNotes::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveStamp::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\EdgeJudgement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
 final class StatusTransitionServiceFailedActionsTest extends TestCase {
 
 	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
@@ -103,7 +104,7 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturn(
 			[
 				'id' => 'case-1',
@@ -119,7 +120,7 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 		$store->method('writeStatusRecord')->willReturn(['id' => 'rec-1']);
 		$store->method('updateStatusRecord')->willReturnArgument(0);
 
-		$templateLoader = $this->createMock(originalClassName: WorkflowTemplateLoader::class);
+		$templateLoader = $this->createMock(WorkflowTemplateLoader::class);
 		$templateLoader->method('getTransitionForCase')->willReturn(
 			[
 				'id' => 't1',
@@ -130,32 +131,32 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 			]
 		);
 
-		$guardRegistry = $this->createMock(originalClassName: GuardRegistry::class);
+		$guardRegistry = $this->createMock(GuardRegistry::class);
 		$guardRegistry->method('evaluateAll')->willReturn([]);
 
-		$specReader = $this->createMock(originalClassName: TransitionSpecReader::class);
+		$specReader = $this->createMock(TransitionSpecReader::class);
 		$specReader->method('extractGuards')->willReturn([]);
 		$specReader->method('extractActions')->willReturn([]);
 		$specReader->method('isRoleHidden')->willReturn(false);
 
-		$authorizer = $this->createMock(originalClassName: TransitionAuthorizer::class);
+		$authorizer = $this->createMock(TransitionAuthorizer::class);
 		$authorizer->method('isAdmin')->willReturn(true);
 		$authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
 
-		$resultWriter = $this->createMock(originalClassName: CaseResultWriter::class);
+		$resultWriter = $this->createMock(CaseResultWriter::class);
 		$resultWriter->method('isFinalStatus')->willReturn(false);
 
-		$this->dispatcher = $this->createMock(originalClassName: SideEffectDispatcher::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->dispatcher = $this->createMock(SideEffectDispatcher::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = $this->fakeOpenRegister()->bindTo(new ComposedCaseMoves(
 			templateLoader: $templateLoader,
 			guardRegistry: $guardRegistry,
 			authorizer: $authorizer,
 			specReader: $specReader,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			logger: $this->logger,
-			processOwnedStatus: $this->createMock(originalClassName: ProcessOwnedStatusRule::class),
+			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: new CaseDeclarations(
 				statuses: $this->undeclaredStatuses(),
 				moves: $this->undeclaredTransitions(),
@@ -164,7 +165,7 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 					reader: $specReader,
 					statuses: $this->undeclaredStatuses(),
 				),
-				checklist: $this->createMock(originalClassName: StatusChecklist::class),
+				checklist: $this->createMock(StatusChecklist::class),
 				store: $store,
 			),
 			ledger: new CaseMoveLedger(
@@ -249,6 +250,34 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 		$this->assertSame(expected: 'rec-1', actual: $outcome['statusRecord']['id'], message: 'the move is recorded, not rolled back');
 		$this->assertCount(expectedCount: 5, haystack: $outcome['dispatchedActions']);
 	}//end testExecuteAnswersPartialAndNamesTheFailedActions()
+
+	/**
+	 * A failing email action does not undo the move: it is recorded, and the failure is named and logged.
+	 *
+	 * @spec openspec/specs/automatic-actions/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAFailingEmailActionLeavesTheMoveStandingAndIsLogged(): void {
+		$this->dispatcher->method('dispatch')->willReturn(
+			[['type' => 'sendEmail', 'ok' => false, 'error' => 'smtp_error']]
+		);
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with(
+				$this->stringContains(string: 'did not run'),
+				$this->callback(
+					callback: static fn (array $context): bool => $context['case'] === 'case-1'
+						&& $context['failed'] === [['type' => 'sendEmail', 'error' => 'smtp_error']]
+				),
+			);
+
+		$outcome = $this->service->execute(caseId: 'case-1', transitionId: 't1', comment: null);
+
+		$this->assertSame(expected: 'partial', actual: $outcome['status']);
+		$this->assertSame(expected: [['type' => 'sendEmail', 'error' => 'smtp_error']], actual: $outcome['failedActions']);
+		$this->assertSame(expected: 'rec-1', actual: $outcome['statusRecord']['id'], message: 'the move is recorded, not rolled back');
+	}//end testAFailingEmailActionLeavesTheMoveStandingAndIsLogged()
 
 	/**
 	 * The free-form path answers `ok` when its checklist actions all ran.

@@ -20,12 +20,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Pipelinq\ContactMomentBridge
- *
- * @uses \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
- */
+#[CoversClass(\OCA\Dossiq\Service\Pipelinq\ContactMomentBridge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
 class ContactMomentFilingTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;

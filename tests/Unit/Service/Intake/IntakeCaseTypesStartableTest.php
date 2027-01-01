@@ -18,11 +18,11 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Intake\IntakeCaseTypes
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeCaseTypes::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class IntakeCaseTypesStartableTest extends TestCase {
 
 	/**
@@ -34,7 +34,7 @@ class IntakeCaseTypesStartableTest extends TestCase {
 	 */
 	private function resolver(?array $rows): IntakeCaseTypes {
 		$settings = ['register' => '3', 'case_type_schema' => '7'];
-		$settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$settingsService = $this->createMock(SettingsService::class);
 		$settingsService->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($settings[$key] ?? $default)
 		);
@@ -63,7 +63,7 @@ class IntakeCaseTypesStartableTest extends TestCase {
 		};
 		$settingsService->method('getObjectService')->willReturn($objects);
 
-		return new IntakeCaseTypes(settingsService: $settingsService, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new IntakeCaseTypes(settingsService: $settingsService, logger: $this->createMock(LoggerInterface::class));
 	}//end resolver()
 
 	/**

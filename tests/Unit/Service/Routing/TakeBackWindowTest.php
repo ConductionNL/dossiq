@@ -136,12 +136,12 @@ class TakeBackWindowTest extends TestCase {
 	 */
 	public function testAnEngineGoneBeforeTheArmIsReportedUnavailable(): void {
 		$engine   = new FlowTimerEngineFake();
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->exactly(2))
 			->method('getOpenRegisterClass')
 			->with(TakeBackWindow::ENGINE_CLASS)
 			->willReturnOnConsecutiveCalls($engine, null);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$outcome = (new TakeBackWindow(settingsService: $settings, logger: $logger))->arm(
 			caseId: 'case-1',

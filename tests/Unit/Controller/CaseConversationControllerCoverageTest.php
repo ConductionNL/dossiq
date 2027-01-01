@@ -34,18 +34,19 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The instance availability and the refusals of start and declare-major.
- *
- * @covers \OCA\Dossiq\Controller\CaseConversationController
- *
- * @uses \OCA\Dossiq\Controller\Support\TranslatesRefusals
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesTrait(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseConversationController::class)]
 class CaseConversationControllerCoverageTest extends TestCase {
 
 	/**
@@ -75,9 +76,9 @@ class CaseConversationControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->conversations = $this->createMock(originalClassName: CaseConversationServiceInterface::class);
-		$this->major = $this->createMock(originalClassName: MajorCaseDeclarationInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->conversations = $this->createMock(CaseConversationServiceInterface::class);
+		$this->major = $this->createMock(MajorCaseDeclarationInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -88,16 +89,16 @@ class CaseConversationControllerCoverageTest extends TestCase {
 	 * @return CaseConversationController
 	 */
 	private function controller(?IUser $user): CaseConversationController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->method('allowsHandle')->willReturn(true);
 
 		return new CaseConversationController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			conversations: $this->conversations,
 			major: $this->major,
-			captures: $this->createMock(originalClassName: CaseCaptureServiceInterface::class),
+			captures: $this->createMock(CaseCaptureServiceInterface::class),
 			caseAccessGuard: $guard,
 			userSession: $session,
 			logger: $this->logger,
@@ -110,7 +111,7 @@ class CaseConversationControllerCoverageTest extends TestCase {
 	 * @return IUser
 	 */
 	private function jan(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('jan');
 
 		return $user;

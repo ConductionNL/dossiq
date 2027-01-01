@@ -83,9 +83,9 @@ class QueueSourceStatusTest extends TestCase {
 	 * @return QueueSourceStatus
 	 */
 	private function sourceStatus(array $unavailable): QueueSourceStatus {
-		$queue = $this->createMock(originalClassName: PersonalQueueService::class);
+		$queue = $this->createMock(PersonalQueueService::class);
 		$queue->expects($this->once())->method('forPerson')->with('anouk')->willReturn(['items' => [], 'unavailable' => $unavailable]);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 
 		return new QueueSourceStatus(queue: $queue, l10n: $l10n);

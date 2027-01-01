@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Integriq\Event\DeliveryConcludedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,11 +36,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Pins every find, save and log line of a concluded delivery.
- *
- * @covers \OCA\Dossiq\Listener\DeliveryConcludedListener
- * @covers \OCA\Dossiq\Listener\Support\ConcludedDelivery
- * @covers \OCA\Dossiq\Listener\Support\PublicationDeliveryProjection
  */
+#[CoversClass(\OCA\Dossiq\Listener\DeliveryConcludedListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\ConcludedDelivery::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\PublicationDeliveryProjection::class)]
 class DeliveryConcludedListenerGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

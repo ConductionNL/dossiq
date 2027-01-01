@@ -427,6 +427,12 @@
     ],
     [
         "registerEventListener",
+        "OCA\\OpenRegister\\Event\\RegisterLeafProvidersEvent",
+        "OCA\\Dossiq\\Listener\\RegisterContractLinksLeafListener",
+        0
+    ],
+    [
+        "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
         "OCA\\Dossiq\\Listener\\ForfeitInvoiceListener",
         0

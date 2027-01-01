@@ -38,6 +38,25 @@ use PHPUnit\Framework\TestCase;
 class ComplaintPatternsTest extends TestCase {
 
 	/**
+	 * A category rose 200 percent, so a flag at 250 percent leaves it out and
+	 * a flag at 100 percent keeps it.
+	 *
+	 * @return void
+	 */
+	public function testTheRiseFlagIsTheShareTheCallerNames(): void {
+		$rows = (new ComplaintCaseRows())->complaints(cases: $this->complaints());
+		$period = new QuarterPeriod(year: 2026, quarter: 3);
+
+		$strict = (new ComplaintPatternFigures())->withRiseFlag(percent: 250)->compute(period: $period, complaints: $rows, dispositions: []);
+		$loose = (new ComplaintPatternFigures())->withRiseFlag(percent: 100)->compute(period: $period, complaints: $rows, dispositions: []);
+		$default = (new ComplaintPatternFigures())->compute(period: $period, complaints: $rows, dispositions: []);
+
+		$this->assertSame(expected: [null, null], actual: $strict['byCategory']['risePercent']);
+		$this->assertSame(expected: [200, null], actual: $loose['byCategory']['risePercent']);
+		$this->assertSame(expected: [200, null], actual: $default['byCategory']['risePercent']);
+	}//end testTheRiseFlagIsTheShareTheCallerNames()
+
+	/**
 	 * An empty parameter is the last full quarter; a named one is read as named.
 	 *
 	 * @return void
@@ -107,7 +126,7 @@ class ComplaintPatternsTest extends TestCase {
 				return $this->rows;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => [
 			'register' => '1',
@@ -130,6 +149,8 @@ class ComplaintPatternsTest extends TestCase {
 		$this->assertNotContains(needle: 'email', haystack: $answer['byChannel']['labels']);
 		$this->assertContains(needle: 'Email', haystack: $answer['byChannel']['labels']);
 		$this->assertStringContainsString(needle: 'Wachttijd balie (3 complaints, from 1 to 3)', haystack: $answer['findings'][0]['text']);
+		$this->assertSame(expected: '1 category rose by more than 50 percent in the third quarter 2026', actual: $answer['findings'][0]['title']);
+		$this->assertNotSame(expected: '', actual: $answer['findings'][0]['action']);
 		$this->assertStringNotContainsString(needle: 'j.jansen', haystack: json_encode($answer));
 		$this->assertArrayNotHasKey(key: 'employeeAlerts', array: $answer);
 
@@ -137,6 +158,7 @@ class ComplaintPatternsTest extends TestCase {
 		$this->assertStringStartsWith(prefix: '%PDF-1.4', string: $pdf);
 		$this->assertStringEndsWith(suffix: "%%EOF\n", string: $pdf);
 		$this->assertStringContainsString(needle: '(Third quarter 2026) Tj', haystack: $pdf);
+		$this->assertStringContainsString(needle: 'Look at what these complaints have in common', haystack: $pdf);
 	}//end testTheAnswerCarriesNoEmployee()
 
 	/**
@@ -145,7 +167,7 @@ class ComplaintPatternsTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnavailableWithoutTheComplaintSchema(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 
 		$answer = (new ComplaintPatterns(
@@ -213,7 +235,7 @@ class ComplaintPatternsTest extends TestCase {
 				return $this->findings;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => [
 			'register' => '1',
@@ -241,7 +263,7 @@ class ComplaintPatternsTest extends TestCase {
 			],
 			actual: $answer['resolutionByCategory']
 		);
-		$this->assertGreaterThan(expected: 0, actual: $answer['resolutionByCategory'][0]['averageDays']);
+		$this->assertGreaterThan(0, actual: $answer['resolutionByCategory'][0]['averageDays']);
 		$this->assertSame(expected: 50, actual: $answer['kpis']['upheldPercent']);
 
 		$pdf = (new ComplaintPatternsPdf(l10n: $this->l10n(), writer: new PlainTextPdf()))->render(patterns: $answer);
@@ -275,7 +297,7 @@ class ComplaintPatternsTest extends TestCase {
 				return $this->rows;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => [
 			'register' => '1',
@@ -326,7 +348,7 @@ class ComplaintPatternsTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		$l10n->method('n')->willReturnCallback(
 			static function (string $one, string $many, int $count, array $parameters = []): string {

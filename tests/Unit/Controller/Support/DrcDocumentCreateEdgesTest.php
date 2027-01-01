@@ -33,6 +33,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,14 +43,13 @@ use RuntimeException;
 
 /**
  * Tests for DrcDocumentCreate.
- *
- * @covers \OCA\Dossiq\Controller\Support\DrcDocumentCreate
- * @uses   \OCA\Dossiq\Controller\Support\DrcChunkedUpload
- * @uses   \OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent
- * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses   \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentCreate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcChunkedUpload::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 class DrcDocumentCreateEdgesTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -131,12 +133,12 @@ class DrcDocumentCreateEdgesTest extends TestCase {
 		parent::setUp();
 
 		$this->store      = new DrcFakeObjectService();
-		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->documents  = $this->createMock(originalClassName: ZgwDocumentServiceInterface::class);
-		$this->logger     = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->request    = $this->createMock(originalClassName: IRequest::class);
+		$this->zgwService = $this->createMock(ZgwServiceInterface::class);
+		$this->documents  = $this->createMock(ZgwDocumentServiceInterface::class);
+		$this->logger     = $this->createMock(LoggerInterface::class);
+		$this->request    = $this->createMock(IRequest::class);
 
-		$this->fieldMapping = $this->createMock(originalClassName: ZgwFieldMapping::class);
+		$this->fieldMapping = $this->createMock(ZgwFieldMapping::class);
 		$this->fieldMapping->method('inboundFor')->willReturnCallback(
 			static fn (array $body, array $mappingConfig): array => $body
 		);
@@ -145,14 +147,14 @@ class DrcDocumentCreateEdgesTest extends TestCase {
 		);
 		$this->zgwService->method('fieldMapping')->willReturn(value: $this->fieldMapping);
 
-		$this->rules = $this->createMock(originalClassName: ZgwBusinessRulesServiceInterface::class);
+		$this->rules = $this->createMock(ZgwBusinessRulesServiceInterface::class);
 		$this->resourcesOf($this->zgwService)->method('rules')->willReturn(value: $this->rules);
 
 		$this->partsOf($this->zgwService)->method('baseUrl')->willReturnCallback(
 			static fn (IRequest $request, string $api, string $resource): string => 'https://nc/apps/dossiq/api/' . $api . '/v1/' . $resource
 		);
 
-		$openRegister = $this->createMock(originalClassName: OpenRegisterBridge::class);
+		$openRegister = $this->createMock(OpenRegisterBridge::class);
 		$openRegister->method('objectService')->willReturn(value: $this->store);
 
 		$objects = new MappedObjectCalls();
@@ -160,7 +162,7 @@ class DrcDocumentCreateEdgesTest extends TestCase {
 			zgwService: $this->zgwService,
 			documents: $this->documents,
 			request: $this->request,
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 			objects: $objects,
 			logger: $this->logger,
 			openRegister: $openRegister
@@ -354,7 +356,7 @@ class DrcDocumentCreateEdgesTest extends TestCase {
 				return $object;
 			}//end saveObject()
 		};
-		$openRegister = $this->createMock(originalClassName: OpenRegisterBridge::class);
+		$openRegister = $this->createMock(OpenRegisterBridge::class);
 		$openRegister->method('objectService')->willReturn(value: $store);
 		$objects = new MappedObjectCalls();
 		$create  = new DrcDocumentCreate(
@@ -362,7 +364,7 @@ class DrcDocumentCreateEdgesTest extends TestCase {
 			documents: $this->documents,
 			request: $this->request,
 			objects: $objects,
-			chunkedUpload: new DrcChunkedUpload(zgwService: $this->zgwService, documents: $this->documents, request: $this->request, l10n: $this->createMock(originalClassName: IL10N::class), objects: $objects, logger: $this->logger, openRegister: $openRegister),
+			chunkedUpload: new DrcChunkedUpload(zgwService: $this->zgwService, documents: $this->documents, request: $this->request, l10n: $this->createMock(IL10N::class), objects: $objects, logger: $this->logger, openRegister: $openRegister),
 			logger: $this->logger,
 			openRegister: $openRegister
 		);

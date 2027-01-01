@@ -606,4 +606,27 @@ class CaseTypeResolverTest extends TestCase {
 
 		self::assertSame(expected: ['total' => 1, 'inherited' => 0, 'overridden' => 0], actual: $counts);
 	}//end testATypeWithoutAParentCountsNothingInherited()
+
+	/**
+	 * A type nobody can read has an empty blueprint, shared attributes included.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableTypeHasAnEmptyBlueprint(): void {
+		$resolver = $this->resolver(
+			caseTypes: ['solo' => ['id' => 'solo', 'title' => 'Melding']],
+			rows: ['property_definition_schema' => [['id' => 'x1', 'name' => 'kenmerk', 'order' => 1]]]
+		);
+
+		$blueprint = $resolver->blueprintFor(caseTypeId: 'missing');
+
+		self::assertSame(expected: [], actual: $blueprint['caseType']);
+		self::assertSame(expected: [], actual: $blueprint['parents']);
+		self::assertSame(expected: [], actual: $blueprint['statusTypes']);
+		self::assertSame(expected: [], actual: $blueprint['resultTypes']);
+		self::assertSame(expected: [], actual: $blueprint['propertyDefinitions']);
+		self::assertSame(expected: ['total' => 0, 'inherited' => 0, 'overridden' => 0], actual: $blueprint['counts']['propertyDefinitions']);
+	}//end testAnUnreadableTypeHasAnEmptyBlueprint()
 }//end class

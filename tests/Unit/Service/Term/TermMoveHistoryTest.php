@@ -22,10 +22,9 @@ use OCA\Dossiq\Service\Term\TermMoveHistory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Term\TermMoveHistory
- */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermMoveHistory::class)]
 class TermMoveHistoryTest extends TestCase {
 
 	/**

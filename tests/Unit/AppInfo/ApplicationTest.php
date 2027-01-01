@@ -21,94 +21,96 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IServerContainer;
 use OCP\Security\CSP\AddContentSecurityPolicyEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use ReflectionClass;
+use ReflectionMethod;
+use ReflectionNamedType;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\Dossiq\AppInfo\Application
- * @uses \OCA\Dossiq\AppInfo\Registrar\BootRegistrar
- * @uses \OCA\Dossiq\AppInfo\Registrar\MapCspRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\FilteredSubscription
- * @uses \OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar
- * @uses \OCA\Dossiq\AppInfo\OpenRegisterAutoloader
- * @uses \OCA\Dossiq\AppInfo\Registrar\ComponentContractRegistrar
- * @uses \OCA\Dossiq\AppInfo\Registrar\DocumentCollectionContractRegistrar
- * @uses \OCA\Dossiq\AppInfo\Registrar\DocumentDeliveryContractRegistrar
- * @uses \OCA\Dossiq\AppInfo\Registrar\PlatformHookRegistrar
- * @uses \OCA\Dossiq\AppInfo\Registrar\WiringRegistrar
- * @uses \OCA\Dossiq\Contribution\ContributionContractRegistrar
- * @uses \OCA\Dossiq\Dashboard\DashboardWidgetList
- * @uses \OCA\Dossiq\Disclosure\DisclosureContractRegistrar
- * @uses \OCA\Dossiq\Integration\IntegrationContractRegistrar
- * @uses \OCA\Dossiq\Lifecycle\LifecycleRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\BulkActionRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CacheInvalidationListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
- * @uses \OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\ContactListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CrossAppListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\DeadlineTimerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\DeleteGuardListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\DocumentListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\IntakeObligationListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\ListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\OnboardingListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PersonListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\SaasServiceRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars
- * @uses \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\TemplateAndLayerListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\TermTimerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar
- * @uses \OCA\Dossiq\Middleware\MiddlewareRegistrar
- * @uses \OCA\Dossiq\Notification\NotificationContractRegistrar
- * @uses \OCA\Dossiq\Portal\PortalContractRegistrar
- * @uses \OCA\Dossiq\Portal\PortalResidentActsContractRegistrar
- * @uses \OCA\Dossiq\Repair\RepairPortRegistrar
- * @uses \OCA\Dossiq\Review\ReviewContractRegistrar
- * @uses \OCA\Dossiq\Review\ReviewPlanContractRegistrar
- * @uses \OCA\Dossiq\Service\ContractBindings
- * @uses \OCA\Dossiq\Service\Registrar\AppHostRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\BespokeServiceRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\BrkRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\DecisionDocumentAdapterRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\ExternalRegisterRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\MailIntakeRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\ServiceRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\WozRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\ZgwPartsRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
- */
+#[CoversClass(\OCA\Dossiq\AppInfo\Application::class)]
+#[UsesClass(\OCA\Dossiq\AppInfo\Registrar\BootRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\AppInfo\Registrar\MapCspRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\FilteredSubscription::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Dossiq\AppInfo\Registrar\ComponentContractRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\AppInfo\Registrar\DocumentCollectionContractRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\AppInfo\Registrar\DocumentDeliveryContractRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\AppInfo\Registrar\PlatformHookRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\AppInfo\Registrar\WiringRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Contribution\ContributionContractRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\DashboardWidgetList::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureContractRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Integration\IntegrationContractRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\LifecycleRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\BulkActionRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CacheInvalidationListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\ContactListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CrossAppListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\DeadlineTimerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\DeleteGuardListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\DocumentListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeObligationListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\ListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\OnboardingListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PersonListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\SaasServiceRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\TemplateAndLayerListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\TermTimerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\MiddlewareRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Notification\NotificationContractRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalContractRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalResidentActsContractRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Repair\RepairPortRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewContractRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewPlanContractRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\ContractBindings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\AppHostRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\BespokeServiceRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\BrkRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\DecisionDocumentAdapterRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\ExternalRegisterRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\MailIntakeRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\ServiceRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\WozRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\ZgwPartsRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class ApplicationTest extends TestCase {
 
 	use RecordsRegistrations;
@@ -142,6 +144,11 @@ class ApplicationTest extends TestCase {
 
 		if ((new ReflectionClass(DIContainer::class))->getFileName() !== realpath(__DIR__ . '/../Stubs/DIContainerStub.php')) {
 			$this->markTestSkipped('The server\'s own DIContainer is loadable here; it needs a live server.');
+		}
+
+		$containerType = (new ReflectionMethod(App::class, 'getContainer'))->getReturnType();
+		if ($containerType instanceof ReflectionNamedType && is_a(DIContainer::class, $containerType->getName(), true) === false) {
+			$this->markTestSkipped('This server types the app container as ' . $containerType->getName() . ', which the bare stand-in is not.');
 		}
 
 		$application = self::application();
@@ -184,7 +191,7 @@ class ApplicationTest extends TestCase {
 	public function testBootSubscribesListenersAndAddsTheMapPolicy(): void {
 		$subscriptions = 0;
 		$events = [];
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('addServiceListener')->willReturnCallback(
 			static function () use (&$subscriptions): void {
 				$subscriptions++;
@@ -196,7 +203,7 @@ class ApplicationTest extends TestCase {
 				$events[] = $eventName;
 			}
 		);
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(IServerContainer::class);
 		$server->method('get')->willReturnCallback(
 			static function (string $id) use ($dispatcher): object {
 				return match ($id) {
@@ -206,12 +213,12 @@ class ApplicationTest extends TestCase {
 				};
 			}
 		);
-		$context = $this->createMock(originalClassName: IBootContext::class);
+		$context = $this->createMock(IBootContext::class);
 		$context->expects($this->once())->method('getServerContainer')->willReturn($server);
 
 		self::application()->boot($context);
 
-		$this->assertGreaterThan(expected: 0, actual: $subscriptions);
+		$this->assertGreaterThan(0, actual: $subscriptions);
 		$this->assertContains(needle: AddContentSecurityPolicyEvent::class, haystack: $events, message: 'the map policy is added when a page builds its CSP');
 	}//end testBootSubscribesListenersAndAddsTheMapPolicy()
 }//end class

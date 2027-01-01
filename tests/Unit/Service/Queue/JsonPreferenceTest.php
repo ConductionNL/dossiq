@@ -24,10 +24,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 
 use OCA\Dossiq\Service\Queue\JsonPreference;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Queue\JsonPreference
- */
+#[CoversClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
 class JsonPreferenceTest extends TestCase {
 	/**
 	 * JSON objects and lists decode; blanks, scalars and broken JSON give [].

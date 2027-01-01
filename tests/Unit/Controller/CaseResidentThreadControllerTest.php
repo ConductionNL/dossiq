@@ -25,13 +25,13 @@ use OCA\Dossiq\Portal\CaseResidentThread;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * GET /api/cases/{id}/resident-thread: `{results}` for a reader, 403 for anyone else.
- *
- * @covers \OCA\Dossiq\Controller\CaseResidentThreadController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseResidentThreadController::class)]
 class CaseResidentThreadControllerTest extends TestCase {
 
 	/**
@@ -42,14 +42,14 @@ class CaseResidentThreadControllerTest extends TestCase {
 	 * @return CaseResidentThreadController
 	 */
 	private function controllerAnswering(?array $rows): CaseResidentThreadController {
-		$thread = $this->createMock(originalClassName: CaseResidentThread::class);
+		$thread = $this->createMock(CaseResidentThread::class);
 		$thread->expects($this->once())->method(constraint: 'forReader')->with('case-1')->willReturn(value: $rows);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->expects($this->any())->method(constraint: 't')->willReturnArgument(argumentIndex: 0);
 
 		return new CaseResidentThreadController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			l10n: $l10n,
 			thread: $thread
 		);

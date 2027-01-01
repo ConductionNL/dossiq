@@ -5,7 +5,7 @@ Read BRK and WOZ data through adapters chosen by configuration. The default make
 ## Requirements
 ### Requirement: The BRK adapter MUST be selected by configuration, defaulting to no external calls
 
-`BrkAdapterInterface` SHALL offer a live adapter (`BrkApiAdapter`) alongside a dormant default
+`BrkAdapterInterface` SHALL offer a live adapter (`IntegriqBrkAdapter`, reading through integriq's BRK property source) alongside a dormant default
 (`LogBrkAdapter`), selected by the `integration.brk.mode` app-config key via the existing
 `IntegrationMode` resolver. When the mode is unset or unknown, the Log adapter SHALL be bound so no
 external call to Kadaster is ever made unknowingly.
@@ -19,6 +19,7 @@ external call to Kadaster is ever made unknowingly.
   leave the instance
 
 #### Scenario: Admin flips BRK to the test tier
+@e2e exclude covered by tests/Unit/Service/Registrar/BrkRegistrarTest.php::testTestModeBuildsTheIntegriqAdapter (phpunit): with the test tier the registrar binds IntegriqBrkAdapter; the Kadaster base URL and API key are configured on integriq's BRK property source, which sends the request (outside-clients-to-integriq)
 
 - **GIVEN** an admin sets `integration.brk.mode=test` with base URL and API key
 - **WHEN** a lookup is made
@@ -27,13 +28,13 @@ external call to Kadaster is ever made unknowingly.
 
 ### Requirement: Kadastrale-aanduiding lookup MUST validate its parts before any outbound call
 
-`BrkApiAdapter::lookupByKadastraleAanduiding()` SHALL validate `sectie` against `^[A-Z]{1,2}$`
+`IntegriqBrkAdapter::lookupByKadastraleAanduiding()` SHALL validate `sectie` against `^[A-Z]{1,2}$`
 (case-insensitive input, normalized to uppercase), `perceelnummer` against `^[0-9]{1,5}$`, and an
-optional `appartementsrechtVolgnummer` against `^A[0-9]{1,4}$`, before making any HTTP request,
-returning `INVALID_INPUT` on a malformed value.
+optional `appartementsrechtVolgnummer` against `^A[0-9]{1,4}$`,
+returning `INVALID_INPUT` on a malformed value without asking integriq.
 
 #### Scenario: Malformed sectie is rejected without a network call
-@e2e exclude covered by tests/Unit/Service/External/Brk/BrkAdapterTest.php::testInvalidKadastraleAanduidingInputIsRejectedWithoutNetworkCall (phpunit)
+@e2e exclude covered by tests/Unit/Service/External/Brk/IntegriqBrkAdapterTest.php::testAMalformedAanduidingIsRefusedWithoutAsking (phpunit)
 
 - **GIVEN** a caller supplies sectie `"ABC"` (too long) or perceelnummer `"not-a-number"`
 - **WHEN** `lookupByKadastraleAanduiding()` is called
@@ -41,7 +42,7 @@ returning `INVALID_INPUT` on a malformed value.
 - **AND** no HTTP request MUST be made
 
 #### Scenario: Valid kadastrale aanduiding resolves a parcel
-@e2e exclude covered by tests/Unit/Service/External/Brk/BrkAdapterTest.php::testKadastraleAanduidingSearchBuildsRequestWithHeadersAndQuery (phpunit)
+@e2e exclude covered by tests/Unit/Service/External/Brk/IntegriqBrkAdapterTest.php::testAnAanduidingIsLookedUpThroughIntegriq and tests/Unit/Service/External/Brk/BrkContractTest.php::testKadastraleAanduidingContractAgainstSearchRecords (phpunit)
 
 - **GIVEN** a live adapter bound to a fixture/test endpoint
 - **WHEN** `lookupByKadastraleAanduiding('VBSTD', 'A', '1234')` is called and the endpoint returns
@@ -67,11 +68,11 @@ returning `INVALID_INPUT` on a malformed value.
 
 ### Requirement: BRK object lookup MUST distinguish not-found from transport failure
 
-`BrkApiAdapter::lookupObject()` SHALL map a Kadaster HTTP 404 to `NOT_FOUND` and any other
+`IntegriqBrkAdapter::lookupObject()` SHALL map a Kadaster HTTP 404 to `NOT_FOUND` and any other
 transport/HTTP failure (5xx, network error) to `LOOKUP_ERROR`, never throwing into the caller.
 
 #### Scenario: Unknown parcel id resolves NOT_FOUND, not an exception
-@e2e exclude covered by tests/Unit/Service/External/Brk/BrkAdapterTest.php::testObjectLookup404IsNotFound (phpunit)
+@e2e exclude covered in part by tests/Unit/Service/External/Brk/IntegriqBrkAdapterTest.php::testAnEmptyRecordIsNotFound and ::testAnObjectReadCanBeRefusedOrUnanswered (phpunit): an empty answer is NOT_FOUND and no lookup throws; integriq's BRK source reports an unknown identificatie as unreachable, so that case is LOOKUP_ERROR rather than NOT_FOUND until integriq tells the two apart
 
 - **GIVEN** a live adapter and a parcel id that does not exist in the register
 - **WHEN** `lookupObject('00000000000000')` is called and Kadaster returns HTTP 404
@@ -85,7 +86,7 @@ Bevragen API (LV-WOZ). It SHALL NOT issue requests to `wozwaardeloket.nl`, becau
 a web-only individual-consultation viewer with no programmatic API.
 
 #### Scenario: No request ever targets the waardeloket
-@e2e exclude covered by tests/Unit/Service/External/Woz/WozAdapterTest.php::testNoTierEverTargetsTheWaardeloket (phpunit)
+@e2e exclude covered by tests/Unit/Service/External/Woz/IntegriqWozAdapterTest.php::testAnAddressIsLookedUpThroughIntegriq (phpunit): dossiq builds no WOZ request and only asks integriq's WOZ property source, which reads WOZ Bevragen
 
 - **GIVEN** any configured tier of `WozAdapterInterface` (dormant or live)
 - **WHEN** any lookup method is called
@@ -93,7 +94,7 @@ a web-only individual-consultation viewer with no programmatic API.
 
 ### Requirement: The WOZ adapter MUST be selected by configuration, defaulting to no external calls
 
-`WozAdapterInterface` SHALL offer a live adapter (`WozApiAdapter`) alongside a dormant default
+`WozAdapterInterface` SHALL offer a live adapter (`IntegriqWozAdapter`, reading through integriq's WOZ property source) alongside a dormant default
 (`LogWozAdapter`), selected by the `integration.woz.mode` app-config key via `IntegrationMode`.
 When the mode is unset or unknown, the Log adapter SHALL be bound.
 
@@ -113,7 +114,7 @@ When the mode is unset or unknown, the Log adapter SHALL be bound.
 search.
 
 #### Scenario: A caller with a nummeraanduidingId skips address search
-@e2e exclude covered by tests/Unit/Service/External/Woz/WozAdapterTest.php::testNummeraanduidingLookupBuildsCorrectQuery (phpunit)
+@e2e exclude covered by tests/Unit/Service/External/Woz/IntegriqWozAdapterTest.php::testANummeraanduidingSearchesAndReportsWhyNothingCame (phpunit)
 
 - **GIVEN** a caller already holds a `nummeraanduidingId`
 - **WHEN** `lookupByNummeraanduiding(nummeraanduidingId)` is called
@@ -135,11 +136,11 @@ regardless of the array's input order.
 
 ### Requirement: WOZ object lookup MUST distinguish not-found from transport failure
 
-`WozApiAdapter::lookupByWozObjectNummer()` SHALL map a Kadaster HTTP 404 to `NOT_FOUND` and any
+`IntegriqWozAdapter::lookupByWozObjectNummer()` SHALL map a Kadaster HTTP 404 to `NOT_FOUND` and any
 other transport/HTTP failure to `LOOKUP_ERROR`, never throwing into the caller.
 
 #### Scenario: Unknown wozobjectnummer resolves NOT_FOUND, not an exception
-@e2e exclude covered by tests/Unit/Service/External/Woz/WozAdapterTest.php::testObjectLookup404IsNotFound (phpunit)
+@e2e exclude covered in part by tests/Unit/Service/External/Woz/IntegriqWozAdapterTest.php::testAnEmptyRecordIsNotFound and ::testAnObjectIsReadThroughIntegriq (phpunit): an empty answer is NOT_FOUND and no lookup throws; integriq's WOZ source reports an unknown wozobjectnummer as unreachable, so that case is LOOKUP_ERROR rather than NOT_FOUND until integriq tells the two apart
 
 - **GIVEN** a live adapter and a wozobjectnummer that does not exist
 - **WHEN** `lookupByWozObjectNummer('00000000000000')` is called and Kadaster returns HTTP 404

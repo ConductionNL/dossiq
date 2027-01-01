@@ -13,6 +13,11 @@ use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -21,14 +26,13 @@ use RuntimeException;
 /**
  * A legal hold that cannot be applied, because the case or an OpenRegister
  * collaborator cannot be resolved, is never silent and places nothing.
- *
- * @covers \OCA\Dossiq\Listener\CaseLegalHoldListener
- * @uses   \OCA\Dossiq\Listener\Support\EventObjectPayload
- * @uses \OCA\Dossiq\Service\Publication\PublicationSources
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Support\OptionalService
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseLegalHoldListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationSources::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Support\OptionalService::class)]
 class BezwaarLegalHoldResolveTest extends TestCase {
 
 	/**
@@ -37,11 +41,11 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	public array $calls = [];
 
 	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testACaseTheMapperCannotReadIsLoggedAndNotHeld(): void {
 		$this->declareOpenRegisterClasses();
 
@@ -61,11 +65,11 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	}//end testACaseTheMapperCannotReadIsLoggedAndNotHeld()
 
 	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testACollaboratorTheContainerCannotGiveLeavesTheHoldUnapplied(): void {
 		$this->declareOpenRegisterClasses();
 
@@ -129,15 +133,15 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 
 		$container = $this->container(mapper: $mapper, active: true);
 
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
-		$resolver->method('resolveFromPayload')->willReturn('bezwaarDecision');
+		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
+		$resolver->method('resolveFromPayload')->willReturn('objectionDecision');
 		$decision = new ObjectEntity();
 		$decision->setObject(object: ['bezwaar' => 'proceeding-1', 'dispositionType' => 'dismissed']);
 
 		$listener = new CaseLegalHoldListener(
 			container: $container,
 			slugResolver: $resolver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$listener->handle(event: new ObjectCreatedEvent($decision));
 
@@ -203,10 +207,10 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	 * @return void
 	 */
 	private function created(ContainerInterface $container): void {
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturn('objection');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->calls[] = 'warning ' . $message . ' ' . json_encode($context);

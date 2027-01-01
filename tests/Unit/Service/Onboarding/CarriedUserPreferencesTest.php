@@ -42,14 +42,14 @@ final class CarriedUserPreferencesTest extends TestCase {
 	 * @return CarriedUserPreferences
 	 */
 	private function listener(array $stored, bool $loggedIn=true): CarriedUserPreferences {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserKeys')->willReturn(array_keys($stored));
 		$config->method('getUserValue')->willReturnCallback(
 			static fn (string $userId, string $appName, string $key, mixed $default=''): string => $stored[$key] ?? (string) $default
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$sessionUser = null;
 		if ($loggedIn === true) {
 			$sessionUser = $user;
@@ -116,6 +116,18 @@ final class CarriedUserPreferencesTest extends TestCase {
 
 		$this->assertNull(actual: $this->listener(stored: $stored)->carried());
 	}//end testTooLargeCarriesNothing()
+
+	/**
+	 * Values of exactly the limit together are carried; a stored key with no usable lookup key carries nothing.
+	 *
+	 * @return void
+	 */
+	public function testTheLimitItselfIsCarriedAndAKeyWithoutLookupKeyIsNot(): void {
+		$atLimit = $this->listener(stored: ['pref_a' => str_repeat(string: 'x', times: 32768), 'pref_b' => str_repeat(string: 'y', times: 32768)])->carried();
+		$this->assertSame(expected: ['a', 'b'], actual: array_keys((array)$atLimit['values']));
+
+		$this->assertNull(actual: $this->listener(stored: ['pref_view' => 'list', 'pref_.!' => 'grid'])->carried());
+	}//end testTheLimitItselfIsCarriedAndAKeyWithoutLookupKeyIsNot()
 
 	/**
 	 * Without a user nothing is carried.

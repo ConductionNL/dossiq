@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlinePauseServiceInterface;
@@ -33,6 +34,8 @@ use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use OCA\OpenRegister\Service\Flow\Timer\EscalationNotice;
 use OCA\OpenRegister\Service\Flow\Timer\TimerFiring;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,13 +43,12 @@ use RuntimeException;
 
 /**
  * Edge paths of TermTimerFiredListener.
- *
- * @covers \OCA\Dossiq\Listener\TermTimerFiredListener
- * @uses   \OCA\Dossiq\Listener\Support\TimerFire
- * @uses   \OCA\Dossiq\Listener\Support\TermRungActions
- * @uses   \OCA\Dossiq\Listener\Support\TermPauseFollowUp
- * @uses \OCA\Dossiq\Listener\TermRungFire
  */
+#[CoversClass(\OCA\Dossiq\Listener\TermTimerFiredListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\TimerFire::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\TermRungActions::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\TermPauseFollowUp::class)]
+#[UsesClass(\OCA\Dossiq\Listener\TermRungFire::class)]
 class TermTimerFiredListenerEdgesTest extends TestCase {
 
 	/**
@@ -77,7 +79,7 @@ class TermTimerFiredListenerEdgesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$this->terms = $this->createMock(TermServiceInterface::class);
 		$this->escalation = $this->createMock(DeadlineEscalationServiceInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
@@ -149,7 +151,7 @@ class TermTimerFiredListenerEdgesTest extends TestCase {
 	 */
 	public function testAFailingRequestExpiryIsLoggedAndTheTermStillResumes(): void {
 		$this->terms->method('getTermijnInstance')->willReturn(['id' => 'ti-1', 'case' => 'case-1', 'status' => 'paused']);
-		$this->terms->expects(self::once())->method('recordEvent')->with('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0);
+		$this->terms->expects(self::once())->method('recordEvent')->with(TermEventArgs::starting('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0));
 
 		$requests = $this->createMock(SupplementRequestResolutionInterface::class);
 		$requests->method('expireIfRunOut')->with('case-1')->willThrowException(new RuntimeException('locked'));

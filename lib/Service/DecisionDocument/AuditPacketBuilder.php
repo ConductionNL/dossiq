@@ -273,31 +273,76 @@ class AuditPacketBuilder {
 			throw new RuntimeException('zip_unavailable');
 		}
 
-		$tmp = tempnam(sys_get_temp_dir(), 'audit');
-		if ($tmp === false) {
-			throw new RuntimeException('zip_tempfile_failed');
-		}
-
-		$zip = new ZipArchive();
-		if ($zip->open($tmp, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-			throw new RuntimeException('zip_open_failed');
-		}
-
+		$tmp = $this->tempFile();
+		$zip = $this->openZip(path: $tmp);
 		foreach ($entries as $name => $content) {
 			$zip->addFromString($name, (string)$content);
 		}
 
 		$zip->close();
 
-		$bytes = file_get_contents($tmp);
-		unlink($tmp);
+		return $this->readAndRemove(path: $tmp);
+	}//end buildZip()
+
+	/**
+	 * A fresh temporary file path for the archive.
+	 *
+	 * @return string The path.
+	 *
+	 * @throws RuntimeException When no temporary file can be created.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	private function tempFile(): string {
+		$tmp = tempnam(sys_get_temp_dir(), 'audit');
+		if ($tmp === false) {
+			throw new RuntimeException('zip_tempfile_failed');
+		}
+
+		return $tmp;
+	}//end tempFile()
+
+	/**
+	 * An archive opened for writing at the path.
+	 *
+	 * @param string $path The temporary file.
+	 *
+	 * @return ZipArchive The open archive.
+	 *
+	 * @throws RuntimeException When the archive cannot be opened.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	private function openZip(string $path): ZipArchive {
+		$zip = new ZipArchive();
+		if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+			throw new RuntimeException('zip_open_failed');
+		}
+
+		return $zip;
+	}//end openZip()
+
+	/**
+	 * The file's bytes, after which the file is removed.
+	 *
+	 * @param string $path The temporary file.
+	 *
+	 * @return string The bytes.
+	 *
+	 * @throws RuntimeException When the file cannot be read.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	private function readAndRemove(string $path): string {
+		$bytes = file_get_contents($path);
+		unlink($path);
 
 		if ($bytes === false) {
 			throw new RuntimeException('zip_read_failed');
 		}
 
 		return $bytes;
-	}//end buildZip()
+	}//end readAndRemove()
 
 	/**
 	 * Normalise an ObjectService return value to an array.

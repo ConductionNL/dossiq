@@ -34,31 +34,34 @@ use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for ProcessMiningService::getReport() over seeded stores.
  *
- * @covers \OCA\Dossiq\Service\ProcessMiningService
- * @covers \OCA\Dossiq\Service\ProcessMining\ProcessMiningAnalysers
- * @uses \OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer
- * @uses \OCA\Dossiq\Service\ProcessMining\DwellWindow
- * @uses \OCA\Dossiq\Service\ProcessMining\CaseDwell
- * @uses \OCA\Dossiq\Service\ProcessMining\StatusVisit
- * @uses \OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader
- * @uses \OCA\Dossiq\Service\ProcessMining\ThroughputTrendCalculator
- * @uses \OCA\Dossiq\Service\ProcessMining\TransitionMatrixBuilder
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\ProcessMining\PhaseSummary
- * @uses \OCA\Dossiq\Service\ProcessMining\CaseStatusRecords
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Status\StatusDwellService
- * @uses \OCA\Dossiq\Service\ProcessMining\StatusLabels
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\ProcessMining\DwellHeatmap
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMiningService::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\ProcessMiningAnalysers::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\DwellWindow::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\CaseDwell::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\StatusVisit::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\ThroughputTrendCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\TransitionMatrixBuilder::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\PhaseSummary::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\CaseStatusRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\StatusDwellService::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\StatusLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\DwellHeatmap::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ProcessMiningServiceGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MatchesGoldenFiles;
@@ -79,7 +82,7 @@ class ProcessMiningServiceGoldenTest extends TestCase {
 			}
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -93,7 +96,7 @@ class ProcessMiningServiceGoldenTest extends TestCase {
 		);
 
 		$dates = $this->caseDatesFrozenAt();
-		$held = new StatusDwellService(calendar: $this->createMock(originalClassName: WorkingDayCalculator::class), dates: $dates);
+		$held = new StatusDwellService(calendar: $this->createMock(WorkingDayCalculator::class), dates: $dates);
 		$service = new ProcessMiningService(
 			dataLoader: new ProcessMiningDataLoader(settingsService: $settings),
 			analysers: new ProcessMiningAnalysers(
@@ -213,7 +216,7 @@ class ProcessMiningServiceGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutAnIdIsLeftOut(): void {
-		$loader = $this->createMock(originalClassName: ProcessMiningDataLoader::class);
+		$loader = $this->createMock(ProcessMiningDataLoader::class);
 		$loader->method('loadCases')->willReturn([
 			['id' => '', 'caseType' => 'ct-1', 'endDate' => '2026-03-20T17:00:00+00:00'],
 			['caseType' => 'ct-1'],

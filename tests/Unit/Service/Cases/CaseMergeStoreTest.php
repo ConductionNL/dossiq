@@ -32,18 +32,20 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Reads, partial writes and searches under an absent or failing register.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseMergeStore
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseMergeStoreTest extends TestCase {
 
 	/**
@@ -68,7 +70,7 @@ class CaseMergeStoreTest extends TestCase {
 	protected function setUp(): void {
 		$this->register = new InMemoryRegister();
 		$this->register->seed(schema: 'case', uuid: 'c-1', row: ['title' => 'Kerkstraat 12', 'mergeState' => 'active']);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -242,7 +244,7 @@ class CaseMergeStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownSlugHasNoSchemaId(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->never())->method('getConfigValue');
 		$store = new CaseMergeStore(settingsService: $settings, logger: $this->logger);
 
@@ -273,7 +275,7 @@ class CaseMergeStoreTest extends TestCase {
 	 * @return CaseMergeStore The store.
 	 */
 	private function store(?object $service, array $config = ['register' => 'dossiq', 'case_schema' => 'case']): CaseMergeStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($service);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)

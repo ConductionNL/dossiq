@@ -27,6 +27,9 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -34,12 +37,11 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Tests for LinkCollectionToCaseJob.
- *
- * @covers \OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob
- * @uses   \OCA\Dossiq\Service\Intake\CollectionCaseLinks
- * @uses   \OCA\Dossiq\Service\Support\UnscopedObjectReader
- * @uses \OCA\Dossiq\Service\Intake\CollectionLink
  */
+#[UsesClass(\OCA\Dossiq\Service\Intake\CollectionCaseLinks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CollectionLink::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob::class)]
 class LinkCollectionToCaseJobTest extends TestCase {
 
 	/**
@@ -66,9 +68,9 @@ class LinkCollectionToCaseJobTest extends TestCase {
 		BackgroundServiceAccount $account
 	): LinkCollectionToCaseJob {
 		return new LinkCollectionToCaseJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			settingsService: $settings,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+			urlGenerator: $this->createMock(IURLGenerator::class),
 			jobList: $jobList,
 			logger: $logger,
 			serviceAccount: $account
@@ -81,14 +83,14 @@ class LinkCollectionToCaseJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnavailableAccountRequeuesTheArgument(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->never())->method('getObjectService');
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(IJobList::class);
 		$jobList->expects($this->once())->method('add')->with(LinkCollectionToCaseJob::class, self::ARGUMENT);
-		$account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('runAs')->willThrowException(exception: new ServiceAccountUnavailableException(message: 'no account'));
 
-		$job = $this->job(settings: $settings, jobList: $jobList, logger: $this->createMock(originalClassName: LoggerInterface::class), account: $account);
+		$job = $this->job(settings: $settings, jobList: $jobList, logger: $this->createMock(LoggerInterface::class), account: $account);
 		(new ReflectionMethod(objectOrMethod: $job, method: 'run'))->invoke($job, self::ARGUMENT);
 	}//end testAnUnavailableAccountRequeuesTheArgument()
 
@@ -98,13 +100,13 @@ class LinkCollectionToCaseJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRunLinksInsideTheServiceAccount(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(IJobList::class);
 		$jobList->expects($this->never())->method('add');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('LinkCollectionToCaseJob: nothing to link', ['case' => 'case-1', 'collection' => 'col-1']);
-		$account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->expects($this->once())->method('runAs')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 
 		$job = $this->job(settings: $settings, jobList: $jobList, logger: $logger, account: $account);
@@ -131,9 +133,8 @@ class LinkCollectionToCaseJobTest extends TestCase {
 	 * @param string $missing The key left out.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider missingParts
 	 */
+	#[DataProvider('missingParts')]
 	public function testAnIncompleteArgumentLinksNothing(string $missing): void {
 		$objectService = new class {
 
@@ -157,11 +158,11 @@ class LinkCollectionToCaseJobTest extends TestCase {
 				return null;
 			}//end __call()
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$argument = self::ARGUMENT;
 		unset($argument[$missing]);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'LinkCollectionToCaseJob: nothing to link',
 			['case' => ($argument['caseId'] ?? ''), 'collection' => ($argument['collectionId'] ?? '')]
@@ -169,9 +170,9 @@ class LinkCollectionToCaseJobTest extends TestCase {
 
 		$job = $this->job(
 			settings: $settings,
-			jobList: $this->createMock(originalClassName: IJobList::class),
+			jobList: $this->createMock(IJobList::class),
 			logger: $logger,
-			account: $this->createMock(originalClassName: BackgroundServiceAccount::class)
+			account: $this->createMock(BackgroundServiceAccount::class)
 		);
 		$job->link(argument: $argument);
 
@@ -217,17 +218,17 @@ class LinkCollectionToCaseJobTest extends TestCase {
 				return ['id' => 'saved-' . count($this->saved)];
 			}//end saveObject()
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($key === 'case_object_schema' ? 'caseObject' : $default));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$job = $this->job(
 			settings: $settings,
-			jobList: $this->createMock(originalClassName: IJobList::class),
+			jobList: $this->createMock(IJobList::class),
 			logger: $logger,
-			account: $this->createMock(originalClassName: BackgroundServiceAccount::class)
+			account: $this->createMock(BackgroundServiceAccount::class)
 		);
 		$job->link(argument: self::ARGUMENT);
 
@@ -280,9 +281,9 @@ class LinkCollectionToCaseJobTest extends TestCase {
 				return [];
 			}//end saveObject()
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'LinkCollectionToCaseJob: the dossier is no longer the resident\'s',
 			['case' => 'case-1', 'collection' => 'col-1']
@@ -290,9 +291,9 @@ class LinkCollectionToCaseJobTest extends TestCase {
 
 		$job = $this->job(
 			settings: $settings,
-			jobList: $this->createMock(originalClassName: IJobList::class),
+			jobList: $this->createMock(IJobList::class),
 			logger: $logger,
-			account: $this->createMock(originalClassName: BackgroundServiceAccount::class)
+			account: $this->createMock(BackgroundServiceAccount::class)
 		);
 		$job->link(argument: self::ARGUMENT);
 

@@ -28,17 +28,18 @@ use OCA\Dossiq\Controller\Support\TriageItemActs;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\IntakeFanOutInterface;
 use OCA\Dossiq\Kernel\Contracts\TriageSleepInterface;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A refused sleep and a refused fan-out answer the refusal and log the operation.
- *
- * @covers \OCA\Dossiq\Controller\Support\TriageItemActs
- *
- * @uses \OCA\Dossiq\Controller\Support\TranslatesRefusals
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\TriageItemActs::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 final class TriageItemActsCoverageTest extends TestCase {
 
 	/**
@@ -47,12 +48,12 @@ final class TriageItemActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedSleepAnswersTheRefusal(): void {
-		$sleep = $this->createMock(originalClassName: TriageSleepInterface::class);
+		$sleep = $this->createMock(TriageSleepInterface::class);
 		$sleep->method('sleep')->willThrowException(new RefusedException(rule: 'already-sleeping', sentence: ''));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with('TriageItemActs: sleep triage item e-1 refused', $this->anything());
 
-		$acts = new TriageItemActs(sleep: $sleep, fanOut: $this->createMock(originalClassName: IntakeFanOutInterface::class), logger: $logger);
+		$acts = new TriageItemActs(sleep: $sleep, fanOut: $this->createMock(IntakeFanOutInterface::class), logger: $logger);
 		$response = $acts->sleepUntil(entryId: 'e-1', sleep: ['until' => '2026-12-01', 'reason' => 'later'], actorId: 'jdevries');
 
 		$this->assertSame(expected: RefusedException::STATUS_REFUSED, actual: $response->getStatus());
@@ -65,14 +66,14 @@ final class TriageItemActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedFanOutAnswersTheRefusal(): void {
-		$fanOut = $this->createMock(originalClassName: IntakeFanOutInterface::class);
+		$fanOut = $this->createMock(IntakeFanOutInterface::class);
 		$fanOut->method('submit')->willThrowException(
 			new RefusedException(rule: 'no-routes', sentence: '', status: RefusedException::STATUS_UNPROCESSABLE)
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with('TriageItemActs: fan out submission s-1 refused', $this->anything());
 
-		$acts = new TriageItemActs(sleep: $this->createMock(originalClassName: TriageSleepInterface::class), fanOut: $fanOut, logger: $logger);
+		$acts = new TriageItemActs(sleep: $this->createMock(TriageSleepInterface::class), fanOut: $fanOut, logger: $logger);
 		$response = $acts->submitFanOut(caseTypeId: 'ct-1', form: ['submission' => [], 'submissionId' => 's-1']);
 
 		$this->assertSame(expected: RefusedException::STATUS_UNPROCESSABLE, actual: $response->getStatus());

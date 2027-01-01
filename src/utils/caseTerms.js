@@ -1,4 +1,4 @@
-/**
+/*!
  * Turning the server's four clocks into rows a handler can read.
  *
  * 🔴 NO ARITHMETIC ON A DATE LIVES HERE. Every number this module handles was

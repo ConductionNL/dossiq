@@ -115,7 +115,7 @@ class GemachtigdeRoleTypeSeederTest extends TestCase {
 	 * @return GemachtigdeRoleTypeSeeder The seeder.
 	 */
 	private function seeder(): GemachtigdeRoleTypeSeeder {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
@@ -233,7 +233,7 @@ class GemachtigdeRoleTypeSeederTest extends TestCase {
 	 * @spec openspec/specs/roles-decisions/spec.md#requirement-every-case-type-offers-a-gemachtigde-role-req-role-009
 	 */
 	public function testAnAbsentOpenRegisterIsReportedRatherThanThrown(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('');
 

@@ -137,7 +137,7 @@ class SystemOperationTest extends TestCase {
 	#[RunInSeparateProcess]
 	public function testTheContractRunsTheWriteAndAnswersIsActive(): void {
 		$service = self::defineContract();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(SystemOperation::CONTRACT)->willReturn($service);
 		$operation = new SystemOperation(container: $container);
 		$inside = [];
@@ -163,7 +163,7 @@ class SystemOperationTest extends TestCase {
 	public function testTheContractIsPreferredOverTheStaticClass(): void {
 		self::defineSystemOperationContext();
 		$service = self::defineContract();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($service);
 
 		(new SystemOperation(container: $container))->run(static function (): void {
@@ -182,7 +182,7 @@ class SystemOperationTest extends TestCase {
 	#[RunInSeparateProcess]
 	public function testAContainerWithoutTheServiceFallsBackToThePlainWrite(): void {
 		self::defineContract();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(
 			new class ('absent') extends \RuntimeException implements NotFoundExceptionInterface {
 			}
@@ -207,7 +207,7 @@ class SystemOperationTest extends TestCase {
 	 */
 	#[RunInSeparateProcess]
 	public function testWithoutTheContractTheContainerIsNotAsked(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 		$runs = 0;
 

@@ -46,26 +46,29 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\WorkQueueService
- * @covers \OCA\Dossiq\Service\Queue\UrgencyScorer
- * @covers \OCA\Dossiq\Service\Queue\QueueCaseFacts
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Queue\QueueUrgencySettings
- * @uses \OCA\Dossiq\Service\Queue\UrgencyProfile
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Queue\UrgencyScoreRun
- * @covers \OCA\Dossiq\Service\Queue\QueueScoringRun
- * @covers \OCA\Dossiq\Service\Queue\CaseQueueSource
  *
  * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
- * @uses \OCA\Dossiq\Service\Support\RowList
- * @uses \OCA\Dossiq\Service\Queue\QueueCaseTypeRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\WorkQueueService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\UrgencyScorer::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueUrgencySettings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyProfile::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyScoreRun::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\QueueScoringRun::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\CaseQueueSource::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueCaseTypeRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class WorkQueueServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MatchesGoldenFiles;
@@ -138,10 +141,10 @@ class WorkQueueServiceTest extends TestCase {
 		$this->service = new WorkQueueService(
 			settingsService: $settings,
 			engineTasks: $engineTasks,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			urgencySettings: new QueueUrgencySettings(settings: $settings),
-			scorer: new UrgencyScorer(dates: $this->caseDates(), logger: $this->createMock(originalClassName: LoggerInterface::class)),
-			caseFacts: new QueueCaseFacts(settingsService: $settings, journal: new CaseJournal(userSession: $this->createMock(IUserSession::class)), dates: $this->caseDates(), logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			scorer: new UrgencyScorer(dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
+			caseFacts: new QueueCaseFacts(settingsService: $settings, journal: new CaseJournal(userSession: $this->createMock(IUserSession::class)), dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
 		);
 	}//end setUp()
 

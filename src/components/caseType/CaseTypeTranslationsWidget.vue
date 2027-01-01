@@ -146,12 +146,12 @@
 
 <script>
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import { subscribe, unsubscribe } from '@nextcloud/event-bus'
 import { getLanguage, translatePlural as n, translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { caseTypeWidget } from '../../mixins/caseTypeWidget.js'
+import { readsOnPageRefresh } from '../../mixins/readsOnPageRefresh.js'
 import {
 	caseTypeProperties,
 	caseTypeWithTranslations,
@@ -162,14 +162,12 @@ import {
 	translationRows,
 } from '../../services/caseTypeTranslationApi.js'
 
-const PAGE_REFRESH = 'cn:page:refresh'
-
 export default {
 	name: 'CaseTypeTranslationsWidget',
 
 	components: { NcButton, NcLoadingIcon, NcTextField },
 
-	mixins: [caseTypeWidget],
+	mixins: [caseTypeWidget, readsOnPageRefresh],
 
 	props: {
 		/**
@@ -284,21 +282,6 @@ export default {
 				(property) => this.draftOf(property) !== this.storedOf(property),
 			)
 		},
-	},
-
-	/**
-	 * Read the case type once the widget is on the page.
-	 *
-	 * @return {Promise<void>}
-	 * @spec openspec/specs/case-configuration-i18n/spec.md#requirement-the-case-type-page-edits-its-translations-req-cfi-03
-	 */
-	async mounted() {
-		subscribe(PAGE_REFRESH, this.load)
-		await this.load()
-	},
-
-	beforeUnmount() {
-		unsubscribe(PAGE_REFRESH, this.load)
 	},
 
 	methods: {

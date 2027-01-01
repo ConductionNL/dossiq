@@ -32,13 +32,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A decidiq that throws or answers malformed rows is read as no answer, and logged.
  *
- * @covers \OCA\Dossiq\Service\Mandate\DecidiqMandates
- * @uses   \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\Mandate\DecidiqMandates::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class DecidiqMandatesCoverageTest extends TestCase {
 
 	/**
@@ -56,8 +58,8 @@ class DecidiqMandatesCoverageTest extends TestCase {
 	 * @return DecidiqMandates
 	 */
 	private function mandates(array $services): DecidiqMandates {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services): object {
 				foreach ($services as $relative => $service) {

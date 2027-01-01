@@ -22,12 +22,12 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionLetterChainReader
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionLetterChain
- * @uses \OCA\Dossiq\Exception\RefusedException
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionLetterChainReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionLetterChain::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class DecisionLetterChainReaderTest extends TestCase {
 
 	/**
@@ -58,9 +58,9 @@ class DecisionLetterChainReaderTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->repository = $this->createMock(DecisionDocumentRepository::class);
 	}//end setUp()
 
 	/**
@@ -78,7 +78,7 @@ class DecisionLetterChainReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReaderOfTheCaseGetsItsChainInIssueOrder(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
 		$this->guard->expects($this->once())->method('allowsRead')->with('case-1', $user)->willReturn(true);
 		$second = ['id' => 'b2', 'reference' => 'B-2', 'decisionType' => 'amendment', 'currentStatus' => 'signed', '@self' => ['created' => '2026-02-01']];
@@ -115,7 +115,7 @@ class DecisionLetterChainReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testACallerWhoMayNotReadTheCaseIsRefused(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
 		$this->guard->method('allowsRead')->willReturn(false);
 		$this->repository->expects($this->never())->method('findByCase');
 

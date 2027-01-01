@@ -92,11 +92,11 @@ class CasePlanReview implements CasePlanReviewInterface {
 	/**
 	 * Record a review of one plan.
 	 *
-	 * @param string             $planId         The plan uuid.
-	 * @param string             $reviewedBy     Who reviewed it.
-	 * @param array<int, string> $changes        What changed, in sentences.
-	 * @param string             $nextReviewDate The new review date, or '' to leave it.
-	 * @param string             $onDate         The day of the review, or '' for today.
+	 * @param string                                                                   $planId     The plan uuid.
+	 * @param string                                                                   $reviewedBy Who reviewed it.
+	 * @param array{changes: array<int, string>, nextReviewDate?: string, onDate?: string} $review     What changed, in sentences; the new
+	 *                                                                                             review date ('' or absent leaves it);
+	 *                                                                                             the day of the review ('' or absent: today).
 	 *
 	 * @return array<string, mixed> The plan, with the review on it.
 	 *
@@ -105,24 +105,20 @@ class CasePlanReview implements CasePlanReviewInterface {
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-plan-is-reviewed-and-the-review-is-recorded-req-cpn-03
 	 */
 	#[Override]
-	public function record(
-		string $planId,
-		string $reviewedBy,
-		array $changes,
-		string $nextReviewDate = '',
-		string $onDate = '',
-	): array {
+	public function record(string $planId, string $reviewedBy, array $review): array {
+		$onDate = (string)($review['onDate'] ?? '');
 		if ($onDate === '') {
 			$onDate = (new DateTimeImmutable())->format('Y-m-d');
 		}
 
 		$plan = $this->planToReview(planId: $planId);
 		$this->refuseWithoutReviewer(reviewedBy: $reviewedBy);
-		$written = $this->writtenChanges(changes: $changes);
+		$written = $this->writtenChanges(changes: $review['changes']);
+		$next    = (string)($review['nextReviewDate'] ?? '');
 
 		return $this->writeReview(
 			plan: $plan,
-			review: ['reviewedBy' => trim($reviewedBy), 'reviewDate' => $onDate, 'changes' => $written, 'nextReviewDate' => $nextReviewDate]
+			review: ['reviewedBy' => trim($reviewedBy), 'reviewDate' => $onDate, 'changes' => $written, 'nextReviewDate' => $next]
 		);
 	}//end record()
 

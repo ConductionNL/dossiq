@@ -103,20 +103,29 @@ class QueueOrdering {
 			$scored[] = array_merge($item->jsonSerialize(), $verdict);
 		}
 
-		usort(
-			$scored,
-			static function (array $left, array $right): int {
-				$byScore = ($right['score'] <=> $left['score']);
-				if ($byScore !== 0) {
-					return $byScore;
-				}
-
-				// Stable on the id, so two equally pressing items keep their
-				// places between reads instead of trading them.
-				return strcmp((string)$left['id'], (string)$right['id']);
-			}
-		);
+		usort($scored, self::byPressure(...));
 
 		return $scored;
 	}//end order()
+
+	/**
+	 * Order two scored items: the higher score first, then by id.
+	 *
+	 * @param array<string, mixed> $left  One scored item.
+	 * @param array<string, mixed> $right The other.
+	 *
+	 * @return int The comparison.
+	 *
+	 * @spec openspec/specs/my-work/spec.md
+	 */
+	private static function byPressure(array $left, array $right): int {
+		$byScore = ($right['score'] <=> $left['score']);
+		if ($byScore !== 0) {
+			return $byScore;
+		}
+
+		// Stable on the id, so two equally pressing items keep their
+		// places between reads instead of trading them.
+		return strcmp((string)$left['id'], (string)$right['id']);
+	}//end byPressure()
 }//end class

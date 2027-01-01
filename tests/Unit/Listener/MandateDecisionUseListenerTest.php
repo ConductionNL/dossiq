@@ -16,15 +16,16 @@ use OCA\Dossiq\Listener\MandateDecisionUseListener;
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\MandateDecisionUseListener
  *
  * @spec openspec/specs/mandate-matrix/spec.md#requirement-an-escalated-decision-is-decided-on-its-user-task
  */
+#[CoversClass(\OCA\Dossiq\Listener\MandateDecisionUseListener::class)]
 class MandateDecisionUseListenerTest extends TestCase {
 
 	private DecidiqMandates&MockObject $mandates;

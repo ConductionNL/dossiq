@@ -31,7 +31,9 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,11 +41,10 @@ use RuntimeException;
 
 /**
  * Refusal and breakage on every data-subject-request endpoint.
- *
- * @covers \OCA\Dossiq\Controller\DataSubjectRequestController
- * @uses   \OCA\Dossiq\Controller\Support\CaseCaller
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DataSubjectRequestController::class)]
 class DataSubjectRequestControllerCoverageTest extends TestCase {
 
 	/**
@@ -81,18 +82,18 @@ class DataSubjectRequestControllerCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->requests = $this->createMock(originalClassName: DataSubjectRequestCaseInterface::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->requests = $this->createMock(DataSubjectRequestCaseInterface::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('handler1');
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 
 		$this->controller = new DataSubjectRequestController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			requests: $this->requests,
 			accessGuard: $this->guard,
 			userSession: $userSession,

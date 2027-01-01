@@ -30,18 +30,19 @@ use OCA\Dossiq\Tests\Support\MakesRecordedCaseTransfers;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use PHPUnit\Framework\TestCase;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for CaseTransferService.
  *
  * Set GOLDEN_RECORD=1 to rewrite the golden file; a recording run compares
  * nothing, so run once more without it.
- *
- * @covers \OCA\Dossiq\Service\CaseTransferService
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @covers \OCA\Dossiq\Service\CaseTransfer\TransferStore
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTransferService::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseTransfer\TransferStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CustodyMove::class)]
 class CaseTransferServiceGoldenTest extends TestCase {
 
 	/**
@@ -145,7 +146,7 @@ class CaseTransferServiceGoldenTest extends TestCase {
 		foreach (self::cases() as $name => [$method, $args, $behaviour]) {
 			$service = $this->recordedTransferService(behaviour: $behaviour);
 			try {
-				$answer = $service->$method(...$args);
+				$answer = $method === 'initiateTransfer' ? $service->initiateTransfer(request: $args) : $service->$method(...$args);
 			} catch (Throwable $e) {
 				$answer = ['threw' => get_class($e), 'message' => $e->getMessage()];
 			}

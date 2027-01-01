@@ -337,38 +337,58 @@ class CaseDocumentGenerationService implements CaseDocumentGenerationServiceInte
 	 * @return DocumentGenerationRequestedEvent
 	 */
 	private function generationRequest(GeneratedDocumentRun $run): DocumentGenerationRequestedEvent {
-		$template = [
-			'template' => $run->text,
-			'templateName' => $run->name,
-			'filename' => $run->name,
-		];
-		if ($run->filinqTemplateId !== '') {
-			// Filinq names the file after its own template.
-			$template = ['templateId' => $run->filinqTemplateId];
-		}
-
-		if ($run->filinqTemplateSlug !== []) {
-			$template = [
-				'templateSlug' => $run->filinqTemplateSlug['slug'],
-				'templateNamespace' => $run->filinqTemplateSlug['namespace'],
-			];
-		}
-
 		return new DocumentGenerationRequestedEvent(
-			request: $template + [
+			request: $this->templateReference(run: $run) + [
 				'format' => 'pdf',
 				'storeFile' => true,
 				'data' => ($run->renderData ?? $run->case),
-				'object' => [
-					'register' => $this->settingsService->getConfigValue(key: 'register'),
-					'schema' => $this->settingsService->getConfigValue(key: 'case_schema'),
-					'id' => $run->caseId,
-				],
+				'object' => $this->caseReference(caseId: $run->caseId),
 				'metadata' => $run->metadata,
 			],
 			requestingApp: AppIdentity::APP_ID
 		);
 	}//end generationRequest()
+
+	/**
+	 * The case the document is made for, as the request names it.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return array<string, mixed> The register, the schema and the id.
+	 */
+	private function caseReference(string $caseId): array {
+		return [
+			'register' => $this->settingsService->getConfigValue(key: 'register'),
+			'schema' => $this->settingsService->getConfigValue(key: 'case_schema'),
+			'id' => $caseId,
+		];
+	}//end caseReference()
+
+	/**
+	 * How the request names the template: inline text, a Filinq id, or a Filinq slug.
+	 *
+	 * @param GeneratedDocumentRun $run The document being made.
+	 *
+	 * @return array<string, string> The template keys of the request.
+	 */
+	private function templateReference(GeneratedDocumentRun $run): array {
+		if ($run->filinqTemplateSlug !== []) {
+			$slug = $run->filinqTemplateSlug;
+
+			return ['templateSlug' => $slug['slug'], 'templateNamespace' => $slug['namespace']];
+		}
+
+		if ($run->filinqTemplateId !== '') {
+			// Filinq names the file after its own template.
+			return ['templateId' => $run->filinqTemplateId];
+		}
+
+		return [
+			'template' => $run->text,
+			'templateName' => $run->name,
+			'filename' => $run->name,
+		];
+	}//end templateReference()
 
 	/**
 	 * Filinq's refusal, or null when it stored a file.

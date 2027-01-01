@@ -49,18 +49,20 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wire-contract tests for DashboardController's SPA shell endpoints.
- *
- * @covers \OCA\Dossiq\Controller\DashboardController
- * @uses \OCA\Dossiq\Service\Settings\MenuStructure
- * @uses \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
- * @uses \OCA\Dossiq\Service\Settings\MenuLayout
- * @uses \OCA\Dossiq\Service\Settings\MenuOverlay
  */
+#[CoversClass(\OCA\Dossiq\Controller\DashboardController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuStructure::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SurfaceLoadEvents::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuLayout::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuOverlay::class)]
 class DashboardControllerContractTest extends TestCase {
 
 	/**
@@ -88,9 +90,9 @@ class DashboardControllerContractTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->controller = new DashboardController(
 			request: $this->request,
-			initialState: $this->createMock(originalClassName: IInitialState::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+			initialState: $this->createMock(IInitialState::class),
+			appConfig: $this->createMock(IAppConfig::class),
+			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(IEventDispatcher::class)),
 		);
 	}//end setUp()
 
@@ -150,8 +152,8 @@ class DashboardControllerContractTest extends TestCase {
 		$controller = new DashboardController(
 			request: $this->request,
 			initialState: $initialState,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+			appConfig: $this->createMock(IAppConfig::class),
+			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(IEventDispatcher::class)),
 		);
 
 		$controller->page();
@@ -191,9 +193,8 @@ class DashboardControllerContractTest extends TestCase {
 	 * @param callable $replacement What it answers instead.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unreadableFeatureLists
 	 */
+	#[DataProvider('unreadableFeatureLists')]
 	public function testAnUnreadableFeatureListGivesAnEmptyRoadmap(string $function, callable $replacement): void {
 		$provided = [];
 		$initialState = $this->createMock(IInitialState::class);
@@ -206,8 +207,8 @@ class DashboardControllerContractTest extends TestCase {
 		$controller = new DashboardController(
 			request: $this->request,
 			initialState: $initialState,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+			appConfig: $this->createMock(IAppConfig::class),
+			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(IEventDispatcher::class)),
 		);
 
 		FunctionShadow::override($function, $replacement);

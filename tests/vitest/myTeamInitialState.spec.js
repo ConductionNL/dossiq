@@ -1,4 +1,4 @@
-/**
+/*!
  * The page carries the reader's teams (`me_team`), so `@myTeam` resolves
  * without GET /api/me/team; without it the two loaders share one request.
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/specs/my-team/spec.md#requirement-the-team-queue-opens-on-the-readers-team
  */
+
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const get = vi.fn()

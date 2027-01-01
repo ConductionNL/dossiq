@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,7 +22,7 @@
  */
 
 import { expect, test } from '@playwright/test'
-import { PAGE_LOAD } from './helpers/nav.ts'
+import { openSettingsFoldout, PAGE_LOAD } from './helpers/nav.ts'
 
 const APP_BASE = '/index.php/apps/dossiq'
 
@@ -215,6 +215,8 @@ test.describe('app chrome (ADR-114)', () => {
 		await expect(nav.locator('[data-testid="cn-nav-settings"]')).toBeAttached({
 			timeout: 15_000,
 		})
+		// The foldout builds its entries the first time it opens.
+		await openSettingsFoldout(page)
 		await expect(
 			nav.locator('[data-testid="cn-nav-personal-settings"]'),
 		).toBeAttached()
@@ -241,6 +243,7 @@ test.describe('app chrome (ADR-114)', () => {
 		// a later promotion fails here rather than in the footer-order test,
 		// where the cause would be much harder to read.
 		const nav = page.locator('[data-testid="cn-nav"]')
+		await openSettingsFoldout(page)
 		for (const id of ['CaseTypesMenu', 'ObjectTypesMenu', 'WmsLayersMenu']) {
 			await expect(
 				nav.locator(`[data-testid="cn-nav-entry-${id}"]`),

@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Service\CaseAssignmentService;
 use OCA\Dossiq\Service\CaseAttentionFlagService;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -113,7 +114,7 @@ class CaseReadAndPatchCopiesTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($mode === 'absent' ? null : $objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ($key === 'register' ? $register : ($key === 'case_schema' ? $schema : ''))
@@ -248,9 +249,8 @@ class CaseReadAndPatchCopiesTest extends TestCase {
 	 * @param string $owner The service's short name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider copies
 	 */
+	#[DataProvider('copies')]
 	public function testAnUnreadyStoreIsNotFoundWithAWarning(string $owner): void {
 		$unready = [
 			'OpenRegister unavailable'   => $this->settings(mode: 'absent'),
@@ -275,9 +275,8 @@ class CaseReadAndPatchCopiesTest extends TestCase {
 	 * @param string $act   The act the patch is named after.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider copies
 	 */
+	#[DataProvider('copies')]
 	public function testAFailingStoreIsNotFoundOrNotWritten(string $owner, string $act): void {
 		$settings = $this->settings(mode: 'boom');
 
@@ -298,9 +297,8 @@ class CaseReadAndPatchCopiesTest extends TestCase {
 	 * @param string $owner The service's short name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider copies
 	 */
+	#[DataProvider('copies')]
 	public function testAnAbsentCaseIsNotFoundQuietly(string $owner): void {
 		self::assertSame('error:case_not_found', $this->read(owner: $owner, settings: $this->settings(mode: 'null')));
 		self::assertSame([], $this->warnings);

@@ -55,18 +55,18 @@ final class ForwardActsTest extends TestCase {
 	 * @return IntakeEntries
 	 */
 	private function entries(IntakeLogInterface $log): IntakeEntries {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('intaker');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(originalClassName: IntakePolicyInterface::class);
+		$policy = $this->createMock(IntakePolicyInterface::class);
 		$policy->method('mayRunIntake')->willReturn(true);
 
 		return new IntakeEntries(
 			log: $log,
 			roleGate: new IntakeRoleGate(userSession: $session, policy: $policy),
 			userSession: $session,
-			caseAccessGuard: $this->caseAccessGuard ?? $this->createMock(originalClassName: CaseAccessQuestionInterface::class),
+			caseAccessGuard: $this->caseAccessGuard ?? $this->createMock(CaseAccessQuestionInterface::class),
 		);
 	}//end entries()
 
@@ -76,11 +76,11 @@ final class ForwardActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedForwardOrMoveRecordsNothing(): void {
-		$log = $this->createMock(originalClassName: IntakeLogInterface::class);
+		$log = $this->createMock(IntakeLogInterface::class);
 		$log->expects($this->never())->method('amend');
-		$bounce = $this->createMock(originalClassName: BounceActionInterface::class);
+		$bounce = $this->createMock(BounceActionInterface::class);
 		$bounce->method('bounce')->willReturn(['sent' => false, 'entryId' => '']);
-		$move = $this->createMock(originalClassName: MoveActionInterface::class);
+		$move = $this->createMock(MoveActionInterface::class);
 		$move->method('move')->willReturn(['moved' => false, 'entryId' => '']);
 		$acts = new ForwardActs(entries: $this->entries(log: $log), bounce: $bounce, move: $move);
 

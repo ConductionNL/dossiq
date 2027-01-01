@@ -51,22 +51,22 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A rule reaching a strategy has been through the area rewriter.
  *
- * @covers \OCA\Dossiq\Service\RoleResolverService::resolve
- * @uses \OCA\Dossiq\Service\Routing\AreaRouting
- * @uses \OCA\Dossiq\Service\Routing\RoleDelegationResolver
- * @uses \OCA\Dossiq\Service\Routing\RoleResolutionCache
- * @uses \OCA\Dossiq\Service\Routing\RoutingStrategyInterface
- * @uses \OCA\Dossiq\Service\Routing\StrategyRegistry
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\RoleResolverService
- *
  * @spec openspec/specs/role-based-step-routing/spec.md
- * @uses \OCA\Dossiq\Service\Routing\CaseRoleSource
  */
+#[CoversMethod(\OCA\Dossiq\Service\RoleResolverService::class, 'resolve')]
+#[UsesClass(\OCA\Dossiq\Service\Routing\AreaRouting::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoleDelegationResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoleResolutionCache::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\StrategyRegistry::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\RoleResolverService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\CaseRoleSource::class)]
 class AreaRoutingIsConsultedTest extends TestCase {
 
 	/**
@@ -181,23 +181,23 @@ class AreaRoutingIsConsultedTest extends TestCase {
 			}
 		};
 
-		$registry = $this->createMock(originalClassName: StrategyRegistry::class);
+		$registry = $this->createMock(StrategyRegistry::class);
 		$registry->method('has')->willReturn(true);
 		$registry->method('get')->willReturn($strategy);
 
-		$delegation = $this->createMock(originalClassName: RoleDelegationResolver::class);
+		$delegation = $this->createMock(RoleDelegationResolver::class);
 		$delegation->method('apply')->willReturn([]);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('');
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturn(null);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createLocal')->willReturn($cache);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		return new RoleResolverService(
 			registry: $registry,
 			roleSource: new CaseRoleSource(settingsService: $settings, logger: $logger),

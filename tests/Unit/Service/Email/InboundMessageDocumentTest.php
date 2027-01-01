@@ -47,7 +47,7 @@ class InboundMessageDocumentTest extends TestCase {
 	 * @return InboundMessageDocument The service.
 	 */
 	private function document(string $type = 'type-email'): InboundMessageDocument {
-		$documents = $this->createMock(originalClassName: CaseDocumentsService::class);
+		$documents = $this->createMock(CaseDocumentsService::class);
 		$documents->method('uploadDocument')->willReturnCallback(
 			function (string $caseId, string $fileName, string $content, array $metadata): array {
 				$this->uploads[] = ['caseId' => $caseId, 'fileName' => $fileName, 'content' => $content, 'metadata' => $metadata];
@@ -55,7 +55,7 @@ class InboundMessageDocumentTest extends TestCase {
 			}
 		);
 
-		$types = $this->createMock(originalClassName: DocumentTypeResolver::class);
+		$types = $this->createMock(DocumentTypeResolver::class);
 		$types->method('resolve')->willReturnCallback(
 			static function (string $name) use ($type): string {
 				if ($name === InboundMessageDocument::MESSAGE_TYPE) {
@@ -66,7 +66,7 @@ class InboundMessageDocumentTest extends TestCase {
 			}
 		);
 
-		$addresses = $this->createMock(originalClassName: InformatieobjectAddress::class);
+		$addresses = $this->createMock(InformatieobjectAddress::class);
 		$addresses->method('forId')->willReturnCallback(
 			static fn (string $id): string => 'https://nc.example/index.php/apps/openregister/api/objects/dossiq/io/' . $id
 		);

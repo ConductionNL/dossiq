@@ -51,11 +51,11 @@ class CaseFolderNodeListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->projection = $this->createMock(originalClassName: DocumentProjectionService::class);
+		$this->projection = $this->createMock(DocumentProjectionService::class);
 		$this->projection->method('isUnderRegisterTree')->willReturnCallback(
 			static fn (string $path): bool => str_contains($path, '/Open Registers/')
 		);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->listener = new CaseFolderNodeListener(projection: $this->projection, logger: $this->logger);
 	}//end setUp()
 
@@ -67,7 +67,7 @@ class CaseFolderNodeListenerTest extends TestCase {
 	 * @return File&MockObject The file.
 	 */
 	private function file(string $path): File&MockObject {
-		$node = $this->createMock(originalClassName: File::class);
+		$node = $this->createMock(File::class);
 		$node->method('getPath')->willReturn($path);
 		return $node;
 	}//end file()
@@ -96,7 +96,7 @@ class CaseFolderNodeListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFolderIsNotADocument(): void {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('getPath')->willReturn('/admin/files/Open Registers/Dossiq Case Management Register/case-1/scans');
 		$this->projection->expects($this->never())->method('projectNode');
 		$this->projection->expects($this->never())->method('retireNode');
@@ -146,9 +146,9 @@ class CaseFolderNodeListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARenamedFolderIsNotRehomed(): void {
-		$source = $this->createMock(originalClassName: Folder::class);
+		$source = $this->createMock(Folder::class);
 		$source->method('getPath')->willReturn('/admin/files/Open Registers/Dossiq Case Management Register/case-1/scans');
-		$target = $this->createMock(originalClassName: Folder::class);
+		$target = $this->createMock(Folder::class);
 		$target->method('getPath')->willReturn('/admin/files/Open Registers/Dossiq Case Management Register/case-1/post');
 		$this->projection->expects($this->never())->method('isUnderRegisterTree');
 		$this->projection->expects($this->never())->method('rehomeNode');
@@ -188,7 +188,7 @@ class CaseFolderNodeListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRegistrarWiresAllFourNodeEvents(): void {
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$seen = [];
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$seen): void {
@@ -244,7 +244,7 @@ class CaseFolderNodeListenerTest extends TestCase {
 	 * @return CaseFolderNodeListener
 	 */
 	private function listenerFor(?IUser $user, object $or): CaseFolderNodeListener {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$this->projection->method('asSystem')->willReturnCallback(
 			static fn (callable $operation): mixed => $or->runAsSystem($operation)
@@ -289,7 +289,7 @@ class CaseFolderNodeListenerTest extends TestCase {
 		$this->projection->expects($this->once())->method('projectNode');
 		$this->projection->expects($this->once())->method('retireNode');
 
-		$listener = $this->listenerFor(user: $this->createMock(originalClassName: IUser::class), or: $or);
+		$listener = $this->listenerFor(user: $this->createMock(IUser::class), or: $or);
 		$listener->handle(event: new NodeWrittenEvent(node: $node));
 		$listener->handle(event: new NodeDeletedEvent(node: $node));
 
@@ -325,7 +325,7 @@ class CaseFolderNodeListenerTest extends TestCase {
 		$this->projection->method('projectNode')->willReturnCallback(
 			static fn (File $node): ?array => $node === $inCase ? ['id' => 'r'] : null
 		);
-		$deferred = $this->createMock(originalClassName: DeferredRecordHoming::class);
+		$deferred = $this->createMock(DeferredRecordHoming::class);
 		$deferred->expects($this->once())->method('homeAtEnd')->with($record);
 		$listener = new CaseFolderNodeListener(projection: $this->projection, logger: $this->logger, deferredHoming: $deferred);
 
