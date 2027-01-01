@@ -2,8 +2,7 @@
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V.",
-		"change": "admin-processing-register",
-		"why-custom": "Board DqAdminAdvanced 'Verwerkingen (FG)', placed on an in-app page by the decision of 2026-12-07T05:35:51Z (a). The page holds no records of dossiq's own: it reads OpenRegister's processing register (AVG art. 30) for the activities dossiq contributes and dossiq's case types for the ones that name no activity, and hands the subject access export to OpenRegister. An index page lists one schema, so this is a custom page."
+		"change": "declarative-pages-mixed-processing-register"
 	},
 	"menu": [
 		{
@@ -20,13 +19,166 @@
 		{
 			"id": "ProcessingRegister",
 			"route": "/settings/processing-register",
-			"type": "custom",
-			"component": "ProcessingRegisterView",
+			"type": "index",
 			"title": "Processing register (DPO)",
 			"permission": "fg",
-			"_note": "Only for the data protection officer (`permission: fg`: OpenRegister's FG group, admin and beheerders, RolePermissions). OpenRegister answers its processing register and processing log to that same group and refuses everybody else, so the page and the data agree on who reads them.",
 			"config": {
-				"documentationUrl": "https://dossiq.conduction.nl"
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/openregister/api/avg/processing-activities",
+					"rowsPath": "results",
+					"refusedText": "No access to the processing of Dossiq. Only the data protection officer reads it."
+				},
+				"showTitle": true,
+				"headerMeta": "The overview for the data protection officer. Whoever lacks the DPO role gets no access from OpenRegister.",
+				"showAdd": false,
+				"showViewAction": false,
+				"allowSavedViews": false,
+				"documentationUrl": "https://dossiq.conduction.nl",
+				"pageTabs": [
+					{
+						"label": "Processing register",
+						"route": "ProcessingRegister"
+					},
+					{
+						"label": "Processing log",
+						"route": "ProcessingLog"
+					}
+				],
+				"headerActions": [
+					{
+						"id": "classify",
+						"label": "Classify case types",
+						"href": "/apps/dossiq/settings/case-types"
+					},
+					{
+						"id": "export",
+						"label": "Export a subject access request",
+						"href": "/apps/openregister/avg"
+					}
+				],
+				"columns": [
+					{
+						"key": "code",
+						"label": "Code",
+						"width": "200px"
+					},
+					{
+						"key": "name",
+						"label": "Activity",
+						"width": "260px"
+					},
+					{
+						"key": "purpose",
+						"label": "Purpose",
+						"cellClass": "cn-cell--wrap"
+					},
+					{
+						"key": "status",
+						"label": "Where it stands",
+						"width": "150px",
+						"widget": "badge",
+						"enum": [
+							"concept",
+							"published",
+							"archived"
+						],
+						"enumLabels": {
+							"concept": "Not confirmed",
+							"published": "Confirmed",
+							"archived": "Archived"
+						},
+						"widgetProps": {
+							"colorMap": {
+								"concept": "warning",
+								"published": "success",
+								"archived": "default"
+							}
+						}
+					},
+					{
+						"key": "updated",
+						"label": "Last changed",
+						"width": "170px",
+						"format": "datetime"
+					}
+				]
+			}
+		},
+		{
+			"id": "ProcessingLog",
+			"route": "/settings/processing-register/log",
+			"type": "index",
+			"title": "Processing log (DPO)",
+			"permission": "fg",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/openregister/api/avg/verwerkingen",
+					"rowsPath": "results",
+					"refusedText": "No access to the processing of Dossiq. Only the data protection officer reads it."
+				},
+				"showTitle": true,
+				"headerMeta": "Every processing of personal data OpenRegister logged. OpenRegister makes the subject access export and logs the export itself.",
+				"showAdd": false,
+				"showViewAction": false,
+				"allowSavedViews": false,
+				"documentationUrl": "https://dossiq.conduction.nl",
+				"pageTabs": [
+					{
+						"label": "Processing register",
+						"route": "ProcessingRegister"
+					},
+					{
+						"label": "Processing log",
+						"route": "ProcessingLog"
+					}
+				],
+				"headerActions": [
+					{
+						"id": "classify",
+						"label": "Classify case types",
+						"href": "/apps/dossiq/settings/case-types"
+					},
+					{
+						"id": "export",
+						"label": "Export a subject access request",
+						"href": "/apps/openregister/avg"
+					}
+				],
+				"columns": [
+					{
+						"key": "created",
+						"label": "When",
+						"width": "180px",
+						"format": "datetime"
+					},
+					{
+						"key": "action",
+						"label": "Action",
+						"width": "140px"
+					},
+					{
+						"key": "actor",
+						"label": "By",
+						"width": "180px"
+					},
+					{
+						"key": "channel",
+						"label": "Channel",
+						"width": "140px"
+					},
+					{
+						"key": "activityId",
+						"label": "Activity",
+						"width": "140px"
+					},
+					{
+						"key": "objectCount",
+						"label": "Records",
+						"width": "110px"
+					}
+				]
 			}
 		}
 	]
