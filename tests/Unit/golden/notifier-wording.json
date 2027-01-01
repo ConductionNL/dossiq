@@ -287,6 +287,24 @@
             "Received from  to . Categories: ."
         ]
     },
+    "executable_refused": {
+        "empty": [
+            "An executable was removed from a case folder",
+            "The file was removed: executable files are not permitted in a case dossier, so no document was created for it."
+        ],
+        "filled": [
+            "An executable was removed from a case folder",
+            "The file was removed: executable files are not permitted in a case dossier, so no document was created for it."
+        ],
+        "one": [
+            "An executable was removed from a case folder",
+            "The file was removed: executable files are not permitted in a case dossier, so no document was created for it."
+        ],
+        "negative": [
+            "An executable was removed from a case folder",
+            "The file was removed: executable files are not permitted in a case dossier, so no document was created for it."
+        ]
+    },
     "milestone_bottleneck": {
         "empty": [
             "A case is stuck on a milestone",

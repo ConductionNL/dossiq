@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,6 +13,7 @@
  * @spec openspec/specs/workflow-definitions-to-flow/spec.md
  * @spec openspec/specs/enforcement-lhs/spec.md
  */
+
 import { expect, test } from '@playwright/test'
 import { BASE_URL } from './base-url.ts'
 

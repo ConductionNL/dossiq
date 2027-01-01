@@ -1,4 +1,4 @@
-/**
+/*!
  * The case surfaces that read and act through pipelinq, over dossiq's
  * PipelinqCaseController, plus the pure helpers that turn its answers into
  * the sentences the boards DqZaakContactmomenten, DqZaakPartijen and
@@ -19,6 +19,7 @@
  *
  * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
  */
+
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'

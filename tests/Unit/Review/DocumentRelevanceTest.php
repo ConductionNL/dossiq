@@ -22,6 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Review;
 
 use OCA\Dossiq\Review\DocumentRelevance;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -38,7 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[CoversClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
-#[UsesClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
 #[UsesClass(\OCA\Dossiq\Review\PagesSeen::class)]
 #[UsesClass(\OCA\Dossiq\Review\ReviewDepth::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]

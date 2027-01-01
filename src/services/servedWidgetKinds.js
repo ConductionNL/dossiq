@@ -1,4 +1,4 @@
-/**
+/*!
  * The widget kinds an administrator places on a case type's page, and the
  * case-page widget each one renders as (REQ-CRS-46).
  *

@@ -57,6 +57,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -77,7 +78,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\Dossiq\Listener\ReportGroupingOnCreateListener::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Listener\CreatedCase::class)]
 #[UsesClass(\OCA\Dossiq\Listener\IntakeObligationListener::class)]
@@ -92,6 +93,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Term\NewCaseTermContext::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\QuietWrite::class)]
 class DraftIsNotReceivedRegistrationTest extends TestCase {
 
 	private const CASE_ID = '6f1d0c7a-52a4-4b61-9d3e-0c2f8a7b1e10';

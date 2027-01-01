@@ -16,6 +16,7 @@ main column of the Overzicht tab, as board DqCase draws it: the heading Locaties
 @e2e exclude Map rendering (tiles, marker placement, empty/no-location state) is owned by OpenRegister's `maps` integration leaf (cross-app, ADR-019); the leaf tab surfaces via `@conduction/nextcloud-vue`'s builtin integration registry and fetches from the OR integrations endpoint. Without the OR maps leaf installed it cannot be exercised by a dossiq-only UI e2e. The dossiq-side change is the removal of the bespoke `CaseMap.vue`/Leaflet surface (a static no-parallel-UI check) plus the registry/manifest tab wiring (gate-22 manifest validation), not a dossiq UI surface.
 
 #### Scenario: Case with a location shows the Locaties card
+@e2e exclude covered in part by tests/Unit/Architecture/CaseMapComesFromTheMapsLeafTest.php (phpunit): the `case` schema whitelists the `maps` leaf and no in-app `CaseMap` or Leaflet component is left; the card and its marker are the leaf's and are not run here
 
 - **GIVEN** a `case` object whose `location` geo property contains a valid GeoJSON Point
 - **AND** the OR maps leaf is enabled and whitelisted on the `case` schema `configuration.linkedTypes`

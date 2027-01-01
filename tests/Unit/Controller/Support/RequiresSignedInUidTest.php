@@ -21,10 +21,10 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\RequiresSignedInUid;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Controller\Support\RequiresSignedInUid::class)]
+#[CoversTrait(\OCA\Dossiq\Controller\Support\RequiresSignedInUid::class)]
 class RequiresSignedInUidTest extends TestCase {
 
 	public function testUid(): void {

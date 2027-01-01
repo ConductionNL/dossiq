@@ -28,6 +28,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCA\OpenRegister\Service\Object\ObjectStateRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -88,8 +89,9 @@ class FakeFrozenAwareFileService {
 }//end class
 
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DisclosureDeliveredSetWriterTest extends TestCase {
 
 	/**

@@ -146,6 +146,7 @@ instead, and the manifest SHALL carry the measurement as a note on the page.
 - **AND** the navigation SHALL offer the Organisations index without expanding anything
 
 #### Scenario: The BSN is masked in the list
+@e2e exclude covered by tests/vitest/contactsBsnMasked.spec.js (vitest); the Contacts page draws the BSN column with the library's masked formatter, and the test runs that formatter on the seeded BSN
 
 - **GIVEN** a seeded `brpPerson` row with BSN 123457609
 - **WHEN** you open Contacts

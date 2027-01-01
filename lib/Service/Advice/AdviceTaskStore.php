@@ -123,7 +123,7 @@ class AdviceTaskStore {
 			'open' => ['available', null],
 			'received' => ['active', null],
 			'in_handling' => ['active', null],
-			'advice_uitgebracht' => ['done', 'received'],
+			'advice_given' => ['done', 'received'],
 			'closed' => ['done', 'received'],
 			'withdrawn' => ['cancelled', null],
 		],
@@ -275,6 +275,27 @@ class AdviceTaskStore {
 	}//end followAdviceRequest()
 
 	/**
+	 * The advice request with this id, read from its task, or null when the schemas answer.
+	 *
+	 * Null under `schema`, and when no task carries the request's key or the
+	 * engine cannot be asked, so the caller reads the row instead
+	 * (advice-onto-task 4.10a).
+	 *
+	 * @param string $adviceId The advice request id.
+	 *
+	 * @return array<string, mixed>|null The request row, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function adviceRequest(string $adviceId): ?array {
+		if ($this->writesTasks() === false) {
+			return null;
+		}
+
+		return (new AdviceTaskLookup(tasks: $this->tasks))->find(adviceId: $adviceId);
+	}//end adviceRequest()
+
+	/**
 	 * The follower that ends a consultation's task as its row ends (advice-onto-task 4.3).
 	 *
 	 * @return ConsultationTaskFollower
@@ -379,31 +400,16 @@ class AdviceTaskStore {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function move(string $slug, array $row): string {
-		$rowId = trim((string)($row['id'] ?? ($row['uuid'] ?? '')));
+		$rowId = self::rowIdOf(row: $row);
 		if (isset(self::MOVED_STATES[$slug]) === false || $rowId === '') {
 			return 'skipped';
 		}
 
-		// Tasks already moved are keyed by the schema's old Dutch name, which is stored data.
-		$keyName = $slug;
-		if ($slug === 'adviceRequestRecord') {
-			$keyName = 'adviesAanvraag';
-		}
-
-		if ($this->tasks->keyedTaskId(key: 'dossiq:' . $keyName . '/' . $rowId) !== '') {
+		if ($this->tasks->keyedTaskId(key: 'dossiq:' . self::keyedName(slug: $slug) . '/' . $rowId) !== '') {
 			return 'present';
 		}
 
-		$built = $this->consultationTask(consultation: $row, rowId: $rowId);
-		if ($slug === 'adviceRequestRecord') {
-			$built = $this->adviceRequestTask(request: $row, rowId: $rowId);
-		}
-
-		$built = $this->inRowState(slug: $slug, built: $built, row: $row);
-		if (($row['status'] ?? '') === 'closed') {
-			$built['metadata']['processedAt'] = (string)($row['closedAt'] ?? '');
-		}
-
+		$built = $this->builtFromRow(slug: $slug, row: $row);
 		if (trim($built['caseId']) === '') {
 			return 'skipped';
 		}
@@ -414,6 +420,55 @@ class AdviceTaskStore {
 
 		return 'moved';
 	}//end move()
+
+	/**
+	 * A stored row's uuid.
+	 *
+	 * @param array<string, mixed> $row The stored row.
+	 *
+	 * @return string The uuid, or an empty string.
+	 */
+	private static function rowIdOf(array $row): string {
+		return trim((string)($row['id'] ?? ($row['uuid'] ?? '')));
+	}//end rowIdOf()
+
+	/**
+	 * The name a moved row's task is keyed by: the schema's old Dutch name, which is stored data.
+	 *
+	 * @param string $slug `adviceRequestRecord` or `consultation`.
+	 *
+	 * @return string The key name.
+	 */
+	private static function keyedName(string $slug): string {
+		if ($slug === 'adviceRequestRecord') {
+			return 'adviesAanvraag';
+		}
+
+		return $slug;
+	}//end keyedName()
+
+	/**
+	 * The task a stored row becomes, in the state the row is in.
+	 *
+	 * @param string               $slug `adviceRequestRecord` or `consultation`.
+	 * @param array<string, mixed> $row  The stored row.
+	 *
+	 * @return array{task: array<string, mixed>, metadata: array<string, mixed>, caseId: string, rowId: string}
+	 */
+	private function builtFromRow(string $slug, array $row): array {
+		$rowId = self::rowIdOf(row: $row);
+		$built = $this->consultationTask(consultation: $row, rowId: $rowId);
+		if ($slug === 'adviceRequestRecord') {
+			$built = $this->adviceRequestTask(request: $row, rowId: $rowId);
+		}
+
+		$built = $this->inRowState(slug: $slug, built: $built, row: $row);
+		if (($row['status'] ?? '') === 'closed') {
+			$built['metadata']['processedAt'] = (string)($row['closedAt'] ?? '');
+		}
+
+		return $built;
+	}//end builtFromRow()
 
 	/**
 	 * A built task set to the state and outcome its row's status maps to (design D2, D4).

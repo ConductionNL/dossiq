@@ -33,6 +33,21 @@ describe('overdue tasks', () => {
 		)
 	})
 
+	it.each(['terminated', 'disabled'])('does not mark a %s task overdue although its due date is past', (status) => {
+		const task = { title: 'Verouderde controle', dueDate: '2026-01-15', status }
+
+		expect(isOverdue(task)).toBe(false)
+		expect(getOverdueText(task)).toBeNull()
+		expect(sortTasks([task, { ...task, status: 'active' }]).filter(isOverdue)).toHaveLength(1)
+	})
+
+	it('words an active task that is 5 days past its due date as 5 days overdue', () => {
+		const task = { title: 'Review documenten', dueDate: '2026-02-20', status: 'active' }
+
+		expect(isOverdue(task)).toBe(true)
+		expect(getOverdueText(task)).toBe('5 days overdue')
+	})
+
 	it('sorts overdue tasks by priority, then most overdue first', () => {
 		const tasks = [
 			{

@@ -41,6 +41,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -51,8 +52,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Dossiq\Service\Custody\CaseTransferConsentGate::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
-#[UsesClass(\OCA\Dossiq\Tests\Support\InMemoryRegister::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\ConsentStanding::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\ConsentRefusal::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]

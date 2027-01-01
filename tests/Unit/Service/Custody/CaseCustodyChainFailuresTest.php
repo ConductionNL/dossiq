@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -89,9 +90,7 @@ class CustodyFailingObjectService {
 }//end class
 
 #[CoversClass(\OCA\Dossiq\Service\Custody\CaseCustodyChain::class)]
-#[UsesClass(\OCA\Dossiq\Tests\Support\InMemoryRegister::class)]
-#[UsesClass(\OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\CustodyMove::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\CustodyRows::class)]

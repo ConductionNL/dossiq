@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -108,6 +108,16 @@ describe("a case's last activity", () => {
 		}
 		for (const link of links) {
 			expect(link.query['lastActivityAt[lt]']).toBe('@today-7d')
+		}
+	})
+
+	it('never lists a case with a final status as stalled', () => {
+		const stalled = [manifest, simple].flatMap((root) => stalledNodes(root))
+		const lists = stalled.filter((widget) => widget.content !== undefined)
+		expect(lists.length).toBeGreaterThanOrEqual(4)
+		for (const widget of lists) {
+			const filter = (widget.content.source ?? widget.content).filter
+			expect(filter.isFinalStatus).toBe(false)
 		}
 	})
 })

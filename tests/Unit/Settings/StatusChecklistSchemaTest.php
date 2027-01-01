@@ -29,13 +29,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Tests\Unit\Fixtures\ShippedRegisterSchema;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The shipped `statusType.checklist` property, as the importer sees it.
  */
-#[UsesClass(\OCA\Dossiq\Tests\Unit\Fixtures\ShippedRegisterSchema::class)]
 class StatusChecklistSchemaTest extends TestCase {
 	/**
 	 * The statusType schema declares the checklist property.

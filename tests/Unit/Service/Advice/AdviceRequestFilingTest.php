@@ -480,4 +480,78 @@ final class AdviceRequestFilingTest extends TestCase {
 
 		self::assertSame(expected: ['id' => 'advice-2', 'status' => 'requested'], actual: $saved);
 	}//end testAPatchWithoutAStatusKeepsTheSavedStatus()
+
+	/**
+	 * Under the task store a request is filed as its task alone: no row is saved, the decision names the new id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testUnderTheTaskStoreOnlyTheTaskIsWritten(): void {
+		$raisedOn   = null;
+		$delegation = $this->createMock(AdviceDelegationService::class);
+		$delegation->expects($this->once())->method('raiseAdviceDecision')->willReturnCallback(
+			static function (string $subjectSchema, string $subjectId) use (&$raisedOn): string {
+				$raisedOn = $subjectId;
+				return 'decision-1';
+			}
+		);
+		$payload = ['case' => 'case-1', 'advisor' => 'alice', 'status' => 'requested'];
+		$tasks   = $this->createMock(AdviceTaskStore::class);
+		$tasks->method('writesTasks')->willReturn(true);
+		$tasks->expects($this->once())->method('fileAdviceRequest')
+			->with($payload, $this->callback(static fn (string $id): bool => $id !== ''))
+			->willReturn('task-1');
+		$settings = $this->createMock(SettingsService::class);
+		$filing   = new AdviceRequestFiling(delegation: $delegation, settingsService: $settings, logger: new NullLogger(), taskStore: $tasks);
+
+		$saved = $filing->file(
+			advice: ['objectService' => $this->store(answer: ['id' => 'row']), 'register' => 'reg', 'data' => [], 'payload' => $payload]
+		);
+
+		self::assertSame(expected: [], actual: $this->saves);
+		self::assertSame(expected: 'task-1', actual: $saved['task']);
+		self::assertSame(expected: $raisedOn, actual: $saved['id']);
+		self::assertMatchesRegularExpression(pattern: '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', string: $saved['id']);
+		self::assertSame(expected: 'case-1', actual: $saved['case']);
+	}//end testUnderTheTaskStoreOnlyTheTaskIsWritten()
+
+	/**
+	 * A decidesk that does not answer leaves no task behind; an engine that refuses the task fails the request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testUnderTheTaskStoreARefusalStoresNothing(): void {
+		$payload  = ['case' => 'case-1', 'advisor' => 'alice'];
+		$settings = $this->createMock(SettingsService::class);
+		$advice   = ['objectService' => $this->store(answer: []), 'register' => 'reg', 'data' => [], 'payload' => $payload];
+
+		$silent = $this->createMock(AdviceDelegationService::class);
+		$silent->method('raiseAdviceDecision')->willThrowException(new RuntimeException('down'));
+		$tasks = $this->createMock(AdviceTaskStore::class);
+		$tasks->method('writesTasks')->willReturn(true);
+		$tasks->expects($this->never())->method('fileAdviceRequest');
+		try {
+			(new AdviceRequestFiling(delegation: $silent, settingsService: $settings, logger: new NullLogger(), taskStore: $tasks))->file(advice: $advice);
+			self::fail('The filing should have failed closed.');
+		} catch (RuntimeException $e) {
+			self::assertStringContainsString(needle: 'Decision service unavailable', haystack: $e->getMessage());
+		}
+
+		$delegation = $this->createMock(AdviceDelegationService::class);
+		$delegation->method('raiseAdviceDecision')->willReturn('decision-1');
+		$refusing = $this->createMock(AdviceTaskStore::class);
+		$refusing->method('writesTasks')->willReturn(true);
+		$refusing->method('fileAdviceRequest')->willReturn('');
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('could not be saved as a task');
+		try {
+			(new AdviceRequestFiling(delegation: $delegation, settingsService: $settings, logger: new NullLogger(), taskStore: $refusing))->file(advice: $advice);
+		} finally {
+			self::assertSame(expected: [], actual: $this->saves);
+		}
+	}//end testUnderTheTaskStoreARefusalStoresNothing()
 }//end class

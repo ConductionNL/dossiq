@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
 use OCA\Dossiq\Listener\Support\SavedObjectPayload;
 use OCP\EventDispatcher\Event;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
  */
-#[CoversClass(\OCA\Dossiq\Listener\Support\SavedObjectPayload::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\SavedObjectPayload::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class SavedObjectPayloadEventTest extends TestCase {
 

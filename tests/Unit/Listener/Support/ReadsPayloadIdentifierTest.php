@@ -17,13 +17,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
 use OCA\Dossiq\Listener\Support\ReadsPayloadIdentifier;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `@self.id` wins, the top-level `id` is the fallback, nothing is empty.
  */
-#[CoversClass(\OCA\Dossiq\Listener\Support\ReadsPayloadIdentifier::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ReadsPayloadIdentifier::class)]
 class ReadsPayloadIdentifierTest extends TestCase {
 
 	public function testIdentifier(): void {

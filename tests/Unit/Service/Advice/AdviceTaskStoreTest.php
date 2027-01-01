@@ -39,6 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advice-request-runs-as-an-openregister-task-req-adv-task-01
  */
 #[CoversClass(\OCA\Dossiq\Service\Advice\AdviceTaskStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTaskLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTaskRow::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\ConsultationTaskFollower::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdvicePortalParty::class)]
@@ -119,10 +120,9 @@ class AdviceTaskStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTaskSelectsTheTaskStore(): void {
-		$this->assertSame(expected: 'task', actual: $this->store(setting: ' Task ')->store());
+		$this->assertTrue(condition: $this->store(setting: ' Task ')->writesTasks());
 		$this->assertTrue(condition: $this->store(setting: 'task')->writesTasks());
 		foreach (['schema', ' Schema ', 'tasks'] as $value) {
-			$this->assertSame(expected: 'schema', actual: $this->store(setting: $value)->store(), message: $value);
 			$this->assertFalse(condition: $this->store(setting: $value)->writesTasks(), message: $value);
 		}
 	}//end testOnlyTaskSelectsTheTaskStore()
@@ -160,6 +160,31 @@ class AdviceTaskStoreTest extends TestCase {
 		$this->assertSame(expected: '', actual: $store->fileConsultation(consultation: ['parentCase' => 'case-1'], rowId: 'row-2'));
 		$this->assertSame(expected: [], actual: $this->written);
 	}//end testTheSchemaStoreWritesNoTask()
+
+	/**
+	 * A request is read from its task under `task` only; under `schema` the engine is not asked.
+	 *
+	 * @return void
+	 */
+	public function testAnAdviceRequestIsReadFromItsTaskUnderTheTaskStoreOnly(): void {
+		foreach (['schema' => 0, 'task' => 1] as $setting => $asked) {
+			$settings = $this->createMock(SettingsService::class);
+			$settings->method('getConfigValue')->willReturn($setting);
+			$tasks = $this->createMock(EngineTaskKeyedGateway::class);
+			$tasks->expects($this->exactly($asked))->method('keyedTaskId')->with('dossiq:adviesAanvraag/row-1')->willReturn('task-1');
+			$tasks->method('find')->willReturn(['id' => 'task-1', 'objectUuid' => 'case-1']);
+			$tasks->method('tasksOnObject')->willReturn([['uuid' => 'task-1', 'title' => 'Gevel', 'state' => 'available', 'isTerminal' => false, 'outcome' => null, 'dueAt' => '', 'assignee' => 'welstand', 'metadata' => []]]);
+
+			$row = (new AdviceTaskStore(settings: $settings, tasks: $tasks))->adviceRequest(adviceId: 'row-1');
+			if ($setting === 'schema') {
+				$this->assertNull($row);
+				continue;
+			}
+
+			$this->assertSame(expected: 'row-1', actual: $row['id']);
+			$this->assertSame(expected: 'case-1', actual: $row['case']);
+		}
+	}//end testAnAdviceRequestIsReadFromItsTaskUnderTheTaskStoreOnly()
 
 	/**
 	 * Asking Welstand for advice writes one advice task on the case, assigned and due.
@@ -496,12 +521,12 @@ class AdviceTaskStoreTest extends TestCase {
 	 */
 	public function testTheConsultationFollowerUsesThisStore(): void {
 		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
-		$this->assertTrue(condition: $store->consultationFollower()->follow(rowId: 'cn-1', update: ['status' => 'advice_uitgebracht']));
+		$this->assertTrue(condition: $store->consultationFollower()->follow(rowId: 'cn-1', update: ['status' => 'advice_given']));
 		$this->assertSame(expected: 'task-1', actual: $verbs[0]['complete']['taskId']);
 		$this->assertSame(expected: 'welstand', actual: $verbs[0]['complete']['actor']);
 
 		[$schemaStore, $schemaVerbs] = $this->following(setting: 'schema', keys: ['dossiq:consultation/cn-1' => 'task-1']);
-		$this->assertFalse(condition: $schemaStore->consultationFollower()->follow(rowId: 'cn-1', update: ['status' => 'advice_uitgebracht']));
+		$this->assertFalse(condition: $schemaStore->consultationFollower()->follow(rowId: 'cn-1', update: ['status' => 'advice_given']));
 		$this->assertSame(expected: [], actual: $schemaVerbs->getArrayCopy());
 	}//end testTheConsultationFollowerUsesThisStore()
 	/**

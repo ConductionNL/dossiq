@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\ExecutableContentCheck::class)]
 #[CoversClass(\OCA\Dossiq\Controller\DocumentRedactionController::class)]
 class DocumentRedactionControllerTest extends TestCase {
 

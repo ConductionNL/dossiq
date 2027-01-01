@@ -21,12 +21,14 @@ The system SHALL store inspection checklists as `inspectionChecklistForm` object
 **Schema.org**: schema:HowTo (checklist), schema:HowToStep (checklist item)
 
 #### Scenario: Create inspection checklist
+@e2e exclude covered in part by tests/Unit/Service/Checklist/ChecklistTemplateStoreTest.php::testCreateChecklistSavesATemplate (phpunit): a created checklist is saved as an `inspectionChecklistTemplate` at version 1 with its items in a section; it fails when the starting version changes. Spec drift: the stored shape is a template with sections, not an `inspectieChecklist` with a flat items array, and the test does not assert the draft status or the case type reference
 
 - **WHEN** an admin creates a new checklist "Bouwtoezicht fase 1 - Fundering" linked to case type "Toezichtzaak Bouw"
 - **THEN** the system SHALL create an `inspectionChecklistForm` object with: name, caseType (reference), version (integer, starting at 1), status (draft), items (array of checklistItem)
 - **THEN** each checklistItem SHALL support: order (integer), label (string), type (enum: ja_nee_nvt / tekst / getal / foto / meerkeuze), required (boolean), fotoRequired (boolean), options (array for meerkeuze), helpText (string)
 
 #### Scenario: Version checklist
+@e2e exclude covered in part by tests/Unit/Service/Checklist/ChecklistTemplateStoreTest.php::testAnUpdateSavesUnderTheIdWithTheNextVersion (phpunit): an update raises the version by one; it fails when it does not. Spec drift: the update saves under the same template id, it does not create a new draft version beside the active one, so the rules for in-progress inspections and the latest active version are not asserted and may not exist
 
 - **WHEN** an admin modifies an active checklist
 - **THEN** the system SHALL create a new version (version + 1) in draft status

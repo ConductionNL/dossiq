@@ -61,6 +61,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -94,8 +95,7 @@ interface WooCaseObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Controller\Support\PublicationActs::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\RedactionAssistActs::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\TermExtensionActs::class)]
-#[UsesClass(\OCA\Dossiq\Tests\Support\DeclaredCaseAccess::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Cases\HandlerActsAsSystem::class)]
 class AssessedCaseControllerAuthorizationTest extends TestCase {

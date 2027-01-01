@@ -24,6 +24,7 @@ server-side access checks the settings framework applies (ADR-004).
 - **AND** `AdminRootView` is not registered in `src/registry.js` or `src/customComponents.js`
 
 #### Scenario: The admin-router gate is green
+@e2e exclude not a test of this repository: the gate `hydra-gate-admin-router` runs in the quality workflow on every pull request, so a red gate fails CI there. The scenario still says "procest repository"; the repository is dossiq.
 
 - **GIVEN** the procest repository
 - **WHEN** `hydra-gate-admin-router` runs
@@ -36,6 +37,7 @@ administration surface, presented through the ADR-044 settings foldout rather
 than as a top-level operational item.
 
 #### Scenario: No duplicate configuration entries
+@e2e exclude covered by tests/Unit/Architecture/NoDuplicateConfigurationEntriesTest.php (phpunit): the effective menu has no `Configuration` entry, one `Case types` entry outside order 95, and at most one entry for the administration surface (the framework's own settings page is served by Nextcloud, not by a manifest entry)
 
 - **GIVEN** the effective menu
 - **THEN** exactly one entry links to the administration surface

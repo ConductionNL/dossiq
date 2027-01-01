@@ -154,6 +154,7 @@ it back, and the gesture that destroyed it looked like help.
 - **THEN** the text they typed SHALL still be there
 
 #### Scenario: an empty form takes the template
+@e2e exclude covered by tests/vitest/lifecycleMenuResultTemplate.spec.js::presets the outcome text, the reason, and reads the content templates as options (vitest: the close form's template input fills the reason) and ConductionNL/nextcloud-vue tests/components/CnTransitionInputFields.spec.js::fills the input a template names, never over typed text (jest: an empty field takes the template body)
 
 - **GIVEN** a close form whose outcome text is empty
 - **WHEN** a handler picks a result template
@@ -191,6 +192,7 @@ copy templates.
 - **THEN** the picker SHALL list both by name
 
 #### Scenario: The template's document type follows into the dossier
+@e2e exclude covered by tests/Unit/Service/Flow/RetiredNodeTranslatorTest.php::testACreatedDocumentIsFiledUnderItsType (phpunit: the retired merge-template node is translated into a step that files the document with the template's documentType as its informatieobjecttype)
 
 - **GIVEN** a template with `documentType` set to an informatieobjecttype
 - **WHEN** the node runs it for a case

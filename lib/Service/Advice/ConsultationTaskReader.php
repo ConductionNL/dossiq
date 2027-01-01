@@ -43,7 +43,14 @@ class ConsultationTaskReader {
 	 *
 	 * @var list<string>
 	 */
-	private const METADATA_FIELDS = ['consultationNumber', 'adviceAuthority', 'advisoryBodyId', 'decisionRef'];
+	private const METADATA_FIELDS = [
+		'consultationNumber',
+		'adviceAuthority',
+		'advisoryBodyId',
+		'decisionRef',
+		'extensionRequestedAt',
+		'extensionJustification',
+	];
 
 	/**
 	 * Constructor.
@@ -166,6 +173,7 @@ class ConsultationTaskReader {
 			$row[$field] = $this->orNull(value: $metadata[$field] ?? null);
 		}
 
+		$row['extensionApproved'] = (($metadata['extensionApproved'] ?? false) === true);
 		if ($status === 'closed') {
 			$row['closedAt'] = $this->orNull(value: $metadata['processedAt'] ?? null);
 		}
@@ -187,7 +195,7 @@ class ConsultationTaskReader {
 			'id'                 => substr((string)($metadata['legacyRef'] ?? ''), strlen(self::LEGACY_PREFIX)),
 			'task'               => (string)$task['uuid'],
 			'parentCase'         => $of['caseId'],
-			'subject'            => (string)($task['title'] ?? ''),
+			...$this->question(task: $task),
 			'mandatory'          => (($metadata['mandatory'] ?? false) === true),
 			'assignee'           => (string)($task['assignee'] ?? ''),
 			'latestResponseDate' => $this->orNull(value: $task['dueAt'] ?? null),
@@ -198,12 +206,23 @@ class ConsultationTaskReader {
 	}//end taskRow()
 
 	/**
+	 * The consultation's subject and question: the task's title and description.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return array<string, string>
+	 */
+	private function question(array $task): array {
+		return ['subject' => (string)($task['title'] ?? ''), 'questionFormulation' => (string)($task['description'] ?? '')];
+	}//end question()
+
+	/**
 	 * The consultation status a task stands for.
 	 *
 	 * Open: `in_handling` once someone took it (`active`), else `open`; the
 	 * task cannot tell `received` from `in_handling` (design D4). Finished:
 	 * `withdrawn` for a cancelled task, `closed` once the case worker
-	 * processed the advice (`metadata.processedAt`), else `advice_uitgebracht`.
+	 * processed the advice (`metadata.processedAt`), else `advice_given`.
 	 *
 	 * @param array<string, mixed> $task The task row.
 	 *
@@ -226,7 +245,7 @@ class ConsultationTaskReader {
 			return 'closed';
 		}
 
-		return 'advice_uitgebracht';
+		return 'advice_given';
 	}//end status()
 
 	/**

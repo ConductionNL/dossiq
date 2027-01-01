@@ -39,10 +39,10 @@ class AdviceRowTaskTest extends TestCase {
 	 */
 	public function testATaskIsFoundByTheKeyOfItsRow(): void {
 		// AdviceTaskStore&MockObject $store.
-		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store = $this->createMock(AdviceTaskStore::class);
 		$store->method('writesTasks')->willReturn(true);
 		// EngineTaskKeyedGateway&MockObject $tasks.
-		$tasks = $this->createMock(originalClassName: EngineTaskKeyedGateway::class);
+		$tasks = $this->createMock(EngineTaskKeyedGateway::class);
 		$tasks->method('keyedTaskId')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
 				'dossiq:consultation/co-1' => 'task-9',
@@ -63,10 +63,10 @@ class AdviceRowTaskTest extends TestCase {
 	 */
 	public function testTheSchemaStoreHasNoTask(): void {
 		// AdviceTaskStore&MockObject $store.
-		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store = $this->createMock(AdviceTaskStore::class);
 		$store->method('writesTasks')->willReturn(false);
 		// EngineTaskKeyedGateway&MockObject $tasks.
-		$tasks = $this->createMock(originalClassName: EngineTaskKeyedGateway::class);
+		$tasks = $this->createMock(EngineTaskKeyedGateway::class);
 		$tasks->expects($this->never())->method('keyedTaskId');
 
 		$this->assertSame(expected: '', actual: (new AdviceRowTask(store: $store, tasks: $tasks))->idOf(slug: 'consultation', rowId: 'co-1'));

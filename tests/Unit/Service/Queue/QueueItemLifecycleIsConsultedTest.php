@@ -158,7 +158,6 @@ class LifecycleFakeSource implements QueueSource {
 #[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyScorer::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
-#[UsesClass(\OCA\Dossiq\Service\Queue\QueueSource::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskInbox::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
