@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Contract of MailPartiesReport
+ * Contract of the mail parties report
  *
- * The public surface of MailPartiesReport that other components call, so they depend
- * on this contract instead of the implementation.
+ * The public surface of the mail parties report that other components call, so they
+ * depend on this contract instead of the implementation (MailPartiesEngineReport).
  *
  * @category  Kernel
  * @package   OCA\Dossiq\Kernel\Contracts
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Kernel\Contracts;
 
 /**
- * Contract of MailPartiesReport.
+ * Contract of the mail parties report.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -34,6 +34,11 @@ namespace OCA\Dossiq\Kernel\Contracts;
  * @spec exclude Structural contract, no functional requirement.
  */
 interface MailPartiesReportInterface {
+
+	/**
+	 * The formats the report can be exported in, as the engine writes them.
+	 */
+	public const EXPORT_FORMATS = ['csv', 'xlsx', 'ods', 'html', 'pdf'];
 
 	/**
 	 * The counts for one case.
@@ -53,13 +58,16 @@ interface MailPartiesReportInterface {
 	public function forCase(string $caseId): array;
 
 	/**
-	 * The report as CSV: one line per party, its kind, and its count; unreadable last.
+	 * The report of one case as a file written by the report engine.
 	 *
-	 * @param array<string, mixed> $report The report forCase() answered.
+	 * @param string $caseId The case uuid.
+	 * @param string $format One of csv, xlsx, ods, html, pdf.
 	 *
-	 * @return string The CSV, with a header line.
+	 * @return array{mime: string, filename: string, bytes: string}
 	 *
-	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-the-collection-reported-by-sender-recipient-and-domain-req-wrr-004
+	 * @throws \InvalidArgumentException When the format is not offered.
+	 *
+	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-the-mail-parties-screen-and-exports-read-the-engine-req-wrr-007
 	 */
-	public function toCsv(array $report): string;
+	public function export(string $caseId, string $format): array;
 }//end interface
