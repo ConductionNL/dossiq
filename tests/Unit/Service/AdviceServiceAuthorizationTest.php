@@ -273,6 +273,35 @@ class AdviceServiceAuthorizationTest extends TestCase {
 	}//end testAssignedAdviseurMayMarkAdviceReceived()
 
 	/**
+	 * Receiving advice writes the new status, the moment it arrived and the advice document onto the request.
+	 *
+	 * @spec openspec/specs/advice-management/spec.md
+	 *
+	 * @return void
+	 */
+	public function testReceivingAdviceWritesTheStatusTheMomentAndTheDocument(): void {
+		$this->signInAs('alice');
+		$this->stubFind();
+
+		$written = [];
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->willReturnCallback(
+				function (array $object) use (&$written): array {
+					$written = $object;
+					return ['id' => 'advice-1', 'status' => 'received'];
+				}
+			);
+
+		$this->service->transitionStatus('advice-1', 'received', ['adviceDocument' => 'file-42']);
+
+		$this->assertSame(expected: 'received', actual: $written['status']);
+		$this->assertNotEmpty($written['receivedAt'], 'the moment the advice arrived is stored');
+		$this->assertSame(expected: 'file-42', actual: $written['adviceDocument'], message: 'the advice document is linked to the request');
+		$this->assertSame(expected: 'Kapvergunning', actual: $written['subject'], message: 'the rest of the request is kept');
+	}//end testReceivingAdviceWritesTheStatusTheMomentAndTheDocument()
+
+	/**
 	 * Admins bypass per-object checks.
 	 *
 	 * @return void
