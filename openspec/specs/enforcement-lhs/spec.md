@@ -57,6 +57,7 @@ The system SHALL store enforcement actions as `enforcementAction` objects in Ope
 - **THEN** if the overtreding persists, the system SHALL support recording a verbeuring with amount and date, updating status to "verbeurd"
 
 #### Scenario: Enforcement status lifecycle
+@e2e exclude covered in part by tests/Unit/Settings/EnforcementActionLifecycleTest.php (phpunit); the register declares the lifecycle (the final status is named withdrawn, not ingetrokken), and recording each change in the case timeline is OpenRegister's audit trail, not tested here
 
 - **WHEN** a handhavingsactie is created
 - **THEN** the status SHALL follow the lifecycle: opgelegd -> verbeurd -> geeffectueerd | ingetrokken
