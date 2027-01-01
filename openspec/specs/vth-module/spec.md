@@ -320,6 +320,7 @@ The system MUST enforce Omgevingswet procedure deadlines per permit type and sup
 **Feature tier**: V1
 
 #### Scenario: Reguliere procedure deadline
+@e2e exclude partly covered by tests/Unit/Service/Term/VthProcedureTermDefinitionsTest.php::testARegularProcedureEndsEightWeeksAfterItsStart (phpunit: a regular procedure started on 2026-03-01 ends on 2026-04-26, counted from the definition the vth package ships). Not covered: the deadline panel display.
 
 - **GIVEN** a case type "Omgevingsvergunning Bouwactiviteit" with procedure "regulier"
 - **AND** the Omgevingswet reguliere beslistermijn is 8 weeks
@@ -328,6 +329,7 @@ The system MUST enforce Omgevingswet procedure deadlines per permit type and sup
 - **AND** the deadline MUST be displayed in the case dashboard's deadline panel
 
 #### Scenario: Uitgebreide procedure deadline
+@e2e exclude partly covered by tests/Unit/Service/Term/VthProcedureTermDefinitionsTest.php::testAnExtendedProcedureEndsTwentySixWeeksAfterItsStart (phpunit: an extended procedure ends 26 weeks after its start, counted from the definition the vth package ships). Not covered: the deadline panel display.
 
 - **GIVEN** a case requiring "uitgebreide procedure" (e.g., milieu-impact)
 - **AND** the Omgevingswet uitgebreide beslistermijn is 26 weeks
