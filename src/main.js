@@ -67,6 +67,7 @@ import {
 	permissionGuard,
 	routesFromManifest,
 } from './utils/manifestRoutes.js'
+import { findCaseTypesByIdentifier, installNewCaseDeepLink } from './utils/newCaseDeepLink.js'
 import { installPageTitles } from './utils/pageTitle.js'
 import { currentPermissions } from './utils/permissions.js'
 import { routerBase } from './utils/routerBase.js'
@@ -402,6 +403,10 @@ if (addPageRoutes) {
 // `utils/manifestRoutes.js#permissionGuard` for what it enforces, why it
 // redirects rather than errors, and what it deliberately does NOT close.
 router.beforeEach(permissionGuard)
+
+// `/cases?new=1` opens the New case dialog (REQ-FCF-013). The client holds no create
+// right to read: OpenRegister refuses a create the reader may not make, at save.
+installNewCaseDeepLink(router, { mayCreate: () => true, findCaseTypes: findCaseTypesByIdentifier })
 
 // The browser tab names the page ("Cases - Dossiq - Nextcloud"), the way
 // Nextcloud's own apps do, instead of the same server-rendered title on every
