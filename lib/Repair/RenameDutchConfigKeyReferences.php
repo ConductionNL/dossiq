@@ -15,6 +15,10 @@
  * rewritten, never before, so a failed rewrite leaves both in place for the
  * next run.
  *
+ * NO ROLLBACK. Unlike CarryRenamedSettingKeys, this step deletes the old keys.
+ * Nothing in this version reads them, but a rollback to a version that does is
+ * not supported.
+ *
  * SAFE TO RUN TWICE. A value that names no old key is not written, and an old
  * key that is gone is not removed again, so a second run changes nothing.
  *
@@ -141,37 +145,69 @@ class RenameDutchConfigKeyReferences implements IRepairStep {
 	 */
 	private function rewriteSetting(string $setting): ?bool {
 		try {
-			if ($this->appConfig->hasKey(AppIdentity::APP_ID, $setting) === false) {
-				return false;
-			}
-
-			$stored = $this->appConfig->getValueString(AppIdentity::APP_ID, $setting, '');
-			if (trim($stored) === '') {
-				// Stored but empty: nothing names an old key, so nothing holds the old keys back.
-				return false;
-			}
-
-			$decoded = json_decode($stored, true);
-			if (is_array($decoded) === false) {
-				$this->logger->warning('Dossiq: stored setting {setting} is not JSON; its schema references were not rewritten', ['setting' => $setting]);
-				return null;
-			}
-
-			$current = $this->renamed(value: $decoded);
-			if ($current === $decoded) {
-				return false;
-			}
-
-			$this->appConfig->setValueString(AppIdentity::APP_ID, $setting, (string) json_encode($current, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)));
-			return true;
+			return $this->storeRewritten(setting: $setting);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: could not rewrite the schema references in {setting}',
 				['setting' => $setting, 'error' => $e->getMessage()]
 			);
 			return null;
-		}//end try
+		}
 	}//end rewriteSetting()
+
+	/**
+	 * Read one stored setting, rename its old keys and store it when that changed it.
+	 *
+	 * @param string $setting The setting key.
+	 *
+	 * @return bool|null Whether it was rewritten, or null when it is not JSON.
+	 */
+	private function storeRewritten(string $setting): ?bool {
+		if ($this->appConfig->hasKey(AppIdentity::APP_ID, $setting) === false) {
+			return false;
+		}
+
+		$stored  = $this->appConfig->getValueString(AppIdentity::APP_ID, $setting, '');
+		$current = $this->rewrittenValue(setting: $setting, stored: $stored);
+		if ($current === null) {
+			return null;
+		}
+
+		if ($current === $stored) {
+			return false;
+		}
+
+		$this->appConfig->setValueString(AppIdentity::APP_ID, $setting, $current);
+		return true;
+	}//end storeRewritten()
+
+	/**
+	 * A stored setting with its old keys renamed, the same string when nothing changes, or null when it is not JSON.
+	 *
+	 * @param string $setting The setting key, for the log.
+	 * @param string $stored  The stored value.
+	 *
+	 * @return string|null The value to store.
+	 */
+	private function rewrittenValue(string $setting, string $stored): ?string {
+		if (trim($stored) === '') {
+			// Stored but empty: nothing names an old key, so nothing holds the old keys back.
+			return $stored;
+		}
+
+		$decoded = json_decode($stored, true);
+		if (is_array($decoded) === false) {
+			$this->logger->warning('Dossiq: stored setting {setting} is not JSON; its schema references were not rewritten', ['setting' => $setting]);
+			return null;
+		}
+
+		$current = $this->renamed(value: $decoded);
+		if ($current === $decoded) {
+			return $stored;
+		}
+
+		return (string) json_encode($current, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+	}//end rewrittenValue()
 
 	/**
 	 * A decoded value with every string that is exactly an old key replaced by its current key.

@@ -148,4 +148,21 @@ final class RenameDutchConfigKeyReferencesTest extends TestCase {
 
 		$this->assertSame(['link_marker_rules' => ''], $this->stored);
 	}//end testAnEmptySettingDoesNotHoldBackTheOldKeys()
+
+	/**
+	 * Every old key in the map is renamed, and a value that only contains one is left alone.
+	 *
+	 * @return void
+	 */
+	public function testEveryOldKeyIsRenamedAndALongerValueIsNot(): void {
+		$names        = array_keys(RenameDutchConfigKeyReferences::RENAMED_KEYS);
+		$this->stored = ['link_cascades' => json_encode(['targets' => $names, 'other' => 'beroep_schema_extra'])];
+
+		$this->step()->run($this->createStub(IOutput::class));
+
+		$this->assertSame(
+			['targets' => array_values(RenameDutchConfigKeyReferences::RENAMED_KEYS), 'other' => 'beroep_schema_extra'],
+			json_decode($this->stored['link_cascades'], true)
+		);
+	}//end testEveryOldKeyIsRenamedAndALongerValueIsNot()
 }//end class
