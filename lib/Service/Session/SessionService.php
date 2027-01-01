@@ -250,12 +250,26 @@ class SessionService implements SessionServiceInterface {
 		$write->payload = $payload;
 		$write->now = $this->timeFactory->now();
 
+		return $this->saveWaived(write: $write, reason: $reason);
+	}//end waive()
+
+	/**
+	 * Save the waived session, then carry the waiver onto the case's proceedings.
+	 *
+	 * @param SessionWrite $write  The session being waived.
+	 * @param string       $reason Why it is waived.
+	 *
+	 * @return array<string, mixed> The stored session.
+	 *
+	 * @throws RuntimeException When the register refuses the write.
+	 */
+	private function saveWaived(SessionWrite $write, string $reason): array {
 		$record = $this->records->waivedRecord(write: $write, reason: $reason);
 		$saved  = $this->save(write: $write, record: $record);
 		$this->followUps?->recordWaived(write: $write, record: $record);
 
 		return $saved;
-	}//end waive()
+	}//end saveWaived()
 
 	/**
 	 * Where a waivable session of the case is stored, and which declared session it is.

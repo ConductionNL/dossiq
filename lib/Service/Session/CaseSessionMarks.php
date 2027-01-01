@@ -127,30 +127,8 @@ class CaseSessionMarks {
 			return false;
 		}
 
-		[$objectService, $register, $schema] = $target;
 		try {
-			$proceedings = $this->searchObjectsAsArrays(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				filters: ['case' => $caseId]
-			);
-			$marked = 0;
-			foreach ($proceedings as $proceeding) {
-				$id = (string)($proceeding['id'] ?? ($proceeding['@self']['id'] ?? ''));
-				if ($id === '') {
-					continue;
-				}
-
-				$this->patchObjectAsArray(
-					objectService: $objectService,
-					register: $register,
-					schema: $schema,
-					id: $id,
-					changes: ['hearingWaived' => true, 'waiverReason' => $reason]
-				);
-				$marked++;
-			}
+			return $this->markProceedings(target: $target, waiver: ['case' => $caseId, 'reason' => $reason]) > 0;
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: a waived hearing could not be written on its objection proceeding',
@@ -158,9 +136,40 @@ class CaseSessionMarks {
 			);
 			return false;
 		}
-
-		return $marked > 0;
 	}//end hearingWaived()
+
+	/**
+	 * Set the waiver on every objection proceeding of the case.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $target The object service, register and proceeding schema.
+	 * @param array{case: string, reason: string}    $waiver The case uuid and why the hearing was waived.
+	 *
+	 * @return int How many proceedings were marked.
+	 *
+	 * @throws Throwable When the search or a patch fails.
+	 */
+	private function markProceedings(array $target, array $waiver): int {
+		[$objectService, $register, $schema] = $target;
+		$proceedings = $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ['case' => $waiver['case']]
+		);
+		$marked = 0;
+		foreach ($proceedings as $proceeding) {
+			$id = (string)($proceeding['id'] ?? ($proceeding['@self']['id'] ?? ''));
+			if ($id === '') {
+				continue;
+			}
+
+			$changes = ['hearingWaived' => true, 'waiverReason' => $waiver['reason']];
+			$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $id, changes: $changes);
+			$marked++;
+		}
+
+		return $marked;
+	}//end markProceedings()
 
 	/**
 	 * Patch the case, logging a failed write.
