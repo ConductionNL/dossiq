@@ -96,6 +96,7 @@ A catalogue entry sharing a case type with another SHALL declare a `variant`, an
 - **THEN** transitions from Hercontrole SHALL branch: "Overtreding opgeheven" to Afgehandeld, "Overtreding voortdurend" to the next enforcement cycle
 
 #### Scenario: Both enforcement routes land active on a fresh install
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testAFreshVthInstallLandsBothEnforcementRoutesActive (phpunit)
 
 - **WHEN** the VTH workflow template seed runs on an instance carrying the `handhavingszaak` case type
 - **THEN** both `handhavingstraject` and `spoedig-herstel` SHALL be published and active
