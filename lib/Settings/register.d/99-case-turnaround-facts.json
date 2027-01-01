@@ -14,7 +14,9 @@
             "readOnly": true,
             "description": "Calendar days from the start date to the end date of a completed case; empty while the case is open. Calculated by OpenRegister (x-openregister-calculations.turnaroundDays) and stored, so a dashboard can average it.",
             "title": "Turnaround (days)",
-            "facetable": false
+            "facetable": false,
+            "matchType": "range",
+            "inputControl": "range"
           },
           "decidedWithinTerm": {
             "type": "boolean",

@@ -37,10 +37,10 @@ The system SHALL detect patterns in complaints, as recurring complaints about th
 - **AND** the check runs daily, and an employee is alerted again only when their count rises above the count of the last alert
 
 #### Scenario: Systemic issue detection
-@e2e exclude covered in part by tests/Unit/Service/Complaint/ComplaintPatternsTest.php::testFiguresCountTheQuarterAgainstTheOneBefore, ::testTheAnswerCarriesNoEmployee and ::testAQuarterWithoutARiseHasNoFinding (phpunit): a category whose count rose past the flag is named in the quarter's finding with its count before and now ("Wachttijd balie (3 complaints, from 1 to 3)"), and a quarter without a rise has no finding; the tests fail when the flag is moved. Spec drift: the code flags a rise above 50 percent (`RISE_FLAG_PERCENT`), the scenario says more than 100 percent; no suggested action is produced and the PDF export is not asserted
-- **GIVEN** complaint categories `wachttijd_balie` and `telefonische_bereikbaarheid` both show >100% increase in Q1 2026
+@e2e exclude covered by tests/Unit/Service/Complaint/ComplaintPatternsTest.php::testTheRiseFlagIsTheShareTheCallerNames, ::testFiguresCountTheQuarterAgainstTheOneBefore, ::testTheAnswerCarriesNoEmployee and ::testAQuarterWithoutARiseHasNoFinding (phpunit): the flag is the `complaint_rise_flag_percent` share, a risen category is named with its count before and now, the finding carries a suggested action, and the PDF export holds the finding's lines
+- **GIVEN** complaint categories `wachttijd_balie` and `telefonische_bereikbaarheid` both rose by more than the agreed percentage (the `complaint_rise_flag_percent` setting, default 50) against the quarter before in Q1 2026
 - **WHEN** the quarterly analysis runs
-- **THEN** the system MUST generate a "Systeemmelding" with: affected categories, complaint counts, trend direction, and suggested action
+- **THEN** the system MUST generate a "Systeemmelding" with: affected categories, complaint counts before and now, trend direction, and suggested action
 - **AND** the systemic issue report MUST be exportable as PDF for management reporting
 
 #### Scenario: Benchmarking against targets

@@ -24,15 +24,28 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\ResolvesSchemaStore;
+use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Term\DayCount;
+use OCA\Dossiq\Service\Term\TermDefinitions;
+use OCA\Dossiq\Service\Term\TermInstanceStore;
+use OCA\Dossiq\Service\Term\TermStarts;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 #[CoversClass(DeadlinePauseService::class)]
 #[UsesClass(TermService::class)]
+#[UsesClass(DayCount::class)]
+#[UsesClass(TermDefinitions::class)]
+#[UsesClass(TermInstanceStore::class)]
+#[UsesClass(TermStarts::class)]
+#[UsesTrait(ResolvesSchemaStore::class)]
+#[UsesTrait(SearchesObjects::class)]
 class TermPauseResumeKeepsBothClocksEqualTest extends TestCase {
 
 	/**

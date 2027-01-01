@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\AppointmentBackend;
 use OCA\Dossiq\Service\AppointmentBackend\AppointmentBackendInterface;
 use OCA\Dossiq\Service\AppointmentBackend\JccBackend;
 use OCA\Dossiq\Service\AppointmentBackend\QmaticBackend;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -62,9 +63,8 @@ final class AppointmentBackendContractTest extends TestCase {
 	 * @param class-string $backend The backend class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider shippedBackends
 	 */
+	#[DataProvider('shippedBackends')]
 	public function testEveryShippedBackendImplementsTheContract(string $backend): void {
 		$class = new ReflectionClass($backend);
 
