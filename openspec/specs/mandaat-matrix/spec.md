@@ -446,7 +446,6 @@ The admin panel SHALL allow managing the role hierarchy and person-to-role assig
 waarnemer assignments, with referential-integrity guards.
 
 #### Scenario: Role deletion blocked when referenced
-@e2e exclude covered by tests/Unit/Service/Mandaat/MandaatRegistryServiceTest.php::testRefusesARoleReferencedByAMandaat, ::testRefusesARoleWithAnOpenEndedAssignment, ::testAFutureEndDateStillBlocksDeletion and ::testReportsBothBlockerKinds (phpunit)
 
 - GIVEN an OrganisatieRol referenced by a Mandaat or an active MedewerkerRolToewijzing
 - WHEN an admin attempts to delete it
@@ -535,6 +534,7 @@ Every new public service method SHALL carry an `@spec` tag, and admin documentat
 the mandate-matrix operations.
 
 #### Scenario: @spec tags present on new services
+@e2e exclude covered by tests/Unit/Service/MandaatServicesSpecTagsTest.php::testTheClassCarriesAFileLevelSpec and testEveryPublicMethodLinksToTheSpec (phpunit)
 
 - GIVEN the new mandate-matrix service classes
 - WHEN they are inspected
@@ -542,6 +542,7 @@ the mandate-matrix operations.
   relevant requirement via an `@spec` tag
 
 #### Scenario: Admin guide documents import and role management
+@e2e exclude covered by tests/Unit/Documentation/MandateMatrixAdminGuideTest.php::testTheGuideDescribesTheDecideskImport, testTheGuideDescribesTheRoleHierarchy, testTheGuideDescribesAssigningAWaarnemer and testTheGuideCoversMissingRolesAndValidationErrors (phpunit)
 
 - GIVEN the admin documentation
 - WHEN it is reviewed
