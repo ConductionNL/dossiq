@@ -1027,40 +1027,6 @@ class PackageInstallerTest extends TestCase {
 	}//end testTheShippedWooPackageWritesItsFlowOnAnUpgradedInstance()
 
 	/**
-	 * A fresh install of the shipped VTH package lands both enforcement routes active.
-	 *
-	 * `handhavingstraject` and `spoedig-herstel` are both written published and
-	 * active on the `handhavingszaak` case type, neither is deprecated, and the
-	 * case type's own workflow, its default route, is `handhavingstraject`.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/vth-workflow-templates/spec.md
-	 */
-	public function testAFreshVthInstallLandsBothEnforcementRoutesActive(): void {
-		$caseType = '9e4fe525-6aac-525c-978e-c3d74bc0213d';
-		$routes = [
-			'handhavingstraject' => '6f5b5055-b2a5-5008-a177-528e4b2b4a72',
-			'spoedig-herstel'    => '6b1676fb-f5a9-5004-ac81-4e86a7e46cb2',
-		];
-
-		$outcome = $this->installer(root: __DIR__ . '/../../../../lib/Settings/packages')->install(id: 'vth');
-
-		$this->assertSame(expected: PackageInstaller::INSTALLED, actual: $outcome['status'], message: $outcome['message']);
-		foreach ($routes as $name => $uuid) {
-			$route = $this->register->row('workflowTemplate', $uuid);
-			$this->assertSame(expected: 'published', actual: $route['lifecycleStatus'] ?? null, message: $name . ' is published');
-			$this->assertTrue(condition: $route['isActive'] ?? false, message: $name . ' is active');
-			$this->assertSame(expected: $caseType, actual: $route['caseType'] ?? null, message: $name . ' is a route of handhavingszaak');
-		}
-
-		$this->assertSame(
-			expected: $routes['handhavingstraject'],
-			actual: $this->register->row('caseType', $caseType)['workflowDefinition'] ?? null
-		);
-	}//end testAFreshVthInstallLandsBothEnforcementRoutesActive()
-
-	/**
 	 * A package may carry a family of case types: `caseType` as a list writes
 	 * each one, and a list holding something other than objects is refused.
 	 *
@@ -2254,4 +2220,38 @@ class PackageInstallerTest extends TestCase {
 		$this->assertSame(expected: PackageInstaller::REFUSED, actual: $outcome['status']);
 		$this->assertSame(expected: "No package named 'no-such-package' is shipped.", actual: $outcome['message']);
 	}//end testExamplesOfAnUnknownPackageAreRefused()
+
+	/**
+	 * A fresh install of the shipped VTH package lands both enforcement routes active.
+	 *
+	 * `handhavingstraject` and `spoedig-herstel` are both written published and
+	 * active on the `handhavingszaak` case type, neither is deprecated, and the
+	 * case type's own workflow, its default route, is `handhavingstraject`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/vth-workflow-templates/spec.md
+	 */
+	public function testAFreshVthInstallLandsBothEnforcementRoutesActive(): void {
+		$caseType = '9e4fe525-6aac-525c-978e-c3d74bc0213d';
+		$routes = [
+			'handhavingstraject' => '6f5b5055-b2a5-5008-a177-528e4b2b4a72',
+			'spoedig-herstel'    => '6b1676fb-f5a9-5004-ac81-4e86a7e46cb2',
+		];
+
+		$outcome = $this->installer(root: __DIR__ . '/../../../../lib/Settings/packages')->install(id: 'vth');
+
+		$this->assertSame(expected: PackageInstaller::INSTALLED, actual: $outcome['status'], message: $outcome['message']);
+		foreach ($routes as $name => $uuid) {
+			$route = $this->register->row('workflowTemplate', $uuid);
+			$this->assertSame(expected: 'published', actual: $route['lifecycleStatus'] ?? null, message: $name . ' is published');
+			$this->assertTrue(condition: $route['isActive'] ?? false, message: $name . ' is active');
+			$this->assertSame(expected: $caseType, actual: $route['caseType'] ?? null, message: $name . ' is a route of handhavingszaak');
+		}
+
+		$this->assertSame(
+			expected: $routes['handhavingstraject'],
+			actual: $this->register->row('caseType', $caseType)['workflowDefinition'] ?? null
+		);
+	}//end testAFreshVthInstallLandsBothEnforcementRoutesActive()
 }//end class
