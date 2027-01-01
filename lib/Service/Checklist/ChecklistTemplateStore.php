@@ -288,6 +288,22 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 	}//end draftToPublish()
 
 	/**
+	 * The OpenRegister object service.
+	 *
+	 * @return object The object service.
+	 *
+	 * @throws RuntimeException When OpenRegister is unavailable.
+	 */
+	private function requiredObjectService(): object {
+		$objectService = $this->settingsService->getObjectService();
+		if ($objectService === null) {
+			throw new RuntimeException('OpenRegister is not available');
+		}
+
+		return $objectService;
+	}//end requiredObjectService()
+
+	/**
 	 * The stored template with this uuid.
 	 *
 	 * @param string $id The template uuid.
@@ -297,13 +313,8 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 	 * @throws RuntimeException When OpenRegister is unavailable or the template is unknown.
 	 */
 	private function storedTemplate(string $id): array {
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			throw new RuntimeException('OpenRegister is not available');
-		}
-
 		$template = $this->findObjectAsArray(
-			objectService: $objectService,
+			objectService: $this->requiredObjectService(),
 			register: $this->settingsService->getConfigValue('register'),
 			schema: InspectionTemplateMapper::SCHEMA,
 			id: $id
@@ -367,13 +378,8 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 	 * @throws RuntimeException When OpenRegister is unavailable.
 	 */
 	private function patchTemplate(string $id, array $changes): ?array {
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			throw new RuntimeException('OpenRegister is not available');
-		}
-
 		return $this->patchObjectAsArray(
-			objectService: $objectService,
+			objectService: $this->requiredObjectService(),
 			register: $this->settingsService->getConfigValue('register'),
 			schema: InspectionTemplateMapper::SCHEMA,
 			id: $id,

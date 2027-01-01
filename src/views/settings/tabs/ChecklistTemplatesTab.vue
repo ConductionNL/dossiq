@@ -467,22 +467,36 @@ export default {
 		 * @spec openspec/changes/archive/2026-06-13-vth-module/tasks.md#task-5
 		 */
 		rowActions() {
-			return [
-				{
-					id: 'edit',
-					label: t('dossiq', 'Edit'),
-					icon: 'Pencil',
-					handler: (checklist) => this.openEditor(checklist),
-				},
-				this.publishAction,
-				{
-					id: 'delete',
-					label: t('dossiq', 'Delete'),
-					icon: 'DeleteOutline',
-					destructive: true,
-					handler: (checklist) => this.confirmDelete(checklist),
-				},
-			]
+			return [this.editAction, this.publishAction, this.deleteAction]
+		},
+
+		/**
+		 * The row menu's Edit.
+		 *
+		 * @return {object} The row action.
+		 */
+		editAction() {
+			return {
+				id: 'edit',
+				label: t('dossiq', 'Edit'),
+				icon: 'Pencil',
+				handler: (checklist) => this.openEditor(checklist),
+			}
+		},
+
+		/**
+		 * The row menu's Delete.
+		 *
+		 * @return {object} The row action.
+		 */
+		deleteAction() {
+			return {
+				id: 'delete',
+				label: t('dossiq', 'Delete'),
+				icon: 'DeleteOutline',
+				destructive: true,
+				handler: (checklist) => this.confirmDelete(checklist),
+			}
 		},
 	},
 
