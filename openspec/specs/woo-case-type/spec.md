@@ -331,6 +331,7 @@ The system MUST support formal WOO decision recording with per-document disposit
 - **AND** the decision MUST be stored using the `decision` schema with decisionType "WOO Besluit"
 
 #### Scenario: Generate decision document (beschikking)
+@e2e exclude partly covered by tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testTheWooDecisionIsDraftedFromItsCaseTypesTemplateAndFiled (phpunit: the decision is asked of filinq from the woo-besluit template with the decision per document, its weigeringsgrond, the subject and the reference, and the drafted document is filed on the case). Not covered: the letter's contents other than those (municipality header and logo, verzoeker details, legal basis, bezwaarclausule, inventarislijst as appendix) and the PDF format, as the draft is a docx.
 - **GIVEN** a completed WOO decision
 - **WHEN** the case worker clicks "Genereer beschikking"
 - **THEN** the system MUST generate a PDF decision letter containing:
