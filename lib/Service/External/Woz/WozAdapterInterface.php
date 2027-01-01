@@ -67,10 +67,9 @@ namespace OCA\Dossiq\Service\External\Woz;
  * Activation steps for a real Kadaster binding:
  *  1. Register for WOZ Bevragen access (municipality / WOZ data holder —
  *     `www.kadaster.nl/zakelijk/producten/adressen-en-gebouwen/woz-api-bevragen`).
- *  2. Set `integration.woz.mode` to `test` or `live`, plus
- *     `integration.woz.baseUrl` / `integration.woz.apiKey`.
- *  3. `Application::register()` already binds `WozApiAdapter` once the
- *     mode resolves to a non-`log` tier — no further code change needed.
+ *  2. Configure the WOZ Bevragen endpoint and key on integriq's WOZ source.
+ *  3. Set `integration.woz.mode` to `test` or `live`; the registrar then
+ *     binds `IntegriqWozAdapter`, which reads through integriq.
  *
  * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
  */
