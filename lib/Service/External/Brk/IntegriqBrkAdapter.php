@@ -63,50 +63,89 @@ class IntegriqBrkAdapter implements BrkAdapterInterface {
 	}//end __construct()
 
 	/**
-	 * Look up a parcel by its kadastrale aanduiding, through integriq.
+	 * Asks integriq for the parcels an aanduiding names and maps what it finds.
 	 *
-	 * @param string              $municipalityCode Kadastrale gemeentecode.
-	 * @param string              $section          Sectie.
-	 * @param string              $perceelnummer    Perceelnummer.
-	 * @param string|null         $sequenceNumber   Optional appartementsrecht volgnummer.
-	 * @param array<string,mixed> $context          Optional context.
+	 * @param string              $municipalityCode Code such as ASD04.
+	 * @param string              $section          One or two letters.
+	 * @param string              $perceelnummer    Up to five digits.
+	 * @param string|null         $sequenceNumber   An apartment right such as A2, or null.
+	 * @param array<string,mixed> $context          Unused here; kept for the interface.
 	 *
-	 * @return BrkLookupResult The lookup outcome.
+	 * @return BrkLookupResult FOUND, NOT_FOUND, INVALID_INPUT or LOOKUP_ERROR.
 	 *
 	 * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md#requirement-registry-lookups-go-through-integriq
 	 */
 	#[Override]
 	public function lookupByKadastraleAanduiding(
-		string $municipalityCode,
-		string $section,
-		string $perceelnummer,
-		?string $sequenceNumber = null,
-		array $context = [],
+		string $municipalityCode, string $section, string $perceelnummer,
+		?string $sequenceNumber=null, array $context=[]
 	): BrkLookupResult {
-		$parts = [
-			'kadastraleGemeenteCode' => strtoupper($municipalityCode),
-			'sectie' => strtoupper($section),
-			'perceelnummer' => $perceelnummer,
-		];
-		if ($sequenceNumber !== null && $sequenceNumber !== '') {
-			$parts['appartementsrechtVolgnummer'] = strtoupper($sequenceNumber);
-		}
-
-		foreach (self::PART_PATTERNS as $key => [$pattern, $reason]) {
-			if (isset($parts[$key]) === true && preg_match($pattern, $parts[$key]) !== 1) {
-				return new BrkLookupResult(lookupStatus: 'INVALID_INPUT', parcel: [], dormant: false, extras: ['reason' => $reason]);
-			}
+		$parts  = self::parts(aanduiding: [$municipalityCode, $section, $perceelnummer], sequenceNumber: $sequenceNumber);
+		$reason = self::invalidReason(parts: $parts);
+		if ($reason !== null) {
+			return new BrkLookupResult(lookupStatus: 'INVALID_INPUT', parcel: [], dormant: false, extras: ['reason' => $reason]);
 		}
 
 		$records = $this->source->search(
 			source: self::SOURCE,
 			query: $parts['kadastraleGemeenteCode'] . ' ' . $parts['sectie'] . ' ' . $parts['perceelnummer']
 		);
+
+		return $this->found(records: $records, sequenceNumber: $parts['appartementsrechtVolgnummer'] ?? null);
+	}//end lookupByKadastraleAanduiding()
+
+	/**
+	 * The aanduiding's parts, upper-cased, with the volgnummer only when one is given.
+	 *
+	 * @param array{0:string,1:string,2:string} $aanduiding     Code, section and parcel number.
+	 * @param string|null                       $sequenceNumber The volgnummer, or null.
+	 *
+	 * @return array<string,string> The parts by query field.
+	 */
+	private static function parts(array $aanduiding, ?string $sequenceNumber): array {
+		$parts = [
+			'kadastraleGemeenteCode' => strtoupper($aanduiding[0]),
+			'sectie' => strtoupper($aanduiding[1]),
+			'perceelnummer' => $aanduiding[2],
+		];
+		if ($sequenceNumber !== null && $sequenceNumber !== '') {
+			$parts['appartementsrechtVolgnummer'] = strtoupper($sequenceNumber);
+		}
+
+		return $parts;
+	}//end parts()
+
+	/**
+	 * The INVALID_INPUT reason of the first part with the wrong shape, or null.
+	 *
+	 * @param array<string,string> $parts The parts by query field.
+	 *
+	 * @return string|null The reason.
+	 */
+	private static function invalidReason(array $parts): ?string {
+		foreach (self::PART_PATTERNS as $key => [$pattern, $reason]) {
+			if (isset($parts[$key]) === true && preg_match($pattern, $parts[$key]) !== 1) {
+				return $reason;
+			}
+		}
+
+		return null;
+	}//end invalidReason()
+
+	/**
+	 * The result of a search integriq answered, or could not answer.
+	 *
+	 * @param array<int,array<string,mixed>>|string $records        The records, or the reason.
+	 * @param string|null                           $sequenceNumber The asked volgnummer.
+	 *
+	 * @return BrkLookupResult The lookup outcome.
+	 */
+	private function found(array|string $records, ?string $sequenceNumber): BrkLookupResult {
 		if (is_string($records) === true) {
 			return self::error(reason: $records);
 		}
 
-		$matches = $this->narrowed(matches: $this->mapper->mapMany(rawList: $records), sequenceNumber: $parts['appartementsrechtVolgnummer'] ?? null);
+		$matches = $this->narrowed(matches: $this->mapper->mapMany(rawList: $records), sequenceNumber: $sequenceNumber);
 		if ($matches === []) {
 			return new BrkLookupResult(lookupStatus: 'NOT_FOUND', parcel: [], dormant: false);
 		}
@@ -117,7 +156,7 @@ class IntegriqBrkAdapter implements BrkAdapterInterface {
 			dormant: false,
 			extras: ['tier' => 'integriq', 'count' => count($matches), 'matches' => $matches]
 		);
-	}//end lookupByKadastraleAanduiding()
+	}//end found()
 
 	/**
 	 * Look up a parcel by its Kadaster identificatie, through integriq.
