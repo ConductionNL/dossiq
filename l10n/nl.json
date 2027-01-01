@@ -95,9 +95,9 @@
             "%n zaak, dag %s",
             "%n zaken, de langste op dag %s"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n categorie steeg met meer dan de helft in het %s",
-            "%n categorieën stegen met meer dan de helft in het %s"
+        "_%n category rose by more than %1$s percent in the %2$s_::_%n categories rose by more than %1$s percent in the %2$s_": [
+            "%n categorie steeg met meer dan %1$s procent in het %2$s",
+            "%n categorieën stegen met meer dan %1$s procent in het %2$s"
         ],
         "_%n day late_::_%n days late_": [
             "%n dag te laat",
@@ -566,6 +566,7 @@
         "Load example data": "Voorbeeldgegevens laden",
         "Location": "Locatie",
         "Locked": "Op slot",
+        "Look at what these complaints have in common and agree one improvement with the department before the next quarter.": "Kijk wat deze klachten gemeen hebben en spreek met de afdeling één verbetering af vóór het volgend kwartaal.",
         "Low": "Laag",
         "low": "laag",
         "make %1$s required": "%1$s verplicht maken",

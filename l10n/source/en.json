@@ -218,9 +218,9 @@
             "%n case",
             "%n cases"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n category rose by more than half in the %s",
-            "%n categories rose by more than half in the %s"
+        "_%n category rose by more than %1$s percent in the %2$s_::_%n categories rose by more than %1$s percent in the %2$s_": [
+            "%n category rose by more than %1$s percent in the %2$s",
+            "%n categories rose by more than %1$s percent in the %2$s"
         ],
         "_%n day late_::_%n days late_": [
             "%n day late",
@@ -6289,6 +6289,7 @@
         "Longest value this property accepts.": "Longest value this property accepts.",
         "longest: {count} days": "longest: {count} days",
         "Longitude": "Longitude",
+        "Look at what these complaints have in common and agree one improvement with the department before the next quarter.": "Look at what these complaints have in common and agree one improvement with the department before the next quarter.",
         "Look up": "Look up",
         "Look up citizens in the base registry": "Look up citizens in the base registry",
         "Look up in other domains": "Look up in other domains",

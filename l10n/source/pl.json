@@ -2007,11 +2007,6 @@
             "%n sprawy",
             "%n spraw"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n kategoria wzrosła o ponad połowę w %s",
-            "%n kategorie wzrosły o ponad połowę w %s",
-            "%n kategorii wzrosło o ponad połowę w %s"
-        ],
         "_%n day late_::_%n days late_": [
             "%n dzień opóźnienia",
             "%n dni opóźnienia",

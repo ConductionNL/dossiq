@@ -2009,7 +2009,6 @@ OC.L10N.register(
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": ["%n υπόθεση, ημέρα %1$s από %2$s","%n υποθέσεις, η μεγαλύτερη στην ημέρα %1$s από %2$s"],
         "_%n case, day %s_::_%n cases, the longest at day %s_": ["%n υπόθεση, ημέρα %s","%n υποθέσεις, η μεγαλύτερη στην ημέρα %s"],
         "_%n case_::_%n cases_": ["%n υπόθεση","%n υποθέσεις"],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": ["%n κατηγορία αυξήθηκε πάνω από το μισό στο %s","%n κατηγορίες αυξήθηκαν πάνω από το μισό στο %s"],
         "_%n day late_::_%n days late_": ["%n ημέρα καθυστέρηση","%n ημέρες καθυστέρηση"],
         "_%n day left_::_%n days left_": ["%n ημέρα απομένει","%n ημέρες απομένουν"],
         "_%n day remaining_::_%n days remaining_": ["%n ημέρα απομένει","%n ημέρες απομένουν"],

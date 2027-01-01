@@ -1973,7 +1973,6 @@ OC.L10N.register(
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": ["%n lietas, ilgākā ir %1$s. dienā no %2$s","%n lieta, %1$s. diena no %2$s","%n lietas, ilgākā ir %1$s. dienā no %2$s"],
         "_%n case, day %s_::_%n cases, the longest at day %s_": ["%n lietas, ilgākā ir %s. dienā","%n lieta, %s. diena","%n lietas, ilgākā ir %s. dienā"],
         "_%n case_::_%n cases_": ["%n lietas","%n lieta","%n lietas"],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": ["%n kategorijas %s pieauga vairāk nekā par pusi","%n kategorija %s pieauga vairāk nekā par pusi","%n kategorijas %s pieauga vairāk nekā par pusi"],
         "_%n day late_::_%n days late_": ["Kavēts %n dienas","Kavēts %n dienu","Kavēts %n dienas"],
         "_%n day left_::_%n days left_": ["Atlikušas %n dienas","Atlikusi %n diena","Atlikušas %n dienas"],
         "_%n day remaining_::_%n days remaining_": ["Atlikušas %n dienas","Atlikusi %n diena","Atlikušas %n dienas"],

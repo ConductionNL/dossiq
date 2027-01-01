@@ -1986,7 +1986,6 @@ OC.L10N.register(
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": ["%n Fall, Tag %1$s von %2$s","%n Fälle, der längste bei Tag %1$s von %2$s"],
         "_%n case, day %s_::_%n cases, the longest at day %s_": ["%n Fall, Tag %s","%n Fälle, der längste bei Tag %s"],
         "_%n case_::_%n cases_": ["%n Fall","%n Fälle"],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": ["%n Kategorie ist im %s um mehr als die Hälfte gestiegen","%n Kategorien sind im %s um mehr als die Hälfte gestiegen"],
         "_%n day late_::_%n days late_": ["%n Tag zu spät","%n Tage zu spät"],
         "_%n day left_::_%n days left_": ["%n Tag übrig","%n Tage übrig"],
         "_%n day remaining_::_%n days remaining_": ["%n Tag verbleibend","%n Tage verbleibend"],
