@@ -603,8 +603,8 @@ function queueWeightFieldsPart2(t) {
 }
 
 /**
- * The Kadaster (BRK) and WOZ bindings IntegrationMode reads: the source, the
- * service address and the key, which is written and never read back.
+ * The Kadaster (BRK) and WOZ sources IntegrationMode reads. The service
+ * address and key live in integriq's property sources, not here.
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @return {Array<object>} The fields.
@@ -616,83 +616,18 @@ export function kadasterFields(t) {
 		{ value: 'test', label: t('dossiq', 'Test register') },
 		{ value: 'live', label: t('dossiq', 'Live') },
 	]
-	const keyHint = t('dossiq', 'Replace only; once saved it is never shown again.')
-	return ['brk', 'woz'].flatMap((integration) => {
-		const name =
-			integration === 'brk'
-				? t('dossiq', 'Kadaster (BRK)')
-				: t('dossiq', 'WOZ')
-		return kadasterIntegrationFields({ integration, name, modes, keyHint }, t)
-	})
-}
-
-/**
- * The source, address and key of one Kadaster or WOZ binding.
- *
- * @param {{integration: string, name: string, modes: Array<object>, keyHint: string}} spec The binding.
- * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
- * @return {Array<object>} The fields.
- */
-function kadasterIntegrationFields(spec, t) {
-	const { integration, name } = spec
 	return [
-		{
-			key: `integration.${integration}.mode`,
-			label: t('dossiq', '{name}: source', { name }),
-			type: 'select',
-			options: spec.modes,
-			default: 'log',
-			// Off is one of the sources, so the choice is never empty: no clear button.
-			required: true,
-		},
-		kadasterAddressAndKeyFields(spec, t),
-	].flat()
-}
-
-/**
- * The service address and the key of one Kadaster or WOZ binding.
- *
- * @param {{integration: string, name: string, keyHint: string}} spec The binding.
- * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
- * @return {Array<object>} The fields.
- */
-function kadasterAddressAndKeyFields(spec, t) {
-	const key = (part) => `integration.${spec.integration}.${part}`
-	return [
-		kadasterAddressField({ key: key('baseUrl'), name: spec.name }, t),
-		kadasterKeyField({ key: key('apiKey'), spec }, t),
-	]
-}
-
-/**
- * The service address of one Kadaster or WOZ binding.
- *
- * @param {{key: string, name: string}} field The setting key and the name of the binding.
- * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
- * @return {object} The field.
- */
-function kadasterAddressField({ key, name }, t) {
-	return {
-		key,
-		label: t('dossiq', '{name}: service address', { name }),
-		placeholder: 'https://',
-	}
-}
-
-/**
- * The API key of one Kadaster or WOZ binding, written and never read back.
- *
- * @param {{key: string, spec: {name: string, keyHint: string}}} field The setting key and the binding.
- * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
- * @return {object} The field.
- */
-function kadasterKeyField({ key, spec }, t) {
-	return {
-		key,
-		label: t('dossiq', '{name}: API key', { name: spec.name }),
-		type: 'secret',
-		hint: spec.keyHint,
-	}
+		{ integration: 'brk', name: t('dossiq', 'Kadaster (BRK)') },
+		{ integration: 'woz', name: t('dossiq', 'WOZ') },
+	].map(({ integration, name }) => ({
+		key: `integration.${integration}.mode`,
+		label: t('dossiq', '{name}: source', { name }),
+		type: 'select',
+		options: modes,
+		default: 'log',
+		// Off is one of the sources, so the choice is never empty: no clear button.
+		required: true,
+	}))
 }
 
 /**
