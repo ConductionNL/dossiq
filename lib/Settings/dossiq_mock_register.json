@@ -26871,6 +26871,45 @@
         "answer": "Voorbeeld Answer 3",
         "publishedAt": "2026-03-03T09:00:00+00:00",
         "noi": "Voorbeeld Noi 3"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "mailParty",
+          "slug": "mailparty-mailparty-1-1"
+        },
+        "case": "00000000-0000-4000-8000-000000000001",
+        "document": "00000000-0000-4000-8000-000000000002",
+        "role": "sender",
+        "address": "a.jansen@gemeente.nl",
+        "domain": "gemeente.nl",
+        "sentAt": "Wed, 13 Mar 2024 09:00:00 +0100"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "mailParty",
+          "slug": "mailparty-mailparty-2-2"
+        },
+        "case": "00000000-0000-4000-8000-000000000001",
+        "document": "00000000-0000-4000-8000-000000000002",
+        "role": "recipient",
+        "address": "b.visser@aannemer.nl",
+        "domain": "aannemer.nl",
+        "sentAt": "Wed, 13 Mar 2024 09:00:00 +0100"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "mailParty",
+          "slug": "mailparty-mailparty-3-3"
+        },
+        "case": "00000000-0000-4000-8000-000000000001",
+        "document": "00000000-0000-4000-8000-000000000002",
+        "role": "copied",
+        "address": "c.dekker@gemeente.nl",
+        "domain": "gemeente.nl",
+        "sentAt": "Wed, 13 Mar 2024 09:00:00 +0100"
       }
     ]
   }
