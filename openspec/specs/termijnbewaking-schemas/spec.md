@@ -22,7 +22,7 @@ The system SHALL declare six OpenRegister schemas — `TermijnDefinitie`, `Termi
 
 #### Scenario: Relations between schemas are declared
 
-@e2e exclude covered in part by tests/Unit/Settings/TermSchemaRelationsDeclaredTest.php::testEachTermSchemaNamesTheRecordItHangsFrom (phpunit): in the merged register the term instance names its definition, and the events, the notice of default, the calculation and the payout each name the record they hang from, under the English schema names; that each link is one-to-one or one-to-many is not declared in the schema and is not asserted
+@e2e exclude covered in part by tests/Unit/Settings/TermijnbewakingSchemasDeclaredTest.php::testTheSchemasReferenceEachOtherFromTheDefinitionDownToThePayout (phpunit): in the merged register the term instance names its definition, and the events, the notice of default, the calculation and the payout each name the record they hang from, under the English schema names; whether a link is one-to-one or one-to-many is not declared in the schema and is not asserted
 
 - **GIVEN** the schemas are registered
 - **WHEN** the relations are inspected
@@ -34,6 +34,8 @@ The system SHALL declare six OpenRegister schemas — `TermijnDefinitie`, `Termi
 The system SHALL seed three `TermijnDefinitie` rows — Omgevingsvergunning-regulier (56 days), Wmo-aanvraag (42 days), and Woo-verzoek (28 days, custom €15/day regime) — via the OpenRegister repair-step import so the engine has working configuration out of the box.
 
 #### Scenario: Seed definitions load via repair step
+
+@e2e exclude covered in part by tests/Unit/Settings/TermijnbewakingSchemasDeclaredTest.php::testTheSeededDefinitionsCarryTheirDurationsAndTheWooRegime and tests/Unit/Service/DeadlineMonitoringSeedDataServiceTest.php::testSeedCreatesEveryShippedDefinition (phpunit): the seed creates every shipped definition with its duration and the Woo request carries its own penalty regime (tariff 1500, ceiling 50000 cents); the repair step running and the rows being readable over the REST API are not driven here
 
 - **GIVEN** the dossiq app is enabled and the register repair step runs
 - **WHEN** the seed import completes
