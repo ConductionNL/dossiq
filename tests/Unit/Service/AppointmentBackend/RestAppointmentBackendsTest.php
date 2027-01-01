@@ -97,7 +97,10 @@ final class RestAppointmentBackendsTest extends TestCase {
 		);
 
 		$container = $this->createStub(ContainerInterface::class);
-		$container->method('get')->willReturn(new AppointmentProviderDouble(clientService: $clientService, logger: $logger));
+		$rest = new AppointmentProviderDouble(clientService: $clientService, logger: $logger);
+		$container->method('get')->willReturnCallback(
+			static fn (string $class): object => (str_ends_with($class, 'JccAppointmentProvider') === true) ? new JccAppointmentProviderDouble(rest: $rest) : $rest
+		);
 		$apps = $this->createStub(IAppManager::class);
 		$apps->method('isInstalled')->willReturn(true);
 		$seam = new IntegriqAppointmentSeam(container: $container, appManager: $apps);

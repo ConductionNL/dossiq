@@ -42,6 +42,13 @@ final class IntegriqAppointmentSeamTest extends TestCase {
 	private const TARGET = ['apiUrl' => 'https://api', 'headers' => ['Authorization' => 'Bearer k'], 'vendor' => 'JCC'];
 
 	/**
+	 * The provider classes the container was asked for.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $requested = [];
+
+	/**
 	 * A seam over a container that answers $provider and an app manager that says integriq is $installed.
 	 *
 	 * @param object|null $provider  What the container answers for integriq's provider; null makes it throw.
@@ -56,7 +63,7 @@ final class IntegriqAppointmentSeamTest extends TestCase {
 		} else {
 			$container->method('get')->willReturnCallback(
 				function (string $class) use ($provider): object {
-					$this->assertSame('OCA\\Integriq\\Appointment\\RestAppointmentProvider', $class);
+					$this->requested[] = $class;
 
 					return $provider;
 				}
@@ -134,6 +141,33 @@ final class IntegriqAppointmentSeamTest extends TestCase {
 			$calls
 		);
 	}//end testCallsReachIntegriqsProvider()
+
+	/**
+	 * JCC calls ask integriq for its JCC provider and every other vendor for the REST provider.
+	 *
+	 * @return void
+	 */
+	public function testJccHasItsOwnProvider(): void {
+		$calls = [];
+		$seam  = $this->seam($this->provider($calls));
+
+		$seam->book(self::TARGET, []);
+		$seam->cancel(self::TARGET, 'e1');
+		$seam->fetch(self::TARGET + ['path' => '/p']);
+		$seam->book(['vendor' => 'Qmatic'] + self::TARGET, []);
+		$seam->fetch(['apiUrl' => 'https://api', 'path' => '/p']);
+
+		$this->assertSame(
+			[
+				'OCA\\Integriq\\Appointment\\JccAppointmentProvider',
+				'OCA\\Integriq\\Appointment\\JccAppointmentProvider',
+				'OCA\\Integriq\\Appointment\\JccAppointmentProvider',
+				'OCA\\Integriq\\Appointment\\RestAppointmentProvider',
+				'OCA\\Integriq\\Appointment\\RestAppointmentProvider',
+			],
+			$this->requested
+		);
+	}//end testJccHasItsOwnProvider()
 
 	/**
 	 * Without integriq a booking answers the reason, a cancel answers false and a fetch answers an empty list.

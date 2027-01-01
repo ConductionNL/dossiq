@@ -100,10 +100,10 @@ abstract class RestAppointmentBackend implements AppointmentBackendInterface {
 	/**
 	 * The backend the seam calls: base address, auth headers and vendor name.
 	 *
-	 * @return array{apiUrl: string, headers: array<string, string>, vendor: string}
+	 * @return array{apiUrl: string, headers: array<string, string>, vendor: string, apiKey: string}
 	 */
 	private function target(): array {
-		return ['apiUrl' => $this->apiUrl, 'headers' => $this->authHeaders(), 'vendor' => $this->vendor()];
+		return ['apiUrl' => $this->apiUrl, 'headers' => $this->authHeaders(), 'vendor' => $this->vendor(), 'apiKey' => $this->apiKey];
 	}//end target()
 
 	/**

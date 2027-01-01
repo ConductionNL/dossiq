@@ -73,13 +73,13 @@ class JccBackend extends RestAppointmentBackend {
 	}//end getTimeslots()
 
 	/**
-	 * The JCC API takes a bearer key.
+	 * No headers: integriq's JCC provider turns the API key into the bearer header.
 	 *
 	 * @return array<string, string>
 	 */
 	#[Override]
 	protected function authHeaders(): array {
-		return ['Authorization' => 'Bearer ' . $this->apiKey];
+		return [];
 	}//end authHeaders()
 
 	/**
