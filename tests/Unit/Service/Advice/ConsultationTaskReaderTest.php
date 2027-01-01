@@ -117,11 +117,28 @@ class ConsultationTaskReaderTest extends TestCase {
 				'decisionRef'        => null,
 				'extensionRequestedAt' => null,
 				'extensionJustification' => null,
+				'advice'             => null,
+				'adviesDatum'        => null,
 				'extensionApproved'  => false,
 			],
 			actual: $row
 		);
 	}//end testATaskReadsAsTheConsultationRow()
+
+	/**
+	 * The advice and its date stored on the task read back as the row's advice fields.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredAdviceReadsBackOnTheRow(): void {
+		$row = $this->reader()->fromTask(
+			task: $this->task(state: 'completed', terminal: true, metadata: ['advice' => 'positive', 'adviesDatum' => '2026-12-31']),
+			caseId: 'case-1'
+		);
+
+		$this->assertSame(expected: 'positive', actual: $row['advice']);
+		$this->assertSame(expected: '2026-12-31', actual: $row['adviesDatum']);
+	}//end testTheStoredAdviceReadsBackOnTheRow()
 
 	/**
 	 * A requested extension on the task's metadata reads as the row's extension fields.
