@@ -911,6 +911,8 @@ class AcknowledgementDutyTest extends TestCase {
 	 * starts on arrival), and the statutory term the case-created listener binds.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#scenario-the-requester-is-told-when-the-clock-started
 	 */
 	public function testTheAcknowledgementNamesTheStartAndTheDueDate(): void {
 		$answers = [

@@ -486,10 +486,6 @@ const DataSubjectRequestTab = lazyComponent(
 	() => import('./views/cases/components/DataSubjectRequestTab.vue'),
 	'DataSubjectRequestTab',
 )
-const ProcessingRegisterView = lazyComponent(
-	() => import('./views/settings/ProcessingRegisterView.vue'),
-	'ProcessingRegisterView',
-)
 const PublicFederatedTransferPage = lazyComponent(
 	() => import('./views/public/PublicFederatedTransferPage.vue'),
 	'PublicFederatedTransferPage',
@@ -1566,11 +1562,6 @@ const registry = {
 		kind: 'page',
 		component: CaseTypeFlowView,
 		_note: 'The workflow canvas of one case type, opened from View as flow and Add a task on its Phases and tasks tab (case-type-page-follows-its-boards).',
-	},
-	ProcessingRegisterView: {
-		kind: 'page',
-		component: ProcessingRegisterView,
-		_note: "Named by src/manifest.d/38-processing-register.json. Board DqAdminAdvanced 'Verwerkingen (FG)' on its in-app page (admin-processing-register): three rows over OpenRegister's processing register, dossiq's case types and OpenRegister's subject access export.",
 	},
 	'kpi-target-gauge': {
 		// @custom-widget-ratchet exclude the library gauge reads only an aggregate of one schema and prints the value-to-target RATIO (89% for 80 against 90), while this KPI is computed server-side and must read as itself against its target
