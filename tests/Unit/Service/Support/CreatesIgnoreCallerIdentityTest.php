@@ -15,6 +15,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\AppointmentService;
+use OCA\Dossiq\Tests\Unit\Service\AppointmentBackend\AppointmentProviderDouble;
 use OCA\Dossiq\Service\BezwaarDecisionDelegationService;
 use OCA\Dossiq\Service\Objection\DecisionService;
 use OCA\Dossiq\Service\Objection\DecisionValidator;
@@ -290,17 +291,20 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 		$objects->method('saveObject')->willReturnCallback(
 			fn (array $object, mixed ...$rest): ObjectEntity => $this->store->saveObject($object, new ObjectSaveOptions(uuid: $rest[3] ?? null))
 		);
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($objects);
+		$apps->method('isInstalled')->willReturn(true);
 		$client = $this->createMock(IClient::class);
 		$client->method('post')->willThrowException(new \Exception('booking backend is offline'));
 		$clients = $this->createMock(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
+		$provider = new AppointmentProviderDouble(clientService: $clients, logger: new NullLogger());
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			fn (string $class): object|null => (str_ends_with($class, 'Appointment\\RestAppointmentProvider') ? $provider : $objects)
+		);
 
 		return new AppointmentService(
 			$this->settings,
 			$apps,
-			$clients,
 			$container,
 			new NullLogger(),
 			$this->createMock(OwningCaseResolver::class),

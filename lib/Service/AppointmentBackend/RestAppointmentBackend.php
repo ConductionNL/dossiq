@@ -3,8 +3,8 @@
 /**
  * Dossiq REST Appointment Backend.
  *
- * The calls the JCC and Qmatic backends share: one HTTP client per call,
- * each vendor's auth header, and the vendor-named error log on failure.
+ * The calls the JCC and Qmatic backends share: the vendor's base address and
+ * auth header, handed to the appointment seam. Integriq holds the HTTP client.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\AppointmentBackend
@@ -24,32 +24,24 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\AppointmentBackend;
 
-use OCP\Http\Client\IClientService;
-use Psr\Log\LoggerInterface;
 use Override;
 
 /**
- * An appointment backend that talks to a vendor REST API.
+ * An appointment backend that talks to a vendor REST API through the seam.
  *
  * Booking and cancelling are the same call for every vendor; only the auth
- * header and the name in the error log differ.
+ * header and the vendor name differ. Dossiq sends no request itself: the
+ * seam hands the call to integriq's REST appointment provider.
  *
- * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+ * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md
  */
 abstract class RestAppointmentBackend implements AppointmentBackendInterface {
 	/**
-	 * The HTTP client service.
+	 * The appointment seam.
 	 *
-	 * @var IClientService
+	 * @var IntegriqAppointmentSeam
 	 */
-	protected IClientService $clientService;
-
-	/**
-	 * The logger.
-	 *
-	 * @var LoggerInterface
-	 */
-	protected LoggerInterface $logger;
+	protected IntegriqAppointmentSeam $seam;
 
 	/**
 	 * The vendor API base URL.
@@ -72,25 +64,11 @@ abstract class RestAppointmentBackend implements AppointmentBackendInterface {
 	 *
 	 * @return array<string, mixed> Booking result from the vendor, or error payload.
 	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md
 	 */
 	#[Override]
 	public function bookAppointment(array $data): array {
-		try {
-			$client = $this->clientService->newClient();
-			$response = $client->post(
-				$this->apiUrl . '/appointments',
-				[
-					'json' => $data,
-					'headers' => $this->authHeaders(),
-				]
-			);
-
-			return json_decode($response->getBody(), true) ?? [];
-		} catch (\Exception $e) {
-			$this->logger->error($this->vendor() . ' booking error: ' . $e->getMessage());
-			return ['error' => $e->getMessage()];
-		}
+		return $this->seam->book(target: $this->target(), data: $data);
 	}//end bookAppointment()
 
 	/**
@@ -100,42 +78,33 @@ abstract class RestAppointmentBackend implements AppointmentBackendInterface {
 	 *
 	 * @return bool True on success, false on API error.
 	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md
 	 */
 	#[Override]
 	public function cancelAppointment(string $externalId): bool {
-		try {
-			$client = $this->clientService->newClient();
-			$client->delete(
-				$this->apiUrl . '/appointments/' . $externalId,
-				['headers' => $this->authHeaders()]
-			);
-			return true;
-		} catch (\Exception $e) {
-			$this->logger->error($this->vendor() . ' cancel error: ' . $e->getMessage());
-			return false;
-		}
+		return $this->seam->cancel(target: $this->target(), externalId: $externalId);
 	}//end cancelAppointment()
 
 	/**
-	 * GET a vendor URL and decode its JSON body.
+	 * Read a JSON document from the vendor API through the seam.
 	 *
-	 * @param string $url The full URL.
-	 * @param array<string, mixed> $options The request options, auth headers included.
+	 * @param string                $path  The path below the vendor base URL.
+	 * @param array<string, string> $query The query parameters.
 	 *
-	 * @return mixed The decoded body, or [] when it is not JSON or the call failed (logged).
+	 * @return mixed The decoded body, or [] when there is none.
 	 */
-	protected function getJson(string $url, array $options): mixed {
-		try {
-			$client = $this->clientService->newClient();
-			$response = $client->get($url, $options);
-
-			return json_decode($response->getBody(), true) ?? [];
-		} catch (\Exception $e) {
-			$this->logger->error($this->vendor() . ' API error: ' . $e->getMessage());
-			return [];
-		}
+	protected function getJson(string $path, array $query=[]): mixed {
+		return $this->seam->fetch(target: $this->target(), path: $path, query: $query);
 	}//end getJson()
+
+	/**
+	 * The backend the seam calls: base address, auth headers and vendor name.
+	 *
+	 * @return array{apiUrl: string, headers: array<string, string>, vendor: string}
+	 */
+	private function target(): array {
+		return ['apiUrl' => $this->apiUrl, 'headers' => $this->authHeaders(), 'vendor' => $this->vendor()];
+	}//end target()
 
 	/**
 	 * The vendor name the error log lines start with.

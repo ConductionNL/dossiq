@@ -25,11 +25,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\AppointmentBackend;
 use OCA\Dossiq\Service\AppointmentBackend\AppointmentBackendInterface;
 use OCA\Dossiq\Service\AppointmentBackend\JccBackend;
 use OCA\Dossiq\Service\AppointmentBackend\QmaticBackend;
+use OCA\Dossiq\Service\AppointmentBackend\IntegriqAppointmentSeam;
+use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -41,6 +44,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Dossiq\Service\AppointmentBackend\JccBackend::class)]
 #[CoversClass(\OCA\Dossiq\Service\AppointmentBackend\QmaticBackend::class)]
 #[CoversClass(\OCA\Dossiq\Service\AppointmentBackend\RestAppointmentBackend::class)]
+#[CoversClass(\OCA\Dossiq\Service\AppointmentBackend\IntegriqAppointmentSeam::class)]
 final class RestAppointmentBackendsTest extends TestCase {
 	/**
 	 * The HTTP calls made, in order, as [verb, url, options].
@@ -90,11 +94,17 @@ final class RestAppointmentBackendsTest extends TestCase {
 			}
 		);
 
+		$container = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willReturn(new AppointmentProviderDouble(clientService: $clientService, logger: $logger));
+		$apps = $this->createStub(IAppManager::class);
+		$apps->method('isInstalled')->willReturn(true);
+		$seam = new IntegriqAppointmentSeam(container: $container, appManager: $apps);
+
 		if ($kind === 'jcc') {
-			return new JccBackend(clientService: $clientService, logger: $logger, apiUrl: 'https://api', apiKey: 'k');
+			return new JccBackend(seam: $seam, apiUrl: 'https://api', apiKey: 'k');
 		}
 
-		return new QmaticBackend(clientService: $clientService, logger: $logger, apiUrl: 'https://api', apiKey: 'k');
+		return new QmaticBackend(seam: $seam, apiUrl: 'https://api', apiKey: 'k');
 	}//end backend()
 
 	/**

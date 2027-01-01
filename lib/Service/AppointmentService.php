@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\AppointmentServiceInterface;
 use OCA\Dossiq\Service\AppointmentBackend\AppointmentBackendInterface;
+use OCA\Dossiq\Service\AppointmentBackend\IntegriqAppointmentSeam;
 use OCA\Dossiq\Service\AppointmentBackend\JccBackend;
 use OCA\Dossiq\Service\AppointmentBackend\QmaticBackend;
 use OCA\Dossiq\Service\Support\OwningCaseResolver;
@@ -41,7 +42,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
-use OCP\Http\Client\IClientService;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -64,7 +64,6 @@ class AppointmentService implements AppointmentServiceInterface {
 	 *
 	 * @param SettingsService $settingsService The settings service.
 	 * @param IAppManager $appManager The Nextcloud app manager.
-	 * @param IClientService $clientService The HTTP client service.
 	 * @param ContainerInterface $container The DI container.
 	 * @param LoggerInterface $logger The logger.
 	 * @param OwningCaseResolver $owningCase Resolves an appointment's owning case.
@@ -72,7 +71,6 @@ class AppointmentService implements AppointmentServiceInterface {
 	public function __construct(
 		private SettingsService $settingsService,
 		private IAppManager $appManager,
-		private IClientService $clientService,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
 		private readonly OwningCaseResolver $owningCase,
@@ -368,19 +366,18 @@ class AppointmentService implements AppointmentServiceInterface {
 
 		$apiUrl = $this->settingsService->getConfigValue('appointment_backend_url');
 		$apiKey = $this->settingsService->getConfigValue('appointment_backend_api_key');
+		$seam = new IntegriqAppointmentSeam(container: $this->container, appManager: $this->appManager);
 
 		switch ($backendType) {
 			case 'jcc':
 				return new JccBackend(
-					clientService: $this->clientService,
-					logger: $this->logger,
+					seam: $seam,
 					apiUrl: $apiUrl,
 					apiKey: $apiKey
 				);
 			case 'qmatic':
 				return new QmaticBackend(
-					clientService: $this->clientService,
-					logger: $this->logger,
+					seam: $seam,
 					apiUrl: $apiUrl,
 					apiKey: $apiKey
 				);
