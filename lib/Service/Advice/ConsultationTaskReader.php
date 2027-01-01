@@ -43,7 +43,16 @@ class ConsultationTaskReader {
 	 *
 	 * @var list<string>
 	 */
-	private const METADATA_FIELDS = ['consultationNumber', 'adviceAuthority', 'advisoryBodyId', 'decisionRef'];
+	private const METADATA_FIELDS = [
+		'consultationNumber',
+		'adviceAuthority',
+		'advisoryBodyId',
+		'decisionRef',
+		'extensionRequestedAt',
+		'extensionJustification',
+		'advice',
+		'adviesDatum',
+	];
 
 	/**
 	 * Constructor.
@@ -166,6 +175,7 @@ class ConsultationTaskReader {
 			$row[$field] = $this->orNull(value: $metadata[$field] ?? null);
 		}
 
+		$row['extensionApproved'] = (($metadata['extensionApproved'] ?? false) === true);
 		if ($status === 'closed') {
 			$row['closedAt'] = $this->orNull(value: $metadata['processedAt'] ?? null);
 		}
@@ -187,7 +197,7 @@ class ConsultationTaskReader {
 			'id'                 => substr((string)($metadata['legacyRef'] ?? ''), strlen(self::LEGACY_PREFIX)),
 			'task'               => (string)$task['uuid'],
 			'parentCase'         => $of['caseId'],
-			'subject'            => (string)($task['title'] ?? ''),
+			...$this->texts(task: $task),
 			'mandatory'          => (($metadata['mandatory'] ?? false) === true),
 			'assignee'           => (string)($task['assignee'] ?? ''),
 			'latestResponseDate' => $this->orNull(value: $task['dueAt'] ?? null),
@@ -196,6 +206,20 @@ class ConsultationTaskReader {
 			'status'             => $of['status'],
 		];
 	}//end taskRow()
+
+	/**
+	 * The consultation's subject and its question, which a task keeps as its title and description.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return array{subject: string, questionFormulation: string}
+	 */
+	private function texts(array $task): array {
+		return [
+			'subject'             => (string)($task['title'] ?? ''),
+			'questionFormulation' => (string)($task['description'] ?? ''),
+		];
+	}//end texts()
 
 	/**
 	 * The consultation status a task stands for.

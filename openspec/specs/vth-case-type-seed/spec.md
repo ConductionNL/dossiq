@@ -43,12 +43,13 @@ The system SHALL provide seed data for supervision case types with inspection-sp
 **ZGW mapping**: ZaakType with StatusType[], RolType[]
 
 #### Scenario: Import Toezichtzaak Bouw case type
+@e2e exclude covered by tests/Unit/Settings/VthCaseTypeSeedContentTest.php::testToezichtzaakBouwCarriesItsSeedConfiguration (phpunit)
 
 - **WHEN** the Dossiq app is installed or upgraded
 - **THEN** the repair step SHALL import a case type "Toezichtzaak Bouw" with:
   - Status types: Gepland, Inspectie fase 1, Inspectie fase 2, Inspectie fase 3, Rapport, Opvolging, Afgehandeld
   - Role types: inspecteur, contactpersoon, opdrachtgever
-  - Document types: constateringsrapport, inspectionReport, foto's
+  - Document types: constateringsrapport, inspectierapport, foto's
   - Property definitions: bouwvergunningZaak (reference to permit case), inspectieFases (array: fundering/ruwbouw/oplevering), laatsteInspectieResultaat (enum: conform/niet_conform/deels_conform)
 
 #### Scenario: Import Toezichtzaak Milieu case type

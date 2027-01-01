@@ -41,8 +41,8 @@
  * cases before anything is written, refusing the write with 403
  * `cross_ref_refused` otherwise (portaliq change portal-create-cross-refs,
  * archived 2026-09-28; dossiq side archive/2026-10-07-portal-creates-with-cross-refs).
- * The inspector's write is an update, not a create: `submitChecklistRun` in
- * InspectorPortalContribution, on a run the inspector is already assigned.
+ * The inspector writes nothing through the flat writer: their inspection
+ * task's `completeChecklistTask` action completes it (InspectorPortalContribution).
  * The "Deferred creates" section of the move-portals design is history; see
  * the citizenContribution() docblock below for the current rules.
  *

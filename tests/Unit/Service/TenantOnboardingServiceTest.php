@@ -187,7 +187,7 @@ class TenantOnboardingServiceTest extends TestCase {
 
 		$billing = $this->createMock(\OCA\Dossiq\Service\TenantBillingService::class);
 		$billing->method('tierMonthlyPrice')->with('basic')->willReturn(49.0);
-		$billing->expects($this->once())->method('emitEvent')->with('tenant-1', 'user_activated', 1.0, 49.0, 'EUR');
+		$billing->expects($this->once())->method('emitEvent')->with('tenant-1', 'user_activated', ['quantity' => 1.0, 'unitPrice' => 49.0, 'currency' => 'EUR']);
 
 		$svc = new TenantOnboardingService(
 			appManager: $apps,

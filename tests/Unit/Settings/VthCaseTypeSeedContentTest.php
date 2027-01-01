@@ -109,6 +109,23 @@ class VthCaseTypeSeedContentTest extends TestCase {
 	}//end testSloopmeldingCarriesItsSeedConfiguration()
 
 	/**
+	 * Toezichtzaak Bouw.
+	 *
+	 * @return void
+	 */
+	public function testToezichtzaakBouwCarriesItsSeedConfiguration(): void {
+		$seed = $this->seed('Toezichtzaak Bouw');
+
+		self::assertSame(['Gepland', 'Inspectie fase 1', 'Inspectie fase 2', 'Inspectie fase 3', 'Rapport', 'Opvolging', 'Afgehandeld'], $seed['statuses']);
+		$this->assertHolds(['inspecteur', 'contactpersoon', 'opdrachtgever'], $seed['roles']);
+		$this->assertHolds(['constateringsrapport', 'inspectierapport', "foto's"], $seed['documents']);
+		self::assertNotContains('inspectieapport', $seed['documents']);
+		self::assertArrayHasKey('bouwvergunningZaak', $seed['properties']);
+		self::assertSame('json', $seed['properties']['inspectieFases']['propertyType']);
+		self::assertSame(['conform', 'niet_conform', 'deels_conform'], $seed['properties']['laatsteInspectieResultaat']['enumValues']);
+	}//end testToezichtzaakBouwCarriesItsSeedConfiguration()
+
+	/**
 	 * Toezichtzaak Milieu.
 	 *
 	 * @return void
