@@ -30,6 +30,7 @@ use OCA\Dossiq\Kernel\Contracts\TenantAuditLogServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantAuthenticationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantContextInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantServiceInterface;
+use OCA\Dossiq\Service\Tenant\MandateAsk;
 use OCA\Dossiq\Service\Tenant\TenantMandateGate;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Middleware;
@@ -76,12 +77,7 @@ class MandateValidationMiddleware extends Middleware {
 		private readonly TenantAuditLogServiceInterface $auditTrail,
 		?TenantMandateGate $gate = null,
 	) {
-		$this->gate = ($gate ?? new TenantMandateGate(
-			context: $context,
-			authService: $authService,
-			tenantService: $tenantService,
-			auditTrail: $auditTrail
-		));
+		$this->gate = ($gate ?? new TenantMandateGate(context: $context, authService: $authService, tenantService: $tenantService, auditTrail: $auditTrail));
 	}//end __construct()
 
 	/**
@@ -105,10 +101,12 @@ class MandateValidationMiddleware extends Middleware {
 		}
 
 		$this->gate->enforce(
-			userId: $user->getUID(),
-			verb: $this->request->getMethod(),
-			path: $this->request->getRequestUri(),
-			controllerClass: get_class($controller)
+			ask: new MandateAsk(
+				userId: $user->getUID(),
+				verb: $this->request->getMethod(),
+				path: $this->request->getRequestUri(),
+				controllerClass: get_class($controller)
+			)
 		);
 	}//end beforeController()
 
