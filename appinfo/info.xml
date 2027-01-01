@@ -962,6 +962,15 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Dossiq\Repair\CarryRenamedSettingKeys</step>
             <step>OCA\Dossiq\Repair\RewriteRenamedLayoutIds</step>
             <!--
+                Seven schema config keys were renamed to English with their
+                slugs (RenameDutchSchemaSlugs). Settings a package stored before
+                that, such as the bezwaar-beroep link_marker_rules and
+                link_cascades, are pointed at the new keys, and only then are the
+                old keys removed (dossiq#10994). In BOTH blocks; a fresh install
+                has nothing to rewrite and a second run changes nothing.
+            -->
+            <step>OCA\Dossiq\Repair\RenameDutchConfigKeyReferences</step>
+            <!--
                 The penalty payouts dossiq kept move to the finance app, linked
                 to their case (case-money-is-configuration, REQ-DQM-004). Rows
                 stay readable; a second run raises nothing new.
@@ -1256,6 +1265,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <!-- The daily advice bottleneck timer (dossiq#5293): a fresh install
                  needs its first timer too. In BOTH blocks. -->
             <step>OCA\Dossiq\Repair\ArmAdviceBottleneckTimer</step>
+            <!-- Stored references to renamed schema config keys (dossiq#10994). In BOTH blocks. -->
+            <step>OCA\Dossiq\Repair\RenameDutchConfigKeyReferences</step>
         </install>
     </repair-steps>
 
