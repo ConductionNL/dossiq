@@ -28,7 +28,9 @@ describe('overdue tasks', () => {
 		}
 		expect(isOverdue(task)).toBe(false)
 		expect(getOverdueText(task)).toBeNull()
-		expect(isOverdue({ ...task, status: 'active', completedDate: null })).toBe(true)
+		expect(isOverdue({ ...task, status: 'active', completedDate: null })).toBe(
+			true,
+		)
 	})
 
 	it.each(['terminated', 'disabled'])('does not mark a %s task overdue although its due date is past', (status) => {
@@ -48,10 +50,30 @@ describe('overdue tasks', () => {
 
 	it('sorts overdue tasks by priority, then most overdue first', () => {
 		const tasks = [
-			{ title: 'Review documenten', status: 'active', priority: 'high', dueDate: '2026-02-20' },
-			{ title: 'Verzamel informatie', status: 'active', priority: 'normal', dueDate: '2026-02-23' },
-			{ title: 'Controleer bijlagen', status: 'active', priority: 'urgent', dueDate: '2026-02-24' },
-			{ title: 'Review nota', status: 'active', priority: 'high', dueDate: '2026-02-22' },
+			{
+				title: 'Review documenten',
+				status: 'active',
+				priority: 'high',
+				dueDate: '2026-02-20',
+			},
+			{
+				title: 'Verzamel informatie',
+				status: 'active',
+				priority: 'normal',
+				dueDate: '2026-02-23',
+			},
+			{
+				title: 'Controleer bijlagen',
+				status: 'active',
+				priority: 'urgent',
+				dueDate: '2026-02-24',
+			},
+			{
+				title: 'Review nota',
+				status: 'active',
+				priority: 'high',
+				dueDate: '2026-02-22',
+			},
 		]
 		expect(tasks.every(isOverdue)).toBe(true)
 		expect(sortTasks(tasks).map((task) => task.title)).toEqual([

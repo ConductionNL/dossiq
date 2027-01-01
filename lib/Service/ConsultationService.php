@@ -447,19 +447,32 @@ class ConsultationService implements ConsultationServiceInterface {
 			rowId: (string)$consultationId,
 			update: ['status' => 'withdrawn']
 		) === true;
-		if ($cancelled === false) {
-			return $this->records->repository->deleteConsultation(consultationId: $consultationId);
+		if ($cancelled === true) {
+			return $this->deleteRowOfCancelledTask(consultationId: $consultationId);
 		}
 
+		// Its task was cancelled when it was withdrawn, and the engine refuses a second cancel; there is no row.
+		return $this->records->isWithdrawnTaskOnly(consultationId: $consultationId) === true
+			|| $this->records->repository->deleteConsultation(consultationId: $consultationId);
+	}//end deleteConsultation()
+
+	/**
+	 * Delete the row of a consultation whose task was just cancelled, if it has one.
+	 *
+	 * @param string $consultationId The consultation UUID
+	 *
+	 * @return bool Always true: a task-only consultation has no row, and the cancelled task is the whole delete.
+	 */
+	private function deleteRowOfCancelledTask(string $consultationId): bool {
 		try {
 			$this->records->repository->deleteConsultation(consultationId: $consultationId);
 		} catch (\Throwable) {
-			// A task-only consultation has no row; the cancelled task is the whole delete.
+			// A task-only consultation has no row.
 			return true;
 		}
 
 		return true;
-	}//end deleteConsultation()
+	}//end deleteRowOfCancelledTask()
 
 	/**
 	 * Get overdue consultations (past deadline with open/in_behandeling status).
@@ -577,23 +590,14 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 */
 	public function requestExtension(string $consultationId, string $justification): array {
-		$objectService = $this->requireObjectService();
-
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('consultation_schema');
-
 		$updateData = [
 			'extensionRequestedAt' => $this->dates->nowAsMoment(),
 			'extensionJustification' => $justification,
 			'extensionApproved' => false,
 		];
+		$this->recordExtension(consultationId: (string)$consultationId, updateData: $updateData);
 
-		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
-
-		$this->logger->info(
-			'Extension requested for consultation ' . $consultationId,
-			['app' => AppIdentity::APP_ID],
-		);
+		$this->logger->info('Extension requested for consultation ' . $consultationId, ['app' => AppIdentity::APP_ID]);
 
 		return [
 			'id' => $consultationId,
@@ -601,6 +605,32 @@ class ConsultationService implements ConsultationServiceInterface {
 			'extensionJustification' => $justification,
 		];
 	}//end requestExtension()
+
+	/**
+	 * Record an extension request on the row, when there is one, and on the task.
+	 *
+	 * @param string               $consultationId The consultation UUID.
+	 * @param array<string, mixed> $updateData     The extension keys.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the consultation has no row and its task did not record the request.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function recordExtension(string $consultationId, array $updateData): void {
+		$recorded = $this->records->taskStore?->consultationFollower()->requestExtension(rowId: $consultationId, request: $updateData);
+		// Under the task store a consultation opened there has no row; its task alone records the request.
+		if ($this->records->keepsRow(consultationId: $consultationId) === true) {
+			$target = [$this->settingsService->getConfigValue('register'), $this->settingsService->getConfigValue('consultation_schema')];
+			$this->patchObjectAsArrayUnscoped(objectService: $this->requireObjectService(), target: $target, id: $consultationId, changes: $updateData);
+			return;
+		}
+
+		if ($recorded !== true) {
+			throw new RuntimeException('The extension request could not be recorded on the consultation\'s task');
+		}
+	}//end recordExtension()
 
 	/**
 	 * Approve a deadline extension and update the deadline.

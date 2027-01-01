@@ -12,7 +12,7 @@
  *
  * With `advice_store` set to `schema` it does nothing: a task written then
  * would not follow the row's later transitions. An unset setting reads as
- * `schema` (design decision 7), so only an instance set to `task` moves its rows.
+ * `task` (design decision 7), so an upgraded instance moves its rows once.
  *
  * @category Repair
  * @package  OCA\Dossiq\Repair

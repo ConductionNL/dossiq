@@ -2007,11 +2007,6 @@
             "%n lieta",
             "%n lietas"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n kategorijas %s pieauga vairāk nekā par pusi",
-            "%n kategorija %s pieauga vairāk nekā par pusi",
-            "%n kategorijas %s pieauga vairāk nekā par pusi"
-        ],
         "_%n day late_::_%n days late_": [
             "Kavēts %n dienas",
             "Kavēts %n dienu",

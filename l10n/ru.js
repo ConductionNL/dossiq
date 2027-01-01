@@ -1996,7 +1996,6 @@ OC.L10N.register(
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": ["%n дело, день %1$s из %2$s","%n дела, самое долгое на дне %1$s из %2$s","%n дел, самое долгое на дне %1$s из %2$s"],
         "_%n case, day %s_::_%n cases, the longest at day %s_": ["%n дело, день %s","%n дела, самое долгое на дне %s","%n дел, самое долгое на дне %s"],
         "_%n case_::_%n cases_": ["%n дело","%n дела","%n дел"],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": ["%n категория выросла более чем наполовину за %s","%n категории выросли более чем наполовину за %s","%n категорий выросли более чем наполовину за %s"],
         "_%n day late_::_%n days late_": ["%n день просрочки","%n дня просрочки","%n дней просрочки"],
         "_%n day left_::_%n days left_": ["Остался %n день","Осталось %n дня","Осталось %n дней"],
         "_%n day remaining_::_%n days remaining_": ["Остался %n день","Осталось %n дня","Осталось %n дней"],

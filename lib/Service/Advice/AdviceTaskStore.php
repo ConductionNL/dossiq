@@ -148,18 +148,18 @@ class AdviceTaskStore {
 	/**
 	 * Which store advice requests are written to: `schema` or `task`.
 	 *
-	 * Only an explicit `task` selects the task store. An unset or empty setting
-	 * reads as `schema` until a consultation keeps its question, extension and
-	 * response on its task (dossiq#10899); any other value keeps the schemas
-	 * too, so a typo keeps the store every reader still reads.
+	 * An unset or empty setting reads as `task`, the default since
+	 * advice-onto-task design decision 7 flipped it. An explicit `schema` keeps
+	 * the schemas, and so does any other value: a typo keeps the store every
+	 * reader still reads.
 	 *
 	 * @return string The store.
 	 *
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advice-request-runs-as-an-openregister-task-req-adv-task-01
 	 */
 	public function store(): string {
-		$value = strtolower(trim($this->settings->getConfigValue(self::SETTING, self::STORE_SCHEMA)));
-		if ($value === self::STORE_TASK) {
+		$value = strtolower(trim($this->settings->getConfigValue(self::SETTING, self::STORE_TASK)));
+		if ($value === self::STORE_TASK || $value === '') {
 			return self::STORE_TASK;
 		}
 
@@ -273,6 +273,27 @@ class AdviceTaskStore {
 
 		return $follower->follow(rowId: $rowId, transition: ['update' => $update, 'row' => $row]);
 	}//end followAdviceRequest()
+
+	/**
+	 * The advice request with this id, read from its task, or null when the schemas answer.
+	 *
+	 * Null under `schema`, and when no task carries the request's key or the
+	 * engine cannot be asked, so the caller reads the row instead
+	 * (advice-onto-task 4.10a).
+	 *
+	 * @param string $adviceId The advice request id.
+	 *
+	 * @return array<string, mixed>|null The request row, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function adviceRequest(string $adviceId): ?array {
+		if ($this->writesTasks() === false) {
+			return null;
+		}
+
+		return (new AdviceTaskLookup(tasks: $this->tasks))->find(adviceId: $adviceId);
+	}//end adviceRequest()
 
 	/**
 	 * The follower that ends a consultation's task as its row ends (advice-onto-task 4.3).

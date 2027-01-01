@@ -33,7 +33,10 @@ const OUTSIDE_KEY = /^[A-Z][A-Z0-9_]*-[1-9][0-9]*$/
  * @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-is-found-by-its-outside-key
  */
 export function outsideKeyOf(term) {
-	const key = String(term ?? '').trim().replace(/^#/, '').toUpperCase()
+	const key = String(term ?? '')
+		.trim()
+		.replace(/^#/, '')
+		.toUpperCase()
 	return OUTSIDE_KEY.test(key) ? key : ''
 }
 
@@ -74,8 +77,12 @@ export async function caseOutsideKeySearch(term, roots) {
  */
 async function casesLinkedTo(key) {
 	try {
-		const { data } = await axios.get(generateUrl('/apps/integriq/api/contracts/by-key/{key}', { key }))
-		return Array.isArray(data?.results) ? data.results.filter((id) => typeof id === 'string' && id !== '') : []
+		const { data } = await axios.get(
+			generateUrl('/apps/integriq/api/contracts/by-key/{key}', { key }),
+		)
+		return Array.isArray(data?.results)
+			? data.results.filter((id) => typeof id === 'string' && id !== '')
+			: []
 	} catch {
 		return []
 	}

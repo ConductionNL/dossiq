@@ -43,9 +43,7 @@ class AdviceTransitionWriterDeviationTest extends TestCase {
 	public function testADeviationIsRecordedOnTheRequest(): void {
 		$trail = $this->createMock(RecordEntryTrail::class);
 		$trail->expects($this->once())->method('record')->with(
-			'reg',
-			'advice-schema',
-			'req-1',
+			['register' => 'reg', 'schema' => 'advice-schema', 'objectUuid' => 'req-1'],
 			'council-deviation-recorded',
 			['decision' => 'rejected', 'motivatie' => 'The advice misses the Woo ground.'],
 			StatutoryEntryTags::TAG_BAC_REFERRAL

@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\CaseDocuments\DocumentDefaults;
 use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
+use OCA\Dossiq\Service\CaseDocuments\ExecutableDropRefusal;
 use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
 use OCA\Dossiq\Service\CaseDocuments\CaseFileCollector;
 use OCA\Dossiq\Service\Email\CompoundFileStreams;
@@ -297,6 +298,7 @@ class DisclosureGatherAddTest extends TestCase {
 			defaults: new DocumentDefaults(store: $store, caseTypes: $caseTypes, userSession: $session),
 			settingsService: $this->settings,
 			logger: $this->createMock(LoggerInterface::class),
+			refusal: $this->createMock(ExecutableDropRefusal::class),
 		);
 
 		$userFolder = $this->createMock(Folder::class);
