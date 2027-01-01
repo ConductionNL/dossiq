@@ -30,6 +30,7 @@ use OCA\Dossiq\Kernel\Contracts\TenantAuditLogServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantAuthenticationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantContextInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantServiceInterface;
+use OCA\Dossiq\Service\Tenant\TenantMandateGate;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Middleware;
 use OCP\IRequest;
@@ -49,40 +50,11 @@ use Override;
  */
 class MandateValidationMiddleware extends Middleware {
 	/**
-	 * Mapping of HTTP verb → matrix action key.
+	 * The mandate decision the request and a batch entry share.
 	 *
-	 * @var array<string, string>
+	 * @var TenantMandateGate
 	 */
-	private const VERB_ACTION_MAP = [
-		'POST' => 'create',
-		'PUT' => 'edit',
-		'PATCH' => 'edit',
-		'DELETE' => 'delete',
-	];
-
-	/**
-	 * URL substrings that map to a status_update action.
-	 *
-	 * @var array<int, string>
-	 */
-	private const STATUS_PATH_HINTS = ['/transition', '/status'];
-
-	/**
-	 * Controllers on which an organisation that is not active is not refused.
-	 *
-	 * The list `TenantMiddleware` had, less the deleted tenant controller:
-	 * settings and the dashboard stay
-	 * reachable, and health and metrics are served by the OpenRegister AppHost
-	 * engine (ADR-040), whose dispatched controller is the generic class.
-	 *
-	 * @var array<int, string>
-	 */
-	private const LIFECYCLE_EXEMPT_CONTROLLERS = [
-		'OCA\Dossiq\Controller\SettingsController',
-		'OCA\Dossiq\Controller\DashboardController',
-		'OCA\OpenRegister\AppHost\Controller\GenericHealthController',
-		'OCA\OpenRegister\AppHost\Controller\GenericMetricsController',
-	];
+	private readonly TenantMandateGate $gate;
 
 	/**
 	 * Constructor.
@@ -93,6 +65,7 @@ class MandateValidationMiddleware extends Middleware {
 	 * @param TenantAuthenticationServiceInterface $authService Auth service.
 	 * @param TenantServiceInterface $tenantService Platform admin check.
 	 * @param TenantAuditLogServiceInterface $auditTrail Writes each decision to the tenant's audit trail.
+	 * @param TenantMandateGate|null $gate The decision, built from the services above when not given.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -101,7 +74,14 @@ class MandateValidationMiddleware extends Middleware {
 		private readonly TenantAuthenticationServiceInterface $authService,
 		private readonly TenantServiceInterface $tenantService,
 		private readonly TenantAuditLogServiceInterface $auditTrail,
+		?TenantMandateGate $gate = null,
 	) {
+		$this->gate = ($gate ?? new TenantMandateGate(
+			context: $context,
+			authService: $authService,
+			tenantService: $tenantService,
+			auditTrail: $auditTrail
+		));
 	}//end __construct()
 
 	/**
@@ -120,31 +100,16 @@ class MandateValidationMiddleware extends Middleware {
 	#[Override]
 	public function beforeController($controller, $methodName): void {
 		$user = $this->userSession->getUser();
-		if ($user === null || $this->context->isBound() === false) {
+		if ($user === null) {
 			return;
 		}
 
-		$userId = $user->getUID();
-		$this->refuseAnOrganisationThatIsNotActive(controller: $controller, userId: $userId);
-
-		$verb = strtoupper($this->request->getMethod());
-		$action = $this->resolveAction(verb: $verb, path: $this->request->getRequestUri());
-		if ($action === null) {
-			return;
-		}
-		$tenantId = $this->context->getTenantId();
-
-		$asked = ['tenantId' => $tenantId, 'userId' => $userId, 'action' => $action];
-		$decision = $this->authService->validateMandateMatrix(...$asked);
-
-		$this->logDecision(asked: $asked, decision: $decision);
-
-		if ($decision['allowed'] === false) {
-			throw new MandateDeniedException(
-				(string)$decision['reason'],
-				403
-			);
-		}
+		$this->gate->enforce(
+			userId: $user->getUID(),
+			verb: $this->request->getMethod(),
+			path: $this->request->getRequestUri(),
+			controllerClass: get_class($controller)
+		);
 	}//end beforeController()
 
 	/**
@@ -213,49 +178,6 @@ class MandateValidationMiddleware extends Middleware {
 	}//end refusedResponse()
 
 	/**
-	 * Refuse a request whose organisation is not `active` (REQ-TAO-003).
-	 *
-	 * For a signed-in user who is not a platform admin, on a controller outside
-	 * the exempt list. The status is the stored Organisation's. An empty status
-	 * reads as `active`, as OpenRegister's own serialisation reads it and as
-	 * `TenantMiddleware` read it.
-	 *
-	 * @param object $controller The dispatched controller.
-	 * @param string $userId     The signed-in uid.
-	 *
-	 * @return void
-	 *
-	 * @throws MandateDeniedException When the organisation is not active.
-	 */
-	private function refuseAnOrganisationThatIsNotActive(object $controller, string $userId): void {
-		if (in_array(get_class($controller), self::LIFECYCLE_EXEMPT_CONTROLLERS, true) === true) {
-			return;
-		}
-
-		if ($this->tenantService->isPlatformAdmin($userId) === true) {
-			return;
-		}
-
-		$status = $this->context->getStatus();
-		if ($status === '' || $status === 'active') {
-			return;
-		}
-
-		// On the tenant's audit trail, not only in the log: a refused request
-		// is a decision, the same as a mandate decision.
-		$this->auditTrail->emit(
-			[
-				'action' => 'organisation.refused.'.$status,
-				'actor' => $userId,
-				'resource' => $this->request->getRequestUri(),
-				'tenantId' => $this->context->getTenantId(),
-			]
-		);
-
-		throw (new MandateDeniedException(message: 'Organisation is '.$status, code: 403))->withLifecycleStatus(status: $status);
-	}//end refuseAnOrganisationThatIsNotActive()
-
-	/**
 	 * Resolve the matrix action key for the request.
 	 *
 	 * @param string $verb HTTP verb.
@@ -266,43 +188,6 @@ class MandateValidationMiddleware extends Middleware {
 	 * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-06-mandate-validation/tasks.md
 	 */
 	public function resolveAction(string $verb, string $path): ?string {
-		foreach (self::STATUS_PATH_HINTS as $hint) {
-			if (str_contains($path, $hint) === true) {
-				return 'status_update';
-			}
-		}
-
-		return (self::VERB_ACTION_MAP[$verb] ?? null);
+		return $this->gate->resolveAction(verb: $verb, path: $path);
 	}//end resolveAction()
-
-	/**
-	 * Audit-log a mandate decision (allow + deny).
-	 *
-	 * The decision becomes a row on OpenRegister's audit trail of the tenant's
-	 * anchor (REQ-TOO-006), written by `TenantAuditTrailService`, which writes
-	 * no row and logs an error when the tenant has no anchor, and mirrors
-	 * every entry to the log as a `Dossiq AUDIT` line for the SIEM stream.
-	 *
-	 * @param array{tenantId:string,userId:string,action:string} $asked Tenant UUID, NC user ID and action.
-	 * @param array{allowed:bool,reason:string} $decision Decision.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
-	 */
-	private function logDecision(array $asked, array $decision): void {
-		$outcome = 'denied';
-		if ($decision['allowed'] === true) {
-			$outcome = 'allowed';
-		}
-
-		$this->auditTrail->emit(
-			[
-				'action' => 'mandate.'.$asked['action'].'.'.$outcome,
-				'actor' => $asked['userId'],
-				'resource' => $this->request->getRequestUri().' ('.(string)$decision['reason'].')',
-				'tenantId' => $asked['tenantId'],
-			]
-		);
-	}//end logDecision()
 }//end class
