@@ -196,6 +196,7 @@ deadline.
 - THEN the list MUST re-sort by case start date, most recent first
 
 #### Scenario: The queue fails and the list says it orders by deadline
+@e2e exclude covered by tests/vitest/workQueueFallbackManifest.spec.js ('falls back to the page\'s own list ordered by deadline', 'says in one line that the order is by deadline, in English and Dutch') (vitest); the fallback itself is nextcloud-vue CnIndexPage's sort source
 
 - GIVEN `GET /api/work-queue` fails
 - WHEN Jan views My Work sorted by Urgency
