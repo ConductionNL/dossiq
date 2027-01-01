@@ -268,6 +268,7 @@ A term instance written while nobody is signed in (an install, an example set, a
 The case `deadline` calculation SHALL be declared a fallback, so a deadline its statutory term keeps is not reported as a calculation that failed to materialise.
 
 #### Scenario: rematerialising a case with a term
+@e2e exclude covered in part by tests/Unit/Settings/CaseDeadlineCalculationIsAFallbackTest.php::testTheDeadlineCalculationIsAMaterialisedFallback (phpunit): the case's deadline calculation is declared as a materialised fallback over a date-add expression, which is what lets a deadline already on the case win over startDate plus the term; the rematerialisation itself, and the case counting as touched, are OpenRegister's and are not run here
 - **GIVEN** a case whose statutory term ends 29 okt while startDate plus the term gives 29 jun
 - **WHEN** the case calculations are rematerialised
 - **THEN** the case keeps 29 okt and counts as touched
@@ -504,12 +505,16 @@ NOT be a candidate.
 
 #### Scenario: A regular DSO application runs the eight-week term
 
+@e2e exclude covered in part by tests/Unit/Service/Dso/DsoProcedureChoosesTermTest.php::testRegularIntakeRunsTheEightWeekTermAndExtendedTheSixMonthTerm (phpunit): the intake gives a regular application the procedure type `reguliere` and an extended one `uitgebreide`, and each is chosen by exactly one shipped definition of 56 or 182 calendar days; the end date (28 April 2027), the absent `:dso` timer and the term card's condition are the engine's and the page's, not asserted here
+
 - **GIVEN** the `vth` package with an 8-week definition and a 6-month definition with `whenCase.procedureType` `uitgebreide`
 - **WHEN** a DSO intake creates a case with `procedureType` `reguliere`, submitted 2 March 2027
 - **THEN** the case SHALL have one statutory term instance ending 28 April 2027 (the term counts from the day after receipt)
 - **AND** no timer with subject `<case>:dso` SHALL exist
 
 #### Scenario: An extended DSO application runs the six-month term
+
+@e2e exclude covered in part by tests/Unit/Service/Dso/DsoProcedureChoosesTermTest.php::testRegularIntakeRunsTheEightWeekTermAndExtendedTheSixMonthTerm (phpunit): the intake gives a regular application the procedure type `reguliere` and an extended one `uitgebreide`, and each is chosen by exactly one shipped definition of 56 or 182 calendar days; the end date (28 April 2027), the absent `:dso` timer and the term card's condition are the engine's and the page's, not asserted here
 
 - **GIVEN** the same package
 - **WHEN** a DSO intake creates a case with `procedureType` `uitgebreide`

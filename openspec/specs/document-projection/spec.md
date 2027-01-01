@@ -154,6 +154,7 @@ When OpenRegister answers a folder lookup with a lock, dossiq SHALL ask again af
 - **THEN** the lookup waits, finds the folder the other request made, and answers 200
 
 #### Scenario: A folder that stays locked
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/CaseFolderLockTest.php::testALockThatStaysIsReportedNotRetriedForever + ::testTheLinkedDocumentsEndpointAnswers503OnALockThatStays (phpunit): three asks, then a busy folder, answered 503
 
 - **GIVEN** a case folder that stays locked for every ask
 - **WHEN** the linked documents are asked for
