@@ -115,6 +115,7 @@ The method MUST return the list of unresolved variable names so the frontend can
 
 
 #### Scenario: Template update creates new version, old version retained
+@e2e exclude covered by tests/Unit/Service/EmailTemplateServiceCoverageTest.php::testUpdateKeepsTheOldVersionAndSavesTheNextOne (phpunit)
 
 - **GIVEN** template `Ontvangstbevestiging` at `version: 1`
 - **WHEN** an admin updates the body via `updateTemplate()`
