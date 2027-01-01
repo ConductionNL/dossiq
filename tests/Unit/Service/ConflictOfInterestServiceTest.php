@@ -76,6 +76,28 @@ class ConflictOfInterestServiceTest extends TestCase {
 	}//end testNoConflictWithoutApplicantIdentity()
 
 	/**
+	 * A case whose initiator is not a natural person has no applicant BSN: no conflict, and the case worker is never looked up.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/authz-bypass-fixes/spec.md#scenario-a-case-with-no-natural-person-applicant-has-no-conflict
+	 */
+	public function testACaseWithAnOrganisationAsInitiatorHasNoConflictAndLooksUpNobody(): void {
+		$resolver = $this->createMock(type: MedewerkerIdentityResolverInterface::class);
+		$resolver->expects(self::never())->method(constraint: 'bsnFor');
+
+		$svc = new ConflictOfInterestService(
+			logger: $this->createMock(type: LoggerInterface::class),
+			relationReader: null,
+			identityResolver: $resolver,
+		);
+
+		$r = $svc->checkConflict(userId: 'alice', caseId: 'Z/2026/2', caseProperties: ['initiatorType' => 'organisation']);
+
+		self::assertSame(expected: ['conflict' => false], actual: $r);
+	}//end testACaseWithAnOrganisationAsInitiatorHasNoConflictAndLooksUpNobody()
+
+	/**
 	 * A genuine conflict is DETECTED — the worker is the applicant.
 	 *
 	 * @return void
