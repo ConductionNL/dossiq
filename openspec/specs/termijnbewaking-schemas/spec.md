@@ -22,6 +22,8 @@ The system SHALL declare six OpenRegister schemas — `TermijnDefinitie`, `Termi
 
 #### Scenario: Relations between schemas are declared
 
+@e2e exclude covered in part by tests/Unit/Settings/TermSchemaRelationsDeclaredTest.php::testEachTermSchemaNamesTheRecordItHangsFrom (phpunit): in the merged register the term instance names its definition, and the events, the notice of default, the calculation and the payout each name the record they hang from, under the English schema names; that each link is one-to-one or one-to-many is not declared in the schema and is not asserted
+
 - **GIVEN** the schemas are registered
 - **WHEN** the relations are inspected
 - **THEN** `TermijnInstance` SHALL relate to one `TermijnDefinitie`, to many `TermijnGebeurtenis`, and to many `Ingebrekestelling`
