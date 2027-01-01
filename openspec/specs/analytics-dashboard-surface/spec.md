@@ -53,3 +53,5 @@ dashboard is the dashboard-in-dashboard antipattern and SHALL NOT ship.
 
 - **GIVEN** any `type: "dashboard"` page in the manifest
 - **THEN** its `config.layout` contains more than one entry, or its single entry does not span the full 12x12 grid
+- **UNLESS** the single entry is a widget of a library type (`work-queue`, as `PersonalQueue`'s `personal-queue`) on a page whose only job is that widget: the rule forbids a bespoke dashboard inside a dashboard page, not a library widget that is the page
+- **AND** `tests/vitest/specsMatchPages.spec.js` checks the rule against `src/manifest.json`

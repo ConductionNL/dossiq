@@ -1996,7 +1996,6 @@ OC.L10N.register(
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": ["%n mál, dagur %1$s af %2$s","%n mál, það lengsta á degi %1$s af %2$s"],
         "_%n case, day %s_::_%n cases, the longest at day %s_": ["%n mál, dagur %s","%n mál, það lengsta á degi %s"],
         "_%n case_::_%n cases_": ["%n mál","%n mál"],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": ["%n flokkur jókst um meira en helming á %s","%n flokkar jukust um meira en helming á %s"],
         "_%n day late_::_%n days late_": ["%n degi of seint","%n dögum of seint"],
         "_%n day left_::_%n days left_": ["%n dagur eftir","%n dagar eftir"],
         "_%n day remaining_::_%n days remaining_": ["%n dagur eftir","%n dagar eftir"],

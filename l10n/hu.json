@@ -170,10 +170,6 @@
             "%n ügy, %s. nap",
             "%n ügy, a leghosszabb a(z) %s. napon"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n kategória több mint felével nőtt ebben: %s",
-            "%n kategória több mint felével nőtt ebben: %s"
-        ],
         "_%n day late_::_%n days late_": [
             "%n nap késés",
             "%n nap késés"

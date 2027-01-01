@@ -129,10 +129,7 @@ class ConsultationTaskFollower {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function requestExtension(string $rowId, array $request): bool {
-		$taskId = '';
-		if ($this->store->writesTasks() === true) {
-			$taskId = $this->tasks->keyedTaskId(key: 'dossiq:consultation/' . trim($rowId));
-		}
+		$taskId = $this->keyedTask(rowId: $rowId);
 
 		return $taskId !== '' && $this->tasks->editMetadata(task: new TaskActorRef(uuid: $taskId, actor: $this->actor()), metadata: $request);
 	}//end requestExtension()

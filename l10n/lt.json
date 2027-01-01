@@ -181,11 +181,6 @@
             "%n bylos, ilgiausia ties %s diena",
             "%n bylų, ilgiausia ties %s diena"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n kategorija %s išaugo daugiau nei perpus",
-            "%n kategorijos %s išaugo daugiau nei perpus",
-            "%n kategorijų %s išaugo daugiau nei perpus"
-        ],
         "_%n day late_::_%n days late_": [
             "Vėluoja %n dieną",
             "Vėluoja %n dienas",
