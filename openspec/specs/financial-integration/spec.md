@@ -35,6 +35,7 @@ MUST be configurable via the dossiq admin settings UI.
 - **THEN** the system SHALL raise an error and SHALL NOT emit a payment signal
 
 #### Scenario: Payment confirmation callback updates status and notifies burger
+@e2e exclude covered in part by tests/Unit/Service/Money/PayoutServiceTest.php::testHandleCallbackUpdatesUitbetaling and ::testHandleCallbackRejectsUnknownReferentie, and tests/Unit/Service/Money/SignedPayoutCallbackTest.php::testABodySignedInEitherHeaderIsSigned (phpunit): the payout is found by its reference, its status, actual payment date and bank reference are updated, an unknown reference is refused and the HMAC signature is checked; the burger notification is not in the code and stays with ConductionNL/dossiq#10353
 
 - **GIVEN** the ERP sends a payment-confirmation callback via openconnector
 - **WHEN** the signed callback arrives with `{referentie, status: betaald, werkelijkeBetaaldatum, betalingsreferentie}` and the configured `dwangsom_callback_secret` matches the request's HMAC-SHA256 signature
