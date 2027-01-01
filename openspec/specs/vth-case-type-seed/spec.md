@@ -68,6 +68,7 @@ The system SHALL provide seed data for enforcement case types with LHS-specific 
 **ZGW mapping**: ZaakType with StatusType[], EigenschapType[]
 
 #### Scenario: Import Handhavingszaak case type
+@e2e exclude covered by tests/Unit/Settings/VthCaseTypeSeedContentTest.php::testHandhavingszaakCarriesItsSeedConfiguration (phpunit): interventie, dwangsomBedrag, dwangsomMaximaal and begunstigingstermijn ship under their English names intervention, penaltyPaymentAmount, penaltyPaymentMaximum and compliancePeriod
 
 - **WHEN** the Dossiq app is installed or upgraded
 - **THEN** the repair step SHALL import a case type "Handhavingszaak" with:
