@@ -355,6 +355,7 @@ The system MUST support formal WOO decision recording with per-document disposit
 - **AND** only approved decisions can advance the case to "Publicatie"
 
 #### Scenario: Decision notification to verzoeker
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentDeliveryTest.php::testItSendsTheDecisionNoticeForTheStoredCase and tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testEachStageNoticeIsStoredWithItsOwnResult (phpunit: the beschikking notice goes to the requester sender at the decision moment, and every notice is stored on the case with its own result)
 - **GIVEN** an approved WOO decision
 - **WHEN** the case worker sends the decision
 - **THEN** the beschikking MUST be sent to the verzoeker via their preferred channel (email, post, or Mijn Overheid Berichtenbox)
