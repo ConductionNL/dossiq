@@ -81,6 +81,13 @@
             "decimals": 1,
             "unit": "h"
           }
+        ],
+        "formats": [
+          "pdf",
+          "xlsx",
+          "ods",
+          "csv",
+          "html"
         ]
       }
     ]
