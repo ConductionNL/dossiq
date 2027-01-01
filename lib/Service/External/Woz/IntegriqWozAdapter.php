@@ -143,6 +143,10 @@ class IntegriqWozAdapter implements WozAdapterInterface {
 			return self::error(reason: $record);
 		}
 
+		if ($record === []) {
+			return new WozLookupResult(lookupStatus: 'NOT_FOUND', wozObject: [], dormant: false);
+		}
+
 		return new WozLookupResult(lookupStatus: 'FOUND', wozObject: $this->mapper->map($record), dormant: false, extras: ['tier' => 'integriq']);
 	}//end lookupByWozObjectNummer()
 

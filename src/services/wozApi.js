@@ -2,10 +2,9 @@
  * WOZ (Waardering Onroerende Zaken) value lookup shim.
  *
  * Thin fetch wrapper over dossiq's own `woz#*` routes
- * (`/api/external/woz/{value,value/{wozobjectnummer}}`), backed by the
- * authoritative Kadaster Haal Centraal WOZ Bevragen API adapter
- * (`WozApiAdapter`) — dormant by default until `integration.woz.mode` is
- * configured. Mirrors `bagApi.js` exactly.
+ * (`/api/external/woz/{value,value/{wozobjectnummer}}`), which read WOZ
+ * Bevragen through integriq's WOZ property source (`IntegriqWozAdapter`),
+ * dormant by default until `integration.woz.mode` is configured. Mirrors `bagApi.js` exactly.
  *
  * Deliberately NOT wired to the public WOZ-waardeloket (wozwaardeloket.nl)
  * — it has no programmatic API (web-only individual-consultation viewer) —

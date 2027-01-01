@@ -140,4 +140,16 @@ class IntegriqWozAdapterTest extends TestCase {
 		$this->assertSame(expected: 'LOOKUP_ERROR', actual: $down->lookupStatus);
 		$this->assertSame(expected: IntegriqRecordSource::REASON_UNREACHABLE, actual: $down->extras['reason']);
 	}//end testAnObjectIsReadThroughIntegriq()
+
+	/**
+	 * An empty record is NOT_FOUND, not a FOUND with an empty WOZ object.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyRecordIsNotFound(): void {
+		$result = $this->adapter(search: [], record: [])->lookupByWozObjectNummer(wozobjectnummer: '0363');
+
+		$this->assertSame(expected: 'NOT_FOUND', actual: $result->lookupStatus);
+		$this->assertSame(expected: [], actual: $result->wozObject);
+	}//end testAnEmptyRecordIsNotFound()
 }//end class

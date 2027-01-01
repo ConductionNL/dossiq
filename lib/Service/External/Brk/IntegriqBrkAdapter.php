@@ -179,6 +179,10 @@ class IntegriqBrkAdapter implements BrkAdapterInterface {
 			return self::error(reason: $record);
 		}
 
+		if ($record === []) {
+			return new BrkLookupResult(lookupStatus: 'NOT_FOUND', parcel: [], dormant: false);
+		}
+
 		return new BrkLookupResult(
 			lookupStatus: 'FOUND',
 			parcel: $this->mapper->map($record),

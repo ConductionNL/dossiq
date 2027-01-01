@@ -2,9 +2,9 @@
  * BRK (Basisregistratie Kadaster) parcel lookup shim.
  *
  * Thin fetch wrapper over dossiq's own `brk#*` routes
- * (`/api/external/brk/{parcel,parcel/{id}}`), backed by the authoritative
- * Kadaster Haal Centraal BRK Bevragen API v2 adapter (`BrkApiAdapter`) —
- * dormant by default until `integration.brk.mode` is configured. Mirrors
+ * (`/api/external/brk/{parcel,parcel/{id}}`), which read the Kadaster
+ * through integriq's BRK property source (`IntegriqBrkAdapter`), dormant by
+ * default until `integration.brk.mode` is configured. Mirrors
  * `bagApi.js` exactly.
  *
  * No UI component consumes this yet — mirrors the BAG/BRP/KvK precedent

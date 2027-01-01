@@ -121,6 +121,24 @@ class IntegriqBrkAdapterTest extends TestCase {
 	}//end testAVolgnummerNarrowsTheMatches()
 
 	/**
+	 * A volgnummer no record carries is NOT_FOUND; an empty volgnummer narrows nothing.
+	 *
+	 * @return void
+	 */
+	public function testAVolgnummerWithoutAMatchIsNotFoundAndAnEmptyOneIsIgnored(): void {
+		$records = [self::record(id: 'p1', volgnummer: 'A1'), self::record(id: 'p2')];
+
+		$none = $this->adapter(search: $records, record: [])
+			->lookupByKadastraleAanduiding(municipalityCode: 'ASD04', section: 'K', perceelnummer: '1234', sequenceNumber: 'A9');
+		$all  = $this->adapter(search: $records, record: [])
+			->lookupByKadastraleAanduiding(municipalityCode: 'ASD04', section: 'K', perceelnummer: '1234', sequenceNumber: '');
+
+		$this->assertSame(expected: 'NOT_FOUND', actual: $none->lookupStatus);
+		$this->assertSame(expected: 'FOUND', actual: $all->lookupStatus);
+		$this->assertSame(expected: 2, actual: $all->extras['count']);
+	}//end testAVolgnummerWithoutAMatchIsNotFoundAndAnEmptyOneIsIgnored()
+
+	/**
 	 * No records is NOT_FOUND; an unanswered search is LOOKUP_ERROR with integriq's reason.
 	 *
 	 * @return void
@@ -190,4 +208,16 @@ class IntegriqBrkAdapterTest extends TestCase {
 		$this->assertSame(expected: 'LOOKUP_ERROR', actual: $down->lookupStatus);
 		$this->assertSame(expected: IntegriqRecordSource::REASON_UNREACHABLE, actual: $down->extras['reason']);
 	}//end testAnObjectReadCanBeRefusedOrUnanswered()
+
+	/**
+	 * An empty record is NOT_FOUND, not a FOUND with an empty parcel.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyRecordIsNotFound(): void {
+		$result = $this->adapter(search: [], record: [])->lookupObject(id: 'p9');
+
+		$this->assertSame(expected: 'NOT_FOUND', actual: $result->lookupStatus);
+		$this->assertSame(expected: [], actual: $result->parcel);
+	}//end testAnEmptyRecordIsNotFound()
 }//end class
