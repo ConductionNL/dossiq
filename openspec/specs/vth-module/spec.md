@@ -365,6 +365,7 @@ The system MUST provide pre-configured case type templates for common VTH proces
 **Feature tier**: V1
 
 #### Scenario: Omgevingsvergunning template
+@e2e exclude partly covered by tests/Unit/Service/CaseDefinition/VthCaseTypeTemplatesTest.php::testTheOmgevingsvergunningTemplateShipsWhatTheSpecLists (phpunit: the shipped case type has the 8-week deadline and the listed statuses, document types, properties and roles). Not covered: the import itself. The shipped package also has a Bekendmaking status and further parts the scenario does not list.
 
 - **GIVEN** the beheerder wants to set up VTH case types
 - **WHEN** importing the "Omgevingsvergunning Bouwactiviteit" template
@@ -385,6 +386,7 @@ The system MUST provide pre-configured case type templates for common VTH proces
   - Role types: inspecteur, contactpersoon, opdrachtgever
 
 #### Scenario: Handhavingszaak template
+@e2e exclude partly covered by tests/Unit/Service/CaseDefinition/VthCaseTypeTemplatesTest.php::testTheHandhavingszaakTemplateShipsItsStatusesAndDocuments (phpunit: the shipped case type has the seven listed statuses, the four listed document types and the overtredingstype, ernst and gedrag properties). Not covered: the import itself, and the dwangsombedrag and begunstigingstermijn properties, which ship as penaltyPaymentAmount and compliancePeriod.
 
 - **GIVEN** the beheerder imports the "Handhavingszaak" template
 - **THEN** the system MUST create:
