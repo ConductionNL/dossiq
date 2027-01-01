@@ -77,7 +77,12 @@ class MandateValidationMiddleware extends Middleware {
 		private readonly TenantAuditLogServiceInterface $auditTrail,
 		?TenantMandateGate $gate = null,
 	) {
-		$this->gate = ($gate ?? new TenantMandateGate(context: $context, authService: $authService, tenantService: $tenantService, auditTrail: $auditTrail));
+		$this->gate = ($gate ?? new TenantMandateGate(
+			context: $context,
+			authService: $authService,
+			tenantService: $tenantService,
+			auditTrail: $auditTrail
+		));
 	}//end __construct()
 
 	/**
