@@ -278,6 +278,7 @@ accept a waived hearing as a valid completion of the Hoorzitting step.
   result
 
 #### Scenario: Hearing waiver is accepted as valid workflow completion
+@e2e exclude covered by tests/Unit/Service/Session/SessionRecordBuilderTest.php::testAWaivedRecordLetsTheCaseSkipTheHearing (phpunit)
 
 - **GIVEN** a bezwaar case in status `Hoorzitting plannen`
 - **WHEN** the behandelaar creates a `hearingSession` record with

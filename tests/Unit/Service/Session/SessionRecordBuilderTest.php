@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Session;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard;
 use OCA\Dossiq\Service\Session\SessionDefinition;
 use OCA\Dossiq\Service\Session\SessionRecordBuilder;
 use OCA\Dossiq\Service\Session\SessionWrite;
@@ -105,6 +106,22 @@ class SessionRecordBuilderTest extends TestCase {
 		self::assertSame(['ignored'], $record['invitees']);
 		self::assertSame('case-1', $record['case']);
 	}//end testAWaivedRecordIsHeldTodayWithItsReason()
+
+	/**
+	 * A waived hearing record is accepted as the completed hearing: the skip guard lets the case move on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bezwaar-beroep-workflow/spec.md#scenario-hearing-waiver-is-accepted-as-valid-workflow-completion
+	 */
+	public function testAWaivedRecordLetsTheCaseSkipTheHearing(): void {
+		$record = (new SessionRecordBuilder())->waivedRecord(write: $this->write(), reason: 'Both parties agree');
+
+		$result = (new HoorzittingAfzienGuard())->check($record, 'hoorzitting_overslaan', 'alice');
+
+		self::assertTrue($result->isAllowed());
+		self::assertSame('Both parties agree', $record['waiverReason']);
+	}//end testAWaivedRecordLetsTheCaseSkipTheHearing()
 
 	/**
 	 * The waiver reason is trimmed.
