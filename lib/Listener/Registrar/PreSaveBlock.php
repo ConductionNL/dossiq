@@ -59,7 +59,6 @@ use OCA\Dossiq\Listener\CaseTypePortalWithdrawalListener;
 use OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener;
 use OCA\Dossiq\Listener\CaseTypeValidityGuard;
 use OCA\Dossiq\Listener\CaseTypeValidityWindowListener;
-use OCA\Dossiq\Listener\ChecklistRunImmutabilityListener;
 use OCA\Dossiq\Listener\DisclosureDeliveredSetGuard;
 use OCA\Dossiq\Listener\EmailTemplateVersionListener;
 use OCA\Dossiq\Listener\FrozenRecordListener;
@@ -157,7 +156,6 @@ class PreSaveBlock {
 		[CaseCreationActivityStampListener::class, self::C, PrioritisedSubscription::CASE],
 		[FrozenRecordListener::class, self::U, null],
 		[BewijsstukImmutabilityListener::class, self::U, null],
-		[ChecklistRunImmutabilityListener::class, self::U, null],
 		[DisclosureDeliveredSetGuard::class, self::U, null],
 		[CaseTypeParentCycleListener::class, self::CU, null],
 		[StatusTypeUniqueNameListener::class, self::CU, null],

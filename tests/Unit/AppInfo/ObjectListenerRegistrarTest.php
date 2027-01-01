@@ -5,9 +5,9 @@
  *
  * A guard that is defined but never registered looks exactly like a guard that
  * passes: no listener runs, no error is raised, and every delete succeeds.
- * `ChecklistRunImmutabilityListener` sat unreferenced by any registrar for
- * months for precisely that reason, so the registration is pinned here rather
- * than assumed.
+ * The inspection checklist run guard once sat unreferenced by any registrar
+ * for months for precisely that reason, so the registration is pinned here
+ * rather than assumed.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\AppInfo

@@ -1,11 +1,11 @@
 <?php
 
 /**
- * Golden record of how two listeners read the object an event carries.
+ * Golden record of how a listener reads the object an event carries.
  *
- * `RoleMutationListener` and `ChecklistRunImmutabilityListener` each read the
- * event's object as an array: as it is, or what it serialises to, or what its
- * `toArray()` gives. This records, per event shape, what each one reads.
+ * `RoleMutationListener` reads the event's object as an array: as it is, or
+ * what it serialises to, or what its `toArray()` gives. This records, per
+ * event shape, what it reads.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Listener
@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\ChecklistRunImmutabilityListener;
 use OCA\Dossiq\Listener\RoleMutationListener;
 use OCA\Dossiq\Service\RoleResolverService;
 use OCA\Dossiq\Service\SettingsService;
@@ -127,10 +126,9 @@ class ExtractionArrayable {
 }//end class
 
 /**
- * Golden test for the two listeners' object extraction.
+ * Golden test for the role listener's object extraction.
  */
 #[CoversClass(\OCA\Dossiq\Listener\RoleMutationListener::class)]
-#[CoversClass(\OCA\Dossiq\Listener\ChecklistRunImmutabilityListener::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\SerialisedObject::class)]
 class ListenerObjectExtractionGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
@@ -155,14 +153,8 @@ class ListenerObjectExtractionGoldenTest extends TestCase {
 
 		$role = new ReflectionMethod(RoleMutationListener::class, 'extractObject');
 		$role->setAccessible(true);
-		$checklist = new ReflectionMethod(ChecklistRunImmutabilityListener::class, 'extractObject');
-		$checklist->setAccessible(true);
 		$roleListener = new RoleMutationListener(
 			$this->createMock(RoleResolverService::class),
-			$this->createMock(SettingsService::class),
-			$this->createMock(LoggerInterface::class),
-		);
-		$checklistListener = new ChecklistRunImmutabilityListener(
 			$this->createMock(SettingsService::class),
 			$this->createMock(LoggerInterface::class),
 		);
@@ -171,8 +163,6 @@ class ListenerObjectExtractionGoldenTest extends TestCase {
 		foreach ($shapes as $name => $event) {
 			$record[$name] = [
 				'role' => $role->invoke($roleListener, $event),
-				'checklist new' => $checklist->invoke($checklistListener, $event, 'getNewObject'),
-				'checklist old' => $checklist->invoke($checklistListener, $event, 'getOldObject'),
 			];
 		}
 

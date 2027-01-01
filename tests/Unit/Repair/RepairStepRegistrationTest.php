@@ -123,9 +123,6 @@ class RepairStepRegistrationTest extends TestCase {
 		'BackfillCaseStatusStage' => 'fills statusStage on existing cases; a fresh install has none',
 		'BackfillCaseTypeIdentifier' => 'fills caseTypeIdentifier on existing cases; a fresh install has none',
 		'BackfillCaseLastActivity' => 'dates the last activity of existing cases; a fresh install has none',
-		'CarryInspectionRunsOntoTasks' => 'carries existing inspection reports, runs and results onto tasks; a fresh install has none',
-		'FoldInspectionChecklistTemplates' => 'folds existing inspectionChecklistForm and inspectionChecklist rows into the one template schema; a fresh install has none',
-		'RepointFieldInspectionTemplates' => 'points existing planned field inspections at their folded template; a fresh install has none',
 		// INHERITED from the family-plan lane, which shipped this step with no
 		// entry on either side. Named here rather than left red: it rewrites
 		// the goal and trajectory text of EXISTING gezinsplan rows, and a

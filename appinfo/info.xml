@@ -802,25 +802,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  existed gets the Nextcloud uid its participant names, once, so
                  the person it binds reads the case. -->
             <step>OCA\Dossiq\Repair\BackfillRoleHolderUid</step>
-            <!-- inspection-checklists-onto-task 4.1: every inspectionChecklistForm and
-                 inspectionChecklist (with its checklistItem rows) becomes one
-                 inspectionChecklistTemplate carrying legacyRef. Skips what is
-                 folded; never folds a checklist half. Post-migration only: a
-                 fresh install has no older checklists. -->
-            <step>OCA\Dossiq\Repair\FoldInspectionChecklistTemplates</step>
-            <!-- inspection-checklists-onto-task 4.2: every inspectionReport,
-                 inspectionChecklistRun and inspectionResult becomes one
-                 inspection task (OpenRegister's import path), keyed on
-                 metadata.legacyRef. After the fold, so runs find their
-                 template. Post-migration only: a fresh install has no runs. -->
-            <step>OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks</step>
-            <!-- inspection-checklists-onto-task 4.2b: every fieldInspection whose
-                 checklistTemplateRef names an older checklist is pointed at the
-                 template the fold made from it, so the offline leaf (which now
-                 reads inspectionChecklistTemplate) finds it. After the fold;
-                 skips what already names a template. Post-migration only: a
-                 fresh install has no planned inspections. -->
-            <step>OCA\Dossiq\Repair\RepointFieldInspectionTemplates</step>
             <!--
                 LAST, AND A REPORT RATHER THAN AN ACTION. See the identical
                 entry in the <install> block below for why it cannot adopt.
