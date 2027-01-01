@@ -11,7 +11,7 @@
  * SAFE TO RUN TWICE. A key that is not there is skipped.
  *
  * IT NEVER THROWS. A repair step that throws aborts the upgrade. A failure is
- * logged and the value stays.
+ * reported in the upgrade output and the value stays.
  *
  * @category Repair
  * @package  OCA\Dossiq\Repair
@@ -38,7 +38,6 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
-use Psr\Log\LoggerInterface;
 use Throwable;
 use Override;
 
@@ -64,13 +63,9 @@ class RemoveRetiredIntegrationKeys implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig      $appConfig The app config.
-	 * @param LoggerInterface $logger    The logger.
+	 * @param IAppConfig $appConfig The app config.
 	 */
-	public function __construct(
-		private readonly IAppConfig $appConfig,
-		private readonly LoggerInterface $logger,
-	) {
+	public function __construct(private readonly IAppConfig $appConfig) {
 	}//end __construct()
 
 	/**
@@ -96,25 +91,31 @@ class RemoveRetiredIntegrationKeys implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		$removed = 0;
-		foreach (self::KEYS as $key) {
-			try {
-				if ($this->appConfig->hasKey(AppIdentity::APP_ID, $key) === false) {
-					continue;
-				}
-
-				$this->appConfig->deleteKey(AppIdentity::APP_ID, $key);
-				$removed++;
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Dossiq: could not remove the retired setting {key}',
-					['key' => $key, 'error' => $e->getMessage()]
-				);
-			}
-		}//end foreach
-
+		$removed = count(array_filter(array_map(fn (string $key): bool => $this->remove(key: $key, output: $output), self::KEYS)));
 		if ($removed > 0) {
 			$output->info('Removed '.$removed.' retired BRK and WOZ setting(s).');
 		}
 	}//end run()
+
+	/**
+	 * Delete one key when it is stored; a failure is reported and the value stays.
+	 *
+	 * @param string  $key    The key.
+	 * @param IOutput $output The upgrade output.
+	 *
+	 * @return bool True when the key was deleted.
+	 */
+	private function remove(string $key, IOutput $output): bool {
+		try {
+			if ($this->appConfig->hasKey(AppIdentity::APP_ID, $key) === false) {
+				return false;
+			}
+
+			$this->appConfig->deleteKey(AppIdentity::APP_ID, $key);
+			return true;
+		} catch (Throwable $e) {
+			$output->warning('Could not remove the retired setting '.$key.': '.$e->getMessage());
+			return false;
+		}
+	}//end remove()
 }//end class

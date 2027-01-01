@@ -17,7 +17,6 @@ use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\Dossiq\Repair\RemoveRetiredIntegrationKeys::class)]
 final class RemoveRetiredIntegrationKeysTest extends TestCase {
@@ -32,12 +31,11 @@ final class RemoveRetiredIntegrationKeysTest extends TestCase {
 	/**
 	 * The step over an in-memory app config.
 	 *
-	 * @param LoggerInterface|null $logger The logger, or a mock.
-	 * @param bool                 $fails  True when deleting a key throws.
+	 * @param bool $fails True when deleting a key throws.
 	 *
 	 * @return RemoveRetiredIntegrationKeys
 	 */
-	private function step(?LoggerInterface $logger=null, bool $fails=false): RemoveRetiredIntegrationKeys {
+	private function step(bool $fails=false): RemoveRetiredIntegrationKeys {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('hasKey')->willReturnCallback(fn (string $app, string $key): bool => array_key_exists($key, $this->stored));
 		$config->method('deleteKey')->willReturnCallback(
@@ -50,7 +48,7 @@ final class RemoveRetiredIntegrationKeysTest extends TestCase {
 			}
 		);
 
-		return new RemoveRetiredIntegrationKeys(appConfig: $config, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
+		return new RemoveRetiredIntegrationKeys(appConfig: $config);
 	}//end step()
 
 	/**
@@ -80,16 +78,16 @@ final class RemoveRetiredIntegrationKeysTest extends TestCase {
 	}//end testTheRetiredKeysAreDeletedAndTheModesStay()
 
 	/**
-	 * A key that cannot be deleted is logged, the step does not throw, and the value stays.
+	 * A key that cannot be deleted is reported, the step does not throw, and the value stays.
 	 *
 	 * @return void
 	 */
 	public function testAFailureIsLoggedAndNeverThrown(): void {
 		$this->stored = ['integration.brk.apiKey' => 'secret'];
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('warning')->with($this->stringContains('retired setting'));
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning')->with($this->stringContains('retired setting'));
 
-		$this->step(logger: $logger, fails: true)->run($this->createMock(IOutput::class));
+		$this->step(fails: true)->run($output);
 
 		self::assertSame(['integration.brk.apiKey' => 'secret'], $this->stored);
 	}//end testAFailureIsLoggedAndNeverThrown()
