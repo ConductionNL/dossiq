@@ -347,6 +347,7 @@ document, one party and one role, carrying the case, so a single equality
 filter is the whole question and the role is the direction.
 
 #### Scenario: A citizen who received a decision sees it on their contact page
+@e2e exclude covered in part by tests/vitest/contactDocuments.spec.js (vitest): the contact and organisation pages declare a documents list scoped to the contact alone through the dispatch join, every row carries its direction (sent by or sent to this contact) and a row opens the case it is on; the dispatch rows themselves being written for a letter's recipient and an objection's sender is data behaviour and is not run here
 
 - **GIVEN** a contact who is the recipient of one outgoing decision letter
 - **AND** the sender of one incoming objection
@@ -355,6 +356,7 @@ filter is the whole question and the role is the direction.
 - **AND** each row SHALL name its direction and open the case it belongs to
 
 #### Scenario: A document on nobody's behalf does not appear
+@e2e exclude covered in part by tests/vitest/contactDocuments.spec.js ('scopes the list to this contact alone') (vitest): the list reads dispatch rows filtered on the contact, so a document with no sender or recipient has no row to list; that no such row is ever written, and the case still showing in the cases panel, are not run here
 
 - **GIVEN** a document on a case with neither a sender nor a recipient set
 - **WHEN** a handler opens the requester of that case
@@ -389,6 +391,7 @@ failed SHALL draw an error with a retry, and SHALL NOT render as empty,
 because nothing to show and nothing reachable look identical otherwise.
 
 #### Scenario: A failed listing is not an empty one
+@e2e exclude covered in part by tests/vitest/contactDocuments.spec.js ('says something in words when there is nothing') (vitest): the widget declares its own error sentence beside its empty sentence; that the library draws the error and a retry and never the empty state on a failed read is the library's behaviour and is not run here
 
 - **GIVEN** the objects endpoint answers with an error
 - **WHEN** the documents panel renders
