@@ -17,8 +17,8 @@
  * Consolidation is explicitly deferred there, so merging them would contradict
  * the spec rather than tidy it.
  *
- * Answer conventions are those of the shipped `inspectionChecklistTemplate` /
- * `inspectionChecklistRun` schemas, read the same way by
+ * Answer conventions are those of the shipped `inspectionChecklistTemplate`
+ * schema and the inspection task's answers, read the same way by
  * `Support\ChecklistPayloadReader`, so the two never disagree about which
  * answer is a failure:
  *   - `responseType: ja_nee_nvt` → `nvt` is not-applicable, `nee` is

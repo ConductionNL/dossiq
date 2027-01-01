@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 
-use OCA\Dossiq\Service\Inspection\InspectionRunCarryOver;
 use OCA\Dossiq\Service\Inspection\InspectionRunService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
@@ -22,9 +21,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Inspection\InspectionRunService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Inspection\InspectionRunCarryOver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionAnswers::class)]
-#[UsesClass(\OCA\Dossiq\Service\Inspection\OfflineChecklistResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\ChecklistService::class)]
 class InspectionRunShapeTest extends TestCase {
 
@@ -93,13 +90,4 @@ class InspectionRunShapeTest extends TestCase {
 		$this->assertSame([0, [], null, [], null], [$open['failedItems'], $open['items'], $open['location'], $open['photos'], $open['templateVersion']]);
 		$this->assertSame(['', '', '', ''], [$open['id'], $open['case'], $open['checklist'], $open['state']]);
 	}//end testAnOpenOrCarriedOverTaskFallsBackToTheAssigneeAndTheEarliestKnownMoment()
-
-	public function testACarriedOverObjectIsReferencedBySchemaAndId(): void {
-		$carryOver = new InspectionRunCarryOver();
-
-		$this->assertSame('inspectie/s-1', $carryOver->legacyRef('inspectie', ['@self' => ['id' => 's-1'], 'id' => 'other']));
-		$this->assertSame('inspectie/o-1', $carryOver->legacyRef('inspectie', ['@self' => ['id' => ''], 'id' => 'o-1']));
-		$this->assertSame('inspectie/u-1', $carryOver->legacyRef('inspectie', ['@self' => 'x', 'uuid' => 'u-1']));
-		$this->assertSame('inspectie/', $carryOver->legacyRef('inspectie', []));
-	}//end testACarriedOverObjectIsReferencedBySchemaAndId()
 }//end class

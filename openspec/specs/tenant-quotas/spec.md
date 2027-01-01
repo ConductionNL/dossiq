@@ -85,6 +85,8 @@ The user limit SHALL be OpenRegister's organisation `userQuota` and the storage 
 
 #### Scenario: The user limit set on the organisation refuses the next user
 
+@e2e exclude covered in part by tests/Unit/Service/QuotaGateUserLimitTest.php::testTheSixthUserIsRefusedNamingFiveUsers, ::testANewTenantUserConsumesTheActiveUsersQuota and ::testTheFifthUserFitsAndAWarningQuotaNeverRefuses (phpunit): with 5 of 5 users counted and the quota blocking, the gate refuses the next tenant user with "5 users" in its message, and the fifth user still fits; the create route that asks the gate is not run here
+
 - **GIVEN** an organisation whose `userQuota` is 5, with an `active_users` quota enforced as `block` and 5 users counted
 - **WHEN** an administrator adds a sixth user to the tenant
 - **THEN** the create SHALL be refused naming "5 users", the number the quota card shows

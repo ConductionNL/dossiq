@@ -95,11 +95,8 @@ class SchemaSlugMap {
 		'usageRights' => 'usage_rights_schema',
 		'notificationChannel' => 'kanaal_schema',
 		'abonnement' => 'abonnement_schema',
-		'inspectionChecklistForm' => 'inspection_checklist_form_schema',
-		'inspectionReport' => 'inspection_report_schema',
 		'inspection' => 'inspection_schema',
 		'inspectionChecklistTemplate' => 'inspection_checklist_template_schema',
-		'inspectionChecklistRun' => 'inspection_checklist_run_schema',
 		'enforcementAction' => 'enforcement_action_schema',
 		'adviceRequestRecord' => 'advice_request_record_schema',
 		'mapLayer' => 'map_layer_schema',
@@ -238,6 +235,8 @@ class SchemaSlugMap {
 		// The recall of a Woo review: the stopping rule and its samples (woo-review-recall-and-stopping).
 		'stoppingRule' => 'stopping_rule_schema',
 		'recallSample' => 'recall_sample_schema',
+		// The parties of each collected mail (mail-parties-in-register).
+		'mailParty' => 'mail_party_schema',
 		// What a Woo delivery sent out, frozen with its publication (woo-delivered-set-is-a-record).
 		'wooDeliveredSet' => 'woo_delivered_set_schema',
 		// The records a tender is worked with (tenders-run-on-the-tender-case-type).

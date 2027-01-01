@@ -182,6 +182,7 @@ performed.
 - **AND** the applicant identity MUST be sourced from the case object
 
 #### Scenario: A case with no natural-person applicant has no conflict
+@e2e exclude covered by tests/Unit/Service/ConflictOfInterestServiceTest.php::testACaseWithAnOrganisationAsInitiatorHasNoConflictAndLooksUpNobody (phpunit): a case whose initiator is an organisation, so carrying no applicant BSN, answers exactly `conflict = false` and the case worker's identity is never looked up
 
 
 - **GIVEN** a case whose `initiatorType` is not `person`

@@ -59,8 +59,6 @@ class VthSchemaTest extends TestCase {
 		$schemas = $this->registerData['components']['schemas'];
 
 		$vthSchemas = [
-			'inspectionChecklistForm',
-			'inspectionReport',
 			'enforcementAction',
 			'adviceRequestRecord',
 		];

@@ -1007,7 +1007,12 @@ class PortalContributionProviderTest extends TestCase {
 		$collections = array_column($contribution['collections'], 'id');
 		$actions = array_column($contribution['actions'], 'id');
 
-		$this->assertNotSame([], $contribution['pages']);
+		// The inspector has no record pages since the run schemas retired: their
+		// inspections are portal tasks, listed by portaliq's own task list.
+		if ($audience !== 'inspector') {
+			$this->assertNotSame([], $contribution['pages']);
+		}
+
 		foreach ($contribution['pages'] as $page) {
 			$this->assertNotSame('', $page['group']);
 			$this->assertNotSame('', $page['label']);
@@ -1207,28 +1212,18 @@ class PortalContributionProviderTest extends TestCase {
 	public function testInspectorContributionShape(): void {
 		$contribution = $this->provider->getContribution(['audience' => 'inspector']);
 		$this->assertIsArray($contribution);
-		$ids = array_column($contribution['collections'], 'id');
-		$this->assertSame(['inspectieRapporten', 'checklistRuns'], $ids);
-		foreach ($contribution['collections'] as $collection) {
-			$this->assertSame('assignedInspectorRef', $collection['scopeField']);
-		}
-		// The run submit ships as an UPDATE on a run the inspector already
-		// holds, which is what removes the write-IDOR rather than guarding it:
-		// the client sends no `case` and no `template` at all, and the status
-		// is the server's.
+		// The report and run collections and the run submit went with the
+		// run schemas (inspection-checklists-onto-task 5): an inspector works
+		// only through their portal tasks.
+		$this->assertSame([], $contribution['collections']);
 		$actions = $contribution['actions'];
-		$this->assertSame(expected: ['submitChecklistRun', 'completeChecklistTask'], actual: array_column($actions, 'id'));
-		$this->assertSame('update', $actions[0]['type']);
-		$this->assertSame('assignedInspectorRef', $actions[0]['scopeField']);
-		$this->assertNotContains('case', $actions[0]['fields']);
-		$this->assertNotContains('template', $actions[0]['fields']);
-		$this->assertSame(['status' => 'submitted'], $actions[0]['set']);
+		$this->assertSame(expected: ['completeChecklistTask'], actual: array_column($actions, 'id'));
 
 		// The external inspection task's own action (inspection-checklists-onto-task
 		// 4.3): an endpoint action portaliq opens from the task's completeVia,
 		// with the task uuid preset under taskField. No flat-writer vocabulary,
 		// and nothing the client could use to name a case or a party.
-		$complete = $actions[1];
+		$complete = $actions[0];
 		$this->assertSame(expected: '/index.php/apps/dossiq/api/portal/inspectie/checklist', actual: $complete['endpoint']);
 		$this->assertSame(expected: 'POST', actual: $complete['method']);
 		$this->assertSame(expected: 'taskId', actual: $complete['taskField']);

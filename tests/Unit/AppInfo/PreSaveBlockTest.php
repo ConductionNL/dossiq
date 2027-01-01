@@ -68,7 +68,7 @@ class PreSaveBlockTest extends TestCase {
 		'CaseTypeBoundFormsListener', 'CaseTypeIntakeListener', 'PagesSeenGuard', 'StoppingRuleGuard',
 		'RoleGenericRoleStampListener', 'RoleHolderUidStampListener', 'CaseRequesterProjectionListener',
 		'CaseReassignGuardListener', 'FrozenRecordListener', 'BewijsstukImmutabilityListener',
-		'ChecklistRunImmutabilityListener', 'DisclosureDeliveredSetGuard', 'CaseTypeParentCycleListener',
+		'DisclosureDeliveredSetGuard', 'CaseTypeParentCycleListener',
 		'StatusTypeUniqueNameListener', 'CaseTypeValidityWindowListener', 'CaseTypePortalWithdrawalListener',
 		'CaseTypePortalJointFilingListener', 'CaseTypeStatusActionKeysListener', 'CaseTypeDefaultGuard',
 		'MilestoneDependencyCycleListener', 'CasePortalThemeListener', 'CasePortalFactsListener',

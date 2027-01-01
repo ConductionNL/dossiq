@@ -9,8 +9,6 @@ import {
 	CnPageRenderer,
 	createLeanWebHistory,
 	defaultPageTypes,
-	fieldInspectionIntegration,
-	getSharedRegistry,
 	registerBuiltinDashboardWidgets,
 	registerIcons,
 	registerIntegration,
@@ -60,7 +58,6 @@ import { useObjectStore } from './store/modules/object.js'
 import { storesReady } from './store/store.js'
 import { withConfigLabels } from './utils/configLabels.js'
 import { withConfiguredLenses } from './utils/configLenses.js'
-import { DOSSIQ_FIELD_INSPECTION_CONFIG } from './utils/fieldInspectionConfig.js'
 import {
 	followManifestPages,
 	manifestRouteOptions,
@@ -154,39 +151,6 @@ function tryLoadTranslations() {
 		// no-op
 	}
 }
-
-// Surface the generic `field-inspection` OpenRegister integration leaf with
-// dossiq's own offline schema mapping. The leaf (a nc-vue builtin, registered
-// live by OpenRegister's `integration-global` bundle) owns the offline planning
-// list, checklist completion, mutation queue and reconnect-replay; dossiq only
-// supplies its `offlineConfig` so the generic core points at dossiq's schemas.
-//
-// OpenRegister's global init script runs on every page BEFORE this bundle, so
-// its `registerBuiltinIntegrations()` (which checks `has()` and skips rather
-// than throwing) has already registered `field-inspection` with its generic
-// defaults by the time this line runs. Registering the AD-13 way — a plain
-// `registerIntegration()` call — would collide with that existing entry and
-// `register()` throws synchronously in dev, aborting this whole script before
-// the app ever mounts. Unregister the generic entry first so dossiq's mapping
-// always wins regardless of bootstrap order. The mapping mirrors
-// `DailySyncService` for the planning (fieldInspection, filtered by
-// inspectorRef + scheduledAt). Templates and results follow
-// inspection-checklists-onto-task 4.2b: the leaf reads the one template schema
-// (`inspectionChecklistTemplate`, items inside ordered sections) and replays a
-// finished checklist as ONE POST to dossiq's own result endpoint, which stores
-// it as a completed inspection task after the photo and required gates. It no
-// longer writes `checklistResult` objects.
-//
-// @spec openspec/specs/mobiel-inspectie-offline/spec.md#requirement-offline-daily-planning-synchronization
-// @spec openspec/changes/inspection-checklists-onto-task/tasks.md
-const sharedIntegrationRegistry = getSharedRegistry()
-if (sharedIntegrationRegistry.has('field-inspection')) {
-	sharedIntegrationRegistry.unregister('field-inspection')
-}
-registerIntegration({
-	...fieldInspectionIntegration,
-	offlineConfig: DOSSIQ_FIELD_INSPECTION_CONFIG,
-})
 
 // The case page's "Open in Jira / GitHub" rows, read from integriq's contracts.
 // @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-page-links-to-where-the-case-lives-outside

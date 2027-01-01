@@ -100,16 +100,6 @@ class RunStateObjectsTest extends TestCase {
 					'proposal' => [],
 				],
 			],
-			'InspectionCarryOverRun' => [
-				\OCA\Dossiq\Service\Inspection\InspectionCarryOverRun::class,
-				[
-					'schema' => '',
-					'object' => [],
-					'template' => NULL,
-					'answers' => [],
-					'snapshot' => [],
-				],
-			],
 			'ForfeitInvoiceRun' => [
 				\OCA\Dossiq\Service\Money\ForfeitInvoiceRun::class,
 				[
