@@ -401,6 +401,7 @@ The `decision` schema MUST declare `wooPublication`, `wooSummary`,
 keeps its publication id, url and status.
 
 #### Scenario: A publication id survives a read
+@e2e exclude covered by tests/Unit/Service/Publication/DecisionSchemaWooFieldsTest.php::testAPublicationIdSurvivesARead (phpunit: the shipped decision schema keeps wooPublication.publicationId and status when a row is read back)
 - **GIVEN** a Woo decision that was just published
 - **WHEN** any client reads the decision through OpenRegister's objects API
 - **THEN** the response MUST carry `wooPublication.publicationId` and
