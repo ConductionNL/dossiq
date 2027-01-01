@@ -195,6 +195,42 @@ class TermijnTimerRollTest extends TestCase {
 	}
 
 	/**
+	 * A Woo term of 28 calendar days from Friday 27 November 2026 ends on 25
+	 * December, which the organisation closes, then a closed Saturday and a
+	 * Sunday: the case deadline is Monday 28 December.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md
+	 */
+	public function testAWooTermEndingOnAHolidayRollsToTheMonday(): void {
+		$calendars = new WorkingCalendarServiceFake(
+			new WorkingCalendarFake('gemeente-amsterdam', ['2026-12-25', '2026-12-26'])
+		);
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getOpenRegisterClass')->willReturnCallback(
+			function (string $class) use ($calendars): ?object {
+				return match ($class) {
+					TermTimerService::CALENDAR_SERVICE_CLASS => $calendars,
+					TermTimerService::SLA_CALCULATOR_CLASS => $this->calculator,
+					default => null,
+				};
+			}
+		);
+		$service = new TermTimerService(
+			settingsService: $settings,
+			logger: $this->createMock(LoggerInterface::class),
+			dates: $this->caseDates(),
+			fallbackCalendar: new WorkingDayCalculator(),
+		);
+
+		$end = (new DateTimeImmutable('2026-11-27'))->modify('+28 days');
+
+		self::assertSame(expected: '2026-12-25', actual: $end->format('Y-m-d'));
+		self::assertSame(expected: '2026-12-28', actual: $service->rollTermEnd(date: $end)->format('Y-m-d'));
+	}
+
+	/**
 	 * The calendar named on the term and the organisation reach the resolver,
 	 * so a tenant with its own calendar is not silently given the national one.
 	 *

@@ -60,6 +60,7 @@ rules SHALL validate the data captured by the forms/photos leaves rather than re
 - **AND** the gate SHALL count attachments held by the photos leaf, not an inline payload
 
 #### Scenario: Append-only immutability is preserved
+@e2e exclude covered by tests/Unit/Listener/ChecklistRunImmutabilityListenerTest.php::testEditingASubmittedRunIsRejectedPrePersist (phpunit): editing a submitted run stops the event before the write with the append-only message; the listener is a dossiq class, so the rule stays out of the forms leaf
 
 - **GIVEN** a completed checklist run
 - **WHEN** an edit to a finalized run is attempted

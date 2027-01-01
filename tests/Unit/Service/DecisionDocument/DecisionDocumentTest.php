@@ -259,6 +259,32 @@ class DecisionDocumentTest extends TestCase {
 	}//end testDraft()
 
 	/**
+	 * The drafter's remedy clause wins; the kind, the case and the draft status do not move.
+	 *
+	 * @spec openspec/specs/decision-document/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheDraftersFieldWinsAndTheKindDoesNotMove(): void {
+		$draft = $this->lifecycle(container: $this->container())->draft(
+			definition: $this->definition(),
+			caseId: 'case-1',
+			fields: [
+				'remedyClause' => 'Object within four weeks.',
+				'kind' => 'another-kind',
+				'caseId' => 'case-2',
+				'currentStatus' => 'approved',
+			],
+		);
+
+		self::assertSame('Object within four weeks.', $draft['remedyClause']);
+		self::assertSame($this->definition()->template, $draft['template']);
+		self::assertSame('notice', $draft['kind']);
+		self::assertSame('case-1', $draft['caseId']);
+		self::assertSame('draft', $draft['currentStatus']);
+	}//end testTheDraftersFieldWinsAndTheKindDoesNotMove()
+
+	/**
 	 * Missing fields, a missing remedy clause and a failing rule are all listed.
 	 *
 	 * @return void
@@ -513,6 +539,43 @@ class DecisionDocumentTest extends TestCase {
 			status: RefusedException::STATUS_REFUSED
 		);
 	}//end testARequiredActThatIsMissingRefuses()
+
+	/**
+	 * A beschikking is approved under mandate for a decision type with an act, and refused for one without.
+	 *
+	 * @spec openspec/specs/decision-document/spec.md
+	 *
+	 * @return void
+	 */
+	public function testABeschikkingIsApprovedUnderMandateOrNotAtAll(): void {
+		$authority = $this->createMock(DecisionAuthority::class);
+		$authority->expects(self::once())->method('assertMayDecide')
+			->with('case-1', 'grant-act', 'alice', self::anything())
+			->willReturn('allocation-7');
+		$lifecycle = $this->lifecycle(container: $this->container(authority: $authority));
+		$beschikking = new DecisionDocumentDefinition(
+			kind: 'beschikking',
+			block: [
+				'remedyRequired' => false,
+				'authorityRequired' => true,
+				'statusNames' => ['approved' => 'approved-mandate'],
+				'decisionActs' => ['toekenning' => 'grant-act'],
+			]
+		);
+
+		$grant = array_merge(self::VALID, ['decisionType' => 'toekenning']);
+		$changes = $lifecycle->transition(definition: $beschikking, document: $grant, to: 'approved', actor: 'alice');
+		self::assertSame(expected: 'approved-mandate', actual: $changes['currentStatus']);
+		self::assertSame(expected: 'grant-act', actual: $changes['approvedAct']);
+		self::assertSame(expected: 'allocation-7', actual: $changes['approvedUnder']);
+
+		$refusal = array_merge(self::VALID, ['decisionType' => 'afwijzing']);
+		$this->refused(
+			call: fn () => $lifecycle->transition(definition: $beschikking, document: $refusal, to: 'approved', actor: 'alice'),
+			rule: 'decision-authority-undeclared',
+			status: RefusedException::STATUS_REFUSED
+		);
+	}//end testABeschikkingIsApprovedUnderMandateOrNotAtAll()
 
 	/**
 	 * Signing needs the signature and gives the document its number, once.

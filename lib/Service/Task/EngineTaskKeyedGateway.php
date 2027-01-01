@@ -361,10 +361,39 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
      * @spec openspec/changes/advice-onto-task/tasks.md
      */
     public function editDueDate(TaskActorRef $task, string $dueDate): bool {
+        return $this->editTask(task: $task, changes: ['dueAt' => $dueDate]);
+    }//end editDueDate()
+
+    /**
+     * Set or remove metadata keys on a task through the engine's own edit verb.
+     *
+     * The engine merges the keys into the task's metadata and removes a key
+     * whose value is null; the keys not named stay as they are.
+     *
+     * @param TaskActorRef         $task     The task to edit, and the identity editing it.
+     * @param array<string, mixed> $metadata The keys to set, null to remove one.
+     *
+     * @return boolean Whether the engine accepted it; an empty set edits nothing and is accepted.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
+     */
+    public function editMetadata(TaskActorRef $task, array $metadata): bool {
+        return $metadata === [] || $this->editTask(task: $task, changes: ['metadata' => $metadata]);
+    }//end editMetadata()
+
+    /**
+     * Apply changes to a task through the engine's edit verb.
+     *
+     * @param TaskActorRef         $task    The task to edit, and the identity editing it.
+     * @param array<string, mixed> $changes The new values by engine field.
+     *
+     * @return boolean Whether the engine accepted it.
+     */
+    private function editTask(TaskActorRef $task, array $changes): bool {
         $id = trim($task->uuid);
         try {
             $service = $this->engineFor(taskId: $id, missing: 'The task engine cannot edit a task on this instance.');
-            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $task->actor), changes: ['dueAt' => $dueDate]);
+            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $task->actor), changes: $changes);
 
             return true;
         } catch (Throwable $e) {
@@ -373,7 +402,36 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
                 context: ['exception' => $e->getMessage(), 'task' => $id]
             );
         }
-    }//end editDueDate()
+    }//end editTask()
+
+    /**
+     * Set metadata keys on a completed or cancelled task through the engine's annotate verb.
+     *
+     * The engine accepts only keys it does not own, from the task's requester or an
+     * administrator, and writes the annotation to the audit trail.
+     *
+     * @param TaskActorRef         $task     The task to annotate, and the identity annotating it.
+     * @param array<string, mixed> $metadata The keys to set.
+     *
+     * @return boolean Whether the engine accepted it.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
+     */
+    public function annotateMetadata(TaskActorRef $task, array $metadata): bool {
+        $id = trim($task->uuid);
+        try {
+            // An empty set annotates nothing and is accepted without asking the engine.
+            $metadata === [] || $this->engineFor(taskId: $id, missing: 'The task engine cannot annotate a task on this instance.')
+                ->annotate(ref: new TaskActorRef(uuid: $id, actor: $task->actor), metadata: $metadata);
+
+            return true;
+        } catch (Throwable $e) {
+            return $this->engineRefused(
+                sentence: 'Dossiq: the engine refused a task annotation',
+                context: ['exception' => $e->getMessage(), 'task' => $id]
+            );
+        }
+    }//end annotateMetadata()
 
     /**
      * The task engine for a task, refused when the task is blank or the engine cannot be asked.

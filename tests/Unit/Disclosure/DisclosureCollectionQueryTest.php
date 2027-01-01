@@ -34,6 +34,7 @@ use OCA\Dossiq\Disclosure\DisclosureSources;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -46,7 +47,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCollectionQueries::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCorpusRefused::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureSources::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]

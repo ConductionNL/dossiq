@@ -49,6 +49,8 @@ class ZgwQueryFiltersTest extends TestCase {
 	 * A mapped parameter takes its field and operator; the UUID is cut from a URL only where asked.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md#scenario-translate-zgw-query-parameter-names-to-schema-property-names
 	 */
 	public function testAMappedParameterTakesItsFieldOperatorAndUuid(): void {
 		$mapping = [

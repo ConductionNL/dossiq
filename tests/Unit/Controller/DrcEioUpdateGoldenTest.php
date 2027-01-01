@@ -38,6 +38,7 @@ use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -89,9 +90,9 @@ interface DrcEioUpdateObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentLocks::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentUpdate::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
-#[UsesClass(\OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent::class)]
 #[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
-#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[UsesClass(\OCA\Dossiq\Controller\EioUpdateRun::class)]
 #[UsesClass(\OCA\Dossiq\Controller\EioDocument::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcChunkedUpload::class)]

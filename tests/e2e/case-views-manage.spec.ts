@@ -4,7 +4,9 @@
  *
  * saved-filters-manage-and-defaults task 4: rename a saved view, replace its
  * criteria, delete it, copy a shipped view, add a view to the left menu and
- * take it out again (REQ-SVM-01, REQ-SVM-02, REQ-SVM-04, REQ-SVM-05).
+ * take it out again (REQ-SVM-01, REQ-SVM-02, REQ-SVM-04, REQ-SVM-05), and
+ * offer only a copy of a colleague's view shared to use (REQ-SVM-01), and
+ * keep the sort a view was saved with (REQ-SVM-03).
  *
  * WHAT DRAWS WHAT. The Views tab of the Cases side panel (`#tab-button-
  * filters-tab`) is nextcloud-vue's `CnSavedViewsPanel`: one row per view
@@ -85,6 +87,10 @@ const LABEL = {
 	deleteGoes:
 		/(leaves your list and the menu on the left|verdwijnt uit uw lijst en uit het menu links)/,
 	cannotUndo: /(cannot be undone|niet ongedaan maken)/,
+	cards: /^(Cards|Kaarten)$/,
+	deadline: /^(Deadline|Termijn)$/,
+	ascending: /^(Ascending|Oplopend)$/,
+	sortedOnDeadline: /(Now: by deadline, ascending\.|Nu: op termijn, oplopend\.)/,
 }
 
 let api: APIRequestContext
@@ -96,6 +102,9 @@ let menuBefore: string | null = null
 
 /** Every view this run created, deleted in teardown. */
 const createdViews: string[] = []
+
+/** Every view the colleague created, deleted in teardown by the colleague. */
+const colleagueViews: string[] = []
 
 /**
  * Create a saved view as the logged-in admin.
@@ -195,6 +204,43 @@ async function openViewsTab(page: Page, search = ''): Promise<Locator> {
 	})
 
 	return panel
+}
+
+/**
+ * Open the Cases list as cards, its side panel on the Search tab, and return its sort section.
+ *
+ * @param page    The page.
+ * @param address Where to open the list.
+ *
+ * @return The sort section.
+ */
+async function openSortSection(page: Page, address: string): Promise<Locator> {
+	await page.goto(address, PAGE_LOAD)
+	await dismissSupportDialog(page)
+
+	// The table sorts by its column headers; the side panel sorts the cards.
+	const cards = page.getByRole('button', { name: LABEL.cards, exact: true })
+	await expect(cards, 'the list offers the card layout').toBeVisible({
+		timeout: 30_000,
+	})
+	if ((await cards.getAttribute('aria-pressed')) !== 'true') {
+		await cards.click()
+	}
+
+	const sidebar = page.locator('.cn-index-sidebar-panel')
+	if (!(await sidebar.isVisible())) {
+		await page.getByTestId('cn-actions-bar-filter-button').click()
+	}
+	await expect(sidebar, 'the list opens its side panel').toBeVisible({
+		timeout: 30_000,
+	})
+	await sidebar.locator('#tab-button-search-tab').click()
+	const sort = page.getByTestId('cn-index-sidebar-sort')
+	await expect(sort, 'the Search tab offers a sort').toBeVisible({
+		timeout: 15_000,
+	})
+
+	return sort
 }
 
 /**
@@ -342,6 +388,11 @@ test.describe('A saved view is managed from the side panel', () => {
 	})
 
 	test.afterAll(async () => {
+		for (const id of colleagueViews) {
+			await colleague
+				?.delete(`${VIEWS_API}/${id}`)
+				.catch(() => undefined)
+		}
 		for (const id of createdViews) {
 			await api
 				.delete(`${VIEWS_API}/${id}`, { headers: { requesttoken: token } })
@@ -428,6 +479,55 @@ test.describe('A saved view is managed from the side panel', () => {
 		).toBe(current)
 	})
 
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-a-view-shared-with-you
+	test("a colleague's view shared to use stands under Shared with me and offers a copy, not Edit", async ({
+		page,
+	}) => {
+		trackDossiqErrors(page)
+		// The colleague owns the view and shares it with the admin to use only.
+		const admin = process.env.ADMIN_USER ?? 'admin'
+		const res = await colleague!.post(VIEWS_API, {
+			data: {
+				name: `${RUN_PREFIX} Van een collega`,
+				description: '',
+				isPublic: false,
+				isDefault: false,
+				query: QUERY,
+				sharedWith: [{ user: admin, mode: 'read' }],
+			},
+		})
+		expect(
+			res.status(),
+			`the colleague creating the shared view: ${await res.text()}`,
+		).toBeLessThan(300)
+		const id = String((await res.json()).view.id)
+		colleagueViews.push(id)
+
+		const panel = await openViewsTab(page)
+		await expect(
+			panel.getByTestId('cn-saved-views-section-shared'),
+			'the panel has a Shared with me section',
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			row(panel, id),
+			'the view is shared with the reader to use',
+		).toHaveAttribute('data-access', 'read', { timeout: 30_000 })
+
+		await openManage(page, panel, id)
+		await expect(
+			manageEntry(page, 'copy', id),
+			'a view shared to use offers Save a copy',
+		).toBeVisible()
+		await expect(
+			manageEntry(page, 'edit', id),
+			'a view shared to use is not edited',
+		).toHaveCount(0)
+		await expect(
+			manageEntry(page, 'delete', id),
+			'a view shared to use is not deleted',
+		).toHaveCount(0)
+	})
+
 	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-confirm-a-delete
 	test('a confirmed delete takes the view out of the panel and the left menu, and leaves the cases', async ({
 		page,
@@ -505,6 +605,57 @@ test.describe('A saved view is managed from the side panel', () => {
 
 		await expect(row(panel, id)).toBeVisible()
 		expect(await readView(id), 'the view is still stored').not.toBeNull()
+	})
+
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-sort-and-save
+	test('a view saved after sorting on the deadline, ascending, keeps that sort when it is opened again', async ({
+		page,
+	}) => {
+		trackDossiqErrors(page)
+		const name = `${RUN_PREFIX} Op termijn`
+		const before = new Set(await viewIds())
+
+		const sort = await openSortSection(page, CASES_URL)
+		await sort.locator('.vs__dropdown-toggle').first().click()
+		await page.getByRole('option', { name: LABEL.deadline }).first().click()
+		await sort.getByRole('radio', { name: LABEL.ascending }).first().click()
+		await expect(
+			page.getByTestId('cn-index-sidebar-sort-current'),
+			'the panel says the current sort',
+		).toContainText(LABEL.sortedOnDeadline, { timeout: 15_000 })
+
+		await page.locator('.cn-index-sidebar-panel #tab-button-filters-tab').click()
+		await page.getByTestId('cn-saved-views-save').click()
+		await expect(page.getByTestId('cn-save-view-name-input')).toBeVisible({
+			timeout: 15_000,
+		})
+		await fillField(page.getByTestId('cn-save-view-name-input'), name)
+		await page.getByTestId('cn-save-view-confirm').click()
+
+		let id = ''
+		await expect
+			.poll(
+				async () => {
+					id = (await viewIds()).find((viewId) => !before.has(viewId)) ?? ''
+					return id
+				},
+				{ timeout: 20_000 },
+			)
+			.not.toBe('')
+		createdViews.push(id)
+
+		const stored = await readView(id)
+		const storedSort = JSON.stringify(stored.query?.sort ?? stored.query?._order ?? '')
+		expect(storedSort, 'the view stores the deadline sort').toContain('deadline')
+		expect(storedSort.toLowerCase(), 'the view stores it ascending').toContain('asc')
+		expect(storedSort.toLowerCase(), 'and not descending').not.toContain('desc')
+
+		// Opened later, from its own address, the list sorts on the deadline again.
+		await openSortSection(page, `${CASES_URL}?savedView=${id}`)
+		await expect(
+			page.getByTestId('cn-index-sidebar-sort-current'),
+			'the opened view sorts on the deadline, ascending',
+		).toContainText(LABEL.sortedOnDeadline, { timeout: 20_000 })
 	})
 
 	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-copy-a-shipped-view

@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.257.0",
+	"version": "2.259.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -5504,6 +5504,11 @@
 							"type": "string",
 							"description": "type='index': the dotted path on each row where the server lists the actions this caller may run on that record (default '@self.actions'). A row's menu is then the intersection of what `config.actions` declares and what the server allows: an action the server allows but the page does not declare stays out, and an action the page declares but the server refuses stays out with its reason kept. A row carrying nothing at this path leaves the declaration standing. Maps to CnIndexPage `rowActionField`."
 						},
+						"lookupField": {
+							"type": "string",
+							"minLength": 1,
+							"description": "type='detail': the record property the address may name instead of the id (detail-lookup-field). The usual read (id, uuid, @self.slug, @self.uri) runs first; when it finds nothing, the record whose property equals the address value is shown, and no match or two matches show the not-found state."
+						},
 						"editOpensDetail": {
 							"type": "boolean",
 							"description": "type='index': send the Edit row action to the record's detail page instead of opening the edit modal. OPT-IN — CnPageRenderer used to set this wherever a type='detail' page or config.rowRoute existed, and it no longer does: @edit-open is bound to the same navigation as a row click, so a routed Edit just repeats the row click (the split pane, or the detail page) and the form is no longer reachable from the list. Declare true per page when the modal cannot express the record. Maps to CnIndexPage `editOpensDetail`."
@@ -6631,7 +6636,7 @@
 						"eyebrow": {
 							"type": "string",
 							"minLength": 1,
-							"description": "type='index' (page-header-eyebrow): a short line over the page title, such as the app and team the list belongs to (\"Dossiq · Dienstverlening\"), run through the app's translations. Maps to CnIndexPage `eyebrow`."
+							"description": "type='index' (page-header-eyebrow): a short line over the page title, such as the app and team the list belongs to (\"Dossiq · Dienstverlening\"), run through the app's translations. `{source}` is filled from the `headerMetaSource` answer (the reader's team: \"Dossiq · {source}\"); a part in `[...]` holding it is left out while that value is unknown (eyebrow-source-tasks-today, 2.258.0). Maps to CnIndexPage `eyebrow`."
 						},
 						"breadcrumb": {
 							"description": "A breadcrumb line. type='detail' (zuiddrecht-pixel-gaps): one crumb naming the list the record belongs to (`route` + optional `params`, or `href`); the record's display name follows as the current crumb. Maps to CnDetailPage `breadcrumb`. type='index' | 'dashboard' | 'settings' (page-header-breadcrumb): one crumb or a list, drawn under the title in the same row style; the page title follows as the current crumb. Maps to the page's `breadcrumb`.",

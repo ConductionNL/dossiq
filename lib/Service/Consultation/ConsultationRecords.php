@@ -34,6 +34,13 @@ use OCA\Dossiq\Service\Obligations\ObligationService;
  */
 final class ConsultationRecords {
 	/**
+	 * Meets or withdraws the obligation an advice request kept open.
+	 *
+	 * @var AdviceObligationSettlement
+	 */
+	public readonly AdviceObligationSettlement $settlement;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConsultationRepository      $repository      OpenRegister reads/writes for consultations
@@ -47,6 +54,7 @@ final class ConsultationRecords {
 		public readonly ObligationService $obligations,
 		public readonly ?AdviceTaskStore $taskStore = null,
 	) {
+		$this->settlement = new AdviceObligationSettlement(obligations: $obligations);
 	}//end __construct()
 
 	/**
@@ -123,10 +131,24 @@ final class ConsultationRecords {
 	public function writeRow(string $consultationId, array $changes): void {
 		// A consultation opened while the row was still written beside its task keeps that row current,
 		// because reads answer from the row first.
-		if ($this->writesTasks() === false || $this->repository->findRow(consultationId: $consultationId) !== null) {
+		if ($this->keepsRow(consultationId: $consultationId) === true) {
 			$this->repository->patchRow(consultationId: $consultationId, changes: $changes);
 		}
 	}//end writeRow()
+
+	/**
+	 * Whether a consultation has a row to write: always under the `schema` store, and under the task store
+	 * only for one opened while the row was still written beside its task.
+	 *
+	 * @param string $consultationId The consultation UUID.
+	 *
+	 * @return boolean True when the row is written.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function keepsRow(string $consultationId): bool {
+		return $this->writesTasks() === false || $this->repository->findRow(consultationId: $consultationId) !== null;
+	}//end keepsRow()
 
 	/**
 	 * Write an answer onto the consultation's row, walking the declared steps first.
@@ -140,12 +162,16 @@ final class ConsultationRecords {
 	 *
 	 * @return void
 	 *
+	 * @throws \RuntimeException When the consultation's status no longer takes an answer.
+	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 */
 	public function writeAnswer(string $consultationId, array $changes): void {
 		$stored = $this->repository->findRow(consultationId: $consultationId);
 		if ($this->writesTasks() === true && $stored === null) {
-			// A task-only consultation: the answer follows onto its task alone.
+			// A task-only consultation: the answer follows onto its task alone, once its status still takes one.
+			$current = (string)(($this->repository->getConsultation(consultationId: $consultationId) ?? [])['status'] ?? '');
+			(new ConsultationStatusRules())->stepsBeforeAnswer(current: $current);
 			return;
 		}
 
@@ -155,6 +181,23 @@ final class ConsultationRecords {
 
 		$this->writeRow(consultationId: $consultationId, changes: $changes);
 	}//end writeAnswer()
+
+	/**
+	 * Whether a consultation lives only on its task under the task store and is withdrawn already.
+	 *
+	 * @param string $consultationId The consultation UUID.
+	 *
+	 * @return boolean True for a withdrawn task-only consultation.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function isWithdrawnTaskOnly(string $consultationId): bool {
+		if ($this->writesTasks() === false || $this->repository->findRow(consultationId: $consultationId) !== null) {
+			return false;
+		}
+
+		return (string)(($this->repository->getConsultation(consultationId: $consultationId) ?? [])['status'] ?? '') === 'withdrawn';
+	}//end isWithdrawnTaskOnly()
 
 	/**
 	 * After a row is saved: place the advice request's obligation and file the task beside the row.

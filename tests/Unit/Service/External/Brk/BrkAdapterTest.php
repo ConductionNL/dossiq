@@ -175,6 +175,34 @@ class BrkAdapterTest extends TestCase {
 	}//end testKadastraleAanduidingSearchBuildsRequestWithHeadersAndQuery()
 
 	/**
+	 * An admin who sets the test tier with a base URL and an API key gets the request at that
+	 * base URL, with the key in the X-Api-Key header, and the answer says it came from the test tier.
+	 *
+	 * @return void
+	 */
+	public function testTheTestTierHitsTheConfiguredBaseUrlWithTheApiKey(): void {
+		$captured = [];
+		$adapter = new BrkApiAdapter(
+			clientService: $this->clientCapturing(200, json_encode(['_embedded' => ['kadastraalOnroerendeZaken' => [['kadastraleAanduiding' => ['sectie' => 'B', 'perceelnummer' => 7]]]]]), $captured),
+			mode: $this->mode(
+				[
+					'integration.brk.mode'    => 'test',
+					'integration.brk.baseUrl' => 'https://brk.test.example/v2/',
+					'integration.brk.apiKey'  => 'admin-key',
+				]
+			),
+			mapper: new BrkResponseMapper(),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		$result = $adapter->lookupByKadastraleAanduiding(municipalityCode: 'VBSTD', section: 'B', perceelnummer: '7');
+
+		$this->assertSame('https://brk.test.example/v2/kadastraalonroerendezaken', $captured['url']);
+		$this->assertSame('admin-key', $captured['options']['headers']['X-Api-Key']);
+		$this->assertSame('test', $result->extras['tier']);
+	}//end testTheTestTierHitsTheConfiguredBaseUrlWithTheApiKey()
+
+	/**
 	 * An optional appartementsrechtVolgnummer is forwarded only when
 	 * present.
 	 *

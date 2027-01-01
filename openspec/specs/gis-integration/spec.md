@@ -167,6 +167,7 @@ gracefully when the backend or the map tiles are unavailable.
 - **AND** a backend/data failure MUST leave the page usable rather than broken
 
 #### Scenario: Map data shaping is pure and testable
+@e2e exclude covered in part by tests/vitest/mapFormatters.spec.js::carries a status colour + icon so markers are colour-coded and ::skips rows without finite coordinates (vitest): a single case carries its status colour and icon, and fails when statusColor ignores the status. Drift: src/ has no cluster features, no `/api/cases/geo` route and no GeoJSON export, so the cluster member count and the export without cluster aggregates have nothing to assert; that part wants rewording or removal by whoever owns the spec
 
 After bac6f7073 the shaping is shapeMarkerFeatures in
 src/services/mapFormatters.js, and that vitest spec asserts the coordinate

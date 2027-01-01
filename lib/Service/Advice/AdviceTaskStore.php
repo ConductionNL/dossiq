@@ -123,7 +123,7 @@ class AdviceTaskStore {
 			'open' => ['available', null],
 			'received' => ['active', null],
 			'in_handling' => ['active', null],
-			'advice_uitgebracht' => ['done', 'received'],
+			'advice_given' => ['done', 'received'],
 			'closed' => ['done', 'received'],
 			'withdrawn' => ['cancelled', null],
 		],
@@ -273,6 +273,27 @@ class AdviceTaskStore {
 
 		return $follower->follow(rowId: $rowId, transition: ['update' => $update, 'row' => $row]);
 	}//end followAdviceRequest()
+
+	/**
+	 * The advice request with this id, read from its task, or null when the schemas answer.
+	 *
+	 * Null under `schema`, and when no task carries the request's key or the
+	 * engine cannot be asked, so the caller reads the row instead
+	 * (advice-onto-task 4.10a).
+	 *
+	 * @param string $adviceId The advice request id.
+	 *
+	 * @return array<string, mixed>|null The request row, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function adviceRequest(string $adviceId): ?array {
+		if ($this->writesTasks() === false) {
+			return null;
+		}
+
+		return (new AdviceTaskLookup(tasks: $this->tasks))->find(adviceId: $adviceId);
+	}//end adviceRequest()
 
 	/**
 	 * The follower that ends a consultation's task as its row ends (advice-onto-task 4.3).

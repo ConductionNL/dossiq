@@ -31,6 +31,7 @@ use OCA\Dossiq\Disclosure\DisclosureReceivedTerm;
 use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -48,7 +49,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequesterProperties::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CollectionCaseLinks::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\IntakeRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CaseTypeProperties::class)]

@@ -12,6 +12,7 @@ listing the leaves `filinq-documents`, `shillinq-payment-requests-panel`, `shill
 `planninq-projects` in that order. It SHALL NOT place `planninq-projects` as a widget of its own.
 
 #### Scenario: a Woo case with no fees, contract or projects
+@e2e exclude the sentence is drawn by the `linked` widget of @conduction/nextcloud-vue, not by dossiq: tests/vitest/caseLinkedCard.spec.js ('says "Nothing linked yet" when nothing is linked...' and 'names the finance leaf "fees and payments" in its own words...') proves the configuration it is drawn from (the empty text, the nouns and their Dutch translations). Not asserted here: the rendered line "Leges en betalingen, contract en projecten: niets gekoppeld" and the "Nieuw project" and "Openen in Planninq" offers; those need a browser run.
 
 - **GIVEN** a case with no payment requests, contract or projects
 - **THEN** the Gekoppeld card reads "Leges en betalingen, contract en projecten: niets gekoppeld", the line of the drawn board DqCase
@@ -25,6 +26,7 @@ The full profile SHALL place the same `linked` widget in the grid cell the Proje
 SHALL name the leaves shillinq registers for rendering, `shillinq-payment-requests-panel` and `shillinq-contracts-panel`.
 
 #### Scenario: an administrator on the full structure
+@e2e exclude a manifest profile read; covered by tests/vitest/caseLinkedCard.spec.js ('sits in the grid cell the Projects widget had, with the same leaves': the full profile places the Linked card in the grid; 'case-payment-requests places shillinq-financial-documents-panel' and 'case-contract places shillinq-contracts-panel': the fees and contract panels are placed) (vitest)
 
 - **GIVEN** `menu_structure` set to the full profile
 - **THEN** the case page shows the Linked card in its grid, and the fees and contract panels render

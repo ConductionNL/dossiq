@@ -30,6 +30,7 @@ a page, not data.
 - **THEN** no `Locations` page, no `LocationDetail` route, and no locations menu entry exist
 
 #### Scenario: Location data survives
+@e2e exclude covered by tests/vitest/caseLocationDataSurvives.spec.js (vitest): the schema is now named case-location and keeps its case link and coordinates, and the case detail still declares the map widget over the locations that point at the case; the rendered map needs tiles from the network and is not run here
 
 - **GIVEN** the procest register
 - **THEN** the `location` schema is unchanged

@@ -91,6 +91,19 @@ class SessionDefinitionTest extends TestCase {
 	}//end testAMalformedEntryIsRefused()
 
 	/**
+	 * A status for a step the session does not have is refused, naming the step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-session-with-parties-and-minutes/spec.md
+	 */
+	public function testAStatusForAnUnknownStepNamesTheStep(): void {
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: "unknown step 'archived'");
+		new SessionDefinition(config: ['key' => 'h', 'statuses' => ['archived' => 'gearchiveerd']]);
+	}//end testAStatusForAnUnknownStepNamesTheStep()
+
+	/**
 	 * A label that is not text falls back to the key, and a padded label is trimmed.
 	 *
 	 * @return void

@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -96,7 +97,7 @@ interface AdviceObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceNotifier::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRepository::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRequestFiling::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
@@ -357,6 +358,33 @@ class AdviceServiceAuthorizationTest extends TestCase {
 
 		$this->assertSame('expired', $result['status']);
 	}//end testExpireAdviceStillWorksWithoutASession()
+
+	/**
+	 * Expiring an overdue advice writes the status `expired`: what is saved is
+	 * what the case guard reads as released.
+	 *
+	 * @return void
+	 */
+	public function testExpireAdviceSavesTheExpiredStatus(): void {
+		$this->signInAs(null);
+		$this->stubFind();
+
+		$saved = null;
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->willReturnCallback(
+				function (array $object) use (&$saved): array {
+					$saved = $object;
+
+					return $object;
+				}
+			);
+
+		$this->service->expireAdvice('advice-1');
+
+		$this->assertIsArray($saved);
+		$this->assertSame('expired', $saved['status'] ?? null);
+	}//end testExpireAdviceSavesTheExpiredStatus()
 
 	/**
 	 * An unauthenticated caller is rejected on the HTTP path.

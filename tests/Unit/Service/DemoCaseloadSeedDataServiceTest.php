@@ -283,6 +283,29 @@ final class DemoCaseloadSeedDataServiceTest extends TestCase {
 	}
 
 	/**
+	 * A given file is seeded instead of the shipped dataset.
+	 *
+	 * @return void
+	 */
+	public function testAGivenFileIsSeededInsteadOfTheShippedOne(): void {
+		$case = $this->seedFile['cases'][0];
+		$case['title'] = 'Woo-verzoek parkeerbeleid';
+		$file = tempnam(sys_get_temp_dir(), 'dossiq-seed-');
+		file_put_contents($file, json_encode(['cases' => [$case]]));
+
+		try {
+			$service = $this->service(existingCaseTitles: [], saved: $saved);
+			$result = $service->seed(new DateTimeImmutable('2026-09-02'), $file);
+		} finally {
+			unlink($file);
+		}
+
+		$this->assertSame(1, $result['cases'], 'Only the case of the given file is created.');
+		$this->assertSame(count($case['tasks']), $result['tasks'], 'Its tasks are created with it.');
+		$this->assertSame(0, $result['skipped']);
+	}
+
+	/**
 	 * The shipped dataset fills every dashboard bucket the demo relies on.
 	 *
 	 * @return void

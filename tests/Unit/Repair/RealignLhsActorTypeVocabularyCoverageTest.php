@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\RealignLhsActorTypeVocabulary;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -37,7 +38,7 @@ use RuntimeException;
  * A realignment whose register read fails is logged and reported, not thrown.
  */
 #[CoversClass(\OCA\Dossiq\Repair\RealignLhsActorTypeVocabulary::class)]
-#[UsesClass(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
+#[UsesTrait(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\StoredValueRewriter::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\ValueRewrite::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]

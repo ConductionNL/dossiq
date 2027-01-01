@@ -33,6 +33,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -41,7 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseReviewerAccessTest extends TestCase {
 
@@ -239,6 +240,38 @@ class CaseReviewerAccessTest extends TestCase {
 			array_column($this->calls, 'grants', 'uuid'),
 		);
 	}//end testTheAssigneeMayUpdateARecordWhenItsEntrySaysSo()
+
+	/**
+	 * A change of hands moves the grants: after the reconcile the new assignee reads and updates
+	 * every record of the case, and the former assignee is no longer among its readers.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-review-triage/spec.md
+	 */
+	public function testAChangeOfHandsMovesTheGrantsOnEveryRecord(): void {
+		$this->declare();
+		$this->caseType['reviewerAccess']['records'] = [
+			['schemaKey' => 'assessment_schema_key', 'caseField' => 'caseRef', 'assigneeMay' => 'update'],
+			['schemaKey' => 'batch_schema_key', 'caseField' => 'case', 'readers' => 'own', 'userField' => 'assignee', 'assigneeMay' => 'update'],
+		];
+		$this->register->seed('case', self::CASE_ID, ['caseType' => self::CASE_TYPE, 'assignee' => 'j.devries']);
+		$this->access->reconcile(caseId: self::CASE_ID);
+		$this->calls = [];
+
+		$this->register->seed('case', self::CASE_ID, ['caseType' => self::CASE_TYPE, 'assignee' => 'a.smit']);
+		$this->access->reconcile(caseId: self::CASE_ID);
+
+		self::assertSame(
+			expected: ['a-1', 'a-2', 'b-1', 'b-2'],
+			actual: array_column(array: $this->calls, column_key: 'uuid'),
+			message: 'every record of the case is reconciled'
+		);
+		foreach ($this->calls as $call) {
+			self::assertSame(expected: 3, actual: ($call['grants']['a.smit'] ?? null), message: 'the new assignee reads and updates '.$call['uuid']);
+			self::assertArrayNotHasKey(key: 'j.devries', array: $call['grants'], message: 'the former assignee no longer reads '.$call['uuid']);
+		}
+	}//end testAChangeOfHandsMovesTheGrantsOnEveryRecord()
 
 	public function testAReconcileThatCannotRunAfterAWriteIsAnsweredAsFailedAndKeepsTheWrite(): void {
 		$this->declare();

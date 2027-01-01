@@ -103,6 +103,7 @@ the compare action SHALL say that the compare view needs filinq and SHALL offer 
 separately. It SHALL NOT render a view that looks like a comparison.
 
 #### Scenario: Side by side with filinq
+@e2e exclude covered by tests/vitest/documentCompare.spec.js::testItPassesBothFilesToTheViewer (the original and the redacted rendition are both handed to filinq's compare viewer, which lays them side by side and keeps the page in step) (vitest)
 - **GIVEN** filinq installed with the review workbench, and a frozen set with one redacted item
 - **WHEN** the officer opens Compare on that item
 - **THEN** the original SHALL be on one side and the redacted rendition on the other, on the same page number

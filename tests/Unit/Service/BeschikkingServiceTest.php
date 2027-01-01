@@ -77,6 +77,7 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -243,9 +244,7 @@ class FakeObjectService {
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionMoves::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
-#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder::class)]
@@ -493,6 +492,13 @@ class BeschikkingServiceTest extends TestCase {
 				public bool $knowsNone = false;
 
 				/**
+				 * The effective dates this renderer was asked a version for.
+				 *
+				 * @var array<int, string>
+				 */
+				public array $askedDates = [];
+
+				/**
 				 * The mock's version, or filinq's refusal of a template it does not hold.
 				 *
 				 * @param string $templateId    The template.
@@ -501,6 +507,7 @@ class BeschikkingServiceTest extends TestCase {
 				 * @return array<string, mixed> The version.
 				 */
 				public function resolveVersion(string $templateId, string $effectiveDate): array {
+					$this->askedDates[] = $effectiveDate;
 					if ($this->knowsNone === true) {
 						throw new RuntimeException('filinq_template_unknown: ' . $templateId);
 					}
@@ -689,6 +696,27 @@ class BeschikkingServiceTest extends TestCase {
 	}//end testACorrectionIsANewNumberedSuccessor()
 
 	/**
+	 * A correction takes the series' next number, never the original's number with a suffix, and the two point at each other.
+	 *
+	 * @spec openspec/specs/numbered-document-series/spec.md#scenario-the-correction-takes-the-next-number
+	 *
+	 * @return void
+	 */
+	public function testACorrectionTakesTheNextSeriesNumber(): void {
+		$year     = (new \DateTimeImmutable())->format('Y');
+		$original = $this->composeWmo();
+		$this->objects->store['beschikking'][$original['id']]['currentStatus'] = 'sent';
+
+		$successor = $this->service->issueSuccessor($original['id'], 'amendment', ['rationale' => 'Herzien na bezwaar.']);
+
+		self::assertSame('B-' . $year . '-000001', $original['reference']);
+		self::assertSame('B-' . $year . '-000002', $successor['reference'], 'The next number of the series.');
+		self::assertStringStartsNotWith($original['reference'], $successor['reference'], 'Not the original number with a suffix.');
+		self::assertSame($original['id'], $successor['supersedes'], 'The correction points back.');
+		self::assertSame($successor['id'], $this->objects->store['beschikking'][$original['id']]['supersededBy'], 'The original points forward.');
+	}//end testACorrectionTakesTheNextSeriesNumber()
+
+	/**
 	 * A replaced beschikking refuses a second successor and names the one to correct; a draft and an unknown kind are refused.
 	 *
 	 * @return void
@@ -809,6 +837,25 @@ class BeschikkingServiceTest extends TestCase {
 		$stored = $this->service->find($decision['id']);
 		$this->assertSame('v1', ($stored['templateVersion'] ?? null), 'and must survive the round trip');
 	}//end testComposeStoresTheResolvedTemplateVersion()
+
+	/**
+	 * A beschikking composed on a day asks for the template version in force on that day.
+	 *
+	 * The date is the day of composing, not a fixed one, so a template revised
+	 * tomorrow does not change a decision issued today.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-correct-template-version-is-selected-based-on-known-date
+	 *
+	 * @return void
+	 */
+	public function testComposeAsksForTheTemplateVersionInForceOnTheDayOfComposing(): void {
+		$this->composeWmo();
+
+		$this->assertSame(
+			expected: [(new \DateTimeImmutable())->format('Y-m-d')],
+			actual: $this->templates->askedDates
+		);
+	}//end testComposeAsksForTheTemplateVersionInForceOnTheDayOfComposing()
 
 	/**
 	 * A besluit prints the clause its case type declares (REQ-DEC-03).
@@ -1089,6 +1136,27 @@ class BeschikkingServiceTest extends TestCase {
 
 		$this->service->updateFields($id, ['rationale' => 'gewijzigd']);
 	}//end testImmutabilityAfterSigning()
+
+	/**
+	 * Filinq concluding the request signed signs the decision, with filinq's signed document as its file.
+	 *
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md
+	 *
+	 * @return void
+	 */
+	public function testFilinqsSignedRequestSignsTheDecisionWithItsDocument(): void {
+		$decision = $this->composeWmo();
+		$id = $decision['id'];
+		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
+		$this->assertNotSame('9001', (string)($decision['compositeContent']['fileId'] ?? ''));
+
+		$signed = $this->sign(id: $id);
+
+		$this->assertSame('signed', $signed['currentStatus']);
+		$this->assertSame('concluded', $signed['signing']['state']);
+		$this->assertSame('9001', $signed['compositeContent']['fileId']);
+		$this->assertArrayHasKey('signature', $signed);
+	}//end testFilinqsSignedRequestSignsTheDecisionWithItsDocument()
 
 	/**
 	 * An invalid transition (verzend before onderteken) is rejected. [V05]

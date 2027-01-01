@@ -149,6 +149,7 @@ The VTH case types and their flows SHALL ship as the `vth` case definition packa
 **Feature tier**: V1
 
 #### Scenario: The VTH flows come with the package
+@e2e exclude covered in part by tests/e2e/packages/vth.spec.ts::'an administrator finds the six VTH case types, both handhaving routes and the checklists' (the package's case types and both enforcement routes through Handhavingszaak are in the administrator's configuration) (playwright); that the workflow tab shows no import button and no template list is not asserted
 
 - **WHEN** the beheerder installs the `vth` package
 - **THEN** its case types and the flows "The VTH flows ship in the vth package" names SHALL be in the beheerder's own configuration

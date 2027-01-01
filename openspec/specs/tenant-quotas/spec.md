@@ -14,6 +14,7 @@ Initialises per-tenant quotas from tier templates and applies tier changes withi
 The system SHALL initialise per-tenant quotas from tier templates and apply tier changes within one minute.
 
 #### Scenario: Quotas initialised by tier
+@e2e exclude covered in part by tests/Unit/Service/TenantQuotaServiceTest.php::testEveryTierCarriesItsLimitsAndEnforcementModes (phpunit): it pins the shipped tier table, which counts storage in megabytes (10240 and 102400) and blocks active users on basic and standard, so the storage_gb and warn wording below is out of date; the rows initialize() writes are driven by tests/Unit/Service/TenantQuotaWritePathsTest.php::testSeedingATierPutsEachLimitInExactlyOnePlace and ::testEveryQuotaTypeStillGetsARowIncludingTheMappedTwo, and the zero usage and the first day of next month for resetAt by ::testASeededQuotaStartsAtZeroAndResetsOnTheFirstOfNextMonth
 
 - **GIVEN** a tenant with tier="basic" is activated
 - **WHEN** `TenantQuotaService.initialize(tenantId)` runs
@@ -22,6 +23,7 @@ The system SHALL initialise per-tenant quotas from tier templates and apply tier
 - **AND** `resetAt` SHALL be the first day of next month
 
 #### Scenario: Tier upgrade takes effect immediately
+@e2e exclude covered by tests/Unit/Service/TenantQuotaWritePathsTest.php::testAnUpgradedTierLimitDecidesTheNextCaseAtOnce (phpunit): the new limit is stored and the next decision uses it; the one-minute bound is not driven
 
 - **GIVEN** a tenant on basic (100/month) upgrades to standard (1000/month)
 - **WHEN** the upgrade is processed
@@ -32,6 +34,7 @@ The system SHALL initialise per-tenant quotas from tier templates and apply tier
 The system SHALL enforce quotas atomically per request with warn/throttle/block modes and soft-limit warnings.
 
 #### Scenario: Block at limit
+@e2e exclude covered in part by tests/Unit/Service/TenantQuotaServiceTest.php::testDecideBlocksAtLimit (a quota of 100 with 100 used and enforcement `block` decides to block) (phpunit); the 429 body with `quota_type`, `limit` and `current_usage`, and the `quota_exceeded` billing event, are not asserted
 
 - **GIVEN** a tenant has used 100 of 100 cases_per_month (enforcement="block")
 - **WHEN** they attempt to create case #101
@@ -74,7 +77,7 @@ Creating a case, uploading a document and adding a user SHALL consume the tenant
 - **GIVEN** a soft limit of 400 cases
 - **WHEN** the 400th and 401st cases are created
 - **THEN** the tenant administrators SHALL get one notification
-- @e2e exclude notification delivery is asserted on the listener in PHPUnit
+- @e2e exclude covered by tests/Unit/Listener/QuotaConsumptionListenerTest.php::testCrossingTheSoftLimitNotifiesTheAdministratorsOnce (the 400th create notifies the tenant administrator once, the 401st and 402nd add nothing) (phpunit); notification delivery has no screen of its own
 
 ### Requirement: The quota card and the refusal read the same limits (REQ-TQ-ENF-02)
 
@@ -98,7 +101,7 @@ The user limit SHALL be OpenRegister's organisation `userQuota` and the storage 
 - **GIVEN** a `storage_mb` row at 900 and a `cases_per_month` row at 40, both past their reset date
 - **WHEN** the monthly reset runs
 - **THEN** the cases row SHALL read 0 and the storage row SHALL still read 900
-- @e2e exclude a background job, asserted in PHPUnit
+- @e2e exclude covered by tests/Unit/Service/TenantQuotaServiceTest.php::testResetIfDueResetsExpiredWindow (a due cases_per_month row reads 0) and tests/Unit/Service/TenantQuotaServiceTest.php::testResetIfDueLeavesStandingTotalsAlone (a due storage_mb or active_users row keeps 900) (phpunit); a background job
 
 #### Scenario: The quota card shows this month's cases on its own row
 

@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -42,9 +44,9 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @spec openspec/specs/bezwaar-decision/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Listener\ObjectionDecisionListener::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Listener\ObjectionObject::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\SerialisedObject::class)]

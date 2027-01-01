@@ -35,6 +35,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -64,7 +65,7 @@ interface AiAuditObjectServiceStub {
 #[CoversClass(\OCA\Dossiq\Service\Ai\AiAuditService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiAuditLog::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiModelIdentity::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AuditPageWindow::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class AiAuditServiceListTest extends TestCase {

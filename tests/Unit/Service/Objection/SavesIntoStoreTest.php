@@ -22,9 +22,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 
 use OCA\Dossiq\Service\Objection\SavesIntoStore;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
-#[CoversClass(\OCA\Dossiq\Service\Objection\SavesIntoStore::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Objection\SavesIntoStore::class)]
 class SavesIntoStoreTest extends TestCase {
 
 	/**

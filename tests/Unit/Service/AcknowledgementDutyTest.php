@@ -55,6 +55,7 @@ use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCA\Dossiq\Disclosure\DisclosureRequestForm;
 use OCA\Dossiq\Tests\Support\MakesRealTermNoticeSender;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -143,7 +144,7 @@ class AcknowledgementCaseStore {
 #[UsesClass(\OCA\Dossiq\Service\CaseFieldWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeAcknowledgement::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermNotificationService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermNoticeSources::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermLetters::class)]
