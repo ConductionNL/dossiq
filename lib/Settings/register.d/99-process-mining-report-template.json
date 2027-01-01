@@ -1,0 +1,95 @@
+{
+  "components": {
+    "objects": [
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "process-mining"
+        },
+        "name": "Process mining",
+        "slug": "process-mining",
+        "app": "dossiq",
+        "description": "How cases of one case type move through their statuses: the hours spent per status, how often each status is visited, the transitions between statuses, the cases closed per week and the throughput time from start to end.",
+        "parameters": [
+          { "name": "caseType", "type": "string", "required": true }
+        ],
+        "dataSource": {
+          "register": "dossiq",
+          "schema": "case",
+          "filters": { "caseType": { "$param": "caseType" } }
+        },
+        "dateField": "startDate",
+        "sections": [
+          {
+            "key": "hoursPerStatus",
+            "title": "Mean hours per status",
+            "type": "grouped",
+            "statusHistory": "status",
+            "groupBy": "status",
+            "metric": "avg",
+            "durationUnit": "hours"
+          },
+          {
+            "key": "visitsPerStatus",
+            "title": "Visits per status",
+            "type": "grouped",
+            "statusHistory": "status",
+            "groupBy": "status",
+            "metric": "count"
+          },
+          {
+            "key": "transitions",
+            "title": "Transitions",
+            "type": "grouped",
+            "statusHistory": "status",
+            "groupBy": "transition",
+            "metric": "count"
+          },
+          {
+            "key": "closedPerWeek",
+            "title": "Cases closed per week",
+            "type": "series",
+            "dateField": "endDate",
+            "interval": "week",
+            "metric": "count"
+          },
+          {
+            "key": "meanThroughputHours",
+            "title": "Mean throughput time (hours)",
+            "type": "metric",
+            "dateField": "endDate",
+            "expression": "DATEDIFF(endDate, startDate, 'hours')",
+            "decimals": 1,
+            "unit": "h"
+          },
+          {
+            "key": "medianThroughputHours",
+            "title": "Median throughput time (hours)",
+            "type": "metric",
+            "dateField": "endDate",
+            "expression": "MEDIAN(DATEDIFF(endDate, startDate, 'hours'))",
+            "decimals": 1,
+            "unit": "h"
+          },
+          {
+            "key": "p90ThroughputHours",
+            "title": "P90 throughput time (hours)",
+            "type": "metric",
+            "dateField": "endDate",
+            "expression": "P90(DATEDIFF(endDate, startDate, 'hours'))",
+            "decimals": 1,
+            "unit": "h"
+          }
+        ],
+        "formats": [
+          "pdf",
+          "xlsx",
+          "ods",
+          "csv",
+          "html"
+        ]
+      }
+    ]
+  }
+}
