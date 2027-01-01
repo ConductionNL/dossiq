@@ -22,11 +22,15 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentDefaults;
 use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
+use OCA\Dossiq\Service\CaseDocuments\ExecutableContentCheck;
+use OCA\Dossiq\Service\CaseDocuments\ExecutableDropRefusal;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCP\Notification\IManager as INotificationManager;
+use OCP\Notification\INotification;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -95,7 +99,7 @@ class DocumentProjectionServiceTest extends TestCase {
 	 *
 	 * @return DocumentProjectionService The service.
 	 */
-	private function serviceOver(DocumentRecordStore&MockObject $store, IUserSession $session): DocumentProjectionService {
+	private function serviceOver(DocumentRecordStore&MockObject $store, IUserSession $session, ?ExecutableDropRefusal $refusal = null): DocumentProjectionService {
 		$folders = &$this->folders;
 		$fileService = new class ($folders) {
 			/**
@@ -123,6 +127,7 @@ class DocumentProjectionServiceTest extends TestCase {
 			defaults: new DocumentDefaults(store: $store, caseTypes: $this->caseTypes, userSession: $session),
 			settingsService: $settings,
 			logger: $this->createMock(LoggerInterface::class),
+			refusal: ($refusal ?? $this->createMock(ExecutableDropRefusal::class)),
 		);
 	}//end serviceOver()
 
@@ -261,6 +266,44 @@ class DocumentProjectionServiceTest extends TestCase {
 		$this->assertSame(expected: hash('sha256', 'a longer body'), actual: $saved['integrity']['value']);
 		$this->assertSame(expected: 'Bouwtekening', actual: $saved['title'], message: 'a refresh does not touch the title');
 	}//end testASecondWriteRefreshesTheRecordAndCreatesNothing()
+
+	/**
+	 * REQ-ZAK-005c: an executable dropped into the case folder is removed and never projected.
+	 *
+	 * The refusal is the real one over the real executable check, so this fails when the check is removed.
+	 *
+	 * @return void
+	 */
+	public function testAnExecutableDroppedIntoTheCaseFolderIsRemovedAndNotProjected(): void {
+		$this->store->expects($this->never())->method('saveRecord');
+		$this->store->expects($this->never())->method('ensureJoin');
+		$notifications = $this->createMock(INotificationManager::class);
+		$notification  = $this->createMock(INotification::class);
+		foreach (['setApp', 'setUser', 'setDateTime', 'setObject', 'setSubject'] as $setter) {
+			$notification->method($setter)->willReturnSelf();
+		}
+
+		$notifications->method('createNotification')->willReturn($notification);
+		$notifications->expects($this->once())->method('notify');
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('jan');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$service = $this->serviceOver(
+			store: $this->store,
+			session: $session,
+			refusal: new ExecutableDropRefusal(
+				executables: new ExecutableContentCheck(),
+				notifications: $notifications,
+				userSession: $session,
+				logger: $this->createMock(LoggerInterface::class),
+			),
+		);
+
+		$exe = $this->file(path: self::CASE_DIR . '/setup.exe', content: 'MZ binary');
+		$exe->expects($this->once())->method('delete');
+		$this->assertNull(actual: $service->projectNode(node: $exe));
+	}//end testAnExecutableDroppedIntoTheCaseFolderIsRemovedAndNotProjected()
 
 	/**
 	 * @return void
@@ -410,6 +453,7 @@ class DocumentProjectionServiceTest extends TestCase {
 			),
 			settingsService: $settings,
 			logger: $this->createMock(LoggerInterface::class),
+			refusal: $this->createMock(ExecutableDropRefusal::class),
 		);
 		$this->assertNull(actual: $withoutFiles->folderOf(objectId: self::CASE_ID), message: 'no file service, no folder');
 	}//end testACaseHasAFolderOnlyWhenTheFileServiceAnswersOne()
@@ -610,6 +654,7 @@ class DocumentProjectionServiceTest extends TestCase {
 			defaults: $this->createMock(DocumentDefaults::class),
 			settingsService: $settings,
 			logger: $this->createMock(LoggerInterface::class),
+			refusal: $this->createMock(ExecutableDropRefusal::class),
 		);
 
 		$this->assertTrue($service->asSystem(operation: static fn (): bool => $objectService->asSystem));

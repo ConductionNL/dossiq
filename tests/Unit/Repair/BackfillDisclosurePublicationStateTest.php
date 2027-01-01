@@ -29,6 +29,7 @@ use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -38,7 +39,7 @@ use Psr\Log\NullLogger;
  * Design D-2 through the repair step's run().
  */
 #[CoversClass(\OCA\Dossiq\Repair\BackfillDisclosurePublicationState::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Repair\DisclosureBackfillStore::class)]

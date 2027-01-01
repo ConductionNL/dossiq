@@ -29,6 +29,7 @@ use OCA\Dossiq\Tests\Support\InMemoryDecisionTableStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -46,7 +47,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Dossiq\Service\LhsLookupService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Dmn\StoredDecisionTables::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class LhsLookupAnswersTheGridTest extends TestCase {
 

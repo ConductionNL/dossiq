@@ -17,13 +17,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Without OpenRegister nothing is resolved; a failing container is logged and answers null.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\Support\ResolvesLoggedObjectService::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\ResolvesLoggedObjectService::class)]
 final class ResolvesLoggedObjectServiceTest extends TestCase {
 
 	/**

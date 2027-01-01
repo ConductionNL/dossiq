@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 use OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -34,7 +35,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 #[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\ReadsLinkedObjects::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Zgw\ReadsLinkedObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]

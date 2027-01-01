@@ -31,6 +31,7 @@ use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -40,7 +41,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
 class TermResumedAfterExpiryTest extends TestCase {
 

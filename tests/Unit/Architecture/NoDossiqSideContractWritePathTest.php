@@ -52,7 +52,7 @@ class NoDossiqSideContractWritePathTest extends TestCase {
 	 */
 	public function testNoDossiqSideContractWritePathExists(): void {
 		$files = $this->phpFilesUnderLib();
-		self::assertGreaterThan(expected: 100, actual: count($files), message: 'lib/ was not searched.');
+		self::assertGreaterThan(minimum: 100, actual: count($files), message: 'lib/ was not searched.');
 
 		$found = [];
 		foreach ($files as $path) {

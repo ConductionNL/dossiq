@@ -30,6 +30,7 @@ use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCA\Dossiq\Disclosure\DisclosureCollectionQueries;
 use OCA\Dossiq\Disclosure\DisclosureSources;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -38,7 +39,7 @@ use RuntimeException;
 
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCollectionQueries::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]

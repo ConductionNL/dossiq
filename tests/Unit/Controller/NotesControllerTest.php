@@ -199,13 +199,13 @@ class NotesControllerTest extends TestCase {
 	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md#scenario-a-notification-failure-for-one-recipient-does-not-block-the-others
 	 */
 	public function testAFailedBellForOneRecipientStillNotifiesTheOtherAndAnswers200(): void {
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		foreach (['setApp', 'setUser', 'setDateTime', 'setObject', 'setSubject'] as $setter) {
 			$notification->method($setter)->willReturn($notification);
 		}
 
 		$recipients = [];
-		$bells      = $this->createMock(originalClassName: IManager::class);
+		$bells      = $this->createMock(IManager::class);
 		$bells->method('createNotification')->willReturn($notification);
 		$bells->method('notify')->willReturnCallback(
 			function () use (&$recipients): void {
@@ -218,14 +218,14 @@ class NotesControllerTest extends TestCase {
 			}
 		);
 
-		$serviceLogger = $this->createMock(originalClassName: LoggerInterface::class);
+		$serviceLogger = $this->createMock(LoggerInterface::class);
 		$serviceLogger->expects($this->once())->method('warning');
 
 		$controller = new NotesController(
 			request: $this->request,
 			mentionSvc: new MentionNotificationService(
 				notificationManager: $bells,
-				queueRecords: $this->createMock(originalClassName: MentionQueueRecords::class),
+				queueRecords: $this->createMock(MentionQueueRecords::class),
 				logger: $serviceLogger,
 			),
 			userSession: $this->userSession,

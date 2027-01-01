@@ -17,6 +17,7 @@ Dossiq SHALL ship `lib/Settings/example-sets/zuiddrecht.json` in the format of O
 
 
 #### Scenario: The set adds cases for the cast residents and businesses
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtCastCasesTest.php::testHenkHasAGrantedParkingPermitWithItsKccPhoneContact (phpunit)
 - **GIVEN** an instance with openregister, opencatalogi and dossiq enabled
 - **WHEN** `occ openregister:example-set:install zuiddrecht` runs
 - **THEN** dossiq SHALL hold a granted parking permit for Henk Bakker with its KCC phone contact, a licence plate change for Henk Bakker with Linda Bakker as Gemachtigde, a report by Fatima El-Amrani with a planned desk appointment, a canopy permit for Slagerij Van der Berg filed under its KVK number, and a handled Woo request of CloudGemeente B.V.

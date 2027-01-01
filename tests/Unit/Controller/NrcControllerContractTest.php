@@ -50,6 +50,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -67,7 +68,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * executed-but-unlisted code risky and fails the run.
  */
 #[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
-#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[CoversClass(\OCA\Dossiq\Controller\NrcController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 class NrcControllerContractTest extends TestCase {

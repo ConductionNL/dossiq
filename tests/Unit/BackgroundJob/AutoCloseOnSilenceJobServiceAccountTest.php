@@ -49,6 +49,7 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -72,7 +73,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[UsesClass(\OCA\Dossiq\BackgroundJob\OpenCaseSweep::class)]
 #[UsesClass(\OCA\Dossiq\BackgroundJob\SilenceSweepCursor::class)]
-#[UsesClass(\OCA\Dossiq\Service\Archival\ReadsConfiguredRows::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Archival\ReadsConfiguredRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]

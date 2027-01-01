@@ -15,13 +15,13 @@ use OCA\Dossiq\Service\Kcc\ResolvesKccStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A configured store answers its three parts; a missing part refuses.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\Kcc\ResolvesKccStore::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Kcc\ResolvesKccStore::class)]
 final class ResolvesKccStoreTest extends TestCase {
 
 	/**

@@ -65,7 +65,7 @@ final class McpToolsCannotDestroyOrActInBulkTest extends TestCase {
 	 */
 	public function testNoToolDestroysACaseDecisionOrDocument(): void {
 		$tools = self::tools();
-		self::assertGreaterThan(expected: 10, actual: count($tools));
+		self::assertGreaterThan(minimum: 10, actual: count($tools));
 
 		$destructive = [];
 		foreach ($tools as [$name, $scope]) {

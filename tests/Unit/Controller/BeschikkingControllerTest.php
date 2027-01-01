@@ -36,6 +36,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -50,7 +51,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ComposeRequestBody::class)]
-#[UsesClass(\OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals::class)]
 class BeschikkingControllerTest extends TestCase {
 	/**
 	 * The beschikking service mock.

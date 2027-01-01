@@ -22,6 +22,8 @@ translation key. Dutch text MUST NOT be used directly as a translation key.
 - **THEN** the call MUST use an English source key instead (e.g. `t('dossiq', 'Closed')`)
 - **AND** `l10n/nl.json` MUST map that English key to the Dutch text (`"Closed": "Afgesloten"`)
 
+@e2e exclude a build gate with no screen of its own; covered by tests/vitest/l10nDutchLiteralKeyGate.spec.js (vitest)
+
 #### Scenario: English-locale users never see raw Dutch text
 
 - **GIVEN** the Nextcloud UI language is set to English
@@ -49,6 +51,8 @@ a non-empty value.
 - **GIVEN** a new translation key is added to `l10n/source/en.json` without a corresponding `l10n/source/nl.json` entry
 - **WHEN** `npm run test:l10n` is executed
 - **THEN** the check MUST fail, reporting the specific key(s) missing from `nl.json`
+
+@e2e exclude a build gate with no screen of its own; covered by tests/vitest/l10nCoverageGate.spec.js (vitest)
 
 ### Requirement: Labels the library draws as written are translated by the app (REQ-FLC-010)
 
@@ -157,7 +161,10 @@ browser catalogue `l10n/<lang>.js` SHALL keep every entry it carried before.
 - **THEN** `l10n/nl.json` does not carry it and `l10n/nl.js` does
 
 #### Scenario: A stale server file fails the gate
+@e2e exclude covered by tests/vitest/staleServerCatalogueGate.spec.js (vitest): a throwaway copy of the build script with one locale exits 1 and names l10n/nl.json when l10n/source/nl.json changed and l10n/nl.json was not regenerated; seen red with the backend file left out of the stale list
 
 - **GIVEN** `l10n/source/nl.json` changed and `l10n/nl.json` was not regenerated
 - **WHEN** `npm run check:l10n-js` runs
 - **THEN** it exits 1 naming `l10n/nl.json`
+
+@e2e exclude a build gate with no screen of its own; covered by tests/vitest/l10nStaleServerFileGate.spec.js (vitest)

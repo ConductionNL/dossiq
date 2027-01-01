@@ -16,14 +16,14 @@ use OCA\Dossiq\Listener\Support\ProvidesOnOwnPage;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\EventDispatcher\Event;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The provider runs for an own page and not for anything else.
  */
-#[CoversClass(\OCA\Dossiq\Listener\Support\ProvidesOnOwnPage::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ProvidesOnOwnPage::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\OwnPageRender::class)]
 final class ProvidesOnOwnPageTest extends TestCase {
 

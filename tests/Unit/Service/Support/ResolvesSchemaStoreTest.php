@@ -15,13 +15,13 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ResolvesSchemaStore;
 use PHPUnit\Framework\TestCase;
 use stdClass;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The store, and null when OpenRegister or configuration is missing.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\Support\ResolvesSchemaStore::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\ResolvesSchemaStore::class)]
 final class ResolvesSchemaStoreTest extends TestCase {
 
 	/**

@@ -387,6 +387,14 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       (when the delete fails, the obligation is placed so the case stays held).
       dossiq#10472.
 
+- [x] 4.10a Create and answer write the task only (Ruben, 28 Dec, dossiq#10467 option a):
+      under `advice_store: task`, `AdviceRequestFiling::file` raises the decidesk Decision on a
+      fresh id and then writes the advice task keyed on it, with no `adviesAanvraag` row; a
+      refused decision or task fails the request and stores nothing. `AdviceRepository::find`
+      reads the request from its task and `save` (the `received` transition) only follows onto the
+      task, failing the transition when the engine refuses. A request filed before the flip, which
+      has only a row, keeps the row path. The task keeps its case in `metadata.caseId`.
+
 ## 5. Remove
 
 - [ ] 5.1 After one release with `task` as default: `adviceRequest`,
