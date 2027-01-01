@@ -112,7 +112,7 @@ class SessionRecordBuilderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/bezwaar-beroep-workflow/spec.md#scenario-hearing-waiver-is-accepted-as-valid-workflow-completion
+	 * A waived record passes the guard; the waiver does not yet reach the proceeding (dossiq#11193).
 	 */
 	public function testAWaivedRecordLetsTheCaseSkipTheHearing(): void {
 		$record = (new SessionRecordBuilder())->waivedRecord(write: $this->write(), reason: 'Both parties agree');
