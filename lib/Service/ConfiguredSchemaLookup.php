@@ -1,15 +1,15 @@
 <?php
 
 /**
- * Dossiq Subsidie Schema Lookup.
+ * Dossiq Configured Schema Lookup.
  *
- * Resolves the ObjectService and the register and schema ids one subsidie
+ * Resolves the ObjectService and the register and schema ids one
  * service stores its records under, refusing when OpenRegister is absent or
  * the schema is not configured. Each service names its own schema key and
  * its own refusal.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Grant
+ * @package  OCA\Dossiq\Service
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -25,17 +25,16 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Grant;
+namespace OCA\Dossiq\Service;
 
-use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 
 /**
- * Where one subsidie service's records live in OpenRegister.
+ * Where one service's records live in OpenRegister.
  *
  * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-001-multi-year-beschikking-with-voorschot-schema
  */
-final class GrantSchemaLookup {
+final class ConfiguredSchemaLookup {
 	/**
 	 * Constructor.
 	 *

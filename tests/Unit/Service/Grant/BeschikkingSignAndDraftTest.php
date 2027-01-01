@@ -47,7 +47,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  */
 #[CoversClass(\OCA\Dossiq\Service\Grant\GrantDecisionService::class)]
-#[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\ConfiguredSchemaLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\StaatssteunClassifier::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]

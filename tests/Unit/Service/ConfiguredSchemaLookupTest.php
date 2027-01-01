@@ -1,14 +1,14 @@
 <?php
 
 /**
- * GrantSchemaLookup Unit Tests.
+ * ConfiguredSchemaLookup Unit Tests.
  *
- * Pins where a subsidie service's records live: the ObjectService and the
+ * Pins where a service's records live: the ObjectService and the
  * configured register and schema, and the two refusals when OpenRegister is
  * absent or the register or schema is not configured.
  *
  * @category Tests
- * @package  OCA\Dossiq\Tests\Unit\Service\Grant
+ * @package  OCA\Dossiq\Tests\Unit\Service
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -24,18 +24,18 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Grant;
+namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Grant\GrantSchemaLookup;
+use OCA\Dossiq\Service\ConfiguredSchemaLookup;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
- * Tests for GrantSchemaLookup.
+ * Tests for ConfiguredSchemaLookup.
  */
-class GrantSchemaLookupTest extends TestCase {
+class ConfiguredSchemaLookupTest extends TestCase {
 	/**
 	 * The settings double, answering the given ObjectService and config values.
 	 *
@@ -61,7 +61,7 @@ class GrantSchemaLookupTest extends TestCase {
 	 */
 	public function testResolvesTheConfiguredRegisterAndSchema(): void {
 		$objectService = new stdClass();
-		$lookup = new GrantSchemaLookup(
+		$lookup = new ConfiguredSchemaLookup(
 			settingsService: $this->settings(objectService: $objectService, config: ['register' => 'r-1', 'bewijsstuk_schema' => 's-1'])
 		);
 
@@ -74,7 +74,7 @@ class GrantSchemaLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusesWithoutOpenRegister(): void {
-		$lookup = new GrantSchemaLookup(
+		$lookup = new ConfiguredSchemaLookup(
 			settingsService: $this->settings(objectService: null, config: ['register' => 'r-1', 'bewijsstuk_schema' => 's-1'])
 		);
 
@@ -90,7 +90,7 @@ class GrantSchemaLookupTest extends TestCase {
 	 */
 	public function testRefusesAnUnconfiguredSchemaWithTheCallersMessage(): void {
 		foreach ([['register' => 'r-1'], ['bewijsstuk_schema' => 's-1']] as $config) {
-			$lookup = new GrantSchemaLookup(settingsService: $this->settings(objectService: new stdClass(), config: $config));
+			$lookup = new ConfiguredSchemaLookup(settingsService: $this->settings(objectService: new stdClass(), config: $config));
 			try {
 				$lookup->resolve('bewijsstuk_schema', 'Bewijsstuk-schema is niet geconfigureerd');
 				self::fail('An unconfigured schema must be refused.');

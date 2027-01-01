@@ -152,7 +152,7 @@ class ObjectNamingStore {
 #[UsesClass(\OCA\Dossiq\Service\Grant\StaatssteunClassifier::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\CofinancieringValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\RestAppointmentBackend::class)]
-#[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\ConfiguredSchemaLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
