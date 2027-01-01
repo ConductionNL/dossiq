@@ -40,6 +40,7 @@ The system SHALL terminate tenants with final billing settlement, access revocat
 - **AND** all API access SHALL be revoked (JWT validation rejects this tenant; requests return HTTP 403 "This tenant is no longer active.")
 
 #### Scenario: Schema archived then deleted after retention
+@e2e exclude spec drift, no test can hold here: nothing in this app archives, exports or deletes a tenant's schemas or writes a deletion-confirmation log entry (no archival job and no retention code for tenants under lib/), and the tenant status change is OpenRegister's `TenantLifecycleService`; the scenario stays with the app that owns the job
 
 - **GIVEN** a terminated tenant
 - **WHEN** the archival job runs

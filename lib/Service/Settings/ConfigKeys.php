@@ -488,5 +488,6 @@ class ConfigKeys {
 		'notification_text_stuf_permanent_error',
 		'notification_text_background_service_account_missing',
 		'notification_text_employee_complaint_threshold',
+		'notification_text_executable_refused',
 	];
 }//end class

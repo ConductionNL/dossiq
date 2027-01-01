@@ -195,6 +195,7 @@ metadata payload.
 - **THEN** each shows its own progress and each record carries the same defaults
 
 #### Scenario: REQ-ZAK-005c File validation blocks executable uploads
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php::testAnExecutableDroppedIntoTheCaseFolderIsRemovedAndNotProjected and tests/Unit/Service/CaseDocuments/ExecutableDropRefusalTest.php (phpunit)
 - **GIVEN** a handler drops `setup.exe` into the case folder
 - **WHEN** the projection runs
 - **THEN** no `informatieobject` MUST be created for it and the file MUST be removed with a notice naming the reason

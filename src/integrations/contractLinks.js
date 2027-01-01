@@ -35,8 +35,9 @@ export const CONTRACT_LINKS_LEAF = 'dossiq-contract-links'
  * @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-page-links-to-where-the-case-lives-outside
  */
 export function linkSystemName(link) {
-	const named = [link?.source?.name, link?.synchronization?.name]
-		.find((name) => typeof name === 'string' && name.trim() !== '')
+	const named = [link?.source?.name, link?.synchronization?.name].find(
+		(name) => typeof name === 'string' && name.trim() !== '',
+	)
 	if (named !== undefined) {
 		return named.trim()
 	}
@@ -77,11 +78,13 @@ function contractLinkRow(link) {
 		return null
 	}
 	const system = linkSystemName({ ...link, originUrl: href })
-	const key = [link.originKey, link.externalId]
-		.find((value) => typeof value === 'string' && value.trim() !== '')
-	const label = key === undefined
-		? t('dossiq', 'Open in {system}', { system })
-		: t('dossiq', 'Open in {system} ({key})', { system, key: key.trim() })
+	const key = [link.originKey, link.externalId].find(
+		(value) => typeof value === 'string' && value.trim() !== '',
+	)
+	const label =
+		key === undefined
+			? t('dossiq', 'Open in {system}', { system })
+			: t('dossiq', 'Open in {system} ({key})', { system, key: key.trim() })
 	return { label, href, icon: 'OpenInNew' }
 }
 
@@ -94,7 +97,9 @@ function contractLinkRow(link) {
  * @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-page-links-to-where-the-case-lives-outside
  */
 export async function readContractLinks(objectId) {
-	const url = generateUrl('/apps/integriq/api/contracts/links/{uuid}', { uuid: objectId })
+	const url = generateUrl('/apps/integriq/api/contracts/links/{uuid}', {
+		uuid: objectId,
+	})
 	const { data } = await axios.get(url)
 	return Array.isArray(data?.results) ? data.results : []
 }
@@ -204,7 +209,10 @@ export function contractLinksLeaf() {
  *
  * @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-without-a-contract-shows-no-link
  */
-export function registerContractLinksLeaf(registerIntegration, roots = globalThis.OC?.appswebroots ?? {}) {
+export function registerContractLinksLeaf(
+	registerIntegration,
+	roots = globalThis.OC?.appswebroots ?? {},
+) {
 	if (Object.hasOwn(roots || {}, 'integriq') === false) {
 		return false
 	}

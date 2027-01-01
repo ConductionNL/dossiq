@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.257.0",
+	"version": "2.265.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -158,6 +158,8 @@
 							"summaryHint": { "type": "string", "description": "A line under this step's row in the summary recap, through the app's translate (setup-wizard-recap-and-repeatable)." },
 							"summaryEditable": { "type": "boolean", "description": "summary: each recap row gets a Change button that opens its step again (setup-wizard-recap-and-repeatable)." },
 							"onDemand": { "type": "boolean", "default": false, "description": "run-action: the step runs only when the user clicks Run, never automatically, and is never outstanding work (it does not open the wizard or decide where a resumed wizard starts). The summary ticks it only when its action succeeded in the current session and shows it as not run otherwise, whatever the server reports. For destructive steps an app reports as done on purpose so they never auto-run, such as removing example data." },
+							"declineAction": { "type": "string", "minLength": 1, "description": "run-action: actionId POSTed to /api/setup/action/{declineAction} by a secondary button, for an optional step the user may decline. A successful answer marks the step done. A step with a declineAction never runs automatically: the user picks Run or the decline button." },
+							"declineLabel": { "type": "string", "description": "run-action: text of the decline button (through the app's translate). Defaults to Skip." },
 							"healthCheck": { "type": "boolean", "default": false, "description": "summary: render a health recap." },
 							"component": { "type": "string", "description": "component: app-registered component name (or use the #step-<id> slot)." }
 						}
@@ -1819,6 +1821,17 @@
 				}
 			}
 		},
+		"galleryView": {
+			"type": "object",
+			"additionalProperties": false,
+			"description": "index-page-gallery-view: the gallery view of an index page, each row a card with a cover image. Only offered when `viewModes` also lists `gallery`. A row without a cover shows the schema icon in its place.",
+			"properties": {
+				"coverField": { "type": "string", "minLength": 1, "description": "The row property holding the cover: an image URL or a file id." },
+				"titleField": { "type": "string", "minLength": 1, "description": "The row property shown as the card title." },
+				"cardFields": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The row properties listed below the title, in order. At most four are drawn." },
+				"cardSize": { "type": "string", "enum": ["small", "medium", "large"], "default": "medium", "description": "The card and thumbnail size." }
+			}
+		},
 		"dateAxisView": {
 			"type": "object",
 			"additionalProperties": false,
@@ -2438,6 +2451,10 @@
 					"type": "boolean",
 					"description": "`true` on placements that start on one row stretches the shorter size-to-content ones to the tallest of them (a fixed-height one counts but is not stretched), so the row reads as one band and the next row starts level (DqProcesanalyse KPI tiles and charts). Not in edit mode, not on a stacked narrow grid."
 				},
+				"hostedBy": {
+					"type": "string",
+					"description": "Id of the tabs widget that hosts this widget. A hosted widget is declared here so the tabs widget can resolve it by `widgetId`, but it is not drawn in the grid: the page renders it once, inside its tab. Set by manifest-migrate for a widget that had no cell in the old config.layout."
+				},
 				"sizeToContent": {
 					"type": ["boolean", "integer"],
 					"minimum": 1,
@@ -2845,6 +2862,9 @@
 											"source": { "type": "object", "additionalProperties": true, "description": "An endpointSource: `url`, `params?`, `responsePath?`." },
 											"itemsPath": { "type": "string", "minLength": 1},
 											"idField": { "type": "string", "minLength": 1},
+											"dateParam": { "type": "string", "minLength": 1, "description": "A request parameter for the day: a date picker above the rows starts on the route query's value under this name, else today, sends it as YYYY-MM-DD and keeps a picked day in the route query." },
+											"dateLabel": { "type": "string", "description": "The date picker's label." },
+											"total": { "type": "object", "required": ["path"], "additionalProperties": false, "properties": { "path": { "type": "string", "minLength": 1, "description": "Where the value sits in the whole response." }, "label": { "type": "string" } }, "description": "A value of the whole response shown above the rows (use itemsPath for the rows so the rest of the response stays readable)." },
 											"title": { "type": "string", "description": "A template filled from a row." },
 											"meta": { "type": "string", "description": "A template filled from a row." },
 											"answers": { "type": "array", "items": { "type": "object", "required": ["value", "label"], "additionalProperties": true, "properties": { "value": {}, "label": { "type": "string", "minLength": 1}, "fields": { "type": "array", "items": { "type": "object", "required": ["field"], "additionalProperties": true, "properties": { "field": { "type": "string", "minLength": 1}, "type": { "type": "string", "enum": ["date", "text"] }, "label": { "type": "string" }, "required": { "type": "boolean" } }} }} }},
@@ -3980,6 +4000,7 @@
 							"properties": {
 								"name": { "type": "string", "description": "The vue-router route NAME pushed after a successful save." },
 								"paramField": { "type": "string", "default": "id", "description": "Route param name populated from the saved object's id (default `id`)." },
+								"idField": { "type": "string", "description": "api-call only: dot-path into the call's answer whose value is the route id, for a POST that answers the id of a record it made under its own key (`reportId`). Absent: the route keeps the current page's params." },
 								"objectParam": { "type": "string", "description": "When set, the whole saved object is passed under this route param (props:true detail routes render without a refetch)." }
 							}
 						}
@@ -4863,7 +4884,7 @@
 								}
 							}
 						},
-						"sourceConfig": { "type": "object", "additionalProperties": true, "description": "type='index' with `entitySource`: what the named source loads with. `endpoint`: `url` (an app path, required) and `rowsPath` (default `results`); its other keys go along as query parameters. `search`: `kinds` (`{ id, label, register, schema, titleField?, subtitleField?, statusField?, href?, limit? }` or `{ id, label, files: true }`), `term` and `termQuery` (default `q`). `users`: `defaultGroup`, `functionField`, `rolesField`. `flows` / `tasks`: `app`, `scope`. Maps to CnIndexPage `sourceConfig`.", "properties": { "url": { "type": "string", "minLength": 1 }, "rowsPath": { "type": "string", "minLength": 1 }, "kinds": { "type": "array", "items": { "type": "object", "required": ["id"], "additionalProperties": true, "properties": { "id": { "type": "string", "minLength": 1 }, "label": { "type": "string" }, "register": { "type": "string" }, "schema": { "type": "string" }, "files": { "type": "boolean" } } } }, "term": { "type": "string" }, "termQuery": { "type": "string", "minLength": 1 }, "defaultGroup": { "type": "string", "minLength": 1 }, "limit": { "type": "integer", "minimum": 1, "description": "A paging source: rows per page (20 by default); the pager moves through the pages." } } },
+						"sourceConfig": { "type": "object", "additionalProperties": true, "description": "type='index' with `entitySource`: what the named source loads with. `endpoint`: `url` (an app path, required) and `rowsPath` (default `results`) and `rowsFlatten` (the list each entry holds, so one row per child that keeps the entry's plain fields, such as a role's members); its other keys go along as query parameters. `search`: `kinds` (`{ id, label, register, schema, titleField?, subtitleField?, statusField?, href?, limit? }` or `{ id, label, files: true }`), `term` and `termQuery` (default `q`). `users`: `defaultGroup`, `functionField`, `rolesField`. `flows` / `tasks`: `app`, `scope`. Maps to CnIndexPage `sourceConfig`.", "properties": { "url": { "type": "string", "minLength": 1 }, "rowsPath": { "type": "string", "minLength": 1 }, "kinds": { "type": "array", "items": { "type": "object", "required": ["id"], "additionalProperties": true, "properties": { "id": { "type": "string", "minLength": 1 }, "label": { "type": "string" }, "register": { "type": "string" }, "schema": { "type": "string" }, "files": { "type": "boolean" } } } }, "term": { "type": "string" }, "termQuery": { "type": "string", "minLength": 1 }, "defaultGroup": { "type": "string", "minLength": 1 }, "limit": { "type": "integer", "minimum": 1, "description": "A paging source: rows per page (20 by default); the pager moves through the pages." } } },
 						"app": {
 							"type": "string",
 							"description": "Scopes a named `entitySource` to one app (e.g. entitySource='flows' with app='dossiq' lists that app's flows)."
@@ -5504,6 +5525,11 @@
 							"type": "string",
 							"description": "type='index': the dotted path on each row where the server lists the actions this caller may run on that record (default '@self.actions'). A row's menu is then the intersection of what `config.actions` declares and what the server allows: an action the server allows but the page does not declare stays out, and an action the page declares but the server refuses stays out with its reason kept. A row carrying nothing at this path leaves the declaration standing. Maps to CnIndexPage `rowActionField`."
 						},
+						"lookupField": {
+							"type": "string",
+							"minLength": 1,
+							"description": "type='detail': the record property the address may name instead of the id (detail-lookup-field). The usual read (id, uuid, @self.slug, @self.uri) runs first; when it finds nothing, the record whose property equals the address value is shown, and no match or two matches show the not-found state."
+						},
 						"editOpensDetail": {
 							"type": "boolean",
 							"description": "type='index': send the Edit row action to the record's detail page instead of opening the edit modal. OPT-IN — CnPageRenderer used to set this wherever a type='detail' page or config.rowRoute existed, and it no longer does: @edit-open is bound to the same navigation as a row click, so a routed Edit just repeats the row click (the split pane, or the detail page) and the form is no longer reachable from the list. Declare true per page when the modal cannot express the record. Maps to CnIndexPage `editOpensDetail`."
@@ -5611,6 +5637,11 @@
 							"type": "object",
 							"additionalProperties": true,
 							"description": "type='index': seed values for the page's built-in create dialog, never applied on edit. Resolves `@me`/`@now`/`@today` at any depth; `@object.*`/`@workspace.*`/`@config.*` need a context the page does not carry and pass through unchanged. Maps to CnIndexPage `createDefaults`."
+						},
+						"createQueryFields": {
+							"type": "array",
+							"items": { "type": "string" },
+							"description": "type='index': field names the address may seed into the create dialog (`?action=create&<field>=<value>`). A value the field's enum does not list is ignored. Maps to CnIndexPage `createQueryFields`."
 						},
 						"createSuccessRoute": {
 							"oneOf": [
@@ -6631,7 +6662,7 @@
 						"eyebrow": {
 							"type": "string",
 							"minLength": 1,
-							"description": "type='index' (page-header-eyebrow): a short line over the page title, such as the app and team the list belongs to (\"Dossiq · Dienstverlening\"), run through the app's translations. Maps to CnIndexPage `eyebrow`."
+							"description": "type='index' (page-header-eyebrow): a short line over the page title, such as the app and team the list belongs to (\"Dossiq · Dienstverlening\"), run through the app's translations. `{source}` is filled from the `headerMetaSource` answer (the reader's team: \"Dossiq · {source}\"); a part in `[...]` holding it is left out while that value is unknown (eyebrow-source-tasks-today, 2.258.0). Maps to CnIndexPage `eyebrow`."
 						},
 						"breadcrumb": {
 							"description": "A breadcrumb line. type='detail' (zuiddrecht-pixel-gaps): one crumb naming the list the record belongs to (`route` + optional `params`, or `href`); the record's display name follows as the current crumb. Maps to CnDetailPage `breadcrumb`. type='index' | 'dashboard' | 'settings' (page-header-breadcrumb): one crumb or a list, drawn under the title in the same row style; the page title follows as the current crumb. Maps to the page's `breadcrumb`.",
@@ -7017,6 +7048,11 @@
 					"then": { "properties": { "config": { "properties": { "board": { "$ref": "#/$defs/boardView" } } } } }
 				},
 				{
+					"description": "index-page-gallery-view: config.gallery on an index page is typed by galleryView.",
+					"if": { "properties": { "type": { "const": "index" } }, "required": ["type"] },
+					"then": { "properties": { "config": { "properties": { "gallery": { "$ref": "#/$defs/galleryView" } } } } }
+				},
+				{
 					"description": "index-calendar-view-mode: config.calendar on an index page is typed by calendarView.",
 					"if": { "properties": { "type": { "const": "index" } }, "required": ["type"] },
 					"then": { "properties": { "config": { "properties": { "calendar": { "$ref": "#/$defs/calendarView" } } } } }
@@ -7139,10 +7175,45 @@
 						"properties": {
 							"config": {
 								"type": "object",
-								"required": ["cards"],
+								"anyOf": [{ "required": ["cards"] }, { "required": ["sections"] }],
 								"properties": {
 									"description": { "type": "string" },
 									"emptyLabel": { "type": "string" },
+									"sections": {
+										"type": "array",
+										"minItems": 1,
+										"description": "Titled sections of link cards: each a title, its own cards, cards read from a schema (cardsFrom, one card per record linked to route with the record id as param) and an optional stats row above its cards.",
+										"items": {
+											"type": "object",
+											"required": ["title"],
+											"additionalProperties": false,
+											"properties": {
+												"id": { "type": "string", "minLength": 1 },
+												"title": { "type": "string", "minLength": 1, "description": "i18n key / the section heading." },
+												"cards": { "type": "array", "items": { "$ref": "#/$defs/linkCard" } },
+												"cardsFrom": {
+													"type": "object",
+													"required": ["register", "schema", "route"],
+													"additionalProperties": false,
+													"properties": {
+														"register": { "type": "string", "minLength": 1 },
+														"schema": { "type": "string", "minLength": 1 },
+														"filter": { "type": "object" },
+														"route": { "type": "string", "minLength": 1, "description": "Route name, or a path when it starts with /." },
+														"param": { "type": "string", "minLength": 1, "description": "Route param that takes the record id. Default id." },
+														"idField": { "type": "string", "minLength": 1 },
+														"labelField": { "type": "string", "minLength": 1 },
+														"descriptionField": { "type": "string", "minLength": 1 },
+														"icon": { "type": "string" }
+													}
+												},
+												"stats": {
+													"type": "array",
+													"items": { "type": "object", "required": ["label"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "label": { "type": "string", "minLength": 1 }, "value": { "type": ["string", "number"] } } }
+												}
+											}
+										}
+									},
 									"categories": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
 									"cards": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/linkCard" } },
 									"modules": { "type": "array", "items": { "$ref": "#/$defs/linkModule" }, "description": "Module cards drawn above the link cards (board PqModules): per module an icon, title, in-the-menu/off badge, description, its pages, an Open button and, when off, a link to the admin settings." },

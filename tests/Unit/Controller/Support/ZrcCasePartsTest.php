@@ -75,18 +75,18 @@ final class ZrcCasePartsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->request = $this->createMock(IRequest::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->parts = new ZrcCaseParts(
-			zgwService: $this->createMock(originalClassName: ZgwServiceInterface::class),
+			zgwService: $this->createMock(ZgwServiceInterface::class),
 			request: $this->request,
 			l10n: $l10n,
-			caseRelationService: $this->createMock(originalClassName: CaseRelationServiceInterface::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			openRegister: $this->createMock(originalClassName: OpenRegisterBridge::class),
+			caseRelationService: $this->createMock(CaseRelationServiceInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
+			openRegister: $this->createMock(OpenRegisterBridge::class),
 		);
 	}//end setUp()
 
