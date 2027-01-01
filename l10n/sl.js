@@ -1973,7 +1973,6 @@ OC.L10N.register(
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": ["%n zadeva, dan %1$s od %2$s","%n zadevi, najdaljša na dnevu %1$s od %2$s","%n zadeve, najdaljša na dnevu %1$s od %2$s","%n zadev, najdaljša na dnevu %1$s od %2$s"],
         "_%n case, day %s_::_%n cases, the longest at day %s_": ["%n zadeva, dan %s","%n zadevi, najdaljša na dnevu %s","%n zadeve, najdaljša na dnevu %s","%n zadev, najdaljša na dnevu %s"],
         "_%n case_::_%n cases_": ["%n zadeva","%n zadevi","%n zadeve","%n zadev"],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": ["%n kategorija je v %s narasla za več kot polovico","%n kategoriji sta v %s narasli za več kot polovico","%n kategorije so v %s narasle za več kot polovico","%n kategorij je v %s naraslo za več kot polovico"],
         "_%n day late_::_%n days late_": ["%n dan zamude","%n dneva zamude","%n dni zamude","%n dni zamude"],
         "_%n day left_::_%n days left_": ["Še %n dan","Še %n dneva","Še %n dni","Še %n dni"],
         "_%n day remaining_::_%n days remaining_": ["Še %n dan","Še %n dneva","Še %n dni","Še %n dni"],
