@@ -29,6 +29,7 @@ The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annu
 - **AND** the report SHALL include summary statistics (total records, total amount, count by status)
 
 #### Scenario: Dashboard KPI endpoint returns aggregates
+@e2e exclude covered in part by tests/Unit/Service/DeadlineReportingServiceTest.php::testKpiSummary, ::testKpiCarriesTheRunningFiguresOfTheDay and ::testKpiPenaltyTotalCountsTheAccruingAmounts (phpunit): the service answers the term count, the share within term, the average duration, the overrun count, the running figures with the moment they were read, and a penalty total that adds each counted term's definitive amount, else what it accrued so far (164900 for 144200 decided and 20700 accrued); the route, the hourly cache and the exact key names on the wire are not asserted here
 
 - **GIVEN** the dashboard requests the termijn KPI widget
 - **WHEN** `GET /api/dossiq/dashboard/termijn-kpi` is called
