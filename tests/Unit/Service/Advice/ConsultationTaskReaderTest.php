@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\Consultation\AdviceBodyTallies;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
  */
 #[CoversClass(\OCA\Dossiq\Service\Advice\ConsultationTaskReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceBodyTallies::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class ConsultationTaskReaderTest extends TestCase {
 
 	/**
