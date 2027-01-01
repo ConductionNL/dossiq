@@ -342,6 +342,7 @@ The system MUST support formal WOO decision recording with per-document disposit
 - **AND** the generated document MUST be stored as a case document
 
 #### Scenario: Include bezwaarclausule
+@e2e exclude covered by tests/Unit/Service/RemedyClauseDeclarationTest.php::testTheClauseCarriesTheDeclaredKindTermAndBody and tests/Unit/Service/RemedyTermBindingTest.php::testSendingBindsARemedyTermOfTheDeclaredLength (phpunit: the clause prints the declared bezwaar kind, term and body; sending binds a term of the declared length to the case)
 - **GIVEN** a generated WOO beschikking
 - **THEN** the document MUST include a standard bezwaarclausule informing the verzoeker of their right to object within 6 weeks
 - **AND** the bezwaar deadline MUST be calculated and stored on the case for tracking
