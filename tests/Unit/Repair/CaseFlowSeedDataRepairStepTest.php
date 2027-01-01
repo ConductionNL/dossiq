@@ -292,6 +292,26 @@ class CaseFlowSeedDataRepairStepTest extends TestCase {
 	}//end testACaseTypeStoredByAnEarlierRunIsFoundBySlug()
 
 	/**
+	 * A value an administrator changed on a seeded case type survives a rerun.
+	 *
+	 * The index reports the stored case type with a customised title and
+	 * description; the rerun must neither write the case type again (which
+	 * would put the seed's values back) nor create a second copy.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-type-seed-data/spec.md
+	 */
+	public function testARerunKeepsAValueAnAdministratorChangedOnASeededCaseType(): void {
+		$customised = ['id' => 'ct-existing', 'title' => 'Our own permit', 'description' => 'Changed by the administrator'];
+		$step       = $this->step($this->store(), caseType: $customised);
+		$step->run($this->createMock(IOutput::class));
+
+		$this->assertSame([], $this->savedTo('case_type_schema'), 'the stored case type is neither rewritten nor created again');
+		$this->assertNotSame([], $this->savedTo('status_type_schema'), 'the rerun still completes what is missing');
+	}//end testARerunKeepsAValueAnAdministratorChangedOnASeededCaseType()
+
+	/**
 	 * A status that already exists is not created again.
 	 *
 	 * @spec openspec/specs/case-type-seed-data/spec.md
