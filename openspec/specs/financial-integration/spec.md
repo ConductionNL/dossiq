@@ -200,6 +200,7 @@ field.
 - **AND** who, when and why SHALL be recorded in shillinq
 
 #### Scenario: dossiq offers no second way to set it
+@e2e exclude covered by tests/Unit/Settings/PaymentStateHasNoSecondWriterTest.php::testTheSchemaMarksTheStateReadOnly, ::testNoCardMakesTheStateEditable and ::testNoRouteWritesThePaymentState (phpunit): the case schema marks the payment state and its check time read-only, the card that places them overrides neither to editable, and no write route names them
 
 - **GIVEN** the payment state on a case
 - **WHEN** any dossiq surface renders it
