@@ -41,7 +41,6 @@ import { expect, test } from '@playwright/test'
 import { loadAllAdminSections, navToRoute } from './helpers/nav.ts'
 import {
 	ProcessMiningDashboard,
-	PublicAppointmentPage,
 	PublicFederatedTransferPage,
 	PublicStatusPage,
 	TenantOnboardingAdminSettings,
@@ -122,11 +121,5 @@ test.describe('Public token-addressed page shells', () => {
 		page,
 	}) => {
 		await expectPageShell(page, PublicStatusPage, 'Status unavailable')
-	})
-
-	test('public appointment page renders its unresolvable-token state', async ({
-		page,
-	}) => {
-		await expectPageShell(page, PublicAppointmentPage, 'Appointment not found')
 	})
 })

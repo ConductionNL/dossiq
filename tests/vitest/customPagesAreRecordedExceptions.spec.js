@@ -4,7 +4,7 @@
 /**
  * The custom pages left are recorded Tier-4 exceptions (ADR 0003, #514).
  *
- * A page is manifest config over typed primitives (ADR-024). The five pages
+ * A page is manifest config over typed primitives (ADR-024). The four pages
  * below cannot be, and each says why in the manifest. A new custom page, or
  * one of these without its reason, fails here until docs/adr/0003 records it.
  *
@@ -23,7 +23,6 @@ function readJson(...parts) {
 const RECORDED = [
 	'CaseTypeFlow',
 	'ProcessingRegister',
-	'PublicAppointment',
 	'PublicFederatedTransfer',
 	'PublicStatus',
 ]

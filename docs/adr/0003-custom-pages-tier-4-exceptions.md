@@ -8,12 +8,11 @@
 ## Context
 
 Issue #514 counted 11 `type: custom` pages out of 58 and asked to convert them to typed
-pages or record them as Tier-4 exceptions. Six have since become typed pages. Five are
+pages or record them as Tier-4 exceptions. Seven have since become typed pages (`PublicAppointment` became a public detail page on 1 Jan 2027). Four are
 left, and each one says in the manifest why a typed page cannot carry it:
 
 | Page | Where | Why it stays custom |
 |---|---|---|
-| `PublicAppointment` | `src/manifest.json` | Anonymous, token-based page; nextcloud-vue has no typed public page. |
 | `PublicStatus` | `src/manifest.json` | Citizen case tracker over OpenRegister's public case-token endpoint; same gap. |
 | `PublicFederatedTransfer` | `src/manifest.json` | Remote organisation accepts or rejects a transfer with a share bearer token, not a session. |
 | `ProcessingRegister` | `src/manifest.d/38-processing-register.json` | Reads OpenRegister's processing register (AVG art. 30) and dossiq's case types together; it holds no records of its own to index. |
