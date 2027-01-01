@@ -38,6 +38,7 @@ REQ-WRI-002 MUST stay as they are, so pipelinq's conversion is unaffected.
 leave `deadline` out rather than send an empty value.
 
 #### Scenario: The deadline is computed
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testTheAnswerNamesTheCaseNumberAndTheDeadline (phpunit)
 - **GIVEN** a request written on 2 October 2026 for the seeded Woo type
 - **WHEN** the route answers
 - **THEN** the body MUST carry the case's `identifier` and a `deadline` 28 days after its start
