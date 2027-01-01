@@ -20,7 +20,7 @@
           "schema": "mailParty",
           "filters": { "case": { "$param": "case" } }
         },
-        "dateField": "sentAt",
+        "dateField": "none",
         "sections": [
           {
             "key": "mails",
