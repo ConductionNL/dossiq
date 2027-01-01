@@ -120,10 +120,7 @@ class MailPartiesReportController extends Controller {
 	 */
 	private function fromEngine(string $id, string $format): JSONResponse|DataDownloadResponse {
 		if ($format !== '' && in_array($format, MailPartiesReportInterface::EXPORT_FORMATS, true) === false) {
-			return new JSONResponse(
-				['error' => 'format-not-offered', 'message' => $this->l10n->t('This report cannot be exported in that format.')],
-				Http::STATUS_BAD_REQUEST
-			);
+			return $this->formatNotOffered();
 		}
 
 		try {
@@ -137,6 +134,18 @@ class MailPartiesReportController extends Controller {
 			return $this->failure(error: $e);
 		}
 	}//end fromEngine()
+
+	/**
+	 * The answer to an export format the engine does not offer.
+	 *
+	 * @return JSONResponse
+	 */
+	private function formatNotOffered(): JSONResponse {
+		return new JSONResponse(
+			['error' => 'format-not-offered', 'message' => $this->l10n->t('This report cannot be exported in that format.')],
+			Http::STATUS_BAD_REQUEST
+		);
+	}//end formatNotOffered()
 
 	/**
 	 * The answer when the engine refused the caller (OpenRegister's NotAuthorizedException,
