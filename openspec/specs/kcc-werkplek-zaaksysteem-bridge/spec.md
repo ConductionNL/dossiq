@@ -109,6 +109,7 @@ A warm doorverbinding MUST capture an immutable context snapshot (bellergegevens
 An admin MUST be able to configure identification method/threshold, voorblad limits, sentiment trigger words and belplan overflow thresholds from the Dossiq admin settings.
 
 #### Scenario: KCC integration settings render and persist
+@e2e exclude covered in part by tests/vitest/adminKccIntegrationControls.spec.js (vitest): the section draws the identification-threshold, voorblad-limit, sentiment trigger-word and both belplan-overflow controls, each saving under a key ConfigKeys keeps; opening the section in a browser and the save round trip through /api/settings are not run here
 - **GIVEN** an admin on `/settings/admin/dossiq`
 - **WHEN** the KCC-werkplek Integration section is opened
 - **THEN** the identification-threshold, sentiment trigger-word, voorblad-limit and belplan-overflow controls render and save through `/api/settings`
