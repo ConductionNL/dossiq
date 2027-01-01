@@ -76,6 +76,7 @@
                 "app": "dossiq",
                 "description": "The closed cases still waiting to be archived whose archive action date has passed, in every year.",
                 "parameters": [],
+                "dateField": "none",
                 "dataSource": {
                     "register": "dossiq",
                     "schema": "case",

@@ -196,4 +196,19 @@ class RetentionTemplateRenderTest extends TestCase {
 			actual: [$this->asked['slug'], $this->asked['from'], $this->asked['to']]
 		);
 	}//end testTheReportForAYearRendersAllThreeTemplates()
+
+	/**
+	 * The overdue template counts cases of every year: it has no date window, because the engine
+	 * would otherwise narrow on the creation date and drop overdue cases created in earlier years.
+	 *
+	 * @return void
+	 */
+	public function testTheOverdueTemplateHasNoDateWindow(): void {
+		$fragment  = json_decode(json: (string)file_get_contents(filename: dirname(path: __DIR__, levels: 4) . '/lib/Settings/register.d/40-retention-report-templates.json'), associative: true);
+		$templates = array_column(array: $fragment['components']['objects'], column_key: null, index_key: 'slug');
+
+		self::assertSame(expected: 'none', actual: $templates['retention-overdue']['dateField']);
+		self::assertSame(expected: 'archiveActionDate', actual: $templates['retention']['dateField']);
+		self::assertSame(expected: 'archiveActionDate', actual: $templates['retention-by-year']['dateField']);
+	}//end testTheOverdueTemplateHasNoDateWindow()
 }//end class
