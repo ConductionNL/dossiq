@@ -274,6 +274,7 @@ Sent and delivered SHALL be told apart on the case, because a letter in
 flight and a letter received are different answers to what a citizen knows.
 
 #### Scenario: A failed delivery is shown as failed
+@e2e exclude covered by tests/Unit/Service/BerichtenboxDeliveryStatusTest.php::testAFailedStatusIsStoredAsFailed (phpunit)
 
 - **GIVEN** a message recorded as sent
 - **WHEN** integriq reports its status as failed
