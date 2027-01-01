@@ -185,7 +185,7 @@ An upgrade SHALL keep one document record per file id: the first one written. Ev
 When a join moves a document's file from the document's own folder into its case's folder, the document record SHALL name that file before the move, so the move's file event refreshes that record and SHALL NOT project a second record of the file.
 
 #### Scenario: An example set document joined to its case
-@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php::testAnExampleSetDocumentJoinedToItsCaseKeepsOneRecord (phpunit)
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php::testAnExampleSetDocumentJoinedToItsCaseKeepsOneRecord (the whole path: one record after the join and the move) + ::testARecordNamesItsFileBeforeTheFileMoves + ::testASecondWriteRefreshesTheRecordAndCreatesNothing + ::testADropInTheCaseFolderCreatesTheRecordWithDerivedDefaults (phpunit)
 
 - GIVEN the example set wrote "Offerte herplant essen" and attached its file to the document's own folder
 - WHEN the set's join moves the file into the case folder
