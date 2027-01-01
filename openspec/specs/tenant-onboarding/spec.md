@@ -20,6 +20,7 @@ The system SHALL initialise a 7-step onboarding checklist per new tenant and ren
 - **AND** the tenant admin SHALL receive an email with the checklist link
 
 #### Scenario: Progress dashboard reflects status
+@e2e exclude covered in part by tests/Unit/Service/Tenant/OnboardingStepGuideTest.php::testTheFirstOpenStepIsNext and ::testNothingIsNextWhenAllIsDone, with tests/Unit/Controller/TenantOnboardingControllerStepsTest.php::testProgressReturnsTheGuidedProgress (phpunit): the seven steps come back in checklist order, a completed step says when it was done, the first open step is marked next with its link and none is next when all are done, and the progress route returns the guided progress; the X/7 figure, the badges and the call-to-action button are drawn by the page and not asserted here
 
 - **GIVEN** a tenant admin opens the onboarding dashboard
 - **WHEN** the page renders
