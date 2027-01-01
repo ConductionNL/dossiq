@@ -36,19 +36,26 @@ const CONTROLS = {
 	'the voorblad limit': 'max_zaken_voorblad',
 	'the sentiment trigger words': 'sentiment_trigger_words',
 	'the belplan overflow waiting time': 'belplan_overflow_threshold_wachttijd',
-	'the belplan overflow queue length': 'belplan_overflow_threshold_wachtrij_lengte',
+	'the belplan overflow queue length':
+		'belplan_overflow_threshold_wachtrij_lengte',
 }
 
 describe('the KCC integration settings', () => {
 	const fields = contactCentreFields(t)
 
-	it.each(Object.entries(CONTROLS))('draws %s as a control with a label', (_name, key) => {
-		const field = fields.find((candidate) => candidate.key === key)
-		expect(field, `no control for ${key}`).toBeDefined()
-		expect(field.label).toBeTruthy()
-	})
+	it.each(Object.entries(CONTROLS))(
+		'draws %s as a control with a label',
+		(_name, key) => {
+			const field = fields.find((candidate) => candidate.key === key)
+			expect(field, `no control for ${key}`).toBeDefined()
+			expect(field.label).toBeTruthy()
+		},
+	)
 
-	it.each(Object.entries(CONTROLS))('saves %s under a key the backend keeps', (_name, key) => {
-		expect(configKeys).toContain(`'${key}'`)
-	})
+	it.each(Object.entries(CONTROLS))(
+		'saves %s under a key the backend keeps',
+		(_name, key) => {
+			expect(configKeys).toContain(`'${key}'`)
+		},
+	)
 })
