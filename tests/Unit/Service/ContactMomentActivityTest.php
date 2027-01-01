@@ -255,6 +255,34 @@ class ContactMomentActivityTest extends TestCase {
 	}//end testTheDurationIsStoredInSeconds()
 
 	/**
+	 * A transcript on a call is stored with the contact moment, and an absent one is stored empty.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#scenario-transcript-and-sentiment-storage
+	 */
+	public function testATranscriptIsStoredWithTheContactMoment(): void {
+		$store = $this->store();
+		$this->service(objectService: $store)->createContactMoment(
+			$this->contact(extra: ['transcript' => 'Goedemorgen, ik bel over mijn paspoort.'])
+		);
+		self::assertSame('Goedemorgen, ik bel over mijn paspoort.', $store->saved['transcript']);
+	}//end testATranscriptIsStoredWithTheContactMoment()
+
+	/**
+	 * A call without a transcript is stored with an empty one, not without the field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#scenario-transcript-and-sentiment-storage
+	 */
+	public function testACallWithoutATranscriptStoresAnEmptyOne(): void {
+		$store = $this->store();
+		$this->service(objectService: $store)->createContactMoment($this->contact());
+		self::assertSame('', $store->saved['transcript']);
+	}//end testACallWithoutATranscriptStoresAnEmptyOne()
+
+	/**
 	 * A contact moment the system sends carries automatic: true; one a person records does not.
 	 *
 	 * @return void

@@ -130,6 +130,13 @@ class TranslatableLabelsTest extends TestCase {
 	 * role, a document type and a decision type are labels an admin authors, so
 	 * a municipality serving two languages authors them twice.
 	 *
+	 * This is dossiq's half of a case type answering in the requested language:
+	 * OpenRegister keeps a translatable title per language and picks the one
+	 * `Accept-Language` asks for, so a title not marked here would answer in
+	 * one language whatever the caller asked.
+	 *
+	 * @spec openspec/specs/case-configuration-i18n/spec.md#scenario-a-case-type-answers-in-the-requested-language
+	 *
 	 * @return void
 	 */
 	public function testConfigurationLabelsAreMarkedTranslatable(): void {
@@ -346,6 +353,12 @@ class TranslatableLabelsTest extends TestCase {
 	 * `schemaContentDiffers()` behind it. A `languages` list added under an
 	 * unmoved version reaches no instance that already holds the register, and
 	 * nothing anywhere says so.
+	 *
+	 * Dutch first is also what a read in a language nobody wrote answers: a
+	 * case type with no Frisian title read with `Accept-Language: fy` falls
+	 * back to the register's first language and carries the Dutch title.
+	 *
+	 * @spec openspec/specs/case-configuration-i18n/spec.md#scenario-a-missing-translation-falls-back
 	 *
 	 * @return void
 	 */

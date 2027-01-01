@@ -115,6 +115,8 @@ final class AdviceServiceCaseReadTest extends TestCase {
 	/**
 	 * The closing guard reads the rows even under the task store: an external advice's task stays open after its row is received.
 	 *
+	 * @spec openspec/specs/advice-management/spec.md#scenario-advice-guard-on-workflow-transition
+	 *
 	 * @return void
 	 */
 	public function testTheGuardReadsTheRows(): void {

@@ -111,6 +111,26 @@ class HouseholdCasesControllerTest extends TestCase {
 	}//end testAReaderWithoutSensitiveAccessIsRefused()
 
 	/**
+	 * A reader in the sensitive group who may read the case (as Pieter does,
+	 * through the handling team of its case type) gets the household answer,
+	 * not the 403 `household-not-allowed`.
+	 *
+	 * @spec openspec/specs/zuiddrecht-example-set/spec.md#scenario-pieter-reads-the-household-on-a-case-he-does-not-handle
+	 *
+	 * @return void
+	 */
+	public function testASensitiveReaderOfTheCaseGetsTheHouseholdNotA403(): void {
+		[$controller, $household] = $this->controller(sensitive: true, readable: true);
+		$household->method('sameDomain')->willReturn([['caseId' => 'case-2', 'access' => 'full']]);
+
+		$response = $controller->index(caseId: 'case-1');
+
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertArrayNotHasKey(key: 'error', array: $response->getData());
+		self::assertSame(expected: 'case-2', actual: $response->getData()['results'][0]['caseId']);
+	}//end testASensitiveReaderOfTheCaseGetsTheHouseholdNotA403()
+
+	/**
 	 * An administrator outside dossiq-sensitive is refused: a household is not
 	 * opened by administering the instance. The real guard is used, over a
 	 * group manager that answers "admin" and "not in the group".

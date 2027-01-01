@@ -129,7 +129,6 @@ Every mutation a substitute performs on a case or task that is in their werkvoor
 - **THEN** the audit entry MUST NOT contain `actedOnBehalfOf`
 
 #### Scenario: All actions under a substitution are queryable
-@e2e exclude covered in part by tests/Unit/Service/SubstitutionAuditServiceTest.php::testGetActionsForSubstitution (phpunit): the service returns only the entries of that substitution, oldest first, with their case; it fails when the substitution filter is removed. The coordinator's detail view is not asserted
 
 - **GIVEN** a substitution that was active during July
 - **WHEN** a coordinator opens that substitution's detail view
@@ -158,7 +157,6 @@ Substitution SHALL grant no permissions. Resolved substituted work items SHALL b
 A user with the dossiq coordinator role SHALL be able to permanently transfer all open cases and tasks of one handler to another in a single operation, with a mandatory preview, optional case-type filter, per-item audit entries sharing a batch id, and a single digest notification to the receiving handler.
 
 #### Scenario: Preview before execution
-@e2e exclude covered in part by tests/Unit/Service/CaseReassignmentServiceTest.php::testPreviewOpenOnlyNonMutating (phpunit): the preview lists the handler's open cases and tasks, leaves out closed ones and never calls updateObject; it fails when a closed case is listed. That each row carries its next deadline is not asserted
 
 - **GIVEN** handler Jan is leaving the organisation with 34 open cases and 12 open tasks
 - **WHEN** a coordinator starts a bulk reassignment from Jan and requests the preview
@@ -182,7 +180,6 @@ A user with the dossiq coordinator role SHALL be able to permanently transfer al
 - **AND** Jan's other open work is unchanged
 
 #### Scenario: Bulk reassignment is coordinator-only
-@e2e exclude covered in part by tests/Unit/Controller/CaseReassignmentControllerContractTest.php::testANonCoordinatorIsRefusedAndTheGroupCheckNamesTheCaller and ::testTheEndpointRefusesAnAnonymousCallerWithoutTouchingTheService (phpunit), for the preview endpoint; both fail when the guard is inverted. The execute side now runs as OpenRegister's bulk job, started through SubstitutionController::releaseCaseload(), and no test here asserts that a non-coordinator is refused there. The code reads the coordinator role as membership of the admin group (`IGroupManager::isAdmin`), not a dossiq coordinator role
 
 - **GIVEN** a user without the dossiq coordinator role
 - **WHEN** they attempt to invoke the reassignment preview or execute endpoint

@@ -21,7 +21,7 @@ household card of a social domain case he works on shows its rows.
 The household endpoint asks for `dossiq-sensitive` AND read access to the case. The Oosthaven case falls to Fatma, so the Zuiddrecht example set SHALL also put Pieter (consulent werk en inkomen, social-domain work) in `dossiq-sociaal-domein`, the handling team of `melding-jeugdwet`, which lets him read the case without a per-object grant.
 
 #### Scenario: Pieter reads the household on a case he does not handle
-@e2e exclude covered in part by tests/Unit/Settings/ZuiddrechtPieterReadsTheHouseholdTest.php::testPieterIsInTheSensitiveGroup and testPieterIsInTheJeugdwetHandlingTeam (Pieter is a member of `dossiq-sensitive` and of `dossiq-sociaal-domein`, the handling team of the Jeugdwet case type) (phpunit); the two conditions the household endpoint asks for are seeded, but no test calls the endpoint as Pieter and reads a 200
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtPieterReadsTheHouseholdTest.php::testPieterIsInTheSensitiveGroup and testPieterIsInTheJeugdwetHandlingTeam (Pieter is a member of `dossiq-sensitive` and of `dossiq-sociaal-domein`, the handling team of the Jeugdwet case type) and tests/Unit/Controller/HouseholdCasesControllerTest.php::testASensitiveReaderOfTheCaseGetsTheHouseholdNotA403 (a reader with sensitive access who may read the case gets a 200 household answer, not the 403 household-not-allowed) (phpunit)
 
 
 - GIVEN the Zuiddrecht set installed

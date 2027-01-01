@@ -265,6 +265,51 @@ class CaseRoleProjectionTest extends TestCase {
 	}//end testProjectingTwiceUpdatesTheSameRecord()
 
 	/**
+	 * The same person in two roles gets one role record per role.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/roles-decisions/spec.md#req-role-001-role-assignment-on-cases
+	 */
+	public function testTheSamePersonInTwoRolesGetsTwoRoleRecords(): void {
+		$this->seed();
+		$this->objects->rows['rt-2'] = ['@self' => ['id' => 'rt-2'], '@schema' => 'roleType', 'name' => 'Coordinator', 'genericRole' => 'coordinator'];
+		$this->objects->answers['role'] = [
+			['@self' => ['id' => 'role-7'], 'case' => 'case-1', 'participant' => 'user:jan', 'roleType' => 'rt-1', 'name' => 'Jan'],
+		];
+
+		$coordinator = $this->projection->project(
+			link: ['objectUuid' => 'case-1', 'contactUid' => 'user:jan', 'role' => 'rt-2', 'displayName' => 'Jan de Vries']
+		);
+
+		$this->assertNotSame(expected: 'role-7', actual: $coordinator);
+		$this->assertCount(expectedCount: 1, haystack: $this->objects->saves);
+		$this->assertSame(expected: 'rt-2', actual: $this->objects->saves[0]['object']['roleType']);
+		$this->assertSame(expected: 'user:jan', actual: $this->objects->saves[0]['object']['participant']);
+	}//end testTheSamePersonInTwoRolesGetsTwoRoleRecords()
+
+	/**
+	 * Removing one role of a person leaves the person's other role in place.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/roles-decisions/spec.md#req-role-001-role-assignment-on-cases
+	 */
+	public function testRemovingOneRoleKeepsTheOtherRoleOfThePerson(): void {
+		$this->seed();
+		$this->objects->rows['rt-2'] = ['@self' => ['id' => 'rt-2'], '@schema' => 'roleType', 'name' => 'Coordinator', 'genericRole' => 'coordinator'];
+		$this->objects->answers['role'] = [
+			['@self' => ['id' => 'role-7'], 'case' => 'case-1', 'participant' => 'user:jan', 'roleType' => 'rt-1'],
+			['@self' => ['id' => 'role-8'], 'case' => 'case-1', 'participant' => 'user:jan', 'roleType' => 'rt-2'],
+		];
+
+		$removed = $this->projection->retire(link: ['objectUuid' => 'case-1', 'contactUid' => 'user:jan', 'role' => 'rt-2']);
+
+		$this->assertTrue(condition: $removed);
+		$this->assertSame(expected: ['role-8'], actual: $this->objects->deleted);
+	}//end testRemovingOneRoleKeepsTheOtherRoleOfThePerson()
+
+	/**
 	 * A link on something that is not a case writes nothing.
 	 *
 	 * @return void
