@@ -213,6 +213,8 @@ class DataSubjectRequestCaseTest extends TestCase {
 		} catch (RefusedException $e) {
 			self::assertSame('erasure-four-eyes-broken', $e->getRule());
 			self::assertSame(RefusedException::STATUS_FORBIDDEN, $e->getStatus());
+			self::assertStringContainsString('prepared this erasure also approved it', $e->getSentence());
+			self::assertStringContainsString('Ask a colleague', $e->getSentence());
 		}
 	}//end testThePreparerCannotBeTheApprover()
 
