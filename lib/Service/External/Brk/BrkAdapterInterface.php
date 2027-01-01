@@ -55,10 +55,9 @@ namespace OCA\Dossiq\Service\External\Brk;
  * Activation steps for a real Kadaster binding:
  *  1. Request an API key via the BRK Bevragen registration flow
  *     (`www.kadaster.nl/zakelijk/producten/eigendom/brk-bevragen`).
- *  2. Set `integration.brk.mode` to `test` or `live`, plus
- *     `integration.brk.baseUrl` / `integration.brk.apiKey`.
- *  3. `Application::register()` already binds `BrkApiAdapter` once the
- *     mode resolves to a non-`log` tier — no further code change needed.
+ *  2. Configure the Kadaster endpoint and key on integriq's BRK source.
+ *  3. Set `integration.brk.mode` to `test` or `live`; the registrar then
+ *     binds `IntegriqBrkAdapter`, which reads through integriq.
  *
  * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
  */

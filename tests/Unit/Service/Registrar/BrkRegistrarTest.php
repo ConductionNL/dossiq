@@ -21,7 +21,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Registrar;
 
 use OCA\Dossiq\Service\External\Brk\BrkAdapterInterface;
-use OCA\Dossiq\Service\External\Brk\BrkApiAdapter;
+use OCA\Dossiq\Service\External\Brk\IntegriqBrkAdapter;
+use OCA\Dossiq\Service\External\Integriq\IntegriqRecordSource;
 use OCA\Dossiq\Service\External\Brk\BrkResponseMapper;
 use OCA\Dossiq\Service\External\Brk\LogBrkAdapter;
 use OCA\Dossiq\Service\External\IntegrationMode;
@@ -41,7 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Dossiq\Service\Registrar\BrkRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\IntegrationMode::class)]
-#[UsesClass(\OCA\Dossiq\Service\External\Brk\BrkApiAdapter::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\Brk\IntegriqBrkAdapter::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\Brk\LogBrkAdapter::class)]
 class BrkRegistrarTest extends TestCase {
 
@@ -109,6 +110,7 @@ class BrkRegistrarTest extends TestCase {
 					BrkResponseMapper::class => $mapper,
 					'Psr\\Log\\LoggerInterface' => $logger,
 					LogBrkAdapter::class => $logAdapter,
+					IntegriqBrkAdapter::class => new IntegriqBrkAdapter(source: $this->createStub(type: IntegriqRecordSource::class), mapper: $mapper),
 				};
 			}
 		);
@@ -132,31 +134,31 @@ class BrkRegistrarTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testTestModeBuildsTheApiAdapter(): void {
+	public function testTestModeBuildsTheIntegriqAdapter(): void {
 		[, $factory] = $this->registered();
 		$log = new LogBrkAdapter(logger: $this->createMock(LoggerInterface::class));
 
 		$adapter = $factory($this->container(mode: 'test', logAdapter: $log));
 
-		$this->assertInstanceOf(BrkApiAdapter::class, $adapter);
+		$this->assertInstanceOf(IntegriqBrkAdapter::class, $adapter);
 		$this->assertNotContains(LogBrkAdapter::class, $this->asked);
 		$this->assertSame(['dossiq:integration.brk.mode:log'], $this->keys);
-	}//end testTestModeBuildsTheApiAdapter()
+	}//end testTestModeBuildsTheIntegriqAdapter()
 
 	/**
 	 * Live mode builds the API adapter too.
 	 *
 	 * @return void
 	 */
-	public function testLiveModeBuildsTheApiAdapter(): void {
+	public function testLiveModeBuildsTheIntegriqAdapter(): void {
 		[, $factory] = $this->registered();
 		$log = new LogBrkAdapter(logger: $this->createMock(LoggerInterface::class));
 
 		$adapter = $factory($this->container(mode: ' LIVE ', logAdapter: $log));
 
-		$this->assertInstanceOf(BrkApiAdapter::class, $adapter);
-		$this->assertContains('OCP\\Http\\Client\\IClientService', $this->asked);
-	}//end testLiveModeBuildsTheApiAdapter()
+		$this->assertInstanceOf(IntegriqBrkAdapter::class, $adapter);
+		$this->assertNotContains('OCP\\Http\\Client\\IClientService', $this->asked);
+	}//end testLiveModeBuildsTheIntegriqAdapter()
 
 	/**
 	 * Log mode hands back the container's log adapter and builds no API client.
