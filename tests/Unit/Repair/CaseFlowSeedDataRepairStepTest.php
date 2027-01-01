@@ -293,6 +293,8 @@ class CaseFlowSeedDataRepairStepTest extends TestCase {
 
 	/**
 	 * A status that already exists is not created again.
+	 *
+	 * @spec openspec/specs/case-type-seed-data/spec.md
 	 */
 	public function testAStatusThatAlreadyExistsIsNotRecreated(): void {
 		$clean = $this->step($this->store());
