@@ -181,4 +181,26 @@ class BezwaarBeroepWorkflowTemplateTest extends TestCase {
 		$this->assertSame(expected: ['requiredField'], actual: self::guardsOf(transitions: $template['transitions'], label: 'Schikking treffen'));
 		$this->assertSame(expected: [], actual: self::guardsOf(transitions: $template['transitions'], label: 'Zitting plannen'));
 	}//end testTheBeroepTemplateIsShippedPublishedWithItsTransitions()
+
+	/**
+	 * The shipped Bezwaar case type is one record with the six-week term, extension and suspension allowed, and a published workflow template on it.
+	 *
+	 * @spec openspec/specs/bezwaar-beroep-workflow/spec.md#scenario-bezwaar-casetype-is-present-and-correctly-configured-after-installation
+	 *
+	 * @return void
+	 */
+	public function testTheBezwaarCaseTypeIsShippedOnceWithItsTermsAndATemplate(): void {
+		$package  = self::read(file: 'case-type.json');
+		$isBezwaar = static fn (array $row): bool => $row['identifier'] === 'bezwaar';
+		$matching  = array_values(array: array_filter(array: $package['caseType'], callback: $isBezwaar));
+
+		$this->assertCount(expectedCount: 1, haystack: $matching);
+		$this->assertSame(expected: 'P6W', actual: $matching[0]['processingDeadline']);
+		$this->assertTrue(condition: $matching[0]['extensionAllowed']);
+		$this->assertTrue(condition: $matching[0]['suspensionAllowed']);
+
+		$template = self::template(name: 'bezwaar');
+		$this->assertSame(expected: $matching[0]['id'], actual: $template['caseType']);
+		$this->assertSame(expected: 'published', actual: $template['lifecycleStatus']);
+	}//end testTheBezwaarCaseTypeIsShippedOnceWithItsTermsAndATemplate()
 }//end class

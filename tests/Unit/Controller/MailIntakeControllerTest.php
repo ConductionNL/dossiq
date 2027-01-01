@@ -625,6 +625,27 @@ final class MailIntakeControllerTest extends TestCase {
 	}//end testFileOnCaseAmendsTheEntryExactly()
 
 	/**
+	 * A message waiting in the mailbox, filed on a case, stops being a mailbox message.
+	 *
+	 * @spec openspec/specs/intake-from-a-channel/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAMailboxMessageFiledOnACaseLeavesTheMailbox(): void {
+		$this->log->method('find')->willReturn($this->entry(['outcome' => IntakeLog::OUTCOME_INBOX, 'case' => '']));
+		$this->intake->expects(self::once())->method('fileOnCase')
+			->with(self::anything(), self::anything(), self::anything(), 'ZAAK-2026-000142')
+			->willReturn(IntakeLog::OUTCOME_CASE);
+
+		$response = $this->controller()->fileOnCase('entry-1', 'ZAAK-2026-000142', 'Quotes no case, belongs here.');
+
+		self::assertSame(IntakeLog::OUTCOME_CASE, $response->getData()['outcome']);
+		self::assertSame('ZAAK-2026-000142', $response->getData()['case']);
+		self::assertSame(IntakeLog::OUTCOME_CASE, $this->amended['outcome']);
+		self::assertSame('ZAAK-2026-000142', $this->amended['case']);
+	}//end testAMailboxMessageFiledOnACaseLeavesTheMailbox()
+
+	/**
 	 * The controller over the old collaborators, its helpers built from them.
 	 *
 	 * @param array<string, mixed> $c The request, log, policy, pipeline, junkRules, bounce, move, intake,

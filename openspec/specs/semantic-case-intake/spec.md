@@ -78,7 +78,6 @@ source request, and handoff timestamp. Notification of the new intake SHALL be d
 imperative object notifications for it.
 
 #### Scenario: Behandelaar sees the handoff case with origin
-@e2e exclude not built: no file under src/ reads `handoffSource`, and `src/views/Werkvoorraad.vue` named by the requirement no longer exists, so origin and handoff timestamp are not shown on an intake card or case detail. The requirement needs a decision on where provenance appears before a test can assert it.
 
 - **GIVEN** a case was just created via handoff
 - **WHEN** a behandelaar opens the Werkvoorraad
@@ -118,14 +117,12 @@ naming the field.
 - **THEN** the confidentiality SHALL be asked for
 
 #### Scenario: an internal case type may ask for neither
-@e2e exclude covered by tests/Unit/Service/IntakeRequirementsTest.php::testAnInternalCaseTypeCreatesWithoutEitherField (phpunit)
 
 - **GIVEN** a case type declaring neither field required before creation
 - **WHEN** a handler creates a case without them
 - **THEN** it SHALL be created
 
 #### Scenario: required before complete is not required before creation
-@e2e exclude covered by tests/Unit/Service/IntakeRequirementsTest.php::testAFieldRequiredBeforeCompletionDoesNotRefuseTheCreation (phpunit)
 
 - **GIVEN** a case type requiring the applicant's address before completion
 - **WHEN** a handler creates a case without it

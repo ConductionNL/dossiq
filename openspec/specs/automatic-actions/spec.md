@@ -34,6 +34,7 @@ Action types:
 - **AND** templates SHALL support variable substitution: `{{case.title}}`, `{{case.handler}}`, `{{transition.label}}`
 
 #### Scenario: Email action executes on transition
+@e2e exclude covered by tests/Unit/Service/Transitions/SendTemplateMessageHandlerTest.php::testTheMessageGoesToTheRole (phpunit)
 
 - **WHEN** transition "Afhandelen" is executed on case "ZK-2024-001"
 - **AND** the transition has a `sendEmail` action configured for the "zaakklant" role

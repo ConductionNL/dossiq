@@ -31,6 +31,8 @@ via `caseType.workflowTemplate` reference.
 
 #### Scenario: Bezwaar caseType is present and correctly configured after installation
 
+@e2e exclude covered in part by tests/Unit/Settings/BezwaarBeroepWorkflowTemplateTest.php::testTheBezwaarCaseTypeIsShippedOnceWithItsTermsAndATemplate (phpunit): the shipped package holds exactly one `bezwaar` case type with `processingDeadline: "P6W"`, extension and suspension allowed, and a published workflow template on its id. That the API lists it for `GET /api/caseTypes?identifier=bezwaar` is OpenRegister's query, not dossiq code
+
 - **GIVEN** the bezwaar-beroep-workflow change is installed
 - **WHEN** an administrator queries `GET /api/caseTypes?identifier=bezwaar`
 - **THEN** the response MUST contain exactly one record with
