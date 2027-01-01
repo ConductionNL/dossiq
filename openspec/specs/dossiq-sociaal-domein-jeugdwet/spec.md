@@ -344,6 +344,7 @@ there, belongs to another plan, or belongs to a case rather than to this plan. T
 so a manifest URL token can address the plan. Without a plan, `planId` SHALL be `null`.
 
 #### Scenario: Doel toevoegen
+@e2e exclude covered by tests/Unit/Controller/SociaalDomeinPlanOfCaseTest.php::testFindsThePlanThatPointsAtTheCase (phpunit; the answer's planId) and tests/vitest/casePageRedrawnBoards.spec.js ("adds a goal to the plan of this case from the card header") (vitest; the POST url)
 
 - **GIVEN** a case whose gezinsplan has id `plan-new`
 - **THEN** the family plan answer carries `planId: "plan-new"`
@@ -362,6 +363,7 @@ SHALL show an error, not an empty plan.
 - **AND** the Gezinsplan card reads "Dit plan heeft nog geen doelen"
 
 #### Scenario: No plan
+@e2e exclude covered by tests/Unit/Controller/SociaalDomeinPlanOfCaseTest.php::testACaseWithoutAPlanAnswersAnEmptyPlan (phpunit)
 
 - **GIVEN** a case no gezinsplan points at
 - **THEN** `/api/cases/{caseId}/family-plan` answers `{ plan: null, goals: [], interventions: [], dueForReview: false }`
