@@ -28,6 +28,7 @@ use OCA\Dossiq\Support\FleetAppId;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Throwable;
+use UnexpectedValueException;
 
 /**
  * Dossiq holds no registry HTTP client: integriq's property sources (BRK, WOZ,
@@ -83,19 +84,29 @@ class IntegriqRecordSource {
 
 	/**
 	 * Each suggestion's full record, in order; suggestions without an identifier are skipped.
+	 * A suggestion that resolves to anything but a record makes the whole search unanswered.
 	 *
 	 * @param object                          $provider    The property source.
 	 * @param array<int,array<string,string>> $suggestions What its suggest answered.
 	 *
 	 * @return array<int,array<string,mixed>> The records.
+	 *
+	 * @throws UnexpectedValueException When a suggestion resolves to no record.
 	 */
 	private static function resolved(object $provider, array $suggestions): array {
 		$records = [];
 		foreach ($suggestions as $suggestion) {
 			$identifier = (string)($suggestion['identifier'] ?? '');
-			if ($identifier !== '') {
-				$records[] = $provider->resolve($identifier);
+			if ($identifier === '') {
+				continue;
 			}
+
+			$record = $provider->resolve($identifier);
+			if (is_array($record) === false) {
+				throw new UnexpectedValueException('The property source resolved "' . $identifier . '" to no record.');
+			}
+
+			$records[] = $record;
 		}
 
 		return $records;

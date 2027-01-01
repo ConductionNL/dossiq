@@ -48,7 +48,7 @@ naming what was destroyed, what was pseudonymised, what was withheld and
 what failed.
 
 #### Scenario: The preparer cannot approve their own erasure
-@e2e tests/e2e/data-subject-requests-drive-the-platform.spec.ts
+@e2e exclude covered in part by DataSubjectRequestCaseTest::testThePreparerCannotBeTheApprover (phpunit): a run whose records show the same person preparing and approving is refused with the rule `erasure-four-eyes-broken` and the platform is never asked, and the refusal sentence names the earlier act and who to ask; the engine withholding the approving transition from the preparer is OpenRegister's and is not proven here, and the named e2e spec never exercised this scenario.
 
 - **GIVEN** a handler who prepared the erasure preview
 - **WHEN** they try to take the approving transition
