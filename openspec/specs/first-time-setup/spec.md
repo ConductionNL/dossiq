@@ -30,6 +30,8 @@ The declared step list and the reported step list SHALL agree in both directions
 - **AND** the outstanding optional step SHALL be offered (auto-opened once, dismissible) and re-runnable from the admin page
 
 #### Scenario: No step is offered that the wizard cannot fulfil
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testTheRetiredSeedStepIsNotReported, ::testEveryActionableManifestStepIsReported, ::testARecordedSeedDoesNotResurrectTheStep, ::testASeedThatInstalledThePackageRecordsTheStepAsDone, ::testASeedOfAnAlreadyInstalledPackageStillRecordsTheStepAsDone and ::testARefusedOrFailedSeedReportsTheInstallersOwnMessage (phpunit)
+
 
 - **GIVEN** the manifest declares no `seed` step
 - **WHEN** the wizard reads `GET /apps/dossiq/api/setup/status`
@@ -43,6 +45,8 @@ The declared step list and the reported step list SHALL agree in both directions
 dossiq SHALL expose `POST /apps/dossiq/api/setup/action/{actionId}` (admin-only, CSRF-protected) whose `seed` action installs the on-request case definition package `bezwaar-beroep` through the package installer **server-side**, in the admin's request, so OpenRegister `saveObject` succeeds regardless of what the browser could write. The wizard SHALL NOT write OpenRegister objects directly from the browser.
 
 #### Scenario: Wizard seed action succeeds where a browser write would be denied
+@e2e exclude covered in part by tests/Unit/Controller/SetupControllerStatusTest.php::testASeedThatInstalledThePackageRecordsTheStepAsDone and ::testASeedOfAnAlreadyInstalledPackageStillRecordsTheStepAsDone (phpunit): the action asks the installer for exactly the bezwaar-beroep package and answers success for an installed or current package; that the installer writes the case types, status types, role types and flows, and that the write is permitted, is PackageInstaller's and a live instance's behaviour and is not run here
+
 
 
 - **GIVEN** an admin and bezwaar/beroep not yet installed
