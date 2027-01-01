@@ -52,33 +52,27 @@ class IntegriqWozAdapter implements WozAdapterInterface {
 	}//end __construct()
 
 	/**
-	 * Look up WOZ objects by address, through integriq.
+	 * Asks integriq for the WOZ objects at an address and maps what it finds.
 	 *
-	 * @param string              $postcode    The postcode.
-	 * @param string              $houseNumber The house number.
-	 * @param string|null         $huisletter  Optional house letter.
-	 * @param string|null         $toevoeging  Optional house number addition.
-	 * @param array<string,mixed> $context     Optional context.
+	 * @param string              $postcode    Such as 3904 JB; the space is optional.
+	 * @param string              $houseNumber Digits only.
+	 * @param string|null         $huisletter  A house letter such as a, or null.
+	 * @param string|null         $toevoeging  An addition such as 2, or null.
+	 * @param array<string,mixed> $context     Unused here; kept for the interface.
 	 *
-	 * @return WozLookupResult The lookup outcome.
+	 * @return WozLookupResult FOUND, NOT_FOUND, INVALID_INPUT or LOOKUP_ERROR.
 	 *
 	 * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md#requirement-registry-lookups-go-through-integriq
 	 */
 	#[Override]
 	public function lookupAddress(
-		string $postcode,
-		string $houseNumber,
-		?string $huisletter = null,
-		?string $toevoeging = null,
-		array $context = [],
+		string $postcode, string $houseNumber,
+		?string $huisletter=null, ?string $toevoeging=null, array $context=[]
 	): WozLookupResult {
 		$postcode = strtoupper(str_replace(' ', '', $postcode));
-		if (preg_match(self::POSTCODE_PATTERN, $postcode) !== 1) {
-			return self::invalid(reason: 'invalid-postcode');
-		}
-
-		if ($houseNumber === '' || ctype_digit($houseNumber) === false) {
-			return self::invalid(reason: 'invalid-huisnummer');
+		$reason   = self::invalidAddress(postcode: $postcode, houseNumber: $houseNumber);
+		if ($reason !== null) {
+			return self::invalid(reason: $reason);
 		}
 
 		$query = $postcode . ' ' . $houseNumber . strtoupper((string)$huisletter);
@@ -88,6 +82,26 @@ class IntegriqWozAdapter implements WozAdapterInterface {
 
 		return $this->found(records: $this->source->search(source: self::SOURCE, query: $query));
 	}//end lookupAddress()
+
+	/**
+	 * The INVALID_INPUT reason of an address with the wrong shape, or null.
+	 *
+	 * @param string $postcode    The normalised postcode.
+	 * @param string $houseNumber The house number.
+	 *
+	 * @return string|null The reason.
+	 */
+	private static function invalidAddress(string $postcode, string $houseNumber): ?string {
+		if (preg_match(self::POSTCODE_PATTERN, $postcode) !== 1) {
+			return 'invalid-postcode';
+		}
+
+		if ($houseNumber === '' || ctype_digit($houseNumber) === false) {
+			return 'invalid-huisnummer';
+		}
+
+		return null;
+	}//end invalidAddress()
 
 	/**
 	 * Look up WOZ objects by BAG nummeraanduiding, through integriq.
