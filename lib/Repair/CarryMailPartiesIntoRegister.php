@@ -177,17 +177,29 @@ class CarryMailPartiesIntoRegister implements IRepairStep {
 		}
 
 		try {
-			$mail = $this->provenance->mailOf(caseId: $document[0], documentId: $document[1]);
-			if (($mail['known'] ?? false) === true && $this->mailParties->record(document: $document, mail: $mail) > 0) {
-				return 1;
-			}
+			return $this->carryMail(document: $document);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq mail parties: document ' . $document[1] . ' could not be carried: ' . $e->getMessage(),
 				['app' => AppIdentity::APP_ID],
 			);
+			return 0;
+		}
+	}//end carryJoin()
+
+	/**
+	 * Write the parties of one document's mail, when it is a mail.
+	 *
+	 * @param array{0: string, 1: string} $document The case uuid and the document record uuid.
+	 *
+	 * @return int 1 when parties were written, else 0.
+	 */
+	private function carryMail(array $document): int {
+		$mail = $this->provenance->mailOf(caseId: $document[0], documentId: $document[1]);
+		if (($mail['known'] ?? false) !== true) {
+			return 0;
 		}
 
-		return 0;
-	}//end carryJoin()
+		return (int)($this->mailParties->record(document: $document, mail: $mail) > 0);
+	}//end carryMail()
 }//end class
