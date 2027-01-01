@@ -125,6 +125,8 @@ class IntegriqAppointmentSeam {
 	 * @param mixed $vendor The vendor name the target carries; JCC has its own provider.
 	 *
 	 * @return object|null
+	 *
+	 * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md
 	 */
 	private function provider(mixed $vendor): ?object {
 		if (FleetAppId::isInstalled(appManager: $this->appManager, canonical: 'integriq') === false) {

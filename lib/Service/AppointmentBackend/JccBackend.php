@@ -76,6 +76,8 @@ class JccBackend extends RestAppointmentBackend {
 	 * No headers: integriq's JCC provider turns the API key into the bearer header.
 	 *
 	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md
 	 */
 	#[Override]
 	protected function authHeaders(): array {
