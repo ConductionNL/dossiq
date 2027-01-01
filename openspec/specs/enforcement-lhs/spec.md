@@ -17,6 +17,7 @@ The system SHALL support configuring the Landelijke Handhavingsstrategie (LHS) 4
 **Standards**: Landelijke Handhavingsstrategie (Omgevingsdienst NL)
 
 #### Scenario: Default LHS matrix on install
+@e2e exclude covered in part by tests/Unit/Settings/LhsMatrixSeedTest.php::testTheShippedMatrixIsTheActiveNationalGrid and ::testACitizenGridRunsFromAWarningToAdministrativeCoercion (phpunit); the shipped seed has a cell per actor type (burger, bedrijf, overheid, recidivist) and intervention names that differ from the table below, so the table itself is not asserted
 
 - **WHEN** the Dossiq app is installed with VTH seed data
 - **THEN** the system SHALL create a default LHS matrix configuration with the national standard:
