@@ -109,11 +109,10 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 		$filters = $this->receiptFilters(period: $period, months: $months);
 		$cases = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
 		$findings = $this->recordedFindings(objectService: $objectService, cases: $cases);
-		$figures = $this->figures->compute(
+		$figures = $this->figures->withRiseFlag(percent: $this->riseFlagPercent())->compute(
 			period: $period,
 			complaints: $this->rows->complaints(cases: $cases),
-			dispositions: $this->rows->dispositions(cases: $cases, findings: $findings),
-			flagPercent: $this->riseFlagPercent()
+			dispositions: $this->rows->dispositions(cases: $cases, findings: $findings)
 		);
 
 		return $this->patterns(period: $period, figures: $figures);

@@ -56,6 +56,13 @@ class ComplaintPatternFigures {
 	private const UPHELD = ['upheld', 'partly_upheld'];
 
 	/**
+	 * A rise above this share is flagged.
+	 *
+	 * @var integer
+	 */
+	private int $flagPercent = self::RISE_FLAG_PERCENT;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DayCount $days Counts the days between two moments.
@@ -66,12 +73,27 @@ class ComplaintPatternFigures {
 	}//end __construct()
 
 	/**
+	 * A copy that flags a rise above the given share instead of the default.
+	 *
+	 * @param int $percent A rise above this share is flagged.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-frequency-analysis-must-detect-patterns-in-complaints
+	 */
+	public function withRiseFlag(int $percent): self {
+		$copy = clone $this;
+		$copy->flagPercent = $percent;
+
+		return $copy;
+	}//end withRiseFlag()
+
+	/**
 	 * Every figure of one quarter.
 	 *
 	 * @param QuarterPeriod                       $period       The quarter.
 	 * @param list<array<string, mixed>>          $complaints   The complaints received in the twelve months and the quarter before.
 	 * @param array<string, array<string, mixed>> $dispositions The final disposition per complaint id.
-	 * @param int                                 $flagPercent  A rise above this share is flagged.
 	 *
 	 * @return array{count: int, byCategory: array<string, list<mixed>>, byDepartment: array<string, list<mixed>>,
 	 *               byChannel: array<string, list<mixed>>, byMonth: array{labels: list<string>, counts: list<int>},
@@ -79,16 +101,16 @@ class ComplaintPatternFigures {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
 	 */
-	public function compute(QuarterPeriod $period, array $complaints, array $dispositions, int $flagPercent = self::RISE_FLAG_PERCENT): array {
+	public function compute(QuarterPeriod $period, array $complaints, array $dispositions): array {
 		$current = $this->receivedIn(period: $period, complaints: $complaints);
 		$previous = $this->receivedIn(period: $period->previous(), complaints: $complaints);
-		$channel = $this->breakdown(field: 'receiptChannel', quarters: [$current, []], flagPercent: $flagPercent);
+		$channel = $this->breakdown(field: 'receiptChannel', quarters: [$current, []]);
 		unset($channel['risePercent'], $channel['previousCounts']);
 
 		return [
 			'count' => count($current),
-			'byCategory' => $this->breakdown(field: 'category', quarters: [$current, $previous], flagPercent: $flagPercent),
-			'byDepartment' => $this->breakdown(field: 'involvedDepartment', quarters: [$current, $previous], flagPercent: $flagPercent),
+			'byCategory' => $this->breakdown(field: 'category', quarters: [$current, $previous]),
+			'byDepartment' => $this->breakdown(field: 'involvedDepartment', quarters: [$current, $previous]),
 			'byChannel' => $channel,
 			'byMonth' => $this->byMonth(period: $period, complaints: $complaints),
 			'handling' => $this->handling(current: $current, dispositions: $dispositions),
@@ -116,11 +138,10 @@ class ComplaintPatternFigures {
 	 * @param string                                                         $field    The complaint field.
 	 * @param array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>} $quarters This quarter's complaints, and the
 	 *                                                                                  quarter before's.
-	 * @param int                                                            $flagPercent A rise above this share is flagged.
 	 *
 	 * @return array{labels: list<string>, counts: list<int>, risePercent: list<int|null>, previousCounts: list<int>}
 	 */
-	private function breakdown(string $field, array $quarters, int $flagPercent): array {
+	private function breakdown(string $field, array $quarters): array {
 		[$current, $previous] = $quarters;
 		$now = $this->countBy(field: $field, complaints: $current);
 		$before = $this->countBy(field: $field, complaints: $previous);
@@ -130,7 +151,7 @@ class ComplaintPatternFigures {
 		$earlier = [];
 		foreach ($now as $value => $count) {
 			$earlier[] = ($before[$value] ?? 0);
-			$rise[] = $this->flaggedRise(count: $count, before: ($before[$value] ?? 0), flagPercent: $flagPercent);
+			$rise[] = $this->flaggedRise(count: $count, before: ($before[$value] ?? 0));
 		}
 
 		return ['labels' => array_map('strval', array_keys($now)), 'counts' => array_values($now), 'risePercent' => $rise, 'previousCounts' => $earlier];
@@ -139,19 +160,18 @@ class ComplaintPatternFigures {
 	/**
 	 * The rise in percent when it passes the flag, else null.
 	 *
-	 * @param int $count       This quarter's count.
-	 * @param int $before      The quarter before's count.
-	 * @param int $flagPercent A rise above this share is flagged.
+	 * @param int $count  This quarter's count.
+	 * @param int $before The quarter before's count.
 	 *
 	 * @return int|null
 	 */
-	private function flaggedRise(int $count, int $before, int $flagPercent): ?int {
+	private function flaggedRise(int $count, int $before): ?int {
 		if ($before === 0) {
 			return null;
 		}
 
 		$rise = (int)round(((float)($count - $before) / (float)$before) * 100.0);
-		if ($rise <= $flagPercent) {
+		if ($rise <= $this->flagPercent) {
 			return null;
 		}
 

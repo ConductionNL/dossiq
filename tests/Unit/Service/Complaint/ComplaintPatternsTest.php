@@ -47,8 +47,8 @@ class ComplaintPatternsTest extends TestCase {
 		$rows = (new ComplaintCaseRows())->complaints(cases: $this->complaints());
 		$period = new QuarterPeriod(year: 2026, quarter: 3);
 
-		$strict = (new ComplaintPatternFigures())->compute(period: $period, complaints: $rows, dispositions: [], flagPercent: 250);
-		$loose = (new ComplaintPatternFigures())->compute(period: $period, complaints: $rows, dispositions: [], flagPercent: 100);
+		$strict = (new ComplaintPatternFigures())->withRiseFlag(percent: 250)->compute(period: $period, complaints: $rows, dispositions: []);
+		$loose = (new ComplaintPatternFigures())->withRiseFlag(percent: 100)->compute(period: $period, complaints: $rows, dispositions: []);
 		$default = (new ComplaintPatternFigures())->compute(period: $period, complaints: $rows, dispositions: []);
 
 		$this->assertSame(expected: [null, null], actual: $strict['byCategory']['risePercent']);

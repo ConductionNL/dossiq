@@ -139,6 +139,36 @@ final class ComplaintPatternsPdfTest extends TestCase {
 	}//end testTheWriterGetsTheTitleAndEverySectionInOrder()
 
 	/**
+	 * A finding's suggested action is written on its own line below the finding's text.
+	 *
+	 * @return void
+	 */
+	public function testAFindingsSuggestedActionFollowsItsText(): void {
+		$patterns = $this->patterns();
+		$patterns['findings'][0]['action'] = 'Shorten the permit term.';
+
+		$this->writer->expects($this->once())
+			->method('render')
+			->with(
+				'Complaints: recurring patterns',
+				$this->callback(callback: 
+					static fn (array $lines): bool => array_slice(array: $lines, offset: 7, length: 7) === [
+						'Parking permits',
+						'Most complaints name the wait for a permit.',
+						'Shorten the permit term.',
+						'',
+						'Waste',
+						'Missed pickups cluster in July.',
+						'',
+					]
+				)
+			)
+			->willReturn('%PDF-1.4');
+
+		$this->assertSame(expected: '%PDF-1.4', actual: $this->pdf->render(patterns: $patterns));
+	}//end testAFindingsSuggestedActionFollowsItsText()
+
+	/**
 	 * A quarter without findings or categories still gets its figures and section headings.
 	 *
 	 * @return void
