@@ -51,6 +51,7 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 	public const TARGET_PER_MONTH = 'complaint_target_per_month';
 	public const TARGET_WITHIN_AWB = 'complaint_target_within_awb_percent';
 	public const TARGET_UPHELD = 'complaint_target_upheld_percent';
+	public const RISE_FLAG = 'complaint_rise_flag_percent';
 
 	/**
 	 * The targets when the organisation set none.
@@ -108,7 +109,7 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 		$filters = $this->receiptFilters(period: $period, months: $months);
 		$cases = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
 		$findings = $this->recordedFindings(objectService: $objectService, cases: $cases);
-		$figures = $this->figures->compute(
+		$figures = $this->figures->withRiseFlag(percent: $this->riseFlagPercent())->compute(
 			period: $period,
 			complaints: $this->rows->complaints(cases: $cases),
 			dispositions: $this->rows->dispositions(cases: $cases, findings: $findings)
@@ -243,6 +244,20 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 	}//end targets()
 
 	/**
+	 * The rise in percent that flags a category: the setting, else the default.
+	 *
+	 * @return int
+	 */
+	private function riseFlagPercent(): int {
+		$value = trim((string)$this->settingsService->getConfigValue(self::RISE_FLAG, ''));
+		if (is_numeric($value) === true && (int)$value >= 0) {
+			return (int)$value;
+		}
+
+		return ComplaintPatternFigures::RISE_FLAG_PERCENT;
+	}//end riseFlagPercent()
+
+	/**
 	 * The quarter as a reader names it ("Third quarter 2026").
 	 *
 	 * @param QuarterPeriod $period The quarter.
@@ -328,12 +343,13 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 	private function risenFinding(QuarterPeriod $period, array $parts): array {
 		return [
 			'title' => $this->l10n->n(
-				'%n category rose by more than half in the %s',
-				'%n categories rose by more than half in the %s',
+				'%n category rose by more than %1$s percent in the %2$s',
+				'%n categories rose by more than %1$s percent in the %2$s',
 				count($parts),
-				[mb_strtolower($this->quarterLabel(period: $period))]
+				[(string)$this->riseFlagPercent(), mb_strtolower($this->quarterLabel(period: $period))]
 			),
 			'text' => implode('; ', $parts).'.',
+			'action' => $this->l10n->t('Look at what these complaints have in common and agree one improvement with the department before the next quarter.'),
 		];
 	}//end risenFinding()
 }//end class

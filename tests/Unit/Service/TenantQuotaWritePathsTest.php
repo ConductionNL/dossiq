@@ -213,6 +213,34 @@ class TenantQuotaWritePathsTest extends TestCase {
 	}
 
 	/**
+	 * A seeded quota counts from zero and resets on the first day of next month, the hourly one in an hour.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-tier-based-quota-initialisation-req-005-a-req-005-e
+	 */
+	public function testASeededQuotaStartsAtZeroAndResetsOnTheFirstOfNextMonth(): void {
+		$this->quotaService()->initialize(tenantId: 'tenant-a', tier: 'basic');
+
+		$firstOfNextMonth = (new \DateTimeImmutable('first day of next month'))->format('Y-m-d');
+		$resets = array_column($this->saves, 'resetAt', 'quotaType');
+
+		ksort($resets);
+		$this->assertSame(['active_users', 'api_calls_per_hour', 'cases_per_month', 'storage_mb'], array_keys($resets));
+		foreach (['cases_per_month', 'storage_mb', 'active_users'] as $monthly) {
+			$this->assertSame($firstOfNextMonth, substr($resets[$monthly], 0, 10), $monthly . ' resets monthly');
+		}
+
+		$hourly = (new \DateTimeImmutable($resets['api_calls_per_hour']))->getTimestamp() - time();
+		$this->assertGreaterThan(3500, $hourly);
+		$this->assertLessThanOrEqual(3600, $hourly);
+		foreach ($this->saves as $row) {
+			$this->assertSame(0, $row['currentUsage']);
+			$this->assertSame(80, $row['softLimitWarningPercent']);
+		}
+	}
+
+	/**
 	 * An unlimited tier writes null to the Organisation rather than skipping it.
 	 *
 	 * Skipping the write would leave whatever the Organisation carried before,

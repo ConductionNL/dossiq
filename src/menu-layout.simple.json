@@ -4050,6 +4050,7 @@
 						"content": {
 							"title": "Case details",
 							"columns": 3,
+							"showExtendsFormFields": true,
 							"include": [
 								"identifier",
 								"caseType",

@@ -24,8 +24,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
+use OCA\Dossiq\Service\Consultation\AdviceBodyTallies;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
  */
 #[CoversClass(\OCA\Dossiq\Service\Advice\ConsultationTaskReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceBodyTallies::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class ConsultationTaskReaderTest extends TestCase {
 
 	/**
@@ -66,6 +70,7 @@ class ConsultationTaskReaderTest extends TestCase {
 		return [
 			'uuid'       => 'task-1',
 			'title'      => 'Brandveiligheid',
+			'description' => 'Is the escape route wide enough?',
 			'kind'       => 'advice',
 			'state'      => $state,
 			'isTerminal' => $terminal,
@@ -99,6 +104,7 @@ class ConsultationTaskReaderTest extends TestCase {
 				'task'               => 'task-1',
 				'parentCase'         => 'case-1',
 				'subject'            => 'Brandveiligheid',
+				'questionFormulation' => 'Is the escape route wide enough?',
 				'mandatory'          => true,
 				'assignee'           => 'karin',
 				'latestResponseDate' => '2026-11-20',
@@ -109,10 +115,33 @@ class ConsultationTaskReaderTest extends TestCase {
 				'adviceAuthority'    => 'Brandweer',
 				'advisoryBodyId'     => 'body-1',
 				'decisionRef'        => null,
+				'extensionRequestedAt' => null,
+				'extensionJustification' => null,
+				'extensionApproved'  => false,
 			],
 			actual: $row
 		);
 	}//end testATaskReadsAsTheConsultationRow()
+
+	/**
+	 * A requested extension on the task's metadata reads as the row's extension fields.
+	 *
+	 * @return void
+	 */
+	public function testARequestedExtensionReadsFromTheTasksMetadata(): void {
+		$row = $this->reader()->fromTask(
+			task: $this->task(
+				state: 'available',
+				terminal: false,
+				metadata: ['extensionRequestedAt' => '2026-12-29T10:00:00+00:00', 'extensionJustification' => 'Site visit needed', 'extensionApproved' => true]
+			),
+			caseId: 'case-1'
+		);
+
+		$this->assertSame(expected: '2026-12-29T10:00:00+00:00', actual: $row['extensionRequestedAt']);
+		$this->assertSame(expected: 'Site visit needed', actual: $row['extensionJustification']);
+		$this->assertTrue(condition: $row['extensionApproved']);
+	}//end testARequestedExtensionReadsFromTheTasksMetadata()
 
 	/**
 	 * Missing metadata reads as empty: not mandatory, no number, no dates.
@@ -161,6 +190,26 @@ class ConsultationTaskReaderTest extends TestCase {
 		$openWithDate = $rows->fromTask(task: $this->task(state: 'available', terminal: false, metadata: ['processedAt' => '2026-11-12']), caseId: 'c');
 		$this->assertNull(actual: $openWithDate['closedAt']);
 	}//end testEachStateReadsAsItsStatus()
+
+	/**
+	 * A task-only consultation the case worker processed counts as answered in its body's tally.
+	 *
+	 * @return void
+	 */
+	public function testAProcessedConsultationCountsInTheBoardTally(): void {
+		$closed = $this->task(state: 'completed', terminal: true, metadata: ['processedAt' => '2026-11-12T10:00:00+00:00', 'adviceAuthority' => 'Brandweer']);
+		$answered = $this->task(state: 'completed', terminal: true, metadata: ['adviceAuthority' => 'Brandweer']);
+		$rows = [
+			$this->reader()->fromTask(task: $closed, caseId: 'c'),
+			$this->reader()->fromTask(task: $answered, caseId: 'c'),
+		];
+
+		$tallies = (new AdviceBodyTallies())->tallies(recent: $rows, today: '2026-11-30');
+
+		$this->assertSame(expected: ['Brandweer'], actual: array_keys($tallies));
+		$this->assertSame(expected: 1, actual: $tallies['Brandweer']['count']);
+		$this->assertSame(expected: 11, actual: $tallies['Brandweer']['days']);
+	}//end testAProcessedConsultationCountsInTheBoardTally()
 
 	/**
 	 * Only the advice tasks whose legacyRef names a consultation row are the case's consultations.

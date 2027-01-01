@@ -237,6 +237,21 @@ function systemNotificationKinds(t) {
 }
 
 /**
+ * The notification kinds about files in a case dossier.
+ *
+ * @param {(app: string, text: string) => string} t The app's translate.
+ * @return {Array<Array<string>>} The [subject, label] pairs.
+ */
+function documentNotificationKinds(t) {
+	return [
+		[
+			'executable_refused',
+			t('dossiq', 'An executable was removed from a case folder'),
+		],
+	]
+}
+
+/**
  * The administrator's own text for each notification dossiq sends
  * (REQ-CRS-13). One field per kind, keyed `notification_text_<subject>` as
  * `ConfigKeys::NOTIFICATION_TEXT_KEYS` lists them; the Notifier reads the key
@@ -253,6 +268,7 @@ export function notificationTextFields(t) {
 		...adviceNotificationKinds(t),
 		...termNotificationKinds(t),
 		...systemNotificationKinds(t),
+		...documentNotificationKinds(t),
 	]
 	return [
 		notificationTextsNote(t),

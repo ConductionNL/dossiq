@@ -1973,7 +1973,6 @@ OC.L10N.register(
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": ["%n ügy, %1$s. nap / %2$s","%n ügy, a leghosszabb a(z) %1$s. napon / %2$s"],
         "_%n case, day %s_::_%n cases, the longest at day %s_": ["%n ügy, %s. nap","%n ügy, a leghosszabb a(z) %s. napon"],
         "_%n case_::_%n cases_": ["%n ügy","%n ügy"],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": ["%n kategória több mint felével nőtt ebben: %s","%n kategória több mint felével nőtt ebben: %s"],
         "_%n day late_::_%n days late_": ["%n nap késés","%n nap késés"],
         "_%n day left_::_%n days left_": ["%n nap van hátra","%n nap van hátra"],
         "_%n day remaining_::_%n days remaining_": ["%n nap maradt","%n nap maradt"],
