@@ -133,6 +133,7 @@ All call sites that upload a file attached to an OR object MUST use `objectStore
 Dossiq carries config endpoints (`/apps/dossiq/api/settings`, `/apps/dossiq/api/zgw-mappings`) that are not OpenRegister objects. These stores are out of scope for the library's `useObjectStore`. Such config stores MAY remain plain Pinia `defineStore`s and SHALL NOT be required to migrate to `useObjectStore`; however, any internal OR-object CRUD they perform MUST use the canonical API.
 
 #### Scenario: A store wraps a dossiq-specific REST endpoint
+@e2e exclude code-shape rule with no user action; covered by tests/vitest/configStoresStayPlain.spec.js::reads the ZGW mappings from the dossiq endpoint only (vitest)
 
 - **GIVEN** a Pinia store wrapping a dossiq-specific REST endpoint (e.g., settings, ZGW mappings)
 - **WHEN** the store's primary responsibility is a dossiq-specific REST endpoint and NOT OpenRegister object CRUD
