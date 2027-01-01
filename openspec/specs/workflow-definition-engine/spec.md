@@ -329,52 +329,42 @@ Workflow definitions SHALL be exportable to a portable JSON format and importabl
 
 ### Requirement: API Contract
 
-The workflow engine SHALL provide REST endpoints for workflow CRUD, version management, and transition execution.
+The workflow engine SHALL provide REST endpoints for the workflow lifecycle (clone to a draft, publish, deprecate, read the active definition) and for executing a case transition. CRUD on `workflowTemplate` objects is served by OpenRegister (`/api/objects/<register>/<schema>`), not by these routes.
 
-#### Scenario: GET /api/workflows/{caseType} returns active workflow for case type
+#### Scenario: GET /api/workflow-definitions/active/{caseTypeId} returns the active definition of a case type
+@e2e exclude covered by WorkflowDefinitionControllerLifecycleTest::testActiveAnswersTheDefinitionOrNotFound (phpunit)
 
-- GIVEN a case type "Omgevingsvergunning"
-- WHEN an admin calls `GET /api/workflows/omgevingsvergunning`
-- THEN the response SHALL include:
-  - workflowTemplate object with all steps, transitions, guards, actions
-  - HTTP 200 if a workflow exists
-  - HTTP 404 if no workflow has been configured
-- AND the response SHALL contain the currently active version (where isActive=true)
+- GIVEN a case type with an active workflow definition
+- WHEN an admin calls `GET /api/workflow-definitions/active/{caseTypeId}` (`workflowDefinition#active`)
+- THEN HTTP 200 returns `{ success: true, definition }` with the definition that is published and active
+- AND HTTP 404 returns `{ success: false, error: "No active workflow definition" }` when the case type has none
 
-#### Scenario: POST /api/workflows/{caseType}/versions creates new draft version
+#### Scenario: POST /api/workflow-definitions/{id}/clone creates a new draft version
+@e2e exclude covered by WorkflowDefinitionControllerLifecycleTest::testCloneReturnsTheNewDefinition and testCloneThatFailedIsABadRequest (phpunit)
 
-- GIVEN a request to `POST /api/workflows/omgevingsvergunning/versions`
-- WITH body: { title, description, steps: [...], transitions: [...] }
-- WHEN the request is authenticated and authorized (admin)
-- THEN a new workflowTemplate SHALL be created with:
-  - version = max(existing versions) + 1
-  - isDraft = true
-  - isActive = false
-  - createdAt = now
-- AND HTTP 201 returned with the new template object
+- GIVEN an existing workflow definition
+- WHEN an admin calls `POST /api/workflow-definitions/{id}/clone` (`workflowDefinition#cloneDefinition`)
+- THEN a new draft is created from it, on the same case type and route, with the next version number, `isDraft = true` and `isActive = false`
+- AND HTTP 200 returns `{ success: true, definition }` with the new draft
+- AND HTTP 400 returns `{ success: false, error: "Could not clone workflow definition" }` when the draft cannot be made
 
-#### Scenario: POST /api/workflows/{caseType}/versions/{version}/activate publishes version
+#### Scenario: POST /api/workflow-definitions/{id}/publish publishes a draft
+@e2e exclude covered by WorkflowDefinitionPublishTest::testEveryPublishOutcome (phpunit)
 
-- GIVEN a draft workflowTemplate version 3
-- WHEN an admin calls `POST /api/workflows/omgevingsvergunning/versions/3/activate`
-- THEN version 3 SHALL be marked as:
-  - isActive = true
-  - isDraft = false
-  - validFrom = today
-- AND all previous active versions SHALL be marked isActive = false
-- AND HTTP 200 returned with the activated template
+- GIVEN a draft workflow definition
+- WHEN an admin calls `POST /api/workflow-definitions/{id}/publish` (`workflowDefinition#publish`)
+- THEN the draft becomes published and active (`isActive = true`, `isDraft = false`) and the previously active definition of its route is deprecated
+- AND HTTP 200 returns `{ success: true, definition }`
+- AND a refusal answers `{ success: false, error }`: 422 when a task declaration or a step configuration is not valid, 400 (`Could not publish workflow definition`) otherwise
 
-#### Scenario: POST /api/cases/{caseId}/transitions/{transitionId} executes workflow transition
+#### Scenario: POST /api/case/{caseId}/transition executes a workflow transition
+@e2e exclude covered by StatusTransitionControllerExecuteTest::testTheEngineGetsTheTransitionCommentAndResult and testAFailedGuardIsAConflict (phpunit)
 
 - GIVEN a case with available transitions
-- WHEN a case handler calls `POST /api/cases/om-2026-0042/transitions/trans-123`
-- WITH optional body: { comment: "Checked and approved" }
-- THEN the system SHALL:
-  1. Load case's bound workflow + version
-  2. Evaluate transition guards
-  3. If unmet: return HTTP 409 with { error, unmetGuards: [...] }
-  4. If met: perform transition, execute actions, return HTTP 200
-- AND the response SHALL include updated case.status and activity log entry
+- WHEN a signed-in user calls `POST /api/case/{caseId}/transition` (`statusTransition#execute`) with body `{ transitionId, comment?, resultTypeId? }`
+- THEN the engine executes the guarded transition and HTTP 200 returns its result
+- AND HTTP 400 is returned when `transitionId` is missing, HTTP 401 when nobody is signed in
+- AND HTTP 409 returns `{ error: "transition-guard-failed", code, failedGuards, message }` when a guard is not met, and the case does not move
 
 ---
 
