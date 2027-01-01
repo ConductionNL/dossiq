@@ -45,14 +45,16 @@ class AppointmentProviderDouble {
 	/**
 	 * @return mixed
 	 */
-	public function fetch(array $target, string $path, array $query = []): mixed {
+	public function fetch(array $request): mixed {
+		$target = $request;
 		try {
 			$options = ['headers' => ($target['headers'] ?? [])];
+			$query   = ($request['query'] ?? []);
 			if ($query !== []) {
 				$options = ['query' => $query, 'headers' => ($target['headers'] ?? [])];
 			}
 
-			$response = $this->clientService->newClient()->get($target['apiUrl'] . $path, $options);
+			$response = $this->clientService->newClient()->get($target['apiUrl'] . $request['path'], $options);
 
 			return (json_decode($response->getBody(), true) ?? []);
 		} catch (Throwable $e) {

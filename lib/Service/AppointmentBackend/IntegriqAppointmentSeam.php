@@ -60,21 +60,20 @@ class IntegriqAppointmentSeam {
 	/**
 	 * Read a JSON document from the backend.
 	 *
-	 * @param array<string, mixed>  $target The backend: apiUrl, headers, vendor.
-	 * @param string                $path   The path below the base address.
-	 * @param array<string, string> $query  The query parameters.
+	 * @param array<string, mixed> $request The backend (apiUrl, headers, vendor), the path below
+	 *                                      the base address and the query parameters.
 	 *
 	 * @return mixed The decoded body, or [] when there is none.
 	 *
 	 * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md
 	 */
-	public function fetch(array $target, string $path, array $query=[]): mixed {
+	public function fetch(array $request): mixed {
 		$provider = $this->provider();
 		if ($provider === null) {
 			return [];
 		}
 
-		return $provider->fetch($target, $path, $query);
+		return $provider->fetch($request);
 	}//end fetch()
 
 	/**

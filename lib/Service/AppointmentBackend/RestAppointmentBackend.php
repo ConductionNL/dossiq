@@ -94,7 +94,7 @@ abstract class RestAppointmentBackend implements AppointmentBackendInterface {
 	 * @return mixed The decoded body, or [] when there is none.
 	 */
 	protected function getJson(string $path, array $query=[]): mixed {
-		return $this->seam->fetch(target: $this->target(), path: $path, query: $query);
+		return $this->seam->fetch(request: ($this->target() + ['path' => $path, 'query' => $query]));
 	}//end getJson()
 
 	/**

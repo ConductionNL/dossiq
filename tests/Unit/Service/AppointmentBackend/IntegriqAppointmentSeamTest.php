@@ -85,8 +85,8 @@ final class IntegriqAppointmentSeamTest extends TestCase {
 			/**
 			 * @return mixed
 			 */
-			public function fetch(array $target, string $path, array $query=[]): mixed {
-				$this->calls[] = ['fetch', $target, $path, $query];
+			public function fetch(array $request): mixed {
+				$this->calls[] = ['fetch', $request];
 
 				return [['time' => '09:00']];
 			}
@@ -120,12 +120,12 @@ final class IntegriqAppointmentSeamTest extends TestCase {
 		$calls = [];
 		$seam  = $this->seam($this->provider($calls));
 
-		$this->assertSame([['time' => '09:00']], $seam->fetch(self::TARGET, '/timeslots', ['date' => 'd']));
+		$this->assertSame([['time' => '09:00']], $seam->fetch(self::TARGET + ['path' => '/timeslots', 'query' => ['date' => 'd']]));
 		$this->assertSame(['id' => 'a1'], $seam->book(self::TARGET, ['x' => 1]));
 		$this->assertTrue($seam->cancel(self::TARGET, 'e1'));
 		$this->assertSame(
 			[
-				['fetch', self::TARGET, '/timeslots', ['date' => 'd']],
+				['fetch', self::TARGET + ['path' => '/timeslots', 'query' => ['date' => 'd']]],
 				['book', self::TARGET, ['x' => 1]],
 				['cancel', self::TARGET, 'e1'],
 			],
@@ -144,7 +144,7 @@ final class IntegriqAppointmentSeamTest extends TestCase {
 
 		$this->assertSame(['error' => 'integriq-not-installed'], $seam->book(self::TARGET, []));
 		$this->assertFalse($seam->cancel(self::TARGET, 'e1'));
-		$this->assertSame([], $seam->fetch(self::TARGET, '/timeslots'));
+		$this->assertSame([], $seam->fetch(self::TARGET + ['path' => '/timeslots']));
 		$this->assertSame([], $calls);
 	}//end testWithoutIntegriqNothingIsMadeUp()
 
