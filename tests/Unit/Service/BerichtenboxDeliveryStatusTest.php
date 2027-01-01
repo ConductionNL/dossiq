@@ -134,6 +134,22 @@ class BerichtenboxDeliveryStatusTest extends TestCase {
 	}//end testAFailedLetterNamesItsReason()
 
 	/**
+	 * A failed status is stored as failed on the letter, not dropped or turned into another status.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/berichtenbox-integration/spec.md
+	 */
+	public function testAFailedStatusIsStoredAsFailed(): void {
+		$this->service(stored: [['caseId' => 'case-4', 'subject' => 'Brief']])
+			->recordDeliveryStatus(externalMessageId: 'm-4', status: 'failed', lastError: 'mailbox closed', simulated: false);
+
+		$this->assertCount(expectedCount: 1, haystack: $this->saved);
+		$this->assertSame(expected: 'failed', actual: $this->saved[0]['status']);
+		$this->assertSame(expected: 'mailbox closed', actual: $this->saved[0]['lastError']);
+	}//end testAFailedStatusIsStoredAsFailed()
+
+	/**
 	 * Nothing is written for an empty id or status, a missing store, an unknown letter or an unreadable one.
 	 *
 	 * @return void

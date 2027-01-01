@@ -116,6 +116,29 @@ class EmailTemplateServiceCoverageTest extends TestCase {
 	}//end testFailedDeactivationIsLoggedAndNewVersionSaved()
 
 	/**
+	 * An update keeps the old version with its content and saves a new version one higher.
+	 *
+	 * @return void
+	 */
+	public function testUpdateKeepsTheOldVersionAndSavesTheNextOne(): void {
+		$old = ['id' => 'tpl-1', 'caseType' => 'ct', 'name' => 'Ontvangstbevestiging', 'subject' => 'S', 'body' => 'Oud', 'version' => 1, 'isActive' => true];
+		$this->repository->method('findTemplate')->willReturn($old);
+		$saved = [];
+		$this->repository->method('saveTemplate')->willReturnCallback(
+			static function (array $payload) use (&$saved): array {
+				$saved[] = $payload;
+				return $payload + ['id' => 'tpl-' . count($saved)];
+			}
+		);
+
+		$this->service->updateTemplate(templateId: 'tpl-1', data: ['body' => 'Nieuw']);
+
+		$this->assertCount(2, $saved);
+		$this->assertSame(['tpl-1', 'Oud', 1, false], [$saved[0]['id'], $saved[0]['body'], $saved[0]['version'], $saved[0]['isActive']]);
+		$this->assertSame(['Nieuw', 2, true, 'tpl-1'], [$saved[1]['body'], $saved[1]['version'], $saved[1]['isActive'], $saved[1]['previousVersion']]);
+	}//end testUpdateKeepsTheOldVersionAndSavesTheNextOne()
+
+	/**
 	 * Listing answers the repository's active templates for the case type.
 	 *
 	 * @return void

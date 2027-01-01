@@ -14,6 +14,7 @@ Emits immutable billing events across the case lifecycle, including refunds that
 The system SHALL emit immutable billing events on the case lifecycle.
 
 #### Scenario: Case-created event emitted
+@e2e exclude covered in part by tests/Unit/Service/TenantBillingServiceStoreTest.php::testACaseCreatedEventIsOneEuroUnitWithNoInvoice (phpunit): the event written is case_created, quantity 1, currency EUR, invoiceRef null, occurredAt now, with the caller's unit price; the hook that emits it when a case is created is not driven here
 
 - **GIVEN** a tenant on a pay-per-case model
 - **WHEN** a case is created successfully

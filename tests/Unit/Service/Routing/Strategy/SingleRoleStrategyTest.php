@@ -12,8 +12,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Routing\Strategy;
 
 use OCA\Dossiq\Service\Routing\Strategy\SingleRoleStrategy;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(SingleRoleStrategy::class)]
 class SingleRoleStrategyTest extends TestCase {
 
 	public function testItIsNamedSingleRole(): void {
@@ -53,5 +55,24 @@ class SingleRoleStrategyTest extends TestCase {
 
 		$this->assertSame([], (new SingleRoleStrategy())->resolve([], [], $roles));
 		$this->assertSame([], (new SingleRoleStrategy())->resolve(['roleType' => ''], [], $roles));
+	}
+
+	/**
+	 * A step tied to the Vergunningverlener role goes to the person holding it, not to the Behandelaar.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/role-based-step-routing/spec.md#scenario-step-restricted-to-specific-role
+	 */
+	public function testAStepForOneRoleReachesOnlyItsHolder(): void {
+		$roles = [
+			['roleType' => 'Behandelaar', 'participant' => 'user:jan', 'created' => '2026-01-01T10:00:00Z'],
+			['roleType' => 'Vergunningverlener', 'participant' => 'user:piet', 'created' => '2026-01-02T10:00:00Z'],
+		];
+
+		$holders = (new SingleRoleStrategy())->resolve(['roleType' => 'Vergunningverlener'], ['id' => 'ZK-2024-001'], $roles);
+
+		$this->assertSame(expected: ['user:piet'], actual: $holders);
+		$this->assertNotContains(needle: 'user:jan', haystack: $holders);
 	}
 }

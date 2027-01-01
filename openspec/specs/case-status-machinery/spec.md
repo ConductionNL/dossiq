@@ -250,6 +250,7 @@ edge out of the current status MUST be refused by OpenRegister, and a case that
 resolves to no template or to two MUST NOT move.
 
 #### Scenario: a listed edge moves the case
+@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceEnforcementTest.php::testAListedEdgeWritesOneRecordNamingTheHandlerAndTheEdge and ::testMemberMovesTheCaseAndItsActionsAreDispatched (phpunit): the move saves the case in the target status and writes one status record naming the handler and both ends of the edge
 
 - GIVEN a case in status Ontvangen whose template lists an edge Ontvangen to In behandeling
 - WHEN a handler allowed by that edge performs it

@@ -99,7 +99,6 @@ class CaseLegalisationTest extends TestCase {
 				'result_schema' => 'result',
 				'result_type_schema' => 'resultType',
 				'lhs_recommendation_schema' => 'lhsRecommendation',
-				'inspection_report_schema' => 'inspectionReport',
 				default => '',
 			}
 		);
@@ -212,15 +211,16 @@ class CaseLegalisationTest extends TestCase {
 		$this->linkCase(id: '0042', caseType: 'ct-permit');
 		$this->objects->store['lhsRecommendation']['adv-1'] = ['id' => 'adv-1', 'case' => 'enf', 'inspection' => 'insp-1'];
 		$this->objects->store['lhsRecommendation']['adv-2'] = ['id' => 'adv-2'];
-		$this->objects->store['inspectionReport']['insp-1'] = ['id' => 'insp-1', 'remarks' => 'Shed built', 'location' => 'Molenweg 4'];
+		$runs = $this->createMock(InspectionRunService::class);
+		$runs->method('runOfCase')->willReturnMap([['enf', 'insp-1', 'jamal', $this->shedRun(id: 'insp-1')]]);
 
-		$facts = new ViolationFacts(settingsService: $this->settings, legalisation: $this->legalisation);
+		$facts = new ViolationFacts(settingsService: $this->settings, legalisation: $this->legalisation, runs: $runs);
 
 		$this->assertSame('enf', $facts->caseOf(recommendationId: 'adv-1'));
 		$this->assertNull($facts->caseOf(recommendationId: 'adv-2'));
 		$this->assertNull($facts->caseOf(recommendationId: 'unknown'));
 
-		$answer = $facts->forRecommendation(recommendationId: 'adv-1');
+		$answer = $facts->forRecommendation(recommendationId: 'adv-1', actor: 'jamal');
 		$this->assertSame('Shed built', $answer['remarks']);
 		$this->assertSame('Molenweg 4', $answer['location']);
 		$this->assertSame('pending', $answer['legalisation']);
@@ -231,7 +231,7 @@ class CaseLegalisationTest extends TestCase {
 
 	/**
 	 * The inspection is the run the advice names: by task uuid or by the report it was carried from;
-	 * a report never carried is still read from its schema.
+	 * a report never carried shows no inspection, since the report schema retired.
 	 *
 	 * @return void
 	 *
@@ -240,7 +240,6 @@ class CaseLegalisationTest extends TestCase {
 	public function testViolationFactsReadTheInspectionRun(): void {
 		$this->objects->store['lhsRecommendation']['adv-1'] = ['id' => 'adv-1', 'case' => 'enf', 'inspection' => 'rapport-9'];
 		$this->objects->store['lhsRecommendation']['adv-2'] = ['id' => 'adv-2', 'case' => 'enf', 'inspection' => 'insp-old'];
-		$this->objects->store['inspectionReport']['insp-old'] = ['id' => 'insp-old', 'remarks' => 'Never carried'];
 		$run  = $this->shedRun(id: 'task-1');
 		$runs = $this->createMock(InspectionRunService::class);
 		$runs->method('runOfCase')->willReturnMap([['enf', 'rapport-9', 'jamal', $run]]);
@@ -252,7 +251,7 @@ class CaseLegalisationTest extends TestCase {
 			expected: ['task-1', 'Shed built', 'Molenweg 4', '2026-11-12', 'jamal', 'non_conform'],
 			actual: [$answer['id'], $answer['remarks'], $answer['location'], $answer['inspectionDate'], $answer['inspector'], $answer['result']]
 		);
-		$this->assertSame(expected: 'Never carried', actual: $facts->forRecommendation(recommendationId: 'adv-2', actor: 'jamal')['remarks']);
+		$this->assertArrayNotHasKey(key: 'remarks', array: $facts->forRecommendation(recommendationId: 'adv-2', actor: 'jamal'));
 		$this->assertArrayNotHasKey(key: 'remarks', array: $facts->forRecommendation(recommendationId: 'adv-1'));
 	}//end testViolationFactsReadTheInspectionRun()
 

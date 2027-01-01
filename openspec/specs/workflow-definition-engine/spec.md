@@ -21,6 +21,8 @@ All workflow definitions SHALL be stored as OpenRegister objects with schema val
 
 #### Scenario: Workflow template defines status lifecycle with steps and transitions
 
+@e2e exclude covered in part by tests/Unit/Service/Workflow/WorkflowDefinitionStepsStoredTest.php::testStepsAndTransitionsAreStoredInOrderAndReadBackIntact (a definition's ordered steps and transitions are stored and read back intact) (phpunit); the API route that serves it is not asserted here
+
 - GIVEN a workflow definition for zaaktype "Omgevingsvergunning"
 - WHEN the definition specifies three statuses: "Ontvangen", "In Behandeling", "Afgehandeld"
 - AND each status contains ordered process steps (e.g. Step 1: Check completeness, Step 2: Technical review)
@@ -334,6 +336,8 @@ The workflow engine SHALL provide REST endpoints for the workflow lifecycle (clo
 #### Scenario: GET /api/workflow-definitions/active/{caseTypeId} returns the active definition of a case type
 @e2e exclude covered by WorkflowDefinitionControllerLifecycleTest::testActiveAnswersTheDefinitionOrNotFound (phpunit)
 
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowDefinitionServiceReadsTest.php::testTheActiveDefinitionIsThePublishedActiveVersion (the active definition is the published, active version of the case type, never a draft or a retired one) and tests/Unit/Controller/WorkflowDefinitionControllerLifecycleTest.php::testActiveAnswersTheDefinitionOrNotFound (200 with the definition, 404 when none) (phpunit); the route is served as GET /api/workflow-definitions/active/{caseTypeId}
+
 - GIVEN a case type with an active workflow definition
 - WHEN an admin calls `GET /api/workflow-definitions/active/{caseTypeId}` (`workflowDefinition#active`)
 - THEN HTTP 200 returns `{ success: true, definition }` with the definition that is published and active
@@ -341,6 +345,8 @@ The workflow engine SHALL provide REST endpoints for the workflow lifecycle (clo
 
 #### Scenario: POST /api/workflow-definitions/{id}/clone creates a new draft version
 @e2e exclude covered by WorkflowDefinitionControllerLifecycleTest::testCloneReturnsTheNewDefinition and testCloneThatFailedIsABadRequest (phpunit)
+
+@e2e exclude covered in part by tests/Unit/Service/Workflow/WorkflowDefinitionServiceReadsTest.php::testANewDraftTakesTheNextVersionAndIsNeitherActiveNorPublished (a new draft takes the next version of its case type and is neither active nor published) (phpunit); the route and its HTTP status are not asserted here
 
 - GIVEN an existing workflow definition
 - WHEN an admin calls `POST /api/workflow-definitions/{id}/clone` (`workflowDefinition#cloneDefinition`)
