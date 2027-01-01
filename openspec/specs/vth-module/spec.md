@@ -83,6 +83,7 @@ The system MUST support a structured completeness check for permit applications,
 - **AND** the system MUST allow the behandelaar to confirm ontvankelijkheid and advance the case status
 
 #### Scenario: Deadline suspension during aanvulperiode
+@e2e exclude covered by tests/Unit/Service/DeadlineSuspensionDuringAanvulperiodeScenarioTest.php::testTheDeadlineMovesByTheFifteenDaysTheCaseWasSuspended (phpunit)
 
 - **GIVEN** a case with deadline of 8 weeks from start date 2026-03-01 (deadline: 2026-04-26)
 - **AND** the behandelaar sends an aanvulverzoek on 2026-03-10
