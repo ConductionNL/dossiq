@@ -40,9 +40,10 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use Throwable;
 
 /**
- * The parties report of one case's collected mail, with its CSV.
+ * The parties report of one case's collected mail, rendered by the report engine, with its exports.
  *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-the-collection-reported-by-sender-recipient-and-domain-req-wrr-004
  */
@@ -74,8 +75,9 @@ class MailPartiesReportController extends Controller {
 	/**
 	 * Counts per sender, recipient and domain of the case's collected mail, plus unreadable.
 	 *
-	 * `?format=csv` answers the same rows as a CSV download, which the page offers
-	 * as a plain link that carries no CSRF token.
+	 * The figures come from the engine template `mail-parties`. `?format=` with
+	 * csv, xlsx, ods, html or pdf answers the engine's file as a download, which the
+	 * page offers as a plain link that carries no CSRF token.
 	 *
 	 * @param string $id The case uuid.
 	 *
@@ -105,11 +107,56 @@ class MailPartiesReportController extends Controller {
 			);
 		}
 
-		$report = $this->partiesReport->forCase(caseId: $id);
-		if ($this->request->getParam('format', '') === 'csv') {
-			return new DataDownloadResponse($this->partiesReport->toCsv(report: $report), 'mail-parties.csv', 'text/csv; charset=utf-8');
+		return $this->fromEngine(id: $id, format: (string)$this->request->getParam('format', ''));
+	}//end show()
+
+	/**
+	 * The report as the engine renders it: JSON for the screen, or a file for an export format.
+	 *
+	 * @param string $id     The case uuid.
+	 * @param string $format '' for the screen, else one of the engine's export formats.
+	 *
+	 * @return JSONResponse|DataDownloadResponse The report, or the engine's refusal or failure.
+	 */
+	private function fromEngine(string $id, string $format): JSONResponse|DataDownloadResponse {
+		if ($format !== '' && in_array($format, MailPartiesReportInterface::EXPORT_FORMATS, true) === false) {
+			return new JSONResponse(
+				['error' => 'format-not-offered', 'message' => $this->l10n->t('This report cannot be exported in that format.')],
+				Http::STATUS_BAD_REQUEST
+			);
 		}
 
-		return new JSONResponse(['case' => $id] + $report);
-	}//end show()
+		try {
+			if ($format === '') {
+				return new JSONResponse(['case' => $id] + $this->partiesReport->forCase(caseId: $id));
+			}
+
+			$file = $this->partiesReport->export(caseId: $id, format: $format);
+			return new DataDownloadResponse($file['bytes'], $file['filename'], $file['mime']);
+		} catch (Throwable $e) {
+			return $this->failure(error: $e);
+		}
+	}//end fromEngine()
+
+	/**
+	 * The answer when the engine refused the caller (OpenRegister's NotAuthorizedException,
+	 * code 403) or could not render. The report class logs the failure.
+	 *
+	 * @param Throwable $error What the engine threw.
+	 *
+	 * @return JSONResponse
+	 */
+	private function failure(Throwable $error): JSONResponse {
+		if ($error->getCode() === Http::STATUS_FORBIDDEN) {
+			return new JSONResponse(
+				['error' => 'not-readable', 'message' => $this->l10n->t('You cannot read the mail of this case, so its report cannot be shown.')],
+				Http::STATUS_FORBIDDEN
+			);
+		}
+
+		return new JSONResponse(
+			['error' => 'report-failed', 'message' => $this->l10n->t('The report could not be made. Try again later.')],
+			Http::STATUS_INTERNAL_SERVER_ERROR
+		);
+	}//end failure()
 }//end class
