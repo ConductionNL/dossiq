@@ -180,6 +180,7 @@ the derived effective date.
   MUST be the end date asked for
 
 #### Scenario: Opschorting pauses the deadline counter
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseRegistrationFlowTest.php::testAFortnightPauseMovesTheDeadlineByFourteenDays (phpunit)
 
 - **GIVEN** a bezwaar case with deadline 2026-06-10 and opschorting
   registered from 2026-05-05 to 2026-05-19 (14 days)
