@@ -44,6 +44,9 @@ const NO_SAVED_VIEWS = [
 	'Postvak',
 	'AdviceInbox',
 	'MailIntakeLog',
+	// The processing register and log list an endpoint's rows (OpenRegister's AVG register), read as the data protection officer.
+	'ProcessingRegister',
+	'ProcessingLog',
 ]
 
 /**
