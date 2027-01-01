@@ -31,12 +31,14 @@ declares none leaves every property on the hardcoded fallback.
 - **GIVEN** a case type whose title is stored as Dutch and English
 - **WHEN** it is read with `Accept-Language: en`
 - **THEN** the response SHALL carry the English title
+@e2e exclude covered by tests/Unit/Settings/TranslatableLabelsTest.php::testConfigurationLabelsAreMarkedTranslatable (phpunit)
 
 #### Scenario: A missing translation falls back
 
 - **GIVEN** a case type with a Dutch title and no Frisian title
 - **WHEN** it is read with `Accept-Language: fy`
 - **THEN** the response SHALL carry the Dutch title
+@e2e exclude covered by tests/Unit/Settings/TranslatableLabelsTest.php::testTheRegisterDeclaresItsLanguagesDutchFirst (phpunit)
 
 #### Scenario: Every translatable property names its source language
 @e2e exclude covered by tests/Unit/Settings/TranslatableLabelsTest.php::testEveryTranslatableLabelDeclaresItsSourceLanguage (phpunit)
