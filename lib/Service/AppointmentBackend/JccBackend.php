@@ -109,4 +109,16 @@ class JccBackend extends RestAppointmentBackend {
 		$this->cancelAppointment(externalId: $externalId);
 		return $this->bookAppointment(data: ['dateTime' => $newDateTime, 'externalId' => $externalId]);
 	}//end rescheduleAppointment()
+
+	/**
+	 * Hand the API key to integriq's JCC provider, which builds the bearer header.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md
+	 */
+	#[Override]
+	protected function keyEntry(): array {
+		return ['apiKey' => $this->apiKey];
+	}//end keyEntry()
 }//end class

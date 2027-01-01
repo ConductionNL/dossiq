@@ -100,11 +100,22 @@ abstract class RestAppointmentBackend implements AppointmentBackendInterface {
 	/**
 	 * The backend the seam calls: base address, auth headers and vendor name.
 	 *
-	 * @return array{apiUrl: string, headers: array<string, string>, vendor: string, apiKey: string}
+	 * @return array{apiUrl: string, headers: array<string, string>, vendor: string, apiKey?: string}
 	 */
 	private function target(): array {
-		return ['apiUrl' => $this->apiUrl, 'headers' => $this->authHeaders(), 'vendor' => $this->vendor(), 'apiKey' => $this->apiKey];
+		return ['apiUrl' => $this->apiUrl, 'headers' => $this->authHeaders(), 'vendor' => $this->vendor()] + $this->keyEntry();
 	}//end target()
+
+	/**
+	 * The API key entry for the target; empty unless the vendor's provider builds the auth itself.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md
+	 */
+	protected function keyEntry(): array {
+		return [];
+	}//end keyEntry()
 
 	/**
 	 * The vendor name the error log lines start with.
