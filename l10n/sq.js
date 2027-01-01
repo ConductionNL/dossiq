@@ -1973,7 +1973,6 @@ OC.L10N.register(
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": ["%n çështje, dita %1$s nga %2$s","%n çështje, më e gjata në ditën %1$s nga %2$s"],
         "_%n case, day %s_::_%n cases, the longest at day %s_": ["%n çështje, dita %s","%n çështje, më e gjata në ditën %s"],
         "_%n case_::_%n cases_": ["%n çështje","%n çështje"],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": ["%n kategori u rrit me më shumë se gjysmën në %s","%n kategori u rritën me më shumë se gjysmën në %s"],
         "_%n day late_::_%n days late_": ["%n ditë vonesë","%n ditë vonesë"],
         "_%n day left_::_%n days left_": ["%n ditë e mbetur","%n ditë të mbetura"],
         "_%n day remaining_::_%n days remaining_": ["%n ditë e mbetur","%n ditë të mbetura"],

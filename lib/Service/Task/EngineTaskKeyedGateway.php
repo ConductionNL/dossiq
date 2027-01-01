@@ -413,16 +413,27 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
      * @param TaskActorRef         $task     The task to annotate, and the identity annotating it.
      * @param array<string, mixed> $metadata The keys to set.
      *
-     * @return boolean Whether the engine accepted it.
+     * @return boolean Whether the engine accepted it; an empty set annotates nothing and is accepted.
      *
      * @spec openspec/changes/advice-onto-task/tasks.md
      */
     public function annotateMetadata(TaskActorRef $task, array $metadata): bool {
+        return $metadata === [] || $this->annotateTask(task: $task, metadata: $metadata);
+    }//end annotateMetadata()
+
+    /**
+     * Apply metadata keys to a task through the engine's annotate verb.
+     *
+     * @param TaskActorRef         $task     The task to annotate, and the identity annotating it.
+     * @param array<string, mixed> $metadata The keys to set.
+     *
+     * @return boolean Whether the engine accepted it.
+     */
+    private function annotateTask(TaskActorRef $task, array $metadata): bool {
         $id = trim($task->uuid);
         try {
-            // An empty set annotates nothing and is accepted without asking the engine.
-            $metadata === [] || $this->engineFor(taskId: $id, missing: 'The task engine cannot annotate a task on this instance.')
-                ->annotate(ref: new TaskActorRef(uuid: $id, actor: $task->actor), metadata: $metadata);
+            $service = $this->engineFor(taskId: $id, missing: 'The task engine cannot annotate a task on this instance.');
+            $service->annotate(ref: new TaskActorRef(uuid: $id, actor: $task->actor), metadata: $metadata);
 
             return true;
         } catch (Throwable $e) {
@@ -431,7 +442,7 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
                 context: ['exception' => $e->getMessage(), 'task' => $id]
             );
         }
-    }//end annotateMetadata()
+    }//end annotateTask()
 
     /**
      * The task engine for a task, refused when the task is blank or the engine cannot be asked.

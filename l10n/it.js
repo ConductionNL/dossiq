@@ -1973,7 +1973,6 @@ OC.L10N.register(
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": ["%n caso, giorno %1$s di %2$s","%n casi, il più lungo al giorno %1$s di %2$s"],
         "_%n case, day %s_::_%n cases, the longest at day %s_": ["%n caso, giorno %s","%n casi, il più lungo al giorno %s"],
         "_%n case_::_%n cases_": ["%n caso","%n casi"],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": ["%n categoria è aumentata di oltre la metà nel %s","%n categorie sono aumentate di oltre la metà nel %s"],
         "_%n day late_::_%n days late_": ["%n giorno di ritardo","%n giorni di ritardo"],
         "_%n day left_::_%n days left_": ["%n giorno rimasto","%n giorni rimasti"],
         "_%n day remaining_::_%n days remaining_": ["%n giorno rimanente","%n giorni rimanenti"],

@@ -1995,10 +1995,6 @@
             "%n caso",
             "%n casos"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n categoría subió más de la mitad en el %s",
-            "%n categorías subieron más de la mitad en el %s"
-        ],
         "_%n day late_::_%n days late_": [
             "%n día de retraso",
             "%n días de retraso"

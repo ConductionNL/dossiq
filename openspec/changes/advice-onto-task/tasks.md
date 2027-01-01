@@ -395,6 +395,13 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       task, failing the transition when the engine refuses. A request filed before the flip, which
       has only a row, keeps the row path. The task keeps its case in `metadata.caseId`.
 
+- [x] 4.10d Consultation writes and reports on the task: opening, answering, closing and
+      withdrawing a consultation under `advice_store: task` write only the advice task (no
+      `consultation` row), the answer carries the advice value and its date on the task,
+      `ConsultationReports` count the tasks and `ExternalConsultationLinkService` names the task.
+      The `advice_store` default is `task` again; an explicit `schema` keeps the rows.
+      dossiq#10899.
+
 ## 5. Remove
 
 - [ ] 5.1 After one release with `task` as default: `adviceRequest`,

@@ -128,11 +128,11 @@ class AdviceTaskStoreTest extends TestCase {
 	}//end testOnlyTaskSelectsTheTaskStore()
 
 	/**
-	 * An instance that never set `advice_store` keeps advice on the schemas (design decision 7).
+	 * An instance that never set `advice_store` stores advice as tasks (the default since design decision 7).
 	 *
 	 * @return void
 	 */
-	public function testAnUnsetSettingKeepsTheSchemaStore(): void {
+	public function testAnUnsetSettingSelectsTheTaskStore(): void {
 		// SettingsService&MockObject $settings: the app config answers the default it is given.
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -143,10 +143,10 @@ class AdviceTaskStoreTest extends TestCase {
 			tasks: $this->createMock(EngineTaskKeyedGateway::class)
 		);
 
-		$this->assertSame(expected: 'schema', actual: $store->store());
-		$this->assertFalse(condition: $store->writesTasks());
-		$this->assertSame(expected: 'schema', actual: $this->store(setting: '')->store());
-	}//end testAnUnsetSettingKeepsTheSchemaStore()
+		$this->assertSame(expected: 'task', actual: $store->store());
+		$this->assertTrue(condition: $store->writesTasks());
+		$this->assertSame(expected: 'task', actual: $this->store(setting: '')->store());
+	}//end testAnUnsetSettingSelectsTheTaskStore()
 
 	/**
 	 * With the schema store nothing reaches the engine.

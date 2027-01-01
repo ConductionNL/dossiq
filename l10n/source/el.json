@@ -2031,10 +2031,6 @@
             "%n υπόθεση",
             "%n υποθέσεις"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n κατηγορία αυξήθηκε πάνω από το μισό στο %s",
-            "%n κατηγορίες αυξήθηκαν πάνω από το μισό στο %s"
-        ],
         "_%n day late_::_%n days late_": [
             "%n ημέρα καθυστέρηση",
             "%n ημέρες καθυστέρηση"

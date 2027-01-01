@@ -107,8 +107,11 @@ class ConsultationTaskFollower {
 	 */
 	public function extend(string $rowId, string $newDeadline): bool {
 		$taskId = $this->keyedTask(rowId: $rowId);
+		if ($taskId === '') {
+			return false;
+		}
 
-		return $taskId !== '' && $this->tasks->editDueDate(task: new TaskActorRef(uuid: $taskId, actor: $this->actor()), dueDate: $newDeadline);
+		return $this->tasks->editDueDate(task: new TaskActorRef(uuid: $taskId, actor: $this->actor()), dueDate: $newDeadline);
 	}//end extend()
 
 	/**
@@ -145,17 +148,22 @@ class ConsultationTaskFollower {
 	 */
 	public function markProcessed(string $rowId, string $processedAt): bool {
 		$taskId = $this->keyedTask(rowId: $rowId);
-		$task   = new TaskActorRef(uuid: $taskId, actor: $this->actor());
+		if ($taskId === '') {
+			return false;
+		}
 
-		return $taskId !== '' && $this->tasks->annotateMetadata(task: $task, metadata: ['processedAt' => $processedAt]);
+		return $this->tasks->annotateMetadata(
+			task: new TaskActorRef(uuid: $taskId, actor: $this->actor()),
+			metadata: ['processedAt' => $processedAt]
+		);
 	}//end markProcessed()
 
 	/**
-	 * The engine task keyed on a consultation; empty under the `schema` store or when no task carries the key.
+	 * The engine task a consultation is keyed on; empty under the `schema` store or when it has none.
 	 *
 	 * @param string $rowId The consultation id the task is keyed on.
 	 *
-	 * @return string
+	 * @return string The task uuid, or an empty string.
 	 */
 	private function keyedTask(string $rowId): string {
 		if ($this->store->writesTasks() === false) {
@@ -190,6 +198,8 @@ class ConsultationTaskFollower {
 	 * @return bool Whether the task was completed.
 	 */
 	private function completed(string $taskId, array $answer): bool {
+		$this->storeAdvice(taskId: $taskId, answer: $answer);
+
 		if ($answer['answeredOutside'] === true) {
 			return $this->tasks->closeBySystem(
 				taskId: $taskId,
@@ -205,6 +215,32 @@ class ConsultationTaskFollower {
 
 		return $this->tasks->completeWithResult(taskId: $taskId, outcome: 'received', resultText: $resultText, actor: $this->actor());
 	}//end completed()
+
+	/**
+	 * Keep the given advice and its date on the task's metadata, while the task is still open.
+	 *
+	 * The completion carries only the notes, so the advice value and date would otherwise be lost.
+	 * A refusal by the engine is logged by the gateway and does not stop the completion.
+	 *
+	 * @param string               $taskId The engine task.
+	 * @param array<string, mixed> $answer The row patch.
+	 *
+	 * @return void
+	 */
+	private function storeAdvice(string $taskId, array $answer): void {
+		$metadata = [];
+		foreach (['advice', 'adviesDatum'] as $key) {
+			if (is_string($answer[$key] ?? null) === true && trim($answer[$key]) !== '') {
+				$metadata[$key] = trim($answer[$key]);
+			}
+		}
+
+		if ($metadata === []) {
+			return;
+		}
+
+		$this->tasks->editMetadata(task: new TaskActorRef(uuid: $taskId, actor: $this->actor()), metadata: $metadata);
+	}//end storeAdvice()
 
 	/**
 	 * The acting user's id, null when nobody is signed in.

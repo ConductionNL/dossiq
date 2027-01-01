@@ -1995,10 +1995,6 @@
             "%n ärende",
             "%n ärenden"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n kategori ökade med mer än hälften under %s",
-            "%n kategorier ökade med mer än hälften under %s"
-        ],
         "_%n day late_::_%n days late_": [
             "%n dag sen",
             "%n dagar sen"
