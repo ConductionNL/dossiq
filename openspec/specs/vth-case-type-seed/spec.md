@@ -97,7 +97,7 @@ The seed data import SHALL be idempotent -- running the repair step multiple tim
 - **THEN** the system SHALL NOT modify any user-customized properties on the existing case type
 
 #### Scenario: Upgrade adds new seed case types
-@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testANewerVersionAddsACaseTypeAndLeavesTheInstalledOneAlone (phpunit)
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testANewerVersionAddsACaseTypeAndLeavesTheInstalledOneAlone and ::testANewerVersionAddsNewRowsAndLeavesExistingOnesAlone (phpunit): a new case type in a newer package version is written once and the rows already there are left alone
 - **WHEN** a Dossiq upgrade adds a new VTH case type template (e.g., "Gebruiksmelding brandveiligheid")
 - **THEN** the repair step SHALL create the new case type without affecting existing ones
 
