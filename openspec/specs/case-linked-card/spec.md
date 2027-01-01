@@ -8,8 +8,8 @@ What dossiq does for case linked card. The requirements were first written by th
 ### Requirement: The case page lists its links in one side card
 
 The case page SHALL place a `linked` widget titled "Linked" (nl "Gekoppeld") in its side column, right after Handling,
-listing the leaves `filinq-documents`, `shillinq-payment-requests-panel`, `shillinq-contracts-panel` and
-`planninq-projects` in that order. It SHALL NOT place `planninq-projects` as a widget of its own.
+listing the leaves `filinq-documents`, `pipelinq-requests`, `shillinq-financial-documents-panel`,
+`shillinq-contracts-panel`, `planninq-projects` and `dossiq-contract-links` in that order. It SHALL NOT place `planninq-projects` as a widget of its own.
 
 #### Scenario: a Woo case with no fees, contract or projects
 @e2e exclude the sentence is drawn by the `linked` widget of @conduction/nextcloud-vue, not by dossiq: tests/vitest/caseLinkedCard.spec.js ('says "Nothing linked yet" when nothing is linked...' and 'names the finance leaf "fees and payments" in its own words...') proves the configuration it is drawn from (the empty text, the nouns and their Dutch translations). Not asserted here: the rendered line "Leges en betalingen, contract en projecten: niets gekoppeld" and the "Nieuw project" and "Openen in Planninq" offers; those need a browser run.
