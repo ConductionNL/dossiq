@@ -225,4 +225,23 @@ class ProcessMiningTemplateParityTest extends TestCase {
 		$this->assertSame('process-mining', $template['@self']['slug']);
 		$this->assertSame('report-templates', $template['@self']['register']);
 	}//end testTheTemplateReadsTheCaseStatusForOneCaseType()
+	/**
+	 * The hours per status and the throughput sections keep their settings.
+	 *
+	 * @return void
+	 */
+	public function testTheHourAndThroughputSectionsKeepTheirSettings(): void {
+		$hours = self::section(key: 'hoursPerStatus');
+		$this->assertSame(['grouped', 'status', 'status', 'avg', 'hours'], [$hours['type'], $hours['statusHistory'], $hours['groupBy'], $hours['metric'], $hours['durationUnit']]);
+
+		$expected = [
+			'meanThroughputHours'   => "DATEDIFF(endDate, startDate, 'hours')",
+			'medianThroughputHours' => "MEDIAN(DATEDIFF(endDate, startDate, 'hours'))",
+			'p90ThroughputHours'    => "P90(DATEDIFF(endDate, startDate, 'hours'))",
+		];
+		foreach ($expected as $key => $expression) {
+			$section = self::section(key: $key);
+			$this->assertSame(['metric', 'endDate', $expression, 1, 'h'], [$section['type'], $section['dateField'], $section['expression'], $section['decimals'], $section['unit']], $key);
+		}
+	}//end testTheHourAndThroughputSectionsKeepTheirSettings()
 }//end class
