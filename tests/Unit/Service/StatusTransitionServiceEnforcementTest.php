@@ -349,6 +349,33 @@ class StatusTransitionServiceEnforcementTest extends TestCase {
 	}//end testMemberMovesTheCaseAndItsActionsAreDispatched()
 
 	/**
+	 * A listed edge moves the case, and one status record names the handler and the edge.
+	 *
+	 * @spec openspec/specs/case-status-machinery/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAListedEdgeWritesOneRecordNamingTheHandlerAndTheEdge(): void {
+		$moves = [];
+		$this->store->expects($this->once())
+			->method('writeStatusRecord')
+			->willReturnCallback(
+				function (array $move) use (&$moves): array {
+					$moves[] = $move;
+					return ['id' => 'rec-1'];
+				}
+			);
+
+		$result = $this->service->execute(caseId: 'case-1', transitionId: 't1', comment: null, userId: self::MEMBER);
+
+		$this->assertSame('ok', $result['status']);
+		$this->assertCount(1, $moves);
+		$this->assertSame(self::MEMBER, $moves[0]['actor'], 'the record names the handler');
+		$this->assertSame('st-received', $moves[0]['fromStatus'], 'the record names where the edge starts');
+		$this->assertSame('st-progress', $moves[0]['toStatus'], 'the record names where the edge ends');
+	}//end testAListedEdgeWritesOneRecordNamingTheHandlerAndTheEdge()
+
+	/**
 	 * A required checklist item still open refuses the move on the server too.
 	 *
 	 * Withholding the stage in the browser is a courtesy; the rule is that a
