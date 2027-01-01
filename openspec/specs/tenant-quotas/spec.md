@@ -91,8 +91,6 @@ The user limit SHALL be OpenRegister's organisation `userQuota` and the storage 
 - **WHEN** an administrator adds a sixth user to the tenant
 - **THEN** the create SHALL be refused naming "5 users", the number the quota card shows
 
-@e2e exclude covered by tests/Unit/Service/QuotaGateUserLimitTest.php::testTheSixthUserIsRefusedNamingFiveUsers (phpunit)
-
 #### Scenario: An upload past the storage limit is refused
 @e2e exclude covered by tests/Unit/Service/CaseDocuments/DossierUploadQuotaTest.php::testAnUploadPastTheStorageLimitIsRefusedAndNothingIsStored (phpunit)
 
