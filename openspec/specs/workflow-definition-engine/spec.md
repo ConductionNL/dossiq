@@ -32,6 +32,8 @@ All workflow definitions SHALL be stored as OpenRegister objects with schema val
 
 #### Scenario: Process step configuration includes checklist items and assignee role
 
+@e2e exclude covered in part by tests/Unit/Service/Workflow/WorkflowStepConfigurationStoredTest.php::testAStepKeepsItsAssigneeRoleChecklistAndAutomaticActions (phpunit): a step is stored and read back with its assignee role, checklist and automatic actions; triggering the actions on a completed checklist and restricting execution to the role are not asserted here
+
 - GIVEN a step "Determine Dispute Admissibility" in a bezwaar workflow
 - WHEN the step is configured with:
   - assigneeRole: "BezwaarBeoordelaar" (roleType UUID)

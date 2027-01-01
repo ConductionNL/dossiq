@@ -148,6 +148,7 @@ The system MUST support configurable inspection checklists per case type or insp
 - **AND** the case dashboard MUST show inspection progress: "Inspectie 1/3 voltooid"
 
 #### Scenario: Inspection history
+@e2e exclude partly covered by tests/Unit/Service/Inspection/InspectionRunServiceTest.php::testThreeCompletedInspectionsAreListedWithDateInspectorResultAndFailedCount (phpunit: a case with three completed inspections answers all three, oldest first, each with date, inspector, result, failed item count and its item results). Not covered: the Inspecties panel that shows them and the expanding of a rapport.
 
 - **GIVEN** a case with 3 completed inspection rapporten
 - **WHEN** the behandelaar views the case dashboard
@@ -320,6 +321,7 @@ The system MUST enforce Omgevingswet procedure deadlines per permit type and sup
 **Feature tier**: V1
 
 #### Scenario: Reguliere procedure deadline
+@e2e exclude partly covered by tests/Unit/Service/Term/VthProcedureTermDefinitionsTest.php::testARegularProcedureEndsEightWeeksAfterItsStart (phpunit: a regular procedure started on 2026-03-01 ends on 2026-04-26, counted from the definition the vth package ships). Not covered: the deadline panel display.
 
 - **GIVEN** a case type "Omgevingsvergunning Bouwactiviteit" with procedure "regulier"
 - **AND** the Omgevingswet reguliere beslistermijn is 8 weeks
@@ -328,6 +330,7 @@ The system MUST enforce Omgevingswet procedure deadlines per permit type and sup
 - **AND** the deadline MUST be displayed in the case dashboard's deadline panel
 
 #### Scenario: Uitgebreide procedure deadline
+@e2e exclude partly covered by tests/Unit/Service/Term/VthProcedureTermDefinitionsTest.php::testAnExtendedProcedureEndsTwentySixWeeksAfterItsStart (phpunit: an extended procedure ends 26 weeks after its start, counted from the definition the vth package ships). Not covered: the deadline panel display.
 
 - **GIVEN** a case requiring "uitgebreide procedure" (e.g., milieu-impact)
 - **AND** the Omgevingswet uitgebreide beslistermijn is 26 weeks
@@ -363,6 +366,7 @@ The system MUST provide pre-configured case type templates for common VTH proces
 **Feature tier**: V1
 
 #### Scenario: Omgevingsvergunning template
+@e2e exclude partly covered by tests/Unit/Service/CaseDefinition/VthCaseTypeTemplatesTest.php::testTheOmgevingsvergunningTemplateShipsWhatTheSpecLists (phpunit: the shipped case type has the 8-week deadline and the listed statuses, document types, properties and roles). Not covered: the import itself. The shipped package also has a Bekendmaking status and further parts the scenario does not list.
 
 - **GIVEN** the beheerder wants to set up VTH case types
 - **WHEN** importing the "Omgevingsvergunning Bouwactiviteit" template
@@ -383,6 +387,7 @@ The system MUST provide pre-configured case type templates for common VTH proces
   - Role types: inspecteur, contactpersoon, opdrachtgever
 
 #### Scenario: Handhavingszaak template
+@e2e exclude partly covered by tests/Unit/Service/CaseDefinition/VthCaseTypeTemplatesTest.php::testTheHandhavingszaakTemplateShipsItsStatusesAndDocuments (phpunit: the shipped case type has the seven listed statuses, the four listed document types and the overtredingstype, ernst and gedrag properties). Not covered: the import itself, and the dwangsombedrag and begunstigingstermijn properties, which ship as penaltyPaymentAmount and compliancePeriod.
 
 - **GIVEN** the beheerder imports the "Handhavingszaak" template
 - **THEN** the system MUST create:

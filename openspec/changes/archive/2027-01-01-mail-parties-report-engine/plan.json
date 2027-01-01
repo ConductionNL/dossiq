@@ -1,0 +1,44 @@
+{
+  "change": "mail-parties-report-engine",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 11267,
+  "feature_branch": "feature/11267/mail-parties-report-engine",
+  "created": "2027-01-01",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. Write the OpenSpec change for this report",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. Define the template mail-parties in dossiq's register configuration",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3. Parity test: old code against the template on a fixture",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "4. Point the screen, route, exports and schedules at the engine",
+      "status": "done",
+      "tracking_issue": 11268
+    },
+    {
+      "id": 5,
+      "title": "5. Remove the old classes, routes and tests",
+      "status": "done",
+      "tracking_issue": 11268
+    },
+    {
+      "id": 6,
+      "title": "6. Archive the OpenSpec change into the app's spec",
+      "status": "done",
+      "tracking_issue": 11268
+    }
+  ]
+}
