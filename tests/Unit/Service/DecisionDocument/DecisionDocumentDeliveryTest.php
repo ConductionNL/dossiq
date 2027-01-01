@@ -75,6 +75,8 @@ class DecisionDocumentDeliveryTest extends TestCase {
 	/**
 	 * The sender gets the stored case, the decision moment and the Dutch notice.
 	 *
+	 * @spec openspec/specs/woo-case-type/spec.md#scenario-decision-notification-to-verzoeker
+	 *
 	 * @return void
 	 */
 	public function testItSendsTheDecisionNoticeForTheStoredCase(): void {
