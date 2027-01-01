@@ -138,6 +138,11 @@ class Notifier implements INotifier, NotifierInterface {
 	public const SUBJECT_DSO_TRIAGE = 'dso_triage';
 
 	/**
+	 * An executable dropped into a case folder was removed (REQ-ZAK-005c).
+	 */
+	public const SUBJECT_EXECUTABLE_REFUSED = 'executable_refused';
+
+	/**
 	 * Every subject key this notifier can render.
 	 *
 	 * A subject that is not on this list is refused in `prepare()`, and
@@ -191,6 +196,7 @@ class Notifier implements INotifier, NotifierInterface {
 		self::SUBJECT_BACKGROUND_ACCOUNT_MISSING,
 		self::SUBJECT_QUOTA_SOFT_LIMIT,
 		self::SUBJECT_EMPLOYEE_COMPLAINT_THRESHOLD,
+		self::SUBJECT_EXECUTABLE_REFUSED,
 	];
 
 	/**
@@ -380,7 +386,6 @@ class Notifier implements INotifier, NotifierInterface {
 	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md
 	 */
 	private function systemWording(NotificationText $text): array {
-		$subjectRaw = $text->parameters;
 		$l = $text->l;
 
 		return match ($text->subjectKey) {
@@ -390,9 +395,10 @@ class Notifier implements INotifier, NotifierInterface {
 			self::SUBJECT_APPLICANT_RESPONDED,
 			self::SUBJECT_APPLICANT_WITHDREW => $this->applicantText(text: $text),
 			self::SUBJECT_BACKGROUND_ACCOUNT_MISSING => $this->backgroundAccountText(l: $l),
-			self::SUBJECT_QUOTA_SOFT_LIMIT => $this->quotaSoftLimitText(subjectRaw: $subjectRaw, l: $l),
-			self::SUBJECT_EMPLOYEE_COMPLAINT_THRESHOLD => $this->employeeComplaintText(subjectRaw: $subjectRaw, l: $l),
-			default => $this->noteMentionText(subjectRaw: $subjectRaw, l: $l),
+			self::SUBJECT_QUOTA_SOFT_LIMIT => $this->quotaSoftLimitText(subjectRaw: $text->parameters, l: $l),
+			self::SUBJECT_EMPLOYEE_COMPLAINT_THRESHOLD => $this->employeeComplaintText(subjectRaw: $text->parameters, l: $l),
+			self::SUBJECT_EXECUTABLE_REFUSED => $this->executableRefusedText(subjectRaw: $text->parameters, l: $l),
+			default => $this->noteMentionText(subjectRaw: $text->parameters, l: $l),
 		};
 	}//end systemWording()
 
@@ -653,6 +659,28 @@ class Notifier implements INotifier, NotifierInterface {
 			$l->t('No case type handles these activities: %s. Open the case and decide how to handle it.', [$activities]),
 		];
 	}//end dsoTriageText()
+
+	/**
+	 * The text for the person whose executable was removed from a case folder.
+	 *
+	 * @param array<string,mixed> $subjectRaw The stored subject parameters.
+	 * @param \OCP\IL10N $l The recipient's localisation.
+	 *
+	 * @return array{0:string,1:string} The [subject, message] pair.
+	 *
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-005-upload-must-present-a-metadata-dialog-and-require-informatieobjecttype-and-vertrouwelijkheidaanduiding
+	 */
+	private function executableRefusedText(array $subjectRaw, \OCP\IL10N $l): array {
+		$fileName = trim((string)($subjectRaw['fileName'] ?? ''));
+		if ($fileName === '') {
+			$fileName = $l->t('The file');
+		}
+
+		return [
+			$l->t('An executable was removed from a case folder'),
+			$l->t('%s was removed: executable files are not permitted in a case dossier, so no document was created for it.', [$fileName]),
+		];
+	}//end executableRefusedText()
 
 	/**
 	 * The text for an admin while the background jobs have no service account.

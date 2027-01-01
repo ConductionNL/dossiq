@@ -15,14 +15,12 @@ Configures the Dossiq workflow engine for VTH (Vergunningen, Toezicht, Handhavin
 **New schemas** in `lib/Settings/dossiq_register.json`:
 | Schema | Purpose |
 |--------|---------|
-| `inspectieChecklist` | Template-driven inspection checklist per inspection phase |
-| `inspectionReport` | Completed inspection report linking to a case |
+| `inspectionChecklistTemplate` | Template-driven inspection checklist per inspection phase. A run of it is an OpenRegister task on the case, not a schema of its own |
 | `handhavingsactie` | Enforcement action record (notice, dwangsom, bestuursdwang) |
 | `adviesAanvraag` | Advice request to internal/external advisors |
 
 **New config keys** in `SettingsService`:
-- `inspectie_checklist_schema`: UUID of inspectieChecklist schema
-- `inspection_report_schema`: UUID of inspectionReport schema
+- `inspection_checklist_template_schema`: UUID of the inspectionChecklistTemplate schema
 - `handhavingsactie_schema`: UUID of handhavingsactie schema
 - `advies_aanvraag_schema`: UUID of adviesAanvraag schema
 - `lhsMatrix`: JSON string of the 4×4 Landelijke Handhavingsstrategie matrix

@@ -152,10 +152,6 @@
             "%n cas, dia %s",
             "%n casos, el més llarg al dia %s"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n categoria ha pujat més de la meitat al %s",
-            "%n categories han pujat més de la meitat al %s"
-        ],
         "_%n day late_::_%n days late_": [
             "%n dia de retard",
             "%n dies de retard"

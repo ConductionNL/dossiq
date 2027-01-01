@@ -109693,152 +109693,6 @@
 					]
 				},
 				{
-					"name": "an inspection checklist of the type",
-					"protocolProfileBehavior": {
-						"disableCookies": true
-					},
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "OCS-APIRequest",
-								"value": "true"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectionChecklistForm",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"index.php",
-								"apps",
-								"openregister",
-								"api",
-								"objects",
-								"dossiq",
-								"inspectionChecklistForm"
-							]
-						},
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "{{admin_user}}",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "{{admin_token}}",
-									"type": "string"
-								}
-							]
-						},
-						"body": {
-							"mode": "raw",
-							"raw": "{\"name\": \"Newman checklist bouwen\", \"caseType\": \"{{flow_p53_type}}\"}"
-						}
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test(\"answers 201\", function () {",
-									"    pm.response.to.have.status(201);",
-									"});",
-									"pm.test(\"stored\", function () {",
-									"    pm.collectionVariables.set('flow_p53_checklist', pm.response.json().id);",
-									"});"
-								]
-							}
-						}
-					]
-				},
-				{
-					"name": "the inspection report that found the violation",
-					"protocolProfileBehavior": {
-						"disableCookies": true
-					},
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "OCS-APIRequest",
-								"value": "true"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectionReport",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"index.php",
-								"apps",
-								"openregister",
-								"api",
-								"objects",
-								"dossiq",
-								"inspectionReport"
-							]
-						},
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "{{admin_user}}",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "{{admin_token}}",
-									"type": "string"
-								}
-							]
-						},
-						"body": {
-							"mode": "raw",
-							"raw": "{\"case\": \"{{flow_p53_case}}\", \"checklist\": \"{{flow_p53_checklist}}\", \"inspector\": \"{{admin_user}}\", \"inspectionDate\": \"2026-12-01T10:00:00+00:00\", \"result\": \"non_conform\", \"remarks\": \"Newman: dakkapel zonder vergunning\"}"
-						}
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test(\"answers 201\", function () {",
-									"    pm.response.to.have.status(201);",
-									"});",
-									"pm.test(\"stored\", function () {",
-									"    pm.collectionVariables.set('flow_p53_report', pm.response.json().id);",
-									"});"
-								]
-							}
-						}
-					]
-				},
-				{
 					"name": "the intervention recommended for it",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -109891,7 +109745,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\"case\": \"{{flow_p53_case}}\", \"inspection\": \"{{flow_p53_report}}\", \"severity\": \"aanzienlijk\", \"behaviour\": \"onverschillig\", \"actorType\": \"burger\", \"matrixVersion\": 1, \"recommendedIntervention\": \"last_under_penaltypayment\", \"recommendedBy\": \"{{admin_user}}\"}"
+							"raw": "{\"case\": \"{{flow_p53_case}}\", \"severity\": \"aanzienlijk\", \"behaviour\": \"onverschillig\", \"actorType\": \"burger\", \"matrixVersion\": 1, \"recommendedIntervention\": \"last_under_penaltypayment\", \"recommendedBy\": \"{{admin_user}}\"}"
 						}
 					},
 					"event": [
@@ -109912,7 +109766,7 @@
 					]
 				},
 				{
-					"name": "the recommendation shows the facts of its inspection",
+					"name": "the recommendation shows no inspection facts when it names no inspection task",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -109969,12 +109823,9 @@
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
 									"});",
-									"pm.test(\"the inspection facts and no legalisation yet\", function () {",
+									"pm.test(\"no inspection facts, since the advice names no inspection task, and no legalisation yet\", function () {",
 									"    const b = pm.response.json();",
-									"    pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_p53_report'));",
-									"    pm.expect(b.case).to.eql(pm.collectionVariables.get('flow_p53_case'));",
-									"    pm.expect(b.result).to.eql('non_conform');",
-									"    pm.expect(b.remarks).to.eql('Newman: dakkapel zonder vergunning');",
+									"    pm.expect(b).to.not.have.property('remarks');",
 									"    pm.expect(b.legalisation).to.eql('none');",
 									"    pm.expect(b).to.have.property('legalisationCase');",
 									"});"
@@ -123457,140 +123308,6 @@
 					]
 				},
 				{
-					"name": "delete the inspection report of part 53",
-					"protocolProfileBehavior": {
-						"disableCookies": true
-					},
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "OCS-APIRequest",
-								"value": "true"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json"
-							}
-						],
-						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectionReport/{{flow_p53_report}}",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"index.php",
-								"apps",
-								"openregister",
-								"api",
-								"objects",
-								"dossiq",
-								"inspectionReport",
-								"{{flow_p53_report}}"
-							]
-						},
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "{{admin_user}}",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "{{admin_token}}",
-									"type": "string"
-								}
-							]
-						}
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test(\"answers one of 200, 204\", function () {",
-									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
-									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 204) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
-									"});"
-								]
-							}
-						}
-					]
-				},
-				{
-					"name": "delete the checklist of part 53",
-					"protocolProfileBehavior": {
-						"disableCookies": true
-					},
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "OCS-APIRequest",
-								"value": "true"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json"
-							}
-						],
-						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectionChecklistForm/{{flow_p53_checklist}}",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"index.php",
-								"apps",
-								"openregister",
-								"api",
-								"objects",
-								"dossiq",
-								"inspectionChecklistForm",
-								"{{flow_p53_checklist}}"
-							]
-						},
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "{{admin_user}}",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "{{admin_token}}",
-									"type": "string"
-								}
-							]
-						}
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test(\"answers one of 200, 204\", function () {",
-									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
-									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 204) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
-									"});"
-								]
-							}
-						}
-					]
-				},
-				{
 					"name": "delete the person of part 53",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -125439,14 +125156,6 @@
 		},
 		{
 			"key": "flow_p53_case",
-			"value": ""
-		},
-		{
-			"key": "flow_p53_checklist",
-			"value": ""
-		},
-		{
-			"key": "flow_p53_report",
 			"value": ""
 		},
 		{

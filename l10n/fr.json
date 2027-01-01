@@ -153,10 +153,6 @@
             "%n affaire, jour %s",
             "%n affaires, la plus longue au jour %s"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n catégorie a augmenté de plus de moitié au %s",
-            "%n catégories ont augmenté de plus de moitié au %s"
-        ],
         "_%n day late_::_%n days late_": [
             "%n jour de retard",
             "%n jours de retard"

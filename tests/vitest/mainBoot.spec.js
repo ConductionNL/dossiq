@@ -241,50 +241,21 @@ describe('main.js boot', { timeout: 60000 }, () => {
 		expect(app.provided.cnAppConfig).toEqual({})
 	})
 
-	it("registers the field inspection integration with dossiq's offline schemas, replacing a registered one", async () => {
+	it('leaves the field inspection integration as registered: dossiq maps no inspection run schemas onto it', async () => {
 		boot.hasFieldInspection = true
 		const booted = await start()
 
-		expect(booted.calls).toContainEqual(['unregister', 'field-inspection'])
-		expect(booted.integrations).toEqual([
-			{
-				id: 'field-inspection',
-				label: 'Field inspection',
-				// inspection-checklists-onto-task 4.2b: the one template schema, and
-				// a finished run replayed to the case's result endpoint.
-				offlineConfig: {
-					plannedSchema: 'fieldInspection',
-					referenceSchema: 'inspectionChecklistTemplate',
-					templateRefField: 'checklistTemplateRef',
-					resultSchema: '',
-					assigneeField: 'inspectorRef',
-					dateField: 'scheduledAt',
-					titleField: 'caseRef',
-					sectionsField: 'sections',
-					itemKeyField: 'id',
-					itemTextField: 'label',
-					itemTypeField: 'responseType',
-					itemTypeMap: { yes_no_na: 'yes_no', photo: 'photo_required' },
-					photoRequiredField: 'photoRequired',
-					photoRequiredValue: 'altijd',
-					resultEndpoint:
-						'/apps/dossiq/api/cases/{caseRef}/checklist-results',
-					resultTemplateParam: 'checklistId',
-					resultPlannedItemParam: 'inspection',
-					// inspection-conflict-card decision 4: a replay conflict is
-					// filed in the register as a conflictRecord.
-					register: 'dossiq',
-					conflictSchema: 'conflictRecord',
-				},
-			},
-		])
+		// inspection-checklists-onto-task 5: the run schemas are retired, so dossiq
+		// no longer replaces the generic field-inspection leaf.
+		expect(booted.calls).not.toContainEqual(['unregister', 'field-inspection'])
+		expect(booted.integrations.map((integration) => integration.id)).not.toContain('field-inspection')
 	})
 
 	it('does not unregister a field inspection integration that is not there', async () => {
 		const booted = await start()
 
 		expect(booted.calls.find(([name]) => name === 'unregister')).toBeUndefined()
-		expect(booted.integrations).toHaveLength(1)
+		expect(booted.integrations.map((integration) => integration.id)).not.toContain('field-inspection')
 	})
 
 	it('reads the manifest.d fragments in file-name order', async () => {
@@ -342,7 +313,7 @@ describe('main.js boot', { timeout: 60000 }, () => {
 		expect(booted.apps[0].provided.cnAppConfig).toEqual({ caseLabel: 'Zaak' })
 	})
 
-	it('routes every manifest page under a base taken from the URL, with the permission guard', async () => {
+	it('routes every manifest page under a base taken from the URL, with the permission guard and the new-case link guard', async () => {
 		const booted = await start({ pathname: '/index.php/apps/dossiq/cases' })
 		const router = booted.routers[0]
 
@@ -352,7 +323,7 @@ describe('main.js boot', { timeout: 60000 }, () => {
 				(route) => route.name === 'Dashboard' && route.path === '/',
 			),
 		).toBe(true)
-		expect(router.guards).toHaveLength(1)
+		expect(router.guards).toHaveLength(2)
 		expect(router.after.length).toBeGreaterThanOrEqual(1)
 	})
 

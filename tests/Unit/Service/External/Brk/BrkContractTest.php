@@ -3,17 +3,10 @@
 /**
  * BRK contract test (brk-woz-register-adapters).
  *
- * Offline contract lane: feeds the live adapter recorded/schema-accurate
- * fixtures of the Kadaster Haal Centraal BRK Bevragen v2
- * `/kadastraalonroerendezaken` search and singular-resource shapes and
- * asserts the adapter honours the koppelvlak contract (HAL+JSON
- * `_embedded.kadastraalOnroerendeZaken` envelope, singular
- * `kadastraalOnroerendeZaak` envelope, field mapping). Mirrors
- * `BagContractTest`.
- *
- * Like BAG, this lane runs against recorded fixtures built from Kadaster's
- * published API schema/examples, not a live network call — no network
- * access required.
+ * Offline contract lane: feeds the integriq-backed adapter the Kadaster
+ * records from recorded fixtures of the Haal Centraal BRK Bevragen v2
+ * search and singular shapes, as integriq's BRK property source hands them
+ * over, and asserts the field mapping. No network access is needed.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service\External\Brk
@@ -23,123 +16,95 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
+ * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md#requirement-registry-lookups-go-through-integriq
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\External\Brk;
 
-use OCA\Dossiq\Service\External\Brk\BrkApiAdapter;
 use OCA\Dossiq\Service\External\Brk\BrkResponseMapper;
-use OCA\Dossiq\Service\External\IntegrationMode;
-use OCP\Http\Client\IClient;
-use OCP\Http\Client\IClientService;
-use OCP\Http\Client\IResponse;
-use OCP\IAppConfig;
-use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Service\External\Brk\IntegriqBrkAdapter;
+use OCA\Dossiq\Service\External\Integriq\IntegriqRecordSource;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Service\External\Brk\BrkApiAdapter::class)]
-#[CoversClass(\OCA\Dossiq\Service\External\Brk\BrkResponseMapper::class)]
+/**
+ * The Kadaster record shapes map to dossiq's parcel envelope.
+ */
+#[CoversClass(IntegriqBrkAdapter::class)]
+#[CoversClass(BrkResponseMapper::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\Brk\BrkLookupResult::class)]
-#[UsesClass(\OCA\Dossiq\Service\External\IntegrationMode::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
-#[UsesClass(\OCA\Dossiq\Service\External\HalResponseBody::class)]
 class BrkContractTest extends TestCase {
 	private const FIXTURES = __DIR__ . '/../../../../fixtures/contracts/brk';
 
 	/**
-	 * Build an IntegrationMode returning $mode for the `brk` integration.
+	 * A fixture, decoded.
 	 *
-	 * @param string $mode Tier.
+	 * @param string $fixture The fixture file name.
 	 *
-	 * @return IntegrationMode
+	 * @return array<string,mixed>
 	 */
-	private function mode(string $mode): IntegrationMode {
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(
-			static function (string $app, string $key, string $default = '') use ($mode): string {
-				if ($key === 'integration.brk.mode') {
-					return $mode;
-				}
-
-				return $default;
-			}
-		);
-
-		return new IntegrationMode(appConfig: $appConfig);
-	}//end mode()
-
-	/**
-	 * Client factory returning the given fixture body with a 200 status.
-	 *
-	 * @param string $fixture Path under tests/fixtures/contracts/brk.
-	 *
-	 * @return IClientService
-	 */
-	private function clientReturningFixture(string $fixture): IClientService {
+	private function fixture(string $fixture): array {
 		$body = file_get_contents(self::FIXTURES . '/' . $fixture);
-		$this->assertIsString($body, "fixture {$fixture} must exist");
+		$this->assertIsString(actual: $body, message: "fixture {$fixture} must exist");
 
-		$response = $this->createMock(IResponse::class);
-		$response->method('getBody')->willReturn($body);
-		$response->method('getStatusCode')->willReturn(200);
-
-		$client = $this->createMock(IClient::class);
-		$client->method('get')->willReturn($response);
-
-		$service = $this->createMock(IClientService::class);
-		$service->method('newClient')->willReturn($client);
-
-		return $service;
-	}//end clientReturningFixture()
+		return json_decode(json: $body, associative: true, flags: JSON_THROW_ON_ERROR);
+	}//end fixture()
 
 	/**
-	 * The adapter honours the `/kadastraalonroerendezaken` HAL+JSON search
-	 * contract.
+	 * An adapter whose integriq source answers the given records.
+	 *
+	 * @param array<int,array<string,mixed>> $records The search answer.
+	 * @param array<string,mixed>            $record  The record answer.
+	 *
+	 * @return IntegriqBrkAdapter
+	 */
+	private function adapter(array $records, array $record): IntegriqBrkAdapter {
+		$source = $this->createStub(type: IntegriqRecordSource::class);
+		$source->method('search')->willReturn($records);
+		$source->method('record')->willReturn($record);
+
+		return new IntegriqBrkAdapter(source: $source, mapper: new BrkResponseMapper());
+	}//end adapter()
+
+	/**
+	 * The search records map field by field.
 	 *
 	 * @return void
 	 */
-	public function testKadastraleAanduidingContractAgainstSearchEnvelope(): void {
-		$adapter = new BrkApiAdapter(
-			clientService: $this->clientReturningFixture('kadastraalonroerendezaken-search.json'),
-			mode: $this->mode(IntegrationMode::TEST),
-			mapper: new BrkResponseMapper(),
-			logger: $this->createMock(LoggerInterface::class),
-		);
+	public function testKadastraleAanduidingContractAgainstSearchRecords(): void {
+		$records = $this->fixture(fixture: 'kadastraalonroerendezaken-search.json')['_embedded']['kadastraalOnroerendeZaken'];
 
-		$result = $adapter->lookupByKadastraleAanduiding(municipalityCode: 'VBSTD', section: 'A', perceelnummer: '1234');
-		$this->assertSame('FOUND', $result->lookupStatus);
-		$this->assertSame('Voorbeeldstad', $result->parcel['kadastraleGemeente']);
-		$this->assertSame('VBSTD', $result->parcel['kadastraleGemeenteCode']);
-		$this->assertSame('A', $result->parcel['sectie']);
-		$this->assertSame(1234, $result->parcel['perceelnummer']);
-		$this->assertSame(350, $result->parcel['oppervlakte']);
-		$this->assertSame(['wonen'], $result->parcel['soortCultuurBebouwd']);
-		$this->assertSame('ZG0001', $result->parcel['zakelijkGerechtigden'][0]['identificatie']);
-		$this->assertSame(['lng' => 4.4699, 'lat' => 51.9244], $result->parcel['geo']);
-		$this->assertSame('test', $result->extras['tier']);
-	}//end testKadastraleAanduidingContractAgainstSearchEnvelope()
+		$result = $this->adapter(records: $records, record: [])
+			->lookupByKadastraleAanduiding(municipalityCode: 'VBS01', section: 'A', perceelnummer: '1234');
+
+		$this->assertSame(expected: 'FOUND', actual: $result->lookupStatus);
+		$this->assertSame(expected: 'Voorbeeldstad', actual: $result->parcel['kadastraleGemeente']);
+		$this->assertSame(expected: 'VBSTD', actual: $result->parcel['kadastraleGemeenteCode']);
+		$this->assertSame(expected: 'A', actual: $result->parcel['sectie']);
+		$this->assertSame(expected: 1234, actual: $result->parcel['perceelnummer']);
+		$this->assertSame(expected: 350, actual: $result->parcel['oppervlakte']);
+		$this->assertSame(expected: ['wonen'], actual: $result->parcel['soortCultuurBebouwd']);
+		$this->assertSame(expected: 'ZG0001', actual: $result->parcel['zakelijkGerechtigden'][0]['identificatie']);
+		$this->assertSame(expected: ['lng' => 4.4699, 'lat' => 51.9244], actual: $result->parcel['geo']);
+		$this->assertSame(expected: 'integriq', actual: $result->extras['tier']);
+	}//end testKadastraleAanduidingContractAgainstSearchRecords()
 
 	/**
-	 * The adapter honours the singular `kadastraalOnroerendeZaak` resource
-	 * envelope.
+	 * The singular record maps, and without a centroid the geo is null.
 	 *
 	 * @return void
 	 */
-	public function testObjectContractAgainstSingularEnvelope(): void {
-		$adapter = new BrkApiAdapter(
-			clientService: $this->clientReturningFixture('kadastraalonroerendezaak-10280123450000.json'),
-			mode: $this->mode(IntegrationMode::TEST),
-			mapper: new BrkResponseMapper(),
-			logger: $this->createMock(LoggerInterface::class),
-		);
+	public function testObjectContractAgainstSingularRecord(): void {
+		$record = $this->fixture(fixture: 'kadastraalonroerendezaak-10280123450000.json')['kadastraalOnroerendeZaak'];
 
-		$result = $adapter->lookupObject(id: '10280123450000');
-		$this->assertSame('FOUND', $result->lookupStatus);
-		$this->assertSame(350, $result->parcel['oppervlakte']);
-		$this->assertNull($result->parcel['geo'], 'the id-lookup fixture carries no centroideLL — geo must be null');
-	}//end testObjectContractAgainstSingularEnvelope()
+		$result = $this->adapter(records: [], record: $record)->lookupObject(id: '10280123450000');
+
+		$this->assertSame(expected: 'FOUND', actual: $result->lookupStatus);
+		$this->assertSame(expected: 350, actual: $result->parcel['oppervlakte']);
+		$this->assertNull(actual: $result->parcel['geo'], message: 'the id-lookup fixture carries no centroideLL, so geo is null');
+	}//end testObjectContractAgainstSingularRecord()
 }//end class

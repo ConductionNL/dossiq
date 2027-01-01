@@ -1,0 +1,11 @@
+{
+  "change": "outside-clients-to-integriq",
+  "tracking_issue": 10456,
+  "feature_branch": "feature/10456/outside-clients-to-integriq",
+  "tasks": [
+    {"id": 1, "title": "BRK and WOZ through integriq's property sources"},
+    {"id": 2, "title": "PDOK Locatieserver through an integriq source"},
+    {"id": 3, "title": "Appointment backends as integriq providers"},
+    {"id": 4, "title": "Tests on both sides"}
+  ]
+}

@@ -164,9 +164,7 @@ class ZgwPaginationHelperTest extends TestCase {
 	public function testTheSpecExampleOfFiftyCasesOnPageTwo(): void {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [['id' => 'a'], ['id' => 'b']],
-			totalCount: 50,
-			page: 2,
-			pageSize: 20,
+			window: ['page' => 2, 'pageSize' => 20, 'totalCount' => 50],
 			baseUrl: 'https://example.com/api/zgw/zaken/v1/zaken/',
 			queryParams: ['page' => '2']
 		);
@@ -190,9 +188,7 @@ class ZgwPaginationHelperTest extends TestCase {
 	public function testCustomPageSizeStaysInTheLinks(): void {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [],
-			totalCount: 120,
-			page: 2,
-			pageSize: 50,
+			window: ['page' => 2, 'pageSize' => 50, 'totalCount' => 120],
 			baseUrl: 'https://example.com/api/zgw/zaken/v1/zaken/',
 			queryParams: ['page' => '2', 'pageSize' => '50']
 		);

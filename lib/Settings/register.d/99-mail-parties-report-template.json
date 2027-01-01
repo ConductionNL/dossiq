@@ -1,0 +1,70 @@
+{
+  "_note": "mail-parties-report-engine (dossiq#11267). The mail parties report of one case as a template on OpenRegister's report engine, over the mailParty objects of dossiq#11266, so the figures are computed, exported and scheduled in one place. A fragment rather than an edit to dossiq_register.json, per ADR-037.",
+  "components": {
+    "objects": [
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "mail-parties"
+        },
+        "name": "Mail parties",
+        "slug": "mail-parties",
+        "app": "dossiq",
+        "description": "The mails collected on a case: how many there are, how many could not be read, who sent them, who received or was copied on them, and which mail domains took part.",
+        "parameters": [
+          { "name": "case", "type": "string", "required": true }
+        ],
+        "dataSource": {
+          "register": "dossiq",
+          "schema": "mailParty",
+          "filters": { "case": { "$param": "case" } }
+        },
+        "dateField": "sentAt",
+        "sections": [
+          {
+            "key": "mails",
+            "title": "Mails collected",
+            "type": "total",
+            "metric": "count_distinct",
+            "field": "document"
+          },
+          {
+            "key": "unreadable",
+            "title": "Mails that could not be read",
+            "type": "total",
+            "metric": "count",
+            "condition": "role = 'unreadable'"
+          },
+          {
+            "key": "senders",
+            "title": "Senders",
+            "type": "grouped",
+            "groupBy": "address",
+            "metric": "count",
+            "condition": "role = 'sender'"
+          },
+          {
+            "key": "recipients",
+            "title": "Recipients and copied",
+            "type": "grouped",
+            "groupBy": "address",
+            "metric": "count_distinct",
+            "field": "document",
+            "condition": "role = 'recipient' OR role = 'copied'"
+          },
+          {
+            "key": "domains",
+            "title": "Domains",
+            "type": "grouped",
+            "groupBy": "domain",
+            "metric": "count_distinct",
+            "field": "document",
+            "condition": "role != 'unreadable' AND domain != ''"
+          }
+        ],
+        "formats": ["pdf", "xlsx", "ods", "csv", "html"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "components": {
+    "objects": [
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "consultation"
+        },
+        "name": "Consultation",
+        "slug": "consultation",
+        "app": "dossiq",
+        "description": "Advice requests: the ones still waiting for advice, and per advisory body how many requests came in and how many of them were late.",
+        "dataSource": {
+          "register": "dossiq",
+          "schema": "consultation"
+        },
+        "dateField": "createdAt",
+        "sections": [
+          {
+            "key": "dueSoon",
+            "title": "Waiting advice requests due in the period",
+            "type": "rows",
+            "dateField": "latestResponseDate",
+            "condition": "status = 'open' OR status = 'received' OR status = 'in_handling'",
+            "columns": [
+              "consultationNumber",
+              "adviceAuthority",
+              "subject",
+              "latestResponseDate",
+              "status"
+            ],
+            "sort": { "field": "latestResponseDate", "direction": "asc" }
+          },
+          {
+            "key": "requestsPerBody",
+            "title": "Advice requests per advisory body",
+            "type": "grouped",
+            "groupBy": "adviceAuthority",
+            "metric": "count"
+          },
+          {
+            "key": "lateRequestsPerBody",
+            "title": "Late advice requests per advisory body",
+            "type": "grouped",
+            "groupBy": "adviceAuthority",
+            "metric": "count",
+            "condition": "latestResponseDate IS NOT NULL AND (((status = 'open' OR status = 'received' OR status = 'in_handling') AND latestResponseDate < TODAY) OR ((status = 'advice_given' OR status = 'closed') AND closedAt > latestResponseDate))"
+          }
+        ],
+        "formats": [
+          "pdf",
+          "xlsx",
+          "ods",
+          "csv",
+          "html"
+        ]
+      }
+    ]
+  }
+}

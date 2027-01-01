@@ -84,7 +84,6 @@ class ConfigKeys {
 		// the settings read and write them too (openregister-integration).
 		'inspection_schema',
 		'inspection_checklist_template_schema',
-		'inspection_checklist_run_schema',
 		'notice_template_schema',
 		'milestone_definition_schema',
 		'milestone_record_schema',
@@ -110,8 +109,6 @@ class ConfigKeys {
 		'advisory_report_schema',
 		'appeal_decision_schema',
 		'portal_filing_case_types',
-		'inspection_checklist_form_schema',
-		'inspection_report_schema',
 		'enforcement_action_schema',
 		'advice_request_record_schema',
 		'advice_reminder_days',
@@ -120,6 +117,9 @@ class ConfigKeys {
 		'complaint_target_per_month',
 		'complaint_target_within_awb_percent',
 		'complaint_target_upheld_percent',
+		// The rise in percent against the quarter before that makes a category a
+		// systemic finding; empty reads ComplaintPatternFigures::RISE_FLAG_PERCENT.
+		'complaint_rise_flag_percent',
 		'tenant_schema',
 		'appointment_schema',
 		'appointment_product_schema',
@@ -208,14 +208,10 @@ class ConfigKeys {
 		// Outage banner copy (nl + en).
 		'pdok_outage_banner_nl',
 		'pdok_outage_banner_en',
-		// Kadaster (BRK) and WOZ bindings, read by IntegrationMode: the mode
-		// (log, test, live), the service address and its key.
+		// Kadaster (BRK) and WOZ sources, read by IntegrationMode: log, test or live.
+		// The address and key live in integriq's property sources.
 		'integration.brk.mode',
-		'integration.brk.baseUrl',
-		'integration.brk.apiKey',
 		'integration.woz.mode',
-		'integration.woz.baseUrl',
-		'integration.woz.apiKey',
 		// KCC-werkplek bridge schema config keys (kcc-werkplek-zaaksysteem-bridge).
 		'contactmoment_schema',
 		'kcc_quick_action_schema',
@@ -362,6 +358,7 @@ class ConfigKeys {
 		'review_batch_schema',
 		'stopping_rule_schema',
 		'recall_sample_schema',
+		'mail_party_schema',
 		'bid_schema',
 		'tender_question_schema',
 		'evaluation_schema',
@@ -491,5 +488,6 @@ class ConfigKeys {
 		'notification_text_stuf_permanent_error',
 		'notification_text_background_service_account_missing',
 		'notification_text_employee_complaint_threshold',
+		'notification_text_executable_refused',
 	];
 }//end class
