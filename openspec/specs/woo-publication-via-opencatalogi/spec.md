@@ -418,6 +418,7 @@ MUST set the schema's `depublicationDate`. Implements hydra `openspec/changes/wo
 paths MUST create a public, searchable publication".
 
 #### Scenario: A published decision has its category, period and documents
+@e2e exclude partly covered by tests/Unit/Service/Publication/OutcomePublisherTest.php::testThePayloadOfACaseWithAPeriod (phpunit: the payload carries publicationKind woo-besluit, wooCategory infocat014, the case reference and the requested period) and tests/Unit/Service/Publication/CatalogTransportTest.php::testBothPublicDocumentsAreFilesOnThePublication (both public documents are attached as files to the one publication). Not covered: the coordinator's publish action end to end.
 - **GIVEN** a decided Woo request case for the period 2025 with two public documents
 - **WHEN** the Woo coordinator publishes it
 - **THEN** the publication MUST carry `publicationKind` woo-besluit, `wooCategory` infocat014, the case uuid and the period
