@@ -14,6 +14,7 @@ The system SHALL provide a mobile inspection service that returns a mobile-forma
 **Spec ref**: REQ-VTH-002-B, REQ-VTH-002-D
 
 #### Scenario: Retrieve and submit a mobile inspection
+@e2e exclude covered in part by tests/Unit/Service/Inspection/InspectionRunServiceTest.php::testASubmittedRunIsOneCompletedTask (phpunit): a submitted run with photos and a GPS location becomes one completed task, the photos go to OpenRegister as file references and the location is kept in the task metadata; that the files are written to Nextcloud storage and that the location carries a capture timestamp are not asserted
 
 - **WHEN** an inspector retrieves the checklist for a toezichtzaak and submits answers with required photos and GPS
 - **THEN** the service SHALL store the photos as Nextcloud files, record GPS coordinates with timestamp, and create an InspectionResult
