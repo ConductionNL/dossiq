@@ -6,7 +6,7 @@
  * reads the token endpoint and offers Cancel only while the appointment is
  * scheduled.
  *
- * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-appointment-booking/tasks.md
+ * @spec openspec/changes/declarative-pages-mixed-public-appointment/specs/appointment-booking/spec.md
  */
 import fs from 'node:fs'
 import path from 'node:path'

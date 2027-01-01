@@ -41,6 +41,7 @@ import { expect, test } from '@playwright/test'
 import { loadAllAdminSections, navToRoute } from './helpers/nav.ts'
 import {
 	ProcessMiningDashboard,
+	PublicAppointmentPage,
 	PublicFederatedTransferPage,
 	PublicStatusPage,
 	TenantOnboardingAdminSettings,
@@ -121,5 +122,13 @@ test.describe('Public token-addressed page shells', () => {
 		page,
 	}) => {
 		await expectPageShell(page, PublicStatusPage, 'Status unavailable')
+	})
+
+	// An unresolvable token makes the appointment endpoint answer 404, which the
+	// detail page draws as the shared not-found state.
+	test('public appointment page renders the not-found state for an unresolvable token', async ({
+		page,
+	}) => {
+		await expectPageShell(page, PublicAppointmentPage, 'Not found')
 	})
 })

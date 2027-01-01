@@ -109,3 +109,11 @@ export const PublicStatusPage = '/public/status/e2e-unresolvable-token'
  */
 export const PublicFederatedTransferPage =
 	'/public/federation/transfer/e2e-unresolvable-token/e2e-transfer'
+
+/**
+ * The public appointment page: a public detail page over the token endpoint.
+ *
+ * An unresolvable token makes `publicAppointment#view` answer 404, which the
+ * detail page shows as the shared not-found state.
+ */
+export const PublicAppointmentPage = '/public/appointments/e2e-unresolvable-token'

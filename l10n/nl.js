@@ -14565,6 +14565,7 @@ OC.L10N.register(
         "The application meets all criteria of the omgevingsplan...": "De aanvraag voldoet aan alle criteria van het omgevingsplan...",
         "The application that gave the reference, for example opencatalogi.": "De applicatie die het kenmerk gaf, bijvoorbeeld opencatalogi.",
         "The application this case is homed in, when the work happens somewhere else. The case still carries its type, status, terms and parties, because the central list is what it is for. dossiq does not offer to do the work on a case homed elsewhere.": "De applicatie waarin deze zaak thuishoort, als het werk ergens anders gebeurt. De zaak draagt nog steeds haar type, status, termijnen en partijen, want daar is de centrale lijst voor. dossiq biedt niet aan om het werk te doen op een zaak die elders thuishoort.",
+        "The appointment was not cancelled.": "De afspraak is niet geannuleerd.",
         "The approval for this act was refused.": "De goedkeuring voor deze handeling is geweigerd.",
         "The approver's display name, as the letter signs it.": "De weergavenaam van wie goedkeurde, zoals de brief ondertekent.",
         "The apps the connections on this page need, and the apps dossiq works with. Only the ones this instance is missing are listed.": "De apps die de koppelingen op deze pagina nodig hebben, en de apps waarmee dossiq samenwerkt. Alleen de apps die op deze installatie ontbreken staan in de lijst.",
