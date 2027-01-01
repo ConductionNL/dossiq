@@ -7,9 +7,9 @@
  * Locatieserver v3_1 API (suggest, free, lookup, reverse). Other code MUST
  * NOT instantiate its own HTTP client targeting `api.pdok.nl/bzk/locatieserver`
  * — case-location, case-map-overview, and the map component all consume this
- * service. When the `pdok_locatieserver_source` IAppConfig key is non-empty,
- * outbound HTTP is dispatched through the configured OpenConnector source
- * slug instead of directly to PDOK.
+ * service. Every call goes through an integriq source (`pdok-locatieserver`
+ * unless the `pdok_locatieserver_source` IAppConfig key names another), so
+ * dossiq holds no HTTP client for it.
  *
  * Cache strategy: 24 h for `lookup`/`reverse`, 5 min for `suggest`, keyed on
  * the full request signature (including `fq` filters so filtered suggests do
@@ -40,7 +40,6 @@ namespace OCA\Dossiq\Service\Pdok;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Support\FleetAppId;
-use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -57,9 +56,9 @@ use Throwable;
 class PdokLocatieserverService {
 
 	/**
-	 * Default endpoint when `pdok_locatieserver_endpoint` is empty.
+	 * The integriq source slug used when `pdok_locatieserver_source` is empty.
 	 */
-	private const DEFAULT_ENDPOINT = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1';
+	private const DEFAULT_SOURCE = 'pdok-locatieserver';
 
 	/**
 	 * Cache TTL fallback in seconds for lookup/reverse responses (24 h).
@@ -93,14 +92,12 @@ class PdokLocatieserverService {
 	 * @param ContainerInterface $container DI container for optional
 	 *                                      OpenConnector resolution.
 	 * @param LoggerInterface $logger PSR logger.
-	 * @param IClientService $clientService Nextcloud HTTP client factory.
 	 */
 	public function __construct(
 		ICacheFactory $cacheFactory,
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
-		private IClientService $clientService,
 	) {
 		$this->cache = $cacheFactory->createDistributed('dossiq_pdok_locatieserver');
 		$this->breaker = new OutageBreaker(cache: $this->cache, logger: $logger);
@@ -198,8 +195,7 @@ class PdokLocatieserverService {
 	/**
 	 * Execute a Locatieserver call with caching + outage tracking.
 	 *
-	 * Routes through OpenConnector when `pdok_locatieserver_source` is set;
-	 * otherwise calls PDOK directly. Cache key includes the method and the
+	 * Goes through the integriq source `pdok_locatieserver_source`. Cache key includes the method and the
 	 * normalised full query string so that filtered variants are distinct.
 	 *
 	 * @param string $method Endpoint suffix (`suggest`, `free`, `lookup`,
@@ -218,7 +214,10 @@ class PdokLocatieserverService {
 		}
 
 		$read->started = microtime(as_float: true);
-		$read->source = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pdok_locatieserver_source', '');
+		$read->source = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pdok_locatieserver_source', self::DEFAULT_SOURCE);
+		if ($read->source === '') {
+			$read->source = self::DEFAULT_SOURCE;
+		}
 
 		try {
 			$body = $this->fetchBody(read: $read);
@@ -291,7 +290,7 @@ class PdokLocatieserverService {
 	}//end cachedRead()
 
 	/**
-	 * The raw body of the read: through the gateway when a source is set, otherwise from PDOK.
+	 * The raw body of the read, fetched through the integriq source.
 	 *
 	 * @param LocatieserverCall $read The read.
 	 *
@@ -300,19 +299,7 @@ class PdokLocatieserverService {
 	 * @throws RuntimeException When the read failed.
 	 */
 	private function fetchBody(LocatieserverCall $read): string {
-		$endpoint = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			'pdok_locatieserver_endpoint',
-			self::DEFAULT_ENDPOINT
-		);
-
-		$url = rtrim(string: $endpoint, characters: '/') . '/' . $read->method . '?' . $read->queryString;
-
-		if (empty($read->source) === false) {
-			return $this->callViaOpenConnector(read: $read);
-		}
-
-		return $this->callDirect(url: $url);
+		return $this->callViaIntegriq(read: $read);
 	}//end fetchBody()
 
 	/**
@@ -359,7 +346,7 @@ class PdokLocatieserverService {
 				'method' => $read->method,
 				'cache' => 'miss',
 				'elapsedMs' => $elapsedMs,
-				'viaSource' => (empty($read->source) === false),
+				'source' => $read->source,
 			]
 		);
 
@@ -367,123 +354,11 @@ class PdokLocatieserverService {
 	}//end decodedAndCached()
 
 	/**
-	 * Direct HTTP GET to PDOK with a JSON Accept header.
+	 * Dispatch through the integriq source of the read.
 	 *
-	 * @param string $url Fully qualified URL.
-	 *
-	 * @return string Raw response body.
-	 *
-	 * @throws \RuntimeException When the upstream returns non-2xx or the
-	 *                           network call fails. The exception code carries
-	 *                           the HTTP status (or 0 for network failures).
-	 */
-	private function callDirect(string $url): string {
-		// Nextcloud's own HTTP client, not the `http://` stream wrapper. The
-		// wrapper ignores the instance's proxy and certificate configuration
-		// and is unavailable outright when `allow_url_fopen` is off, so on a
-		// hardened or proxied deployment the direct PDOK path failed in a way
-		// that looked like PDOK being down. IClientService honours config.php
-		// (`proxy`, `proxyuserpwd`) and gives the status code directly instead
-		// of it having to be parsed back out of `wrapper_data`.
-		try {
-			$response = $this->clientService->newClient()->get($url, ['timeout' => 10, 'headers' => ['Accept' => 'application/json']]);
-		} catch (Throwable $e) {
-			throw $this->requestFailure(exception: $e);
-		}
-
-		$statusCode = $response->getStatusCode();
-		if ($statusCode < 200 || $statusCode >= 300) {
-			throw new RuntimeException('PDOK Locatieserver HTTP ' . $statusCode, $statusCode);
-		}
-
-		$this->breaker->recordSuccess();
-		return (string)$response->getBody();
-	}//end callDirect()
-
-	/**
-	 * The exception a failed request raises: the upstream status, or a network error (logged).
-	 *
-	 * @param Throwable $exception The exception raised by the HTTP client.
-	 *
-	 * @return RuntimeException
-	 */
-	private function requestFailure(Throwable $exception): RuntimeException {
-		$statusCode = $this->statusFromException(exception: $exception);
-		if ($statusCode !== 0) {
-			return new RuntimeException('PDOK Locatieserver HTTP ' . $statusCode, $statusCode);
-		}
-
-		$this->logger->warning(
-			'PDOK Locatieserver request failed',
-			['detail' => $exception->getMessage()]
-		);
-		return new RuntimeException('Network error contacting PDOK Locatieserver', 0);
-	}//end requestFailure()
-
-	/**
-	 * Recover the upstream HTTP status from a client exception.
-	 *
-	 * The HTTP client raises on non-2xx, and the status lives on the
-	 * exception's response rather than on the exception itself. Returns 0 when
-	 * the failure carried no status — a genuine transport error — so the
-	 * caller can tell "PDOK said no" from "PDOK was unreachable".
-	 *
-	 * @param Throwable $exception The exception raised by the HTTP client.
-	 *
-	 * @return int The HTTP status code, or 0 when there was none.
-	 */
-	private function statusFromException(Throwable $exception): int {
-		$status = $this->responseStatus(exception: $exception);
-		if ($this->inHttpRange(code: $status) === true) {
-			return $status;
-		}
-
-		$code = $exception->getCode();
-		if (is_int($code) === true && $this->inHttpRange(code: $code) === true) {
-			return $code;
-		}
-
-		return 0;
-	}//end statusFromException()
-
-	/**
-	 * The status code of the response an exception carries, or 0 when it carries none.
-	 *
-	 * @param Throwable $exception The exception.
-	 *
-	 * @return int The status code, or 0.
-	 */
-	private function responseStatus(Throwable $exception): int {
-		if (method_exists($exception, 'getResponse') === false) {
-			return 0;
-		}
-
-		$response = $exception->getResponse();
-		if (is_object($response) === true && method_exists($response, 'getStatusCode') === true) {
-			return (int)$response->getStatusCode();
-		}
-
-		return 0;
-	}//end responseStatus()
-
-	/**
-	 * Whether a code is in the HTTP status range, 100 to 599.
-	 *
-	 * @param int $code The code.
-	 *
-	 * @return bool True when it is.
-	 */
-	private function inHttpRange(int $code): bool {
-		return $code >= 100 && $code < 600;
-	}//end inHttpRange()
-
-	/**
-	 * Dispatch through an OpenConnector source slug when configured.
-	 *
-	 * OpenConnector is an optional runtime dependency; the source slug carries
-	 * its own credentials inside OpenConnector's vault, so no auth material is
-	 * ever stored in Dossiq config. If OpenConnector is not installed the
-	 * call falls back to a direct HTTP call against the configured endpoint.
+	 * The source owns the location and any credential, so dossiq stores none
+	 * and holds no HTTP client. Without integriq the read fails as an upstream
+	 * outage, and the caller falls back to free text.
 	 *
 	 * @param LocatieserverCall $read The read: its source slug, endpoint suffix and query parameters.
 	 *
@@ -491,20 +366,14 @@ class PdokLocatieserverService {
 	 *
 	 * @throws \RuntimeException On upstream failure (code carries HTTP status).
 	 */
-	private function callViaOpenConnector(LocatieserverCall $read): string {
-		try {
-			// Resolved across every namespace integriq has shipped under. Pinned
-			// to 'OCA\OpenConnector\...' this threw on any current instance and
-			// the handler below logged "OpenConnector not available" and fell
-			// back to direct HTTP — bypassing the gateway silently.
-			$callService = FleetAppId::getService($this->container, 'integriq', 'Service\CallService')
-				?? throw new RuntimeException('Integriq CallService is not available under any known namespace.');
-		} catch (Throwable $e) {
+	private function callViaIntegriq(LocatieserverCall $read): string {
+		$callService = FleetAppId::getService($this->container, 'integriq', 'Service\CallService');
+		if ($callService === null) {
 			$this->logger->warning(
-				'Dossiq PDOK Locatieserver: OpenConnector not available, falling back to direct HTTP',
-				['sourceSlug' => $read->source, 'error' => $e->getMessage()]
+				'Dossiq PDOK Locatieserver: integriq is not available',
+				['sourceSlug' => $read->source]
 			);
-			return $this->directFallback(path: $read->method, params: $read->params);
+			throw new RuntimeException('Integriq CallService is not available under any known namespace.', 503);
 		}
 
 		// We intentionally call CallService dynamically; the signature has
@@ -522,13 +391,13 @@ class PdokLocatieserverService {
 			);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
-				'OpenConnector dispatch failed: ' . $e->getMessage(),
+				'Integriq dispatch failed: ' . $e->getMessage(),
 				500
 			);
 		}
 
 		return $this->gatewayBody(result: $result);
-	}//end callViaOpenConnector()
+	}//end callViaIntegriq()
 
 	/**
 	 * The body the gateway answered, as a string; an unknown shape is a refusal.
@@ -556,25 +425,6 @@ class PdokLocatieserverService {
 			}
 		}
 
-		throw new RuntimeException('OpenConnector returned an unrecognised response shape', 502);
+		throw new RuntimeException('Integriq returned an unrecognised response shape', 502);
 	}//end gatewayBody()
-
-	/**
-	 * Call PDOK directly when the gateway is not there.
-	 *
-	 * @param string               $path   The endpoint suffix.
-	 * @param array<string, mixed> $params The query string parameters.
-	 *
-	 * @return string The raw body.
-	 *
-	 * @throws RuntimeException When the direct call fails.
-	 */
-	private function directFallback(string $path, array $params): string {
-		$endpoint = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			'pdok_locatieserver_endpoint',
-			self::DEFAULT_ENDPOINT
-		);
-		return $this->callDirect(url: rtrim(string: $endpoint, characters: '/') . '/' . $path . '?' . http_build_query(data: $params));
-	}//end directFallback()
 }//end class
