@@ -17,9 +17,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Pdok;
 
 use OCA\Dossiq\Service\Pdok\PdokLocatieserverService;
-use OCP\Http\Client\IClient;
-use OCP\Http\Client\IClientService;
-use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -32,6 +29,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Service\Pdok\PdokLocatieserverService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Pdok\LocatieserverCall::class)]
 #[UsesClass(\OCA\Dossiq\Service\Pdok\OutageBreaker::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 final class PdokOutageBreakerTest extends TestCase {
 
 	/**
@@ -83,38 +81,52 @@ final class PdokOutageBreakerTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
 
-		$client = $this->createMock(IClient::class);
-		$client->method('get')->willReturnCallback(
-			function (string $url): IResponse {
-				$this->fetched[] = $url;
-				$response = $this->createMock(IResponse::class);
-				$response->method('getStatusCode')->willReturn($this->status);
-				$response->method('getBody')->willReturn('{"response":{"docs":[{"id":"adr-1"}]}}');
-				return $response;
+		$gateway = new class(function (string $path, array $query): array {
+			$this->fetched[] = $path . '?' . http_build_query($query);
+			if ($this->status >= 400) {
+				throw new \RuntimeException('upstream answered ' . $this->status, $this->status);
 			}
-		);
-		$clients = $this->createMock(IClientService::class);
-		$clients->method('newClient')->willReturn($client);
+
+			return ['response' => ['body' => '{"response":{"docs":[{"id":"adr-1"}]}}']];
+		}) {
+			/**
+			 * Constructor.
+			 *
+			 * @param \Closure $answer Records the read and answers or throws.
+			 */
+			public function __construct(private \Closure $answer) {
+			}
+
+			/**
+			 * Answer the call as the test's closure decides.
+			 *
+			 * @return array
+			 */
+			public function call(string $source, string $path, string $method, array $config): array {
+				return ($this->answer)($path, $config['query']);
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($gateway);
 
 		return new PdokLocatieserverService(
 			cacheFactory: $factory,
 			appConfig: $config,
-			container: $this->createMock(ContainerInterface::class),
+			container: $container,
 			logger: $this->createMock(LoggerInterface::class),
-			clientService: $clients,
 		);
 	}//end service()
 
-	public function testAHealthyServiceSuggestsThroughTheDefaultEndpoint(): void {
+	public function testAHealthyServiceSuggestsThroughTheIntegriqSource(): void {
 		$service = $this->service();
 
 		self::assertSame('ok', $service->health());
 		self::assertSame(['response' => ['docs' => [['id' => 'adr-1']]]], $service->suggest(query: 'Damrak 1', filterQueries: ['type:adres'], rows: 5));
 		self::assertSame(
-			['https://api.pdok.nl/bzk/locatieserver/search/v3_1/suggest?' . http_build_query(['q' => 'Damrak 1', 'rows' => 5, 'fq' => ['type:adres']])],
+			['suggest?' . http_build_query(['q' => 'Damrak 1', 'rows' => 5, 'fq' => ['type:adres']])],
 			$this->fetched
 		);
-	}//end testAHealthyServiceSuggestsThroughTheDefaultEndpoint()
+	}//end testAHealthyServiceSuggestsThroughTheIntegriqSource()
 
 	public function testThreeServerErrorsInAMinuteDegradeTheService(): void {
 		$service = $this->service();

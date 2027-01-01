@@ -390,10 +390,12 @@ class PdokLocatieserverService {
 				['query' => $read->params, 'headers' => ['Accept' => 'application/json']]
 			);
 		} catch (Throwable $e) {
-			throw new RuntimeException(
-				'Integriq dispatch failed: ' . $e->getMessage(),
-				500
-			);
+			$status = $e->getCode();
+			if (is_int($status) === false || $status < 100 || $status >= 600) {
+				$status = 500;
+			}
+
+			throw new RuntimeException('Integriq dispatch failed: ' . $e->getMessage(), $status);
 		}
 
 		return $this->gatewayBody(result: $result);

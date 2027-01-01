@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The Locatieserver call: cache, direct HTTP, the gateway, and failures
+ * The Locatieserver call: cache, the integriq gateway, and failures
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service\Pdok
@@ -23,9 +23,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Pdok;
 
 use OCA\Dossiq\Service\Pdok\PdokLocatieserverService;
-use OCP\Http\Client\IClient;
-use OCP\Http\Client\IClientService;
-use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -54,7 +51,7 @@ final class PdokLocatieserverServiceTest extends TestCase {
 	private array $cached = [];
 
 	/**
-	 * The URLs fetched directly.
+	 * The reads the gateway received, as endpoint and query string.
 	 *
 	 * @var array<int, string>
 	 */
@@ -65,11 +62,12 @@ final class PdokLocatieserverServiceTest extends TestCase {
 	 *
 	 * @param \Closure    $answer  What a GET answers: a body string, or a Throwable to throw.
 	 * @param string      $source  The configured gateway source, or ''.
-	 * @param object|null $gateway The gateway's CallService, or null when absent.
+	 * @param object|null $gateway The gateway's CallService, or null for one that answers as `$answer` does.
+	 * @param bool        $absent  True when integriq is not installed.
 	 *
 	 * @return PdokLocatieserverService
 	 */
-	private function service(\Closure $answer, string $source = '', ?object $gateway = null): PdokLocatieserverService {
+	private function service(\Closure $answer, string $source = '', ?object $gateway = null, bool $absent = false): PdokLocatieserverService {
 		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturnCallback(fn (string $key): mixed => ($this->cached[$key] ?? null));
 		$cache->method('set')->willReturnCallback(
@@ -92,32 +90,42 @@ final class PdokLocatieserverServiceTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'pdok_locatieserver_source' ? $source : $default)
 		);
 
-		$client = $this->createMock(IClient::class);
-		$client->method('get')->willReturnCallback(
-			function (string $url) use ($answer): IResponse {
-				$this->fetched[] = $url;
-				$body = $answer();
-				if ($body instanceof \Throwable) {
-					throw $body;
-				}
-
-				$response = $this->createMock(IResponse::class);
-				$response->method('getStatusCode')->willReturn(200);
-				$response->method('getBody')->willReturn($body);
-				return $response;
+		$recorded = function (string $path, array $query) use ($answer): array {
+			$this->fetched[] = $path . '?' . http_build_query($query);
+			$body = $answer();
+			if ($body instanceof \Throwable) {
+				throw $body;
 			}
-		);
-		$clients = $this->createMock(IClientService::class);
-		$clients->method('newClient')->willReturn($client);
+
+			return ['response' => ['body' => $body]];
+		};
+		$default = $gateway ?? new class($recorded) {
+			/**
+			 * Constructor.
+			 *
+			 * @param \Closure $answer Records the read and answers or throws.
+			 */
+			public function __construct(private \Closure $answer) {
+			}
+
+			/**
+			 * Answer the call as the test's closure decides.
+			 *
+			 * @return array
+			 */
+			public function call(string $source, string $path, string $method, array $config): array {
+				return ($this->answer)($path, $config['query']);
+			}
+		};
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($gateway): object {
-				if ($gateway === null) {
+			static function (string $id) use ($default, $absent): object {
+				if ($absent === true) {
 					throw new RuntimeException('not registered: ' . $id);
 				}
 
-				return $gateway;
+				return $default;
 			}
 		);
 
@@ -126,7 +134,6 @@ final class PdokLocatieserverServiceTest extends TestCase {
 			appConfig: $config,
 			container: $container,
 			logger: $this->createMock(LoggerInterface::class),
-			clientService: $clients,
 		);
 	}//end service()
 
@@ -141,7 +148,7 @@ final class PdokLocatieserverServiceTest extends TestCase {
 		$this->assertSame(['response' => ['docs' => [['id' => 'a']]]], $service->free('Dorpsstraat 1'));
 		$this->assertSame(['response' => ['docs' => [['id' => 'a']]]], $service->free('Dorpsstraat 1'));
 		$this->assertCount(1, $this->fetched);
-		$this->assertStringEndsWith('/free?q=Dorpsstraat+1', $this->fetched[0]);
+		$this->assertStringEndsWith('free?q=Dorpsstraat+1', $this->fetched[0]);
 	}//end testAMissIsFetchedAndCachedAndAHitIsNot()
 
 	/**
@@ -161,11 +168,11 @@ final class PdokLocatieserverServiceTest extends TestCase {
 	}//end testABadBodyAndAFailedCallAnswerNoDocuments()
 
 	/**
-	 * A configured source goes through the gateway; without one the call falls back to direct HTTP.
+	 * The gateway is called with the configured source, or `pdok-locatieserver` when none is set.
 	 *
 	 * @return void
 	 */
-	public function testTheGatewayAndItsFallback(): void {
+	public function testTheGatewayIsCalledWithTheConfiguredOrDefaultSource(): void {
 		$gateway = new class {
 			/**
 			 * The calls the gateway received.
@@ -188,12 +195,13 @@ final class PdokLocatieserverServiceTest extends TestCase {
 		$viaGateway = $this->service(answer: static fn (): string => '{}', source: 'pdok', gateway: $gateway);
 		$this->assertSame(['response' => ['docs' => [['id' => 'gw']]]], $viaGateway->free('z'));
 		$this->assertSame([['pdok', 'free', 'GET', ['query' => ['q' => 'z'], 'headers' => ['Accept' => 'application/json']]]], $gateway->calls);
-		$this->assertSame([], $this->fetched);
 
-		$fallback = $this->service(answer: static fn (): string => '{"response":{"docs":[]}}', source: 'pdok');
-		$this->assertSame(['response' => ['docs' => []]], $fallback->free('w'));
-		$this->assertCount(1, $this->fetched);
-	}//end testTheGatewayAndItsFallback()
+		$this->cached = [];
+		$gateway->calls = [];
+		$byDefault = $this->service(answer: static fn (): string => '{}', gateway: $gateway);
+		$byDefault->free('y');
+		$this->assertSame('pdok-locatieserver', $gateway->calls[0][0]);
+	}//end testTheGatewayIsCalledWithTheConfiguredOrDefaultSource()
 	/**
 	 * A gateway answering with the given result, or throwing it when it is a Throwable.
 	 *
@@ -225,37 +233,6 @@ final class PdokLocatieserverServiceTest extends TestCase {
 	}//end gateway()
 
 	/**
-	 * A client exception that carries its HTTP status on its response, as Guzzle's do.
-	 *
-	 * @param int $status The status on the response.
-	 *
-	 * @return RuntimeException
-	 */
-	private function exceptionWithResponse(int $status): RuntimeException {
-		$response = $this->createMock(IResponse::class);
-		$response->method('getStatusCode')->willReturn($status);
-
-		return new class('upstream refused', $response) extends RuntimeException {
-			/**
-			 * @param string    $message  The message.
-			 * @param IResponse $response The response carrying the status.
-			 */
-			public function __construct(string $message, private IResponse $response) {
-				parent::__construct($message);
-			}
-
-			/**
-			 * The response the client received.
-			 *
-			 * @return IResponse
-			 */
-			public function getResponse(): IResponse {
-				return $this->response;
-			}
-		};
-	}//end exceptionWithResponse()
-
-	/**
 	 * Filter queries travel as an `fq` list on a free-text read.
 	 *
 	 * @return void
@@ -267,7 +244,7 @@ final class PdokLocatieserverServiceTest extends TestCase {
 
 		$this->assertCount(1, $this->fetched);
 		$this->assertStringEndsWith(
-			'/free?' . http_build_query(['q' => 'Dorpsstraat', 'fq' => ['type:adres', 'gemeentenaam:Utrecht']]),
+			'free?' . http_build_query(['q' => 'Dorpsstraat', 'fq' => ['type:adres', 'gemeentenaam:Utrecht']]),
 			$this->fetched[0]
 		);
 	}//end testFreeTextFilterQueriesAreSent()
@@ -281,25 +258,23 @@ final class PdokLocatieserverServiceTest extends TestCase {
 		$service = $this->service(answer: static fn (): string => '{"response":{"docs":[{"id":"near"}]}}');
 
 		$this->assertSame(['response' => ['docs' => [['id' => 'near']]]], $service->reverse(52.09, 5.12));
-		$this->assertStringEndsWith('/reverse?lat=52.09&lon=5.12', $this->fetched[0]);
+		$this->assertStringEndsWith('reverse?lat=52.09&lon=5.12', $this->fetched[0]);
 		$this->assertArrayHasKey('reverse_' . md5('lat=52.09&lon=5.12'), $this->cached);
 	}//end testReverseAsksForLatAndLon()
 
 	/**
-	 * The status on a client exception's response decides whether it counts as an outage.
+	 * Without integriq the read fails as an outage of the upstream: no documents, nothing cached, counted.
 	 *
 	 * @return void
 	 */
-	public function testTheStatusOnAnExceptionResponseDecidesTheOutageBudget(): void {
-		$notFound = $this->service(answer: fn (): \Throwable => $this->exceptionWithResponse(404));
-		$this->assertSame(['response' => ['docs' => []]], $notFound->free('a'));
-		$this->assertArrayNotHasKey('failures', $this->cached);
+	public function testAMissingIntegriqIsAFailedRead(): void {
+		$service = $this->service(answer: static fn (): string => '{}', absent: true);
 
-		$unavailable = $this->service(answer: fn (): \Throwable => $this->exceptionWithResponse(503));
-		$this->assertSame(['response' => ['docs' => []]], $unavailable->free('b'));
+		$this->assertSame(['response' => ['docs' => []]], $service->free('a'));
+		$this->assertSame([], $this->fetched);
 		$this->assertCount(1, $this->cached['failures']);
-		$this->assertArrayNotHasKey('free_' . md5('q=b'), $this->cached);
-	}//end testTheStatusOnAnExceptionResponseDecidesTheOutageBudget()
+		$this->assertArrayNotHasKey('free_' . md5('q=a'), $this->cached);
+	}//end testAMissingIntegriqIsAFailedRead()
 
 	/**
 	 * Without a response, an HTTP-shaped exception code is the status; any other code is a network error.
@@ -315,7 +290,7 @@ final class PdokLocatieserverServiceTest extends TestCase {
 		$badGateway->free('b');
 		$this->assertCount(1, $this->cached['failures']);
 
-		// A code outside the HTTP range is a transport error, which counts too.
+		// A code outside the HTTP range is a gateway failure, which counts too.
 		$transport = $this->service(answer: static fn (): \Throwable => new RuntimeException('timed out', 28));
 		$transport->free('c');
 		$this->assertCount(2, $this->cached['failures']);
@@ -333,7 +308,7 @@ final class PdokLocatieserverServiceTest extends TestCase {
 	}//end testACodeOfSixHundredIsATransportError()
 
 	/**
-	 * A gateway that throws is a failed read counted as an outage, with no direct fallback.
+	 * A gateway that throws is a failed read counted as an outage, with no other route.
 	 *
 	 * @return void
 	 */

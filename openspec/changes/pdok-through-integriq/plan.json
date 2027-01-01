@@ -1,0 +1,14 @@
+{
+  "change": "pdok-through-integriq",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 11321,
+  "feature_branch": "feature/11321/pdok-through-integriq",
+  "created": "2027-01-01",
+  "tasks": [
+    { "id": 1, "title": "The PDOK Locatieserver source in integriq", "status": "done" },
+    { "id": 2, "title": "The address search reads it through integriq", "status": "done" },
+    { "id": 3, "title": "Tests on both sides", "status": "done" }
+  ]
+}
