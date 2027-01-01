@@ -47,6 +47,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Dossiq\Service\AppointmentService::class)]
 #[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\IntegriqAppointmentSeam::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\JccBackend::class)]
 #[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\QmaticBackend::class)]
 #[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\RestAppointmentBackend::class)]

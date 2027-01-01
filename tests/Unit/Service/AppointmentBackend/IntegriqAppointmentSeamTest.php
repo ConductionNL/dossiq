@@ -22,6 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\AppointmentBackend;
 use OCA\Dossiq\Service\AppointmentBackend\IntegriqAppointmentSeam;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -31,6 +32,7 @@ use Psr\Container\ContainerInterface;
  * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md
  */
 #[CoversClass(IntegriqAppointmentSeam::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 final class IntegriqAppointmentSeamTest extends TestCase {
 	/**
 	 * The backend the tests call.

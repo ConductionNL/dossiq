@@ -31,6 +31,7 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -45,6 +46,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Dossiq\Service\AppointmentBackend\QmaticBackend::class)]
 #[CoversClass(\OCA\Dossiq\Service\AppointmentBackend\RestAppointmentBackend::class)]
 #[CoversClass(\OCA\Dossiq\Service\AppointmentBackend\IntegriqAppointmentSeam::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 final class RestAppointmentBackendsTest extends TestCase {
 	/**
 	 * The HTTP calls made, in order, as [verb, url, options].
