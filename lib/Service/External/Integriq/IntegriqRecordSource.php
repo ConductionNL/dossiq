@@ -75,19 +75,31 @@ class IntegriqRecordSource {
 		}
 
 		try {
-			$records = [];
-			foreach ($provider->suggest($query) as $suggestion) {
-				$identifier = (string)($suggestion['identifier'] ?? '');
-				if ($identifier !== '') {
-					$records[] = $provider->resolve($identifier);
-				}
-			}
-
-			return $records;
+			return self::resolved(provider: $provider, suggestions: $provider->suggest($query));
 		} catch (Throwable) {
 			return self::REASON_UNREACHABLE;
 		}
 	}//end search()
+
+	/**
+	 * Each suggestion's full record, in order; suggestions without an identifier are skipped.
+	 *
+	 * @param object                          $provider    The property source.
+	 * @param array<int,array<string,string>> $suggestions What its suggest answered.
+	 *
+	 * @return array<int,array<string,mixed>> The records.
+	 */
+	private static function resolved(object $provider, array $suggestions): array {
+		$records = [];
+		foreach ($suggestions as $suggestion) {
+			$identifier = (string)($suggestion['identifier'] ?? '');
+			if ($identifier !== '') {
+				$records[] = $provider->resolve($identifier);
+			}
+		}
+
+		return $records;
+	}//end resolved()
 
 	/**
 	 * One record by its registry identifier.
