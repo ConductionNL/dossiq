@@ -148,6 +148,7 @@ The system MUST support configurable inspection checklists per case type or insp
 - **AND** the case dashboard MUST show inspection progress: "Inspectie 1/3 voltooid"
 
 #### Scenario: Inspection history
+@e2e exclude partly covered by tests/Unit/Service/Inspection/InspectionRunServiceTest.php::testThreeCompletedInspectionsAreListedWithDateInspectorResultAndFailedCount (phpunit: a case with three completed inspections answers all three, oldest first, each with date, inspector, result, failed item count and its item results). Not covered: the Inspecties panel that shows them and the expanding of a rapport.
 
 - **GIVEN** a case with 3 completed inspection rapporten
 - **WHEN** the behandelaar views the case dashboard

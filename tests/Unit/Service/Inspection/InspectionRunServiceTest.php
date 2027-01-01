@@ -181,6 +181,44 @@ final class InspectionRunServiceTest extends TestCase {
 	}//end testACasesRunsAreItsInspectionTasks()
 
 	/**
+	 * A case with three completed inspections lists all three with date, inspector, result and failed item count, each with its item results.
+	 *
+	 * @spec openspec/specs/vth-module/spec.md#scenario-inspection-history
+	 *
+	 * @return void
+	 */
+	public function testThreeCompletedInspectionsAreListedWithDateInspectorResultAndFailedCount(): void {
+		$task = static fn (string $uuid, string $day, string $by, string $outcome, array $responses): array => [
+			'uuid' => $uuid,
+			'objectUuid' => 'case-1',
+			'templateId' => 't-1',
+			'completedAt' => '2026-10-' . $day . 'T10:00:00+00:00',
+			'completedBy' => $by,
+			'outcome' => $outcome,
+			'responses' => $responses,
+		];
+		$inbox = $this->createMock(EngineInboxQuery::class);
+		$inbox->method('scope')->willReturn('all');
+		$inbox->method('rows')->willReturn(
+			[
+				$task('r3', '03', 'inspector-c', 'conform', [['itemId' => 'q1', 'value' => 'ja']]),
+				$task('r1', '01', 'inspector-a', 'non_conform', [['itemId' => 'q1', 'value' => 'nee'], ['itemId' => 'q2', 'value' => 'nee']]),
+				$task('r2', '02', 'inspector-b', 'non_conform', [['itemId' => 'q1', 'value' => 'nee'], ['itemId' => 'q2', 'value' => 'ja']]),
+			]
+		);
+		$service = new InspectionRunService($this->settings(templates: []), $inbox);
+
+		$runs = $service->runsForCase(caseId: 'case-1', actor: 'u');
+
+		$this->assertSame(['r1', 'r2', 'r3'], array_column($runs, 'id'), 'all three, oldest first');
+		$this->assertSame(['inspector-a', 'inspector-b', 'inspector-c'], array_column($runs, 'inspector'));
+		$this->assertSame(['non_conform', 'non_conform', 'conform'], array_column($runs, 'result'));
+		$this->assertSame([2, 1, 0], array_column($runs, 'failedItems'));
+		$this->assertSame(['2026-10-01T10:00:00+00:00', '2026-10-02T10:00:00+00:00', '2026-10-03T10:00:00+00:00'], array_column($runs, 'inspectionDate'));
+		$this->assertCount(2, $runs[0]['items'], 'each run carries its individual checklist item results');
+	}//end testThreeCompletedInspectionsAreListedWithDateInspectorResultAndFailedCount()
+
+	/**
 	 * One run of a case: by its task uuid, or by the older report it was carried from; nothing else.
 	 *
 	 * @return void
