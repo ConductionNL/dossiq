@@ -655,6 +655,29 @@ class BeschikkingServiceTest extends TestCase {
 	}//end testComposeWritesTheNextRunningNumber()
 
 	/**
+	 * A beschikking composed without its motivering or its addressee comes back marked, and one with both comes back unmarked.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-missing-required-fields-are-marked-and-block-progression
+	 *
+	 * @return void
+	 */
+	public function testAFieldTheHandlerMustStillFillIsMarkedRequired(): void {
+		$empty = $this->service->compose('zaak-2026-wmo-2', 'tpl-wmo-v1', ['decisionType' => 'toekenning', 'addressee' => ['type' => 'burger']]);
+
+		self::assertTrue(condition: $empty['motivering_required']);
+		self::assertTrue(condition: $empty['geadresseerde_required']);
+
+		$filled = $this->service->compose(
+			'zaak-2026-wmo-3',
+			'tpl-wmo-v1',
+			['decisionType' => 'toekenning', 'addressee' => ['type' => 'burger', 'name' => 'M. Jansen'], 'rationale' => 'Toegekend op basis van onderzoek.']
+		);
+
+		self::assertArrayNotHasKey(key: 'motivering_required', array: $filled);
+		self::assertArrayNotHasKey(key: 'geadresseerde_required', array: $filled);
+	}//end testAFieldTheHandlerMustStillFillIsMarkedRequired()
+
+	/**
 	 * What compose() and a successor write fits the real `beschikking` schema, pointer included.
 	 *
 	 * @return void

@@ -263,6 +263,14 @@ class ApiCredentialResolverTest extends TestCase {
 		$this->assertSame([], $this->bound, 'a refused request binds nobody');
 	}
 
+	/**
+	 * A ZGW client's bearer token binds its consumer's user to the request, so
+	 * the read OpenRegister logs names that client, not a generic system user.
+	 *
+	 * @spec openspec/specs/avg-verwerkingenlogging/spec.md#scenario-zgw-client-access-carries-client-identity
+	 *
+	 * @return void
+	 */
 	public function testAValidJwtResolvesItsConsumerAndBindsItsUserOnce(): void {
 		$this->headers['Authorization'] = 'Bearer a.b.c';
 		$this->jwt->expects($this->once())->method('consumerFor')->with('Bearer a.b.c')->willReturn($this->consumers[0]);

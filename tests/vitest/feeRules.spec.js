@@ -8,6 +8,7 @@
  * @spec openspec/specs/admin-settings/spec.md#requirement-the-fee-table-names-each-rule-and-its-calculation
  */
 
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
 	feeRuleBasis,
@@ -21,7 +22,43 @@ function t(text, vars) {
 	)
 }
 
+// The Dutch catalogue the fee table reads in a Dutch Nextcloud.
+const nl = JSON.parse(
+	readFileSync(new URL('../../l10n/source/nl.json', import.meta.url), 'utf8'),
+).translations
+
+function tNl(text, vars) {
+	return t(nl[text] || text, vars)
+}
+
 describe('fee rules in the VTH settings', () => {
+	/**
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-building-costs
+	 */
+	it('reads the building costs rule as its Dutch row', () => {
+		const rule = {
+			name: 'Bouwen, per euro bouwkosten',
+			calculation: 'percentage',
+			percentage: 2.35,
+			baseProperty: 'bouwkosten',
+			minimumAmount: 125,
+			legalBasis: { regulation: 'Legesverordening 2026', article: '2.3.1' },
+		}
+		const row = [
+			feeRuleName(rule),
+			feeRuleBasis(rule),
+			feeRuleCalculation(rule, { t: tNl, locale: 'nl-NL' }).replace(
+				/\u00A0/g,
+				' ',
+			),
+		]
+		expect(row).toEqual([
+			'Bouwen, per euro bouwkosten',
+			'Legesverordening 2026, 2.3.1',
+			'2,35 % van de bouwkosten, minimaal € 125,00',
+		])
+	})
+
 	it('names the rule, falling back to its type value', () => {
 		expect(
 			feeRuleName({ name: 'Kappen', typeValue: 'omgevingsvergunning' }),

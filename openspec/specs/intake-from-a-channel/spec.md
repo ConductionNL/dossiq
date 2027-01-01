@@ -240,6 +240,7 @@ The organisation SHALL have one mailbox page listing the messages that belong to
 Rows: `6.5` (dossiq matrix).
 
 #### Scenario: A handler files a message
+@e2e exclude covered in part by tests/Unit/Controller/MailIntakeControllerTest.php::testAMailboxMessageFiledOnACaseLeavesTheMailbox (phpunit): a message waiting in the mailbox filed on a case is recorded with outcome case and that case, so it is no longer a mailbox message; the mailbox page itself is not rendered here
 - **GIVEN** an e-mail in the mailbox that quotes no case
 - **WHEN** a handler files it on case ZAAK-2026-000142
 - **THEN** the message is on that case and gone from the mailbox

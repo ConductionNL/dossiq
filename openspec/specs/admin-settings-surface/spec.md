@@ -37,7 +37,6 @@ administration surface, presented through the ADR-044 settings foldout rather
 than as a top-level operational item.
 
 #### Scenario: No duplicate configuration entries
-@e2e exclude covered by tests/Unit/Architecture/NoDuplicateConfigurationEntriesTest.php (phpunit): the effective menu has no `Configuration` entry, one `Case types` entry outside order 95, and at most one entry for the administration surface (the framework's own settings page is served by Nextcloud, not by a manifest entry)
 
 - **GIVEN** the effective menu
 - **THEN** exactly one entry links to the administration surface
