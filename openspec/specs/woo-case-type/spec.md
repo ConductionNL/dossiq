@@ -249,6 +249,7 @@ Each document in a WOO case MUST be individually assessed for disclosure with ma
 - **AND** the weigeringsgrond MUST be stored as metadata on the document assessment
 
 #### Scenario: Weigeringsgrond for partially disclosed documents
+@e2e exclude partly covered by tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testThePartlyDisclosedDocumentsGroundsAreInTheInventoryAndTheDecision (phpunit: the weigeringsgrond of a partly disclosed document is in the data of both the inventarislijst and the decision document). Not covered: that the case worker is made to select the grounds.
 - **GIVEN** a document assessed as "Deels openbaar"
 - **THEN** the case worker MUST also select the applicable weigeringsgrond(en) for the redacted portions
 - **AND** these grounds MUST appear in the inventarislijst and decision document
@@ -330,6 +331,7 @@ The system MUST support formal WOO decision recording with per-document disposit
 - **AND** the decision MUST be stored using the `decision` schema with decisionType "WOO Besluit"
 
 #### Scenario: Generate decision document (beschikking)
+@e2e exclude partly covered by tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testTheWooDecisionIsDraftedFromItsCaseTypesTemplateAndFiled (phpunit: the decision is asked of filinq from the woo-besluit template with the decision per document, its weigeringsgrond, the subject and the reference, and the drafted document is filed on the case). Not covered: the letter's contents other than those (municipality header and logo, verzoeker details, legal basis, bezwaarclausule, inventarislijst as appendix) and the PDF format, as the draft is a docx.
 - **GIVEN** a completed WOO decision
 - **WHEN** the case worker clicks "Genereer beschikking"
 - **THEN** the system MUST generate a PDF decision letter containing:
@@ -355,6 +357,7 @@ The system MUST support formal WOO decision recording with per-document disposit
 - **AND** only approved decisions can advance the case to "Publicatie"
 
 #### Scenario: Decision notification to verzoeker
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentDeliveryTest.php::testItSendsTheDecisionNoticeForTheStoredCase and tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testEachStageNoticeIsStoredWithItsOwnResult (phpunit: the beschikking notice goes to the requester sender at the decision moment, and every notice is stored on the case with its own result)
 - **GIVEN** an approved WOO decision
 - **WHEN** the case worker sends the decision
 - **THEN** the beschikking MUST be sent to the verzoeker via their preferred channel (email, post, or Mijn Overheid Berichtenbox)
@@ -388,6 +391,7 @@ The system MUST support publication of WOO documents to a publicly accessible re
 - **AND** store the PLOOI reference identifier on the case
 
 #### Scenario: Publication audit trail
+@e2e exclude partly covered by tests/Unit/Service/Publication/DecisionPublicationRecordTest.php::testThePublishedRecordReplacesTheOldOne and ::testTheWithdrawnMarkKeepsTheRecord (phpunit: a published decision records the publication id, the public URL, the category and the moment of publication, and a withdrawal keeps that record and adds its own moment). Not covered: the list of published documents and the user who triggered the publication, which the record does not hold.
 - **GIVEN** a WOO publication
 - **THEN** the audit trail MUST record: publication date, published documents list, public URL, and the user who triggered publication
 - **AND** any subsequent corrections or retractions MUST also be logged
