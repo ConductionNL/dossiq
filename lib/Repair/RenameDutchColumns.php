@@ -653,13 +653,6 @@ class RenameDutchColumns implements IRepairStep {
 	 * @return bool True when two sources compete for one destination.
 	 */
 	private function hasCollision(array $columns, string $target): bool {
-		$sources = 0;
-		foreach (self::COLUMN_MAP as $old => $new) {
-			if ($new === $target && in_array($old, $columns, true) === true) {
-				$sources++;
-			}
-		}
-
-		return $sources > 1;
+		return count($this->sourcesTargeting(columns: $columns, target: $target)) > 1;
 	}//end hasCollision()
 }//end class
