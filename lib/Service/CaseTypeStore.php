@@ -116,19 +116,36 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 		}
 
 		$key = 'row|'.$schemaKey.'|'.$id;
-		if (array_key_exists($key, $this->kept) === true) {
-			return $this->kept[$key];
+		if (array_key_exists($key, $this->kept) === false) {
+			$row = $this->freshRow(objectService: $objectService, id: $id, options: new ObjectFindOptions(register: $register, schema: $schema));
+			if ($row === null) {
+				return [];
+			}
+
+			$this->kept[$key] = $row;
 		}
 
-		try {
-			$found = $this->findAsReader(objectService: $objectService, id: $id, options: new ObjectFindOptions(register: $register, schema: $schema));
-		} catch (Throwable $e) {
-			return [];
-		}
-
-		$this->kept[$key] = $this->asRow(value: $found);
 		return $this->kept[$key];
 	}//end readRow()
+
+	/**
+	 * Read one object as the reader and turn it into a row, or null when the read failed.
+	 *
+	 * @param object            $objectService The object service.
+	 * @param string            $id            The object id.
+	 * @param ObjectFindOptions $options       The register and schema.
+	 *
+	 * @return array<string, mixed>|null The row, or null.
+	 */
+	private function freshRow(object $objectService, string $id, ObjectFindOptions $options): ?array {
+		try {
+			$found = $this->findAsReader(objectService: $objectService, id: $id, options: $options);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		return $this->asRow(value: $found);
+	}//end freshRow()
 
 	/**
 	 * Find one configuration row as the caller, or past RBAC when nobody is signed in.
