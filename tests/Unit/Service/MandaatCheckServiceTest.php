@@ -120,7 +120,7 @@ class MandaatCheckServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAuthorizedWhenRoleHoldsAndUnderPlafond(): void {
-		$r = $this->service->isAuthorized('alice', 'wmo-toekenning', 'Z/2026/1', ['bedragCents' => 100000]);
+		$r = $this->service->isAuthorized(['userId' => 'alice', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/2026/1', 'caseProperties' => ['bedragCents' => 100000]]);
 		self::assertTrue($r['authorized']);
 		self::assertSame('m-consulent', $r['mandaatId']);
 	}
@@ -129,7 +129,7 @@ class MandaatCheckServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotAuthorizedWhenRoleDoesNotHold(): void {
-		$r = $this->service->isAuthorized('eve', 'wmo-toekenning', 'Z/2026/2');
+		$r = $this->service->isAuthorized(['userId' => 'eve', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/2026/2']);
 		self::assertFalse($r['authorized']);
 		self::assertSame(MandaatCheckService::REDEN_NIET_BEVOEGD, $r['reason']);
 	}
@@ -138,7 +138,7 @@ class MandaatCheckServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPlafondOverschreden(): void {
-		$r = $this->service->isAuthorized('alice', 'wmo-toekenning', 'Z/2026/3', ['bedragCents' => 1000000]);
+		$r = $this->service->isAuthorized(['userId' => 'alice', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/2026/3', 'caseProperties' => ['bedragCents' => 1000000]]);
 		self::assertFalse($r['authorized']);
 		self::assertSame(MandaatCheckService::REDEN_PLAFOND_OVERSCHREDEN, $r['reason']);
 	}
@@ -147,10 +147,10 @@ class MandaatCheckServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSubdelegatieNietToegestaan(): void {
-		$r = $this->service->isAuthorized('alice', 'wmo-toekenning', 'Z/2026/4', [
+		$r = $this->service->isAuthorized(['userId' => 'alice', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/2026/4', 'caseProperties' => [
 			'bedragCents' => 100000,
 			'subdelegatieRequested' => true,
-		]);
+		]]);
 		self::assertFalse($r['authorized']);
 		self::assertSame(MandaatCheckService::REDEN_SUBDELEGATIE_NIET_TOEGESTAAN, $r['reason']);
 	}
@@ -163,10 +163,10 @@ class MandaatCheckServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWaarnemerCannotSubdelegateAMandateThatForbidsIt(): void {
-		$r = $this->service->isAuthorized('bob', 'wmo-toekenning', 'Z/2026/4', [
+		$r = $this->service->isAuthorized(['userId' => 'bob', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/2026/4', 'caseProperties' => [
 			'bedragCents' => 100000,
 			'subdelegatieRequested' => true,
-		]);
+		]]);
 		self::assertFalse($r['authorized']);
 		self::assertSame('subdelegatie_non_permitted', $r['reason']);
 	}
@@ -175,10 +175,10 @@ class MandaatCheckServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testManagerWithSubdelegatiePermitted(): void {
-		$r = $this->service->isAuthorized('carol', 'wmo-toekenning', 'Z/2026/5', [
+		$r = $this->service->isAuthorized(['userId' => 'carol', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/2026/5', 'caseProperties' => [
 			'bedragCents' => 1500000,
 			'subdelegatieRequested' => true,
-		]);
+		]]);
 		self::assertTrue($r['authorized']);
 		self::assertSame('m-manager', $r['mandaatId']);
 	}
@@ -188,7 +188,7 @@ class MandaatCheckServiceTest extends TestCase {
 	 */
 	public function testWaarnemerHasSameAuthority(): void {
 		// Bob is a waarnemer for alice on rol-consulent; should still authorize.
-		$r = $this->service->isAuthorized('bob', 'wmo-toekenning', 'Z/2026/6', ['bedragCents' => 100000]);
+		$r = $this->service->isAuthorized(['userId' => 'bob', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/2026/6', 'caseProperties' => ['bedragCents' => 100000]]);
 		self::assertTrue($r['authorized']);
 	}
 
@@ -232,7 +232,7 @@ class MandaatCheckServiceTest extends TestCase {
 			$this->createMock(LoggerInterface::class),
 			new ConflictOfInterestService($this->createMock(LoggerInterface::class)),
 		);
-		$allowed = $bound->isAuthorized('alice', 'wmo-toekenning', 'Z/2026/7', ['bedragCents' => 100000]);
+		$allowed = $bound->isAuthorized(['userId' => 'alice', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/2026/7', 'caseProperties' => ['bedragCents' => 100000]]);
 		self::assertTrue($allowed['authorized']);
 
 		// Same inputs, conflict service absent.
@@ -241,7 +241,7 @@ class MandaatCheckServiceTest extends TestCase {
 			$this->createMock(LoggerInterface::class),
 			null,
 		);
-		$denied = $unbound->isAuthorized('alice', 'wmo-toekenning', 'Z/2026/7', ['bedragCents' => 100000]);
+		$denied = $unbound->isAuthorized(['userId' => 'alice', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/2026/7', 'caseProperties' => ['bedragCents' => 100000]]);
 
 		self::assertFalse($denied['authorized']);
 		self::assertSame(MandaatCheckService::REDEN_BELANGENCONFLICT, $denied['reason']);
@@ -278,17 +278,17 @@ class MandaatCheckServiceTest extends TestCase {
 		);
 		$service = new MandaatCheckService($settings, $this->createMock(LoggerInterface::class), $conflict);
 
-		$allowed = $service->isAuthorized('alice', 'wmo-toekenning', 'Z/2026/7', ['bedragCents' => 100000]);
+		$allowed = $service->isAuthorized(['userId' => 'alice', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/2026/7', 'caseProperties' => ['bedragCents' => 100000]]);
 		self::assertTrue($allowed['authorized']);
 		self::assertSame('not-available', $allowed['relationCheck']);
 		self::assertSame('integriq-not-installed', $allowed['relationCheckReason']);
 
-		$refused = $service->isAuthorized('eve', 'wmo-toekenning', 'Z/2026/7', ['bedragCents' => 100000]);
+		$refused = $service->isAuthorized(['userId' => 'eve', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/2026/7', 'caseProperties' => ['bedragCents' => 100000]]);
 		self::assertFalse($refused['authorized']);
 		self::assertSame('not-available', $refused['relationCheck']);
 
 		// Without a relation step in the answer nothing is added.
-		$this->assertArrayNotHasKey('relationCheck', $this->service->isAuthorized('alice', 'wmo-toekenning', 'Z/2026/1', ['bedragCents' => 100000]));
+		$this->assertArrayNotHasKey('relationCheck', $this->service->isAuthorized(['userId' => 'alice', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/2026/1', 'caseProperties' => ['bedragCents' => 100000]]));
 	}
 	/**
 	 * The whole verdict, allowed and refused: a pass names its mandate, a role without a
@@ -301,17 +301,17 @@ class MandaatCheckServiceTest extends TestCase {
 		$day = new \DateTimeImmutable('2026-06-01');
 		self::assertSame(
 			['authorized' => true, 'mandaatId' => 'm-consulent', 'reason' => null],
-			$this->service->isAuthorized('alice', 'wmo-toekenning', 'Z/1', ['bedragCents' => 100], $day)
+			$this->service->isAuthorized(['userId' => 'alice', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/1', 'caseProperties' => ['bedragCents' => 100]], $day)
 		);
 		self::assertSame(
 			['authorized' => false, 'reason' => MandaatCheckService::REDEN_NIET_BEVOEGD],
-			$this->service->isAuthorized('alice', 'omgevingsvergunning', 'Z/2', [], $day)
+			$this->service->isAuthorized(['userId' => 'alice', 'decisionType' => 'omgevingsvergunning', 'caseId' => 'Z/2'], $day)
 		);
 		self::assertSame(
 			['authorized' => false, 'reason' => MandaatCheckService::REDEN_NIET_BEVOEGD],
-			$this->service->isAuthorized('eve', 'wmo-toekenning', 'Z/3', [], $day)
+			$this->service->isAuthorized(['userId' => 'eve', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/3'], $day)
 		);
-		$over = $this->service->isAuthorized('alice', 'wmo-toekenning', 'Z/4', ['bedragCents' => 900000], $day);
+		$over = $this->service->isAuthorized(['userId' => 'alice', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/4', 'caseProperties' => ['bedragCents' => 900000]], $day);
 		self::assertSame(['authorized', 'reason', 'failedConditions'], array_keys($over));
 		self::assertFalse($over['authorized']);
 		self::assertSame(MandaatCheckService::REDEN_PLAFOND_OVERSCHREDEN, $over['reason']);
@@ -324,7 +324,7 @@ class MandaatCheckServiceTest extends TestCase {
 		$settings->expects(self::never())->method('getConfigValue');
 		self::assertSame(
 			['authorized' => false, 'reason' => MandaatCheckService::REDEN_BELANGENCONFLICT, 'conflictReason' => 'family'],
-			(new MandaatCheckService($settings, $this->createMock(LoggerInterface::class), $conflict))->isAuthorized('alice', 'wmo-toekenning', 'Z/5', [], $day)
+			(new MandaatCheckService($settings, $this->createMock(LoggerInterface::class), $conflict))->isAuthorized(['userId' => 'alice', 'decisionType' => 'wmo-toekenning', 'caseId' => 'Z/5'], $day)
 		);
 	}//end testTheWholeVerdictAllowedAndRefused()
 }
