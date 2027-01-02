@@ -88,27 +88,16 @@ class DisclosureCaseDocuments implements DisclosureCaseDocumentsInterface {
 	 */
 	#[Override]
 	public function idsFor(string $caseId): array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue('register');
-		if ($objectService === null || $register === '' || $caseId === '') {
+		$connection = $this->connection();
+		if ($connection === null || $caseId === '') {
 			return [];
 		}
 
-		$scope = ['objectService' => $objectService, 'register' => $register, 'caseId' => $caseId];
-		$ids = [];
-		$joinSchema = $this->settingsService->getConfigValue('dossier_zaakinformatieobject_schema');
-		if ($joinSchema !== '') {
-			foreach ($this->search(scope: $scope, schema: $joinSchema) as $join) {
-				$ids[] = (string)($join['informatieobject'] ?? '');
-			}
-		}
-
-		$legacySchema = $this->settingsService->getConfigValue('document_schema');
-		if ($legacySchema !== '') {
-			foreach ($this->search(scope: $scope, schema: $legacySchema) as $document) {
-				$ids[] = (string)($document['id'] ?? $document['uuid'] ?? '');
-			}
-		}
+		$scope = ($connection + ['caseId' => $caseId]);
+		$ids   = array_merge(
+			$this->idsIn(scope: $scope, configKey: 'dossier_zaakinformatieobject_schema', idKeys: ['informatieobject']),
+			$this->idsIn(scope: $scope, configKey: 'document_schema', idKeys: ['id', 'uuid']),
+		);
 
 		return array_values(array_unique(array_filter($ids)));
 	}//end idsFor()
@@ -143,9 +132,8 @@ class DisclosureCaseDocuments implements DisclosureCaseDocumentsInterface {
 	 */
 	#[Override]
 	public function meta(string $documentId): ?array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue('register');
-		if ($objectService === null || $register === '' || $documentId === '') {
+		$connection = $this->connection();
+		if ($connection === null || $documentId === '') {
 			return null;
 		}
 
@@ -155,7 +143,7 @@ class DisclosureCaseDocuments implements DisclosureCaseDocumentsInterface {
 				continue;
 			}
 
-			$document = $this->find(objectService: $objectService, register: $register, schema: $schema, id: $documentId);
+			$document = $this->find(objectService: $connection['objectService'], register: $connection['register'], schema: $schema, id: $documentId);
 			if ($document !== null) {
 				return $document;
 			}
@@ -163,6 +151,62 @@ class DisclosureCaseDocuments implements DisclosureCaseDocumentsInterface {
 
 		return null;
 	}//end meta()
+
+	/**
+	 * The OpenRegister ObjectService and the dossiq register, or null when either is missing.
+	 *
+	 * @return array{objectService: object, register: string}|null
+	 */
+	private function connection(): ?array {
+		$objectService = $this->settingsService->getObjectService();
+		$register      = $this->settingsService->getConfigValue('register');
+		if ($objectService === null || $register === '') {
+			return null;
+		}
+
+		return ['objectService' => $objectService, 'register' => $register];
+	}//end connection()
+
+	/**
+	 * The ids the rows of one configured schema carry for a case.
+	 *
+	 * @param array{objectService: object, register: string, caseId: string} $scope     The search scope.
+	 * @param string                                                          $configKey The setting that names the schema.
+	 * @param array<int, string>                                              $idKeys    The row keys tried in order for the id.
+	 *
+	 * @return array<int, string> The ids, an empty string for a row that names none.
+	 */
+	private function idsIn(array $scope, string $configKey, array $idKeys): array {
+		$schema = $this->settingsService->getConfigValue($configKey);
+		if ($schema === '') {
+			return [];
+		}
+
+		$ids = [];
+		foreach ($this->search(scope: $scope, schema: $schema) as $row) {
+			$ids[] = $this->firstSet(row: $row, keys: $idKeys);
+		}
+
+		return $ids;
+	}//end idsIn()
+
+	/**
+	 * The first of the keys the row holds a value for, as a string; empty when none.
+	 *
+	 * @param array<string, mixed> $row  The row.
+	 * @param array<int, string>   $keys The keys, in order.
+	 *
+	 * @return string
+	 */
+	private function firstSet(array $row, array $keys): string {
+		foreach ($keys as $key) {
+			if (isset($row[$key]) === true) {
+				return (string)$row[$key];
+			}
+		}
+
+		return '';
+	}//end firstSet()
 
 	/**
 	 * The rows of one schema that name the case, every page of them.
