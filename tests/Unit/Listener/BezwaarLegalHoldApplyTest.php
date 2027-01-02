@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -135,13 +136,15 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 			}//end __construct()
 
 			/**
-			 * @param string $identifier    The uuid.
+			 * @param MagicIdentifierFind $find The lookup.
+			 * @param object|null $table Unused.
 			 * @param bool   $_rbac         Unused.
 			 * @param bool   $_multitenancy Unused.
 			 *
 			 * @return object|null
 			 */
-			public function find(string $identifier, bool $_rbac=true, bool $_multitenancy=true): ?object {
+			public function findObject(MagicIdentifierFind $find, ?object $table = null, bool $_rbac = true, bool $_multitenancy = true): ?object {
+				$identifier = (string)$find->identifier;
 				$this->test->calls[] = 'find ' . $identifier . ' ' . var_export($_rbac, true) . ' ' . var_export($_multitenancy, true);
 				if ($identifier === 'case-missing' || $identifier === 'objection-missing') {
 					return null;

@@ -102,13 +102,24 @@ final class PackageSeedRules {
 		}
 
 		foreach ($match as $property) {
-			if (is_string($property) === false || preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $property) !== 1) {
+			if ($this->isPropertyName(value: $property) === false) {
 				return [];
 			}
 		}
 
 		return array_values(array_unique($match));
 	}//end matchProperties()
+
+	/**
+	 * Whether a value is a plain property name: a letter, then letters, digits and underscores.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for a valid property name.
+	 */
+	private function isPropertyName(mixed $value): bool {
+		return is_string($value) === true && preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $value) === 1;
+	}//end isPropertyName()
 
 	/**
 	 * Whether a value can recognise a row: a text, a number or a flag.

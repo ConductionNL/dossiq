@@ -64,6 +64,15 @@
     "isDraft": false,
     "confidentiality": "zaakvertrouwelijk",
     "initialStatus": "b3c1a000-0000-4000-a000-00005ab50001",
+    "applicationStatusMoves": {
+      "received": ["in_assessment", "withdrawn"],
+      "in_assessment": ["assessed", "rejected", "withdrawn"],
+      "assessed": ["decision_prepared", "rejected", "withdrawn"],
+      "decision_prepared": ["granted", "rejected", "withdrawn"],
+      "granted": ["withdrawn"],
+      "rejected": [],
+      "withdrawn": []
+    },
     "overviewCards": [
       "case-overview-sections",
       "case-payment-schedule"
@@ -92,6 +101,19 @@
       "case-notes-tab",
       "case-archival-panel"
     ],
+    "decisionDocuments": {
+      "subsidieBeschikking": {
+        "authorityRequired": false,
+        "remedyRequired": false,
+        "signed": false,
+        "statusNames": {
+          "sent": "granted"
+        },
+        "statusAliases": {
+          "withdrawn": "archived"
+        }
+      }
+    },
     "sideCards": [
       "side-payment-amounts",
       "side-requester",
