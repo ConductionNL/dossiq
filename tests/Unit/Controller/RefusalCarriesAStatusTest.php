@@ -84,6 +84,8 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ComposeRequestBody::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\TenantMandateGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\MandateAsk::class)]
 class RefusalCarriesAStatusTest extends TestCase {
 	/**
 	 * A signed-in user session.
