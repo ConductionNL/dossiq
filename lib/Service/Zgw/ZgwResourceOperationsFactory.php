@@ -45,14 +45,14 @@ class ZgwResourceOperationsFactory {
 	 * @param ZgwBusinessRulesService    $rules          The business rules every write is checked against.
 	 * @param LoggerInterface            $logger         The logger.
 	 * @param DecidiqDecisionStore|null  $besluitStore   Where a new besluit goes when decidiq carries it.
-	 * @param DecidiqBesluitRecords|null $besluitRecords The besluiten decidiq holds, read before the local schema.
+	 * @param DecidiqDecisionRecords|null $besluitRecords The besluiten decidiq holds, read before the local schema.
 	 */
 	public function __construct(
 		private readonly ZgwPaginationHelper $pagination,
 		private readonly ZgwBusinessRulesService $rules,
 		private readonly LoggerInterface $logger,
 		private readonly ?DecidiqDecisionStore $besluitStore = null,
-		private readonly ?DecidiqBesluitRecords $besluitRecords = null,
+		private readonly ?DecidiqDecisionRecords $besluitRecords = null,
 	) {
 	}//end __construct()
 

@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\AdvisoryCommitteeServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\BesluitMaterialisationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionMaterialisationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\FlowDecisionSubjectInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\DecisionConcludedListener;
@@ -51,7 +51,7 @@ class DecisionConcludedListenerCoverageTest extends TestCase {
 	public function testEventsWithoutASourceOrStatusAreIgnored(): void {
 		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->expects($this->never())->method('getObjectService');
-		$materialiser = $this->createMock(BesluitMaterialisationServiceInterface::class);
+		$materialiser = $this->createMock(DecisionMaterialisationServiceInterface::class);
 		$materialiser->expects($this->never())->method($this->anything());
 		$flowDecisions = $this->createMock(FlowDecisionSubjectInterface::class);
 		$flowDecisions->expects($this->once())->method('caseIdOf')->willReturn('case-1');

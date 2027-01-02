@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Flow;
 
 use OCA\Dossiq\Flow\DossiqFlowNodeBase;
-use OCA\Dossiq\Flow\DossiqTxBesluitvormingPublishNode;
+use OCA\Dossiq\Flow\DossiqTxDecisionMakingPublishNode;
 use OCA\Dossiq\Flow\DossiqTxCreateSubCaseNode;
 use OCA\Dossiq\Flow\DossiqTxCreateTaskNode;
 use OCA\Dossiq\Flow\DossiqTxSendMessageNode;
@@ -36,7 +36,7 @@ use OCA\Dossiq\Flow\DossiqTxSetStatusNode;
 use OCA\Dossiq\Flow\DossiqTxRaiseDecisionNode;
 use OCA\Dossiq\Flow\DossiqTxSuspendTermNode;
 use OCA\Dossiq\Service\Transitions\ActionResult;
-use OCA\Dossiq\Service\Transitions\BesluitvormingPublishHandler;
+use OCA\Dossiq\Service\Transitions\DecisionMakingPublishHandler;
 use OCA\Dossiq\Service\Transitions\CreateSubCaseHandler;
 use OCA\Dossiq\Service\Transitions\CreateTaskHandler;
 use OCA\Dossiq\Service\Transitions\SendTemplateMessageHandler;
@@ -63,7 +63,7 @@ use UnexpectedValueException;
 #[CoversClass(DossiqTxRaiseDecisionNode::class)]
 #[CoversClass(DossiqTxCreateTaskNode::class)]
 #[CoversClass(DossiqTxCreateSubCaseNode::class)]
-#[CoversClass(DossiqTxBesluitvormingPublishNode::class)]
+#[CoversClass(DossiqTxDecisionMakingPublishNode::class)]
 #[CoversClass(DossiqTxSetCaseAnswerNode::class)]
 #[CoversClass(DossiqTxSendMessageNode::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
@@ -109,7 +109,7 @@ final class DossiqTransitionNodesTest extends TestCase {
 			'raise decision'         => [DossiqTxRaiseDecisionNode::class, RaiseDecisionHandler::class, 'dossiq.raiseDecision', ['decisionType']],
 			'create task'            => [DossiqTxCreateTaskNode::class, CreateTaskHandler::class, 'dossiq.createTask', ['title']],
 			'create sub-case'        => [DossiqTxCreateSubCaseNode::class, CreateSubCaseHandler::class, 'dossiq.createSubCase', ['caseType']],
-			'publish decision-making' => [DossiqTxBesluitvormingPublishNode::class, BesluitvormingPublishHandler::class, 'dossiq.besluitvormingPublish', []],
+			'publish decision-making' => [DossiqTxDecisionMakingPublishNode::class, DecisionMakingPublishHandler::class, 'dossiq.besluitvormingPublish', []],
 			'set case answer'        => [DossiqTxSetCaseAnswerNode::class, SetCaseAnswerHandler::class, 'dossiq.setCaseAnswer', ['name']],
 			'send message'           => [DossiqTxSendMessageNode::class, SendTemplateMessageHandler::class, 'dossiq.sendMessage', ['emailTemplate']],
 		];
@@ -249,9 +249,9 @@ final class DossiqTransitionNodesTest extends TestCase {
 	 * @return void
 	 */
 	public function testOutputKeyAndEmptyItems(): void {
-		$mock = $this->createMock(BesluitvormingPublishHandler::class);
+		$mock = $this->createMock(DecisionMakingPublishHandler::class);
 		$mock->method('handle')->willReturn(new ActionResult(succeeded: true, data: ['ok' => 1]));
-		$subject = $this->node(node: DossiqTxBesluitvormingPublishNode::class, handler: $mock);
+		$subject = $this->node(node: DossiqTxDecisionMakingPublishNode::class, handler: $mock);
 
 		$out = $subject->execute(new FlowNodeCall(items: [['json' => ['id' => 'a']]], config: ['output' => 'published']));
 
@@ -265,12 +265,12 @@ final class DossiqTransitionNodesTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailedActionStopsTheNode(): void {
-		$mock = $this->createMock(BesluitvormingPublishHandler::class);
+		$mock = $this->createMock(DecisionMakingPublishHandler::class);
 		$mock->method('handle')->willReturnOnConsecutiveCalls(
 			new ActionResult(succeeded: false, error: 'Status "x" does not exist.'),
 			new ActionResult(succeeded: false)
 		);
-		$subject = $this->node(node: DossiqTxBesluitvormingPublishNode::class, handler: $mock);
+		$subject = $this->node(node: DossiqTxDecisionMakingPublishNode::class, handler: $mock);
 
 		$messages = [];
 		foreach ([1, 2] as $attempt) {

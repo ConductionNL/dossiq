@@ -45,7 +45,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\AdvisoryCommitteeServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\BesluitMaterialisationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionMaterialisationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseOutcomeProductIssuerInterface;
 use OCA\Dossiq\Kernel\Contracts\FlowDecisionSubjectInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
@@ -103,7 +103,7 @@ class DecisionConcludedListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface $settingsService Schema/register/ObjectService bridge.
-	 * @param BesluitMaterialisationServiceInterface $decisionMaterialiser ZGW Besluit projection from the outcome.
+	 * @param DecisionMaterialisationServiceInterface $decisionMaterialiser ZGW Besluit projection from the outcome.
 	 * @param AdvisoryCommitteeServiceInterface $bacService BAC advice-request audit writer (Awb art. 7:13 lid 7).
 	 * @param LoggerInterface $logger Logger.
 	 * @param FlowRunMapper|null $runs Finds the run suspended on this decision. Nullable
@@ -120,7 +120,7 @@ class DecisionConcludedListener implements IEventListener {
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly BesluitMaterialisationServiceInterface $decisionMaterialiser,
+		private readonly DecisionMaterialisationServiceInterface $decisionMaterialiser,
 		AdvisoryCommitteeServiceInterface $bacService,
 		private readonly LoggerInterface $logger,
 		?FlowRunMapper $runs = null,
