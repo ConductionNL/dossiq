@@ -34,7 +34,6 @@ use OCA\Dossiq\Kernel\Contracts\ContactMomentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SentimentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
-use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Override;
@@ -57,7 +56,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T15
  */
 class SentimentAnalysisJob extends ServiceAccountTimedJob {
-	use SearchesObjects;
+	use ReadsAsServiceAccount;
 
 	/**
 	 * Constructor.
@@ -201,15 +200,6 @@ class SentimentAnalysisJob extends ServiceAccountTimedJob {
 	}//end configuredRun()
 
 	/**
-	 * OpenRegister as this job sees it.
-	 *
-	 * @return OpenRegisterObjects
-	 */
-	private function objects(): OpenRegisterObjects {
-		return new OpenRegisterObjects(appManager: $this->appManager, settingsService: $this->settingsService);
-	}//end objects()
-
-	/**
 	 * The contactmomenten to score; a failed read is logged and answers null.
 	 *
 	 * @param SentimentRun $run The run.
@@ -219,20 +209,14 @@ class SentimentAnalysisJob extends ServiceAccountTimedJob {
 	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-realtime-sentiment-detectie-en-escalatie-aanbeveling
 	 */
 	private function loadContacts(SentimentRun $run): ?array {
-		try {
-			return $this->searchObjectsAsArrays(
-				objectService: $run->objectService,
-				register: $run->register,
-				schema: $run->contactmomentSchema,
-				filters: ['_limit' => 200],
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: sentiment job could not load contactmomenten: ' . $e->getMessage(),
-				['app' => AppIdentity::APP_ID],
-			);
-			return null;
-		}
+		return $this->readOrLog(
+			objectService: $run->objectService,
+			register: $run->register,
+			schema: $run->contactmomentSchema,
+			filters: ['_limit' => 200],
+			failure: 'Dossiq: sentiment job could not load contactmomenten',
+			level: 'error',
+		);
 	}//end loadContacts()
 
 	/**
