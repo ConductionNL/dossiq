@@ -134,47 +134,56 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const response = await fetch(
-					generateUrl(
-						`/apps/dossiq/api/mail-intake/log/${this.entryId}/file-on-case`,
-					),
-					{
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json',
-							requesttoken: OC.requestToken,
-						},
-						body: JSON.stringify({
-							caseId: this.caseId,
-							reason: this.reason,
-						}),
-					},
-				)
-
+				const response = await this.postFileOnCase()
 				if (!response.ok) {
-					const body = await response.json().catch(() => ({}))
-					this.error =
-						body.message === 'Not authorized'
-							? t(
-									'dossiq',
-									'You cannot read that case, so the message was not filed on it.',
-								)
-							: serverSentence(
-									body,
-									t(
-										'dossiq',
-										'The message was not filed. Check the case number.',
-									),
-								)
+					this.error = await this.refusalMessage(response)
 					return
 				}
-
 				this.$emit('filed')
 			} catch {
 				this.error = t('dossiq', 'The message was not filed.')
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * Send the filing request for the entry.
+		 *
+		 * @return {Promise<Response>} The endpoint's answer.
+		 */
+		postFileOnCase() {
+			const url = generateUrl(
+				`/apps/dossiq/api/mail-intake/log/${this.entryId}/file-on-case`,
+			)
+			return fetch(url, {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: OC.requestToken,
+				},
+				body: JSON.stringify({ caseId: this.caseId, reason: this.reason }),
+			})
+		},
+
+		/**
+		 * The sentence shown when the endpoint refused the filing.
+		 *
+		 * @param {Response} response The refused answer.
+		 * @return {Promise<string>} The message for the handler.
+		 */
+		async refusalMessage(response) {
+			const body = await response.json().catch(() => ({}))
+			if (body.message === 'Not authorized') {
+				return t(
+					'dossiq',
+					'You cannot read that case, so the message was not filed on it.',
+				)
+			}
+			return serverSentence(
+				body,
+				t('dossiq', 'The message was not filed. Check the case number.'),
+			)
 		},
 	},
 }
