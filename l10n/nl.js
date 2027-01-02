@@ -14945,6 +14945,8 @@ OC.L10N.register(
         "The decision definition has structural errors.": "De beslisdefinitie bevat structurele fouten.",
         "The decision follows the assessment; you change it per document.": "Het besluit volgt de beoordeling; wijzigen doe je per document.",
         "The decision has been composed as a draft.": "De beschikking is samengesteld als concept.",
+        "The decision I escalated is approved": "Het besluit dat ik heb voorgelegd is goedgekeurd",
+        "The decision I escalated is rejected": "Het besluit dat ik heb voorgelegd is afgewezen",
         "The decision is built from the %n assessed document.": "Het besluit wordt opgebouwd uit het %n beoordeelde document.",
         "The decision is built from the %n assessed documents.": "Het besluit wordt opgebouwd uit de %n beoordeelde documenten.",
         "The decision is published.": "Het besluit is gepubliceerd.",

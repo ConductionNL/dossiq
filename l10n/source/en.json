@@ -11660,6 +11660,8 @@
         "The decision definition has structural errors.": "The decision definition has structural errors.",
         "The decision follows the assessment; you change it per document.": "The decision follows the assessment; you change it per document.",
         "The decision has been composed as a draft.": "The decision has been composed as a draft.",
+        "The decision I escalated is approved": "The decision I escalated is approved",
+        "The decision I escalated is rejected": "The decision I escalated is rejected",
         "The decision is built from the %n assessed document.": "The decision is built from the %n assessed document.",
         "The decision is built from the %n assessed documents.": "The decision is built from the %n assessed documents.",
         "The decision is published.": "The decision is published.",
