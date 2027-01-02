@@ -54,7 +54,7 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
     So T08 is unstarted code, not blocked. Of inventory.md's 21 C03 rows, 3 are gone (`DecisionDocumentAdapterRegistrar`,
     `SigningAdapterInterface`, `MockSigningAdapter`: signing is filinq's now, T05) and 18 are left:
     `BeschikkingController`, `BezwaarDecisionController`, `ObjectionDecisionListener`, `DecisionGenerationService`,
-    `DecisionLifecycleService`, `BesluitMaterialisationService`, `BezwaarDecisionDelegationService`,
+    `DecisionLifecycleService`, `DecisionMaterialisationService`, `BezwaarDecisionDelegationService`,
     `DisclosureDecisionService`, `Grant/GrantDecisionService`, `Objection/DecisionService`,
     `Objection/DecisionValidator`, and under `Service/DecisionDocument/` `CaseRemedy`,
     `DecisionDocumentRepository`, `FilinqTemplateEngineAdapter`, `MockTemplateEngineAdapter`,
@@ -211,8 +211,8 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
     case type (`Service/Publication/PublishedCaseFields`, the stored field names, the published URLs
     `/api/portal/woo-verzoek` and `/api/cases/{id}/woo/...`, the rule scope `woo`), the `Disclosure*Interface`
     contract names, the former intake class name kept as a container alias for pipelinq, and OpenCatalogi's own
-    fields (`wooCategory`, `hasWooSitemap`). `Flow/DossiqTxBesluitvormingPublishNode` and
-    `Service/Transitions/BesluitvormingPublishHandler` move with the `besluitvorming` package, not here.
+    fields (`wooCategory`, `hasWooSitemap`). `Flow/DossiqTxDecisionMakingPublishNode` and
+    `Service/Transitions/DecisionMakingPublishHandler` move with the `besluitvorming` package, not here.
   - Open (5 Dec 2026): hydra R8 is last, after R1, R5 and R6.
   - Re-measured 12 Dec 2026 (app lane dossiq-n1, main 55961e57): the wait is gone. R1 (T02), R5 (T08) and R6 (T09)
     are ticked, and the `woo-verzoek` package ships (`lib/Settings/packages/woo-verzoek/`, package.json and flows).
@@ -240,8 +240,8 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
       12 Dec 2026 (ovf-n1), step 3: `Controller/WOOAssessmentController` is `Controller/AssessedCaseController`;
       its route names are now `assessedCase#*`, the published URLs (`/api/cases/{id}/woo/...`) are unchanged.
       **C06 is done**: none of its four classes is left.
-    - C09 publication of an outcome (6): `Flow/DossiqTxBesluitvormingPublishNode`,
-      `Service/Transitions/BesluitvormingPublishHandler`, and under `Service/Publication/` `OpenCatalogiApiClient`,
+    - C09 publication of an outcome (6): `Flow/DossiqTxDecisionMakingPublishNode`,
+      `Service/Transitions/DecisionMakingPublishHandler`, and under `Service/Publication/` `OpenCatalogiApiClient`,
       `OutcomePublisher`, `CasePublicationState`, `SourceCollectionReturn`. They already live in the generic
       publisher namespace; what is left is the Woo wording and the Woo-only reads inside them (61, 40, 23 and 23
       mentions in the last four).
@@ -254,7 +254,7 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
       (`publishableDecisionIds`, `firstSitemapCatalog`). The names stay as stored: renaming one is a data migration,
       not this row. Left in them: `wooCategory` and `hasWooSitemap`, which are OpenCatalogi's own schema fields,
       and the `Disclosure*Interface` contract names they implement (bound in `DisclosureContractRegistrar`).
-      `Flow/DossiqTxBesluitvormingPublishNode` and `Service/Transitions/BesluitvormingPublishHandler` carry no Woo
+      `Flow/DossiqTxDecisionMakingPublishNode` and `Service/Transitions/DecisionMakingPublishHandler` carry no Woo
       reads; their names are the `besluitvorming` package's (its flow action `besluitvormingPublish`), so they move
       with that package, not T11. 10 Woo rows left (C06 and its core).
     - C10 request intake (3): `Controller/PortalWooRequestController`, `Woo/WooRequestIntake` (613 lines, the last
