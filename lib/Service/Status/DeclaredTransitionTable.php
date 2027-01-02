@@ -71,25 +71,33 @@ final class DeclaredTransitionTable {
 	 * @throws RuntimeException When the package is missing or declares no such table.
 	 */
 	private function table(): array {
-		if ($this->table !== null) {
-			return $this->table;
+		if ($this->table === null) {
+			$declared = ($this->caseType()[$this->key] ?? null);
+			if (is_array($declared) === false || $declared === []) {
+				throw new RuntimeException('The ' . $this->package . ' package declares no ' . $this->key . ' table.');
+			}
+
+			$this->table = array_map(static fn($moves): array => array_values((array)$moves), $declared);
 		}
 
+		return $this->table;
+	}//end table()
+
+	/**
+	 * The case type the package ships.
+	 *
+	 * @return array<string, mixed> The case type block.
+	 *
+	 * @throws RuntimeException When the package is missing.
+	 */
+	private function caseType(): array {
 		$file = $this->directory . '/' . basename($this->package) . '/case-type.json';
 		if (is_file($file) === false) {
 			throw new RuntimeException('There is no ' . $this->package . ' package.');
 		}
 
-		$caseType = (array)(json_decode((string)file_get_contents($file), true)['caseType'] ?? []);
-		$declared = ($caseType[$this->key] ?? null);
-		if (is_array($declared) === false || $declared === []) {
-			throw new RuntimeException('The ' . $this->package . ' package declares no ' . $this->key . ' table.');
-		}
-
-		$this->table = array_map(static fn($moves): array => array_values((array)$moves), $declared);
-
-		return $this->table;
-	}//end table()
+		return (array)(json_decode((string)file_get_contents($file), true)['caseType'] ?? []);
+	}//end caseType()
 
 	/**
 	 * Every status the table names as a source.
