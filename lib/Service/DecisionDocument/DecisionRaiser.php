@@ -82,10 +82,11 @@ final class DecisionRaiser {
 
 		try {
 			return $this->decisionDelegation->raiseDecision(
-				decisionType: ContractDecisionDelegationService::DECISION_TYPE_WOO_DECISION,
-				externalReference: $caseId,
-				subject: $this->decisionSubject(subject: $subject),
-				context: self::decisionContext(actorId: $actorId, record: $subject->record),
+				refs: ['decisionType' => ContractDecisionDelegationService::DECISION_TYPE_WOO_DECISION, 'externalReference' => $caseId],
+				decision: [
+					'subject' => $this->decisionSubject(subject: $subject),
+					'context' => self::decisionContext(actorId: $actorId, record: $subject->record),
+				],
 			);
 		} catch (RuntimeException $exception) {
 			throw $this->notRaised(caseId: $caseId, exception: $exception);

@@ -206,16 +206,17 @@ class ApprovalRequest implements ApprovalRequestInterface {
 		['caseId' => $caseId, 'userId' => $userId] = $request;
 		try {
 			$decisionRef = $this->decisions->raiseDecision(
-				decisionType: $request['decisionType'],
-				externalReference: $caseId,
-				subject: [
-					'subjectRegister' => $this->settings->getConfigValue('register'),
-					'subjectSchema' => $this->settings->getConfigValue('case_schema'),
-					'subjectId' => $caseId,
-					'subjectLabel' => $request['label'] . ': ' . trim((string)($case['title'] ?? $caseId)),
+				refs: ['decisionType' => $request['decisionType'], 'externalReference' => $caseId],
+				decision: [
+					'subject' => [
+						'subjectRegister' => $this->settings->getConfigValue('register'),
+						'subjectSchema' => $this->settings->getConfigValue('case_schema'),
+						'subjectId' => $caseId,
+						'subjectLabel' => $request['label'] . ': ' . trim((string)($case['title'] ?? $caseId)),
+					],
+					'context' => ['actorId' => $userId, 'act' => $request['act']],
+					'governanceBody' => (string)($request['governanceBody'] ?? ''),
 				],
-				context: ['actorId' => $userId, 'act' => $request['act']],
-				governanceBody: (string)($request['governanceBody'] ?? ''),
 			);
 		} catch (RuntimeException $e) {
 			throw new RefusedException(

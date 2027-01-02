@@ -95,18 +95,22 @@ class AdviceDelegationService implements AdviceDelegationServiceInterface {
 	private function raiseFor(array $subject, array $payload): string {
 		$subjectId = $subject['subjectId'];
 		return $this->core->raiseDecision(
-			decisionType: ContractDecisionDelegationService::DECISION_TYPE_ADVICE,
-			externalReference: (string)($payload['externalReference'] ?? $subjectId),
-			subject: [
-				'subjectRegister' => (string)($payload['subjectRegister'] ?? ''),
-				'subjectSchema' => $subject['subjectSchema'],
-				'subjectId' => $subjectId,
-				'subjectLabel' => (string)($payload['subjectLabel'] ?? ''),
+			refs: [
+				'decisionType' => ContractDecisionDelegationService::DECISION_TYPE_ADVICE,
+				'externalReference' => (string)($payload['externalReference'] ?? $subjectId),
 			],
-			context: [
-				'question' => (string)($payload['question'] ?? ''),
-				'adviceType' => (string)($payload['adviceType'] ?? ''),
-				'advisor' => (string)($payload['advisor'] ?? ''),
+			decision: [
+				'subject' => [
+					'subjectRegister' => (string)($payload['subjectRegister'] ?? ''),
+					'subjectSchema' => $subject['subjectSchema'],
+					'subjectId' => $subjectId,
+					'subjectLabel' => (string)($payload['subjectLabel'] ?? ''),
+				],
+				'context' => [
+					'question' => (string)($payload['question'] ?? ''),
+					'adviceType' => (string)($payload['adviceType'] ?? ''),
+					'advisor' => (string)($payload['advisor'] ?? ''),
+				],
 			],
 		);
 	}//end raiseFor()

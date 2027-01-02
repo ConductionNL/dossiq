@@ -78,19 +78,20 @@ class BezwaarDecisionDelegationService implements ObjectionDecisionDelegationInt
 	#[Override]
 	public function raiseBezwaarDecision(string $objectionId, array $payload): string {
 		return $this->core->raiseDecision(
-			decisionType: ContractDecisionDelegationService::DECISION_TYPE_BEZWAAR_DECISION,
-			externalReference: $objectionId,
-			subject: [
-				'subjectRegister' => (string)($payload['subjectRegister'] ?? ''),
-				'subjectSchema' => (string)($payload['subjectSchema'] ?? 'bezwaarDecision'),
-				'subjectId' => (string)($payload['subjectId'] ?? $objectionId),
-				'subjectLabel' => (string)($payload['subjectLabel'] ?? ''),
-			],
-			context: [
-				'disposition' => (string)($payload['dispositionType'] ?? ($payload['disposition'] ?? '')),
-				'reasoning' => (string)($payload['reasoning'] ?? ''),
-				'legalBasis' => (string)($payload['legalBasis'] ?? ''),
-				'replacementDecision' => (string)($payload['replacementDecision'] ?? ''),
+			refs: ['decisionType' => ContractDecisionDelegationService::DECISION_TYPE_BEZWAAR_DECISION, 'externalReference' => $objectionId],
+			decision: [
+				'subject' => [
+					'subjectRegister' => (string)($payload['subjectRegister'] ?? ''),
+					'subjectSchema' => (string)($payload['subjectSchema'] ?? 'bezwaarDecision'),
+					'subjectId' => (string)($payload['subjectId'] ?? $objectionId),
+					'subjectLabel' => (string)($payload['subjectLabel'] ?? ''),
+				],
+				'context' => [
+					'disposition' => (string)($payload['dispositionType'] ?? ($payload['disposition'] ?? '')),
+					'reasoning' => (string)($payload['reasoning'] ?? ''),
+					'legalBasis' => (string)($payload['legalBasis'] ?? ''),
+					'replacementDecision' => (string)($payload['replacementDecision'] ?? ''),
+				],
 			],
 		);
 	}//end raiseBezwaarDecision()
