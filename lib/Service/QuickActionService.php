@@ -314,10 +314,12 @@ class QuickActionService implements QuickActionServiceInterface {
 		if ($caseId !== '' && $complaintId !== '') {
 			$this->contactMomentService->recordActivity(
 				$caseId,
-				'',
-				'klacht_geregistreerd',
-				'KCC',
-				'Klacht geregistreerd als zaak ' . $complaintId,
+				[
+					'type' => 'klacht_geregistreerd',
+					'interactionId' => '',
+					'employee' => 'KCC',
+					'summary' => 'Klacht geregistreerd als zaak ' . $complaintId,
+				],
 			);
 		}
 	}//end noteKlachtOnCase()
