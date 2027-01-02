@@ -3,7 +3,7 @@
 /**
  * The words and statuses of a decision document's domain refusals.
  *
- * Moved out of BeschikkingController unchanged, so the controller stays under
+ * Moved out of DecisionController unchanged, so the controller stays under
  * the class-complexity ceiling.
  *
  * @category Controller
@@ -82,7 +82,7 @@ trait AnswersDecisionRefusals {
 	 */
 	private function runtimeMessage(string $code): string {
 		return match ($code) {
-			'not_found' => 'Beschikking not found',
+			'not_found' => 'Decision not found',
 			'mandaat_insufficient' => 'Insufficient mandaat for this decision',
 			'immutable' => 'Beschikking is immutable in its current status',
 			'invalid_transition' => 'Transition not allowed from the current status',
