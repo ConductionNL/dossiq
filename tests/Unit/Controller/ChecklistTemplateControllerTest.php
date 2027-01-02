@@ -130,6 +130,44 @@ class ChecklistTemplateControllerTest extends TestCase {
 	}//end testDestroyReturns500OnFailure()
 
 	/**
+	 * Publishing a draft answers 200 with the published checklist.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/inspection-checklists/spec.md#scenario-version-checklist
+	 */
+	public function testPublishAnswersTheActiveVersion(): void {
+		$this->templates
+			->expects($this->once())
+			->method('publish')
+			->with('uuid-4')
+			->willReturn(['id' => 'uuid-4', 'version' => 4, 'active' => true]);
+
+		$response = $this->controller->publish(id: 'uuid-4');
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertTrue(condition: $response->getData()['active']);
+	}//end testPublishAnswersTheActiveVersion()
+
+	/**
+	 * A version that is not a draft, or unknown, is refused with a 400.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/inspection-checklists/spec.md#scenario-version-checklist
+	 */
+	public function testPublishRefusesAVersionThatIsNotADraft(): void {
+		$this->templates
+			->method('publish')
+			->willThrowException(new \RuntimeException('Only a draft checklist version can be published'));
+
+		$response = $this->controller->publish(id: 'uuid-3');
+
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertStringContainsString(needle: 'draft', haystack: $response->getData()['message']);
+	}//end testPublishRefusesAVersionThatIsNotADraft()
+
+	/**
 	 * The admin CRUD half of this controller carried the identical arm: a
 	 * checklist whose payload the schema refuses came back as a 500, so an
 	 * author who mistyped a field was told the server had broken.

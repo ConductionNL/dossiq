@@ -27,7 +27,7 @@ The system SHALL store inspection checklists as `inspectionChecklistForm` object
 - **THEN** each checklistItem SHALL support: order (integer), label (string), type (enum: ja_nee_nvt / tekst / getal / foto / meerkeuze), required (boolean), fotoRequired (boolean), options (array for meerkeuze), helpText (string)
 
 #### Scenario: Version checklist
-@e2e exclude covered in part by tests/Unit/Service/Checklist/ChecklistTemplateStoreTest.php::testAnUpdateSavesUnderTheIdWithTheNextVersion (phpunit): an update raises the version by one; it fails when it does not. Spec drift: the update saves under the same template id, it does not create a new draft version beside the active one, so the rules for in-progress inspections and the latest active version are not asserted and may not exist
+@e2e exclude covered by tests/Unit/Service/Checklist/ChecklistTemplateStoreTest.php::testEditingTheActiveVersionSavesANewDraftBesideIt and testPublishingADraftActivatesItAndRetiresThePreviousVersion (phpunit); a run keeps the template snapshot it started with (InspectionRunService::baseTaskData)
 
 - **WHEN** an admin modifies an active checklist
 - **THEN** the system SHALL create a new version (version + 1) in draft status

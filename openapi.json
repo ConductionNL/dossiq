@@ -15614,6 +15614,54 @@
                 }
             }
         },
+        "/checklists/{id}/publish": {
+            "post": {
+                "operationId": "checklist-template-publish",
+                "summary": "Publish a checklist version",
+                "description": "Publish a draft checklist version: it becomes the active one and the version it was made from is retired. Inspections that started on the retired version keep it. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "tags": [
+                    "checklist-template"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the draft to publish.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/complaints/patterns": {
             "get": {
                 "operationId": "complaint-patterns-index",

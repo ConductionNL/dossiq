@@ -761,6 +761,7 @@ $extra = [
     ['name' => 'checklistTemplate#index',   'url' => '/api/checklists',       'verb' => 'GET'],
     ['name' => 'checklistTemplate#create',  'url' => '/api/checklists',       'verb' => 'POST'],
     ['name' => 'checklistTemplate#update',  'url' => '/api/checklists/{id}',  'verb' => 'PUT'],
+    ['name' => 'checklistTemplate#publish', 'url' => '/api/checklists/{id}/publish', 'verb' => 'POST'],
     ['name' => 'checklistTemplate#destroy', 'url' => '/api/checklists/{id}',  'verb' => 'DELETE'],
         // A checklist run on a case: submit one, read them all.
     ['name' => 'taskChecklist#submit', 'url' => '/api/cases/{id}/checklist-results', 'verb' => 'POST'],

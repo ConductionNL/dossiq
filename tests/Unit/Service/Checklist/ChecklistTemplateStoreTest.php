@@ -30,7 +30,10 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -248,54 +251,364 @@ class ChecklistTemplateStoreTest extends TestCase {
 	}//end testAFailingListIsLoggedAndAnswersEmpty()
 
 	/**
-	 * An update saves under the template's id with the version moved up by one.
+	 * Editing the active version saves a new draft beside it, with the next version.
 	 *
 	 * @return void
 	 */
-	public function testAnUpdateSavesUnderTheIdWithTheNextVersion(): void {
-		$store = new class {
+	public function testEditingTheActiveVersionSavesANewDraftBesideIt(): void {
+		$store = $this->versionedStore(objects: ['t-3' => ['id' => 't-3', 'version' => 3, 'status' => 'active', 'active' => true]]);
+		$this->settingsService->method('getObjectService')->willReturn($store);
+		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+
+		$result = $this->service->update(
+			id: 't-3',
+			data: ['name' => 'Fundering', 'version' => 3, 'items' => [['question' => 'Wapening', 'type' => 'boolean']]]
+		);
+
+		self::assertNull(actual: $store->saved[3], message: 'a new object, not the active one overwritten');
+		self::assertSame(expected: 4, actual: $store->saved[0]['version']);
+		self::assertSame(expected: 'draft', actual: $store->saved[0]['status']);
+		self::assertFalse(condition: $store->saved[0]['active']);
+		self::assertSame(expected: 't-3', actual: $store->saved[0]['previousVersion']);
+		self::assertSame(expected: 'inspectionChecklistTemplate', actual: $store->saved[2]);
+		// The store answered nothing, so the template as sent is answered back.
+		self::assertSame(expected: 'Fundering', actual: $result['name']);
+		self::assertSame(expected: 'Wapening', actual: $result['items'][0]['question']);
+		self::assertFalse(condition: $result['active']);
+	}//end testEditingTheActiveVersionSavesANewDraftBesideIt()
+
+	/**
+	 * Editing a draft saves it in place and keeps its version.
+	 *
+	 * @return void
+	 */
+	public function testEditingADraftSavesItInPlaceAndKeepsItsVersion(): void {
+		$store = $this->versionedStore(objects: ['t-4' => ['id' => 't-4', 'version' => 4, 'status' => 'draft', 'active' => false]]);
+		$this->settingsService->method('getObjectService')->willReturn($store);
+		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+
+		$this->service->update(
+			id: 't-4',
+			data: ['name' => 'Fundering', 'version' => 4, 'active' => false, 'status' => 'draft', 'items' => []]
+		);
+
+		self::assertSame(expected: 't-4', actual: $store->saved[3]);
+		self::assertSame(expected: 4, actual: $store->saved[0]['version']);
+		self::assertSame(expected: 'draft', actual: $store->saved[0]['status']);
+		self::assertArrayNotHasKey(key: 'previousVersion', array: $store->saved[0]);
+	}//end testEditingADraftSavesItInPlaceAndKeepsItsVersion()
+
+	/**
+	 * A second edit of a draft keeps its link to the version it was made from.
+	 *
+	 * @return void
+	 */
+	public function testEditingADraftAgainKeepsItsPreviousVersion(): void {
+		$store = $this->versionedStore(objects: ['t-4' => ['id' => 't-4', 'version' => 4, 'status' => 'draft', 'active' => false, 'previousVersion' => 't-3']]);
+		$this->settingsService->method('getObjectService')->willReturn($store);
+		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+
+		$result = $this->service->update(
+			id: 't-4',
+			data: ['name' => 'Fundering', 'version' => 4, 'active' => false, 'status' => 'draft', 'previousVersion' => 't-3', 'items' => []]
+		);
+
+		self::assertSame(expected: 't-4', actual: $store->saved[3]);
+		self::assertSame(expected: 't-3', actual: $store->saved[0]['previousVersion']);
+		self::assertSame(expected: 't-3', actual: $result['previousVersion'], message: 'the editor gets the link back for its next save');
+	}//end testEditingADraftAgainKeepsItsPreviousVersion()
+
+	/**
+	 * Publishing a draft makes it active and retires the version it was made from.
+	 *
+	 * @return void
+	 */
+	public function testPublishingADraftActivatesItAndRetiresThePreviousVersion(): void {
+		$store = $this->versionedStore(
+			objects: [
+				't-3' => ['id' => 't-3', 'version' => 3, 'status' => 'active', 'active' => true],
+				't-4' => ['id' => 't-4', 'name' => 'Fundering', 'version' => 4, 'status' => 'draft', 'previousVersion' => 't-3', 'sections' => []],
+			]
+		);
+		$this->settingsService->method('getObjectService')->willReturn($store);
+		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+
+		$result = $this->service->publish(id: 't-4');
+
+		self::assertSame(
+			expected: [['t-4', ['status' => 'active', 'active' => true]], ['t-3', ['status' => 'retired', 'active' => false]]],
+			actual: $store->patches
+		);
+		self::assertTrue(condition: $result['active']);
+		self::assertSame(expected: 4, actual: $result['version']);
+	}//end testPublishingADraftActivatesItAndRetiresThePreviousVersion()
+
+	/**
+	 * Only a draft can be published, and an unknown template is refused.
+	 *
+	 * @return void
+	 */
+	public function testPublishingAnActiveOrUnknownTemplateIsRefused(): void {
+		$store = $this->patchingStore(found: ['id' => 't-3', 'version' => 3, 'status' => 'active']);
+		$this->settingsService->method('getObjectService')->willReturn($store);
+		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+
+		try {
+			$this->service->publish(id: 't-3');
+			self::fail(message: 'An active version is not a draft');
+		} catch (RuntimeException $e) {
+			self::assertStringContainsString(needle: 'draft', haystack: $e->getMessage());
+		}
+
+		self::assertSame(expected: [], actual: $store->patches);
+
+		$missing = $this->patchingStore(found: null);
+		$service = new ChecklistTemplateStore(
+			settingsService: $this->settingsServiceWith(store: $missing),
+			logger: $this->logger,
+		);
+		$this->expectException(RuntimeException::class);
+		$service->publish(id: 'nope');
+	}//end testPublishingAnActiveOrUnknownTemplateIsRefused()
+
+	/**
+	 * The stored status decides whether an edit makes a draft, not what the client claims.
+	 *
+	 * @return void
+	 */
+	public function testAnActiveVersionIsNeverOverwrittenWhateverTheClientSends(): void {
+		$store = $this->versionedStore(objects: ['t-3' => ['id' => 't-3', 'version' => 3, 'status' => 'active', 'active' => true]]);
+		$this->settingsService->method('getObjectService')->willReturn($store);
+		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+
+		$this->service->update(id: 't-3', data: ['name' => 'Fundering', 'version' => 1, 'active' => false, 'status' => 'draft', 'items' => []]);
+
+		self::assertNull(actual: $store->saved[3], message: 'the active version is not overwritten');
+		self::assertSame(expected: 4, actual: $store->saved[0]['version'], message: 'the stored version counts, not the one sent');
+		self::assertSame(expected: 't-3', actual: $store->saved[0]['previousVersion']);
+	}//end testAnActiveVersionIsNeverOverwrittenWhateverTheClientSends()
+
+	/**
+	 * Editing an unknown version is refused.
+	 *
+	 * @return void
+	 */
+	public function testEditingAnUnknownVersionIsRefused(): void {
+		$store = $this->versionedStore(objects: []);
+		$this->settingsService->method('getObjectService')->willReturn($store);
+		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+
+		$this->expectException(RuntimeException::class);
+		$this->service->update(id: 'nope', data: ['name' => 'Fundering', 'items' => []]);
+	}//end testEditingAnUnknownVersionIsRefused()
+
+	/**
+	 * A second draft of the same active version cannot be published once the first one was.
+	 *
+	 * @return void
+	 */
+	public function testASecondDraftOfAnAlreadyRetiredVersionIsNotPublished(): void {
+		$store = $this->versionedStore(
+			objects: [
+				't-3' => ['id' => 't-3', 'version' => 3, 'status' => 'retired', 'active' => false],
+				't-5' => ['id' => 't-5', 'version' => 4, 'status' => 'draft', 'previousVersion' => 't-3', 'sections' => []],
+			]
+		);
+		$this->settingsService->method('getObjectService')->willReturn($store);
+		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+
+		try {
+			$this->service->publish(id: 't-5');
+			self::fail(message: 'The source version is already retired');
+		} catch (RuntimeException $e) {
+			self::assertStringContainsString(needle: 'no longer active', haystack: $e->getMessage());
+		}
+
+		self::assertSame(expected: [], actual: $store->patches, message: 'nothing is activated');
+	}//end testASecondDraftOfAnAlreadyRetiredVersionIsNotPublished()
+
+	/**
+	 * A failing retire is logged and reported, so the two active versions are not silent.
+	 *
+	 * @return void
+	 */
+	public function testAFailingRetireIsLoggedAndReported(): void {
+		$store = $this->versionedStore(
+			objects: [
+				't-3' => ['id' => 't-3', 'version' => 3, 'status' => 'active', 'active' => true],
+				't-4' => ['id' => 't-4', 'version' => 4, 'status' => 'draft', 'previousVersion' => 't-3', 'sections' => []],
+			],
+			failPatchOf: 't-3'
+		);
+		$this->settingsService->method('getObjectService')->willReturn($store);
+		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+		$this->logger->expects($this->once())->method('error');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('could not be retired');
+		$this->service->publish(id: 't-4');
+	}//end testAFailingRetireIsLoggedAndReported()
+
+	/**
+	 * Publishing without OpenRegister is refused.
+	 *
+	 * @return void
+	 */
+	public function testPublishThrowsWhenNoOpenRegister(): void {
+		$this->settingsService->method('getObjectService')->willReturn(null);
+
+		$this->expectException(RuntimeException::class);
+		$this->service->publish(id: 't-4');
+	}//end testPublishThrowsWhenNoOpenRegister()
+
+	/**
+	 * A store that holds templates by uuid, finds, saves and patches them, and records what was saved and patched.
+	 *
+	 * @param array<string, array<string, mixed>> $objects     The stored templates by uuid.
+	 * @param string|null                         $failPatchOf The uuid whose patch fails, if any.
+	 *
+	 * @return object The store; `saved` holds the last save, `patches` each uuid with its changes.
+	 */
+	private function versionedStore(array $objects, ?string $failPatchOf = null): object {
+		return new class ($objects, $failPatchOf) {
 			/**
-			 * What was saved, and where.
+			 * The last save: object, register, schema and uuid.
 			 *
 			 * @var array<int, mixed>
 			 */
 			public array $saved = [];
 
 			/**
+			 * The patches, in order.
+			 *
+			 * @var array<int, array{0: string, 1: array<string, mixed>}>
+			 */
+			public array $patches = [];
+
+			/**
+			 * Constructor.
+			 *
+			 * @param array<string, array<string, mixed>> $objects     The stored templates.
+			 * @param string|null                         $failPatchOf The uuid whose patch fails.
+			 */
+			public function __construct(private array $objects, private readonly ?string $failPatchOf) {
+			}
+
+			/**
+			 * Answer the template, or fail as OpenRegister does.
+			 *
+			 * @param string            $id      The uuid.
+			 * @param ObjectFindOptions $options Where.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function find(string $id, ObjectFindOptions $options): array {
+				return ($this->objects[$id] ?? throw new DoesNotExistException('none'));
+			}
+
+			/**
 			 * Record the save and answer nothing usable.
 			 *
-			 * @param array<string, mixed> $object   The object.
-			 * @param int|string           $register The register.
-			 * @param int|string           $schema   The schema slug.
-			 * @param string|null          $uuid     The uuid.
+			 * @param array<string, mixed> $object  The object.
+			 * @param ObjectSaveOptions    $options Where, and under which uuid.
 			 *
 			 * @return null
 			 */
 			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): mixed {
-				$register = $options->target->register;
-				$schema = $options->target->schema;
-				$uuid = $options->uuid;
-				$this->saved = [$object, $register, $schema, $uuid];
+				$this->saved = [$object, $options->target->register, $options->target->schema, $options->uuid];
 
 				return null;
 			}
+
+			/**
+			 * Record the patch and apply it, or fail for the uuid told to.
+			 *
+			 * @param ObjectPatch $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(ObjectPatch $patch): array {
+				if ($patch->objectId === $this->failPatchOf) {
+					throw new RuntimeException('patch failed');
+				}
+
+				$this->patches[] = [$patch->objectId, $patch->data];
+				$this->objects[$patch->objectId] = array_merge($this->objects[$patch->objectId] ?? [], $patch->data);
+
+				return $this->objects[$patch->objectId];
+			}
 		};
-		$this->settingsService->method('getObjectService')->willReturn($store);
-		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+	}//end versionedStore()
 
-		$result = $this->service->update(
-			id: 't-1',
-			data: ['name' => 'Fundering', 'version' => 3, 'items' => [['question' => 'Wapening', 'type' => 'boolean']]]
-		);
+	/**
+	 * A store that finds one template and records every patch.
+	 *
+	 * @param array<string, mixed>|null $found The template `find` answers, or null for none.
+	 *
+	 * @return object The store; `patches` holds each uuid with its changes.
+	 */
+	private function patchingStore(?array $found): object {
+		return new class ($found) {
+			/**
+			 * The patches, in order.
+			 *
+			 * @var array<int, array{0: string, 1: array<string, mixed>}>
+			 */
+			public array $patches = [];
 
-		self::assertSame(expected: 4, actual: $store->saved[0]['version']);
-		self::assertSame(expected: 'dossiq', actual: $store->saved[1]);
-		self::assertSame(expected: 'inspectionChecklistTemplate', actual: $store->saved[2]);
-		self::assertSame(expected: 't-1', actual: $store->saved[3]);
-		// The store answered nothing, so the template as sent is answered back.
-		self::assertSame(expected: 'Fundering', actual: $result['name']);
-		self::assertSame(expected: 'Wapening', actual: $result['items'][0]['question']);
-	}//end testAnUpdateSavesUnderTheIdWithTheNextVersion()
+			/**
+			 * Constructor.
+			 *
+			 * @param array<string, mixed>|null $found What find answers.
+			 */
+			public function __construct(private readonly ?array $found) {
+			}
+
+			/**
+			 * Answer the template, or none.
+			 *
+			 * @param string            $id      The uuid.
+			 * @param ObjectFindOptions $options Where.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function find(string $id, ObjectFindOptions $options): array {
+				if ($this->found === null) {
+					throw new DoesNotExistException('none');
+				}
+
+				return $this->found;
+			}
+
+			/**
+			 * Record the patch and answer the template with it applied.
+			 *
+			 * @param ObjectPatch $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(ObjectPatch $patch): array {
+				$this->patches[] = [$patch->objectId, $patch->data];
+
+				return array_merge($this->found ?? [], $patch->data);
+			}
+		};
+	}//end patchingStore()
+
+	/**
+	 * Settings that hand out this store and a register.
+	 *
+	 * @param object $store The object service.
+	 *
+	 * @return SettingsService The settings.
+	 */
+	private function settingsServiceWith(object $store): SettingsService {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($store);
+		$settings->method('getConfigValue')->willReturn('dossiq');
+
+		return $settings;
+	}//end settingsServiceWith()
 
 	/**
 	 * A delete removes the template from the template schema.

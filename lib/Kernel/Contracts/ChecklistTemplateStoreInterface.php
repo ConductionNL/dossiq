@@ -78,16 +78,29 @@ interface ChecklistTemplateStoreInterface {
 	public function delete(string $id): bool;
 
 	/**
-	 * Update a checklist template, moving its version up by one.
+	 * Update a checklist template: editing the active version saves a new draft beside it.
 	 *
 	 * @param string               $id   The template uuid.
 	 * @param array<string, mixed> $data The flat checklist.
 	 *
-	 * @return array<string, mixed> The updated checklist, flat.
+	 * @return array<string, mixed> The saved checklist, flat.
 	 *
 	 * @throws RuntimeException When OpenRegister is unavailable.
 	 *
-	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-checklist-schema
+	 * @spec openspec/specs/inspection-checklists/spec.md#scenario-version-checklist
 	 */
 	public function update(string $id, array $data): array;
+
+	/**
+	 * Publish a draft version and retire the version it was made from.
+	 *
+	 * @param string $id The draft's uuid.
+	 *
+	 * @return array<string, mixed> The published checklist, flat.
+	 *
+	 * @throws RuntimeException When OpenRegister is unavailable, the template is unknown or is not a draft.
+	 *
+	 * @spec openspec/specs/inspection-checklists/spec.md#scenario-version-checklist
+	 */
+	public function publish(string $id): array;
 }//end interface

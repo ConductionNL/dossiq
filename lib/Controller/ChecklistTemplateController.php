@@ -35,6 +35,7 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -154,6 +155,34 @@ class ChecklistTemplateController extends Controller {
 			);
 		}
 	}//end update()
+
+	/**
+	 * Publish a draft checklist version: it becomes the active one and the version it was made from is retired.
+	 *
+	 * @param string $id UUID of the draft to publish
+	 *
+	 * @return JSONResponse The published template
+	 *
+	 * @AuthorizedAdminSetting(settings=OCA\Dossiq\Settings\AdminSettings::class)
+	 *
+	 * @spec openspec/specs/inspection-checklists/spec.md#scenario-version-checklist
+	 */
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
+	public function publish(string $id): JSONResponse {
+		try {
+			return new JSONResponse(data: $this->templates->publish(id: $id), statusCode: Http::STATUS_OK);
+		} catch (RuntimeException $e) {
+			return $this->rejected(logPrefix: 'Rejected checklist template publish for ' . $id . ': ', e: $e);
+		} catch (Throwable $e) {
+			return $this->failed(
+				logPrefix: 'Failed to publish checklist template ' . $id . ': ',
+				failure: [
+					'message' => 'Failed to publish checklist: ',
+					'e' => $e,
+				]
+			);
+		}
+	}//end publish()
 
 	/**
 	 * Delete a checklist template.
