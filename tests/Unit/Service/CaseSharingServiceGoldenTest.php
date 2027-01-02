@@ -118,8 +118,8 @@ class CaseSharingServiceGoldenTest extends TestCase {
 		foreach (self::cases() as $name => [$method, $args, $behaviour]) {
 			$service = $this->recordedSharingService(behaviour: $behaviour);
 			try {
-				// createTokenShare takes its named arguments as one request array.
-				$answer = ($method === 'createTokenShare' ? $service->createTokenShare(request: $args) : $service->$method(...$args));
+				// The token and partner shares take their arguments as one request array.
+				$answer = (in_array($method, ['createTokenShare', 'createPartnerShare'], true) ? $service->$method(request: $args) : $service->$method(...$args));
 			} catch (Throwable $e) {
 				$answer = ['threw' => get_class($e), 'message' => $e->getMessage()];
 			}

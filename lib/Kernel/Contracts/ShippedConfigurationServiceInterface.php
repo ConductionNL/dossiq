@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
+use OCA\Dossiq\Service\Starter\ShippedAdoptionTarget;
+
 /**
  * Contract of ShippedConfigurationService.
  *
@@ -45,27 +47,16 @@ interface ShippedConfigurationServiceInterface {
 	 * reported as waiting; the administrator accepts it explicitly, having been
 	 * told their change goes.
 	 *
-	 * @param string               $targetSchema The object's schema slug.
-	 * @param string               $objectsKey   The app config key naming that schema.
-	 * @param string               $targetObject The object's id.
-	 * @param string               $set          The set the newer version comes from.
-	 * @param array<string, mixed> $newShipped   The object as the newer set ships it.
-	 * @param string|null          $version      The newer version, when the caller read it
-	 *                                           from the package; null to look it up in ShippedSets.
+	 * @param ShippedAdoptionTarget $target  The object and the set version it is offered from.
+	 * @param string|null           $version The newer version, when the caller read it
+	 *                                       from the package; null to look it up in ShippedSets.
 	 *
 	 * @return array{adopted: bool, reason: string} What happened, and why not when it did not.
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	public function adopt(
-		string $targetSchema,
-		string $objectsKey,
-		string $targetObject,
-		string $set,
-		array $newShipped,
-		?string $version = null,
-	): array;
+	public function adopt(ShippedAdoptionTarget $target, ?string $version = null): array;
 
 	/**
 	 * Take the newer shipped version over a change somebody made here.
@@ -75,23 +66,13 @@ interface ShippedConfigurationServiceInterface {
 	 * it does differs by whether an administrator's work survives. The two
 	 * gestures are genuinely different and the caller has to pick one by name.
 	 *
-	 * @param string               $targetSchema The object's schema slug.
-	 * @param string               $objectsKey   The app config key naming that schema.
-	 * @param string               $targetObject The object's id.
-	 * @param string               $set          The set the newer version comes from.
-	 * @param array<string, mixed> $newShipped   The object as the newer set ships it.
+	 * @param ShippedAdoptionTarget $target The object, its set and the version the set now ships.
 	 *
 	 * @return array{adopted: bool, reason: string} What happened.
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
-	public function adoptOverLocalChange(
-		string $targetSchema,
-		string $objectsKey,
-		string $targetObject,
-		string $set,
-		array $newShipped,
-	): array;
+	public function adoptOverLocalChange(ShippedAdoptionTarget $target): array;
 
 	/**
 	 * Every seeded object of one schema, with its state and whether a newer

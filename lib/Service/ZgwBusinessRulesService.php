@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Service\Zgw\LookupNotCompleted;
+use OCA\Dossiq\Service\Zgw\ZgwRuleCall;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\Zgw\ZgwRulesDispatcher;
 use Override;
@@ -159,10 +160,7 @@ class ZgwBusinessRulesService implements ZgwBusinessRulesServiceInterface {
 
 		return $this->firstGuardRefusal(write: $write) ?? $this->dispatcher->dispatch(
 			zgwApi: $write->zgwApi,
-			resource: $write->resource,
-			action: $write->action,
-			body: $write->body,
-			existingObject: $write->existingObject
+			call: new ZgwRuleCall(resource: $write->resource, action: $write->action, body: $write->body, existingObject: $write->existingObject)
 		);
 	}//end guardThenDispatch()
 

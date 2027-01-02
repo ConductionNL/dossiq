@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Kernel\Contracts\CaseFileCollectorInterface;
+use OCA\Dossiq\Service\CaseDocuments\CollectedFile;
 use OCA\Dossiq\Service\Notification\AcknowledgementLetterFiling;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -48,11 +49,11 @@ class AcknowledgementLetterFilingTest extends TestCase {
 		$calls = [];
 		$collector = $this->createMock(CaseFileCollectorInterface::class);
 		$collector->method('collect')->willReturnCallback(
-			function (string $caseId, string $fileName, string $content, array $provenance, string $mimeType='') use (&$calls, $fails): string {
+			function (string $caseId, CollectedFile $file) use (&$calls, $fails): string {
 				if ($fails === true) {
 					throw new RuntimeException('disk full');
 				}
-				$calls[] = compact('caseId', 'fileName', 'content', 'provenance', 'mimeType');
+				$calls[] = ['caseId' => $caseId, 'fileName' => $file->fileName, 'content' => $file->content, 'provenance' => $file->provenance, 'mimeType' => $file->mimeType];
 				return 'file-42';
 			}
 		);

@@ -18,6 +18,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Kernel\Contracts\GeneratedDocumentFilerInterface;
 use OCA\Dossiq\Service\AssigneeResolver;
+use OCA\Dossiq\Service\CaseDocuments\GeneratedFile;
 use OCA\Dossiq\Service\Notification\PaperLetter;
 use OCA\Dossiq\Service\Notification\PaperPostChannel;
 use OCA\Dossiq\Service\SettingsService;
@@ -112,8 +113,8 @@ final class PaperPostChannelTest extends TestCase {
 			}
 		});
 		$filer = $this->createMock(GeneratedDocumentFilerInterface::class);
-		$filer->method('file')->willReturnCallback(function (string $caseId, int $fileId, string $title, string $mime, array $metadata): array {
-			$this->filed[] = ['caseId' => $caseId, 'fileId' => $fileId, 'title' => $title, 'mime' => $mime, 'metadata' => $metadata];
+		$filer->method('file')->willReturnCallback(function (string $caseId, GeneratedFile $generated): array {
+			$this->filed[] = ['caseId' => $caseId, 'fileId' => $generated->fileId, 'title' => $generated->title, 'mime' => $generated->mime, 'metadata' => $generated->metadata];
 			return ['id' => 'doc-1'];
 		});
 		$settings = $this->createMock(SettingsService::class);

@@ -101,14 +101,18 @@ class ExternalInspectionRunController extends Controller {
 		}
 
 		$params = $this->request->getParams();
-		$checklistId = $params['checklistId'] ?? '';
-		$inspectorRef = $params['inspectorRef'] ?? '';
-		if (is_string($checklistId) === false || trim($checklistId) === '' || is_string($inspectorRef) === false || trim($inspectorRef) === '') {
+		if ($this->lacksRequiredParams(params: $params) === true) {
 			return new JSONResponse(['message' => 'checklistId and inspectorRef are required'], Http::STATUS_BAD_REQUEST);
 		}
 
 		try {
-			$run = $this->runs->assign(caseId: $id, templateId: $checklistId, inspectorRef: $inspectorRef, payload: $params, actor: $user->getUID());
+			$run = $this->runs->assign(
+				caseId: $id,
+				templateId: (string)$params['checklistId'],
+				inspectorRef: (string)$params['inspectorRef'],
+				payload: $params,
+				actor: $user->getUID()
+			);
 			return new JSONResponse(data: $run, statusCode: Http::STATUS_CREATED);
 		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
@@ -120,4 +124,26 @@ class ExternalInspectionRunController extends Controller {
 			return new JSONResponse(['message' => 'Assigning the run failed'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end assign()
+
+	/**
+	 * Whether the request lacks the checklist or the inspector.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return bool True when either is missing, not a string, or only whitespace.
+	 */
+	private function lacksRequiredParams(array $params): bool {
+		return $this->isBlankText(value: ($params['checklistId'] ?? '')) === true || $this->isBlankText(value: ($params['inspectorRef'] ?? '')) === true;
+	}//end lacksRequiredParams()
+
+	/**
+	 * Whether a request value is not a text with something in it.
+	 *
+	 * @param mixed $value The request value.
+	 *
+	 * @return bool True when the value is no string, or only whitespace.
+	 */
+	private function isBlankText(mixed $value): bool {
+		return is_string($value) === false || trim($value) === '';
+	}//end isBlankText()
 }//end class

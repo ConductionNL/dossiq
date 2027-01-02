@@ -106,11 +106,8 @@ class SessionService implements SessionServiceInterface {
 	/**
 	 * Plan a session the case type declares.
 	 *
-	 * @param string                $caseId        The case.
-	 * @param string                $sessionKey    The `sessions[]` entry.
-	 * @param string                $scheduledDate ISO-8601 start.
-	 * @param string                $chairpersonId Who chairs the session.
-	 * @param array<string, mixed>  $plan          The `invitees` (each {role, name?, channel?}) and extra fields (location, videoCallUrl, ...).
+	 * @param SessionPlan $plan The case, the `sessions[]` entry, the ISO-8601 start, who chairs it, and the `invitees`
+	 *                          (each {role, name?, channel?}) and extra fields (location, videoCallUrl, ...).
 	 *
 	 * @return array<string, mixed> The stored session.
 	 *
@@ -119,29 +116,24 @@ class SessionService implements SessionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
 	 */
-	public function schedule(
-		string $caseId,
-		string $sessionKey,
-		string $scheduledDate,
-		string $chairpersonId,
-		array $plan,
-	): array {
-		if (trim($caseId) === '' || trim($chairpersonId) === '') {
+	public function schedule(SessionPlan $plan): array {
+		if (trim($plan->caseId) === '' || trim($plan->chairpersonId) === '') {
 			throw new InvalidArgumentException('Name the case and who chairs the session.');
 		}
 
-		$invitees = $plan['invitees'] ?? [];
-		unset($plan['invitees']);
+		$fields = $plan->plan;
+		$invitees = $fields['invitees'] ?? [];
+		unset($fields['invitees']);
 
-		$write = $this->sessionWrite(caseId: $caseId, sessionKey: $sessionKey);
-		$write->chairpersonId = $chairpersonId;
-		$write->payload = $plan;
+		$write = $this->sessionWrite(caseId: $plan->caseId, sessionKey: $plan->sessionKey);
+		$write->chairpersonId = $plan->chairpersonId;
+		$write->payload = $fields;
 		$write->invitees = [];
 		if (is_array($invitees) === true) {
 			$write->invitees = $invitees;
 		}
 
-		$session = $this->plan(write: $write, scheduledDate: $scheduledDate);
+		$session = $this->plan(write: $write, scheduledDate: $plan->scheduledDate);
 		$this->followUps?->recordPlanned(write: $write, session: $session);
 
 		return $session;
@@ -207,11 +199,7 @@ class SessionService implements SessionServiceInterface {
 	/**
 	 * Record that a party waived a session the case type lets them waive.
 	 *
-	 * @param string               $caseId        The case.
-	 * @param string               $sessionKey    The `sessions[]` entry.
-	 * @param string               $chairpersonId Who records the waiver for the session.
-	 * @param string               $reason        Why it was waived.
-	 * @param array<string, mixed> $payload       Extra fields (invitees, ...).
+	 * @param SessionWaiver $waiver The case, the `sessions[]` entry, who records the waiver, why, and any extra fields.
 	 *
 	 * @return array<string, mixed> The stored session.
 	 *
@@ -220,17 +208,11 @@ class SessionService implements SessionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-party-waives-only-a-session-declared-waivable-req-css-4
 	 */
-	public function waive(
-		string $caseId,
-		string $sessionKey,
-		string $chairpersonId,
-		string $reason,
-		array $payload = [],
-	): array {
-		$reason = $this->records->waiverReason(reason: $reason, named: [$caseId, $chairpersonId]);
-		$write  = $this->waivableWrite(caseId: $caseId, sessionKey: $sessionKey);
-		$write->chairpersonId = $chairpersonId;
-		$write->payload = $payload;
+	public function waive(SessionWaiver $waiver): array {
+		$reason = $this->records->waiverReason(reason: $waiver->reason, named: [$waiver->caseId, $waiver->chairpersonId]);
+		$write  = $this->waivableWrite(caseId: $waiver->caseId, sessionKey: $waiver->sessionKey);
+		$write->chairpersonId = $waiver->chairpersonId;
+		$write->payload = $waiver->payload;
 		$write->now = $this->timeFactory->now();
 
 		return $this->save(write: $write, record: $this->records->waivedRecord(write: $write, reason: $reason));

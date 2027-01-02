@@ -37,7 +37,6 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\BackgroundJob\TimedJob;
 use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -57,7 +56,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T15
  */
-class SentimentAnalysisJob extends TimedJob {
+class SentimentAnalysisJob extends ServiceAccountTimedJob {
 	use SearchesObjects;
 
 	/**
@@ -78,29 +77,11 @@ class SentimentAnalysisJob extends TimedJob {
 		private readonly ContactMomentServiceInterface $contactMomentService,
 		private readonly IAppManager $appManager,
 		private readonly LoggerInterface $logger,
-		private readonly BackgroundServiceAccount $serviceAccount,
+		BackgroundServiceAccount $serviceAccount,
 	) {
-		parent::__construct(time: $time);
 		// Every 10 minutes.
-		$this->setInterval(seconds: 600);
+		parent::__construct(time: $time, serviceAccount: $serviceAccount, intervalSeconds: 600);
 	}//end __construct()
-
-	/**
-	 * Run the sentiment analysis pass.
-	 *
-	 * @param mixed $argument The job argument.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-realtime-sentiment-detectie-en-escalatie-aanbeveling
-	 */
-	#[Override]
-	protected function run($argument): void {
-		// Without a usable account this runs nothing: that is already logged as an
-		// error and told to the admins. Nothing was read, sent or
-		// written; the next run tries again.
-		$this->serviceAccount->runAsWhenAvailable(operation: fn () => $this->work());
-	}//end run()
 
 	/**
 	 * The sentiment analysis pass itself, run as the service account.
@@ -109,7 +90,8 @@ class SentimentAnalysisJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-realtime-sentiment-detectie-en-escalatie-aanbeveling
 	 */
-	private function work(): void {
+	#[Override]
+	protected function work(): void {
 		$run = $this->openRun();
 		if ($run === null) {
 			return;

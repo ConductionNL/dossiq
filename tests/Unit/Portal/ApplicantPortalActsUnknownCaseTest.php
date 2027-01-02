@@ -81,7 +81,7 @@ class ApplicantPortalActsUnknownCaseTest extends TestCase {
 		$objects->expects($this->never())->method('find');
 
 		$this->assertFalse(condition: $this->acts(objects: $objects)->recordWithdrawal(' ', 'withdrawn', 'reason', '2026-05-01T10:00:00Z'));
-		$this->assertFalse(condition: $this->acts(objects: $objects)->recordWrite('', 'amendment', ['title'], '2026-05-01T10:00:00Z'));
+		$this->assertFalse(condition: $this->acts(objects: $objects)->recordWrite('', ['act' => 'amendment', 'fields' => ['title'], 'occurredAt' => '2026-05-01T10:00:00Z']));
 	}//end testABlankCaseIdRecordsNothing()
 
 	/**

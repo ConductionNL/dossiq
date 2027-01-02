@@ -46,8 +46,8 @@ final class RebindChoice {
 	public function __construct(
 		public readonly string $caseTypeId,
 		public readonly string $statusId,
-		public readonly array $remap,
-		public readonly array $answers,
+		public readonly array $remap = [],
+		public readonly array $answers = [],
 	) {
 	}//end __construct()
 }//end class

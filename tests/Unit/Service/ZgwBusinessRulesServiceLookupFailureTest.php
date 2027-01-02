@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Zgw\LookupNotCompleted;
+use OCA\Dossiq\Service\Zgw\ZgwRuleCall;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\Zgw\ZgwRulesDispatcher;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
@@ -138,7 +139,7 @@ final class ZgwBusinessRulesServiceLookupFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testRulesThatCouldReadDecideAsBefore(): void {
-		$passed  = $this->rules(dispatch: static fn (string $zgwApi, string $resource, string $action, array $body): array => ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $body])
+		$passed  = $this->rules(dispatch: static fn (string $zgwApi, ZgwRuleCall $call): array => ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $call->body])
 			->validate(write: ZgwWriteCheckArguments::check(zgwApi: 'zaken', resource: 'zaken', action: 'create', body: ['identificatie' => 'Z-1']));
 		$refused = $this->rules(dispatch: static fn (): array => ['valid' => false, 'status' => 400, 'detail' => 'De combinatie is niet uniek.', 'invalidParams' => [], 'enrichedBody' => []])
 			->validate(write: ZgwWriteCheckArguments::check(zgwApi: 'zaken', resource: 'zaken', action: 'create', body: ['identificatie' => 'Z-1']));

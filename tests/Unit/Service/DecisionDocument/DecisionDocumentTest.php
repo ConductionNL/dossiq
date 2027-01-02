@@ -30,6 +30,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionDocument\DecisionAuthority;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
 use OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard;
@@ -294,10 +295,13 @@ class DecisionDocumentTest extends TestCase {
 	public function testInvalidDocumentIsNotApproved(): void {
 		$this->refused(
 			fn () => $this->lifecycle(container: $this->container())->transition(
-				definition: $this->definition(),
-				document: array_merge(self::VALID, ['rationale' => '']),
 				to: 'approved',
-				actor: 'alice',
+				move: new DecisionDocumentMove(
+					definition: $this->definition(),
+					document: array_merge(self::VALID, ['rationale' => '']),
+					actor: 'alice',
+					moment: new DateTimeImmutable(),
+				),
 			),
 			'decision-document-invalid',
 			RefusedException::STATUS_UNPROCESSABLE
@@ -312,10 +316,13 @@ class DecisionDocumentTest extends TestCase {
 	public function testApprovalWithoutAuthorityCheckFailsClosed(): void {
 		$this->refused(
 			fn () => $this->lifecycle(container: $this->container())->transition(
-				definition: $this->definition(),
-				document: self::VALID,
 				to: 'approved',
-				actor: 'alice',
+				move: new DecisionDocumentMove(
+					definition: $this->definition(),
+					document: self::VALID,
+					actor: 'alice',
+					moment: new DateTimeImmutable(),
+				),
 			),
 			'decision-authority-unavailable',
 			RefusedException::STATUS_INDETERMINATE
@@ -343,7 +350,7 @@ class DecisionDocumentTest extends TestCase {
 		$lifecycle = $this->lifecycle(container: $this->container(authority: $authority));
 		$moment = new DateTimeImmutable('2026-10-10T09:00:00+00:00');
 
-		$changes = $lifecycle->transition(definition: $this->definition(), document: self::VALID, to: 'approved', actor: 'alice', moment: $moment);
+		$changes = $lifecycle->transition(to: 'approved', move: new DecisionDocumentMove(definition: $this->definition(), document: self::VALID, actor: 'alice', moment: $moment));
 		self::assertSame(
 			expected: [
 				'currentStatus' => 'approved',
@@ -356,7 +363,7 @@ class DecisionDocumentTest extends TestCase {
 		);
 
 		$this->refused(
-			fn () => $lifecycle->transition(definition: $this->definition(), document: self::VALID, to: 'approved', actor: 'mallory'),
+			fn () => $lifecycle->transition(to: 'approved', move: new DecisionDocumentMove(definition: $this->definition(), document: self::VALID, actor: 'mallory', moment: new DateTimeImmutable())),
 			'no-authority',
 			RefusedException::STATUS_FORBIDDEN
 		);
@@ -403,7 +410,7 @@ class DecisionDocumentTest extends TestCase {
 
 		$document = self::VALID;
 		$document['decisionType'] = 'afwijzing';
-		$changes = $lifecycle->transition(definition: $definition, document: $document, to: 'approved', actor: 'alice');
+		$changes = $lifecycle->transition(to: 'approved', move: new DecisionDocumentMove(definition: $definition, document: $document, actor: 'alice', moment: new DateTimeImmutable()));
 		self::assertSame(expected: 'approved', actual: $changes['currentStatus']);
 	}//end testApprovalAsksTheDecisionTypeAct()
 
@@ -425,17 +432,17 @@ class DecisionDocumentTest extends TestCase {
 		$authority->method('assertMayDecide')->willReturn('deleg-2');
 		$lifecycle = $this->lifecycle(container: $this->container(authority: $authority));
 
-		$approved = $lifecycle->transition(definition: $definition, document: self::VALID, to: 'approved', actor: 'alice');
+		$approved = $lifecycle->transition(to: 'approved', move: new DecisionDocumentMove(definition: $definition, document: self::VALID, actor: 'alice', moment: new DateTimeImmutable()));
 		self::assertSame(expected: 'approved-mandate', actual: $approved['currentStatus']);
 
 		$stored = array_merge(self::VALID, ['currentStatus' => 'approved-mandate', 'signature' => ['by' => 'alice']]);
-		$back = $lifecycle->transition(definition: $definition, document: $stored, to: 'draft', actor: 'alice');
+		$back = $lifecycle->transition(to: 'draft', move: new DecisionDocumentMove(definition: $definition, document: $stored, actor: 'alice', moment: new DateTimeImmutable()));
 		self::assertSame(expected: 'draft', actual: $back['currentStatus'], message: 'The stored name is read as the generic status it stands for.');
-		$signed = $lifecycle->transition(definition: $definition, document: $stored, to: 'signed', actor: 'alice');
+		$signed = $lifecycle->transition(to: 'signed', move: new DecisionDocumentMove(definition: $definition, document: $stored, actor: 'alice', moment: new DateTimeImmutable()));
 		self::assertSame(expected: 'signed', actual: $signed['currentStatus']);
 
 		$this->refused(
-			call: fn () => $lifecycle->transition(definition: $definition, document: $stored, to: 'approved', actor: 'alice'),
+			call: fn () => $lifecycle->transition(to: 'approved', move: new DecisionDocumentMove(definition: $definition, document: $stored, actor: 'alice', moment: new DateTimeImmutable())),
 			rule: 'decision-document-transition',
 			status: RefusedException::STATUS_REFUSED
 		);
@@ -501,12 +508,12 @@ class DecisionDocumentTest extends TestCase {
 		$lifecycle = $this->lifecycle(container: $this->container(authority: $authority));
 
 		$optional = new DecisionDocumentDefinition(kind: 'notice', block: ['remedyRequired' => false]);
-		$changes = $lifecycle->transition(definition: $optional, document: self::VALID, to: 'approved', actor: 'alice');
+		$changes = $lifecycle->transition(to: 'approved', move: new DecisionDocumentMove(definition: $optional, document: self::VALID, actor: 'alice', moment: new DateTimeImmutable()));
 		self::assertArrayNotHasKey(key: 'approvedUnder', array: $changes, message: 'Without an act nothing authorised it.');
 
 		$required = new DecisionDocumentDefinition(kind: 'notice', block: ['remedyRequired' => false, 'authorityRequired' => true]);
 		$this->refused(
-			call: fn () => $lifecycle->transition(definition: $required, document: self::VALID, to: 'approved', actor: 'alice'),
+			call: fn () => $lifecycle->transition(to: 'approved', move: new DecisionDocumentMove(definition: $required, document: self::VALID, actor: 'alice', moment: new DateTimeImmutable())),
 			rule: 'decision-authority-undeclared',
 			status: RefusedException::STATUS_REFUSED
 		);
@@ -524,20 +531,23 @@ class DecisionDocumentTest extends TestCase {
 		$approved = array_merge(self::VALID, ['currentStatus' => 'approved']);
 
 		$this->refused(
-			fn () => $lifecycle->transition(definition: $this->definition(), document: $approved, to: 'signed', actor: 'alice'),
+			fn () => $lifecycle->transition(to: 'signed', move: new DecisionDocumentMove(definition: $this->definition(), document: $approved, actor: 'alice', moment: new DateTimeImmutable())),
 			'decision-document-unsigned',
 			RefusedException::STATUS_UNPROCESSABLE
 		);
 
-		$changes = $lifecycle->transition(definition: $this->definition(), document: array_merge($approved, ['signature' => ['by' => 'alice']]), to: 'signed', actor: 'alice');
+		$changes = $lifecycle->transition(to: 'signed', move: new DecisionDocumentMove(definition: $this->definition(), document: array_merge($approved, ['signature' => ['by' => 'alice']]), actor: 'alice', moment: new DateTimeImmutable()));
 		self::assertSame('signed', $changes['currentStatus']);
 		self::assertSame('N-2026-000001', $changes['reference']);
 
 		$renumbered = $lifecycle->transition(
-			definition: $this->definition(),
-			document: array_merge($approved, ['signature' => ['by' => 'alice'], 'reference' => 'N-2026-000001']),
 			to: 'signed',
-			actor: 'alice',
+			move: new DecisionDocumentMove(
+				definition: $this->definition(),
+				document: array_merge($approved, ['signature' => ['by' => 'alice'], 'reference' => 'N-2026-000001']),
+				actor: 'alice',
+				moment: new DateTimeImmutable(),
+			),
 		);
 		self::assertArrayNotHasKey('reference', $renumbered);
 	}//end testSigningNumbersTheDocument()
@@ -550,21 +560,26 @@ class DecisionDocumentTest extends TestCase {
 	public function testUndeclaredTransitionIsRefused(): void {
 		$this->refused(
 			fn () => $this->lifecycle(container: $this->container())->transition(
-				definition: $this->definition(),
-				document: array_merge(self::VALID, ['currentStatus' => 'signed']),
 				to: 'draft',
-				actor: 'alice',
+				move: new DecisionDocumentMove(
+					definition: $this->definition(),
+					document: array_merge(self::VALID, ['currentStatus' => 'signed']),
+					actor: 'alice',
+					moment: new DateTimeImmutable(),
+				),
 			),
 			'decision-document-transition',
 			RefusedException::STATUS_REFUSED
 		);
 
 		$sent = $this->lifecycle(container: $this->container())->transition(
-			definition: $this->definition(),
-			document: array_merge(self::VALID, ['currentStatus' => 'signed']),
 			to: 'sent',
-			actor: 'alice',
-			moment: new DateTimeImmutable('2026-10-11T08:00:00+00:00'),
+			move: new DecisionDocumentMove(
+				definition: $this->definition(),
+				document: array_merge(self::VALID, ['currentStatus' => 'signed']),
+				actor: 'alice',
+				moment: new DateTimeImmutable('2026-10-11T08:00:00+00:00'),
+			),
 		);
 		self::assertSame(['currentStatus' => 'sent', 'sentAt' => '2026-10-11T08:00:00+00:00'], $sent);
 	}//end testUndeclaredTransitionIsRefused()
@@ -632,11 +647,13 @@ class DecisionDocumentTest extends TestCase {
 	 */
 	public function testSentDocumentIsArchived(): void {
 		$archived = $this->lifecycle(container: $this->container())->transition(
-			definition: $this->definition(),
-			document: array_merge(self::VALID, ['currentStatus' => 'sent']),
 			to: 'archived',
-			actor: 'alice',
-			moment: new DateTimeImmutable('2026-10-12T09:30:00+00:00'),
+			move: new DecisionDocumentMove(
+				definition: $this->definition(),
+				document: array_merge(self::VALID, ['currentStatus' => 'sent']),
+				actor: 'alice',
+				moment: new DateTimeImmutable('2026-10-12T09:30:00+00:00'),
+			),
 		);
 
 		self::assertSame(['currentStatus' => 'archived', 'archivedAt' => '2026-10-12T09:30:00+00:00'], $archived);

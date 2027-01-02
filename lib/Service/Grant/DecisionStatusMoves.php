@@ -28,6 +28,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 
 /**
@@ -95,11 +96,13 @@ class DecisionStatusMoves {
 	public function move(array $document, string $to, string $actor, DateTimeImmutable $now): array {
 		try {
 			return $this->lifecycle->transition(
-				definition: new DecisionDocumentDefinition(kind: self::KIND, block: self::DECISION_KIND),
-				document: $document,
 				to: $to,
-				actor: $actor,
-				moment: $now,
+				move: new DecisionDocumentMove(
+					definition: new DecisionDocumentDefinition(kind: self::KIND, block: self::DECISION_KIND),
+					document: $document,
+					actor: $actor,
+					moment: $now,
+				),
 			);
 		} catch (RefusedException $e) {
 			throw new OCSBadRequestException($e->getSentence());

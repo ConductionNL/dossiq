@@ -70,11 +70,8 @@ class CaseFileCollector implements CaseFileCollectorInterface {
 	 * ran), the file in the case folder is projected here, through the same
 	 * service.
 	 *
-	 * @param string               $caseId     The case uuid.
-	 * @param string               $fileName   The file name.
-	 * @param string               $content    The bytes.
-	 * @param array<string, mixed> $provenance Where it was found.
-	 * @param string               $mimeType   The MIME type the source gave, '' when none.
+	 * @param string        $caseId The case uuid.
+	 * @param CollectedFile $file   The file name, bytes, MIME type and where it was found.
 	 *
 	 * @return string The document record uuid, '' when the file could not be written or no record resulted.
 	 *
@@ -83,15 +80,15 @@ class CaseFileCollector implements CaseFileCollectorInterface {
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
 	 */
 	#[Override]
-	public function collect(string $caseId, string $fileName, string $content, array $provenance, string $mimeType = ''): string {
-		$collected = ['caseId' => $caseId, 'fileName' => $fileName, 'content' => $content, 'mimeType' => $mimeType];
+	public function collect(string $caseId, CollectedFile $file): string {
+		$collected = ['caseId' => $caseId, 'fileName' => $file->fileName, 'content' => $file->content, 'mimeType' => $file->mimeType];
 		$stored = $this->storedRecord(caseId: $caseId, file: $collected);
 		if ($stored === null) {
 			return '';
 		}
 
-		[$record, $file] = $stored;
-		$provenance = $this->withMailProvenance(provenance: $provenance, collected: $collected + ['file' => $file]);
+		[$record, $stored] = $stored;
+		$provenance = $this->withMailProvenance(provenance: $file->provenance, collected: $collected + ['file' => $stored]);
 
 		return $this->saveProvenance(record: array_replace($record, ['provenance' => $provenance]), caseId: $caseId);
 	}//end collect()

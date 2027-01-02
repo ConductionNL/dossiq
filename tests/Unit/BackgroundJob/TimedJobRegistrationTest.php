@@ -84,7 +84,9 @@ class TimedJobRegistrationTest extends TestCase {
 		$found = 0;
 		foreach (glob(__DIR__ . '/../../../lib/BackgroundJob/*.php') as $path) {
 			$source = file_get_contents($path);
-			if ($source === false || str_contains($source, 'extends TimedJob') === false) {
+			$isJob = $source !== false
+				&& (str_contains($source, 'extends TimedJob') === true || str_contains($source, 'extends ServiceAccountTimedJob') === true);
+			if ($isJob === false || str_contains($source, 'abstract class ') === true) {
 				continue;
 			}
 

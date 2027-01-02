@@ -117,11 +117,11 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 	/**
 	 * Record a write the applicant made on their case and tell the assignee.
 	 *
-	 * @param string             $caseId     The case the write landed on.
-	 * @param string             $act        `amendment`, `document`, `task-answer` or `answer`.
-	 * @param array<int, string> $fields     The field names the act touched.
-	 * @param string             $occurredAt The moment of the write, ISO 8601.
-	 * @param array<string, mixed> $mandate  The mandate the write ran under: `actingFor`, `actingForLabel`, or none.
+	 * @param string               $caseId The case the write landed on.
+	 * @param array<string, mixed> $write  The write: `act` (`amendment`, `document`, `task-answer` or `answer`),
+	 *                                     `fields` (the field names the act touched), `occurredAt` (the moment of
+	 *                                     the write, ISO 8601) and optionally `mandate` (the mandate the write ran
+	 *                                     under: `actingFor`, `actingForLabel`, or none).
 	 *
 	 * @return boolean True when the case is dossiq's and the act was recorded.
 	 *
@@ -129,8 +129,8 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	#[Override]
-	public function recordWrite(string $caseId, string $act, array $fields, string $occurredAt, array $mandate=[]): bool {
-		if ($this->isKnownAct(caseId: $caseId, act: $act) === false) {
+	public function recordWrite(string $caseId, array $write): bool {
+		if ($this->isKnownAct(caseId: $caseId, act: $write['act']) === false) {
 			return false;
 		}
 
@@ -139,8 +139,14 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 			return false;
 		}
 
-		$write = new ApplicantWrite(caseId: $caseId, act: $act, fields: $fields, occurredAt: $occurredAt, mandate: $mandate);
-		$this->announceWrite(write: $write, case: $case);
+		$applicantWrite = new ApplicantWrite(
+			caseId: $caseId,
+			act: $write['act'],
+			fields: $write['fields'],
+			occurredAt: $write['occurredAt'],
+			mandate: ($write['mandate'] ?? [])
+		);
+		$this->announceWrite(write: $applicantWrite, case: $case);
 
 		return true;
 	}//end recordWrite()

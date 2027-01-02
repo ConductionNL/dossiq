@@ -335,24 +335,28 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	/**
 	 * Create a partner organization-based case share.
 	 *
-	 * @param string $caseId The UUID of the case to share
-	 * @param string $partnerId The UUID of the partner organization
-	 * @param string $permissionLevel The permission level slug
-	 * @param string $createdBy User ID of the creator
-	 * @param string $message An optional note to the receiving organisation
-	 * @param array<string> $fieldExclusions Case fields the partner does not see, from FEDERATION_ALLOWED_FIELDS
+	 * @param array<string, mixed> $request The share: `caseId` (the UUID of the case to share), `partnerId` (the UUID of
+	 *                                      the partner organization), `permissionLevel` (the permission level slug),
+	 *                                      `createdBy` (user id of the creator), and optionally `message` (a note to
+	 *                                      the receiving organisation) and `fieldExclusions` (case fields the partner
+	 *                                      does not see, from FEDERATION_ALLOWED_FIELDS).
 	 *
 	 * @return array The created share data, or an error array
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	#[Override]
-	public function createPartnerShare(string $caseId, string $partnerId, string $permissionLevel, string $createdBy,
-		string $message='', array $fieldExclusions=[]): array {
-		$request = ['caseId' => $caseId, 'partnerId' => $partnerId, 'permissionLevel' => $permissionLevel, 'createdBy' => $createdBy,
-			'message' => $message, 'excluded' => $fieldExclusions];
+	public function createPartnerShare(array $request): array {
+		$share = [
+			'caseId'          => $request['caseId'],
+			'partnerId'       => $request['partnerId'],
+			'permissionLevel' => $request['permissionLevel'],
+			'createdBy'       => $request['createdBy'],
+			'message'         => ($request['message'] ?? ''),
+			'excluded'        => ($request['fieldExclusions'] ?? []),
+		];
 
-		return $this->sharePartnerWithKnownFields(store: $this->configuredStoreOrError(), request: $request);
+		return $this->sharePartnerWithKnownFields(store: $this->configuredStoreOrError(), request: $share);
 	}//end createPartnerShare()
 
 	/**

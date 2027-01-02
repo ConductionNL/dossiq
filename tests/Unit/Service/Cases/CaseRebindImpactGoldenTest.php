@@ -23,6 +23,7 @@ use OCA\Dossiq\Service\Cases\CaseAnswerReader;
 use OCA\Dossiq\Service\Cases\CaseRebindImpact;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
+use OCA\Dossiq\Service\Cases\RebindChoice;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 
@@ -103,11 +104,13 @@ class CaseRebindImpactGoldenTest extends TestCase {
 	 */
 	public function testTheWholeImpact(): void {
 		$impact = $this->impact()->compute(
-			self::case(),
-			'ct-dst',
-			'st-besluit',
-			[' datum ' => ' startdatum ', 'leeg' => ' '],
-			['Toelichting' => 'Omdat', 'besluit' => 'misschien']
+			case: self::case(),
+			choice: new RebindChoice(
+				caseTypeId: 'ct-dst',
+				statusId: 'st-besluit',
+				remap: [' datum ' => ' startdatum ', 'leeg' => ' '],
+				answers: ['Toelichting' => 'Omdat', 'besluit' => 'misschien'],
+			),
 		);
 
 		$this->assertSame(json_decode(self::EXPECTED, true), json_decode(json_encode($impact), true));
@@ -119,7 +122,7 @@ class CaseRebindImpactGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutALandingStatus(): void {
-		$impact = $this->impact()->compute(self::case(), 'ct-dst', '');
+		$impact = $this->impact()->compute(case: self::case(), choice: new RebindChoice(caseTypeId: 'ct-dst', statusId: ''));
 
 		$this->assertSame(['toelichting'], array_column($impact['required'], 'name'));
 		$this->assertSame([false], array_column($impact['required'], 'valid'));
@@ -135,7 +138,7 @@ class CaseRebindImpactGoldenTest extends TestCase {
 	 */
 	public function testARemapOfAnUnknownAnswerIsRefused(): void {
 		try {
-			$this->impact()->compute(self::case(), 'ct-dst', '', ['nergens' => 'vrij']);
+			$this->impact()->compute(case: self::case(), choice: new RebindChoice(caseTypeId: 'ct-dst', statusId: '', remap: ['nergens' => 'vrij']));
 			$this->fail('An unknown answer must be refused.');
 		} catch (RefusedException $e) {
 			$this->assertSame('rebind-remap-unknown-answer', $e->getRule());
@@ -150,7 +153,7 @@ class CaseRebindImpactGoldenTest extends TestCase {
 	 */
 	public function testARemapOntoAnUnknownFieldIsRefused(): void {
 		try {
-			$this->impact()->compute(self::case(), 'ct-dst', '', ['oud' => 'Nergens']);
+			$this->impact()->compute(case: self::case(), choice: new RebindChoice(caseTypeId: 'ct-dst', statusId: '', remap: ['oud' => 'Nergens']));
 			$this->fail('An unknown field must be refused.');
 		} catch (RefusedException $e) {
 			$this->assertSame('rebind-remap-unknown-field', $e->getRule());
@@ -165,7 +168,7 @@ class CaseRebindImpactGoldenTest extends TestCase {
 	 */
 	public function testARemapOntoATakenFieldNamesIt(): void {
 		try {
-			$this->impact()->compute(self::case(), 'ct-dst', '', ['oud' => 'naam']);
+			$this->impact()->compute(case: self::case(), choice: new RebindChoice(caseTypeId: 'ct-dst', statusId: '', remap: ['oud' => 'naam']));
 			$this->fail('A taken field must be refused.');
 		} catch (RefusedException $e) {
 			$this->assertSame('rebind-remap-field-taken', $e->getRule());
@@ -180,7 +183,7 @@ class CaseRebindImpactGoldenTest extends TestCase {
 	 */
 	public function testARemapThatDoesNotFitNamesBoth(): void {
 		try {
-			$this->impact()->compute(self::case(), 'ct-dst', '', ['oud' => 'soort']);
+			$this->impact()->compute(case: self::case(), choice: new RebindChoice(caseTypeId: 'ct-dst', statusId: '', remap: ['oud' => 'soort']));
 			$this->fail('A value that does not fit must be refused.');
 		} catch (RefusedException $e) {
 			$this->assertSame('The value of oud does not fit the field soort.', $e->getSentence());

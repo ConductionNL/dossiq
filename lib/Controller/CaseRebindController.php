@@ -165,11 +165,13 @@ class CaseRebindController extends Controller {
 		$target = trim((string)$this->request->getParam('target', ''));
 		if ($target !== '') {
 			$answer['preview'] = $this->rebind->preview(
-				caseId: $caseId,
-				targetCaseTypeId: $target,
-				targetStatusId: trim((string)$this->request->getParam('status', '')),
-				remap: $this->arrayParam(name: 'remap'),
-				properties: $this->arrayParam(name: 'properties'),
+				request: [
+					'caseId'           => $caseId,
+					'targetCaseTypeId' => $target,
+					'targetStatusId'   => trim((string)$this->request->getParam('status', '')),
+					'remap'            => $this->arrayParam(name: 'remap'),
+					'properties'       => $this->arrayParam(name: 'properties'),
+				]
 			);
 		}
 

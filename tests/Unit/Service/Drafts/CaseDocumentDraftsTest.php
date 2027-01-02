@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Drafts;
 
+use OCA\Dossiq\Service\CaseDocuments\GeneratedFile;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
@@ -105,12 +106,12 @@ class CaseDocumentDraftsTest extends TestCase {
 
 		$filer = $this->createMock(GeneratedDocumentFiler::class);
 		$filer->method('file')->willReturnCallback(
-			function (string $caseId, int $fileId, string $title, string $mime, array $metadata): array {
+			function (string $caseId, GeneratedFile $generated): array {
 				if ($this->filerThrows === true) {
 					throw new \RuntimeException('the case folder is locked');
 				}
 
-				$this->filed[] = ['caseId' => $caseId, 'fileId' => $fileId, 'title' => $title, 'metadata' => $metadata];
+				$this->filed[] = ['caseId' => $caseId, 'fileId' => $generated->fileId, 'title' => $generated->title, 'metadata' => $generated->metadata];
 				return ['id' => 'io-1'];
 			}
 		);

@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\CaseDocuments\CaseFileCollector;
+use OCA\Dossiq\Service\CaseDocuments\CollectedFile;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCopier;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCA\Dossiq\Service\CaseDocumentsService;
@@ -78,9 +79,11 @@ class DocumentCopierGoldenTest extends TestCase {
 		);
 		$collector = $this->createMock(CaseFileCollector::class);
 		$collector->method('collect')->willReturnCallback(
-			static function (string $caseId, string $fileName, string $content, array $provenance, string $mimeType = '') use (&$calls): string {
+			static function (string $caseId, CollectedFile $file) use (&$calls): string {
+				$provenance = $file->provenance;
+				$fileName = $file->fileName;
 				unset($provenance['at']);
-				$calls[] = ['collect', $caseId, $fileName, $content, $provenance, $mimeType];
+				$calls[] = ['collect', $caseId, $fileName, $file->content, $provenance, $file->mimeType];
 				if ($fileName === 'Kapot.pdf') {
 					throw new RuntimeException('disk full');
 				}

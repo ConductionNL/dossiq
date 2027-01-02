@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Task\OnboardingSteps;
+use OCA\Dossiq\Service\Task\OnboardingStepStart;
 use OCA\Dossiq\Service\TenantBillingService;
 use OCA\Dossiq\Service\TenantOnboardingService;
 use OCA\Dossiq\Service\TenantService;
@@ -65,9 +66,9 @@ class TenantOnboardingLegacyRowsTest extends TestCase {
 		parent::setUp();
 		$this->steps = $this->createMock(OnboardingSteps::class);
 		$this->steps->method('open')->willReturnCallback(
-			function (string $tenantId, string $step, string $status, ?string $actor, array $metadata = []): string {
-				$this->opened[] = [$step, $status, $metadata];
-				return 'task-' . $step;
+			function (OnboardingStepStart $start, ?string $actor): string {
+				$this->opened[] = [$start->step, $start->status, $start->metadata];
+				return 'task-' . $start->step;
 			}
 		);
 	}//end setUp()

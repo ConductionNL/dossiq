@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Kernel\Contracts;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCP\IUser;
+use OCA\Dossiq\Service\Cases\HandlerAct;
 
 /**
  * Contract of HandlerActsAsSystem.
@@ -41,11 +41,8 @@ interface HandlerActsAsSystemInterface {
 	/**
 	 * Check the caller and the step, then run the act as the system.
 	 *
-	 * @param string             $caseId    The case UUID.
-	 * @param IUser              $user      The caller.
-	 * @param string             $stepField The case field that says the act's step is reached.
-	 * @param array<int, string> $stepIn    The values of that field the act is allowed at.
-	 * @param callable           $operation The act.
+	 * @param HandlerAct $act       The case, the caller and the step the act is allowed at.
+	 * @param callable   $operation The act.
 	 *
 	 * @return mixed What the act returns.
 	 *
@@ -54,5 +51,5 @@ interface HandlerActsAsSystemInterface {
 	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
-	public function run(string $caseId, IUser $user, string $stepField, array $stepIn, callable $operation): mixed;
+	public function run(HandlerAct $act, callable $operation): mixed;
 }//end interface

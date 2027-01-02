@@ -118,11 +118,8 @@ class IncidentStore implements IncidentStoreInterface {
 	/**
 	 * Record one report on a case.
 	 *
-	 * @param string $caseId      The case it happened inside.
-	 * @param string $eventDate   When it happened, in ISO 8601.
-	 * @param string $description What happened.
-	 * @param string $reporter    Who reported it.
-	 * @param string $assignee    Who will work it, or an empty string.
+	 * @param string         $caseId The case it happened inside.
+	 * @param IncidentReport $report When it happened, what happened, who reported it and who works it.
 	 *
 	 * @return array<string, mixed> The stored incident.
 	 *
@@ -131,19 +128,13 @@ class IncidentStore implements IncidentStoreInterface {
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-holds-several-dated-incidents-req-cm-53
 	 */
 	#[Override]
-	public function record(
-		string $caseId,
-		string $eventDate,
-		string $description,
-		string $reporter = '',
-		string $assignee = '',
-	): array {
+	public function record(string $caseId, IncidentReport $report): array {
 		$report = [
 			'case' => trim($caseId),
-			'description' => trim($description),
-			'happened' => (new StoredInstant())->parse(value: $eventDate),
-			'reporter' => $reporter,
-			'assignee' => $assignee,
+			'description' => trim($report->description),
+			'happened' => (new StoredInstant())->parse(value: $report->eventDate),
+			'reporter' => $report->reporter,
+			'assignee' => $report->assignee,
 		];
 
 		return $this->recordComplete(report: $report);

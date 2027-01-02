@@ -160,24 +160,22 @@ class OnboardingSteps {
 	/**
 	 * Put one step on the engine, through its trusted import path.
 	 *
-	 * @param string               $tenantId The Organisation's uuid.
-	 * @param string               $step     The step.
-	 * @param string               $status   The onboarding status it starts in.
-	 * @param string|null          $actor    Who creates it.
-	 * @param array<string, mixed> $metadata Anything the step carries along.
+	 * @param OnboardingStepStart $start The Organisation's uuid, the step, the status it starts in and anything it carries.
+	 * @param string|null         $actor Who creates it.
 	 *
 	 * @return string The engine task's uuid, or '' when it was not written.
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md
 	 */
-	public function open(string $tenantId, string $step, string $status, ?string $actor, array $metadata = []): string {
-		if (array_key_exists($status, self::STATE_FOR_STATUS) === false || $this->engineAvailable() === false) {
+	public function open(OnboardingStepStart $start, ?string $actor): string {
+		if (array_key_exists($start->status, self::STATE_FOR_STATUS) === false || $this->engineAvailable() === false) {
 			return '';
 		}
 
-		$task = ['key' => $step, 'title' => $step, 'organisation' => $tenantId];
+		$task = ['key' => $start->step, 'title' => $start->step, 'organisation' => $start->tenantId];
+		$optional = ['status' => $start->status, 'metadata' => $start->metadata];
 
-		return $this->imported(payload: $this->payloadFor(task: $task, optional: ['status' => $status, 'metadata' => $metadata]), actor: $actor);
+		return $this->imported(payload: $this->payloadFor(task: $task, optional: $optional), actor: $actor);
 	}//end open()
 
 	/**

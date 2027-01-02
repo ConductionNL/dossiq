@@ -159,7 +159,7 @@ class PortalWooAnswerTest extends TestCase {
 	 */
 	public function testTheAnswerLandsOnTheOpenRequest(): void {
 		$this->acts->expects($this->once())->method('recordWrite')
-			->with('case-87', 'answer', ['applicantAnswer'], $this->callback('is_string'))
+			->with('case-87', $this->callback(static fn (array $write): bool => $write['act'] === 'answer' && $write['fields'] === ['applicantAnswer'] && is_string($write['occurredAt'])))
 			->willReturn(true);
 
 		$response = $this->controller(['requestId' => 'req-1', 'antwoord' => 'Het gaat om de speeltuinen in Oosthaven, 2023 tot nu'])->answer();
@@ -191,7 +191,7 @@ class PortalWooAnswerTest extends TestCase {
 		$tmp = tempnam(sys_get_temp_dir(), 'wds');
 		file_put_contents($tmp, 'kaart bytes');
 		$this->acts->expects($this->once())->method('recordWrite')
-			->with('case-87', 'answer', ['applicantAnswer', 'documents'], $this->callback('is_string'))
+			->with('case-87', $this->callback(static fn (array $write): bool => $write['act'] === 'answer' && $write['fields'] === ['applicantAnswer', 'documents'] && is_string($write['occurredAt'])))
 			->willReturn(true);
 
 		$response = $this->controller(

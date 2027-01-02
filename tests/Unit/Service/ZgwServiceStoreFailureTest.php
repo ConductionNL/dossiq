@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
+use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
@@ -290,9 +291,9 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 
 		$this->assertSame(404, $absent->resources()->show(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
 		$this->assertSame(503, $down->resources()->show(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
-		$absentAnswer = $absent->resources()->update(new ResourceRoute(request: $request, api: 'zaken', resource: 'zaken', uuid: 'z-1'), false, null, null, true);
+		$absentAnswer = $absent->resources()->update(new ResourceRoute(request: $request, api: 'zaken', resource: 'zaken', uuid: 'z-1'), new RuleFlags(action: 'update', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true));
 		$this->assertSame(expected: 404, actual: $absentAnswer->getStatus());
-		$downAnswer = $down->resources()->update(new ResourceRoute(request: $request, api: 'zaken', resource: 'zaken', uuid: 'z-1'), false, null, null, true);
+		$downAnswer = $down->resources()->update(new ResourceRoute(request: $request, api: 'zaken', resource: 'zaken', uuid: 'z-1'), new RuleFlags(action: 'update', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true));
 		$this->assertSame(expected: 503, actual: $downAnswer->getStatus());
 	}//end testAShowAndAnUpdateSortTheirReadTheSameWay()
 }//end class

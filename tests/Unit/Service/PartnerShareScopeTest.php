@@ -195,12 +195,12 @@ class PartnerShareScopeTest extends TestCase {
 	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-the-recorded-scope-travels-with-the-share-req-cst-02
 	 */
 	public function testNoShareIsWrittenWithoutAConsent(): void {
-		$answer = $this->sharing()->createPartnerShare(
-			caseId: 'case-1',
-			partnerId: 'zorgpartner-bv',
-			permissionLevel: 'read',
-			createdBy: 'jan',
-		);
+		$answer = $this->sharing()->createPartnerShare(request: [
+			'caseId' => 'case-1',
+			'partnerId' => 'zorgpartner-bv',
+			'permissionLevel' => 'read',
+			'createdBy' => 'jan',
+		]);
 
 		self::assertArrayHasKey('error', $answer, 'A share with no scope is the defect, so it is not written.');
 		self::assertSame(CaseTransferConsentGate::NO_CONSENT, $answer['rule']);
@@ -229,12 +229,12 @@ class PartnerShareScopeTest extends TestCase {
 			],
 		);
 
-		$share = $this->sharing()->createPartnerShare(
-			caseId: 'case-1',
-			partnerId: 'zorgpartner-bv',
-			permissionLevel: 'read',
-			createdBy: 'jan',
-		);
+		$share = $this->sharing()->createPartnerShare(request: [
+			'caseId' => 'case-1',
+			'partnerId' => 'zorgpartner-bv',
+			'permissionLevel' => 'read',
+			'createdBy' => 'jan',
+		]);
 
 		self::assertArrayNotHasKey('error', $share);
 		self::assertCount(1, $this->shares->shares);
@@ -279,14 +279,14 @@ class PartnerShareScopeTest extends TestCase {
 	public function testTheShareCarriesTheMessageAndTheFieldsLeftOut(): void {
 		$this->seedConsent();
 
-		$share = $this->sharing()->createPartnerShare(
-			caseId: 'case-1',
-			partnerId: 'zorgpartner-bv',
-			permissionLevel: 'bekijken_bijdragen',
-			createdBy: 'jan',
-			message: '  Graag jullie advies.  ',
-			fieldExclusions: ['description', 'priority', 'description'],
-		);
+		$share = $this->sharing()->createPartnerShare(request: [
+			'caseId' => 'case-1',
+			'partnerId' => 'zorgpartner-bv',
+			'permissionLevel' => 'bekijken_bijdragen',
+			'createdBy' => 'jan',
+			'message' => '  Graag jullie advies.  ',
+			'fieldExclusions' => ['description', 'priority', 'description'],
+		]);
 
 		self::assertArrayNotHasKey('error', $share);
 		$written = $this->shares->shares[0];
@@ -307,13 +307,13 @@ class PartnerShareScopeTest extends TestCase {
 	public function testAShareWithoutMessageOrExclusionsCarriesNeither(): void {
 		$this->seedConsent();
 
-		$this->sharing()->createPartnerShare(
-			caseId: 'case-1',
-			partnerId: 'zorgpartner-bv',
-			permissionLevel: 'bekijken',
-			createdBy: 'jan',
-			message: '   ',
-		);
+		$this->sharing()->createPartnerShare(request: [
+			'caseId' => 'case-1',
+			'partnerId' => 'zorgpartner-bv',
+			'permissionLevel' => 'bekijken',
+			'createdBy' => 'jan',
+			'message' => '   ',
+		]);
 
 		self::assertArrayNotHasKey('message', $this->shares->shares[0]);
 		self::assertArrayNotHasKey('fieldExclusions', $this->shares->shares[0]);
@@ -327,13 +327,13 @@ class PartnerShareScopeTest extends TestCase {
 	public function testAnUnknownFieldIsRefusedNotDropped(): void {
 		$this->seedConsent();
 
-		$answer = $this->sharing()->createPartnerShare(
-			caseId: 'case-1',
-			partnerId: 'zorgpartner-bv',
-			permissionLevel: 'bekijken',
-			createdBy: 'jan',
-			fieldExclusions: ['description', 'bsn'],
-		);
+		$answer = $this->sharing()->createPartnerShare(request: [
+			'caseId' => 'case-1',
+			'partnerId' => 'zorgpartner-bv',
+			'permissionLevel' => 'bekijken',
+			'createdBy' => 'jan',
+			'fieldExclusions' => ['description', 'bsn'],
+		]);
 
 		self::assertSame('Unknown case field: bsn', $answer['error']);
 		self::assertSame([], $this->shares->shares, 'Nothing reached the register.');
@@ -365,12 +365,12 @@ class PartnerShareScopeTest extends TestCase {
 			],
 		);
 
-		$this->sharing()->createPartnerShare(
-			caseId: 'case-1',
-			partnerId: 'zorgpartner-bv',
-			permissionLevel: 'read',
-			createdBy: 'jan',
-		);
+		$this->sharing()->createPartnerShare(request: [
+			'caseId' => 'case-1',
+			'partnerId' => 'zorgpartner-bv',
+			'permissionLevel' => 'read',
+			'createdBy' => 'jan',
+		]);
 
 		self::assertCount(1, $this->shares->shares);
 		self::assertArrayNotHasKey('token', $this->shares->shares[0]);
@@ -394,12 +394,12 @@ class PartnerShareScopeTest extends TestCase {
 		$this->seedConsent();
 		$this->unset = [$key];
 
-		$answer = $this->sharing()->createPartnerShare(
-			caseId: 'case-1',
-			partnerId: 'zorgpartner-bv',
-			permissionLevel: 'read',
-			createdBy: 'jan',
-		);
+		$answer = $this->sharing()->createPartnerShare(request: [
+			'caseId' => 'case-1',
+			'partnerId' => 'zorgpartner-bv',
+			'permissionLevel' => 'read',
+			'createdBy' => 'jan',
+		]);
 
 		self::assertSame(['error' => 'Service unavailable'], $answer);
 		self::assertSame([], $this->shares->shares, 'Nothing reached the register.');
@@ -438,12 +438,12 @@ class PartnerShareScopeTest extends TestCase {
 			],
 		);
 
-		$answer = $this->sharing()->createPartnerShare(
-			caseId: 'case-1',
-			partnerId: 'zorgpartner-bv',
-			permissionLevel: 'read',
-			createdBy: 'jan',
-		);
+		$answer = $this->sharing()->createPartnerShare(request: [
+			'caseId' => 'case-1',
+			'partnerId' => 'zorgpartner-bv',
+			'permissionLevel' => 'read',
+			'createdBy' => 'jan',
+		]);
 
 		self::assertArrayHasKey('error', $answer);
 		self::assertSame([], $this->shares->shares);

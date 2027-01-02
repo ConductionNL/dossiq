@@ -231,7 +231,7 @@ class CaseSharingControllerContractTest extends TestCase {
 		$this->caseSharingService->method('canUserAccessCase')->willReturn(true);
 		$this->caseSharingService->expects($this->once())
 			->method('createPartnerShare')
-			->with('case-1', 'partner-9', 'bewerken', 'alice')
+			->with(['caseId' => 'case-1', 'partnerId' => 'partner-9', 'permissionLevel' => 'bewerken', 'createdBy' => 'alice', 'message' => '', 'fieldExclusions' => []])
 			->willReturn(['error' => 'OpenRegister unavailable']);
 
 		$response = $this->controller->createShare();

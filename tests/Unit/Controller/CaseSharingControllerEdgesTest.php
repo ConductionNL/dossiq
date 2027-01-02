@@ -126,14 +126,7 @@ class CaseSharingControllerEdgesTest extends TestCase {
 		$this->signedInWithAccess();
 		$this->params = ['caseId' => 'case-1', 'shareType' => 'partner', 'partnerId' => 'p-1', 'fieldExclusions' => 'bsn'];
 		$this->sharing->expects($this->once())->method('createPartnerShare')
-			->with(
-				caseId: 'case-1',
-				partnerId: 'p-1',
-				permissionLevel: 'bekijken',
-				createdBy: 'alice',
-				message: '',
-				fieldExclusions: [],
-			)
+			->with(['caseId' => 'case-1', 'partnerId' => 'p-1', 'permissionLevel' => 'bekijken', 'createdBy' => 'alice', 'message' => '', 'fieldExclusions' => []])
 			->willReturn(['error' => 'No consent for this receiver', 'rule' => 'consent-receiver']);
 
 		$response = $this->controller->createShare();
