@@ -47,6 +47,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseFileCollectorInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentRecordStoreInterface;
 use OCA\Dossiq\Kernel\Contracts\ReviewWritesInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureGatherAddInterface;
+use OCA\Dossiq\Service\CaseDocuments\CollectedFile;
 use OCA\Dossiq\Service\Documents\CallerReadable;
 use OCP\IL10N;
 use OCP\IUser;
@@ -374,10 +375,12 @@ class DisclosureGatherAdd implements DisclosureGatherAddInterface {
 	private function collect(DisclosurePickRun $run, DisclosurePickedFile $file): string {
 		return $this->collector->collect(
 			caseId: $run->caseId,
-			fileName: $file->fileName,
-			content: $file->content,
-			provenance: $run->provenance,
-			mimeType: $file->mimeType
+			file: new CollectedFile(
+				fileName: $file->fileName,
+				content: $file->content,
+				provenance: $run->provenance,
+				mimeType: $file->mimeType
+			),
 		);
 	}//end collect()
 

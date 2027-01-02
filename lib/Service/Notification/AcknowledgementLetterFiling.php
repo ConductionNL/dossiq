@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Notification;
 
 use OCA\Dossiq\Kernel\Contracts\CaseFileCollectorInterface;
+use OCA\Dossiq\Service\CaseDocuments\CollectedFile;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -73,15 +74,17 @@ final class AcknowledgementLetterFiling {
 		try {
 			return $this->collector->collect(
 				caseId: $caseId,
-				fileName: $this->fileName(subject: $subject),
-				content: $this->content(subject: $subject, body: $body),
-				provenance: [
-					'kind' => 'sent-notice',
-					'template' => (string)($payload['template'] ?? ''),
-					'channel' => (string)($met['channel'] ?? ''),
-					'at' => (string)($met['sentAt'] ?? ''),
-				],
-				mimeType: 'text/plain',
+				file: new CollectedFile(
+					fileName: $this->fileName(subject: $subject),
+					content: $this->content(subject: $subject, body: $body),
+					provenance: [
+						'kind' => 'sent-notice',
+						'template' => (string)($payload['template'] ?? ''),
+						'channel' => (string)($met['channel'] ?? ''),
+						'at' => (string)($met['sentAt'] ?? ''),
+					],
+					mimeType: 'text/plain',
+				),
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(

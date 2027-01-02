@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
+use OCA\Dossiq\Service\CaseDocuments\CollectedFile;
+
 /**
  * Contract of CaseFileCollector.
  *
@@ -43,11 +45,8 @@ interface CaseFileCollectorInterface {
 	 * ran), the file in the case folder is projected here, through the same
 	 * service.
 	 *
-	 * @param string               $caseId     The case uuid.
-	 * @param string               $fileName   The file name.
-	 * @param string               $content    The bytes.
-	 * @param array<string, mixed> $provenance Where it was found.
-	 * @param string               $mimeType   The MIME type the source gave, '' when none.
+	 * @param string        $caseId The case uuid.
+	 * @param CollectedFile $file   The file name, bytes, MIME type and where it was found.
 	 *
 	 * @return string The document record uuid, '' when the file could not be written or no record resulted.
 	 *
@@ -55,5 +54,5 @@ interface CaseFileCollectorInterface {
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-collected-mail-keeps-its-header-fields-req-wrr-003
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
 	 */
-	public function collect(string $caseId, string $fileName, string $content, array $provenance, string $mimeType = ''): string;
+	public function collect(string $caseId, CollectedFile $file): string;
 }//end interface

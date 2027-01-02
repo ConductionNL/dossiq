@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\CaseDocuments\CaseFileCollector;
+use OCA\Dossiq\Service\CaseDocuments\CollectedFile;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCopier;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCA\Dossiq\Service\CaseDocumentsService;
@@ -85,8 +86,8 @@ class DocumentCopierTest extends TestCase {
 
 		$collector = $this->createMock(CaseFileCollector::class);
 		$collector->method('collect')->willReturnCallback(
-			callback: function (string $caseId, string $fileName, string $content, array $provenance, string $mimeType = ''): string {
-				$this->collected[] = ['caseId' => $caseId, 'fileName' => $fileName, 'content' => $content, 'provenance' => $provenance];
+			callback: function (string $caseId, CollectedFile $file): string {
+				$this->collected[] = ['caseId' => $caseId, 'fileName' => $file->fileName, 'content' => $file->content, 'provenance' => $file->provenance];
 				return 'copy-'.count($this->collected);
 			}
 		);
