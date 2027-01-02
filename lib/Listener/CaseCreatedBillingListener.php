@@ -83,26 +83,46 @@ class CaseCreatedBillingListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatedEvent) === false) {
-			return;
+		$payload  = $this->createdPayload(event: $event);
+		$tenantId = '';
+		if ($payload !== null && $this->isCase(payload: $payload) === true) {
+			$tenantId = $this->tenantOf(payload: $payload);
 		}
 
-		$payload = (new EventObjectPayload())->payloadOf(event: $event);
-		if ($payload === null || $this->slugResolver->resolveFromPayload(payload: $payload) !== 'case') {
-			return;
+		if ($tenantId !== '') {
+			$this->afterCommit->run(fn () => $this->emit(tenantId: $tenantId));
 		}
-
-		$tenantId = $this->tenantOf(payload: $payload);
-		if ($tenantId === '') {
-			return;
-		}
-
-		$this->afterCommit->run(
-			function () use ($tenantId): void {
-				$this->emit(tenantId: $tenantId);
-			}
-		);
 	}//end handle()
+
+	/**
+	 * The payload of a created object, or null for any other event.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/tenant-billing/spec.md#requirement-billing-event-emission-on-case-lifecycle-req-007-a
+	 */
+	private function createdPayload(Event $event): ?array {
+		if (($event instanceof ObjectCreatedEvent) === false) {
+			return null;
+		}
+
+		return (new EventObjectPayload())->payloadOf(event: $event);
+	}//end createdPayload()
+
+	/**
+	 * Whether the created object is a case.
+	 *
+	 * @param array<string, mixed> $payload The created object.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/tenant-billing/spec.md#requirement-billing-event-emission-on-case-lifecycle-req-007-a
+	 */
+	private function isCase(array $payload): bool {
+		return $this->slugResolver->resolveFromPayload(payload: $payload) === 'case';
+	}//end isCase()
 
 	/**
 	 * The organisation a case belongs to, which is its tenant.
