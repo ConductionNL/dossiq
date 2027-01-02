@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Email\CaseNumberRecognizer;
+use OCA\Dossiq\Service\Email\CaseSearchScope;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IUser;
@@ -216,10 +217,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 
 		$cases = $this->recognizer()->resolveCases(
 			candidates: ['2026-000142'],
-			objectService: $service,
-			register: '1',
-			schema: '2',
-			owner: $this->owner
+			scope: new CaseSearchScope(objectService: $service, register: '1', schema: '2', owner: $this->owner)
 		);
 
 		$this->assertSame(
@@ -237,10 +235,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 
 		$cases = $this->recognizer()->resolveCases(
 			candidates: ['2026-000142'],
-			objectService: $service,
-			register: '3',
-			schema: '5',
-			owner: $this->owner
+			scope: new CaseSearchScope(objectService: $service, register: '3', schema: '5', owner: $this->owner)
 		);
 
 		$this->assertSame(
@@ -255,10 +250,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 
 		$cases = $this->recognizer()->resolveCases(
 			candidates: ['2026-000142', '2026-000142'],
-			objectService: $service,
-			register: '3',
-			schema: '5',
-			owner: $this->owner
+			scope: new CaseSearchScope(objectService: $service, register: '3', schema: '5', owner: $this->owner)
 		);
 
 		$this->assertCount(1, $cases);
@@ -279,7 +271,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 
 		$this->assertSame(
 			[],
-			$this->recognizer()->resolveCases(candidates: ['2026-000142'], objectService: $service, register: '3', schema: '5', owner: $this->owner)
+			$this->recognizer()->resolveCases(candidates: ['2026-000142'], scope: new CaseSearchScope(objectService: $service, register: '3', schema: '5', owner: $this->owner))
 		);
 	}//end testAnAmbiguousNumberLinksNothingAndIsLogged()
 
@@ -289,7 +281,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 
 		$this->assertSame(
 			[],
-			$this->recognizer()->resolveCases(candidates: ['2026-000142'], objectService: $service, register: '3', schema: '5', owner: $this->owner)
+			$this->recognizer()->resolveCases(candidates: ['2026-000142'], scope: new CaseSearchScope(objectService: $service, register: '3', schema: '5', owner: $this->owner))
 		);
 	}//end testACaseTheOwnerCannotReadIsNotLinked()
 
@@ -299,7 +291,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 
 		$this->assertSame(
 			[],
-			$this->recognizer()->resolveCases(candidates: ['2026-000142'], objectService: $service, register: '3', schema: '5', owner: $this->owner)
+			$this->recognizer()->resolveCases(candidates: ['2026-000142'], scope: new CaseSearchScope(objectService: $service, register: '3', schema: '5', owner: $this->owner))
 		);
 	}//end testARowWithoutAnIdIsNotLinkedAndAccessIsNotAsked()
 
@@ -315,7 +307,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 
 		$this->assertSame(
 			[],
-			$this->recognizer()->resolveCases(candidates: ['2026-000142'], objectService: $service, register: 'zaken', schema: 'zaak', owner: $this->owner)
+			$this->recognizer()->resolveCases(candidates: ['2026-000142'], scope: new CaseSearchScope(objectService: $service, register: 'zaken', schema: 'zaak', owner: $this->owner))
 		);
 		$this->assertSame(['zaken', 'zaak'], $service->queries[0]['slugs']);
 	}//end testACaseWithoutNumericIdsIsNotLinkedToIdZero()
@@ -329,7 +321,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 
 		$this->assertSame(
 			[],
-			$this->recognizer()->resolveCases(candidates: ['2026-000142'], objectService: $service, register: '3', schema: '5', owner: $this->owner)
+			$this->recognizer()->resolveCases(candidates: ['2026-000142'], scope: new CaseSearchScope(objectService: $service, register: '3', schema: '5', owner: $this->owner))
 		);
 	}//end testASearchFailureIsLoggedAndLinksNothing()
 
@@ -393,20 +385,14 @@ final class CaseNumberRecognizerTest extends TestCase {
 
 		$cases = $this->recognizer()->resolveCases(
 			candidates: ['2026-0042'],
-			objectService: $store,
-			register: 'dossiq',
-			schema: 'case',
-			owner: $this->owner
+			scope: new CaseSearchScope(objectService: $store, register: 'dossiq', schema: 'case', owner: $this->owner)
 		);
 		$this->assertSame([['uuid' => 'uuid-2026-0042', 'identifier' => '2026-0042', 'registerId' => 5, 'schemaId' => 7]], $cases);
 
 		$service = $this->objectService([]);
 		$this->recognizer()->resolveCases(
 			candidates: ['2026-0042'],
-			objectService: $service,
-			register: 'dossiq',
-			schema: 'case',
-			owner: $this->owner
+			scope: new CaseSearchScope(objectService: $service, register: 'dossiq', schema: 'case', owner: $this->owner)
 		);
 		$this->assertSame(
 			[
@@ -433,16 +419,13 @@ final class CaseNumberRecognizerTest extends TestCase {
 		$nearMiss = $this->objectService([['identifier' => '2026-0042-1', '@self' => ['id' => 'near']]]);
 		$this->assertSame(
 			[],
-			$this->recognizer()->resolveCases(candidates: ['2026-0042'], objectService: $nearMiss, register: 'dossiq', schema: 'case', owner: $this->owner)
+			$this->recognizer()->resolveCases(candidates: ['2026-0042'], scope: new CaseSearchScope(objectService: $nearMiss, register: 'dossiq', schema: 'case', owner: $this->owner))
 		);
 		$this->assertSame(
 			[],
 			$this->recognizer()->resolveCases(
 				candidates: ['2026-9999'],
-				objectService: new InMemoryRegister(),
-				register: 'dossiq',
-				schema: 'case',
-				owner: $this->owner
+				scope: new CaseSearchScope(objectService: new InMemoryRegister(), register: 'dossiq', schema: 'case', owner: $this->owner)
 			)
 		);
 	}//end testANearMissOrUnknownNumberLinksNothingSilently()
