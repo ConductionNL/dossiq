@@ -378,8 +378,8 @@ class AdviceTaskStore {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function move(string $slug, array $row): string {
-		$rowId = trim((string)($row['id'] ?? ($row['uuid'] ?? '')));
-		if (isset(self::MOVED_STATES[$slug]) === false || $rowId === '') {
+		$rowId = $this->rowIdOf(row: $row);
+		if ($this->isMovable(slug: $slug, rowId: $rowId) === false) {
 			return 'skipped';
 		}
 
@@ -398,6 +398,29 @@ class AdviceTaskStore {
 
 		return 'moved';
 	}//end move()
+
+	/**
+	 * The id of a stored row: its `id`, else its `uuid`.
+	 *
+	 * @param array<string, mixed> $row The stored row.
+	 *
+	 * @return string The trimmed id; '' when the row has none.
+	 */
+	private function rowIdOf(array $row): string {
+		return trim((string)($row['id'] ?? ($row['uuid'] ?? '')));
+	}//end rowIdOf()
+
+	/**
+	 * Whether a row of this schema with this id can move into a task.
+	 *
+	 * @param string $slug  The schema slug the row came from.
+	 * @param string $rowId The row id.
+	 *
+	 * @return boolean True for a known slug and a non-empty id.
+	 */
+	private function isMovable(string $slug, string $rowId): bool {
+		return (isset(self::MOVED_STATES[$slug]) === true && $rowId !== '');
+	}//end isMovable()
 
 	/**
 	 * The task a row moves into, in the state its row is in.
