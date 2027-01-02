@@ -736,12 +736,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function citizenContribution(string $group=self::CITIZEN_GROUP, array $labels=PortalPages::CITIZEN_PAGE_LABELS): array {
-		$manifest = new CitizenManifest(
-			caseTypes: $this->filingCaseTypes(),
-			caseListIntro: ($this->settings?->getConfigValue(key: 'portal_intro_text') ?? ''),
-			startCaseTypes: ($this->caseTypes?->startable() ?? []),
-			jointFilings: ($this->caseTypes?->jointFilings() ?? []),
-		);
+		$manifest    = $this->citizenManifest();
 		$collections = $this->pages->words->collectionsSpoken(collections: $manifest->collections());
 		$actions = $this->pages->words->actionsSpoken(actions: $manifest->actions());
 
@@ -756,12 +751,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			// that stay as they were (site-resident-portal-design D4). The
 			// case screen is a block of the case page here, so there is no
 			// second pass that adds it.
-			'pages' => $this->pages->forResident(
-				collections: $collections,
-				actions: $actions,
-				group: $group,
-				labels: $labels
-			),
+			'pages' => $this->pages->forResident(collections: $collections, actions: $actions, group: $group, labels: $labels),
 			// A declared rule key, not a change rule: dossiq writes the
 			// message itself (DisclosureDecisionNotice), so portaliq sends its
 			// e-mail. A change rule would add a generic "is bijgewerkt"
@@ -777,6 +767,20 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			'reportThreadFacts' => 'reportThreadFacts',
 		];
 	}//end citizenContribution()
+
+	/**
+	 * The citizen manifest for this instance: its filing and startable case types, joint filings and list intro.
+	 *
+	 * @return CitizenManifest The manifest the citizen contribution is built from.
+	 */
+	private function citizenManifest(): CitizenManifest {
+		return new CitizenManifest(
+			caseTypes: $this->filingCaseTypes(),
+			caseListIntro: ($this->settings?->getConfigValue(key: 'portal_intro_text') ?? ''),
+			startCaseTypes: ($this->caseTypes?->startable() ?? []),
+			jointFilings: ($this->caseTypes?->jointFilings() ?? []),
+		);
+	}//end citizenManifest()
 
 	/**
 	 * The case type each filing action opens (decision 179, Q8).
