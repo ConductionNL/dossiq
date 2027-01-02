@@ -228,7 +228,7 @@ class ObjectionTermDatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function testADecisionAnnouncedOnTheSecondOfAprilEndsItsTermOnTheFourteenthOfMay(): void {
 		$term = (new ObjectionTermDates())->computeTermijn(bekendmaking: '2026-04-02');

@@ -22,6 +22,8 @@ The system SHALL declare six OpenRegister schemas — `TermijnDefinitie`, `Termi
 
 #### Scenario: Relations between schemas are declared
 
+@e2e exclude covered in part by tests/Unit/Settings/TermijnbewakingSchemasDeclaredTest.php::testTheSchemasReferenceEachOtherFromTheDefinitionDownToThePayout (phpunit): in the merged register the term instance names its definition, and the events, the notice of default, the calculation and the payout each name the record they hang from, under the English schema names; whether a link is one-to-one or one-to-many is not declared in the schema and is not asserted
+
 - **GIVEN** the schemas are registered
 - **WHEN** the relations are inspected
 - **THEN** `TermijnInstance` SHALL relate to one `TermijnDefinitie`, to many `TermijnGebeurtenis`, and to many `Ingebrekestelling`
@@ -33,12 +35,15 @@ The system SHALL seed three `TermijnDefinitie` rows — Omgevingsvergunning-regu
 
 #### Scenario: Seed definitions load via repair step
 
+@e2e exclude covered in part by tests/Unit/Settings/TermijnbewakingSchemasDeclaredTest.php::testTheSeededDefinitionsCarryTheirDurationsAndTheWooRegime and tests/Unit/Service/DeadlineMonitoringSeedDataServiceTest.php::testSeedCreatesEveryShippedDefinition (phpunit): the seed creates every shipped definition with its duration and the Woo request carries its own penalty regime (tariff 1500, ceiling 50000 cents); the repair step running and the rows being readable over the REST API are not driven here
+
 - **GIVEN** the dossiq app is enabled and the register repair step runs
 - **WHEN** the seed import completes
 - **THEN** the three `TermijnDefinitie` rows SHALL be queryable via the OpenRegister REST API
 - **AND** the Woo-verzoek definition SHALL carry `afwijkendDwangsomRegime` describing the €15/day, max €500 regime
 
 #### Scenario: Integration test verifies materialised fields
+@e2e exclude covered by tests/Unit/Settings/TermijnbewakingSchemasDeclaredTest.php::testTheSixSchemasDeclareTheirRequiredProperties and ::testTheThreeDocumentedDefinitionsAreSeededWithTheirDurations (phpunit): the register's six schemas each declare their required properties, and the seed carries the three documented definitions (regular building permit 56 days, Wmo notification 42, Woo request 28). The test reads the shipped register and seed files, not an imported OpenRegister, which no sandbox test here drives. Seen failing with the Woo duration changed to 29.
 
 - **GIVEN** the schemas and seed data are imported
 - **WHEN** the integration test queries each schema and the seed rows

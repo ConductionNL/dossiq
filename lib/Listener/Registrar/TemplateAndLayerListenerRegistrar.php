@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 /**
  * Registers the email template version and map layer host listeners.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class TemplateAndLayerListenerRegistrar {
 
@@ -49,7 +49,7 @@ class TemplateAndLayerListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function registerEmailTemplateVersion(IRegistrationContext $context): void {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $templateEvent) {

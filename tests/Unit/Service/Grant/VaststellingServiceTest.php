@@ -117,7 +117,7 @@ class VaststellingFakeObjectService {
  */
 #[CoversClass(\OCA\Dossiq\Service\Grant\VaststellingService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\TerugvorderingService::class)]
-#[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\ConfiguredSchemaLookup::class)]
 class VaststellingServiceTest extends TestCase {
 
 	private VaststellingService $service;

@@ -94,6 +94,13 @@ class EmployeeComplaintAlertTest extends TestCase {
 	private string $failFor = '';
 
 	/**
+	 * What the search by received day answers, when it differs from the search by start date.
+	 *
+	 * @var list<array<string, mixed>>|null
+	 */
+	private ?array $receivedCases = null;
+
+	/**
 	 * The warnings logged.
 	 *
 	 * @var list<string>
@@ -252,6 +259,9 @@ class EmployeeComplaintAlertTest extends TestCase {
 	 */
 	public function answer(array $query): array {
 		$this->query = $query;
+		if (isset($query['receivedAt']) === true && $this->receivedCases !== null) {
+			return $this->receivedCases;
+		}
 
 		return $this->cases;
 	}//end answer()
@@ -284,6 +294,23 @@ class EmployeeComplaintAlertTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $this->alert()->run(secret: self::SECRET, today: '2026-08-31'));
 		$this->assertSame(expected: 4, actual: $this->sent[0][2]['count']);
 	}//end testTheAudienceHearsOnceByPseudonymUntilTheCountRises()
+
+	/**
+	 * A complaint without a start date counts on the day it was received, and is not counted twice.
+	 *
+	 * @return void
+	 */
+	public function testAComplaintWithoutAStartDateCountsOnItsReceivedDay(): void {
+		$withStart = [self::complaint(start: '2026-06-01'), self::complaint(start: '2026-08-01')];
+		$noStart   = self::complaint(start: '');
+		unset($noStart['startDate']);
+		$noStart['receivedAt'] = '2026-08-01T09:00:00+00:00';
+		$this->cases         = $withStart;
+		$this->receivedCases = [$withStart[1], $noStart];
+
+		$this->assertSame(expected: 1, actual: $this->alert()->run(secret: self::SECRET, today: '2026-08-31'));
+		$this->assertSame(expected: 3, actual: $this->sent[0][2]['count']);
+	}//end testAComplaintWithoutAStartDateCountsOnItsReceivedDay()
 
 	/**
 	 * Two complaints in six months stay below the threshold, so nobody hears.

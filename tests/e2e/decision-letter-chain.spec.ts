@@ -11,7 +11,7 @@
  * The card is found by the run-prefixed number of the first beschikking; its
  * rows are the run's own case's, so their order is the chain's.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -98,7 +98,7 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	numbers.push(String(first.reference))
 	for (let index = 0; index < 2; index++) {
 		const res = await api.post(
-			`/index.php/apps/${REGISTER}/api/beschikkingen/${previous}/successor?decisionType=amendment`,
+			`/index.php/apps/${REGISTER}/api/decisions/${previous}/successor?decisionType=amendment`,
 			{
 				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
 			},
@@ -142,7 +142,7 @@ test.describe('the decision letters of a case', () => {
 		])
 	})
 
-	// @e2e beschikking-generatie::the-case-shows-which-beschikking-was-served
+	// @e2e decision-generation::the-case-shows-which-decision-was-served
 	test('a case with a beschikking and two corrections lists all three, in force or replaced', async ({
 		page,
 	}) => {
@@ -186,7 +186,7 @@ test.describe('the decision letters of a case', () => {
 		expect(errors).toHaveLength(0)
 	})
 
-	// @e2e beschikking-generatie::a-correction-can-be-started-from-a-signed-beschikking
+	// @e2e decision-generation::a-correction-can-be-started-from-a-signed-decision
 	test('a correction started from the one in force is a draft, and the original reads as replaced', async ({
 		page,
 	}) => {

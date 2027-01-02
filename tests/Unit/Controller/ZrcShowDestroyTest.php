@@ -68,7 +68,7 @@ class ZrcShowDestroyStore {
 }//end class
 
 #[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
-#[UsesClass(\OCA\Dossiq\Service\BeschikkingGenerationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionGenerationService::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseRemoval::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcClosedCaseState::class)]

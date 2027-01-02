@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
+use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
 use OCA\Dossiq\Repair\RepairDemoDataSchemaFork;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
@@ -185,6 +187,18 @@ class RepairDemoDataSchemaForkTest extends TestCase {
 				$count = (int)($this->twins[$slug] ?? 0);
 
 				return array_fill(0, $count, ($this->rowFor)($slug));
+			}
+
+			/**
+			 * The typed listing, answered from the same rows as findAll().
+			 *
+			 * @param SchemaSearchConditions $search The search conditions.
+			 * @param SchemaPage             $page   The page.
+			 *
+			 * @return array<int, object> The matching rows.
+			 */
+			public function listSchemas(SchemaSearchConditions $search, SchemaPage $page): array {
+				return $this->findAll(filters: $page->query->filters);
 			}
 		};
 	}

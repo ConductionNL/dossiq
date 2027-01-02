@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
-use OCA\Dossiq\Service\BeschikkingService;
+use OCA\Dossiq\Service\DecisionLifecycleService;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\Term\RemedyExpiryActs;
 use OCA\Dossiq\Service\TermKind;
@@ -41,12 +41,12 @@ final class RemedyExpiryActsTest extends TestCase {
 	/**
 	 * A decision nobody objected to is archived.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-beschikking-is-archived-after-bezwaar-term-expiry
+	 * @spec openspec/specs/decision-generation/spec.md#scenario-a-decision-is-archived-after-the-objection-term-expires
 	 *
 	 * @return void
 	 */
 	public function testADeclaredArchiveArchivesTheDecision(): void {
-		$decisions = $this->createMock(BeschikkingService::class);
+		$decisions = $this->createMock(DecisionLifecycleService::class);
 		$decisions->expects($this->once())->method('archive')->with('dec-1')->willReturn([]);
 
 		$ran = $this->acts(onExpiry: ['archiveDecision'], decisions: $decisions)->onBreach(instance: $this->remedyTerm());
@@ -60,7 +60,7 @@ final class RemedyExpiryActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingRunsWithoutADeclarationOrOnAnotherTerm(): void {
-		$decisions = $this->createMock(BeschikkingService::class);
+		$decisions = $this->createMock(DecisionLifecycleService::class);
 		$decisions->expects($this->never())->method('archive');
 
 		$this->assertSame([], $this->acts(onExpiry: [], decisions: $decisions)->onBreach(instance: $this->remedyTerm()));
@@ -74,7 +74,7 @@ final class RemedyExpiryActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailuresAreLogged(): void {
-		$decisions = $this->createMock(BeschikkingService::class);
+		$decisions = $this->createMock(DecisionLifecycleService::class);
 		$decisions->method('archive')->willThrowException(new RuntimeException('refused'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
@@ -88,7 +88,7 @@ final class RemedyExpiryActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableRemedyThrowsOn(): void {
-		$decisions = $this->createMock(BeschikkingService::class);
+		$decisions = $this->createMock(DecisionLifecycleService::class);
 		$decisions->expects($this->never())->method('archive');
 		$remedies = $this->createMock(CaseRemedy::class);
 		$remedies->method('declarationOf')->willThrowException(new RuntimeException('no case type'));
@@ -110,12 +110,12 @@ final class RemedyExpiryActsTest extends TestCase {
 	 * The acts over a case type declaring these expiry acts.
 	 *
 	 * @param array<int, string>   $onExpiry  The declared acts.
-	 * @param BeschikkingService   $decisions The decision service.
+	 * @param DecisionLifecycleService   $decisions The decision service.
 	 * @param LoggerInterface|null $logger    The logger.
 	 *
 	 * @return RemedyExpiryActs The acts.
 	 */
-	private function acts(array $onExpiry, BeschikkingService $decisions, ?LoggerInterface $logger = null): RemedyExpiryActs {
+	private function acts(array $onExpiry, DecisionLifecycleService $decisions, ?LoggerInterface $logger = null): RemedyExpiryActs {
 		$remedies = $this->createMock(CaseRemedy::class);
 		$remedies->method('declarationOf')->with('case-1')->willReturn(['onExpiry' => $onExpiry]);
 

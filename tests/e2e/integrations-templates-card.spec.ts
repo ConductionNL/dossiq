@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The Document templates row on the Integrations page reads what the template
- * seam binds (beschikking-generatie REQ-BG-VENDOR-01, "The card reads what the
+ * seam binds (decision-generation REQ-BG-VENDOR-01, "The card reads what the
  * seam bound"). With `beschikking_template_adapter` empty the seam binds
  * filinq's adapter when filinq is enabled and the mock otherwise, so the row
  * reads Configured with "Filinq renders the templates." while filinq is on,
@@ -15,7 +15,7 @@
  * Needs integriq (the page reads its connection registry) and filinq
  * installed; skips with the reason otherwise.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -117,7 +117,7 @@ test.afterAll(async () => {
 test.describe('the Document templates card', () => {
 	test.setTimeout(180_000)
 
-	// @e2e beschikking-generatie::the-card-reads-what-the-seam-bound
+	// @e2e decision-generation::the-card-reads-what-the-seam-bound
 	test('reads Configured while filinq renders, and Simulated once filinq is off', async ({
 		page,
 	}) => {

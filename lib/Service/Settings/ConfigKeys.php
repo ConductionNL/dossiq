@@ -152,7 +152,7 @@ class ConfigKeys {
 		'appeal_schema',
 		// Bezwaar decision (bezwaar-decision spec) — Awb art. 7:11/7:12.
 		'objection_decision_schema',
-		// Beschikking lifecycle (beschikking-generatie spec) — Awb besluit.
+		// Beschikking lifecycle (decision-generation spec) — Awb besluit.
 		'beschikking_schema',
 		'state_machine_log_schema',
 		'mandaat_regeling_schema',
@@ -208,14 +208,10 @@ class ConfigKeys {
 		// Outage banner copy (nl + en).
 		'pdok_outage_banner_nl',
 		'pdok_outage_banner_en',
-		// Kadaster (BRK) and WOZ bindings, read by IntegrationMode: the mode
-		// (log, test, live), the service address and its key.
+		// Kadaster (BRK) and WOZ sources, read by IntegrationMode: log, test or live.
+		// The address and key live in integriq's property sources.
 		'integration.brk.mode',
-		'integration.brk.baseUrl',
-		'integration.brk.apiKey',
 		'integration.woz.mode',
-		'integration.woz.baseUrl',
-		'integration.woz.apiKey',
 		// KCC-werkplek bridge schema config keys (kcc-werkplek-zaaksysteem-bridge).
 		'contactmoment_schema',
 		'kcc_quick_action_schema',

@@ -106,6 +106,90 @@ class CaseSessionMarks {
 	}//end minutesRecorded()
 
 	/**
+	 * Carry a waived hearing onto the case's objection proceedings.
+	 *
+	 * The skip-hearing transition of an objection proceeding is guarded on
+	 * `hearingWaived` of the proceeding itself, while a waiver is saved on the
+	 * hearing session only. This sets `hearingWaived` and `waiverReason` on every
+	 * proceeding of the case. A failed write is logged, never thrown.
+	 *
+	 * @param string $caseId The case uuid.
+	 * @param string $reason Why the hearing was waived.
+	 *
+	 * @return bool True when the case has a proceeding and every one was marked.
+	 *
+	 * @spec openspec/specs/bezwaar-beroep-workflow/spec.md
+	 */
+	public function hearingWaived(string $caseId, string $reason): bool {
+		$caseId = trim($caseId);
+		$target = $this->configuredSource(schemaKey: 'bezwaar_schema');
+		if ($caseId === '' || $target === null) {
+			return false;
+		}
+
+		try {
+			return $this->markProceedings(target: $target, waiver: ['case' => $caseId, 'reason' => $reason]) > 0;
+		} catch (Throwable $e) {
+			return $this->refused(caseId: $caseId, error: $e);
+		}
+	}//end hearingWaived()
+
+	/**
+	 * Set the waiver on every objection proceeding of the case.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $target The object service, register and proceeding schema.
+	 * @param array{case: string, reason: string}    $waiver The case uuid and why the hearing was waived.
+	 *
+	 * @return int How many proceedings were marked.
+	 *
+	 * @throws Throwable When the search or a patch fails.
+	 */
+	private function markProceedings(array $target, array $waiver): int {
+		[$objectService, $register, $schema] = $target;
+		$proceedings = $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ['case' => $waiver['case']]
+		);
+		$ids = array_filter(array_map(static fn (array $row): string => self::idOf(row: $row), $proceedings));
+		$changes = ['hearingWaived' => true, 'waiverReason' => $waiver['reason']];
+		foreach ($ids as $id) {
+			$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $id, changes: $changes);
+		}
+
+		return count($ids);
+	}//end markProceedings()
+
+	/**
+	 * The id of a stored object row, or '' when it has none.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string The id.
+	 */
+	private static function idOf(array $row): string {
+		return (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
+	}//end idOf()
+
+	/**
+	 * Log a waiver that could not be written on its proceeding.
+	 *
+	 * @param string    $caseId The case uuid.
+	 * @param Throwable $error  What went wrong.
+	 *
+	 * @return bool Always false.
+	 */
+	private function refused(string $caseId, Throwable $error): bool {
+		$this->logger->warning(
+			'Dossiq: a waived hearing could not be written on its objection proceeding',
+			['case' => $caseId, 'error' => $error->getMessage()]
+		);
+
+		return false;
+	}//end refused()
+
+	/**
 	 * Patch the case, logging a failed write.
 	 *
 	 * @param string               $caseId  The case uuid.

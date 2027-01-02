@@ -6,7 +6,7 @@
  * REST endpoints for the subsidieverlening-keten under `/api/subsidies`. All
  * authenticated endpoints require a logged-in user (`@NoAdminRequired`); the
  * underlying services are IDOR-safe (reads/writes scoped server-side, ids
- * validated). Signing and publishing a beschikking, approving an interim
+ * validated). Signing and publishing a decision, approving an interim
  * report and finalising a vaststelling need the caller to handle the case the
  * aanvraag belongs to: the assignee, or a role the case type's rights grant
  * handling (#829, Ruben 8 Dec 2026). OpenRegister answers that question; a
@@ -193,7 +193,7 @@ class SubsidieController extends Controller {
 	}//end transition()
 
 	/**
-	 * Draft a beschikking for an aanvraag.
+	 * Draft a decision for an aanvraag.
 	 *
 	 * @param string $id The aanvraag id.
 	 *
@@ -203,7 +203,7 @@ class SubsidieController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
 	 */
-	public function createBeschikking(string $id): JSONResponse {
+	public function createDecision(string $id): JSONResponse {
 		if ($this->requireUser() === null) {
 			return $this->unauthorized();
 		}
@@ -219,12 +219,12 @@ class SubsidieController extends Controller {
 		}
 
 		return new JSONResponse($decision, Http::STATUS_CREATED);
-	}//end createBeschikking()
+	}//end createDecision()
 
 	/**
-	 * Publish a beschikking (legal effect; starts the bezwaartermijn).
+	 * Publish a decision (legal effect; starts the bezwaartermijn).
 	 *
-	 * @param string $decisionId The beschikking id.
+	 * @param string $decisionId The decision id.
 	 *
 	 * @return JSONResponse
 	 *
@@ -232,7 +232,7 @@ class SubsidieController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
 	 */
-	public function publishBeschikking(string $decisionId): JSONResponse {
+	public function publishDecision(string $decisionId): JSONResponse {
 		$userId = $this->requireUser();
 		if ($userId === null) {
 			return $this->unauthorized();
@@ -249,12 +249,12 @@ class SubsidieController extends Controller {
 		}
 
 		return new JSONResponse($decision);
-	}//end publishBeschikking()
+	}//end publishDecision()
 
 	/**
-	 * Sign a beschikking (signer derived from the session).
+	 * Sign a decision (signer derived from the session).
 	 *
-	 * @param string $decisionId The beschikking id.
+	 * @param string $decisionId The decision id.
 	 *
 	 * @return JSONResponse
 	 *
@@ -262,7 +262,7 @@ class SubsidieController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
 	 */
-	public function signBeschikking(string $decisionId): JSONResponse {
+	public function signDecision(string $decisionId): JSONResponse {
 		$userId = $this->requireUser();
 		if ($userId === null) {
 			return $this->unauthorized();
@@ -279,7 +279,7 @@ class SubsidieController extends Controller {
 		}
 
 		return new JSONResponse($decision);
-	}//end signBeschikking()
+	}//end signDecision()
 
 	/**
 	 * Schedule an interim report on a grant execution, in status "expected".
@@ -418,9 +418,9 @@ class SubsidieController extends Controller {
 	}//end mayHandle()
 
 	/**
-	 * The case of a beschikking: beschikking -> aanvraag -> case.
+	 * The case of a decision: decision -> aanvraag -> case.
 	 *
-	 * @param string $id The beschikking id.
+	 * @param string $id The decision id.
 	 *
 	 * @return string|null
 	 */

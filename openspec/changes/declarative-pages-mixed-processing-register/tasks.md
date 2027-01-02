@@ -1,0 +1,4 @@
+- [x] Check that `@conduction/nextcloud-vue` in `package.json` is a release carrying #3765, #3766, #3770 (closed; 2.313.0-dev.40)
+- [x] `ProcessingRegister`: declare as index page: processing register and log tabs as endpoint tables, permission fg
+- [x] Delete `ProcessingRegisterView` and the row helper, and remove their specs
+- [x] Spec delta

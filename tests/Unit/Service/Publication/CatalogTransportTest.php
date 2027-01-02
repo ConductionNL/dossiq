@@ -102,6 +102,43 @@ class CatalogTransportTest extends TestCase {
 	}//end testANewPublicationIsCreatedWithItsFiles()
 
 	/**
+	 * Every public document of the decision becomes a file on the one publication.
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#scenario-a-published-decision-has-its-category-period-and-documents
+	 *
+	 * @return void
+	 */
+	public function testBothPublicDocumentsAreFilesOnThePublication(): void {
+		$this->ledger->method('deliver')->willReturnCallback(
+			static fn (string $caseId, string $decisionId, array $items, callable $send): array => ['publicationId' => $send()]
+		);
+		$this->api->expects(self::once())->method('createPublication')->willReturn(['id' => 'pub-1']);
+		$attached = [];
+		$this->api->expects(self::exactly(2))->method('attachFile')->willReturnCallback(
+			static function (string $publicationId, string $fileName, string $content) use (&$attached): array {
+				$attached[] = [$publicationId, $fileName];
+				return [];
+			}
+		);
+
+		$this->transport->deliver(
+			caseId: 'case-1',
+			decisionId: 'dec-1',
+			items: [],
+			publication: [
+				'payload' => ['title' => 'Besluit'],
+				'disclosable' => [
+					['fileName' => 'besluit.pdf', 'format' => 'application/pdf', 'content' => 'YQ=='],
+					['fileName' => 'bijlage.pdf', 'format' => 'application/pdf', 'content' => 'Yg=='],
+				],
+				'existingId' => '',
+			]
+		);
+
+		self::assertSame([['pub-1', 'besluit.pdf'], ['pub-1', 'bijlage.pdf']], $attached);
+	}//end testBothPublicDocumentsAreFilesOnThePublication()
+
+	/**
 	 * A republish updates the existing publication.
 	 *
 	 * @return void
@@ -155,6 +192,34 @@ class CatalogTransportTest extends TestCase {
 		self::assertSame('', $this->transport->depublish(publicationId: 'pub-1', decisionId: 'dec-1'));
 		self::assertSame('opencatalogi_api_error', $this->transport->depublish(publicationId: 'pub-broken', decisionId: 'dec-1'));
 	}//end testAWithdrawEndsReadAccess()
+
+	/**
+	 * A withdrawn decision stops being public: the publication gets a depublication date of now, and nothing else changes.
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#scenario-a-withdrawn-decision-stops-being-public
+	 *
+	 * @return void
+	 */
+	public function testAWithdrawnDecisionIsDepublishedAtTheMomentOfWithdrawal(): void {
+		$sent = [];
+		$this->api->expects(self::once())->method('updatePublication')->willReturnCallback(
+			static function (string $register, string $schema, string $id, array $payload) use (&$sent): array {
+				$sent = ['id' => $id, 'payload' => $payload];
+				return ['id' => $id];
+			}
+		);
+
+		$before = time();
+		$this->transport->depublish(publicationId: 'pub-1', decisionId: 'dec-1');
+		$after = time();
+
+		self::assertSame('pub-1', $sent['id']);
+		self::assertSame(['depublicationDate'], array_keys($sent['payload']), 'the write names nothing but the depublication date');
+		$stamp = strtotime((string)$sent['payload']['depublicationDate']);
+		self::assertNotFalse($stamp);
+		self::assertGreaterThanOrEqual($before, $stamp);
+		self::assertLessThanOrEqual($after, $stamp);
+	}//end testAWithdrawnDecisionIsDepublishedAtTheMomentOfWithdrawal()
 
 
 	/**
