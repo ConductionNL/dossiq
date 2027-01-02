@@ -67,6 +67,7 @@ import {
 import { findCaseTypesByIdentifier, installNewCaseDeepLink } from './utils/newCaseDeepLink.js'
 import { installPageTitles } from './utils/pageTitle.js'
 import { currentPermissions } from './utils/permissions.js'
+import { endOfDayRedirectRoute } from './utils/endOfDayRedirect.js'
 import { routerBase } from './utils/routerBase.js'
 import {
 	buildProfiledManifest,
@@ -343,6 +344,9 @@ const router = createRouter({
 	),
 	routes: routesFromManifest(builtManifest, RoutePageRenderer),
 })
+
+// The retired end-of-day page: its address now leaves for Humaniq's close-day page.
+router.addRoute(endOfDayRedirectRoute({ generate: generateUrl }))
 
 // Pages added in buildiq get their routes once the saved edits land, and a
 // hard load of one waits for that instead of falling to the catch-all.

@@ -326,11 +326,11 @@ describe('the simple profile', () => {
 			action: { ...manifestNewCase, id: 'nav-new-case' },
 		})
 		expect(built.nav.card).toBeUndefined()
-		expect(built.pages.some((page) => page.id === 'EndOfDay')).toBe(true)
+		expect(built.pages.some((page) => page.id === 'EndOfDay')).toBe(false)
 		const myWorkHome = built.pages.find((page) => page.id === 'MyWorkHome')
 		expect(
 			myWorkHome.config.viewLinks.some((link) => link.route === 'EndOfDay'),
-		).toBe(true)
+		).toBe(false)
 
 		// The counts use the filters of the pages they open, so the number
 		// beside an entry is the number of rows behind it.
@@ -455,12 +455,12 @@ describe('the simple profile', () => {
 			.map((entry) => entry.id)
 		expect(lost).toEqual([])
 
-		// The control: the three entries this profile takes out are really out,
+		// The control: the entries this profile takes out are really out,
 		// so the check above is passing on the links and not on the menu.
 		for (const id of ['PersonalQueueMenu', 'EndOfDayMenu']) {
 			expect(shown.has(id), id).toBe(false)
 		}
-		expect([...linked].sort()).toEqual(['Cases', 'EndOfDay', 'PersonalQueue'])
+		expect([...linked].sort()).toEqual(['Cases', 'PersonalQueue'])
 	})
 
 	it('adds the links to My work and the dashboard without changing the manifest or the full profile', () => {
@@ -469,7 +469,7 @@ describe('the simple profile', () => {
 				.find((page) => page.id === pageId)
 				.config.headerActions.map((action) => action.id)
 
-		// DqMyWork: the three links are pills on the switch row, not
+		// DqMyWork: the links are pills on the switch row, not
 		// buttons in the header.
 		expect(actionIds(built, 'MyWorkHome')).toEqual(['new-case'])
 		expect(
@@ -479,13 +479,9 @@ describe('the simple profile', () => {
 		).toEqual([
 			'PersonalQueue',
 			{ name: 'Cases', query: { savedView: 'default:my-work' } },
-			'EndOfDay',
 		])
-		// DqDashboard: Close out your day leads, the primary New case ends the row.
-		expect(actionIds(built, 'Dashboard')).toEqual([
-			'open-end-of-day',
-			'new-case',
-		])
+		// DqDashboard: the primary New case is the only header action; Close the day is Humaniq's.
+		expect(actionIds(built, 'Dashboard')).toEqual(['new-case'])
 		expect(actionIds(build(fullFile), 'MyWorkHome')).toEqual(['new-case'])
 		expect(actionIds(build(fullFile), 'Dashboard')).toEqual(['new-case'])
 

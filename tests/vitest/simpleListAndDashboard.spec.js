@@ -615,7 +615,6 @@ describe('the landing page', () => {
 		expect(simple.config.viewLinks.map((link) => link.route)).toEqual([
 			'PersonalQueue',
 			{ name: 'Cases', query: { savedView: 'default:my-work' } },
-			'EndOfDay',
 		])
 	})
 
