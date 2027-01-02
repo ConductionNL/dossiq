@@ -250,7 +250,6 @@ use OCA\Dossiq\Kernel\Contracts\EmailArchivalServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\EmailTemplateRepositoryInterface;
 use OCA\Dossiq\Kernel\Contracts\EmailTemplateServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\EmployeeAlertAudienceInterface;
-use OCA\Dossiq\Kernel\Contracts\EndOfDayServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\EngineInboxQueryInterface;
 use OCA\Dossiq\Kernel\Contracts\EngineTaskGatewayInterface;
 use OCA\Dossiq\Kernel\Contracts\EvidenceMetadataServiceInterface;
@@ -691,7 +690,6 @@ use OCA\Dossiq\Service\Publication\WithheldListRecorder;
 use OCA\Dossiq\Service\Queue\DailyDigestComposer;
 use OCA\Dossiq\Service\Queue\DigestDispatcher;
 use OCA\Dossiq\Service\Queue\DigestPreferences;
-use OCA\Dossiq\Service\Queue\EndOfDayService;
 use OCA\Dossiq\Service\Queue\PersonalAgendaItemService;
 use OCA\Dossiq\Service\Queue\PersonalQueueService;
 use OCA\Dossiq\Service\Queue\PersonalStageService;
@@ -1099,7 +1097,6 @@ final class ContractBindings {
 		EmailTemplateRepositoryInterface::class => EmailTemplateRepository::class,
 		EmailTemplateServiceInterface::class => EmailTemplateService::class,
 		EmployeeAlertAudienceInterface::class => EmployeeAlertAudience::class,
-		EndOfDayServiceInterface::class => EndOfDayService::class,
 		EngineInboxQueryInterface::class => EngineInboxQuery::class,
 		EngineTaskGatewayInterface::class => EngineTaskGateway::class,
 		EvidenceMetadataServiceInterface::class => EvidenceMetadataService::class,
