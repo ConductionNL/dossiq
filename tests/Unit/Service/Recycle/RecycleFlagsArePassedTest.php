@@ -26,6 +26,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseDestructionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseRecycleServiceInterface;
 use OCA\Dossiq\Service\Recycle\CaseDestructionService;
 use OCA\Dossiq\Service\Recycle\CaseRecycleService;
+use OCA\Dossiq\Service\Recycle\RecycleViewer;
 use PHPUnit\Framework\TestCase;
 use ReflectionParameter;
 
@@ -46,10 +47,10 @@ class RecycleFlagsArePassedTest extends TestCase {
 		return [
 			'destroy waiveWindow, contract' => [CaseDestructionServiceInterface::class, 'destroy', 'waiveWindow'],
 			'destroy waiveWindow, service' => [CaseDestructionService::class, 'destroy', 'waiveWindow'],
-			'deletedCases isAdmin, contract' => [CaseRecycleServiceInterface::class, 'deletedCases', 'isAdmin'],
-			'deletedCases isAdmin, service' => [CaseRecycleService::class, 'deletedCases', 'isAdmin'],
-			'deletedCases forUser, contract' => [CaseRecycleServiceInterface::class, 'deletedCases', 'forUser'],
-			'deletedCases forUser, service' => [CaseRecycleService::class, 'deletedCases', 'forUser'],
+			'deletedCases viewer, contract' => [CaseRecycleServiceInterface::class, 'deletedCases', 'viewer'],
+			'deletedCases viewer, service' => [CaseRecycleService::class, 'deletedCases', 'viewer'],
+			'recycle viewer isAdmin' => [RecycleViewer::class, '__construct', 'isAdmin'],
+			'recycle viewer forUser' => [RecycleViewer::class, '__construct', 'forUser'],
 		];
 	}//end flags()
 

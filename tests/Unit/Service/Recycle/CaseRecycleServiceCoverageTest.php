@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Recycle;
 
 use OCA\Dossiq\Service\Recycle\CaseRecycleService;
+use OCA\Dossiq\Service\Recycle\RecycleViewer;
 use OCA\Dossiq\Service\Recycle\DeletionWindowReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -171,7 +172,7 @@ class CaseRecycleServiceCoverageTest extends TestCase {
 	 */
 	public function testNoMapperListsNothing(): void {
 		$result = $this->service(mapper: null, audit: null, logger: $this->createMock(LoggerInterface::class))
-			->deletedCases(forUser: 'anna', isAdmin: true);
+			->deletedCases(viewer: new RecycleViewer(forUser: 'anna', isAdmin: true));
 
 		$this->assertSame(expected: ['results' => [], 'total' => 0], actual: $result);
 	}//end testNoMapperListsNothing()

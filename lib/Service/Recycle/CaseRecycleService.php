@@ -154,13 +154,10 @@ class CaseRecycleService implements CaseRecycleServiceInterface {
 	 * deleted it. That mirrors `CaseAccessQuestion::allowsHandle()`,
 	 * read off the stored payload because the live case is gone.
 	 *
-	 * @param string $forUser The caller's user id; an empty id sees nothing.
-	 * @param bool $isAdmin Whether the caller is an administrator: the caller's
-	 *                      authority, resolved once by the controller and always
-	 *                      passed, so a plain call cannot widen the scope.
-	 * @param int $limit How many rows to return.
-	 * @param int $offset How many rows to skip.
-	 * @param string $search A term the number, title or deleter must hold; empty for all.
+	 * @param RecycleViewer $viewer The caller and whether they are an administrator:
+	 *                              the caller's authority, resolved once by the controller
+	 *                              and always passed, so a plain call cannot widen the scope.
+	 * @param TrashPage     $page   The page size, offset and search term.
 	 *
 	 * @return array{results: array<int, array<string, mixed>>, total: int}
 	 *
@@ -168,16 +165,10 @@ class CaseRecycleService implements CaseRecycleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function deletedCases(
-		string $forUser,
-		bool $isAdmin,
-		int $limit = self::PAGE_SIZE,
-		int $offset = 0,
-		string $search = '',
-	): array {
+	public function deletedCases(RecycleViewer $viewer, TrashPage $page = new TrashPage()): array {
 		return $this->pageOf(
-			cases: $this->visibleCases(viewer: ['forUser' => $forUser, 'isAdmin' => $isAdmin], search: $search),
-			window: ['offset' => $offset, 'limit' => $limit]
+			cases: $this->visibleCases(viewer: $viewer->toArray(), search: $page->search),
+			window: $page->window()
 		);
 	}//end deletedCases()
 

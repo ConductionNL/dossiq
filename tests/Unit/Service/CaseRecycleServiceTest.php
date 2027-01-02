@@ -27,6 +27,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Recycle\CaseRecycleService;
+use OCA\Dossiq\Service\Recycle\RecycleViewer;
+use OCA\Dossiq\Service\Recycle\TrashPage;
 use OCA\Dossiq\Service\Recycle\DeletionWindowReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -329,7 +331,7 @@ class CaseRecycleServiceTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheLensListsDeletedCasesWithTheirWindow(): void {
-		$rows = $this->service()->deletedCases(forUser: 'archivaris', isAdmin: true);
+		$rows = $this->service()->deletedCases(viewer: new RecycleViewer(forUser: 'archivaris', isAdmin: true));
 
 		$this->assertSame(1, $rows['total']);
 		$this->assertSame('case-9', $rows['results'][0]['id']);
@@ -349,7 +351,7 @@ class CaseRecycleServiceTest extends TestCase {
 	public function testTheLensPagesAfterKeepingTheCases(): void {
 		$this->mapper = $this->crowdedTrash();
 
-		$rows = $this->service()->deletedCases(forUser: 'archivaris', isAdmin: true);
+		$rows = $this->service()->deletedCases(viewer: new RecycleViewer(forUser: 'archivaris', isAdmin: true));
 
 		$this->assertSame(expected: 1, actual: $rows['total']);
 		$this->assertSame(expected: 'case-9', actual: $rows['results'][0]['id']);
@@ -408,7 +410,7 @@ class CaseRecycleServiceTest extends TestCase {
 		};
 		$this->withTableMappers();
 
-		$rows = $this->service(lens: true)->deletedCases(limit: 1, forUser: 'archivaris', isAdmin: true);
+		$rows = $this->service(lens: true)->deletedCases(viewer: new RecycleViewer(forUser: 'archivaris', isAdmin: true), page: new TrashPage(limit: 1));
 
 		$this->assertFalse(condition: $this->mapper->scanned);
 		$this->assertSame(expected: 'true', actual: $this->mapper->query['_deleted']);
@@ -424,9 +426,9 @@ class CaseRecycleServiceTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheLensNarrowsBySearch(): void {
-		$hit = $this->service()->deletedCases(forUser: 'archivaris', isAdmin: true, search: '0009');
-		$title = $this->service()->deletedCases(forUser: 'archivaris', isAdmin: true, search: 'AANSLAG');
-		$miss = $this->service()->deletedCases(forUser: 'archivaris', isAdmin: true, search: '0010');
+		$hit = $this->service()->deletedCases(viewer: new RecycleViewer(forUser: 'archivaris', isAdmin: true), page: new TrashPage(search: '0009'));
+		$title = $this->service()->deletedCases(viewer: new RecycleViewer(forUser: 'archivaris', isAdmin: true), page: new TrashPage(search: 'AANSLAG'));
+		$miss = $this->service()->deletedCases(viewer: new RecycleViewer(forUser: 'archivaris', isAdmin: true), page: new TrashPage(search: '0010'));
 
 		$this->assertSame(expected: 1, actual: $hit['total']);
 		$this->assertSame(expected: 1, actual: $title['total']);
@@ -444,8 +446,8 @@ class CaseRecycleServiceTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAStrangerSeesNothingInTheLens(): void {
-		$stranger = $this->service()->deletedCases(forUser: 'iemand-anders', isAdmin: false);
-		$deleter = $this->service()->deletedCases(forUser: 'behandelaar', isAdmin: false);
+		$stranger = $this->service()->deletedCases(viewer: new RecycleViewer(forUser: 'iemand-anders', isAdmin: false));
+		$deleter = $this->service()->deletedCases(viewer: new RecycleViewer(forUser: 'behandelaar', isAdmin: false));
 
 		$this->assertSame(0, $stranger['total']);
 		$this->assertSame(1, $deleter['total']);
@@ -650,10 +652,11 @@ class CaseRecycleServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLensFallsBackOnTheScan(): void {
-		$this->assertSame(expected: 1, actual: $this->service(lens: true)->deletedCases(forUser: 'archivaris', isAdmin: true)['total']);
+		$viewer = new RecycleViewer(forUser: 'archivaris', isAdmin: true);
+		$this->assertSame(expected: 1, actual: $this->service(lens: true)->deletedCases(viewer: $viewer)['total']);
 
 		$this->withTableMappers();
-		$this->assertSame(expected: 1, actual: $this->service()->deletedCases(forUser: 'archivaris', isAdmin: true)['total']);
+		$this->assertSame(expected: 1, actual: $this->service()->deletedCases(viewer: new RecycleViewer(forUser: 'archivaris', isAdmin: true))['total']);
 
 		$finder = new class {
 
@@ -681,7 +684,8 @@ class CaseRecycleServiceTest extends TestCase {
 				default => null,
 			}
 		);
-		$this->assertSame(expected: 1, actual: $this->service(lens: true)->deletedCases(forUser: 'archivaris', isAdmin: true)['total']);
+		$viewer = new RecycleViewer(forUser: 'archivaris', isAdmin: true);
+		$this->assertSame(expected: 1, actual: $this->service(lens: true)->deletedCases(viewer: $viewer)['total']);
 	}//end testTheLensFallsBackOnTheScan()
 
 	/**
@@ -702,7 +706,7 @@ class CaseRecycleServiceTest extends TestCase {
 			}
 		};
 
-		$this->assertSame(expected: 0, actual: $this->service()->deletedCases(forUser: 'archivaris', isAdmin: true)['total']);
+		$this->assertSame(expected: 0, actual: $this->service()->deletedCases(viewer: new RecycleViewer(forUser: 'archivaris', isAdmin: true))['total']);
 	}//end testAnUnreadableTrashListsNothing()
 }//end class
 
