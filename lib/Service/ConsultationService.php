@@ -122,23 +122,8 @@ class ConsultationService implements ConsultationServiceInterface {
 		$objectService = $this->requireObjectService();
 
 		[$register, $schema] = $this->requireConsultationSchema();
-
-		// A request without a deadline gets the default term (Adviseringsbeheer).
-		$data['latestResponseDate'] = $this->terms->deadlineFor(given: (string)($data['latestResponseDate'] ?? ''));
-
-		// Validate required fields.
-		$this->assertRequiredConsultationFields(data: $data);
-
-		// Generate unique consultation number.
-		$data['consultationNumber'] = $this->records->repository->nextConsultationNumber(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-		);
-
-		// Set defaults.
-		$data['status'] = 'open';
-		$data['createdAt'] = $this->dates->nowAsMoment();
+		$store = compact('objectService', 'register', 'schema');
+		$data = $this->newConsultationData(data: $data, store: $store);
 
 		$consultation = $objectService->saveObject(
 			object: $data,
@@ -146,27 +131,63 @@ class ConsultationService implements ConsultationServiceInterface {
 		);
 
 		$consultationId = $this->idOf(consultation: $consultation, data: $data);
-
-		// REQ-PDRD-001 / REQ-PDRD-002: a consultatie is an advice request that
-		// is *decided* in decidesk. Raise a decidesk `advice` Decision and
-		// persist its ref. Fail CLOSED: never author the consultation advice
-		// outcome locally as a fallback, and leave no request behind when the
-		// raise refuses (the row was saved first because the raise needs its id).
-		$decisionRef = $this->raiseAndPersistAdviceDecision(
-			store: ['objectService' => $objectService, 'register' => $register, 'schema' => $schema],
-			consultation: ['id' => (string)$consultationId, 'data' => $data],
-		);
-
-		// The advice request is the first obligation, not a special case: a
-		// mandatory consultation places the obligation the transition engine
-		// reads. It follows the raise, so a refused request places none.
-		$this->records->adviceObligations(rules: $this->rules)->place(consultationId: (string)$consultationId, data: $data);
-
-		// Dual-run (advice-onto-task 4.2): the task beside the row, when advice_store says so.
-		$this->records->taskStore?->fileConsultation(consultation: $data, rowId: (string)$consultationId);
+		$decisionRef = $this->followUps(store: $store, consultation: ['id' => (string)$consultationId, 'data' => $data]);
 
 		return $this->createdSummary(consultationId: $consultationId, data: $data, decisionRef: $decisionRef);
 	}//end createConsultation()
+
+	/**
+	 * The data of a new request: the default deadline, a number and the opening state.
+	 *
+	 * @param array<string, mixed> $data  The request as given.
+	 * @param array<string, mixed> $store The object service, register and schema.
+	 *
+	 * @return array<string, mixed> The data to save.
+	 *
+	 * @throws \InvalidArgumentException When a required field is missing.
+	 */
+	private function newConsultationData(array $data, array $store): array {
+		// A request without a deadline gets the default term (Adviseringsbeheer).
+		$data['latestResponseDate'] = $this->terms->deadlineFor(given: (string)($data['latestResponseDate'] ?? ''));
+		$this->assertRequiredConsultationFields(data: $data);
+
+		$data['consultationNumber'] = $this->records->repository->nextConsultationNumber(
+			objectService: $store['objectService'],
+			register: $store['register'],
+			schema: $store['schema'],
+		);
+		$data['status']    = 'open';
+		$data['createdAt'] = $this->dates->nowAsMoment();
+
+		return $data;
+	}//end newConsultationData()
+
+	/**
+	 * What follows the save: the decidesk advice decision, the advice obligations and the task.
+	 *
+	 * REQ-PDRD-001 / REQ-PDRD-002: a consultatie is an advice request that is
+	 * *decided* in decidesk. Fail CLOSED: never author the advice outcome
+	 * locally, and leave no request behind when the raise refuses (the row is
+	 * saved first because the raise needs its id). The advice request is the
+	 * first obligation: it follows the raise, so a refused request places none.
+	 *
+	 * @param array<string, mixed> $store        The object service, register and schema.
+	 * @param array<string, mixed> $consultation The saved request's `id` and `data`.
+	 *
+	 * @return string The decision ref.
+	 */
+	private function followUps(array $store, array $consultation): string {
+		$decisionRef = $this->raiseAndPersistAdviceDecision(
+			store: $store,
+			consultation: $consultation,
+		);
+		$this->records->adviceObligations(rules: $this->rules)->place(consultationId: $consultation['id'], data: $consultation['data']);
+
+		// Dual-run (advice-onto-task 4.2): the task beside the row, when advice_store says so.
+		$this->records->taskStore?->fileConsultation(consultation: $consultation['data'], rowId: $consultation['id']);
+
+		return $decisionRef;
+	}//end followUps()
 
 	/**
 	 * The configured register and consultation schema.
