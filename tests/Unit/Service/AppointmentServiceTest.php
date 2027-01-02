@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\AppointmentService;
 use OCA\Dossiq\Tests\Unit\Service\AppointmentBackend\AppointmentProviderDouble;
+use OCA\Dossiq\Tests\Unit\Service\AppointmentBackend\JccAppointmentProviderDouble;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\OwningCaseResolver;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
@@ -162,7 +163,11 @@ class AppointmentServiceTest extends TestCase {
 		$provider = new AppointmentProviderDouble(clientService: $clients, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			fn (string $class): object|null => (str_ends_with($class, 'Appointment\\RestAppointmentProvider') ? $provider : $objects)
+			fn (string $class): object|null => match (true) {
+				str_ends_with($class, 'Appointment\\JccAppointmentProvider') => new JccAppointmentProviderDouble(rest: $provider),
+				str_ends_with($class, 'Appointment\\RestAppointmentProvider') => $provider,
+				default => $objects,
+			}
 		);
 
 		return new AppointmentService(

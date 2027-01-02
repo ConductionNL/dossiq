@@ -73,13 +73,15 @@ class JccBackend extends RestAppointmentBackend {
 	}//end getTimeslots()
 
 	/**
-	 * The JCC API takes a bearer key.
+	 * No headers: integriq's JCC provider turns the API key into the bearer header.
 	 *
 	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md
 	 */
 	#[Override]
 	protected function authHeaders(): array {
-		return ['Authorization' => 'Bearer ' . $this->apiKey];
+		return [];
 	}//end authHeaders()
 
 	/**
@@ -107,4 +109,16 @@ class JccBackend extends RestAppointmentBackend {
 		$this->cancelAppointment(externalId: $externalId);
 		return $this->bookAppointment(data: ['dateTime' => $newDateTime, 'externalId' => $externalId]);
 	}//end rescheduleAppointment()
+
+	/**
+	 * Hand the API key to integriq's JCC provider, which builds the bearer header.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md
+	 */
+	#[Override]
+	protected function keyEntry(): array {
+		return ['apiKey' => $this->apiKey];
+	}//end keyEntry()
 }//end class

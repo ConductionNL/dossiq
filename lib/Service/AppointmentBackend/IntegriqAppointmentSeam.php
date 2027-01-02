@@ -26,7 +26,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 
 /**
- * Hands appointment calls to integriq's REST appointment provider.
+ * Hands appointment calls to integriq's appointment providers: JCC to the JCC provider, every other vendor to the REST provider.
  *
  * Dossiq holds no HTTP client for appointments. Without integriq a call
  * answers `integriq-not-installed` (an error payload, false or an empty
@@ -44,6 +44,11 @@ class IntegriqAppointmentSeam {
 	 * Where integriq's provider lives, below its app root.
 	 */
 	public const PROVIDER = 'Appointment\\RestAppointmentProvider';
+
+	/**
+	 * Where integriq's JCC provider lives, below its app root.
+	 */
+	public const JCC_PROVIDER = 'Appointment\\JccAppointmentProvider';
 
 	/**
 	 * Constructor.
@@ -68,7 +73,7 @@ class IntegriqAppointmentSeam {
 	 * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md
 	 */
 	public function fetch(array $request): mixed {
-		$provider = $this->provider();
+		$provider = $this->provider(vendor: ($request['vendor'] ?? ''));
 		if ($provider === null) {
 			return [];
 		}
@@ -87,7 +92,7 @@ class IntegriqAppointmentSeam {
 	 * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md
 	 */
 	public function book(array $target, array $data): array {
-		$provider = $this->provider();
+		$provider = $this->provider(vendor: ($target['vendor'] ?? ''));
 		if ($provider === null) {
 			return ['error' => self::REASON_NOT_INSTALLED];
 		}
@@ -106,7 +111,7 @@ class IntegriqAppointmentSeam {
 	 * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md
 	 */
 	public function cancel(array $target, string $externalId): bool {
-		$provider = $this->provider();
+		$provider = $this->provider(vendor: ($target['vendor'] ?? ''));
 		if ($provider === null) {
 			return false;
 		}
@@ -115,16 +120,25 @@ class IntegriqAppointmentSeam {
 	}//end cancel()
 
 	/**
-	 * Integriq's provider, or null when integriq is not installed or offers none.
+	 * Integriq's provider for a vendor, or null when integriq is not installed or offers none.
+	 *
+	 * @param mixed $vendor The vendor name the target carries; JCC has its own provider.
 	 *
 	 * @return object|null
+	 *
+	 * @spec openspec/changes/outside-clients-to-integriq/specs/outside-clients-to-integriq/spec.md
 	 */
-	private function provider(): ?object {
+	private function provider(mixed $vendor): ?object {
 		if (FleetAppId::isInstalled(appManager: $this->appManager, canonical: 'integriq') === false) {
 			return null;
 		}
 
-		$provider = FleetAppId::getService(container: $this->container, canonical: 'integriq', relative: self::PROVIDER);
+		$relative = self::PROVIDER;
+		if ($vendor === 'JCC') {
+			$relative = self::JCC_PROVIDER;
+		}
+
+		$provider = FleetAppId::getService(container: $this->container, canonical: 'integriq', relative: $relative);
 		if ($provider === null || method_exists($provider, 'book') === false) {
 			return null;
 		}
