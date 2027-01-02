@@ -382,7 +382,7 @@ class BeschikkingControllerTest extends TestCase {
 	/**
 	 * An edit of a signed beschikking answers 409 with the immutable sentence.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 *
 	 * @return void
 	 */
@@ -451,7 +451,7 @@ class BeschikkingControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-invalid-state-transition-is-rejected
+	 * @spec openspec/specs/decision-generation/spec.md#scenario-invalid-state-transition-is-rejected
 	 */
 	public function testARefusedTransitionListsTheAllowedNextStates(): void {
 		$this->authenticate();

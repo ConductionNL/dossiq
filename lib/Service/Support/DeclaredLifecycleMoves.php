@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * `LifecycleActionsInterface`. The save enforces the same declaration on its
  * own, so this is the early answer, never the only one.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class DeclaredLifecycleMoves {
 
@@ -89,7 +89,7 @@ class DeclaredLifecycleMoves {
 	 *
 	 * @throws RuntimeException 'invalid_transition' when OpenRegister cannot answer for the object.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function allows(string $objectId, string $to): bool {
 		if ($this->portAvailable() === false) {
@@ -109,7 +109,7 @@ class DeclaredLifecycleMoves {
 	 *
 	 * @throws RuntimeException 'invalid_transition' when OpenRegister cannot answer for the object.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function allowedTargets(string $objectId): array {
 		if ($this->portAvailable() === false) {
@@ -124,7 +124,7 @@ class DeclaredLifecycleMoves {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	protected function portAvailable(): bool {
 		if (interface_exists(self::PORT) === false) {
@@ -143,7 +143,7 @@ class DeclaredLifecycleMoves {
 	 *
 	 * @throws Throwable When OpenRegister cannot answer.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	protected function actions(string $objectId): array {
 		$port    = $this->container->get(self::PORT);
@@ -171,7 +171,7 @@ class DeclaredLifecycleMoves {
 	 *
 	 * @throws RuntimeException 'invalid_transition' when OpenRegister cannot answer for the object.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function targets(string $objectId): array {
 		try {

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  * @spec openspec/specs/template-library/spec.md
  */
 
@@ -31,7 +31,7 @@ use OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler;
 /**
  * What a generated document is made with: the template library, the filer and the retired template syntax.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  * @spec openspec/specs/template-library/spec.md
  */
 final class DocumentTemplating {
