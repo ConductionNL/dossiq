@@ -99,6 +99,10 @@ Neither chooses a tenant; both read OpenRegister's choice.
 - `lib/Service/TenantAuthenticationService.php` (gate 23 rules: 4)
 - `lib/Service/Tenant/TenantMembershipCache.php` (gate 23 rules: 4)
 - `lib/Listener/TenantMembershipChangedListener.php` (gate 23 rules: 4)
+- `lib/Service/Tenant/TenantMandateGate.php` (gate 23 rules: 4)
+
+`TenantMandateGate` is the mandate decision split out of `MandateValidationMiddleware`: it calls
+`validateMandateMatrix()` and writes each decision through `TenantAuditTrailService`.
 
 `listTenantsForUser()`, `isMemberOf()`, `resolveUserRole()`, `loadActiveMatrix()` and
 `validateMandateMatrix()` read the `tenantUser` and `tenantMandate` satellites that decision 2b
