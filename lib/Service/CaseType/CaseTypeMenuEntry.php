@@ -143,15 +143,31 @@ class CaseTypeMenuEntry {
 		}
 
 		foreach ($candidates as $candidate) {
-			if (is_string($candidate) === true && $candidate !== '') {
-				return $candidate;
-			}
-
-			if (is_int($candidate) === true) {
-				return (string)$candidate;
+			$text = $this->idText(candidate: $candidate);
+			if ($text !== null) {
+				return $text;
 			}
 		}
 
 		return null;
 	}//end uuidOf()
+
+	/**
+	 * A candidate id as text.
+	 *
+	 * @param mixed $candidate The candidate value.
+	 *
+	 * @return string|null The non-empty string, the integer as text, or null for anything else.
+	 */
+	private function idText(mixed $candidate): ?string {
+		if (is_string($candidate) === true && $candidate !== '') {
+			return $candidate;
+		}
+
+		if (is_int($candidate) === true) {
+			return (string)$candidate;
+		}
+
+		return null;
+	}//end idText()
 }//end class
