@@ -30,7 +30,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Session;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Session\SessionFollowUps;
+use OCA\Dossiq\Service\Session\SessionPlan;
 use OCA\Dossiq\Service\Session\SessionService;
+use OCA\Dossiq\Service\Session\SessionWaiver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\LifecycleRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -189,7 +191,7 @@ class SessionServiceRefusalsTest extends TestCase {
 	public function testPlanningNeedsACaseAndAChair(): void {
 		foreach ([['', self::CHAIR], [self::CASE_ID, '  ']] as [$caseId, $chair]) {
 			try {
-				$this->service->schedule(caseId: $caseId, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: $chair, plan: ['invitees' => [['role' => 'applicant']]]);
+				$this->service->schedule(new SessionPlan(caseId: $caseId, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: $chair, plan: ['invitees' => [['role' => 'applicant']]]));
 				self::fail('Accepted a plan without a case or a chair');
 			} catch (InvalidArgumentException $e) {
 				self::assertSame('Name the case and who chairs the session.', $e->getMessage());
@@ -212,7 +214,7 @@ class SessionServiceRefusalsTest extends TestCase {
 			[self::CASE_ID, '', 'No hearing wanted', 'Name the case and who records the waiver.'],
 		] as [$caseId, $chair, $reason, $sentence]) {
 			try {
-				$this->service->waive(caseId: $caseId, sessionKey: 'hearing', chairpersonId: $chair, reason: $reason);
+				$this->service->waive(new SessionWaiver(caseId: $caseId, sessionKey: 'hearing', chairpersonId: $chair, reason: $reason));
 				self::fail("Accepted: $sentence");
 			} catch (InvalidArgumentException $e) {
 				self::assertSame($sentence, $e->getMessage());
@@ -267,7 +269,7 @@ class SessionServiceRefusalsTest extends TestCase {
 	 * @return void
 	 */
 	public function testASummaryThatIsNotTextCountsAsNoMinutes(): void {
-		$id = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]])['id'];
+		$id = $this->service->schedule(new SessionPlan(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]]))['id'];
 
 		try {
 			$this->service->addMinutes(sessionId: $id, payload: ['minutesSummary' => ['Heard']]);
@@ -295,7 +297,7 @@ class SessionServiceRefusalsTest extends TestCase {
 		);
 
 		try {
-			$this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]]);
+			$this->service->schedule(new SessionPlan(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]]));
 			self::fail('A refused save was reported as saved');
 		} catch (RuntimeException $e) {
 			self::assertSame('The session could not be saved: object store refused the save', $e->getMessage());
@@ -309,7 +311,7 @@ class SessionServiceRefusalsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedUpdateSaysTheSessionWasNotUpdated(): void {
-		$id = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]])['id'];
+		$id = $this->service->schedule(new SessionPlan(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]]))['id'];
 		$this->store->refuseSaves = true;
 
 		try {
