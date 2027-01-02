@@ -131,6 +131,50 @@ class MandateApprovalScenarioTest extends TestCase
 
 
     /**
+     * A decision that names its own in-force date expires the prior one the day before it.
+     *
+     * @return void
+     */
+    public function testThePriorDecisionExpiresTheDayBeforeTheNewOneTakesEffect(): void
+    {
+        $prior = $this->service->importFromCsv('CR-1', 'V1', 'uuid-1', self::HEADER."A-1,One,Consulent,100\n");
+        $this->service->approveImport((string) $prior['mandateDecisionId']);
+
+        $new   = $this->service->importFromCsv('CR-1', 'V2', 'uuid-2', self::HEADER."A-1,One,Consulent,100\n");
+        $newId = (string) $new['mandateDecisionId'];
+        $this->objects->store['mandateDecision'][$newId]['effectiveFrom'] = '2027-03-01';
+
+        $this->service->approveImport($newId);
+
+        $lapsed = $this->objects->store['mandateDecision'][$prior['mandateDecisionId']];
+        self::assertSame('lapsed', $lapsed['status']);
+        self::assertSame('2027-02-28', $lapsed['expiryDate']);
+    }//end testThePriorDecisionExpiresTheDayBeforeTheNewOneTakesEffect()
+
+
+    /**
+     * A decision that names no in-force date expires the prior one on the day of approval.
+     *
+     * @return void
+     */
+    public function testWithoutAnEffectiveDateThePriorDecisionExpiresOnTheApprovalDay(): void
+    {
+        $prior = $this->service->importFromCsv('CR-1', 'V1', 'uuid-1', self::HEADER."A-1,One,Consulent,100\n");
+        $this->service->approveImport((string) $prior['mandateDecisionId']);
+
+        $new   = $this->service->importFromCsv('CR-1', 'V2', 'uuid-2', self::HEADER."A-1,One,Consulent,100\n");
+        $newId = (string) $new['mandateDecisionId'];
+        unset($this->objects->store['mandateDecision'][$newId]['effectiveFrom']);
+
+        $approved = $this->service->approveImport($newId);
+
+        $lapsed = $this->objects->store['mandateDecision'][$prior['mandateDecisionId']];
+        self::assertSame(date('Y-m-d'), $lapsed['expiryDate']);
+        self::assertSame($approved['effectiveFrom'], $lapsed['expiryDate']);
+    }//end testWithoutAnEffectiveDateThePriorDecisionExpiresOnTheApprovalDay()
+
+
+    /**
      * The stored mandates of one decision.
      *
      * @param string $decisionId The decision id.
