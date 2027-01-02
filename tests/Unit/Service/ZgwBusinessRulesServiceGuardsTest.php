@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCA\Dossiq\Service\Zgw\ZgwRuleCall;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\Zgw\ZgwRulesDispatcher;
@@ -114,8 +115,8 @@ final class ZgwBusinessRulesServiceGuardsTest extends TestCase {
 	 */
 	public function testACatalogiCreateIsDefaultedThenDispatched(): void {
 		$this->ztc->method('checkConceptProtection')->willReturnCallback(
-			function (string $resource, string $action, array $body, ?array $existing, ?bool $parentDraft): ?array {
-				$this->calls[] = ['checkConceptProtection', $resource, $action, $body, $existing, $parentDraft];
+			function (ZgwWriteCheck $write): ?array {
+				$this->calls[] = ['checkConceptProtection', $write->resource, $write->action, $write->body, $write->existingObject, $write->parentCaseTypeDraft];
 				return null;
 			}
 		);

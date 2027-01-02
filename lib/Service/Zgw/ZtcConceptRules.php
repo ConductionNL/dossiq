@@ -85,11 +85,9 @@ class ZtcConceptRules {
 	 *   statustypen, and ZIOTs on published zaaktypen. Only resultaattypen creation
 	 *   is blocked (ztc-010j). Update/patch/destroy remain blocked for ALL.
 	 *
-	 * @param string $resource The ZGW resource name
-	 * @param string $action The action (create/update/patch/destroy)
-	 * @param array $body The request body
-	 * @param array|null $existingObject The existing object data
-	 * @param bool|null $parentCaseTypeDraft Whether the parent zaaktype isDraft
+	 * @param ZtcChange            $change The resource, the action (create/update/patch/destroy) and the request body
+	 * @param array<string, mixed> $stored The `existingObject` (or null) and whether the parent zaaktype is a
+	 *                                     draft as `parentCaseTypeDraft` (or null)
 	 *
 	 * @return array|null Validation error result, or null if check passes
 	 *
@@ -98,29 +96,7 @@ class ZtcConceptRules {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
-	public function checkConceptProtection(
-		string $resource,
-		string $action,
-		array $body,
-		?array $existingObject,
-		?bool $parentCaseTypeDraft,
-	): ?array {
-		return $this->conceptRefusal(
-			change: new ZtcChange(resource: $resource, action: $action, body: $body),
-			stored: ['existingObject' => $existingObject, 'parentCaseTypeDraft' => $parentCaseTypeDraft]
-		);
-	}//end checkConceptProtection()
-
-	/**
-	 * The refusal of a change to a published concept resource or to a sub-resource of a published zaaktype, or null.
-	 *
-	 * @param ZtcChange            $change The resource, the action and the request body.
-	 * @param array<string, mixed> $stored The `existingObject` (or null) and whether the parent zaaktype is a
-	 *                                     draft as `parentCaseTypeDraft` (or null).
-	 *
-	 * @return array|null The refusal, or null when the change may go ahead.
-	 */
-	private function conceptRefusal(ZtcChange $change, array $stored): ?array {
+	public function checkConceptProtection(ZtcChange $change, array $stored): ?array {
 		$resource = $change->resource;
 
 		// Ztc-009: Direct concept resources (zaaktypen, besluittypen, informatieobjecttypen).
@@ -136,7 +112,7 @@ class ZtcConceptRules {
 		}
 
 		return null;
-	}//end conceptRefusal()
+	}//end checkConceptProtection()
 
 	/**
 	 * The refusal for a change to a sub-resource of a published zaaktype (ztc-010).

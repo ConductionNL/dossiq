@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard;
 use OCA\Dossiq\Service\Advice\AdviceNotifier;
 use OCA\Dossiq\Service\Advice\AdviceRequestFiling;
 use OCA\Dossiq\Service\Advice\AdviceRepository;
+use OCA\Dossiq\Service\Advice\AdviceTransitionNotice;
 use OCA\Dossiq\Service\Support\NamesTheSessionUser;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCP\IUserSession;
@@ -168,10 +169,12 @@ class AdviceService implements AdviceServiceInterface {
 
 		$this->notifier->fireTransitionNotification(
 			to: $update['status'],
-			current: $current,
-			adviceId: $adviceId,
-			callerId: $this->getUserId(),
-			summary: $this->summaryOf(update: $update),
+			notice: new AdviceTransitionNotice(
+				current: $current,
+				adviceId: $adviceId,
+				callerId: $this->getUserId(),
+				summary: $this->summaryOf(update: $update),
+			),
 		);
 
 		return $advice;

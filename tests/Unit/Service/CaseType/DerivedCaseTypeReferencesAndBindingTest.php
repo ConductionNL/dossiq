@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
+use OCA\Dossiq\Service\CaseType\CaseTypeCopyTarget;
+use OCA\Dossiq\Service\CaseType\CopiedChildren;
 use OCA\Dossiq\Service\CaseType\DerivedCaseTypeReferences;
 use OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding;
 use OCA\Dossiq\Service\CaseTypeStore;
@@ -100,11 +102,8 @@ class DerivedCaseTypeReferencesAndBindingTest extends TestCase {
 		$caseType = ['id' => 'ct-new', 'initialStatus' => ['id' => 's-old'], 'workflowDefinition' => 'wf-old'];
 
 		$result = $this->references()->repoint(
-			objectService: $this->objectService(),
-			register: 'reg',
-			schema: 'types',
-			caseType: $caseType,
-			maps: ['status' => ['s-old' => 's-new'], 'template' => ['wf-old' => 'wf-new']]
+			target: new CaseTypeCopyTarget(objectService: $this->objectService(), register: 'reg', schema: 'types'),
+			copied: new CopiedChildren(caseType: $caseType, statusMap: ['s-old' => 's-new'], templateMap: ['wf-old' => 'wf-new'])
 		);
 
 		$expected = ['id' => 'ct-new', 'initialStatus' => 's-new', 'workflowDefinition' => 'wf-new'];
@@ -119,11 +118,8 @@ class DerivedCaseTypeReferencesAndBindingTest extends TestCase {
 	 */
 	public function testAnUnmappablePinIsClearedAndAnUnmappedStatusKept(): void {
 		$this->references()->repoint(
-			objectService: $this->objectService(),
-			register: 'reg',
-			schema: 'types',
-			caseType: ['id' => 'ct-new', 'initialStatus' => 's-other', 'workflowDefinition' => ['id' => 'wf-elsewhere']],
-			maps: ['status' => ['s-old' => 's-new'], 'template' => []]
+			target: new CaseTypeCopyTarget(objectService: $this->objectService(), register: 'reg', schema: 'types'),
+			copied: new CopiedChildren(caseType: ['id' => 'ct-new', 'initialStatus' => 's-other', 'workflowDefinition' => ['id' => 'wf-elsewhere']], statusMap: ['s-old' => 's-new'], templateMap: [])
 		);
 
 		self::assertSame(['id' => 'ct-new', 'initialStatus' => 's-other', 'workflowDefinition' => null], $this->saves[0][0]);
@@ -138,11 +134,8 @@ class DerivedCaseTypeReferencesAndBindingTest extends TestCase {
 		$caseType = ['id' => 'ct-new', 'initialStatus' => 's-other', 'workflowDefinition' => ''];
 
 		$result = $this->references()->repoint(
-			objectService: $this->objectService(),
-			register: 'reg',
-			schema: 'types',
-			caseType: $caseType,
-			maps: ['status' => ['s-old' => 's-new'], 'template' => ['wf-old' => 'wf-new']]
+			target: new CaseTypeCopyTarget(objectService: $this->objectService(), register: 'reg', schema: 'types'),
+			copied: new CopiedChildren(caseType: $caseType, statusMap: ['s-old' => 's-new'], templateMap: ['wf-old' => 'wf-new'])
 		);
 
 		self::assertSame([], $this->saves);
@@ -162,11 +155,8 @@ class DerivedCaseTypeReferencesAndBindingTest extends TestCase {
 		);
 
 		$result = $this->references(logger: $logger)->repoint(
-			objectService: $this->objectService(failure: new \RuntimeException('locked')),
-			register: 'reg',
-			schema: 'types',
-			caseType: ['id' => 'ct-new', 'initialStatus' => 's-old'],
-			maps: ['status' => ['s-old' => 's-new'], 'template' => []]
+			target: new CaseTypeCopyTarget(objectService: $this->objectService(failure: new \RuntimeException('locked')), register: 'reg', schema: 'types'),
+			copied: new CopiedChildren(caseType: ['id' => 'ct-new', 'initialStatus' => 's-old'], statusMap: ['s-old' => 's-new'], templateMap: [])
 		);
 
 		self::assertSame(['id' => 'ct-new', 'initialStatus' => 's-new'], $result);

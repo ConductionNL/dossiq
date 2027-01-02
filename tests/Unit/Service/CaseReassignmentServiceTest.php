@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Dossiq\BulkAction\ReassignCasesAction;
+use OCA\Dossiq\Service\Bulk\BulkHandoffRequest;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use OCA\Dossiq\Service\CaseReassignmentService;
 use OCA\Dossiq\Service\SettingsService;
@@ -295,10 +296,16 @@ class CaseReassignmentServiceTest extends TestCase {
 		$this->handoff->expects($this->once())
 			->method('create')
 			->willReturnCallback(
-				function (string $actionId, array $parameters, array $selection, ?string $justification, string $actorUid) use (&$seen): array {
-					$seen = compact('actionId', 'parameters', 'selection', 'justification', 'actorUid');
+				function (string $actionId, BulkHandoffRequest $request) use (&$seen): array {
+					$seen = [
+						'actionId' => $actionId,
+						'parameters' => $request->parameters,
+						'selection' => $request->selection,
+						'justification' => $request->justification,
+						'actorUid' => $request->actorUid,
+					];
 
-					return ['id' => 9, 'state' => 'previewed', 'total' => count($selection['ids'])];
+					return ['id' => 9, 'state' => 'previewed', 'total' => count($request->selection['ids'])];
 				}
 			);
 
@@ -367,9 +374,9 @@ class CaseReassignmentServiceTest extends TestCase {
 
 		$selected = [];
 		$this->handoff->expects($this->once())->method('create')->willReturnCallback(
-			static function (string $actionId, array $parameters, array $selection) use (&$selected): array {
-				$selected = $selection['ids'];
-				return ['id' => 3, 'state' => 'previewed', 'total' => count($selection['ids'])];
+			static function (string $actionId, BulkHandoffRequest $request) use (&$selected): array {
+				$selected = $request->selection['ids'];
+				return ['id' => 3, 'state' => 'previewed', 'total' => count($request->selection['ids'])];
 			}
 		);
 

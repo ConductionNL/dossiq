@@ -37,6 +37,7 @@ use InvalidArgumentException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseDocumentDraftsInterface;
 use OCA\Dossiq\Service\Access\CaseRecordLookup;
+use OCA\Dossiq\Service\CaseDocuments\GeneratedFile;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
@@ -326,10 +327,12 @@ class CaseDocumentDrafts implements CaseDocumentDraftsInterface {
 		try {
 			$created = $this->filer->file(
 				caseId: $draft['caseId'],
-				fileId: $fileId,
-				title: (string)($result['name'] ?? $declaration['templateSlug']),
-				mime: (string)($result['mime'] ?? 'application/pdf'),
-				metadata: $this->metadata(declaration: $declaration)
+				generated: new GeneratedFile(
+					fileId: $fileId,
+					title: (string)($result['name'] ?? $declaration['templateSlug']),
+					mime: (string)($result['mime'] ?? 'application/pdf'),
+					metadata: $this->metadata(declaration: $declaration)
+				),
 			);
 		} catch (Throwable $e) {
 			return $this->answer(status: 'failed', reason: 'not-filed: ' . $e->getMessage(), fileId: $fileId);

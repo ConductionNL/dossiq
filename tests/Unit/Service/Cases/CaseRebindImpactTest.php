@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Cases\CaseAnswerReader;
 use OCA\Dossiq\Service\Cases\CaseRebindImpact;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
+use OCA\Dossiq\Service\Cases\RebindChoice;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 
@@ -112,8 +113,10 @@ class CaseRebindImpactTest extends TestCase {
 			],
 		)->compute(
 			case: $this->caseAnswering(['boomsoort' => 'eik', 'oppervlakte' => '120']),
-			targetCaseTypeId: 'ct-dst',
-			targetStatusId: 'st-toets',
+			choice: new RebindChoice(
+				caseTypeId: 'ct-dst',
+				statusId: 'st-toets',
+			),
 		);
 
 		self::assertSame(['boomsoort'], array_column($impact['dropped'], 'name'));
@@ -146,8 +149,10 @@ class CaseRebindImpactTest extends TestCase {
 			target: [['id' => 'dst-oppervlakte', 'name' => 'oppervlakte', 'propertyType' => 'number']],
 		)->compute(
 			case: $this->caseAnswering(['oppervlakte' => 'groot']),
-			targetCaseTypeId: 'ct-dst',
-			targetStatusId: '',
+			choice: new RebindChoice(
+				caseTypeId: 'ct-dst',
+				statusId: '',
+			),
 		);
 
 		self::assertSame([], $impact['ported']);
@@ -174,8 +179,10 @@ class CaseRebindImpactTest extends TestCase {
 			],
 		)->compute(
 			case: $this->caseAnswering(['kleur' => 'paars', 'plek' => '{"type":"Point"}', 'maat' => 'M']),
-			targetCaseTypeId: 'ct-dst',
-			targetStatusId: '',
+			choice: new RebindChoice(
+				caseTypeId: 'ct-dst',
+				statusId: '',
+			),
 		);
 
 		self::assertSame(['kleur', 'plek'], array_column($impact['dropped'], 'name'));
@@ -201,8 +208,10 @@ class CaseRebindImpactTest extends TestCase {
 			],
 		)->compute(
 			case: $this->caseAnswering(['start' => '2026-06-01', 'eind' => '2026-02-30']),
-			targetCaseTypeId: 'ct-dst',
-			targetStatusId: '',
+			choice: new RebindChoice(
+				caseTypeId: 'ct-dst',
+				statusId: '',
+			),
 		);
 
 		self::assertSame(['start'], array_column($impact['ported'], 'target'));
@@ -223,11 +232,11 @@ class CaseRebindImpactTest extends TestCase {
 		);
 		$case = $this->caseAnswering(['datum' => '2026-06-01']);
 
-		$before = $impact->compute(case: $case, targetCaseTypeId: 'ct-dst', targetStatusId: '');
+		$before = $impact->compute(case: $case, choice: new RebindChoice(caseTypeId: 'ct-dst', statusId: ''));
 		self::assertSame(['startdatum'], $before['dropped'][0]['candidates']);
 		self::assertSame(['startdatum'], array_column($before['required'], 'name'));
 
-		$after = $impact->compute(case: $case, targetCaseTypeId: 'ct-dst', targetStatusId: '', remap: ['datum' => 'startdatum']);
+		$after = $impact->compute(case: $case, choice: new RebindChoice(caseTypeId: 'ct-dst', statusId: '', remap: ['datum' => 'startdatum']));
 		self::assertSame([], $after['dropped']);
 		self::assertSame('remapped', $after['ported'][0]['mapping']);
 		self::assertSame([], $after['required']);
@@ -254,9 +263,11 @@ class CaseRebindImpactTest extends TestCase {
 		try {
 			$impact->compute(
 				case: $this->caseAnswering(['boomsoort' => 'eik']),
-				targetCaseTypeId: 'ct-dst',
-				targetStatusId: '',
-				remap: ['boomsoort' => 'aantal'],
+				choice: new RebindChoice(
+					caseTypeId: 'ct-dst',
+					statusId: '',
+					remap: ['boomsoort' => 'aantal'],
+				),
 			);
 			self::fail('A remap the value does not fit must be refused.');
 		} catch (RefusedException $e) {
@@ -280,9 +291,11 @@ class CaseRebindImpactTest extends TestCase {
 
 		$impact->compute(
 			case: $this->caseAnswering(['a' => 'x', 'b' => 'y']),
-			targetCaseTypeId: 'ct-dst',
-			targetStatusId: '',
-			remap: ['b' => 'a'],
+			choice: new RebindChoice(
+				caseTypeId: 'ct-dst',
+				statusId: '',
+				remap: ['b' => 'a'],
+			),
 		);
 	}//end testARemapOntoATakenFieldIsRefused()
 
@@ -301,11 +314,11 @@ class CaseRebindImpactTest extends TestCase {
 		);
 		$case = ['id' => 'case-1', 'caseType' => 'ct-src', 'properties' => []];
 
-		$bad = $impact->compute(case: $case, targetCaseTypeId: 'ct-dst', targetStatusId: '', answers: ['bouwjaar' => '1974a', 'akkoord' => 'ja']);
+		$bad = $impact->compute(case: $case, choice: new RebindChoice(caseTypeId: 'ct-dst', statusId: '', answers: ['bouwjaar' => '1974a', 'akkoord' => 'ja']));
 		self::assertSame([false, true], array_column($bad['required'], 'valid'));
 		self::assertFalse($bad['complete']);
 
-		$good = $impact->compute(case: $case, targetCaseTypeId: 'ct-dst', targetStatusId: '', answers: ['bouwjaar' => 1974, 'akkoord' => true]);
+		$good = $impact->compute(case: $case, choice: new RebindChoice(caseTypeId: 'ct-dst', statusId: '', answers: ['bouwjaar' => 1974, 'akkoord' => true]));
 		self::assertTrue($good['complete']);
 		self::assertSame(
 			[
@@ -328,7 +341,7 @@ class CaseRebindImpactTest extends TestCase {
 		);
 		$case = ['id' => 'case-1', 'caseType' => 'ct-src', 'properties' => ['boomsoort' => 'eik', 'leeg' => '']];
 
-		$computed = $impact->compute(case: $case, targetCaseTypeId: 'ct-dst', targetStatusId: '');
+		$computed = $impact->compute(case: $case, choice: new RebindChoice(caseTypeId: 'ct-dst', statusId: ''));
 		self::assertSame([], $computed['dropped']);
 		self::assertSame(
 			[['propertyDefinition' => 'dst-boomsoort', 'name' => 'boomsoort', 'value' => 'eik']],
@@ -361,8 +374,10 @@ class CaseRebindImpactTest extends TestCase {
 
 		$computed = $impact->compute(
 			case: ['id' => 'case-1', 'properties' => [['propertyDefinition' => 'x', 'name' => 'boomsoort', 'value' => 'eik']]],
-			targetCaseTypeId: 'ct-dst',
-			targetStatusId: '',
+			choice: new RebindChoice(
+				caseTypeId: 'ct-dst',
+				statusId: '',
+			),
 		);
 
 		self::assertSame(expected: ['boomsoort'], actual: array_column($computed['ported'], 'target'));

@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Service\Notification;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\GeneratedDocumentFilerInterface;
+use OCA\Dossiq\Service\CaseDocuments\GeneratedFile;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Filinq\Event\DocumentGenerationRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -188,10 +189,12 @@ class PaperLetter {
 	private function fileLetter(array $letter): array {
 		return $this->filer->file(
 			caseId: $letter['caseId'],
-			fileId: $letter['fileId'],
-			title: $letter['title'],
-			mime: $letter['mime'],
-			metadata: self::LETTER_METADATA
+			generated: new GeneratedFile(
+				fileId: $letter['fileId'],
+				title: $letter['title'],
+				mime: $letter['mime'],
+				metadata: self::LETTER_METADATA
+			),
 		);
 	}//end fileLetter()
 }//end class

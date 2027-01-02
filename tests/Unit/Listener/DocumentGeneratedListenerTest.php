@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\DocumentGeneratedListener;
+use OCA\Dossiq\Service\CaseDocuments\GeneratedFile;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CaseObjectReference;
 use OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler;
@@ -61,12 +62,12 @@ class DocumentGeneratedListenerTest extends TestCase {
 			->onlyMethods(['file'])
 			->getMock();
 		$filer->method('file')->willReturnCallback(
-			function (string $caseId, int $fileId, string $title, string $mime, array $metadata) use ($filerThrows): array {
+			function (string $caseId, GeneratedFile $generated) use ($filerThrows): array {
 				if ($filerThrows === true) {
 					throw new RuntimeException('informatieobjecttype is required');
 				}
 
-				$this->filed[] = ['caseId' => $caseId, 'fileId' => $fileId, 'title' => $title, 'mime' => $mime, 'metadata' => $metadata];
+				$this->filed[] = ['caseId' => $caseId, 'fileId' => $generated->fileId, 'title' => $generated->title, 'mime' => $generated->mime, 'metadata' => $generated->metadata];
 
 				return ['id' => 'inf-1'];
 			}

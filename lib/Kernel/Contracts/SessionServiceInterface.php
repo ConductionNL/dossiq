@@ -22,6 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
+use OCA\Dossiq\Service\Session\SessionPlan;
+use OCA\Dossiq\Service\Session\SessionWaiver;
+
 /**
  * Contract of SessionService.
  *
@@ -51,11 +54,8 @@ interface SessionServiceInterface {
 	/**
 	 * Plan a session the case type declares.
 	 *
-	 * @param string               $caseId        The case.
-	 * @param string               $sessionKey    The `sessions[]` entry.
-	 * @param string               $scheduledDate ISO-8601 start.
-	 * @param string               $chairpersonId Who chairs the session.
-	 * @param array<string, mixed> $plan          The `invitees` (each {role, name?, channel?}) and extra fields (location, videoCallUrl, ...).
+	 * @param SessionPlan $plan The case, the `sessions[]` entry, the ISO-8601 start, who chairs it, and the `invitees`
+	 *                          (each {role, name?, channel?}) and extra fields (location, videoCallUrl, ...).
 	 *
 	 * @return array<string, mixed> The stored session.
 	 *
@@ -64,13 +64,7 @@ interface SessionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
 	 */
-	public function schedule(
-		string $caseId,
-		string $sessionKey,
-		string $scheduledDate,
-		string $chairpersonId,
-		array $plan,
-	): array;
+	public function schedule(SessionPlan $plan): array;
 
 	/**
 	 * Record the minutes of a stored session, which closes it as held.
@@ -89,11 +83,7 @@ interface SessionServiceInterface {
 	/**
 	 * Record that a party waived a session the case type lets them waive.
 	 *
-	 * @param string               $caseId        The case.
-	 * @param string               $sessionKey    The `sessions[]` entry.
-	 * @param string               $chairpersonId Who records the waiver for the session.
-	 * @param string               $reason        Why it was waived.
-	 * @param array<string, mixed> $payload       Extra fields (invitees, ...).
+	 * @param SessionWaiver $waiver The case, the `sessions[]` entry, who records the waiver, why, and any extra fields.
 	 *
 	 * @return array<string, mixed> The stored session.
 	 *
@@ -102,13 +92,7 @@ interface SessionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-party-waives-only-a-session-declared-waivable-req-css-4
 	 */
-	public function waive(
-		string $caseId,
-		string $sessionKey,
-		string $chairpersonId,
-		string $reason,
-		array $payload = [],
-	): array;
+	public function waive(SessionWaiver $waiver): array;
 
 	/**
 	 * Add attendance entries to a stored session; after its grace window each entry needs a correction reason.

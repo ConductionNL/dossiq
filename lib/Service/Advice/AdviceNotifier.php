@@ -113,31 +113,22 @@ class AdviceNotifier {
 	/**
 	 * Fire the notification that matches a status transition.
 	 *
-	 * @param string $to Target status.
-	 * @param array<string, mixed> $current Current advice record (pre-update).
-	 * @param string $adviceId The advice UUID.
-	 * @param string $callerId The acting caller's UID, or '' in a session-less context.
-	 * @param string $summary  The received advice's conclusion and text, for the notification.
+	 * @param string                 $to     Target status.
+	 * @param AdviceTransitionNotice $notice The advice record (pre-update), its id, the caller and the summary.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/advice-management/spec.md
 	 */
-	public function fireTransitionNotification(
-		string $to,
-		array $current,
-		string $adviceId,
-		string $callerId,
-		string $summary='',
-	): void {
+	public function fireTransitionNotification(string $to, AdviceTransitionNotice $notice): void {
 		if ($to === 'requested') {
-			$this->notifyRequested(current: $current, adviceId: $adviceId);
+			$this->notifyRequested(current: $notice->current, adviceId: $notice->adviceId);
 
 			return;
 		}
 
-		if ($to === 'received' && $callerId !== '') {
-			$this->notifyReceived(callerId: $callerId, advice: ['id' => $adviceId, 'summary' => $summary]);
+		if ($to === 'received' && $notice->callerId !== '') {
+			$this->notifyReceived(callerId: $notice->callerId, advice: ['id' => $notice->adviceId, 'summary' => $notice->summary]);
 		}
 	}//end fireTransitionNotification()
 

@@ -45,6 +45,7 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\CaseObjectReferenceInterface;
 use OCA\Dossiq\Kernel\Contracts\GeneratedDocumentFilerInterface;
+use OCA\Dossiq\Service\CaseDocuments\GeneratedFile;
 use OCA\Filinq\Event\DocumentGeneratedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -160,10 +161,12 @@ class DocumentGeneratedListener implements IEventListener {
 		try {
 			$this->filer->file(
 				caseId: $object['id'],
-				fileId: $event->getFileId(),
-				title: $this->titleOf(event: $event),
-				mime: (string)($document['mime'] ?? 'application/octet-stream'),
-				metadata: $event->getMetadata()
+				generated: new GeneratedFile(
+					fileId: $event->getFileId(),
+					title: $this->titleOf(event: $event),
+					mime: (string)($document['mime'] ?? 'application/octet-stream'),
+					metadata: $event->getMetadata()
+				),
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(

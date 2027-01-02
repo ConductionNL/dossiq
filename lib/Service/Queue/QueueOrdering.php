@@ -76,13 +76,14 @@ class QueueOrdering {
 		// No reference date: a queue item does not carry the case's last
 		// activity, so the personal queue has no idle part. Nor does it know
 		// the case type, so the admin thresholds apply.
-		return $this->scorer->scoreItem(
+		$scorable = new ScorableItem(
 			deadline: $item->dueAt,
 			priority: $item->priority,
 			referenceDate: null,
-			now: $now,
 			profile: ($profile ?? $this->scorer->adminProfile())
 		);
+
+		return $this->scorer->scoreItem(item: $scorable, now: $now);
 	}//end score()
 
 	/**

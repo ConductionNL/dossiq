@@ -91,25 +91,60 @@ class CaseReassignGuardListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatingEvent === false && $event instanceof ObjectUpdatedEvent === false)) {
+		if ($this->isUpdateEvent(event: $event) === false) {
 			return;
 		}
 
-		$before = $this->previousObject(event: $event);
-		$after = $this->savedObject(event: $event);
-		if ($before === null || $after === null || $this->isCase(object: $before) === false
-			|| $this->unchanged(before: $before, after: $after, fields: [self::ASSIGNEE]) === true
-		) {
+		$change = $this->reassignedCase(event: $event);
+		if ($change === null) {
 			return;
 		}
 
 		if ($event instanceof ObjectUpdatedEvent) {
-			$this->access->reconcile(caseId: (string)($after['id'] ?? ''));
+			$this->access->reconcile(caseId: (string)($change['after']['id'] ?? ''));
 			return;
 		}
 
-		$this->refuseUnlessSupervised(event: $event, before: $before);
+		if ($event instanceof ObjectUpdatingEvent) {
+			$this->refuseUnlessSupervised(event: $event, before: $change['before']);
+		}
 	}//end handle()
+
+	/**
+	 * Whether the event is an object update, before or after it is saved.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-with-private-records-changes-hands-only-through-a-supervisor-req-cra-005
+	 */
+	private function isUpdateEvent(Event $event): bool {
+		return $event instanceof ObjectUpdatingEvent || $event instanceof ObjectUpdatedEvent;
+	}//end isUpdateEvent()
+
+	/**
+	 * The case before and after the update when its assignee changed, else null.
+	 *
+	 * @param Event $event The update event.
+	 *
+	 * @return array{before: array<string, mixed>, after: array<string, mixed>}|null
+	 *
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-with-private-records-changes-hands-only-through-a-supervisor-req-cra-005
+	 */
+	private function reassignedCase(Event $event): array|null {
+		$before = $this->previousObject(event: $event);
+		$after = $this->savedObject(event: $event);
+		if ($before === null || $after === null || $this->isCase(object: $before) === false) {
+			return null;
+		}
+
+		if ($this->unchanged(before: $before, after: $after, fields: [self::ASSIGNEE]) === true) {
+			return null;
+		}
+
+		return ['before' => $before, 'after' => $after];
+	}//end reassignedCase()
 
 	/**
 	 * Stop the update when the caller may not hand this case on.

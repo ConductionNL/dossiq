@@ -252,7 +252,7 @@ class ApplicantPortalActsTest extends TestCase {
 			)
 			->willReturn('entry-1');
 
-		$recorded = $this->acts()->recordWrite('case-1', 'amendment', ['phone', 'email'], '2026-09-27T10:00:00+02:00');
+		$recorded = $this->acts()->recordWrite('case-1', ['act' => 'amendment', 'fields' => ['phone', 'email'], 'occurredAt' => '2026-09-27T10:00:00+02:00']);
 
 		$this->assertTrue($recorded);
 		$this->assertSame(['7', '12'], $this->store->askedIn, 'the case is looked up in dossiq\'s own register and case schema');
@@ -273,7 +273,7 @@ class ApplicantPortalActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCaseIsReadAsTheAppForAWriteAndAWithdrawal(): void {
-		$this->acts()->recordWrite(caseId: 'case-1', act: 'amendment', fields: ['phone'], occurredAt: '2026-09-27T10:00:00+02:00');
+		$this->acts()->recordWrite(caseId: 'case-1', write: ['act' => 'amendment', 'fields' => ['phone'], 'occurredAt' => '2026-09-27T10:00:00+02:00']);
 		$this->assertSame(expected: ['rbac' => false, 'multitenancy' => false], actual: $this->store->flags);
 
 		$this->store->flags = [];
@@ -298,9 +298,9 @@ class ApplicantPortalActsTest extends TestCase {
 			}
 		);
 
-		$this->acts()->recordWrite('case-1', 'document', ['bijlage'], '2026-10-10T10:00:00+02:00', ['actingFor' => 'subject:subj-henk', 'actingForLabel' => 'H. Bakker', 'mandate' => 'm-1']);
-		$this->acts()->recordWrite('case-1', 'amendment', ['phone'], '2026-10-10T10:01:00+02:00', ['actingFor' => 'kvk:12345678']);
-		$this->acts()->recordWrite('case-1', 'amendment', ['phone'], '2026-10-10T10:02:00+02:00');
+		$this->acts()->recordWrite('case-1', ['act' => 'document', 'fields' => ['bijlage'], 'occurredAt' => '2026-10-10T10:00:00+02:00', 'mandate' => ['actingFor' => 'subject:subj-henk', 'actingForLabel' => 'H. Bakker', 'mandate' => 'm-1']]);
+		$this->acts()->recordWrite('case-1', ['act' => 'amendment', 'fields' => ['phone'], 'occurredAt' => '2026-10-10T10:01:00+02:00', 'mandate' => ['actingFor' => 'kvk:12345678']]);
+		$this->acts()->recordWrite('case-1', ['act' => 'amendment', 'fields' => ['phone'], 'occurredAt' => '2026-10-10T10:02:00+02:00']);
 
 		$public = array_values(array_filter($entries, static fn (array $e): bool => $e[1] === CaseTimeline::PUBLIC_ENTRY));
 		$this->assertSame(
@@ -335,7 +335,7 @@ class ApplicantPortalActsTest extends TestCase {
 			)
 			->willReturn('entry-1');
 
-		$this->assertTrue($this->acts()->recordWrite('case-1', 'answer', ['applicantAnswer'], '2026-10-07T10:00:00+02:00'));
+		$this->assertTrue($this->acts()->recordWrite('case-1', ['act' => 'answer', 'fields' => ['applicantAnswer'], 'occurredAt' => '2026-10-07T10:00:00+02:00']));
 		$this->assertCount(1, $this->sent);
 		$this->assertSame('answer', $this->sent[0]['parameters']['act']);
 	}//end testAnAnswerToAQuestionReachesTheTimelineAndTheAssignee()
@@ -377,7 +377,7 @@ class ApplicantPortalActsTest extends TestCase {
 	public function testACaseThatIsNotOursIsLeftAlone(): void {
 		$this->timeline->expects($this->never())->method('record');
 
-		$this->assertFalse($this->acts()->recordWrite('elsewhere', 'document', [], '2026-09-27T10:00:00+02:00'));
+		$this->assertFalse($this->acts()->recordWrite('elsewhere', ['act' => 'document', 'fields' => [], 'occurredAt' => '2026-09-27T10:00:00+02:00']));
 		$this->assertFalse($this->acts()->recordWithdrawal('elsewhere', 's', '', '2026-09-27T10:00:00+02:00'));
 		$this->assertSame([], $this->sent);
 	}//end testACaseThatIsNotOursIsLeftAlone()
@@ -392,7 +392,7 @@ class ApplicantPortalActsTest extends TestCase {
 	public function testAnUnassignedCaseStillGetsTheEntry(): void {
 		$this->timeline->expects($this->once())->method('record')->willReturn('entry-3');
 
-		$this->assertTrue($this->acts()->recordWrite('case-2', 'document', [], '2026-09-27T10:00:00+02:00'));
+		$this->assertTrue($this->acts()->recordWrite('case-2', ['act' => 'document', 'fields' => [], 'occurredAt' => '2026-09-27T10:00:00+02:00']));
 		$this->assertSame([], $this->sent);
 	}//end testAnUnassignedCaseStillGetsTheEntry()
 
@@ -407,7 +407,7 @@ class ApplicantPortalActsTest extends TestCase {
 	public function testAnUnknownActIsRefused(): void {
 		$this->timeline->expects($this->never())->method('record');
 
-		$this->assertFalse($this->acts()->recordWrite('case-1', 'something-else', [], '2026-09-27T10:00:00+02:00'));
+		$this->assertFalse($this->acts()->recordWrite('case-1', ['act' => 'something-else', 'fields' => [], 'occurredAt' => '2026-09-27T10:00:00+02:00']));
 		$this->assertSame([], $this->sent);
 	}//end testAnUnknownActIsRefused()
 

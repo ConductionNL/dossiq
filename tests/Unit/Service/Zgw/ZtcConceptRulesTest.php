@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
+use OCA\Dossiq\Service\Zgw\ZtcChange;
 use OCA\Dossiq\Service\Zgw\ZtcConceptRules;
 use PHPUnit\Framework\TestCase;
 
@@ -110,11 +111,11 @@ class ZtcConceptRulesTest extends TestCase {
 
 		$this->assertSame(['titel' => 'Kap', 'concept' => true], $rules->defaultConcept(body: ['titel' => 'Kap'], resource: 'zaaktypen'));
 
-		$published = $rules->checkConceptProtection(resource: 'zaaktypen', action: 'update', body: ['titel' => 'Kap'], existingObject: ['isDraft' => false], parentCaseTypeDraft: null);
+		$published = $rules->checkConceptProtection(change: new ZtcChange(resource: 'zaaktypen', action: 'update', body: ['titel' => 'Kap']), stored: ['existingObject' => ['isDraft' => false], 'parentCaseTypeDraft' => null]);
 		$this->assertNotNull($published);
 		$this->assertFalse($published['valid']);
 		$this->assertSame('non-concept-object', $published['invalidParams'][0]['code']);
-		$this->assertNull($rules->checkConceptProtection(resource: 'zaaktypen', action: 'update', body: ['titel' => 'Kap'], existingObject: ['isDraft' => true], parentCaseTypeDraft: null));
+		$this->assertNull($rules->checkConceptProtection(change: new ZtcChange(resource: 'zaaktypen', action: 'update', body: ['titel' => 'Kap']), stored: ['existingObject' => ['isDraft' => true], 'parentCaseTypeDraft' => null]));
 	}//end testAZaaktypeStartsAsAConceptAndIsProtectedOncePublished()
 
 	/**
@@ -125,11 +126,8 @@ class ZtcConceptRulesTest extends TestCase {
 	public function testAPublishedTypeIsProtected(): void {
 		$rules = $this->rules();
 		$check = static fn (string $action, array $body, ?array $existing): ?array => $rules->checkConceptProtection(
-			resource: 'informatieobjecttypen',
-			action: $action,
-			body: $body,
-			existingObject: $existing,
-			parentCaseTypeDraft: null
+			change: new ZtcChange(resource: 'informatieobjecttypen', action: $action, body: $body),
+			stored: ['existingObject' => $existing, 'parentCaseTypeDraft' => null]
 		);
 		$detail = 'Het is niet toegestaan om een informatieobjecttype met concept=false te verwijderen.';
 
@@ -158,7 +156,7 @@ class ZtcConceptRulesTest extends TestCase {
 	 */
 	public function testEndingTheValidityIsAllowed(): void {
 		$rules = $this->rules();
-		$patch = static fn (array $body): ?array => $rules->checkConceptProtection('zaaktypen', 'patch', $body, ['isDraft' => false], null);
+		$patch = static fn (array $body): ?array => $rules->checkConceptProtection(new ZtcChange('zaaktypen', 'patch', $body), ['existingObject' => ['isDraft' => false], 'parentCaseTypeDraft' => null]);
 
 		$this->assertNull($patch(['endValidity' => '2027-01-01', 'startValidity' => '2026-01-01', 'beginObject' => 'x', 'uuid' => 'u', 'concept' => false]));
 		$this->assertNotNull($patch(['startValidity' => '2026-01-01']));
@@ -172,7 +170,7 @@ class ZtcConceptRulesTest extends TestCase {
 	 */
 	public function testSubResourcesOfAPublishedZaaktypeAreProtected(): void {
 		$rules = $this->rules();
-		$check = static fn (string $resource, string $action, ?bool $draft): ?array => $rules->checkConceptProtection($resource, $action, [], null, $draft);
+		$check = static fn (string $resource, string $action, ?bool $draft): ?array => $rules->checkConceptProtection(new ZtcChange($resource, $action, []), ['existingObject' => null, 'parentCaseTypeDraft' => $draft]);
 
 		$this->assertNull($check('statustypen', 'create', false));
 		$this->assertSame('non-concept-zaaktype', $check('resultaattypen', 'create', false)['invalidParams'][0]['code']);

@@ -382,21 +382,38 @@ final class DrcChunkedUpload {
 	 * @return JSONResponse|null The refusal, or null when the chunk may be stored.
 	 */
 	private function refuseChunk(?array $chunkInfo, int $totalParts, int $sequenceNumber): ?JSONResponse {
-		$detail = null;
-		if ($chunkInfo === null || ($chunkInfo['pending'] ?? false) !== true) {
-			$detail = $this->l10n->t('This document has no pending chunked upload.');
-		} elseif ($totalParts <= 0) {
-			$detail = $this->l10n->t('Invalid chunk configuration.');
-		} elseif ($sequenceNumber <= 0 || $sequenceNumber > $totalParts) {
-			$detail = $this->l10n->t('Invalid sequence number. Expected 1-%s.', [$totalParts]);
-		}
-
+		$detail = $this->chunkRefusalDetail(chunkInfo: $chunkInfo, totalParts: $totalParts, sequenceNumber: $sequenceNumber);
 		if ($detail === null) {
 			return null;
 		}
 
 		return new JSONResponse(data: ['detail' => $detail], statusCode: Http::STATUS_BAD_REQUEST);
 	}//end refuseChunk()
+
+	/**
+	 * Why a chunk is refused, or null when it may be stored.
+	 *
+	 * @param array|null $chunkInfo The document's fileParts marker.
+	 * @param int $totalParts The number of parts it expects.
+	 * @param int $sequenceNumber The volgnummer sent.
+	 *
+	 * @return string|null The refusal's detail, or null.
+	 */
+	private function chunkRefusalDetail(?array $chunkInfo, int $totalParts, int $sequenceNumber): ?string {
+		if ($chunkInfo === null || ($chunkInfo['pending'] ?? false) !== true) {
+			return $this->l10n->t('This document has no pending chunked upload.');
+		}
+
+		if ($totalParts <= 0) {
+			return $this->l10n->t('Invalid chunk configuration.');
+		}
+
+		if ($sequenceNumber <= 0 || $sequenceNumber > $totalParts) {
+			return $this->l10n->t('Invalid sequence number. Expected 1-%s.', [$totalParts]);
+		}
+
+		return null;
+	}//end chunkRefusalDetail()
 
 	/**
 	 * The answer to a stored chunk: the chunk's facts, then how many parts are in.

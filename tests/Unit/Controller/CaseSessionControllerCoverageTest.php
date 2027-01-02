@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\CaseSessionController;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\SessionServiceInterface;
+use OCA\Dossiq\Service\Session\SessionWaiver;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -182,7 +183,7 @@ class CaseSessionControllerCoverageTest extends TestCase {
 	public function testWaiveFailureIsUnavailable(): void {
 		$this->sessions->expects($this->once())
 			->method('waive')
-			->with('case-1', 'hoorgesprek', 'pieter', 'Afgezien', [])
+			->with(new SessionWaiver('case-1', 'hoorgesprek', 'pieter', 'Afgezien', []))
 			->willThrowException(new RuntimeException('down'));
 
 		$response = $this->controller(params: ['sessionKey' => 'hoorgesprek', 'reason' => 'Afgezien'])->waive(caseId: 'case-1');

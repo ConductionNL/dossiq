@@ -73,11 +73,8 @@ class HandlerActsAsSystem implements HandlerActsAsSystemInterface {
 	/**
 	 * Check the caller and the step, then run the act as the system.
 	 *
-	 * @param string             $caseId    The case UUID.
-	 * @param IUser              $user      The caller.
-	 * @param string             $stepField The case field that says the act's step is reached.
-	 * @param array<int, string> $stepIn    The values of that field the act is allowed at.
-	 * @param callable           $operation The act.
+	 * @param HandlerAct $act       The case, the caller and the step the act is allowed at.
+	 * @param callable   $operation The act.
 	 *
 	 * @return mixed What the act returns.
 	 *
@@ -87,9 +84,9 @@ class HandlerActsAsSystem implements HandlerActsAsSystemInterface {
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
 	#[Override]
-	public function run(string $caseId, IUser $user, string $stepField, array $stepIn, callable $operation): mixed {
-		$this->assertHandler(caseId: $caseId, user: $user);
-		$this->assertAtStep(caseId: $caseId, step: ['field' => $stepField, 'in' => $stepIn]);
+	public function run(HandlerAct $act, callable $operation): mixed {
+		$this->assertHandler(caseId: $act->caseId, user: $act->user);
+		$this->assertAtStep(caseId: $act->caseId, step: ['field' => $act->stepField, 'in' => $act->stepIn]);
 
 		$objectService = $this->settings->getObjectService();
 		if ($objectService === null) {

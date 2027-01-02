@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\DecisionDocument;
 
+use DateTimeImmutable;
 use OCA\Dossiq\Exception\InvalidTransitionException;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionMoves;
@@ -82,10 +83,13 @@ class DecisionDocumentSteps {
 	 */
 	public function approve(array $decision, string $approvedBy): array {
 		$changes = $this->lifecycle->transition(
-			definition: $this->kinds->definitionFor(decision: $decision),
-			document: $decision + ['remedyClause' => ($decision['legalRemediesClause'] ?? null)],
 			to: 'approved',
-			actor: $approvedBy,
+			move: new DecisionDocumentMove(
+				definition: $this->kinds->definitionFor(decision: $decision),
+				document: $decision + ['remedyClause' => ($decision['legalRemediesClause'] ?? null)],
+				actor: $approvedBy,
+				moment: new DateTimeImmutable(),
+			),
 		);
 
 		$decision['mandateGranted'] = [
@@ -219,10 +223,13 @@ class DecisionDocumentSteps {
 		}
 
 		$changes = $this->lifecycle->transition(
-			definition: $this->kinds->definitionFor(decision: $decision),
-			document: $decision,
 			to: $to,
-			actor: $actor,
+			move: new DecisionDocumentMove(
+				definition: $this->kinds->definitionFor(decision: $decision),
+				document: $decision,
+				actor: $actor,
+				moment: new DateTimeImmutable(),
+			),
 		);
 
 		return (string)$changes['currentStatus'];

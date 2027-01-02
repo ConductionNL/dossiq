@@ -119,7 +119,7 @@ final class AdviceServiceOutcomePinTest extends TestCase {
 		$summaries = [];
 		$this->notifier->method('fireTransitionNotification')->willReturnCallback(
 			static function (...$args) use (&$summaries): void {
-				$summaries[] = $args[4];
+				$summaries[] = $args[1]->summary;
 			}
 		);
 

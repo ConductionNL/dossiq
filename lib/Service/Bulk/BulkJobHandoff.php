@@ -120,11 +120,8 @@ class BulkJobHandoff implements BulkJobHandoffInterface {
 	/**
 	 * Create a previewed bulk job over cases.
 	 *
-	 * @param string               $actionId      The dossiq action to run.
-	 * @param array<string, mixed> $parameters    The action's parameters.
-	 * @param array<string, mixed> $selection     Either `{"ids": [...]}` or `{"query": {...}}`.
-	 * @param string|null          $justification The reason the coordinator typed.
-	 * @param string               $actorUid      Who is doing it.
+	 * @param string             $actionId The dossiq action to run.
+	 * @param BulkHandoffRequest $request  The action's parameters, the selection, the reason the coordinator typed and who is doing it.
 	 *
 	 * @return array<string, mixed> The previewed job, as the job serialises itself.
 	 *
@@ -135,22 +132,21 @@ class BulkJobHandoff implements BulkJobHandoffInterface {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	#[Override]
-	public function create(
-		string $actionId,
-		array $parameters,
-		array $selection,
-		?string $justification,
-		string $actorUid,
-	): array {
+	public function create(string $actionId, BulkHandoffRequest $request): array {
 		if (in_array($actionId, self::ACTIONS, true) === false) {
 			throw new InvalidArgumentException('Unknown dossiq bulk action: ' . $actionId);
 		}
 
-		$this->guardSelection(actionId: $actionId, selection: $selection);
+		$this->guardSelection(actionId: $actionId, selection: $request->selection);
 
 		return $this->createJob(
 			actionId: $actionId,
-			request: ['parameters' => $parameters, 'selection' => $selection, 'justification' => $justification, 'actorUid' => $actorUid]
+			request: [
+				'parameters' => $request->parameters,
+				'selection' => $request->selection,
+				'justification' => $request->justification,
+				'actorUid' => $request->actorUid,
+			]
 		);
 	}//end create()
 

@@ -20,6 +20,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter;
 use OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver;
+use OCA\Dossiq\Service\CaseDocuments\GeneratedFile;
 use OCA\Dossiq\Service\Support\OwnedFileFinder;
 use OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler;
 use OCA\Dossiq\Service\CaseDocumentsService;
@@ -120,10 +121,12 @@ class GeneratedDocumentFilerTest extends TestCase {
 	public function testTheFileIsFiledWithWhatTheMetadataSays(): void {
 		$created = $this->filer([$this->file()])->file(
 			caseId: 'case-1',
-			fileId: 41,
-			title: 'Besluit',
-			mime: 'application/pdf',
-			metadata: ['informatieobjecttype' => 'type-1', 'addressees' => 'case', 'classification' => 'vertrouwelijk']
+			generated: new GeneratedFile(
+				fileId: 41,
+				title: 'Besluit',
+				mime: 'application/pdf',
+				metadata: ['informatieobjecttype' => 'type-1', 'addressees' => 'case', 'classification' => 'vertrouwelijk']
+			)
 		);
 
 		self::assertSame(['id' => 'inf-1'], $created);
@@ -155,7 +158,7 @@ class GeneratedDocumentFilerTest extends TestCase {
 		$this->types = $this->createMock(DocumentTypeResolver::class);
 		$this->types->method('resolve')->with('Besluit')->willReturn('iot-besluit');
 
-		$this->filer([$this->file()])->file(caseId: 'case-1', fileId: 41, title: 'Besluit', mime: 'application/pdf', metadata: ['informatieobjecttype' => 'Besluit']);
+		$this->filer([$this->file()])->file(caseId: 'case-1', generated: new GeneratedFile(fileId: 41, title: 'Besluit', mime: 'application/pdf', metadata: ['informatieobjecttype' => 'Besluit']));
 
 		self::assertSame('iot-besluit', $this->uploaded[3]['informatieobjecttype']);
 	}//end testATypeNameIsFiledUnderItsCatalogueId()
@@ -171,7 +174,7 @@ class GeneratedDocumentFilerTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		try {
-			$filer->file(caseId: 'case-1', fileId: 41, title: 'B', mime: 'application/pdf', metadata: []);
+			$filer->file(caseId: 'case-1', generated: new GeneratedFile(fileId: 41, title: 'B', mime: 'application/pdf', metadata: []));
 		} finally {
 			self::assertNull($this->uploaded);
 		}
@@ -186,7 +189,7 @@ class GeneratedDocumentFilerTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('file 41');
 
-		$this->filer([])->file(caseId: 'case-1', fileId: 41, title: 'B', mime: 'application/pdf', metadata: ['informatieobjecttype' => 't']);
+		$this->filer([])->file(caseId: 'case-1', generated: new GeneratedFile(fileId: 41, title: 'B', mime: 'application/pdf', metadata: ['informatieobjecttype' => 't']));
 	}//end testAMissingFileIsAFailure()
 
 	/**
@@ -200,11 +203,11 @@ class GeneratedDocumentFilerTest extends TestCase {
 		$this->signedIn = false;
 		$filer = $this->filer([$this->file()]);
 
-		$filer->file(caseId: 'case-1', fileId: 41, title: 'B', mime: 'application/pdf', metadata: ['informatieobjecttype' => 't', 'addressees' => ['party-1', '', 7]]);
+		$filer->file(caseId: 'case-1', generated: new GeneratedFile(fileId: 41, title: 'B', mime: 'application/pdf', metadata: ['informatieobjecttype' => 't', 'addressees' => ['party-1', '', 7]]));
 		self::assertSame(['party-1', '7'], $this->uploaded[3]['recipients']);
 		self::assertSame('', $this->uploaded[3]['auteur']);
 
-		$filer->file(caseId: 'case-1', fileId: 41, title: 'B', mime: 'application/pdf', metadata: ['informatieobjecttype' => 't', 'addressees' => 'everyone']);
+		$filer->file(caseId: 'case-1', generated: new GeneratedFile(fileId: 41, title: 'B', mime: 'application/pdf', metadata: ['informatieobjecttype' => 't', 'addressees' => 'everyone']));
 		self::assertSame([], $this->uploaded[3]['recipients']);
 	}//end testListedAddresseesAndNoSignedInUser()
 }//end class

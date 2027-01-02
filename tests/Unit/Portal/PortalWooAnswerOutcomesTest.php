@@ -279,7 +279,7 @@ class PortalWooAnswerOutcomesTest extends TestCase {
 			['applicantAnswer' => 'Alle speeltuinen', 'applicantAnsweredAt' => '2026-10-08T10:00:00+02:00'],
 			'req-1'
 		);
-		$this->acts->expects($this->once())->method('recordWrite')->with('case-1', 'answer', ['applicantAnswer'], '2026-10-08T10:00:00+02:00');
+		$this->acts->expects($this->once())->method('recordWrite')->with('case-1', ['act' => 'answer', 'fields' => ['applicantAnswer'], 'occurredAt' => '2026-10-08T10:00:00+02:00']);
 
 		$this->assertSame(
 			['status' => 200, 'body' => ['requestId' => 'req-1', 'state' => 'open', 'attachments' => 0]],
@@ -307,7 +307,7 @@ class PortalWooAnswerOutcomesTest extends TestCase {
 			'Dossiq: a file sent with a portal answer could not be stored on the case',
 			['app' => 'dossiq', 'case' => 'case-1', 'error' => 'disk full']
 		);
-		$this->acts->expects($this->once())->method('recordWrite')->with('case-1', 'answer', ['applicantAnswer', 'documents'], '2026-10-08T10:00:00+02:00');
+		$this->acts->expects($this->once())->method('recordWrite')->with('case-1', ['act' => 'answer', 'fields' => ['applicantAnswer', 'documents'], 'occurredAt' => '2026-10-08T10:00:00+02:00']);
 
 		$result = $this->answer(attachments: [['name' => 'ok.pdf', 'content' => 'a'], ['name' => 'bad.pdf', 'content' => 'b']]);
 

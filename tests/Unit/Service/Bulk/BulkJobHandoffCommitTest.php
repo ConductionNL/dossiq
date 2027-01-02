@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Bulk;
 use OCA\Dossiq\BulkAction\MoveCaseTypeVersionAction;
 use OCA\Dossiq\BulkAction\SetCaseAttributeAction;
 use OCA\Dossiq\BulkAction\TransitionCasesAction;
+use OCA\Dossiq\Service\Bulk\BulkHandoffRequest;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use OCA\Dossiq\Service\Bulk\CaseTypeVersionGuard;
 use OCA\Dossiq\Service\SettingsService;
@@ -271,19 +272,23 @@ class BulkJobHandoffCommitTest extends TestCase {
 
 		$created = $this->handoff(classes: [self::JOB_SERVICE => $this->jobService(answer: $entity)])->create(
 			actionId: TransitionCasesAction::ID,
-			parameters: [],
-			selection: ['ids' => ['c-1']],
-			justification: null,
-			actorUid: 'ilse',
+			request: new BulkHandoffRequest(
+				parameters: [],
+				selection: ['ids' => ['c-1']],
+				justification: null,
+				actorUid: 'ilse',
+			),
 		);
 		self::assertSame(expected: ['id' => 9, 'state' => 'previewed'], actual: $created);
 
 		$opaque = $this->handoff(classes: [self::JOB_SERVICE => $this->jobService(answer: new \stdClass())])->create(
 			actionId: TransitionCasesAction::ID,
-			parameters: [],
-			selection: [],
-			justification: null,
-			actorUid: 'ilse',
+			request: new BulkHandoffRequest(
+				parameters: [],
+				selection: [],
+				justification: null,
+				actorUid: 'ilse',
+			),
 		);
 		self::assertSame(expected: [], actual: $opaque);
 	}//end testAJobEntityIsSerialised()
@@ -330,7 +335,7 @@ class BulkJobHandoffCommitTest extends TestCase {
 		$this->handoff(
 			classes: [self::JOB_SERVICE => $service, self::REGISTER_MAPPER => $registers],
 			config: ['register' => ' dossiq ', 'case_schema' => '11'],
-		)->create(actionId: TransitionCasesAction::ID, parameters: [], selection: [], justification: null, actorUid: 'ilse');
+		)->create(actionId: TransitionCasesAction::ID, request: new BulkHandoffRequest(parameters: [], selection: [], justification: null, actorUid: 'ilse'));
 
 		self::assertSame(expected: [['dossiq', false, false]], actual: $registers->asked);
 		self::assertSame(
@@ -371,7 +376,7 @@ class BulkJobHandoffCommitTest extends TestCase {
 				classes: [self::JOB_SERVICE => $service, self::REGISTER_MAPPER => $registers],
 				config: ['register' => 'dossiq', 'case_schema' => '11'],
 				logger: $logger,
-			)->create(actionId: TransitionCasesAction::ID, parameters: [], selection: [], justification: null, actorUid: 'ilse');
+			)->create(actionId: TransitionCasesAction::ID, request: new BulkHandoffRequest(parameters: [], selection: [], justification: null, actorUid: 'ilse'));
 			self::fail(message: 'an unresolvable register was not refused');
 		} catch (RuntimeException $e) {
 			self::assertSame(expected: 'The dossiq register and case schema are not configured', actual: $e->getMessage());
@@ -396,7 +401,7 @@ class BulkJobHandoffCommitTest extends TestCase {
 			$service = $this->jobService(answer: []);
 			try {
 				$this->handoff(classes: [self::JOB_SERVICE => $service], config: $config)
-					->create(actionId: TransitionCasesAction::ID, parameters: [], selection: [], justification: null, actorUid: 'ilse');
+					->create(actionId: TransitionCasesAction::ID, request: new BulkHandoffRequest(parameters: [], selection: [], justification: null, actorUid: 'ilse'));
 				self::fail(message: 'not refused: ' . json_encode($config));
 			} catch (RuntimeException $e) {
 				self::assertSame(expected: 'The dossiq register and case schema are not configured', actual: $e->getMessage());
@@ -416,9 +421,9 @@ class BulkJobHandoffCommitTest extends TestCase {
 		$guard->expects($this->once())->method('assertOneVersion')->with(['12', 'c-2']);
 
 		$handoff = $this->handoff(classes: [self::JOB_SERVICE => $this->jobService(answer: [])], guard: $guard);
-		$handoff->create(actionId: MoveCaseTypeVersionAction::ID, parameters: [], selection: ['ids' => [12, 'c-2']], justification: null, actorUid: 'ilse');
-		$handoff->create(actionId: SetCaseAttributeAction::ID, parameters: [], selection: ['ids' => []], justification: null, actorUid: 'ilse');
-		$handoff->create(actionId: SetCaseAttributeAction::ID, parameters: [], selection: ['filter' => ['status' => 'open']], justification: null, actorUid: 'ilse');
+		$handoff->create(actionId: MoveCaseTypeVersionAction::ID, request: new BulkHandoffRequest(parameters: [], selection: ['ids' => [12, 'c-2']], justification: null, actorUid: 'ilse'));
+		$handoff->create(actionId: SetCaseAttributeAction::ID, request: new BulkHandoffRequest(parameters: [], selection: ['ids' => []], justification: null, actorUid: 'ilse'));
+		$handoff->create(actionId: SetCaseAttributeAction::ID, request: new BulkHandoffRequest(parameters: [], selection: ['filter' => ['status' => 'open']], justification: null, actorUid: 'ilse'));
 	}//end testTheVersionMoveIsGuardedWithStringIds()
 
 	/**
@@ -442,7 +447,7 @@ class BulkJobHandoffCommitTest extends TestCase {
 
 		try {
 			$this->handoff(classes: [self::JOB_SERVICE => $service])
-				->create(actionId: TransitionCasesAction::ID, parameters: [], selection: [], justification: null, actorUid: 'ilse');
+				->create(actionId: TransitionCasesAction::ID, request: new BulkHandoffRequest(parameters: [], selection: [], justification: null, actorUid: 'ilse'));
 			self::fail(message: 'a create without the job request class was not refused');
 		} catch (RuntimeException $e) {
 			self::assertSame(expected: 'OpenRegister bulk jobs are not available', actual: $e->getMessage());

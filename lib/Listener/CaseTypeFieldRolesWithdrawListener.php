@@ -76,16 +76,33 @@ class CaseTypeFieldRolesWithdrawListener implements IEventListener {
 			return;
 		}
 
-		$object = $event->getObject();
-		if (is_object($object) === false || method_exists($object, 'getSchema') === false || method_exists($object, 'getUuid') === false) {
+		$caseTypeId = $this->caseTypeUuidOf(object: $event->getObject());
+		if ($caseTypeId === null) {
 			return;
+		}
+
+		$this->fieldRoles->withdraw(caseTypeId: $caseTypeId);
+	}//end handle()
+
+	/**
+	 * The uuid of the object when it is a case type, else null.
+	 *
+	 * @param mixed $object What the event carries.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/security-hardening/spec.md
+	 */
+	private function caseTypeUuidOf(mixed $object): string|null {
+		if (is_object($object) === false || method_exists($object, 'getSchema') === false || method_exists($object, 'getUuid') === false) {
+			return null;
 		}
 
 		$caseTypeSchema = trim((string)$this->settings->getConfigValue(key: 'case_type_schema'));
 		if ($caseTypeSchema === '' || trim((string)($object->getSchema() ?? '')) !== $caseTypeSchema) {
-			return;
+			return null;
 		}
 
-		$this->fieldRoles->withdraw(caseTypeId: trim((string)($object->getUuid() ?? '')));
-	}//end handle()
+		return trim((string)($object->getUuid() ?? ''));
+	}//end caseTypeUuidOf()
 }//end class

@@ -41,6 +41,7 @@ use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\IncidentStoreInterface;
+use OCA\Dossiq\Service\Cases\IncidentReport;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -182,10 +183,12 @@ class CaseIncidentController extends Controller {
 	private function storeIncident(string $caseId, array $fields): array {
 		return $this->incidents->record(
 			caseId: $caseId,
-			eventDate: $fields[0],
-			description: $fields[1],
-			reporter: trim((string)$this->request->getParam('reporter', '')),
-			assignee: trim((string)$this->request->getParam('assignee', '')),
+			report: new IncidentReport(
+				eventDate: $fields[0],
+				description: $fields[1],
+				reporter: trim((string)$this->request->getParam('reporter', '')),
+				assignee: trim((string)$this->request->getParam('assignee', '')),
+			),
 		);
 	}//end storeIncident()
 
