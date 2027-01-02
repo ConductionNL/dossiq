@@ -215,7 +215,7 @@ class RenameDutchDeadlineColumns implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		$tables = $this->shardTables();
+		$tables = $this->numberedShardTables();
 		if ($tables === []) {
 			$output->info('RenameDutchDeadlineColumns: no dossiq shard tables on this install; nothing to do.');
 			return;
@@ -271,51 +271,5 @@ class RenameDutchDeadlineColumns implements IRepairStep {
 
 		return true;
 	}//end hasCollision()
-
-	/**
-	 * Resolve the shard tables of every register whose slug starts with the prefix.
-	 *
-	 * @return array<int, string>
-	 */
-	private function shardTables(): array {
-		$tables = $this->shardTablesWhere(
-			isShard: fn (string $table, array $markers): bool => $this->isShardOf(table: $table, markers: $markers)
-		);
-
-		return array_values(array_unique($tables));
-	}//end shardTables()
-
-	/**
-	 * Whether a table name is a shard of one of the given registers.
-	 *
-	 * @param string $table Table name from information_schema.
-	 * @param array<int, string> $markers `openregister_table_<registerId>_` prefixes.
-	 *
-	 * @return bool
-	 */
-	private function isShardOf(string $table, array $markers): bool {
-		if ($table === '') {
-			return false;
-		}
-
-		foreach ($markers as $marker) {
-			$offset = strpos($table, $marker);
-			if ($offset === false) {
-				continue;
-			}
-
-			// Everything after the marker must be the numeric schema id, so a
-			// derived table (…_17_85_backup) or a non-shard (…_17_audit) is not
-			// migrated. Register 17 vs 170 is NOT what this guards: the marker
-			// already ends in '_', so `openregister_table_17_` is simply not a
-			// substring of `openregister_table_170_85`. An earlier revision of
-			// this comment claimed otherwise; the test proved it false.
-			if (ctype_digit(substr($table, ($offset + strlen($marker)))) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end isShardOf()
 
 }//end class

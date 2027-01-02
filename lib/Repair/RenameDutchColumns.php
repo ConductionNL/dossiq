@@ -608,7 +608,7 @@ class RenameDutchColumns implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		$tables = $this->shardTables();
+		$tables = $this->numberedShardTables(warning: 'could not resolve the registers; skipping.');
 		if ($tables === []) {
 			$output->info('RenameDutchColumns: no dossiq shard tables on this install; nothing to do.');
 			return;
@@ -662,42 +662,4 @@ class RenameDutchColumns implements IRepairStep {
 
 		return $sources > 1;
 	}//end hasCollision()
-
-	/**
-	 * Resolve the shard tables of every register whose slug starts with the prefix.
-	 *
-	 * Table discovery goes through information_schema, NOT IDBConnection:
-	 * OCP\IDBConnection exposes neither getSchema() nor getPrefix(), and calling
-	 * either is a runtime fatal that `php -l` and phpcs both report as clean.
-	 * Matching anchors on the `openregister_table_` MARKER rather than a computed
-	 * prefix, because getTableName('') yields the literal `*PREFIX*` placeholder
-	 * which a raw information_schema string never resolves.
-	 *
-	 * @return array<int, string>
-	 */
-	private function shardTables(): array {
-		$ids = $this->registerIdsOrNone(warning: 'could not resolve the registers; skipping.');
-		if ($ids === []) {
-			return [];
-		}
-
-		$names = $this->openRegisterTableNames();
-		if ($names === []) {
-			return [];
-		}
-
-		$markers = $this->shardMarkers(ids: $ids);
-
-		$tables = [];
-		foreach ($names as $name) {
-			foreach ($markers as $marker) {
-				$offset = strpos($name, $marker);
-				if ($offset !== false && ctype_digit(substr($name, ($offset + strlen($marker)))) === true) {
-					$tables[] = $name;
-				}
-			}
-		}
-
-		return array_values(array_unique($tables));
-	}//end shardTables()
 }//end class
