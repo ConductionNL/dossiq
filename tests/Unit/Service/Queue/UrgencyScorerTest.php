@@ -256,7 +256,10 @@ class UrgencyScorerTest extends TestCase {
 	public function testWaitingOnTheResidentAddsItsWeightWithinTheTierBand(): void {
 		$scorer = $this->scorer();
 		$profile = (new UrgencyProfile(priorityWeight: 50, idleWeight: 1.5))->withQueueExtras(inSightDays: 10, residentWaitWeight: 50);
-		$scored = $scorer->scoreItem(item: $this->item(deadline: '2026-07-28', priority: 'urgent', referenceDate: '2026-01-01', profile: $profile), now: $this->monday());
+		$scored = $scorer->scoreItem(
+			item: $this->item(deadline: '2026-07-28', priority: 'urgent', referenceDate: '2026-01-01', profile: $profile),
+			now: $this->monday()
+		);
 
 		$waiting = $scorer->withResidentWait(scoring: $scored, waiting: true, profile: $profile);
 		$this->assertSame(expected: 9.0, actual: $waiting['scoreBreakdown']['residentWait']);
