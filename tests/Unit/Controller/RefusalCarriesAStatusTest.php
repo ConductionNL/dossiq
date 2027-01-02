@@ -44,7 +44,7 @@ use OCA\Dossiq\Controller\StatusTransitionController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Middleware\MandateDeniedException;
 use OCA\Dossiq\Middleware\MandateValidationMiddleware;
-use OCA\Dossiq\Service\BeschikkingService;
+use OCA\Dossiq\Service\DecisionLifecycleService;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\MandaatGebruikService;
@@ -390,11 +390,11 @@ class RefusalCarriesAStatusTest extends TestCase {
 	/**
 	 * The decision controller, over a given decision service.
 	 *
-	 * @param BeschikkingService $service The service mock.
+	 * @param DecisionLifecycleService $service The service mock.
 	 *
 	 * @return BeschikkingController The controller.
 	 */
-	private function decisionController(BeschikkingService $service): BeschikkingController {
+	private function decisionController(DecisionLifecycleService $service): BeschikkingController {
 		return new BeschikkingController(
 			appName: 'dossiq',
 			request: $this->createMock(IRequest::class),
@@ -413,7 +413,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnUnreadableMandateSchemeAnswers503(): void {
-		$service = $this->createMock(BeschikkingService::class);
+		$service = $this->createMock(DecisionLifecycleService::class);
 		$service->method('akkoord')->willThrowException(
 			new RefusedException(
 				rule: 'mandaat-regeling-unreadable',
@@ -437,7 +437,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnInsufficientMandateStillAnswers403(): void {
-		$service = $this->createMock(BeschikkingService::class);
+		$service = $this->createMock(DecisionLifecycleService::class);
 		$service->method('akkoord')->willThrowException(new RuntimeException('mandaat_insufficient'));
 
 		$response = $this->decisionController(service: $service)->akkoord('decision-1');

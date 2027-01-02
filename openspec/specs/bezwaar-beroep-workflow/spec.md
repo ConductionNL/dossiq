@@ -286,6 +286,7 @@ accept a waived hearing as a valid completion of the Hoorzitting step.
 - **THEN** the workflow MUST accept this as a completed hoorzitting and
   the transition to `Advies commissie` (or `Beslissing op bezwaar` if
   no commissie) MUST become available
+@e2e exclude covered by tests/Unit/Service/Session/CaseSessionWaiverMarkTest.php::testAWaiverThenTheGuardOnTheProceedingAllowsTheSkip and tests/Unit/Service/Session/SessionServiceTest.php::testAWaiverIsCarriedOntoTheCasesProceedings (phpunit): a waiver sets `hearingWaived` and `waiverReason` on the case's objection proceeding, and `HoorzittingAfzienGuard` then allows the skip
 
 #### Scenario: Calendar sync failure does not block the hearing record
 

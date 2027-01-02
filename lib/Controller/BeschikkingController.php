@@ -45,7 +45,7 @@ use OCA\Dossiq\Controller\Support\JsonRequestBody;
 use OCA\Dossiq\Controller\Support\RequiresSignedInUid;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionLifecycleServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -73,7 +73,7 @@ class BeschikkingController extends Controller {
 	 *
 	 * @param string $appName The app name.
 	 * @param IRequest $request The HTTP request.
-	 * @param BeschikkingServiceInterface $decisionService The beschikking service.
+	 * @param DecisionLifecycleServiceInterface $decisionService The beschikking service.
 	 * @param IUserSession $userSession The current session.
 	 * @param LoggerInterface $logger The logger.
 	 * @param CaseAccessQuestionInterface $accessGuard Per-case mutation access, for issuing a successor.
@@ -81,7 +81,7 @@ class BeschikkingController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly BeschikkingServiceInterface $decisionService,
+		private readonly DecisionLifecycleServiceInterface $decisionService,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 		private readonly CaseAccessQuestionInterface $accessGuard,

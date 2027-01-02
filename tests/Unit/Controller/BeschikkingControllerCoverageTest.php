@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Tests\Unit\Support\RequestWithBody;
 use OCA\Dossiq\Controller\BeschikkingController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionLifecycleServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -56,9 +56,9 @@ class BeschikkingControllerCoverageTest extends TestCase {
 	/**
 	 * The beschikking service double.
 	 *
-	 * @var BeschikkingServiceInterface&MockObject
+	 * @var DecisionLifecycleServiceInterface&MockObject
 	 */
-	private BeschikkingServiceInterface $service;
+	private DecisionLifecycleServiceInterface $service;
 
 	/**
 	 * The request double.
@@ -94,7 +94,7 @@ class BeschikkingControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->service = $this->createMock(BeschikkingServiceInterface::class);
+		$this->service = $this->createMock(DecisionLifecycleServiceInterface::class);
 		// The shipped OCP IRequest stub omits getContent(); add it so the JSON body is mockable.
 		$this->request = $this->createMock(RequestWithBody::class);
 		$this->userSession = $this->createMock(IUserSession::class);

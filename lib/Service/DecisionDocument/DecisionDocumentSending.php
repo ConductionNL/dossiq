@@ -36,7 +36,7 @@ use RuntimeException;
 /**
  * Sends a beschikking and, only when a transport took it, marks it sent.
  *
- * Moved unchanged out of BeschikkingService (method-decomposition slice 8fp),
+ * Moved unchanged out of DecisionLifecycleService (method-decomposition slice 8fp),
  * which delegates `verzend()` here.
  *
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T09
@@ -114,7 +114,7 @@ class DecisionDocumentSending {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	private function prepareSending(DecisionDocumentSendRun $run): void {
-		$run->decision = $this->repository->requireBeschikking(decisionId: $run->decisionId);
+		$run->decision = $this->repository->requireDecision(decisionId: $run->decisionId);
 		$run->current = (string)($run->decision['currentStatus'] ?? '');
 
 		$this->steps->prepareSend(run: $run);
