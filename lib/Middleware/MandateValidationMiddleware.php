@@ -76,13 +76,22 @@ class MandateValidationMiddleware extends Middleware {
 		private readonly TenantAuditLogServiceInterface $auditTrail,
 		?TenantMandateGate $gate = null,
 	) {
-		$this->gate = ($gate ?? new TenantMandateGate(
-			context: $context,
-			authService: $authService,
-			tenantService: $tenantService,
-			auditTrail: $auditTrail
-		));
+		$this->gate = ($gate ?? $this->defaultGate());
 	}//end __construct()
+
+	/**
+	 * The mandate gate over this middleware's own tenant services, used when none is injected.
+	 *
+	 * @return TenantMandateGate The gate.
+	 */
+	private function defaultGate(): TenantMandateGate {
+		return new TenantMandateGate(
+			context: $this->context,
+			authService: $this->authService,
+			tenantService: $this->tenantService,
+			auditTrail: $this->auditTrail
+		);
+	}//end defaultGate()
 
 	/**
 	 * Enforce the mandate matrix for the bound tenant before the controller runs.
