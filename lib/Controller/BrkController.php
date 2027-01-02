@@ -33,7 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Controller\Support\SignedIn;
+use OCA\Dossiq\Controller\Support\AnswersLookupCalls;
 use OCA\Dossiq\Service\External\Brk\BrkAdapterInterface;
 use OCA\Dossiq\Service\External\Brk\BrkLookupResult;
 use OCP\AppFramework\Controller;
@@ -52,6 +52,8 @@ use Throwable;
  * @psalm-suppress UnusedClass
  */
 class BrkController extends Controller {
+	use AnswersLookupCalls;
+
 	/**
 	 * Constructor.
 	 *
@@ -204,35 +206,19 @@ class BrkController extends Controller {
 	}//end object()
 
 	/**
-	 * Require an active user session.
-	 *
-	 * @return JSONResponse|null A 401 response when unauthenticated, else
-	 *                           null.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	private function requireUser(): ?JSONResponse {
-		return (new SignedIn())->refusal(session: $this->userSession);
-	}//end requireUser()
-
-	/**
-	 * Wrap a BrkLookupResult as a 200 JSON response — the adapter's own
-	 * `lookupStatus` (including LOOKUP_DEFERRED / NOT_FOUND / INVALID_INPUT
-	 * / LOOKUP_ERROR) carries the outcome; the controller never turns
-	 * "not configured" or "not found" into an HTTP error.
+	 * Wrap a BrkLookupResult as a 200 JSON response.
 	 *
 	 * @param BrkLookupResult $result Adapter result.
 	 *
 	 * @return JSONResponse
 	 */
 	private function toResponse(BrkLookupResult $result): JSONResponse {
-		return new JSONResponse(
-			[
-				'lookupStatus' => $result->lookupStatus,
-				'parcel' => $result->parcel,
-				'dormant' => $result->dormant,
-				'extras' => $result->extras,
-			]
+		return $this->lookupEnvelope(
+			lookupStatus: $result->lookupStatus,
+			objectKey: 'parcel',
+			object: $result->parcel,
+			dormant: $result->dormant,
+			extras: $result->extras,
 		);
 	}//end toResponse()
 }//end class
