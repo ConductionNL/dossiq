@@ -96,9 +96,9 @@ class CaseCreatedBillingListenerTest extends TestCase {
 
 		$listener = new CaseCreatedBillingListener(
 			billing: $billing,
-			slugResolver: $slugs,
+			schemas: $slugs,
 			logger: $logger,
-			afterCommit: $this->immediate(),
+			commit: $this->immediate(),
 		);
 
 		return [$listener, new ObjectCreatedEvent($entity), $emitted, $logger];
@@ -208,9 +208,9 @@ class CaseCreatedBillingListenerTest extends TestCase {
 
 		(new CaseCreatedBillingListener(
 			billing: $billing,
-			slugResolver: $slugs,
+			schemas: $slugs,
 			logger: $this->createStub(LoggerInterface::class),
-			afterCommit: $afterCommit,
+			commit: $afterCommit,
 		))->handle(new ObjectCreatedEvent($entity));
 
 		$this->assertSame(expected: [], actual: $emitted);

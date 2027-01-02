@@ -58,17 +58,17 @@ class CaseCreatedBillingListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param TenantBillingService              $billing      Writes the billing event.
-	 * @param ObjectSchemaSlugResolverInterface $slugResolver Schema id-to-slug resolver.
+	 * @param ObjectSchemaSlugResolverInterface $schemas      Schema id-to-slug resolver.
 	 * @param LoggerInterface                   $logger       Records an event that could not be written.
-	 * @param AfterCommit                       $afterCommit  Runs the write once the case's own write has committed.
+	 * @param AfterCommit                       $commit  Runs the write once the case's own write has committed.
 	 *
 	 * @spec openspec/specs/tenant-billing/spec.md#requirement-billing-event-emission-on-case-lifecycle-req-007-a
 	 */
 	public function __construct(
 		private readonly TenantBillingService $billing,
-		private readonly ObjectSchemaSlugResolverInterface $slugResolver,
+		private readonly ObjectSchemaSlugResolverInterface $schemas,
 		private readonly LoggerInterface $logger,
-		private readonly AfterCommit $afterCommit = new AfterCommit(),
+		private readonly AfterCommit $commit = new AfterCommit(),
 	) {
 	}//end __construct()
 
@@ -90,7 +90,7 @@ class CaseCreatedBillingListener implements IEventListener {
 		}
 
 		if ($tenantId !== '') {
-			$this->afterCommit->run(fn () => $this->emit(tenantId: $tenantId));
+			$this->commit->run(fn () => $this->emit(tenantId: $tenantId));
 		}
 	}//end handle()
 
@@ -121,7 +121,7 @@ class CaseCreatedBillingListener implements IEventListener {
 	 * @spec openspec/specs/tenant-billing/spec.md#requirement-billing-event-emission-on-case-lifecycle-req-007-a
 	 */
 	private function isCase(array $payload): bool {
-		return $this->slugResolver->resolveFromPayload(payload: $payload) === 'case';
+		return $this->schemas->resolveFromPayload(payload: $payload) === 'case';
 	}//end isCase()
 
 	/**

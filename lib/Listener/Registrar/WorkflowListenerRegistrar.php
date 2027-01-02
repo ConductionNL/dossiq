@@ -74,6 +74,7 @@ class WorkflowListenerRegistrar {
 		$this->registerTermListeners(context: $context);
 		(new DecisionListenerRegistrar())->register(context: $context);
 		$this->registerCasePlanListeners(context: $context);
+		$this->registerBillingListeners(context: $context);
 
 		// The task-completion listeners are their own registrar: they answer
 		// to the flow engine rather than to termijnbewaking or to a decision,
@@ -159,14 +160,25 @@ class WorkflowListenerRegistrar {
 			event: ObjectCreatedEvent::class,
 			listener: CustodyCaseCreatedListener::class
 		);
+	}//end registerDeadlineAndCustodyListeners()
 
-		// A created case adds one `case_created` billing event for its tenant
-		// (tenant-billing REQ-007-A), once the case's own write has committed.
+	/**
+	 * Register the listener that adds a `case_created` billing event for each created case.
+	 *
+	 * The event is written once the case's own write has committed (tenant-billing REQ-007-A).
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tenant-billing/spec.md#requirement-billing-event-emission-on-case-lifecycle-req-007-a
+	 */
+	private function registerBillingListeners(IRegistrationContext $context): void {
 		$context->registerEventListener(
 			event: ObjectCreatedEvent::class,
 			listener: CaseCreatedBillingListener::class
 		);
-	}//end registerDeadlineAndCustodyListeners()
+	}//end registerBillingListeners()
 
 	/**
 	 * Register the receipt-date stamp and the phase clock.
