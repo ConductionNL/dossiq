@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Controller;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\BulkJobHandoffInterface;
+use OCA\Dossiq\Service\Bulk\BulkHandoffRequest;
 use OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -130,10 +131,12 @@ class BulkJobHandoffController extends Controller {
 	private function handOver(string $action, IUser $user): array {
 		return $this->handoff->create(
 			actionId: $action,
-			parameters: $this->arrayParam(name: 'parameters'),
-			selection: $this->arrayParam(name: 'selection'),
-			justification: $this->justification(),
-			actorUid: $user->getUID(),
+			request: new BulkHandoffRequest(
+				parameters: $this->arrayParam(name: 'parameters'),
+				selection: $this->arrayParam(name: 'selection'),
+				justification: $this->justification(),
+				actorUid: $user->getUID(),
+			),
 		);
 	}//end handOver()
 
