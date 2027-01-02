@@ -93,13 +93,27 @@ class DecidiqMandates {
 			return null;
 		}
 
+		return $this->verdictOf(answer: $answer);
+	}//end check()
+
+	/**
+	 * Decidiq's check answer as a verdict: only an explicit `authorised: true`
+	 * authorises. Null when decidiq refused because it cannot read its register.
+	 *
+	 * @param array<string, mixed> $answer Decidiq's answer.
+	 *
+	 * @return array{authorised: bool, allocation: string, reason: string}|null
+	 *
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
+	 */
+	private function verdictOf(array $answer): ?array {
 		$authorised = (($answer['authorised'] ?? false) === true);
 		if ($authorised === false && (string)($answer['reason'] ?? '') === 'register-unreadable') {
 			return null;
 		}
 
 		return ['authorised' => $authorised, 'allocation' => (string)($answer['allocation'] ?? ''), 'reason' => (string)($answer['reason'] ?? '')];
-	}//end check()
+	}//end verdictOf()
 
 	/**
 	 * The authorities an account holds now, ceilings in cents; null when decidiq cannot answer.
