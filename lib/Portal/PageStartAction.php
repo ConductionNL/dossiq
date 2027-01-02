@@ -62,11 +62,7 @@ final class PageStartAction {
 		$named = (self::NAMED[$page] ?? '');
 		$schema = (new DeclaredRows())->schemaOf(collections: $collections, id: $page);
 		$bySchema = null;
-		foreach ($actions as $action) {
-			if (($action['type'] ?? '') !== 'create') {
-				continue;
-			}
-
+		foreach ($this->createActions(actions: $actions) as $action) {
 			$id = (string)($action['id'] ?? '');
 			if ($named !== '' && $id === $named) {
 				return $id;
@@ -79,4 +75,22 @@ final class PageStartAction {
 
 		return $bySchema;
 	}//end forPage()
+
+	/**
+	 * The actions that create a record, in their declared order.
+	 *
+	 * @param array<int, array<string, mixed>> $actions The declared actions.
+	 *
+	 * @return array<int, array<string, mixed>> The create actions.
+	 */
+	private function createActions(array $actions): array {
+		$creates = [];
+		foreach ($actions as $action) {
+			if (($action['type'] ?? '') === 'create') {
+				$creates[] = $action;
+			}
+		}
+
+		return $creates;
+	}//end createActions()
 }//end class
