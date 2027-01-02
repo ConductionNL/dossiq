@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\Dossiq\Service\QuotaGate::class)]
 #[UsesClass(\OCA\Dossiq\Service\QuotaLimitLabel::class)]
 #[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantQuotaService::class)]
 class QuotaGateUserLimitTest extends TestCase {
 
 	/**
