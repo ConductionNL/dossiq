@@ -90,17 +90,39 @@ class PackageAdminTab {
 			return [];
 		}
 
-		if (is_array($adminTab) === false || ($adminTab !== [] && array_is_list($adminTab) === true)) {
+		if ($this->isObject(value: $adminTab) === false) {
 			return ['package.json: adminTab must be an object with a title and lists.'];
 		}
 
 		$errors = [];
-		if (is_string($adminTab['title'] ?? null) === false || trim($adminTab['title']) === '') {
+		if ($this->hasTitle(adminTab: $adminTab) === false) {
 			$errors[] = 'package.json: adminTab.title is missing.';
 		}
 
 		return array_merge($errors, $this->listErrors(lists: ($adminTab['lists'] ?? null)));
 	}//end errors()
+
+	/**
+	 * Whether a value is an object (an associative array), not a list.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for an array that is empty or not a list.
+	 */
+	private function isObject(mixed $value): bool {
+		return is_array($value) === true && ($value === [] || array_is_list($value) === false);
+	}//end isObject()
+
+	/**
+	 * Whether the tab names itself with a non-blank string.
+	 *
+	 * @param array<string, mixed> $adminTab The tab.
+	 *
+	 * @return bool True when the title is a non-blank string.
+	 */
+	private function hasTitle(array $adminTab): bool {
+		return is_string($adminTab['title'] ?? null) === true && trim($adminTab['title']) !== '';
+	}//end hasTitle()
 
 	/**
 	 * What is wrong with an `adminTab.lists` value.
@@ -112,20 +134,42 @@ class PackageAdminTab {
 	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	 */
 	private function listErrors(mixed $lists): array {
-		if (is_array($lists) === false || $lists === [] || array_is_list($lists) === false) {
+		if ($this->isNonEmptyList(value: $lists) === false) {
 			return ['package.json: adminTab.lists must be a non-empty list.'];
 		}
 
 		$known = implode(', ', array_keys(self::LISTS));
 		$errors = [];
 		foreach ($lists as $list) {
-			if (is_string($list) === false || isset(self::LISTS[$list]) === false) {
+			if ($this->isKnownList(list: $list) === false) {
 				$errors[] = "package.json: adminTab list '" . $this->describe(value: $list) . "' is not one of " . $known . '.';
 			}
 		}
 
 		return $errors;
 	}//end listErrors()
+
+	/**
+	 * Whether a value is a non-empty list.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for a list with at least one entry.
+	 */
+	private function isNonEmptyList(mixed $value): bool {
+		return is_array($value) === true && $value !== [] && array_is_list($value) === true;
+	}//end isNonEmptyList()
+
+	/**
+	 * Whether a value names one of the lists the tab can show.
+	 *
+	 * @param mixed $list The value.
+	 *
+	 * @return bool True for a string naming a known list.
+	 */
+	private function isKnownList(mixed $list): bool {
+		return is_string($list) === true && isset(self::LISTS[$list]) === true;
+	}//end isKnownList()
 
 	/**
 	 * The tab a manifest declares: its title and its lists, once each, in declared order.

@@ -160,11 +160,22 @@ class ShippedPackageRules {
 		}
 
 		foreach ($parts as $part) {
-			if (is_string($part) === false || isset(self::PART_CAPABILITY[$part]) === false) {
+			if ($this->isKnownPart(part: $part) === false) {
 				$this->errors[] = "package.json: part '" . $this->describe(value: $part) . "' is not one this installer can write.";
 			}
 		}
 	}//end checkParts()
+
+	/**
+	 * Whether a value names a part this installer can write.
+	 *
+	 * @param mixed $part The value.
+	 *
+	 * @return bool True for a string naming a known part.
+	 */
+	private function isKnownPart(mixed $part): bool {
+		return is_string($part) === true && isset(self::PART_CAPABILITY[$part]) === true;
+	}//end isKnownPart()
 
 	/**
 	 * Files that belong to no declared part, as warnings.
