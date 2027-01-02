@@ -47,19 +47,19 @@ class ContactMomentDefaultsTest extends TestCase {
 	 * @return ContactMomentService
 	 */
 	private function service(?string $uid): ContactMomentService {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
 		return new ContactMomentService(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			settingsService: $this->createMock(SettingsService::class),
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 	}//end service()

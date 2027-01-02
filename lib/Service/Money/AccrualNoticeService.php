@@ -36,6 +36,7 @@ namespace OCA\Dossiq\Service\Money;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\AccrualNoticeServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ReceivedNotice;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ConfiguredSchemaWriter;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -168,11 +169,8 @@ class AccrualNoticeService implements AccrualNoticeServiceInterface {
 	/**
 	 * Register an ingebrekestelling against a TermijnInstance.
 	 *
-	 * @param string $termInstanceId TermijnInstance id.
-	 * @param DateTimeImmutable $receiptDate Receipt date.
-	 * @param string $channel Receipt channel.
-	 * @param string $documentLink Document link.
-	 * @param string $sender Who sent the notice; empty when not recorded.
+	 * @param string         $termInstanceId TermijnInstance id.
+	 * @param ReceivedNotice $notice         When and how the notice came in, its document and its sender.
 	 *
 	 * @return array<string, mixed> The ingebrekestelling row (with possibly null/created berekening).
 	 *
@@ -182,21 +180,15 @@ class AccrualNoticeService implements AccrualNoticeServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md#requirement-a-handler-registers-a-notice-of-default-on-the-case-req-ing-case-01
 	 */
 	#[Override]
-	public function registerNotice(
-		string $termInstanceId,
-		DateTimeImmutable $receiptDate,
-		string $channel,
-		string $documentLink = '',
-		string $sender = '',
-	): array {
-		$notice = new NoticeRegistration();
-		$notice->termInstanceId = $termInstanceId;
-		$notice->receiptDate = $receiptDate;
-		$notice->channel = $channel;
-		$notice->documentLink = $documentLink;
-		$notice->sender = $sender;
+	public function registerNotice(string $termInstanceId, ReceivedNotice $notice): array {
+		$registration = new NoticeRegistration();
+		$registration->termInstanceId = $termInstanceId;
+		$registration->receiptDate = $notice->receiptDate;
+		$registration->channel = $notice->channel;
+		$registration->documentLink = $notice->documentLink;
+		$registration->sender = $notice->sender;
 
-		return $this->storeOnInstance(notice: $notice);
+		return $this->storeOnInstance(notice: $registration);
 	}//end registerNotice()
 
 	/**

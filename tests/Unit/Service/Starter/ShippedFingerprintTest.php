@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Starter;
 
 use OCA\Dossiq\Service\CaseDefinition\PackageDirectory;
 use OCA\Dossiq\Service\Starter\ShippedFingerprint;
+use OCA\Dossiq\Service\Starter\ShippedStamp;
 use OCA\Dossiq\Service\Starter\ShippedSets;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -164,12 +165,12 @@ final class ShippedFingerprintTest extends TestCase {
 		$shipped = $this->fingerprint->hashOf(object: ['name' => 'Rol']);
 		$other   = $this->fingerprint->hashOf(object: ['name' => 'Ander']);
 
-		self::assertTrue(condition: $this->fingerprint->untouched(object: $object, fingerprint: $own, shippedFingerprint: $other));
-		self::assertTrue(condition: $this->fingerprint->untouched(object: $object, fingerprint: $other, shippedFingerprint: $shipped, shippedKeys: ['name']));
-		self::assertFalse(condition: $this->fingerprint->untouched(object: $object, fingerprint: $other, shippedFingerprint: $shipped));
-		self::assertTrue(condition: $this->fingerprint->untouched(object: $object, fingerprint: $other, shippedFingerprint: $other, stampedAt: '2026-02-01T00:00:00+00:00'));
-		self::assertFalse(condition: $this->fingerprint->untouched(object: $object, fingerprint: '', shippedFingerprint: $other, stampedAt: '2026-02-01T00:00:00+00:00'));
-		self::assertFalse(condition: $this->fingerprint->untouched(object: $object, fingerprint: $other, shippedFingerprint: $other, stampedAt: '2025-12-01T00:00:00+00:00'));
+		self::assertTrue(condition: $this->fingerprint->untouched(object: $object, stamp: new ShippedStamp(fingerprint: $own, shippedFingerprint: $other)));
+		self::assertTrue(condition: $this->fingerprint->untouched(object: $object, stamp: new ShippedStamp(fingerprint: $other, shippedFingerprint: $shipped, shippedKeys: ['name'])));
+		self::assertFalse(condition: $this->fingerprint->untouched(object: $object, stamp: new ShippedStamp(fingerprint: $other, shippedFingerprint: $shipped)));
+		self::assertTrue(condition: $this->fingerprint->untouched(object: $object, stamp: new ShippedStamp(fingerprint: $other, shippedFingerprint: $other, stampedAt: '2026-02-01T00:00:00+00:00')));
+		self::assertFalse(condition: $this->fingerprint->untouched(object: $object, stamp: new ShippedStamp(fingerprint: '', shippedFingerprint: $other, stampedAt: '2026-02-01T00:00:00+00:00')));
+		self::assertFalse(condition: $this->fingerprint->untouched(object: $object, stamp: new ShippedStamp(fingerprint: $other, shippedFingerprint: $other, stampedAt: '2025-12-01T00:00:00+00:00')));
 	}//end testUntouched()
 
 	/**

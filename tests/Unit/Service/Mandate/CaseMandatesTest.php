@@ -17,6 +17,7 @@ use OCA\Dossiq\Kernel\Contracts\EngineTaskGatewayInterface;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\Mandate\CaseMandates;
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
+use OCA\Dossiq\Service\Mandate\MandateEscalation;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -79,7 +80,10 @@ class CaseMandatesTest extends TestCase {
 
 		$this->assertSame(
 			['taskId' => 'task-9', 'act' => 'wmo-toekennen', 'candidateUsers' => ['bob'], 'candidateGroups' => ['wmo-managers']],
-			$this->mandates()->escalate('case-1', 'toekenning', 'alice', 'ceiling_exceeded', 250000)
+			$this->mandates()->escalate(
+				escalation: new MandateEscalation(caseId: 'case-1', decisionType: 'toekenning', reason: 'ceiling_exceeded', amountCents: 250000),
+				initiatorId: 'alice'
+			)
 		);
 	}//end testTheHoldersBecomeTheTasksCandidates()
 
@@ -87,16 +91,32 @@ class CaseMandatesTest extends TestCase {
 		$this->decidiq->method('holdersOf')->willReturn(['users' => [], 'groups' => []]);
 		$this->tasks->expects($this->never())->method('mirrorImport');
 
-		$this->assertRefuses('mandate-no-holder', RefusedException::STATUS_REFUSED, fn () => $this->mandates()->escalate('case-1', 'toekenning', 'alice', 'r'));
+		$this->assertRefuses(
+			'mandate-no-holder',
+			RefusedException::STATUS_REFUSED,
+			fn () => $this->mandates()->escalate(escalation: $this->escalation(), initiatorId: 'alice')
+		);
 	}//end testNobodyHoldingTheActRefusesWithoutATask()
 
 	public function testAnUnreachableDecidiqOrEngineRefusesAsUndetermined(): void {
 		$this->decidiq->method('holdersOf')->willReturnOnConsecutiveCalls(null, ['users' => ['bob'], 'groups' => []], ['users' => ['bob'], 'groups' => []]);
 		$this->tasks->method('mirrorImport')->willReturn('');
 
-		$this->assertRefuses('mandate-register-unreadable', RefusedException::STATUS_INDETERMINATE, fn () => $this->mandates()->escalate('case-1', 'toekenning', 'alice', 'r'));
-		$this->assertRefuses('task-engine-unavailable', RefusedException::STATUS_INDETERMINATE, fn () => $this->mandates()->escalate('case-1', 'toekenning', 'alice', 'r'));
-		$this->assertRefuses('task-engine-unavailable', RefusedException::STATUS_INDETERMINATE, fn () => $this->mandates(false)->escalate('case-1', 'toekenning', 'alice', 'r'));
+		$this->assertRefuses(
+			'mandate-register-unreadable',
+			RefusedException::STATUS_INDETERMINATE,
+			fn () => $this->mandates()->escalate(escalation: $this->escalation(), initiatorId: 'alice')
+		);
+		$this->assertRefuses(
+			'task-engine-unavailable',
+			RefusedException::STATUS_INDETERMINATE,
+			fn () => $this->mandates()->escalate(escalation: $this->escalation(), initiatorId: 'alice')
+		);
+		$this->assertRefuses(
+			'task-engine-unavailable',
+			RefusedException::STATUS_INDETERMINATE,
+			fn () => $this->mandates(false)->escalate(escalation: $this->escalation(), initiatorId: 'alice')
+		);
 	}//end testAnUnreachableDecidiqOrEngineRefusesAsUndetermined()
 
 	public function testHeldForWithoutADecisionTypeListsEveryAuthorityAsUnilateral(): void {
@@ -138,4 +158,13 @@ class CaseMandatesTest extends TestCase {
 			$this->assertSame('The mandate register could not be asked, so your mandates cannot be listed right now.', $e->getSentence());
 		}
 	}//end testHeldForAnUnreachableDecidiqRefusesAsUndetermined()
+
+	/**
+	 * The escalation the refusal tests ask for.
+	 *
+	 * @return MandateEscalation
+	 */
+	private function escalation(): MandateEscalation {
+		return new MandateEscalation(caseId: 'case-1', decisionType: 'toekenning', reason: 'r');
+	}//end escalation()
 }//end class

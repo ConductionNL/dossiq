@@ -604,10 +604,12 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 
 		return $this->fingerprint->untouched(
 			object: $object,
-			fingerprint: $fingerprint,
-			shippedFingerprint: $shippedFingerprint,
-			shippedKeys: $shippedKeys,
-			stampedAt: (string)($row['seededAt'] ?? ''),
+			stamp: new ShippedStamp(
+				fingerprint: $fingerprint,
+				shippedFingerprint: $shippedFingerprint,
+				shippedKeys: $shippedKeys,
+				stampedAt: (string)($row['seededAt'] ?? ''),
+			),
 		);
 	}//end untouchedSinceStamp()
 

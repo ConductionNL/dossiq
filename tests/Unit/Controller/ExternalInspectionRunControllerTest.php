@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use LogicException;
 use OCA\Dossiq\Controller\ExternalInspectionRunController;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
+use OCA\Dossiq\Kernel\Contracts\ExternalInspectionAssignment;
 use OCA\Dossiq\Kernel\Contracts\ExternalInspectionRunInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSForbiddenException;
@@ -152,7 +153,15 @@ final class ExternalInspectionRunControllerTest extends TestCase {
 		$params = ['checklistId' => 't-1', 'inspectorRef' => 'sub-42', 'dueAt' => '2026-12-01'];
 		$this->request->method('getParams')->willReturn($params);
 		$this->runs->expects($this->once())->method('assign')
-			->with('case-1', 't-1', 'sub-42', $params, 'behandelaar')
+			->with(
+				$this->callback(
+					callback: static fn (ExternalInspectionAssignment $assignment): bool => $assignment->caseId === 'case-1'
+						&& $assignment->templateId === 't-1'
+						&& $assignment->inspectorRef === 'sub-42'
+						&& $assignment->payload === $params
+				),
+				'behandelaar'
+			)
 			->willReturn(['id' => 'task-9', 'state' => 'active']);
 
 		$response = $this->controller()->assign(id: 'case-1');

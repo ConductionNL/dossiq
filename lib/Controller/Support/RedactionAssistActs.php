@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\AnonymisationAssistServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ProposalDecision;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
@@ -93,11 +94,13 @@ class RedactionAssistActs {
 	public function review(array $document, IUser $user, array $review): JSONResponse {
 		return $this->assistAnswer(
 			call: fn (): array => $this->anonymisationAssist->reviewProposal(
-				caseId: $document['caseId'],
-				documentRef: $document['documentRef'],
-				decision: $review['decision'],
+				decision: new ProposalDecision(
+					caseId: $document['caseId'],
+					documentRef: $document['documentRef'],
+					decision: $review['decision'],
+					editedSpans: $review['spans'],
+				),
 				reviewerId: $user->getUID(),
-				editedSpans: $review['spans'],
 			),
 			onFailure: fn (\RuntimeException $e): JSONResponse => new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST)
 		);

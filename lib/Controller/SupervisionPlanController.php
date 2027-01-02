@@ -117,10 +117,8 @@ class SupervisionPlanController extends Controller {
 		}
 
 		$figures = $this->progress->measure(
-			plan: ($read['plan'] ?? []),
-			categories: ($read['categories'] ?? []),
-			inspections: ($read['inspections'] ?? []),
-			period: $this->periodAsked()
+			records: ['plan' => ($read['plan'] ?? []), 'categories' => ($read['categories'] ?? []), 'inspections' => ($read['inspections'] ?? [])],
+			reading: ['period' => $this->periodAsked()]
 		);
 
 		return new JSONResponse((new SupervisionPlanWords(l10n: $this->l10n))->wordFigures(figures: $figures));

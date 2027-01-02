@@ -121,13 +121,7 @@ class WorkQueueService implements WorkQueueServiceInterface {
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
 	public function scoreItem(ScorableItem $item, DateTimeImmutable $now): array {
-		return $this->scorer->scoreItem(
-			deadline: $item->deadline,
-			priority: $item->priority,
-			referenceDate: $item->referenceDate,
-			now: $now,
-			profile: $item->profile
-		);
+		return $this->scorer->scoreItem(item: $item, now: $now);
 	}//end scoreItem()
 
 	/**

@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Term\TermNoticeSources;
 use DateTimeImmutable;
+use OCA\Dossiq\Kernel\Contracts\ReceivedNotice;
 use OCA\Dossiq\Listener\TermTimerFiredListener;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
 use OCA\Dossiq\Service\CasePriorityRaiseService;
@@ -266,9 +267,11 @@ class DeadlineMonitoringEndToEndTest extends TestCase {
 		// Register ingebrekestelling (after deadline).
 		$row = $this->ingService->registerNotice(
 			$instanceId,
-			new DateTimeImmutable('2026-03-15'),
-			'email',
-			'doc:notice'
+			new ReceivedNotice(
+				receiptDate: new DateTimeImmutable('2026-03-15'),
+				channel: 'email',
+				documentLink: 'doc:notice'
+			)
 		);
 		self::assertTrue($row['gevalideerd']);
 		self::assertArrayHasKey('penaltyPaymentCalculation', $row);

@@ -101,32 +101,24 @@ class ShippedFingerprint {
 	 * saved it since. The last holds when the hash moved only because the
 	 * schema gained a property that the store now reads back on every row.
 	 *
-	 * @param array<string, mixed> $object             The object as stored, with its `@self`.
-	 * @param string               $fingerprint        The stamp of the object as stored.
-	 * @param string               $shippedFingerprint The stamp of the row as it shipped.
-	 * @param array<int, string>   $shippedKeys        The keys the package ships; none skips the second check.
-	 * @param string               $stampedAt          When the stamp was written; empty skips the third check.
+	 * @param array<string, mixed> $object The object as stored, with its `@self`.
+	 * @param ShippedStamp         $stamp  The stamps the ledger row recorded; no shipped keys skips the second check, no stamp time the third.
 	 *
 	 * @return boolean True when untouched.
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	public function untouched(
-		array $object,
-		string $fingerprint,
-		string $shippedFingerprint,
-		array $shippedKeys = [],
-		string $stampedAt = '',
-	): bool {
-		if ($this->matches(object: $object, fingerprint: $fingerprint) === true) {
+	public function untouched(array $object, ShippedStamp $stamp): bool {
+		if ($this->matches(object: $object, fingerprint: $stamp->fingerprint) === true) {
 			return true;
 		}
 
-		if ($shippedKeys !== [] && $this->matchesShipped(object: $object, fingerprint: $shippedFingerprint, shippedKeys: $shippedKeys) === true) {
+		$keys = $stamp->shippedKeys;
+		if ($keys !== [] && $this->matchesShipped(object: $object, fingerprint: $stamp->shippedFingerprint, shippedKeys: $keys) === true) {
 			return true;
 		}
 
-		return $fingerprint !== '' && $this->notSavedSince(object: $object, stampedAt: $stampedAt);
+		return $stamp->fingerprint !== '' && $this->notSavedSince(object: $object, stampedAt: $stamp->stampedAt);
 	}//end untouched()
 
 	/**

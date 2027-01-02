@@ -247,21 +247,23 @@ class EngineInboxQuery implements EngineInboxQueryInterface {
         try {
             return $inbox->inbox($this->criteria->forFilters(criteria: $criteria), new TaskInboxPage(limit: $limit, offset: 0));
         } catch (Throwable $e) {
-            return $this->refused(error: $e, context: ['criteria' => $criteria, 'failure' => $failure]);
+            $this->lastError = $e->getMessage();
+            $this->logFailure(error: $e, criteria: $criteria, failure: $failure);
+
+            return null;
         }
     }//end envelope()
 
     /**
-     * Note why the inbox read failed, log it and answer no rows.
+     * Log why the inbox read failed: an error for a version mismatch, else the caller's warning.
      *
-     * @param Throwable            $error   What the inbox threw.
-     * @param array<string, mixed> $context The `criteria` sent and the `failure` message and context to log.
+     * @param Throwable            $error    What the read threw.
+     * @param array<string, mixed> $criteria The filters that were sent.
+     * @param array{0: string, 1: array<string, mixed>} $failure The warning message and its context.
      *
-     * @return null Always: a failed read has no envelope.
+     * @return void
      */
-    private function refused(Throwable $error, array $context): mixed {
-        $this->lastError = $error->getMessage();
-
+    private function logFailure(Throwable $error, array $criteria, array $failure): void {
         // 🔴 A VERSION MISMATCH IS NOT A QUIET DAY. Every filter here is
         // a NAMED argument on another app's class, so an OpenRegister
         // older than the one that added a filter throws "Unknown named
@@ -280,18 +282,15 @@ class EngineInboxQuery implements EngineInboxQueryInterface {
                 . 'Counts and lists using it will read empty until OpenRegister is upgraded.',
                 [
                     'exception' => $error->getMessage(),
-                    'criteria' => array_keys($context['criteria']),
+                    'criteria' => array_keys($criteria),
                 ]
             );
 
-            return null;
+            return;
         }
 
-        $failure = $context['failure'];
         $this->logger->warning($failure[0], (['exception' => $error->getMessage()] + $failure[1]));
-
-        return null;
-    }//end refused()
+    }//end logFailure()
 
     /**
      * Pull the rows out of whichever envelope the inbox returned.

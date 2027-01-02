@@ -362,13 +362,7 @@ class CaseRecordImport implements CaseRecordImportInterface {
 
 		$existing = (string)($state['cases'][$this->steps->store->idOf(row: $run['source'])] ?? '');
 		try {
-			$numbered = $this->references->caseOfSameNumber(
-				objectService: $run['objectService'],
-				caseType: $run['caseType'],
-				import: $run['import'],
-				source: $run['source'],
-				cache: $state['byKey']
-			);
+			$numbered = $this->references->caseOfSameNumber(run: $run, cache: $state['byKey']);
 		} catch (Throwable $e) {
 			return ['kind' => 'stop', 'row' => self::NO_RECORD + ['reason' => self::UNREAD_NUMBERS]];
 		}

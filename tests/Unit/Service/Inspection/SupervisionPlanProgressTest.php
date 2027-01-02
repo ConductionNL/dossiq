@@ -67,7 +67,7 @@ class SupervisionPlanProgressTest extends TestCase {
 	 * @return array<string, mixed> The figures.
 	 */
 	private function measure(array $inspections, array $plan=[]): array {
-		return (new SupervisionPlanProgress())->measure(plan: $plan, categories: $this->categories(), inspections: $inspections);
+		return (new SupervisionPlanProgress())->measure(records: ['plan' => $plan, 'categories' => $this->categories(), 'inspections' => $inspections]);
 	}//end measure()
 
 	/**
@@ -188,7 +188,7 @@ class SupervisionPlanProgressTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyPlanAnswersZeros(): void {
-		$figures = (new SupervisionPlanProgress())->measure(plan: ['year' => 2026], categories: [], inspections: []);
+		$figures = (new SupervisionPlanProgress())->measure(records: ['plan' => ['year' => 2026], 'categories' => [], 'inspections' => []]);
 
 		$this->assertSame(expected: 0, actual: $figures['scheduled']);
 		$this->assertSame(expected: 0, actual: $figures['completion']);
@@ -218,7 +218,7 @@ class SupervisionPlanProgressTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function testTheRiskFrequencyRows(): void {
-		$figures = (new SupervisionPlanProgress())->measure(plan: ['year' => 2026], categories: $this->categories(), inspections: []);
+		$figures = (new SupervisionPlanProgress())->measure(records: ['plan' => ['year' => 2026], 'categories' => $this->categories(), 'inspections' => []]);
 
 		$this->assertSame(
 			expected: [
@@ -310,10 +310,8 @@ class SupervisionPlanProgressTest extends TestCase {
 		$categories  = $this->categories();
 
 		$now = $progress->measure(
-			plan: ['year' => 2026],
-			categories: $categories,
-			inspections: $inspections,
-			today: new \DateTimeImmutable('2026-10-15')
+			records: ['plan' => ['year' => 2026], 'categories' => $categories, 'inspections' => $inspections],
+			reading: ['today' => new \DateTimeImmutable('2026-10-15')]
 		);
 		$this->assertSame(
 			expected: ['quarter' => 4, 'scheduled' => 12, 'completed' => 4, 'cancelled' => 1, 'remaining' => 7, 'forecast' => 11, 'year' => 2026],
@@ -321,18 +319,14 @@ class SupervisionPlanProgressTest extends TestCase {
 		);
 
 		$past = $progress->measure(
-			plan: ['year' => 2026],
-			categories: $categories,
-			inspections: $inspections,
-			today: new \DateTimeImmutable('2027-03-01')
+			records: ['plan' => ['year' => 2026], 'categories' => $categories, 'inspections' => $inspections],
+			reading: ['today' => new \DateTimeImmutable('2027-03-01')]
 		);
 		$this->assertSame(expected: 4, actual: $past['quarter']['quarter']);
 
 		$coming = $progress->measure(
-			plan: ['year' => 2026],
-			categories: $categories,
-			inspections: $inspections,
-			today: new \DateTimeImmutable('2025-12-01')
+			records: ['plan' => ['year' => 2026], 'categories' => $categories, 'inspections' => $inspections],
+			reading: ['today' => new \DateTimeImmutable('2025-12-01')]
 		);
 		$this->assertSame(expected: ['quarter' => 1, 'scheduled' => 2, 'completed' => 2], actual: array_slice($coming['quarter'], 0, 3));
 	}//end testTheTilesReadTheCurrentQuarter()
@@ -354,10 +348,8 @@ class SupervisionPlanProgressTest extends TestCase {
 		$categories  = $this->categories();
 
 		$late = $progress->measure(
-			plan: ['year' => 2026],
-			categories: $categories,
-			inspections: $inspections,
-			today: new \DateTimeImmutable('2026-11-01')
+			records: ['plan' => ['year' => 2026], 'categories' => $categories, 'inspections' => $inspections],
+			reading: ['today' => new \DateTimeImmutable('2026-11-01')]
 		);
 		$this->assertSame(
 			expected: [['pace' => 5.5, 'projected' => 66, 'target' => 150, 'offTrack' => true, 'neededPerMonth' => 48]],
@@ -365,18 +357,14 @@ class SupervisionPlanProgressTest extends TestCase {
 		);
 
 		$early = $progress->measure(
-			plan: ['year' => 2026],
-			categories: $categories,
-			inspections: $inspections,
-			today: new \DateTimeImmutable('2026-03-10')
+			records: ['plan' => ['year' => 2026], 'categories' => $categories, 'inspections' => $inspections],
+			reading: ['today' => new \DateTimeImmutable('2026-03-10')]
 		);
 		$this->assertSame(expected: [], actual: $early['forecast']);
 
 		$other = $progress->measure(
-			plan: ['year' => 2026],
-			categories: $categories,
-			inspections: $inspections,
-			today: new \DateTimeImmutable('2027-01-10')
+			records: ['plan' => ['year' => 2026], 'categories' => $categories, 'inspections' => $inspections],
+			reading: ['today' => new \DateTimeImmutable('2027-01-10')]
 		);
 		$this->assertSame(expected: [], actual: $other['forecast']);
 	}//end testTheForecastSaysWhereThePaceEnds()
@@ -398,13 +386,13 @@ class SupervisionPlanProgressTest extends TestCase {
 		$today    = new \DateTimeImmutable('2026-11-20');
 		$plan     = ['year' => 2026, 'capacityHours' => 1600];
 
-		$year    = $progress->measure(plan: $plan, categories: $this->categories(), inspections: $inspections, today: $today);
+		$year    = $progress->measure(
+			records: ['plan' => $plan, 'categories' => $this->categories(), 'inspections' => $inspections],
+			reading: ['today' => $today]
+		);
 		$quarter = $progress->measure(
-			plan: $plan,
-			categories: $this->categories(),
-			inspections: $inspections,
-			today: $today,
-			period: SupervisionPlanProgress::QUARTER
+			records: ['plan' => $plan, 'categories' => $this->categories(), 'inspections' => $inspections],
+			reading: ['today' => $today, 'period' => SupervisionPlanProgress::QUARTER]
 		);
 
 		$this->assertSame(expected: 'year', actual: $year['period']);
@@ -437,10 +425,8 @@ class SupervisionPlanProgressTest extends TestCase {
 	 */
 	public function testAnUnknownPeriodIsTheYear(): void {
 		$figures = (new SupervisionPlanProgress())->measure(
-			plan: ['year' => 2026],
-			categories: $this->categories(),
-			inspections: [],
-			period: 'month'
+			records: ['plan' => ['year' => 2026], 'categories' => $this->categories(), 'inspections' => []],
+			reading: ['period' => 'month']
 		);
 
 		$this->assertSame(expected: 'year', actual: $figures['period']);

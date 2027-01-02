@@ -67,21 +67,30 @@ final class SupervisionPlanProgress {
 	/**
 	 * The figures of one plan.
 	 *
-	 * @param array<string, mixed>             $plan        The supervisionPlan record.
-	 * @param list<array<string, mixed>>       $categories  Its supervisionPlanCategory rows.
-	 * @param list<array<string, mixed>>       $inspections The field inspections naming one of those categories.
-	 * @param DateTimeImmutable|null           $today       The day the figures are read on; now when null.
-	 * @param string                           $period      `year` (the default) or `quarter`: the board's Jaar | Kwartaal
-	 *                                                      choice. `quarter` counts the four figures and the category rows
-	 *                                                      over the reader's quarter (the one the quarter tiles show); the
-	 *                                                      tiles, forecast, capacity and risk stay on the year.
+	 * @param array<string, mixed> $records The supervisionPlan record (`plan`), its supervisionPlanCategory rows
+	 *                                      (`categories`) and the field inspections naming one of those categories
+	 *                                      (`inspections`).
+	 * @param array<string, mixed> $reading Optional: `today`, the day the figures are read on (now when absent), and
+	 *                                      `period`, `year` (the default) or `quarter`: the board's Jaar | Kwartaal
+	 *                                      choice. `quarter` counts the four figures and the category rows over the
+	 *                                      reader's quarter (the one the quarter tiles show); the tiles, forecast,
+	 *                                      capacity and risk stay on the year.
+	 *
+	 * @phpstan-param array{plan: array<string, mixed>, categories: list<array<string, mixed>>, inspections: list<array<string, mixed>>} $records
+	 * @phpstan-param array{today?: DateTimeImmutable|null, period?: string} $reading
 	 *
 	 * @return array<string, mixed> Totals, the completion share, capacity and demand, per category and per quarter.
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
-	public function measure(array $plan, array $categories, array $inspections, ?DateTimeImmutable $today=null, string $period=self::YEAR): array {
+	public function measure(array $records, array $reading=[]): array {
+		$plan        = $records['plan'];
+		$categories  = $records['categories'];
+		$inspections = $records['inspections'];
+		$today       = ($reading['today'] ?? null);
+		$period      = ($reading['period'] ?? self::YEAR);
+
 		$year       = (int)($plan['year'] ?? 0);
 		$byCategory = $this->groupByCategory(inspections: $inspections);
 		$rows       = $this->rowsOf(categories: $categories, byCategory: $byCategory);

@@ -48,7 +48,7 @@ final class ServiceAccountTimedJobTest extends TestCase {
 	private function job(BackgroundServiceAccount $account, array &$seen, int $seconds = 600): ServiceAccountTimedJob {
 		$test = $this;
 
-		return new class($this->createStub(originalClassName: ITimeFactory::class), $account, $seconds, $seen, $test) extends ServiceAccountTimedJob {
+		return new class($this->createStub(ITimeFactory::class), $account, $seconds, $seen, $test) extends ServiceAccountTimedJob {
 			/**
 			 * Build the job.
 			 *

@@ -180,7 +180,7 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 	 */
 	public function testTheSignedVersionInheritsTheAccessExceptionFromTheSignatory(): void {
 		$this->moves->method('allowsMove')->willReturn(true);
-		$readers = $this->createMock(originalClassName: RestrictedDocumentReaders::class);
+		$readers = $this->createMock(RestrictedDocumentReaders::class);
 		$readers->expects($this->once())->method('inheritFromId')->with('41', 77, 'mandated-officer')->willReturn(true);
 		$recorder = new SigningConclusionRecorder(
 			repository: $this->repository,
