@@ -210,9 +210,11 @@ class CaseVersionController extends Controller {
 			return new JSONResponse(
 				$this->moves->move(
 					caseId: $caseId,
-					target: trim((string)$this->request->getParam('target', '')),
-					reason: (string)$this->request->getParam('reason', ''),
-					actor: $user,
+					act: [
+						'target' => trim((string)$this->request->getParam('target', '')),
+						'reason' => (string)$this->request->getParam('reason', ''),
+						'actor' => $user,
+					]
 				)
 			);
 		} catch (RefusedException $e) {

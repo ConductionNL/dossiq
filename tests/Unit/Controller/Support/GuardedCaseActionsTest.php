@@ -214,7 +214,7 @@ final class GuardedCaseActionsTest extends TestCase {
 			)
 		);
 		$this->assertTrue(condition: $this->samenwerkingen->answerSamenwerking(samenwerkId: 'sw-1', body: ['accept' => 1])['accepted']);
-		$this->writes->forward(case: ['id' => 'case-1'], caseId: 'case-1', body: ['targetBevoegdGezag' => 'gemeente-b'], userId: 'anna');
+		$this->writes->forward(case: ['id' => 'case-1'], act: ['caseId' => 'case-1', 'body' => ['targetBevoegdGezag' => 'gemeente-b'], 'userId' => 'anna']);
 	}//end testEachWriteHandsTheBodysFieldsToItsService()
 
 	/**
@@ -241,8 +241,8 @@ final class GuardedCaseActionsTest extends TestCase {
 			timeline: $timeline,
 		);
 
-		$writes->forward(case: ['id' => 'case-1'], caseId: 'case-1', body: ['targetBevoegdGezag' => 'gemeente-b', 'reason' => '  niet bevoegd '], userId: 'anna');
-		$writes->forward(case: ['id' => 'case-1'], caseId: 'case-1', body: ['targetBevoegdGezag' => 'gemeente-b', 'reason' => '  '], userId: 'anna');
+		$writes->forward(case: ['id' => 'case-1'], act: ['caseId' => 'case-1', 'body' => ['targetBevoegdGezag' => 'gemeente-b', 'reason' => '  niet bevoegd '], 'userId' => 'anna']);
+		$writes->forward(case: ['id' => 'case-1'], act: ['caseId' => 'case-1', 'body' => ['targetBevoegdGezag' => 'gemeente-b', 'reason' => '  '], 'userId' => 'anna']);
 
 		$this->assertSame(
 			expected: [

@@ -435,7 +435,7 @@ class DsoController extends Controller {
 			return new JSONResponse(['error' => 'Case not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$this->cases->forward(case: $case, caseId: $caseId, body: $body, userId: $user->getUID());
+		$this->cases->forward(case: $case, act: ['caseId' => $caseId, 'body' => $body, 'userId' => $user->getUID()]);
 
 		return $this->forwarded(caseId: $caseId, targetBevoegdGezag: $targetBevoegdGezag);
 	}//end forwardCase()
