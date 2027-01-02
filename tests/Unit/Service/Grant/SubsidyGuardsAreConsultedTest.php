@@ -55,7 +55,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Grant;
 
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Grant\DecisionStatusMoves;
 use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
 use OCA\Dossiq\Service\Grant\GrantDecisionService;
 use OCA\Dossiq\Service\Grant\GrantService;
@@ -93,7 +92,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
-#[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PackageKindMoves::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\StoredDecisionStatus::class)]
 class SubsidyGuardsAreConsultedTest extends TestCase {
 
@@ -261,7 +260,7 @@ class SubsidyGuardsAreConsultedTest extends TestCase {
 			subsidyService: $this->subsidies(),
 			userSession: $session,
 			logger: new NullLogger(),
-			moves: new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()),
+			moves: BareDecisionDocumentLifecycle::grantMoves(),
 		);
 	}//end beschikkingen()
 

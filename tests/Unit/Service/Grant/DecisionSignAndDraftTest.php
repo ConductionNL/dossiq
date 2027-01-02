@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Grant;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Service\Grant\DecisionStatusMoves;
 use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
 use OCA\Dossiq\Tests\Unit\Service\FakeStoredObject;
 use OCA\Dossiq\Service\SettingsService;
@@ -59,7 +58,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
-#[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PackageKindMoves::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\StoredDecisionStatus::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class DecisionSignAndDraftTest extends TestCase {
@@ -191,7 +190,7 @@ class DecisionSignAndDraftTest extends TestCase {
 			subsidyService: new GrantService(settingsService: $settings, logger: $logger),
 			userSession: $session,
 			logger: $logger,
-			moves: new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()),
+			moves: BareDecisionDocumentLifecycle::grantMoves(),
 			stateAid: ($classifier ?? new StaatssteunClassifier()),
 		);
 	}//end service()
@@ -292,12 +291,12 @@ class DecisionSignAndDraftTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStoredStatusOfAGrantFromBeforeTheLifecycle(): void {
-		$this->assertSame(expected: 'approved', actual: (new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()))->storedStatusOf(decision: ['currentStatus' => 'approved', 'status' => 'draft']));
-		$this->assertSame(expected: 'draft', actual: (new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()))->storedStatusOf(decision: []));
-		$this->assertSame(expected: 'draft', actual: (new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()))->storedStatusOf(decision: ['status' => 'draft']));
-		$this->assertSame(expected: 'signed', actual: (new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()))->storedStatusOf(decision: ['status' => 'draft', 'signedBy' => 'adejong']));
-		$this->assertSame(expected: 'granted', actual: (new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()))->storedStatusOf(decision: ['status' => 'granted', 'signedBy' => 'adejong']));
-		$this->assertSame(expected: 'withdrawn', actual: (new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()))->storedStatusOf(decision: ['status' => 'withdrawn']));
+		$this->assertSame(expected: 'approved', actual: BareDecisionDocumentLifecycle::grantMoves()->storedStatusOf(decision: ['currentStatus' => 'approved', 'status' => 'draft']));
+		$this->assertSame(expected: 'draft', actual: BareDecisionDocumentLifecycle::grantMoves()->storedStatusOf(decision: []));
+		$this->assertSame(expected: 'draft', actual: BareDecisionDocumentLifecycle::grantMoves()->storedStatusOf(decision: ['status' => 'draft']));
+		$this->assertSame(expected: 'signed', actual: BareDecisionDocumentLifecycle::grantMoves()->storedStatusOf(decision: ['status' => 'draft', 'signedBy' => 'adejong']));
+		$this->assertSame(expected: 'granted', actual: BareDecisionDocumentLifecycle::grantMoves()->storedStatusOf(decision: ['status' => 'granted', 'signedBy' => 'adejong']));
+		$this->assertSame(expected: 'withdrawn', actual: BareDecisionDocumentLifecycle::grantMoves()->storedStatusOf(decision: ['status' => 'withdrawn']));
 	}//end testTheStoredStatusOfAGrantFromBeforeTheLifecycle()
 
 	/**
