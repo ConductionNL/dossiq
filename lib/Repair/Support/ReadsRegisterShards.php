@@ -100,11 +100,12 @@ trait ReadsRegisterShards {
 	 * The OpenRegister tables of this app's registers that the predicate calls a shard.
 	 *
 	 * @param \Closure $isShard Answers whether a table name is a shard, given the register markers.
+	 * @param string   $warning What the log says when the registers cannot be resolved.
 	 *
 	 * @return array<int, string>
 	 */
-	private function shardTablesWhere(\Closure $isShard): array {
-		$ids = $this->registerIdsOrNone(warning: 'could not resolve the dossiq registers; skipping.');
+	private function shardTablesWhere(\Closure $isShard, string $warning = 'could not resolve the dossiq registers; skipping.'): array {
+		$ids = $this->registerIdsOrNone(warning: $warning);
 		if ($ids === []) {
 			return [];
 		}
@@ -119,6 +120,54 @@ trait ReadsRegisterShards {
 
 		return $tables;
 	}//end shardTablesWhere()
+
+	/**
+	 * The numbered shard tables of this app's registers, each once.
+	 *
+	 * Matching anchors on the `openregister_table_` MARKER rather than a computed prefix, because
+	 * getTableName('') yields the literal `*PREFIX*` placeholder which a raw information_schema
+	 * string never resolves.
+	 *
+	 * @param string $warning What the log says when the registers cannot be resolved.
+	 *
+	 * @return array<int, string>
+	 */
+	private function numberedShardTables(string $warning = 'could not resolve the dossiq registers; skipping.'): array {
+		$tables = $this->shardTablesWhere(
+			isShard: fn (string $table, array $markers): bool => $this->isNumberedShardOf(table: $table, markers: $markers),
+			warning: $warning,
+		);
+
+		return array_values(array_unique($tables));
+	}//end numberedShardTables()
+
+	/**
+	 * Whether a table name is a numbered shard of one of the given registers.
+	 *
+	 * Everything after the marker must be the numeric schema id, so a derived table
+	 * (`..._17_85_backup`) or a non-shard (`..._17_audit`) is not migrated. The marker
+	 * already ends in `_`, so `openregister_table_17_` is not a substring of
+	 * `openregister_table_170_85`.
+	 *
+	 * @param string             $table   Table name from information_schema.
+	 * @param array<int, string> $markers `openregister_table_<registerId>_` prefixes.
+	 *
+	 * @return bool
+	 */
+	private function isNumberedShardOf(string $table, array $markers): bool {
+		if ($table === '') {
+			return false;
+		}
+
+		foreach ($markers as $marker) {
+			$offset = strpos($table, $marker);
+			if ($offset !== false && ctype_digit(substr($table, ($offset + strlen($marker)))) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isNumberedShardOf()
 
 	/**
 	 * List the column names of a table.

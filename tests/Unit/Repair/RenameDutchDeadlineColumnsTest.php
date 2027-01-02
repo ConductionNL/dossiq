@@ -7,7 +7,7 @@
  * of which are claims this step's docblock makes in prose and neither of which
  * was previously executed by anything:
  *
- *   - isShardOf() must not let register 17 match register 170's shard tables;
+ *   - isNumberedShardOf() must not let register 17 match register 170's shard tables;
  *   - hasCollision() must REFUSE, not merge, when two Dutch columns in one
  *     table target the same English name.
  *
@@ -104,7 +104,7 @@ class RenameDutchDeadlineColumnsTest extends TestCase {
 	 */
 	public function testMatchesShardOfTheRegister(): void {
 		$markers = ['openregister_table_17_'];
-		self::assertTrue($this->call('isShardOf', ['oc_openregister_table_17_85', $markers]));
+		self::assertTrue($this->call('isNumberedShardOf', ['oc_openregister_table_17_85', $markers]));
 
 	}//end testMatchesShardOfTheRegister()
 
@@ -120,7 +120,7 @@ class RenameDutchDeadlineColumnsTest extends TestCase {
 	 */
 	public function testDoesNotMatchALongerRegisterId(): void {
 		$markers = ['openregister_table_17_'];
-		self::assertFalse($this->call('isShardOf', ['oc_openregister_table_170_85', $markers]));
+		self::assertFalse($this->call('isNumberedShardOf', ['oc_openregister_table_170_85', $markers]));
 
 	}//end testDoesNotMatchALongerRegisterId()
 
@@ -140,8 +140,8 @@ class RenameDutchDeadlineColumnsTest extends TestCase {
 	 */
 	public function testDoesNotMatchDerivedOrNonShardTables(): void {
 		$markers = ['openregister_table_17_'];
-		self::assertFalse($this->call('isShardOf', ['oc_openregister_table_17_85_backup', $markers]));
-		self::assertFalse($this->call('isShardOf', ['oc_openregister_table_17_audit', $markers]));
+		self::assertFalse($this->call('isNumberedShardOf', ['oc_openregister_table_17_85_backup', $markers]));
+		self::assertFalse($this->call('isNumberedShardOf', ['oc_openregister_table_17_audit', $markers]));
 
 	}//end testDoesNotMatchDerivedOrNonShardTables()
 
@@ -152,8 +152,8 @@ class RenameDutchDeadlineColumnsTest extends TestCase {
 	 */
 	public function testIgnoresUnrelatedTables(): void {
 		$markers = ['openregister_table_17_'];
-		self::assertFalse($this->call('isShardOf', ['oc_openregister_registers', $markers]));
-		self::assertFalse($this->call('isShardOf', ['', $markers]));
+		self::assertFalse($this->call('isNumberedShardOf', ['oc_openregister_registers', $markers]));
+		self::assertFalse($this->call('isNumberedShardOf', ['', $markers]));
 
 	}//end testIgnoresUnrelatedTables()
 
@@ -168,8 +168,8 @@ class RenameDutchDeadlineColumnsTest extends TestCase {
 	 */
 	public function testMatchesShardsOfEveryResolvedRegister(): void {
 		$markers = ['openregister_table_17_', 'openregister_table_2424_'];
-		self::assertTrue($this->call('isShardOf', ['oc_openregister_table_17_85', $markers]));
-		self::assertTrue($this->call('isShardOf', ['oc_openregister_table_2424_919', $markers]));
+		self::assertTrue($this->call('isNumberedShardOf', ['oc_openregister_table_17_85', $markers]));
+		self::assertTrue($this->call('isNumberedShardOf', ['oc_openregister_table_2424_919', $markers]));
 
 	}//end testMatchesShardsOfEveryResolvedRegister()
 
