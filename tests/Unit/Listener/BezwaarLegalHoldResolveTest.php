@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -50,7 +51,7 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 		$this->declareOpenRegisterClasses();
 
 		$this->created(container: $this->container(mapper: new class {
-			public function find(string $identifier, bool $_rbac = true, bool $_multitenancy = true): ?object {
+			public function findObject(MagicIdentifierFind $find, ?object $table = null, bool $_rbac = true, bool $_multitenancy = true): ?object {
 				throw new RuntimeException('mapper down');
 			}
 		}));
@@ -120,13 +121,14 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 			/**
 			 * Answer the proceeding, and the case behind it, for any identifier.
 			 *
-			 * @param string $identifier    The uuid asked for.
+			 * @param MagicIdentifierFind $find The lookup.
+			 * @param object|null $table Unused.
 			 * @param bool   $_rbac         Whether RBAC applies.
 			 * @param bool   $_multitenancy Whether multitenancy applies.
 			 *
 			 * @return ObjectEntity The proceeding.
 			 */
-			public function find(string $identifier, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
+			public function findObject(MagicIdentifierFind $find, ?object $table = null, bool $_rbac = true, bool $_multitenancy = true): ObjectEntity {
 				return $this->objection;
 			}
 		};
