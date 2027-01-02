@@ -62,8 +62,7 @@ final class ExecutableContentCheck {
 	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-005-upload-must-present-a-metadata-dialog-and-require-informatieobjecttype-and-vertrouwelijkheidaanduiding
 	 */
 	public function isExecutable(string $name, string $leadingBytes): bool {
-		$extension = strtolower((string)pathinfo($name, PATHINFO_EXTENSION));
-		if (in_array($extension, self::BLOCKED_EXTENSIONS, true) === true) {
+		if ($this->hasBlockedExtension(name: $name) === true) {
 			return true;
 		}
 
@@ -78,6 +77,21 @@ final class ExecutableContentCheck {
 
 		return str_starts_with($leadingBytes, '#!');
 	}//end isExecutable()
+
+	/**
+	 * Whether a file name carries a blocked executable extension.
+	 *
+	 * @param string $name The file name.
+	 *
+	 * @return bool True for a blocked extension.
+	 *
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-005-upload-must-present-a-metadata-dialog-and-require-informatieobjecttype-and-vertrouwelijkheidaanduiding
+	 */
+	public function hasBlockedExtension(string $name): bool {
+		$extension = strtolower((string)pathinfo($name, PATHINFO_EXTENSION));
+
+		return in_array($extension, self::BLOCKED_EXTENSIONS, true);
+	}//end hasBlockedExtension()
 
 	/**
 	 * Whether the uploaded file at a temp path is an executable.
@@ -103,6 +117,11 @@ final class ExecutableContentCheck {
 	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-005-upload-must-present-a-metadata-dialog-and-require-informatieobjecttype-and-vertrouwelijkheidaanduiding
 	 */
 	public function isExecutableFile(File $file): bool {
+		// A text file is no binary: plain text may start with "MZ" or "#!" and be a document, so only its extension counts.
+		if (str_starts_with(strtolower($file->getMimeType()), 'text/') === true) {
+			return $this->hasBlockedExtension(name: $file->getName());
+		}
+
 		return $this->isExecutable(name: $file->getName(), leadingBytes: self::leadingBytesOfFile(file: $file));
 	}//end isExecutableFile()
 

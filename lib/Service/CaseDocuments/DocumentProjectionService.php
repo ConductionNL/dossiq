@@ -136,6 +136,8 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 		$caseId = $this->defaults->idOf(row: $case);
 		if ($this->refusal->refuses(node: $node, caseId: $caseId) === true) {
 			// An executable never enters the dossier (REQ-ZAK-005c): the file is gone, so no record.
+			// A document rewritten into an executable had one: retire it with the file.
+			$this->retireNode(node: $node);
 			return null;
 		}
 

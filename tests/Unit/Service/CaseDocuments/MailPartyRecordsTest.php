@@ -60,10 +60,12 @@ class MailPartyRecordsTest extends TestCase {
 			 * @return list<array<string, mixed>>
 			 */
 			public function searchObjectsBySlug(string $register, string $schema, array $filters = []): array {
-				return array_values(array_filter(
+				$matching = array_values(array_filter(
 					$this->rows,
 					static fn (array $row): bool => $row['case'] === ($filters['case'] ?? null) && $row['document'] === ($filters['document'] ?? null)
 				));
+
+				return array_slice($matching, (int)($filters['_offset'] ?? 0), (int)($filters['_limit'] ?? PHP_INT_MAX));
 			}
 
 			/**
@@ -128,6 +130,23 @@ class MailPartyRecordsTest extends TestCase {
 			$this->objects->rows
 		);
 	}//end testAMailsPartiesAreStoredOnceEach()
+
+	/**
+	 * A mail with more stored parties than one page holds is still read whole, so none is written twice.
+	 *
+	 * @return void
+	 */
+	public function testAMailWithMoreThanOnePageOfStoredPartiesIsNotWrittenTwice(): void {
+		for ($i = 0; $i < 205; $i++) {
+			$this->objects->rows[] = ['case' => 'case-1', 'document' => 'doc-1', 'sentAt' => 'd', 'role' => 'recipient', 'address' => 'a' . $i . '@example.org', 'domain' => 'example.org'];
+		}
+
+		$mail = ['from' => '', 'to' => ['a204@example.org', 'new@example.org'], 'cc' => [], 'date' => 'd'];
+
+		self::assertSame(1, $this->records()->record(document: ['case-1', 'doc-1'], mail: $mail));
+		self::assertCount(206, $this->objects->rows);
+		self::assertSame('new@example.org', $this->objects->rows[205]['address']);
+	}//end testAMailWithMoreThanOnePageOfStoredPartiesIsNotWrittenTwice()
 
 	/**
 	 * An unreadable mail is one object marked unreadable, so a report can still count it.
