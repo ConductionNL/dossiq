@@ -221,10 +221,7 @@ class DemoCaseloadGateway {
 	): bool {
 		$results = $this->findMany(
 			objectService: $objectService,
-			registerId: $registerId,
-			schemaId: $schemaId,
-			filters: $filters,
-			limit: 1
+			lookup: ['registerId' => $registerId, 'schemaId' => $schemaId, 'filters' => $filters, 'limit' => 1]
 		);
 
 		return ($results !== []);
@@ -233,28 +230,21 @@ class DemoCaseloadGateway {
 	/**
 	 * Find objects by filter, tolerating both result shapes ObjectService returns.
 	 *
-	 * @param object $objectService The OpenRegister ObjectService.
-	 * @param string $registerId The register id.
-	 * @param string $schemaId The schema id.
-	 * @param array $filters The filter criteria.
-	 * @param integer $limit The page size.
+	 * @param object               $objectService The OpenRegister ObjectService.
+	 * @param array<string, mixed> $lookup        The lookup: `registerId`, `schemaId`, and optionally `filters`
+	 *                                            (the filter criteria) and `limit` (the page size, default 500).
 	 *
 	 * @return array<int, mixed> The matches, empty when the lookup fails.
 	 *
 	 * @spec openspec/specs/dossiq-app-scaffold/spec.md
 	 */
-	public function findMany(
-		object $objectService,
-		string $registerId,
-		string $schemaId,
-		array $filters,
-		int $limit = 500,
-	): array {
+	public function findMany(object $objectService, array $lookup): array {
+		$schemaId = $lookup['schemaId'];
 		try {
 			$results = $objectService->findAll(
 				[
-					'filters' => (['register' => $registerId, 'schema' => $schemaId] + $filters),
-					'limit' => $limit,
+					'filters' => (['register' => $lookup['registerId'], 'schema' => $schemaId] + ($lookup['filters'] ?? [])),
+					'limit' => ($lookup['limit'] ?? 500),
 				],
 			);
 		} catch (\Exception $e) {

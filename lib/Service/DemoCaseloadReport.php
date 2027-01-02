@@ -89,9 +89,7 @@ class DemoCaseloadReport implements DemoCaseloadReportInterface {
 
 		$cases = $this->gateway->findMany(
 			objectService: $objectService,
-			registerId: $ids['register'],
-			schemaId: $ids['case'],
-			filters: []
+			lookup: ['registerId' => $ids['register'], 'schemaId' => $ids['case']]
 		);
 
 		return ($this->caseBuckets(cases: $cases, now: $now)

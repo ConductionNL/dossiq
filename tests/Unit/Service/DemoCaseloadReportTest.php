@@ -99,9 +99,7 @@ class DemoCaseloadReportTest extends TestCase {
 	public function testCasesAreBucketedByStatusAndDeadline(): void {
 		$this->gateway->expects($this->once())->method('findMany')->with(
 			$this->identicalTo($this->objectService),
-			'3',
-			'12',
-			[]
+			['registerId' => '3', 'schemaId' => '12']
 		)->willReturn(
 			[
 				['isFinalStatus' => true, 'deadline' => '2026-01-01'],
