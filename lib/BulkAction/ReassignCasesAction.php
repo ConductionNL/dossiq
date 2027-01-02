@@ -187,26 +187,27 @@ class ReassignCasesAction implements StepBulkActionInterface {
 			return $this->outcome()->applied();
 		}
 
-		return $this->reassign(step: $step, caseId: $caseId, caseData: $caseData, toUser: $toUser);
+		$target = ['caseId' => $caseId, 'caseData' => $caseData, 'toUser' => $toUser];
+
+		return $this->reassign(step: $step, target: $target);
 	}//end moveUnlessHeld()
 
 	/**
 	 * Write the reassignment of one case.
 	 *
-	 * @param BulkStep             $step     The member object, the parameters, whether to commit and who started the job.
-	 * @param string               $caseId   The case.
-	 * @param array<string, mixed> $caseData The case's data.
-	 * @param string               $toUser   Who receives the case.
+	 * @param BulkStep                                                              $step   The step: the member, the parameters, commit or not, the starter.
+	 * @param array{caseId: string, caseData: array<string, mixed>, toUser: string} $target The case, its data and who receives it.
 	 *
 	 * @return BulkActionResult What happened.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	private function reassign(BulkStep $step, string $caseId, array $caseData, string $toUser): BulkActionResult {
+	private function reassign(BulkStep $step, array $target): BulkActionResult {
 		try {
 			$actorId = ($step->actor?->getUID() ?? '');
 			$batchId = (string)($step->parameters['batchId'] ?? $this->writer->newBatchId());
-			$written = $this->writer->reassignOne(caseId: $caseId, case: $caseData, act: ['toUser' => $toUser, 'actorId' => $actorId, 'batchId' => $batchId]);
+			$act     = ['toUser' => $target['toUser'], 'actorId' => $actorId, 'batchId' => $batchId];
+			$written = $this->writer->reassignOne(caseId: $target['caseId'], case: $target['caseData'], act: $act);
 		} catch (Throwable $e) {
 			return $this->outcome()->failed(message: $e->getMessage());
 		}
