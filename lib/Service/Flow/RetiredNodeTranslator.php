@@ -366,26 +366,54 @@ class RetiredNodeTranslator {
 	 * @return array<int, array{type: string, config: array<string, mixed>}> The steps.
 	 */
 	private function setField(array $config): array {
+		$field = self::writableField(config: $config);
+
+		return [
+			['type' => self::SET_FIELDS, 'config' => self::computeOf(field: $field, value: ($config['value'] ?? null))],
+			$this->caseWrite(fields: [$field], output: (string)($config['output'] ?? '')),
+		];
+	}//end setField()
+
+	/**
+	 * The field a retired setField step writes, when it is one plain property name.
+	 *
+	 * @param array<string, mixed> $config The retired configuration.
+	 *
+	 * @return string The field.
+	 *
+	 * @throws UnmappableStep When the step names no field, or one that is not a plain property name.
+	 */
+	private static function writableField(array $config): string {
 		$field = trim((string)($config['field'] ?? ''));
 		if ($field === '' || preg_match('/^[a-zA-Z0-9_-]+$/', $field) !== 1) {
 			throw new UnmappableStep(message: 'the step names no field that can be written as one property');
 		}
 
-		$value = ($config['value'] ?? null);
-		$compute = ['set' => [$field => $value]];
+		return $field;
+	}//end writableField()
+
+	/**
+	 * The set-fields configuration for one value: `__now__` becomes OpenRegister's
+	 * `now` expression, any other value is set as it is.
+	 *
+	 * @param string $field The field.
+	 * @param mixed  $value The retired value.
+	 *
+	 * @return array<string, array<string, mixed>> The configuration.
+	 *
+	 * @throws UnmappableStep When a text value holds "{{", which OpenRegister would read as a placeholder.
+	 */
+	private static function computeOf(string $field, mixed $value): array {
 		if ($value === self::NOW_MACRO) {
-			$compute = ['compute' => [$field => ['now' => []]]];
+			return ['compute' => [$field => ['now' => []]]];
 		}
 
-		if (is_string($value) === true && $value !== self::NOW_MACRO && str_contains($value, '{{') === true) {
+		if (is_string($value) === true && str_contains($value, '{{') === true) {
 			throw new UnmappableStep(message: 'the value holds "{{", which dossiq wrote as text and OpenRegister would read as a placeholder');
 		}
 
-		return [
-			['type' => self::SET_FIELDS, 'config' => $compute],
-			$this->caseWrite(fields: [$field], output: (string)($config['output'] ?? '')),
-		];
-	}//end setField()
+		return ['set' => [$field => $value]];
+	}//end computeOf()
 
 	/**
 	 * `dossiq.evaluateDecision`: decide by a stored table and write the outputs onto the case.
