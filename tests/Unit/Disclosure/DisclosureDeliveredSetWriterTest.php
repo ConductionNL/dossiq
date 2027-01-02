@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -77,7 +79,12 @@ class FakeFrozenAwareFileService {
 	public function __construct(private readonly FakeArchiveHandler $handler) {
 	}//end __construct()
 
-	public function addFile(string $objectEntity, string $fileName, mixed $content, bool $share = false, array $tags = [], mixed ...$rest): object {
+	public function addFile(FileTarget $target, FileUpload $upload): object {
+		$objectEntity = (string)$target->object;
+		$fileName = $upload->fileName;
+		$content = $upload->content;
+		$share = $upload->share;
+		$tags = $upload->tags;
 		if (isset($this->handler->frozen[$objectEntity]) === true) {
 			throw new \RuntimeException('Cannot write to this object: it was frozen', 409);
 		}
@@ -330,7 +337,7 @@ class DisclosureDeliveredSetWriterTest extends TestCase {
 		$this->assertStringContainsString('pub-1', (string)$handler->frozen[$setId]['reason']);
 
 		try {
-			$files->addFile(objectEntity: $setId, fileName: '002-nota.pdf', content: 'swapped');
+			$files->addFile(target: new FileTarget(object: $setId), upload: new FileUpload(fileName: '002-nota.pdf', content: 'swapped', share: false));
 			$this->fail('a write into a frozen set folder must be refused');
 		} catch (\RuntimeException $e) {
 			$this->assertSame(409, $e->getCode());
@@ -379,7 +386,12 @@ class DisclosureDeliveredSetWriterTest extends TestCase {
 			 *
 			 * @return object
 			 */
-			public function addFile(string $objectEntity, string $fileName, mixed $content, bool $share = false, array $tags = [], mixed ...$rest): object {
+			public function addFile(FileTarget $target, FileUpload $upload): object {
+				$objectEntity = (string)$target->object;
+				$fileName = $upload->fileName;
+				$content = $upload->content;
+				$share = $upload->share;
+				$tags = $upload->tags;
 				$this->names[] = $fileName;
 				if ($fileName === '002-broken.pdf') {
 					throw new \RuntimeException('disk full');

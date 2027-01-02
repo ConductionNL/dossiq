@@ -45,6 +45,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Publication\OpenCatalogiApiClient;
 use OCP\Http\Client\IClient;
@@ -276,13 +278,12 @@ class OpenCatalogiApiClientFileServiceDouble {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the real signature.
 	 */
-	public function addFile(
-		object|string $objectEntity,
-		string $fileName,
-		mixed $content,
-		bool $share = false,
-		array $tags = [],
-	): object {
+	public function addFile(FileTarget $target, FileUpload $upload): object {
+		$objectEntity = $target->object;
+		$fileName = $upload->fileName;
+		$content = $upload->content;
+		$share = $upload->share;
+		$tags = $upload->tags;
 		$this->addCalls[] = [
 			'objectEntity' => $objectEntity,
 			'fileName' => $fileName,

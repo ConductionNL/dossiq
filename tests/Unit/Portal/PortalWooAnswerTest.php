@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Dossiq\Controller\PortalWooAnswerController;
 use OCA\Dossiq\Portal\ApplicantPortalActs;
 use OCA\Dossiq\Portal\PortalAssertionVerifier;
@@ -183,7 +185,10 @@ class PortalWooAnswerTest extends TestCase {
 			/** @var list<array{object: string, name: string, content: string}> */
 			public array $added = [];
 
-			public function addFile(string $objectEntity, string $fileName, string $content, mixed ...$rest): object {
+			public function addFile(FileTarget $target, FileUpload $upload): object {
+				$objectEntity = (string)$target->object;
+				$fileName = $upload->fileName;
+				$content = (string)$upload->content;
 				$this->added[] = ['object' => $objectEntity, 'name' => $fileName, 'content' => $content];
 
 				return new \stdClass();

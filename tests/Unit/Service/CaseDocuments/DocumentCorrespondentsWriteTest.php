@@ -17,6 +17,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
 use OCA\Dossiq\Service\People\PersonLinkReader;
 use OCA\Dossiq\Service\SettingsService;
@@ -169,14 +171,13 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 			 *
 			 * @return object A file exposing getFileId().
 			 */
-			public function addFile(
-				string $objectEntity,
-				string $fileName,
-				string $content,
-				bool $share = false,
-				array $tags = [],
-				string $registerId = '',
-			): object {
+			public function addFile(FileTarget $target, FileUpload $upload): object {
+				$objectEntity = (string)$target->object;
+				$fileName = $upload->fileName;
+				$content = (string)$upload->content;
+				$share = $upload->share;
+				$tags = $upload->tags;
+				$registerId = (string)($target->registerId ?? '');
 				return new class {
 					/**
 					 * @return int The file id.

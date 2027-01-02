@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Disclosure;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseReviewerAccessInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
@@ -295,12 +297,13 @@ class DisclosureDeliveredSetWriter implements DisclosureDeliveredSetWriterInterf
 			$this->quietly(
 				what: 'keep a delivered file in the set folder',
 				operation: fn () => $fileService->addFile(
-					objectEntity: $setId,
-					fileName: sprintf('%03d-%s', ($index + 1), $name),
-					content: $bytes,
-					share: false,
-					tags: ['woo-delivered'],
-					registerId: $this->settings->getConfigValue('register'),
+					target: new FileTarget(object: $setId, registerId: $this->settings->getConfigValue('register')),
+					upload: new FileUpload(
+						fileName: sprintf('%03d-%s', ($index + 1), $name),
+						content: $bytes,
+						share: false,
+						tags: ['woo-delivered']
+					)
 				)
 			);
 		}
