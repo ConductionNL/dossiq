@@ -323,13 +323,25 @@ class WorkflowTemplateLoader {
 		}
 
 		foreach ($transitions as $transition) {
-			if (is_array($transition) === true && (string)($transition['id'] ?? '') === $transitionId) {
+			if ($this->hasId(transition: $transition, transitionId: $transitionId) === true) {
 				return $transition;
 			}
 		}
 
 		return null;
 	}//end transitionIn()
+
+	/**
+	 * Whether a declared transition is the one with this id.
+	 *
+	 * @param mixed  $transition   One entry of the template's transitions.
+	 * @param string $transitionId The id asked for.
+	 *
+	 * @return bool True when the entry is a transition with that id.
+	 */
+	private function hasId(mixed $transition, string $transitionId): bool {
+		return is_array($transition) === true && (string)($transition['id'] ?? '') === $transitionId;
+	}//end hasId()
 
 	/**
 	 * Read one workflow definition by its own uuid, for a pinned case.
@@ -415,21 +427,38 @@ class WorkflowTemplateLoader {
 
 		$list = [];
 		foreach ($value as $item) {
-			if (is_array($item) === true) {
-				$list[] = $item;
-				continue;
-			}
-
-			if (is_object($item) === true && method_exists($item, 'jsonSerialize') === true) {
-				$serialized = $item->jsonSerialize();
-				if (is_array($serialized) === true) {
-					$list[] = $serialized;
-				}
+			$row = $this->rowOf(item: $item);
+			if ($row !== null) {
+				$list[] = $row;
 			}
 		}
 
 		return $list;
 	}//end normalise()
+
+	/**
+	 * One list entry as a plain row, or null when it is neither an array nor serialisable to one.
+	 *
+	 * @param mixed $item The entry.
+	 *
+	 * @return array<string, mixed>|null The row, or null.
+	 */
+	private function rowOf(mixed $item): ?array {
+		if (is_array($item) === true) {
+			return $item;
+		}
+
+		if (is_object($item) === false || method_exists($item, 'jsonSerialize') === false) {
+			return null;
+		}
+
+		$serialized = $item->jsonSerialize();
+		if (is_array($serialized) === true) {
+			return $serialized;
+		}
+
+		return null;
+	}//end rowOf()
 
 	/**
 	 * Decode a JSON-string field on the template in place.

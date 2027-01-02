@@ -168,13 +168,25 @@ class CaseChangesFeed implements CaseChangesFeedInterface {
 				continue;
 			}
 
-			if ($created instanceof DateTimeInterface && $created > $since) {
+			if ($this->isAfter(moment: $created, since: $since) === true) {
 				$latest[$caseId] = $entry;
 			}
 		}
 
 		return $latest;
 	}//end latestPerCase()
+
+	/**
+	 * Whether a moment is a date later than another.
+	 *
+	 * @param mixed             $moment The moment read off the entry.
+	 * @param DateTimeImmutable $since  The moment to compare with.
+	 *
+	 * @return bool True when the moment is a date after `$since`.
+	 */
+	private function isAfter(mixed $moment, DateTimeImmutable $since): bool {
+		return $moment instanceof DateTimeInterface && $moment > $since;
+	}//end isAfter()
 
 	/**
 	 * The case as the reader may read it, or null. OpenRegister answers a case

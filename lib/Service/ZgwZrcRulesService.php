@@ -289,13 +289,7 @@ class ZgwZrcRulesService extends ZgwRulesBase {
 	public function rulesZakenPatch(array $body, ?array $existingObject = null): array {
 		// Zrc-009: Derive vertrouwelijkheidaanduiding from zaaktype if not set.
 		// For PATCH, the zaaktype might not be in the body — check existing object.
-		$caseTypeUrl = ($body['zaaktype'] ?? ($body['caseType'] ?? ''));
-		if ($caseTypeUrl === '' && $existingObject !== null) {
-			$caseType = $existingObject['caseType'] ?? '';
-			if ($caseType !== '') {
-				$caseTypeUrl = $caseType;
-			}
-		}
+		$caseTypeUrl = $this->patchCaseTypeUrl(body: $body, existingObject: $existingObject);
 
 		// Ensure zaaktype is available in body for downstream validations
 		// (zrc-010, zrc-015) that need the zaaktype URL from the existing object.
@@ -306,6 +300,28 @@ class ZgwZrcRulesService extends ZgwRulesBase {
 		// Zrc-009: Always override from zaaktype to prevent template leakage.
 		return $this->validatedWithCaseTypeDefaults(body: $body, existingObject: $existingObject);
 	}//end rulesZakenPatch()
+
+	/**
+	 * The case type URL of a PATCH: the body's, else the existing object's.
+	 *
+	 * @param array<string, mixed>      $body           The PATCH body.
+	 * @param array<string, mixed>|null $existingObject The stored case, when there is one.
+	 *
+	 * @return mixed The case type URL, or an empty string when neither names one.
+	 */
+	private function patchCaseTypeUrl(array $body, ?array $existingObject): mixed {
+		$caseTypeUrl = ($body['zaaktype'] ?? ($body['caseType'] ?? ''));
+		if ($caseTypeUrl !== '' || $existingObject === null) {
+			return $caseTypeUrl;
+		}
+
+		$stored = ($existingObject['caseType'] ?? '');
+		if ($stored === '') {
+			return $caseTypeUrl;
+		}
+
+		return $stored;
+	}//end patchCaseTypeUrl()
 
 	/**
 	 * Validate a zaak body after deriving its vertrouwelijkheidaanduiding from its zaaktype.
