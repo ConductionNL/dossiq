@@ -453,24 +453,7 @@ class PortalPages {
 			$blocks[] = $this->tasksBlock();
 		}
 
-		// WHAT THE RESIDENT CAN ARRANGE, between what they still have to do and
-		// their running cases, as the overview board orders it: a tile to the
-		// page of each start point (portaliq REQ-SMO-024), not the form itself.
-		// The first tile carries the heading and line the run stands under
-		// (board MyOverview: "Wat kan ik regelen", "Dit kunt u meteen online
-		// regelen."); portaliq groups the tiles after it under them.
-		foreach (array_values($startPages) as $index => $page) {
-			// The tile draws the start point's icon before its label (board
-			// MyOverview); the page itself does not need it.
-			$tile = ['type' => 'cta', 'page' => (string)$page['id'], 'label' => (string)$page['label']]
-				+ array_intersect_key($page, array_flip(self::TILE_ICON_KEYS));
-			if ($index === 0) {
-				$tile['groupHeading'] = $this->words->say(name: 'arrange');
-				$tile['groupLead']    = $this->words->say(name: 'arrangeIt');
-			}
-
-			$blocks[] = $tile;
-		}
+		$blocks = array_merge($blocks, $this->startTiles(startPages: $startPages));
 
 		$blocks[] = $this->casesBlock(labels: $labels);
 		// The messages as a plain list: a title and the day, no badge.
@@ -482,6 +465,37 @@ class PortalPages {
 
 		return $blocks;
 	}//end residentOverviewBlocks()
+
+	/**
+	 * The tiles that lead to the start points a resident can arrange online.
+	 *
+	 * @param array<int, array<string, mixed>> $startPages The start points' pages.
+	 *
+	 * @return array<int, array<string, mixed>> The tile blocks, the first carrying the group heading.
+	 */
+	private function startTiles(array $startPages): array {
+		// WHAT THE RESIDENT CAN ARRANGE, between what they still have to do and
+		// their running cases, as the overview board orders it: a tile to the
+		// page of each start point (portaliq REQ-SMO-024), not the form itself.
+		// The first tile carries the heading and line the run stands under
+		// (board MyOverview: "Wat kan ik regelen", "Dit kunt u meteen online
+		// regelen."); portaliq groups the tiles after it under them.
+		$tiles = [];
+		foreach (array_values($startPages) as $index => $page) {
+			// The tile draws the start point's icon before its label (board
+			// MyOverview); the page itself does not need it.
+			$tile = ['type' => 'cta', 'page' => (string)$page['id'], 'label' => (string)$page['label']]
+				+ array_intersect_key($page, array_flip(self::TILE_ICON_KEYS));
+			if ($index === 0) {
+				$tile['groupHeading'] = $this->words->say(name: 'arrange');
+				$tile['groupLead']    = $this->words->say(name: 'arrangeIt');
+			}
+
+			$tiles[] = $tile;
+		}
+
+		return $tiles;
+	}//end startTiles()
 
 	/**
 	 * The questions the resident still has to answer, as the board's highlighted card.
