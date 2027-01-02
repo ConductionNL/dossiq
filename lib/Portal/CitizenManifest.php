@@ -380,6 +380,15 @@ class CitizenManifest implements CitizenManifestInterface {
 	 * @spec openspec/changes/archive/2026-11-30-portal-case-page-next-step/tasks.md#t01
 	 */
 	private function questionsCollection(): array {
+		return array_merge($this->questionsSource(), $this->questionsPresentation());
+	}//end questionsCollection()
+
+	/**
+	 * Where the resident's questions come from: the register, the schema, the scope and the fields shown.
+	 *
+	 * @return array<string, mixed> The source half of the collection.
+	 */
+	private function questionsSource(): array {
 		return [
 			// WHAT THE ORGANISATION STILL NEEDS FROM THE RESIDENT. An
 			// aanvullingsverzoek the handler sent, scoped by the portal
@@ -397,6 +406,16 @@ class CitizenManifest implements CitizenManifestInterface {
 			'listable' => true,
 			'minTrust' => 'low',
 			'fields' => self::QUESTION_FIELDS,
+		];
+	}//end questionsSource()
+
+	/**
+	 * How the resident's questions read and act in the portal: titles, due day, filters, case link and actions.
+	 *
+	 * @return array<string, mixed> The presentation half of the collection.
+	 */
+	private function questionsPresentation(): array {
+		return [
 			// HOW A TASK READS WHEREVER THE PORTAL LISTS IT, the theme page
 			// included: the summary as its title, its case under it. The
 			// overview block says the same; a theme collection narrowed
@@ -422,7 +441,7 @@ class CitizenManifest implements CitizenManifestInterface {
 			'rowActions' => [self::ANSWER_ACTION],
 			'columns' => self::QUESTION_COLUMNS,
 		];
-	}//end questionsCollection()
+	}//end questionsPresentation()
 
 	/**
 	 * The things a citizen may start from the portal.
