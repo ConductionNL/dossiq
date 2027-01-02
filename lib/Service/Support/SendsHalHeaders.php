@@ -25,8 +25,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Support;
 
+use OCP\Http\Client\IResponse;
+
 /**
- * HAL request headers through the using adapter's `$this->mode`.
+ * HAL request headers and the single-object read through the using adapter's `$this->mode`.
  *
  * @spec exclude shared private step; each using class carries its own spec
  */
@@ -47,4 +49,20 @@ trait SendsHalHeaders {
 
 		return $headers;
 	}//end halHeaders()
+
+	/**
+	 * GET one object from a HAL register API, with the integration's headers.
+	 *
+	 * Needs `$this->clientService` (an `IClientService`) next to `$this->mode`.
+	 *
+	 * @param string $url         The object's URL.
+	 * @param string $integration The integration whose API key is sent.
+	 *
+	 * @return IResponse The answer.
+	 */
+	private function fetchHalObject(string $url, string $integration): IResponse {
+		$client = $this->clientService->newClient();
+
+		return $client->get($url, ['timeout' => 10, 'headers' => $this->halHeaders(integration: $integration)]);
+	}//end fetchHalObject()
 }//end trait
