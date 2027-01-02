@@ -114,10 +114,12 @@ class AccruingAmountController extends Controller {
 
 		$caseId = $this->owningCase->resolveVia(
 			objectId: $calculationId,
-			schemaKey: 'accruing_amount_schema',
-			linkField: 'deadlineInstance',
-			viaSchemaKey: 'termijn_instance_schema',
-			caseField: 'case'
+			via: [
+				'schemaKey' => 'accruing_amount_schema',
+				'linkField' => 'deadlineInstance',
+				'viaSchemaKey' => 'termijn_instance_schema',
+				'caseField' => 'case',
+			]
 		);
 
 		if ($caseId !== null

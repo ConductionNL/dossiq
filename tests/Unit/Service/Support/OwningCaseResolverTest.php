@@ -148,16 +148,16 @@ final class OwningCaseResolverTest extends TestCase {
 			't-1' => ['case' => 'case-3'],
 		]);
 
-		$this->assertSame('case-3', $resolver->resolveVia('step-1', 'step_schema', 'task', 'task_schema'));
+		$this->assertSame('case-3', $resolver->resolveVia('step-1', ['schemaKey' => 'step_schema', 'linkField' => 'task', 'viaSchemaKey' => 'task_schema']));
 		$this->assertSame([['step-1', 5, 21], ['t-1', 5, 20]], $this->finds);
 	}//end testAChildReachesItsCaseThroughTheLinkedObject()
 
 	public function testABrokenLinkResolvesToNoCase(): void {
 		$resolver = $this->resolver(['step-1' => ['task' => ''], 'step-2' => ['task' => 'missing']]);
 
-		$this->assertNull($resolver->resolveVia('step-1', 'step_schema', 'task', 'task_schema'));
-		$this->assertNull($resolver->resolveVia('step-2', 'step_schema', 'task', 'task_schema'));
-		$this->assertNull($resolver->resolveVia('unknown', 'step_schema', 'task', 'task_schema'));
+		$this->assertNull($resolver->resolveVia('step-1', ['schemaKey' => 'step_schema', 'linkField' => 'task', 'viaSchemaKey' => 'task_schema']));
+		$this->assertNull($resolver->resolveVia('step-2', ['schemaKey' => 'step_schema', 'linkField' => 'task', 'viaSchemaKey' => 'task_schema']));
+		$this->assertNull($resolver->resolveVia('unknown', ['schemaKey' => 'step_schema', 'linkField' => 'task', 'viaSchemaKey' => 'task_schema']));
 	}//end testABrokenLinkResolvesToNoCase()
 
 	/**
