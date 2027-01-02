@@ -84,7 +84,7 @@ class QueueThresholdSchemaTest extends TestCase {
 	 */
 	public function testTheAdminKeysAreOnTheSettingsAllowlist(): void {
 		foreach (['queue_critical_days', 'queue_warning_days', 'queue_priority_weight', 'queue_idle_weight'] as $key) {
-			$this->assertContains($key, ConfigKeys::ALL);
+			$this->assertContains($key, ConfigKeys::all());
 		}
 	}//end testTheAdminKeysAreOnTheSettingsAllowlist()
 }//end class

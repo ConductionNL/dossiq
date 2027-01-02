@@ -63,18 +63,6 @@ class SettingsService implements SettingsServiceInterface {
 	];
 
 	/**
-	 * The appconfig keys this app owns.
-	 *
-	 * The list lives in {@see ConfigKeys} because it is data, not behaviour,
-	 * and because this class sits on the phpmd ExcessiveClassLength ceiling:
-	 * 200 array entries in a 1000-line class meant no new key could be added
-	 * without reddening the whole tree.
-	 *
-	 * @var string[]
-	 */
-	private const CONFIG_KEYS = ConfigKeys::ALL;
-
-	/**
 	 * The bounds and choices of the settings the admin tabs save
 	 * ({@see \OCA\Dossiq\Service\Settings\SettingValueRules}). A string and
 	 * not a `::class` reference: this class sits at PHPMD's coupling ceiling.
@@ -375,7 +363,7 @@ class SettingsService implements SettingsServiceInterface {
 	#[Override]
 	public function getSettings(): array {
 		$config = [];
-		foreach (self::CONFIG_KEYS as $key) {
+		foreach (ConfigKeys::all() as $key) {
 			if (in_array(needle: $key, haystack: self::WRITE_ONLY_KEYS, strict: true) === true) {
 				$config[$key.'Set'] = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, '') !== '';
 				continue;
@@ -438,7 +426,7 @@ class SettingsService implements SettingsServiceInterface {
 			$this->wooReportSwitches()->assertSaveAllowed(data: $data);
 		}
 
-		foreach (self::CONFIG_KEYS as $key) {
+		foreach (ConfigKeys::all() as $key) {
 			if (isset($data[$key]) === true) {
 				$this->appConfig->setValueString(AppIdentity::APP_ID, $key, (string)$data[$key]);
 			}

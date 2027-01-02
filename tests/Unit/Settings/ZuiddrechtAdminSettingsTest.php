@@ -51,7 +51,7 @@ class ZuiddrechtAdminSettingsTest extends TestCase {
 		$keys = ['ai_enabled', 'ai_model_type', 'ai_model_url', 'ai_model_name', 'email_case_matching_enabled', 'email_transport'];
 		foreach ($keys as $key) {
 			$this->assertArrayHasKey(key: $key, array: $this->appConfig());
-			$this->assertContains(needle: $key, haystack: ConfigKeys::ALL, message: $key);
+			$this->assertContains(needle: $key, haystack: ConfigKeys::all(), message: $key);
 		}
 	}//end testTheKeysAreDossiqSettings()
 

@@ -109,7 +109,7 @@ class SlugMapOwnedKeysTest extends TestCase {
 	}//end slugs()
 
 	/**
-	 * A slug's key is in ConfigKeys::ALL, so the settings read and write it.
+	 * A slug's key is in ConfigKeys::all(), so the settings read and write it.
 	 *
 	 * @param string $slug The schema slug.
 	 * @param string $key  The config key it maps to.
@@ -118,7 +118,7 @@ class SlugMapOwnedKeysTest extends TestCase {
 	 */
 	#[DataProvider('slugs')]
 	public function testEverySlugMapsToAnOwnedConfigKey(string $slug, string $key): void {
-		$this->assertContains(needle: $key, haystack: ConfigKeys::ALL, message: "slug {$slug} maps to {$key}, which ConfigKeys::ALL does not own");
+		$this->assertContains(needle: $key, haystack: ConfigKeys::all(), message: "slug {$slug} maps to {$key}, which ConfigKeys::all() does not own");
 	}//end testEverySlugMapsToAnOwnedConfigKey()
 
 	/**

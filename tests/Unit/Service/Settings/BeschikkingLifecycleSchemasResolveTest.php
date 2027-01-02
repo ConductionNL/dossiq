@@ -66,6 +66,6 @@ class BeschikkingLifecycleSchemasResolveTest extends TestCase {
 
 		self::assertArrayHasKey($slug, $register['components']['schemas']);
 		self::assertSame($key, SchemaSlugMap::slugToConfigKey()[$slug] ?? null);
-		self::assertContains($key, ConfigKeys::ALL);
+		self::assertContains($key, ConfigKeys::all());
 	}
 }

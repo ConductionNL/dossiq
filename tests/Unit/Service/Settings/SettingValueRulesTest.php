@@ -46,7 +46,7 @@ class SettingValueRulesTest extends TestCase {
 			'publication_date_rule',
 		];
 		foreach ($keys as $key) {
-			$this->assertContains(needle: $key, haystack: ConfigKeys::ALL);
+			$this->assertContains(needle: $key, haystack: ConfigKeys::all());
 		}
 	}//end testTheSevenKeysAreSaved()
 

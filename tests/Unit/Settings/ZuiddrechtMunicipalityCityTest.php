@@ -48,6 +48,6 @@ class ZuiddrechtMunicipalityCityTest extends TestCase {
 		$values = array_column($fragment['appConfig'], 'value', 'key');
 
 		$this->assertSame(expected: 'Zuiddrecht', actual: ($values['municipality_city'] ?? null));
-		$this->assertContains(needle: 'municipality_city', haystack: ConfigKeys::ALL);
+		$this->assertContains(needle: 'municipality_city', haystack: ConfigKeys::all());
 	}//end testTheSetNamesZuiddrechtAsTheMunicipalityCity()
 }//end class

@@ -85,7 +85,7 @@ class AiSettingsControllerShapeTest extends TestCase {
 	/**
 	 * Every on/off setting the admin tab draws as a switch.
 	 *
-	 * Derived from `ConfigKeys::ALL` rather than restated, because a restated list
+	 * Derived from `ConfigKeys::all()` rather than restated, because a restated list
 	 * is one that stops being true silently: adding a feature flag to ConfigKeys
 	 * left this constant still claiming to cover "every on/off setting the admin
 	 * tab draws" while quietly covering one fewer. The list is the thing under
@@ -96,7 +96,7 @@ class AiSettingsControllerShapeTest extends TestCase {
 	private static function switchKeys(): array {
 		$featureFlags = array_values(
 			array_filter(
-				ConfigKeys::ALL,
+				ConfigKeys::all(),
 				static fn (string $key): bool => str_starts_with($key, 'ai_feature_')
 			)
 		);
