@@ -202,12 +202,14 @@ class CaseSharingController extends Controller {
 		}
 
 		$partnerShare = $this->caseSharingService->createPartnerShare(
-			caseId: $caseId,
-			partnerId: $partnerId,
-			permissionLevel: $permissionLevel,
-			createdBy: $createdBy,
-			message: (string)$this->request->getParam('message', ''),
-			fieldExclusions: $exclusions,
+			request: [
+				'caseId'          => $caseId,
+				'partnerId'       => $partnerId,
+				'permissionLevel' => $permissionLevel,
+				'createdBy'       => $createdBy,
+				'message'         => (string)$this->request->getParam('message', ''),
+				'fieldExclusions' => $exclusions,
+			]
 		);
 
 		if (isset($partnerShare['error']) === false) {
