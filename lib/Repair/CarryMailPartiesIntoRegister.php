@@ -35,7 +35,9 @@ use Override;
  * reads the mail headers the provenance holds and writes the parties through
  * MailPartyRecords, which copies addresses, domains and the date and nothing
  * else. A mail whose parties are already stored is skipped, and the step runs
- * once per version behind a persisted key (ADR-106), as the system.
+ * once per version behind a persisted key (ADR-106), as the system. A join
+ * whose write fails leaves the key unset, so the next upgrade or repair run
+ * carries the rest.
  *
  * @spec openspec/changes/mail-parties-in-register/specs/woo-review-reports/spec.md#requirement-the-parties-of-collected-mail-are-register-objects-req-wrr-005
  */
@@ -155,8 +157,23 @@ class CarryMailPartiesIntoRegister implements IRepairStep {
 	 */
 	private function carry(RepairSchema $target, IOutput $output): void {
 		$mails = 0;
+		$failed = 0;
 		foreach ($target->rows(pageSize: self::PAGE_SIZE) as $join) {
-			$mails += $this->carryJoin(join: $join);
+			$carried = $this->carryJoin(join: $join);
+			if ($carried === null) {
+				$failed++;
+				continue;
+			}
+
+			$mails += $carried;
+		}
+
+		if ($failed > 0) {
+			$output->info(
+				'Dossiq mail parties: the parties of ' . $mails . ' mail(s) are in the register and ' . $failed
+				. ' could not be carried; the step runs again on the next upgrade or repair.'
+			);
+			return;
 		}
 
 		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DONE_KEY, self::DONE_VERSION);
@@ -168,9 +185,9 @@ class CarryMailPartiesIntoRegister implements IRepairStep {
 	 *
 	 * @param array<string, mixed> $join The join row.
 	 *
-	 * @return int 1 when parties were written, else 0.
+	 * @return int|null 1 when parties were written, 0 when there was nothing to write, null when the write failed.
 	 */
-	private function carryJoin(array $join): int {
+	private function carryJoin(array $join): ?int {
 		$document = [trim((string)($join['case'] ?? '')), trim((string)($join['informatieobject'] ?? ''))];
 		if (in_array('', $document, true) === true) {
 			return 0;
@@ -183,7 +200,7 @@ class CarryMailPartiesIntoRegister implements IRepairStep {
 				'Dossiq mail parties: document ' . $document[1] . ' could not be carried: ' . $e->getMessage(),
 				['app' => AppIdentity::APP_ID],
 			);
-			return 0;
+			return null;
 		}
 	}//end carryJoin()
 
@@ -200,6 +217,6 @@ class CarryMailPartiesIntoRegister implements IRepairStep {
 			return 0;
 		}
 
-		return (int)($this->mailParties->record(document: $document, mail: $mail) > 0);
+		return (int)($this->mailParties->recordOrThrow(document: $document, mail: $mail) > 0);
 	}//end carryMail()
 }//end class

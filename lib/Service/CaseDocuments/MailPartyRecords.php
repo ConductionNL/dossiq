@@ -66,22 +66,41 @@ class MailPartyRecords {
 	 * @spec openspec/changes/mail-parties-in-register/specs/woo-review-reports/spec.md#requirement-the-parties-of-collected-mail-are-register-objects-req-wrr-005
 	 */
 	public function record(array $document, array $mail): int {
+		try {
+			return $this->recordOrThrow(document: $document, mail: $mail);
+		} catch (Throwable $e) {
+			return $this->failed(document: $document, error: $e);
+		}
+	}//end record()
+
+	/**
+	 * Store the parties of one mail like record(), but let a failed write surface.
+	 *
+	 * For a caller that must know a write failed, such as the repair step that
+	 * leaves its done key unset so the next run carries what is missing.
+	 *
+	 * @param array{0: string, 1: string} $document The case uuid and the document record uuid of the mail.
+	 * @param array<string, mixed>        $mail     The mail headers: from, to, cc, date, or unreadable.
+	 *
+	 * @return int How many party objects were written; 0 when all were there already or nothing can be written.
+	 *
+	 * @throws Throwable When the search or a save fails.
+	 *
+	 * @spec openspec/changes/mail-parties-in-register/specs/woo-review-reports/spec.md#requirement-the-parties-of-collected-mail-are-register-objects-req-wrr-005
+	 */
+	public function recordOrThrow(array $document, array $mail): int {
 		$rows = self::rowsOf(document: $document, mail: $mail);
 		if ($rows === [] || in_array('', $document, true) === true) {
 			return 0;
 		}
 
-		try {
-			$store = $this->store();
-			if ($store === null) {
-				return 0;
-			}
-
-			return $this->saveMissing(store: $store, rows: $rows);
-		} catch (Throwable $e) {
-			return $this->failed(document: $document, error: $e);
+		$store = $this->store();
+		if ($store === null) {
+			return 0;
 		}
-	}//end record()
+
+		return $this->saveMissing(store: $store, rows: $rows);
+	}//end recordOrThrow()
 
 	/**
 	 * Report a write that failed; nothing was completed.
