@@ -80,7 +80,7 @@ class ProcessingTimeReportController extends Controller {
 			'threshold' => $this->request->getParam('threshold', ProcessingTimeReportServiceInterface::DEFAULT_THRESHOLD),
 		];
 
-		$refusal = $this->badRequest(query: $query);
+		$refusal = (new QueryRefusal())->firstFailed(checks: $this->queryChecks(query: $query));
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -137,18 +137,6 @@ class ProcessingTimeReportController extends Controller {
 
 		return null;
 	}//end audienceRefusal()
-
-	/**
-	 * The refusal a malformed query earns, or null when it reads.
-	 *
-	 * @param array{period: mixed, caseType: mixed, view: mixed, threshold: mixed} $query The period preset, record type filter,
-	 *                                                                             block name and at-risk threshold as they arrived.
-	 *
-	 * @return JSONResponse|null The refusal, or null.
-	 */
-	private function badRequest(array $query): ?JSONResponse {
-		return (new QueryRefusal())->firstFailed(checks: $this->queryChecks(query: $query));
-	}//end badRequest()
 
 	/**
 	 * The checks a query must pass, each message with whether it passes.
