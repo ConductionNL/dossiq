@@ -35,7 +35,6 @@ use OCA\Dossiq\Kernel\Contracts\FirstResponseOutcomeInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\TermKind;
-use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 
 /**
@@ -204,11 +203,11 @@ class FirstResponseOnSend {
 	 * @return string
 	 */
 	private static function countingModeOf(array $definition): string {
-		if ((string)($definition['countingMode'] ?? '') === WorkingDayRoll::MODE_WORKING_DAYS) {
-			return WorkingDayRoll::MODE_WORKING_DAYS;
+		if ((string)($definition['countingMode'] ?? '') === CountingMode::WORKING_DAYS) {
+			return CountingMode::WORKING_DAYS;
 		}
 
-		return WorkingDayRoll::MODE_CALENDAR_DAYS;
+		return CountingMode::CALENDAR_DAYS;
 	}//end countingModeOf()
 
 	/**
@@ -242,7 +241,7 @@ class FirstResponseOnSend {
 	 */
 	private function dueFrom(DateTimeImmutable $start, array $term): DateTimeImmutable {
 		$due = $start->modify('+' . $term['days'] . ' days');
-		if ($term['countingMode'] === WorkingDayRoll::MODE_WORKING_DAYS) {
+		if ($term['countingMode'] === CountingMode::WORKING_DAYS) {
 			$due = $this->workingDays->addWorkingDays(start: $start, days: $term['days']);
 		}
 
