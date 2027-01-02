@@ -633,11 +633,9 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 * {@see InternalHandover} because this class was already at its
 	 * complexity ceiling, which is decomposition and not a second mechanism.
 	 *
-	 * @param string $caseId The case uuid.
-	 * @param string $targetTeam The receiving team's Nextcloud group id.
-	 * @param string $reason Why the case is moving.
-	 * @param string $initiatedBy Who handed it on.
-	 * @param bool $doorzending Whether this is a doorzending under Awb 2:3.
+	 * @param array{caseId: string, targetTeam: string, reason: string, initiatedBy: string, doorzending: bool} $handover
+	 *        The case uuid, the receiving team's Nextcloud group id, why the case is moving, who handed it on and
+	 *        whether this is a doorzending under Awb 2:3. Every key is required, so a caller says which it is.
 	 *
 	 * @return array The transfer record.
 	 *
@@ -646,22 +644,23 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[Override]
-	public function handToTeam(
-		string $caseId,
-		string $targetTeam,
-		string $reason,
-		string $initiatedBy,
-		bool $doorzending,
-	): array {
+	public function handToTeam(array $handover): array {
 		$record = $this->internal->initiate(
-			caseId: $caseId,
-			targetTeam: $targetTeam,
-			reason: $reason,
-			initiatedBy: $initiatedBy,
-			doorzending: $doorzending,
+			caseId: $handover['caseId'],
+			targetTeam: $handover['targetTeam'],
+			reason: $handover['reason'],
+			initiatedBy: $handover['initiatedBy'],
+			doorzending: $handover['doorzending'],
 		);
 
-		$this->openTeamHolding(handover: ['caseId' => $caseId, 'targetTeam' => $targetTeam, 'reason' => $reason, 'initiatedBy' => $initiatedBy]);
+		$this->openTeamHolding(
+			handover: [
+				'caseId'      => $handover['caseId'],
+				'targetTeam'  => $handover['targetTeam'],
+				'reason'      => $handover['reason'],
+				'initiatedBy' => $handover['initiatedBy'],
+			]
+		);
 
 		return $record;
 	}//end handToTeam()
