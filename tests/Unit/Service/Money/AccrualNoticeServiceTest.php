@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Money;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Kernel\Contracts\ReceivedNotice;
 use OCA\Dossiq\Service\Money\AccrualNoticeService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCA\Dossiq\Tests\Unit\Service\SlaCalculatorFake;
@@ -139,9 +140,11 @@ class AccrualNoticeServiceTest extends TestCase {
 	public function testValidNoticeCreatesBerekeningWithCorrectGrace(): void {
 		$row = $this->service->registerNotice(
 			'ti-1',
-			new DateTimeImmutable('2026-03-15'),
-			'email',
-			'doc:1'
+			new ReceivedNotice(
+				receiptDate: new DateTimeImmutable('2026-03-15'),
+				channel: 'email',
+				documentLink: 'doc:1'
+			)
 		);
 
 		self::assertTrue($row['gevalideerd']);
@@ -177,8 +180,10 @@ class AccrualNoticeServiceTest extends TestCase {
 
 		$row = $this->service->registerNotice(
 			'ti-lopend',
-			new DateTimeImmutable('2026-03-15'),
-			'post'
+			new ReceivedNotice(
+				receiptDate: new DateTimeImmutable('2026-03-15'),
+				channel: 'post'
+			)
 		);
 
 		self::assertFalse($row['gevalideerd']);
@@ -192,15 +197,19 @@ class AccrualNoticeServiceTest extends TestCase {
 	public function testSecondNoticeDoesNotSpawnSecondBerekening(): void {
 		$first = $this->service->registerNotice(
 			'ti-1',
-			new DateTimeImmutable('2026-03-15'),
-			'email'
+			new ReceivedNotice(
+				receiptDate: new DateTimeImmutable('2026-03-15'),
+				channel: 'email'
+			)
 		);
 		self::assertArrayHasKey('penaltyPaymentCalculation', $first);
 
 		$second = $this->service->registerNotice(
 			'ti-1',
-			new DateTimeImmutable('2026-03-20'),
-			'post'
+			new ReceivedNotice(
+				receiptDate: new DateTimeImmutable('2026-03-20'),
+				channel: 'post'
+			)
 		);
 		self::assertTrue($second['gevalideerd']);
 		self::assertArrayNotHasKey('penaltyPaymentCalculation', $second);
@@ -235,8 +244,10 @@ class AccrualNoticeServiceTest extends TestCase {
 
 		$row = $this->service->registerNotice(
 			'ti-woo',
-			new DateTimeImmutable('2026-02-15'),
-			'post'
+			new ReceivedNotice(
+				receiptDate: new DateTimeImmutable('2026-02-15'),
+				channel: 'post'
+			)
 		);
 		$b = $row['penaltyPaymentCalculation'];
 		self::assertSame('afwijkend', $b['regime']);
@@ -283,9 +294,11 @@ class AccrualNoticeServiceTest extends TestCase {
 	public function testTheGracePeriodEndingOnASundayMovesToTheMonday(): void {
 		$row = $this->serviceOnCalendar([])->registerNotice(
 			'ti-1',
-			new DateTimeImmutable('2026-06-07'),
-			'email',
-			'doc:1'
+			new ReceivedNotice(
+				receiptDate: new DateTimeImmutable('2026-06-07'),
+				channel: 'email',
+				documentLink: 'doc:1'
+			)
 		);
 
 		self::assertSame('2026-06-22', $row['penaltyPaymentCalculation']['startDate']);
@@ -301,9 +314,11 @@ class AccrualNoticeServiceTest extends TestCase {
 	public function testTheSameGracePeriodWithoutTheCalendarKeepsTheSunday(): void {
 		$row = $this->service->registerNotice(
 			'ti-1',
-			new DateTimeImmutable('2026-06-07'),
-			'email',
-			'doc:1'
+			new ReceivedNotice(
+				receiptDate: new DateTimeImmutable('2026-06-07'),
+				channel: 'email',
+				documentLink: 'doc:1'
+			)
 		);
 
 		self::assertSame('2026-06-21', $row['penaltyPaymentCalculation']['startDate']);
@@ -318,8 +333,10 @@ class AccrualNoticeServiceTest extends TestCase {
 	public function testTheGracePeriodCountsOnTheAdministeredCalendar(): void {
 		$row = $this->serviceOnCalendar(['2026-03-30'])->registerNotice(
 			'ti-1',
-			new DateTimeImmutable('2026-03-15'),
-			'post'
+			new ReceivedNotice(
+				receiptDate: new DateTimeImmutable('2026-03-15'),
+				channel: 'post'
+			)
 		);
 
 		// 2026-03-29 is a Sunday and 2026-03-30 is a local closure.
@@ -346,8 +363,10 @@ class AccrualNoticeServiceTest extends TestCase {
 
 		$row = $this->serviceOnCalendar([])->registerNotice(
 			'ti-lopend-2',
-			new DateTimeImmutable('2026-06-07'),
-			'post'
+			new ReceivedNotice(
+				receiptDate: new DateTimeImmutable('2026-06-07'),
+				channel: 'post'
+			)
 		);
 
 		self::assertFalse($row['gevalideerd']);
@@ -404,7 +423,7 @@ class AccrualNoticeServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSenderIsStored(): void {
-		$row = $this->service->registerNotice('ti-1', new DateTimeImmutable('2026-03-15'), 'post', '', 'J. de Vries');
+		$row = $this->service->registerNotice('ti-1', $this->notice(receivedOn: '2026-03-15', channel: 'post', documentLink: '', sender: 'J. de Vries'));
 
 		self::assertSame('J. de Vries', $row['sender']);
 		self::assertSame('J. de Vries', $this->objects->store['noticeOfDefault'][(string)$row['id']]['sender'] ?? null);
@@ -415,7 +434,7 @@ class AccrualNoticeServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFirstValidNoticeStoresTheWholeRowsAndBothEvents(): void {
-		$row = $this->service->registerNotice('ti-1', new DateTimeImmutable('2026-03-15'), 'email', 'doc:1');
+		$row = $this->service->registerNotice('ti-1', $this->notice(receivedOn: '2026-03-15', channel: 'email', documentLink: 'doc:1'));
 		$calculation = $row['penaltyPaymentCalculation'];
 		unset($row['penaltyPaymentCalculation']);
 
@@ -465,7 +484,7 @@ class AccrualNoticeServiceTest extends TestCase {
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('TermijnInstance not found: ti-missing');
 
-		$this->service->registerNotice('ti-missing', new DateTimeImmutable('2026-03-15'), 'post');
+		$this->service->registerNotice('ti-missing', $this->notice(receivedOn: '2026-03-15', channel: 'post'));
 	}
 
 	/**
@@ -478,7 +497,7 @@ class AccrualNoticeServiceTest extends TestCase {
 		$this->seedExceeded(id: 'ti-gone', definitionId: 'td-gone');
 
 		foreach (['ti-nodef', 'ti-gone'] as $id) {
-			$b = $this->service->registerNotice($id, new DateTimeImmutable('2026-03-15'), 'post')['penaltyPaymentCalculation'];
+			$b = $this->service->registerNotice($id, $this->notice(receivedOn: '2026-03-15', channel: 'post'))['penaltyPaymentCalculation'];
 
 			self::assertSame('awb-default', $b['regime'], $id);
 			self::assertSame(144200, $b['plafondCalculated'], $id);
@@ -502,7 +521,7 @@ class AccrualNoticeServiceTest extends TestCase {
 		]);
 		$this->seedExceeded(id: 'ti-flat', definitionId: 'td-flat');
 
-		$b = $this->service->registerNotice('ti-flat', new DateTimeImmutable('2026-03-15'), 'post')['penaltyPaymentCalculation'];
+		$b = $this->service->registerNotice('ti-flat', $this->notice(receivedOn: '2026-03-15', channel: 'post'))['penaltyPaymentCalculation'];
 
 		self::assertSame('afwijkend', $b['regime']);
 		self::assertSame(40000, $b['plafondCalculated']);
@@ -560,7 +579,7 @@ class AccrualNoticeServiceTest extends TestCase {
 		$this->seedDeviating();
 
 		$b = $this->serviceOver(objects: $this->objects, definitionSchema: false)
-			->registerNotice('ti-dev', new DateTimeImmutable('2026-03-15'), 'post')['penaltyPaymentCalculation'];
+			->registerNotice('ti-dev', $this->notice(receivedOn: '2026-03-15', channel: 'post'))['penaltyPaymentCalculation'];
 
 		self::assertSame('awb-default', $b['regime']);
 		self::assertSame(144200, $b['plafondCalculated']);
@@ -601,9 +620,27 @@ class AccrualNoticeServiceTest extends TestCase {
 		};
 
 		$b = $this->serviceOver(objects: $objects, definitionSchema: true)
-			->registerNotice('ti-dev', new DateTimeImmutable('2026-03-15'), 'post')['penaltyPaymentCalculation'];
+			->registerNotice('ti-dev', $this->notice(receivedOn: '2026-03-15', channel: 'post'))['penaltyPaymentCalculation'];
 
 		self::assertSame('awb-default', $b['regime']);
 		self::assertSame(144200, $b['plafondCalculated']);
 	}
+	/**
+	 * A notice as received on a day.
+	 *
+	 * @param string $receivedOn   The receipt date, Y-m-d.
+	 * @param string $channel      The receipt channel.
+	 * @param string $documentLink The document link; empty when none.
+	 * @param string $sender       Who sent it; empty when not recorded.
+	 *
+	 * @return ReceivedNotice
+	 */
+	private function notice(string $receivedOn, string $channel, string $documentLink='', string $sender=''): ReceivedNotice {
+		return new ReceivedNotice(
+			receiptDate: new DateTimeImmutable($receivedOn),
+			channel: $channel,
+			documentLink: $documentLink,
+			sender: $sender
+		);
+	}//end notice()
 }

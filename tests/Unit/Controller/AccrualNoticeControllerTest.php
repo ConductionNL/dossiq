@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\AccrualNoticeController;
+use OCA\Dossiq\Kernel\Contracts\ReceivedNotice;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Money\AccrualNoticeService;
 use OCA\Dossiq\Service\SettingsService;
@@ -103,7 +104,14 @@ class AccrualNoticeControllerTest extends TestCase {
 		$service->method('statutoryTermOf')->with('case-1')->willReturn(self::PASSED);
 		$service->method('prematureReason')->willReturn('');
 		$service->expects($this->once())->method('registerNotice')
-			->with('ti-1', $this->anything(), 'post', '', 'J. de Vries')
+			->with(
+				'ti-1',
+				$this->callback(
+					callback: static fn (ReceivedNotice $notice): bool => $notice->channel === 'post'
+						&& $notice->documentLink === ''
+						&& $notice->sender === 'J. de Vries'
+				)
+			)
 			->willReturn(['id' => 'nod-1', 'validityStatus' => 'valid']);
 
 		$response = $this->controller($service, true, self::BODY)->register();

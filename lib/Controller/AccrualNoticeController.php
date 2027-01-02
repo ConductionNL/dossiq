@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Controller;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\AccrualNoticeServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
+use OCA\Dossiq\Kernel\Contracts\ReceivedNotice;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Money\MoneyConfigKeys;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -134,11 +135,13 @@ class AccrualNoticeController extends Controller {
 	private function storeNotice(?array $instance, array $request): JSONResponse {
 		try {
 			$row = $this->service->registerNotice(
-				(string)($instance['id'] ?? $request['instanceId']),
-				$request['receipt'],
-				$request['channel'],
-				$request['documentLink'],
-				$request['sender']
+				termInstanceId: (string)($instance['id'] ?? $request['instanceId']),
+				notice: new ReceivedNotice(
+					receiptDate: $request['receipt'],
+					channel: $request['channel'],
+					documentLink: $request['documentLink'],
+					sender: $request['sender']
+				)
 			);
 			return new JSONResponse($row, Http::STATUS_CREATED);
 		} catch (Throwable $e) {
