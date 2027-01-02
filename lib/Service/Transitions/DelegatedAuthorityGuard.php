@@ -19,7 +19,7 @@
  * 🔴 EVERY UNCERTAIN ANSWER REFUSES. No decidiq on the instance, a decidiq that
  * throws, an act the case does not name and an amount that is not a number all
  * refuse, each with its own sentence. The lookup is duck-typed through
- * FleetAppId so an instance running the app under its old id is still asked.
+ * FleetNamespaces so an instance running the app under its old id is still asked.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Transitions
@@ -43,7 +43,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Service\Mandate\LocalMandates;
-use OCA\Dossiq\Support\FleetAppId;
+use OCA\Dossiq\Support\FleetNamespaces;
 use Psr\Container\ContainerInterface;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
@@ -277,7 +277,7 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 	 * @return mixed
 	 */
 	private function decidiqCheck(): mixed {
-		return FleetAppId::getService(
+		return FleetNamespaces::getService(
 			container: $this->container,
 			canonical: 'decidiq',
 			relative: 'Service\\DelegatedAuthorityCheck'

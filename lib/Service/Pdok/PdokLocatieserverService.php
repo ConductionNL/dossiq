@@ -39,7 +39,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Pdok;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Support\FleetAppId;
+use OCA\Dossiq\Support\FleetNamespaces;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
 use OCP\ICache;
@@ -497,7 +497,7 @@ class PdokLocatieserverService {
 			// to 'OCA\OpenConnector\...' this threw on any current instance and
 			// the handler below logged "OpenConnector not available" and fell
 			// back to direct HTTP — bypassing the gateway silently.
-			$callService = FleetAppId::getService($this->container, 'integriq', 'Service\CallService')
+			$callService = FleetNamespaces::getService($this->container, 'integriq', 'Service\CallService')
 				?? throw new RuntimeException('Integriq CallService is not available under any known namespace.');
 		} catch (Throwable $e) {
 			$this->logger->warning(

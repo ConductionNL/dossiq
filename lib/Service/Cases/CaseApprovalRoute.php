@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Service\Cases;
 use OCA\Dossiq\Kernel\Contracts\CaseApprovalRouteInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Support\FleetAppId;
+use OCA\Dossiq\Support\FleetNamespaces;
 use InvalidArgumentException;
 use OCP\IUserManager;
 use OCP\IUserSession;
@@ -100,7 +100,7 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 	#[Override]
 	public function forCase(string $caseId): array {
 		$caseId = trim($caseId);
-		$engine = FleetAppId::getService(container: $this->container, canonical: 'decidiq', relative: 'Service\\ApprovalRouteService');
+		$engine = FleetNamespaces::getService(container: $this->container, canonical: 'decidiq', relative: 'Service\\ApprovalRouteService');
 		if ($caseId === '' || $engine === null || method_exists($engine, 'stagesFor') === false) {
 			return self::NOT_ROUTED;
 		}
@@ -164,7 +164,7 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 	 * @throws InvalidArgumentException Without a case id or without decidiq.
 	 */
 	private function routeEngine(string $caseId): object {
-		$engine = FleetAppId::getService(container: $this->container, canonical: 'decidiq', relative: 'Service\\ApprovalRouteService');
+		$engine = FleetNamespaces::getService(container: $this->container, canonical: 'decidiq', relative: 'Service\\ApprovalRouteService');
 		if ($caseId === '' || $engine === null || method_exists($engine, 'record') === false) {
 			throw new InvalidArgumentException('This case has no sign-off route.');
 		}
@@ -180,7 +180,7 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 	 * @return void
 	 */
 	private function announce(string $caseId): void {
-		$announcer = FleetAppId::getService(container: $this->container, canonical: 'decidiq', relative: 'Service\\ApprovalRouteConclusionAnnouncer');
+		$announcer = FleetNamespaces::getService(container: $this->container, canonical: 'decidiq', relative: 'Service\\ApprovalRouteConclusionAnnouncer');
 		if ($announcer !== null && method_exists($announcer, 'announceIfConcluded') === true) {
 			$announcer->announceIfConcluded(subject: $caseId);
 		}

@@ -17,11 +17,11 @@
  * and this document has no route, and this document has a route that has
  * cleared all read as "go ahead", and only an OPEN route refuses.
  *
- * 🔴 THE LOOKUP IS DUCK-TYPED, WHICH IS WHY IT GOES THROUGH FleetAppId. A
+ * 🔴 THE LOOKUP IS DUCK-TYPED, WHICH IS WHY IT GOES THROUGH FleetNamespaces. A
  * container `get()` on a class that is not there THROWS, and an
  * `isInstalled('decidesk')` against an instance running `decidiq` returns
  * false without erroring, which would make this guard silently permit
- * everything. `FleetAppId` asks for both identities, newest first.
+ * everything. `FleetNamespaces` asks for both identities, newest first.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\CaseDocuments
@@ -43,7 +43,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\CaseDocuments;
 
 use OCA\Dossiq\Kernel\Contracts\DocumentApprovalClearanceInterface;
-use OCA\Dossiq\Support\FleetAppId;
+use OCA\Dossiq\Support\FleetNamespaces;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -119,8 +119,8 @@ class DocumentApprovalClearance implements DocumentApprovalClearanceInterface {
 	 * @return array{routes: object, clearance: object}|null The two services.
 	 */
 	private function decidiq(): ?array {
-		$routeService     = FleetAppId::getService(container: $this->container, canonical: 'decidiq', relative: 'Service\\ApprovalRouteService');
-		$clearanceService = FleetAppId::getService(container: $this->container, canonical: 'decidiq', relative: 'Service\\SubjectClearanceService');
+		$routeService     = FleetNamespaces::getService(container: $this->container, canonical: 'decidiq', relative: 'Service\\ApprovalRouteService');
+		$clearanceService = FleetNamespaces::getService(container: $this->container, canonical: 'decidiq', relative: 'Service\\SubjectClearanceService');
 		if ($routeService === null || $clearanceService === null) {
 			return null;
 		}

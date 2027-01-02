@@ -14,7 +14,7 @@
  *
  * Filinq owns document generation for the fleet (ADR-075), so this class holds
  * no rendering logic of its own. It resolves filinq's `DocumentService`
- * through {@see FleetAppId} — the id AND the namespace both moved when
+ * through {@see FleetNamespaces} — the id AND the namespace both moved when
  * docudesk became filinq, and a lookup against either stale half returns null
  * without erroring — and hands it the template id and the zaakdata context.
  * The composition metadata it returns describes the file filinq actually
@@ -55,7 +55,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\DocumentVendor\VendorRenderRecorder;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Support\FleetAppId;
+use OCA\Dossiq\Support\FleetNamespaces;
 use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -205,7 +205,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	private function filinqDocumentService(): object {
-		$documentService = FleetAppId::getService($this->container, 'filinq', self::DOCUMENT_SERVICE);
+		$documentService = FleetNamespaces::getService($this->container, 'filinq', self::DOCUMENT_SERVICE);
 		if ($documentService === null) {
 			throw new RuntimeException(
 				'filinq_unavailable: beschikking_template_adapter names the filinq adapter, but '
@@ -332,7 +332,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	public function resolveVersion(string $templateId, string $effectiveDate): array {
-		$templateService = FleetAppId::getService($this->container, 'filinq', self::TEMPLATE_SERVICE);
+		$templateService = FleetNamespaces::getService($this->container, 'filinq', self::TEMPLATE_SERVICE);
 		if ($templateService === null) {
 			throw new RuntimeException(
 				'filinq_unavailable: filinq\'s TemplateService could not be resolved on this instance'
@@ -463,7 +463,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	private function versionNumberAt(string $templateId, string $day): ?int {
-		$versionService = FleetAppId::getService($this->container, 'filinq', self::TEMPLATE_VERSION_SERVICE);
+		$versionService = FleetNamespaces::getService($this->container, 'filinq', self::TEMPLATE_VERSION_SERVICE);
 		try {
 			$number = $versionService?->versionInForceAt($templateId, new DateTimeImmutable($day . ' 23:59:59'));
 		} catch (Throwable $e) {

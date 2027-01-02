@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\OptOutGateInterface;
-use OCA\Dossiq\Support\FleetAppId;
+use OCA\Dossiq\Support\FleetNamespaces;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -41,7 +41,7 @@ use Throwable;
  * One question to integriq per recipient: may I send this?
  *
  * The event is integriq's `OutboundSendDecisionRequestedEvent`, named by
- * string and resolved through FleetAppId behind class_exists(), so dossiq
+ * string and resolved through FleetNamespaces behind class_exists(), so dossiq
  * stays installable without integriq and never imports its classes (ADR-041).
  *
  * Fail closed (hydra decision 1): when the class is missing, nobody answers,
@@ -145,7 +145,7 @@ class OptOutGate implements OptOutGateInterface {
 	 * @return array{send:bool,code:string,reason:string,unsubscribe:array<string,mixed>|null} The decision.
 	 */
 	private function askIntegriq(OptOutQuestion $question, string $channel): array {
-		$eventClass = FleetAppId::resolveClass(canonical: 'integriq', relative: $this->eventRelative);
+		$eventClass = FleetNamespaces::resolveClass(canonical: 'integriq', relative: $this->eventRelative);
 		if ($eventClass === null) {
 			return $this->unavailable(question: $question, why: 'integriq or its decision event is not installed');
 		}

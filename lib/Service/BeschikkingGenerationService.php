@@ -13,7 +13,7 @@
  * from the container and caught the resulting failure, so on every current
  * instance the document app was reported "not available" and every
  * beschikking silently became a text stub. The name is resolved through
- * {@see FleetAppId} now, which tries each namespace the app has shipped
+ * {@see FleetNamespaces} now, which tries each namespace the app has shipped
  * under.
  *
  * @category Service
@@ -35,7 +35,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingGenerationServiceInterface;
 use OCA\Dossiq\Service\Support\NamesTheSessionUser;
-use OCA\Dossiq\Support\FleetAppId;
+use OCA\Dossiq\Support\FleetNamespaces;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -62,7 +62,7 @@ class BeschikkingGenerationService implements BeschikkingGenerationServiceInterf
 	/**
 	 * The document-generating app, by its CANONICAL (current) name.
 	 *
-	 * Passed to {@see FleetAppId}, never written into a class name directly.
+	 * Passed to {@see FleetNamespaces}, never written into a class name directly.
 	 */
 	private const DOCUMENT_APP = 'filinq';
 
@@ -283,7 +283,7 @@ class BeschikkingGenerationService implements BeschikkingGenerationServiceInterf
 	 * @return object|null
 	 */
 	private function resolveDocumentService(): ?object {
-		$service = FleetAppId::getService(
+		$service = FleetNamespaces::getService(
 			container: $this->container,
 			canonical: self::DOCUMENT_APP,
 			relative: self::DOCUMENT_SERVICE

@@ -6,7 +6,7 @@
  * The one place this app hands files to filinq to merge into one PDF. Filinq
  * owns the conversion and the merge, and reads every input as the person at
  * the keyboard, so a file they may not read is refused there. Filinq's
- * service is resolved through {@see FleetAppId}, because the app id and the
+ * service is resolved through {@see FleetNamespaces}, because the app id and the
  * namespace moved when docudesk became filinq.
  *
  * @category Service
@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\FilinqMergeClientInterface;
-use OCA\Dossiq\Support\FleetAppId;
+use OCA\Dossiq\Support\FleetNamespaces;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Override;
@@ -75,7 +75,7 @@ class FilinqMergeClient implements FilinqMergeClientInterface {
 	 */
 	#[Override]
 	public function merge(array $fileIds, string $name, string $caseId): array {
-		$service = FleetAppId::getService($this->container, 'filinq', self::MERGE_SERVICE);
+		$service = FleetNamespaces::getService($this->container, 'filinq', self::MERGE_SERVICE);
 		if ($service === null) {
 			throw new RuntimeException('filinq_unavailable: '.self::MERGE_SERVICE.' did not resolve');
 		}

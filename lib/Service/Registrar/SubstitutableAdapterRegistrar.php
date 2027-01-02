@@ -111,7 +111,7 @@ class SubstitutableAdapterRegistrar {
 		);
 
 		// Filinq is the intended renderer, so its absence is what the warning
-		// names. The probe goes through FleetAppId rather than a literal app id:
+		// names. The probe goes through the fleet app-id resolver rather than a literal app id:
 		// filinq renamed from docudesk, both names are in the field, and a
 		// hardcoded lookup against the wrong one returns false and takes the
 		// integration dark without erroring.
