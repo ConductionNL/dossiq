@@ -404,10 +404,9 @@ class DisclosureGatherAddTest extends TestCase {
 		$this->userFiles[21] = $this->fileDouble(path: '/pjansen/files/Postvak/planning-stationsweg.eml', fileId: 21, content: $bytes);
 
 		$results = $this->service()->addPicks(
-			caseId: self::CASE_ID,
 			picks: [['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '21', 'location' => 'Postvak']],
-			terms: 'Stationsweg',
-			user: $this->user, custodians: self::CUSTODIANS);
+			plan: ['caseId' => self::CASE_ID, 'terms' => 'Stationsweg', 'user' => $this->user, 'custodians' => self::CUSTODIANS]
+		);
 
 		self::assertSame('added', $results[0]['status']);
 		$record = $this->register->row('informatieobject', $results[0]['documentId']);
@@ -453,14 +452,13 @@ class DisclosureGatherAddTest extends TestCase {
 		$this->userFiles[24] = $this->fileDouble(path: '/pjansen/files/Team Ruimte/notulen.pdf', fileId: 24, content: 'notulen');
 
 		$results = $this->service()->addPicks(
-			caseId: self::CASE_ID,
 			picks: [
 				['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '22', 'location' => 'Postvak'],
 				['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '23', 'location' => 'Postvak'],
 				['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '24', 'location' => 'Team Ruimte'],
 			],
-			terms: 'Stationsweg',
-			user: $this->user, custodians: self::CUSTODIANS);
+			plan: ['caseId' => self::CASE_ID, 'terms' => 'Stationsweg', 'user' => $this->user, 'custodians' => self::CUSTODIANS]
+		);
 
 		self::assertSame(['added', 'added', 'added'], array_column($results, 'status'));
 		$real = new RealSchemaValidator();
@@ -496,15 +494,14 @@ class DisclosureGatherAddTest extends TestCase {
 
 		// The reply comes in first, from the second custodian; the chain still closes.
 		$results = $this->service()->addPicks(
-			caseId: self::CASE_ID,
 			picks: [
 				['source' => 'files', 'custodian' => 'Afdeling Vergunningen', 'key' => '33', 'location' => 'Postvak'],
 				['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '31', 'location' => 'Postvak'],
 				['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '32', 'location' => 'Postvak'],
 				['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '34', 'location' => 'Postvak'],
 			],
-			terms: 'Stationsweg',
-			user: $this->user, custodians: self::CUSTODIANS);
+			plan: ['caseId' => self::CASE_ID, 'terms' => 'Stationsweg', 'user' => $this->user, 'custodians' => self::CUSTODIANS]
+		);
 
 		self::assertSame(['added', 'added', 'added', 'added'], array_column($results, 'status'));
 		$provenance = [];
@@ -609,14 +606,13 @@ class DisclosureGatherAddTest extends TestCase {
 		$this->userFiles[13] = $this->fileDouble(path: '/pjansen/files/Directie/geheim.pdf', fileId: 13, content: 'geheim', readable: false);
 
 		$results = $this->service()->addPicks(
-			caseId: self::CASE_ID,
 			picks: [
 				['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '11', 'location' => 'Team Ruimte'],
 				['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '12', 'location' => 'Team Verkeer'],
 				['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '13', 'location' => 'Directie'],
 			],
-			terms: 'Stationsweg',
-			user: $this->user, custodians: self::CUSTODIANS);
+			plan: ['caseId' => self::CASE_ID, 'terms' => 'Stationsweg', 'user' => $this->user, 'custodians' => self::CUSTODIANS]
+		);
 
 		self::assertSame(['added', 'added', 'refused'], array_column($results, 'status'));
 		self::assertSame('not-readable', $results[2]['reason']);
@@ -633,7 +629,7 @@ class DisclosureGatherAddTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileOutsideTheCallersFolderIsRefused(): void {
-		$results = $this->service()->addPicks(caseId: self::CASE_ID, picks: [['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '77']], terms: 'x', user: $this->user, custodians: self::CUSTODIANS);
+		$results = $this->service()->addPicks(picks: [['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '77']], plan: ['user' => $this->user, 'caseId' => self::CASE_ID, 'terms' => 'x', 'custodians' => self::CUSTODIANS]);
 
 		self::assertSame('refused', $results[0]['status']);
 		self::assertSame('not-readable', $results[0]['reason']);
@@ -649,10 +645,9 @@ class DisclosureGatherAddTest extends TestCase {
 		$this->userFiles[11] = $this->fileDouble(path: '/pjansen/files/Team Ruimte/notulen.pdf', fileId: 11, content: 'notulen');
 
 		$results = $this->service()->addPicks(
-			caseId: self::CASE_ID,
 			picks: [['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '11', 'location' => 'Team Ruimte/notulen.pdf']],
-			terms: 'bouwvergunning 2024',
-			user: $this->user, custodians: self::CUSTODIANS);
+			plan: ['caseId' => self::CASE_ID, 'terms' => 'bouwvergunning 2024', 'user' => $this->user, 'custodians' => self::CUSTODIANS]
+		);
 
 		$record = $this->register->row('informatieobject', $results[0]['documentId']);
 		self::assertSame('files', $record['provenance']['source']);
@@ -675,10 +670,9 @@ class DisclosureGatherAddTest extends TestCase {
 	 */
 	public function testADocumentOfAnotherCaseIsLinkedNotCopied(): void {
 		$results = $this->service()->addPicks(
-			caseId: self::CASE_ID,
 			picks: [['source' => 'cases', 'custodian' => 'Wethouder Ruimte', 'key' => self::LINKED_DOC, 'location' => 'Omgevingsvergunning Stationsweg']],
-			terms: 'Stationsweg',
-			user: $this->user, custodians: self::CUSTODIANS);
+			plan: ['caseId' => self::CASE_ID, 'terms' => 'Stationsweg', 'user' => $this->user, 'custodians' => self::CUSTODIANS]
+		);
 
 		self::assertSame('added', $results[0]['status']);
 		self::assertSame(self::LINKED_DOC, $results[0]['documentId']);
@@ -702,16 +696,16 @@ class DisclosureGatherAddTest extends TestCase {
 	 */
 	public function testALinkTheCallerMayNotReadOrAlreadyHasIsRefused(): void {
 		$this->readsOtherCase = false;
-		$refused = $this->service()->addPicks(caseId: self::CASE_ID, picks: [['source' => 'cases', 'custodian' => 'Wethouder Ruimte', 'key' => self::LINKED_DOC]], terms: 'x', user: $this->user, custodians: self::CUSTODIANS);
+		$refused = $this->service()->addPicks(picks: [['source' => 'cases', 'custodian' => 'Wethouder Ruimte', 'key' => self::LINKED_DOC]], plan: ['user' => $this->user, 'caseId' => self::CASE_ID, 'terms' => 'x', 'custodians' => self::CUSTODIANS]);
 		self::assertSame('not-readable', $refused[0]['reason']);
 
 		$this->readsOtherCase = true;
 		$service = $this->service();
-		$service->addPicks(caseId: self::CASE_ID, picks: [['source' => 'cases', 'custodian' => 'Wethouder Ruimte', 'key' => self::LINKED_DOC]], terms: 'x', user: $this->user, custodians: self::CUSTODIANS);
-		$again = $service->addPicks(caseId: self::CASE_ID, picks: [['source' => 'cases', 'custodian' => 'Wethouder Ruimte', 'key' => self::LINKED_DOC]], terms: 'x', user: $this->user, custodians: self::CUSTODIANS);
+		$service->addPicks(picks: [['source' => 'cases', 'custodian' => 'Wethouder Ruimte', 'key' => self::LINKED_DOC]], plan: ['user' => $this->user, 'caseId' => self::CASE_ID, 'terms' => 'x', 'custodians' => self::CUSTODIANS]);
+		$again = $service->addPicks(picks: [['source' => 'cases', 'custodian' => 'Wethouder Ruimte', 'key' => self::LINKED_DOC]], plan: ['user' => $this->user, 'caseId' => self::CASE_ID, 'terms' => 'x', 'custodians' => self::CUSTODIANS]);
 		self::assertSame('already-on-case', $again[0]['reason']);
 
-		$missing = $service->addPicks(caseId: self::CASE_ID, picks: [['source' => 'cases', 'custodian' => 'Wethouder Ruimte', 'key' => 'no-such-document']], terms: 'x', user: $this->user, custodians: self::CUSTODIANS);
+		$missing = $service->addPicks(picks: [['source' => 'cases', 'custodian' => 'Wethouder Ruimte', 'key' => 'no-such-document']], plan: ['user' => $this->user, 'caseId' => self::CASE_ID, 'terms' => 'x', 'custodians' => self::CUSTODIANS]);
 		self::assertSame('not-found', $missing[0]['reason']);
 	}//end testALinkTheCallerMayNotReadOrAlreadyHasIsRefused()
 
@@ -724,14 +718,13 @@ class DisclosureGatherAddTest extends TestCase {
 		$this->fetchable['driveItem:d1:i1'] = ['fileName' => 'raadsvoorstel.docx', 'mimeType' => 'application/msword', 'content' => 'voorstel'];
 
 		$results = $this->service()->addPicks(
-			caseId: self::CASE_ID,
 			picks: [
 				['source' => 'microsoft365', 'custodian' => 'Wethouder Ruimte', 'key' => 'driveItem:d1:i1', 'location' => 'Ruimte / Gedeelde documenten'],
 				['source' => 'microsoft365', 'custodian' => 'Wethouder Ruimte', 'key' => 'message:m9'],
 				['source' => 'elsewhere', 'custodian' => 'Wethouder Ruimte', 'key' => 'x'],
 			],
-			terms: 'Stationsweg',
-			user: $this->user, custodians: self::CUSTODIANS);
+			plan: ['caseId' => self::CASE_ID, 'terms' => 'Stationsweg', 'user' => $this->user, 'custodians' => self::CUSTODIANS]
+		);
 
 		self::assertSame(['added', 'refused', 'refused'], array_column($results, 'status'));
 		self::assertSame(['', 'not-fetched', 'unknown-source'], array_column($results, 'reason'));
@@ -748,7 +741,7 @@ class DisclosureGatherAddTest extends TestCase {
 		$this->userFiles[11] = $this->fileDouble(path: '/pjansen/files/a.pdf', fileId: 11, content: 'a');
 		$this->register->seed('informatieobject', 'listener-made', ['fileId' => 900, 'fileName' => 'a.pdf', 'title' => 'a']);
 
-		$results = $this->service()->addPicks(caseId: self::CASE_ID, picks: [['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '11']], terms: 't', user: $this->user, custodians: self::CUSTODIANS);
+		$results = $this->service()->addPicks(picks: [['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '11']], plan: ['user' => $this->user, 'caseId' => self::CASE_ID, 'terms' => 't', 'custodians' => self::CUSTODIANS]);
 
 		self::assertSame('listener-made', $results[0]['documentId']);
 		self::assertCount(2, $this->register->all('informatieobject'), 'the seeded linked doc and the listener\'s record, nothing more');
@@ -765,14 +758,11 @@ class DisclosureGatherAddTest extends TestCase {
 		$this->userFiles[12] = $this->fileDouble(path: '/pjansen/files/b.pdf', fileId: 12, content: 'b');
 
 		$results = $this->service()->addPicks(
-			caseId: self::CASE_ID,
 			picks: [
 				['source' => 'files', 'custodian' => 'Iemand anders', 'key' => '11'],
 				['source' => 'files', 'custodian' => 'Afdeling Vergunningen', 'key' => '12'],
 			],
-			terms: 't',
-			user: $this->user,
-			custodians: self::CUSTODIANS,
+			plan: ['caseId' => self::CASE_ID, 'terms' => 't', 'user' => $this->user, 'custodians' => self::CUSTODIANS]
 		);
 
 		self::assertSame(['refused', 'added'], array_column($results, 'status'));
@@ -790,7 +780,7 @@ class DisclosureGatherAddTest extends TestCase {
 	public function testProvenanceCarriesCustodianAndSystem(): void {
 		$this->userFiles[11] = $this->fileDouble(path: '/pjansen/files/a.pdf', fileId: 11, content: 'a');
 
-		$results = $this->service()->addPicks(caseId: self::CASE_ID, picks: [['source' => 'files', 'custodian' => 'Afdeling Vergunningen', 'key' => '11']], terms: 't', user: $this->user, custodians: self::CUSTODIANS);
+		$results = $this->service()->addPicks(picks: [['source' => 'files', 'custodian' => 'Afdeling Vergunningen', 'key' => '11']], plan: ['user' => $this->user, 'caseId' => self::CASE_ID, 'terms' => 't', 'custodians' => self::CUSTODIANS]);
 
 		$provenance = $this->register->row('informatieobject', $results[0]['documentId'])['provenance'];
 		self::assertSame('Afdeling Vergunningen', $provenance['custodian']);
@@ -810,8 +800,8 @@ class DisclosureGatherAddTest extends TestCase {
 		$this->userFiles[12] = $this->fileDouble(path: '/pjansen/files/Verkeer/notulen-kopie.pdf', fileId: 12, content: 'dezelfde bytes');
 		$service = $this->service();
 
-		$first = $service->addPicks(caseId: self::CASE_ID, picks: [['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '11']], terms: 't', user: $this->user, custodians: self::CUSTODIANS);
-		$second = $service->addPicks(caseId: self::CASE_ID, picks: [['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '12', 'location' => 'Verkeer']], terms: 't', user: $this->user, custodians: self::CUSTODIANS);
+		$first = $service->addPicks(picks: [['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '11']], plan: ['user' => $this->user, 'caseId' => self::CASE_ID, 'terms' => 't', 'custodians' => self::CUSTODIANS]);
+		$second = $service->addPicks(picks: [['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '12', 'location' => 'Verkeer']], plan: ['user' => $this->user, 'caseId' => self::CASE_ID, 'terms' => 't', 'custodians' => self::CUSTODIANS]);
 
 		self::assertSame('excluded', $second[0]['status']);
 		self::assertSame('duplicate', $second[0]['reason']);
@@ -831,7 +821,7 @@ class DisclosureGatherAddTest extends TestCase {
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-every-exclusion-before-review-is-kept-with-its-reason-req-wrc-003
 	 */
 	public function testAnUnreadablePickIsRecorded(): void {
-		$results = $this->service()->addPicks(caseId: self::CASE_ID, picks: [['source' => 'microsoft365', 'custodian' => 'Wethouder Ruimte', 'key' => 'message:9', 'location' => 'Postvak']], terms: 't', user: $this->user, custodians: self::CUSTODIANS);
+		$results = $this->service()->addPicks(picks: [['source' => 'microsoft365', 'custodian' => 'Wethouder Ruimte', 'key' => 'message:9', 'location' => 'Postvak']], plan: ['user' => $this->user, 'caseId' => self::CASE_ID, 'terms' => 't', 'custodians' => self::CUSTODIANS]);
 
 		self::assertSame('refused', $results[0]['status']);
 		$exclusion = $this->register->all('wooExclusion')[0];
@@ -873,15 +863,12 @@ class DisclosureGatherAddTest extends TestCase {
 		$this->userFiles[13] = $this->fileDouble(path: '/pjansen/files/Directie/geheim.pdf', fileId: 13, content: 'geheim', readable: false);
 
 		$results = $this->service()->addPicks(
-			caseId: self::CASE_ID,
 			picks: [
 				['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '11', 'location' => 'Team Ruimte'],
 				['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '12', 'location' => 'Team Verkeer'],
 				['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '13', 'location' => 'Directie'],
 			],
-			terms: 'Stationsweg',
-			user: $this->user,
-			custodians: self::CUSTODIANS
+			plan: ['caseId' => self::CASE_ID, 'terms' => 'Stationsweg', 'user' => $this->user, 'custodians' => self::CUSTODIANS]
 		);
 
 		self::assertSame(['added', 'added', 'refused'], array_column($results, 'status'));
@@ -901,7 +888,7 @@ class DisclosureGatherAddTest extends TestCase {
 		$this->withReviews(enabled: false);
 		$this->userFiles[11] = $this->fileDouble(path: '/pjansen/files/Team Ruimte/notulen.pdf', fileId: 11, content: 'notulen');
 
-		$results = $this->service()->addPicks(caseId: self::CASE_ID, picks: [['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '11']], terms: 't', user: $this->user, custodians: self::CUSTODIANS);
+		$results = $this->service()->addPicks(picks: [['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '11']], plan: ['user' => $this->user, 'caseId' => self::CASE_ID, 'terms' => 't', 'custodians' => self::CUSTODIANS]);
 
 		self::assertSame('added', $results[0]['status']);
 		self::assertSame([], $this->register->all('documentReview'));
@@ -920,7 +907,7 @@ class DisclosureGatherAddTest extends TestCase {
 			->with(self::CASE_ID, self::callback(static fn (array $refs): bool => count($refs) === 1))
 			->willThrowException(new \RuntimeException('store down'));
 
-		$results = $this->service()->addPicks(caseId: self::CASE_ID, picks: [['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '11']], terms: 't', user: $this->user, custodians: self::CUSTODIANS);
+		$results = $this->service()->addPicks(picks: [['source' => 'files', 'custodian' => 'Wethouder Ruimte', 'key' => '11']], plan: ['user' => $this->user, 'caseId' => self::CASE_ID, 'terms' => 't', 'custodians' => self::CUSTODIANS]);
 
 		self::assertSame('added', $results[0]['status']);
 		self::assertNotSame('', (string)$results[0]['documentId']);

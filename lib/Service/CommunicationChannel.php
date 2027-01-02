@@ -172,7 +172,17 @@ class CommunicationChannel implements CommunicationChannelInterface {
 			return $source;
 		}
 
-		$slug = trim((string)$slug);
+		return $this->urlForSlug(slug: trim((string)$slug));
+	}//end toZgwUrl()
+
+	/**
+	 * The URL the administrator mapped to a slug.
+	 *
+	 * @param string $slug The trimmed slug.
+	 *
+	 * @return string The URL, or '' for an empty or unmapped slug.
+	 */
+	private function urlForSlug(string $slug): string {
 		if ($slug === '') {
 			return '';
 		}
@@ -183,7 +193,7 @@ class CommunicationChannel implements CommunicationChannelInterface {
 		}
 
 		return (string)$url;
-	}//end toZgwUrl()
+	}//end urlForSlug()
 
 	/**
 	 * The ZGW boundary, inbound: a zaak's `communicatiekanaal` (or whatever a
@@ -264,26 +274,56 @@ class CommunicationChannel implements CommunicationChannelInterface {
 	 * @return array<string, string>
 	 */
 	private function map(): array {
-		if ($this->map !== null) {
-			return $this->map;
-		}
-
-		$this->map = [];
-		if ($this->appConfig === null) {
-			return $this->map;
-		}
-
-		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::MAP_KEY, ''), true);
-		if (is_array($decoded) === false) {
-			return $this->map;
-		}
-
-		foreach ($decoded as $url => $slug) {
-			if (is_string($url) === true && is_string($slug) === true && in_array($slug, self::SLUGS, true) === true) {
-				$this->map[trim($url)] = $slug;
-			}
+		if ($this->map === null) {
+			$this->map = $this->readMap();
 		}
 
 		return $this->map;
 	}//end map()
+
+	/**
+	 * Read the administrator's URL map from the app config.
+	 *
+	 * @return array<string, string> The URL to slug entries that name a known slug; empty without a config reader.
+	 */
+	private function readMap(): array {
+		$map = [];
+		foreach ($this->decodeStoredMap() as $url => $slug) {
+			if ($this->namesAKnownSlug(url: $url, slug: $slug) === true) {
+				$map[trim($url)] = $slug;
+			}
+		}
+
+		return $map;
+	}//end readMap()
+
+	/**
+	 * The stored map decoded from the app config.
+	 *
+	 * @return array<mixed> The decoded entries; empty without a config reader or when the value is not a JSON object.
+	 */
+	private function decodeStoredMap(): array {
+		if ($this->appConfig === null) {
+			return [];
+		}
+
+		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::MAP_KEY, ''), true);
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		return $decoded;
+	}//end decodeStoredMap()
+
+	/**
+	 * Whether a stored map entry is a text URL pointing at one of the known slugs.
+	 *
+	 * @param mixed $url  The stored key.
+	 * @param mixed $slug The stored value.
+	 *
+	 * @return bool True when it is a usable entry.
+	 */
+	private function namesAKnownSlug(mixed $url, mixed $slug): bool {
+		return (is_string($url) === true && is_string($slug) === true && in_array($slug, self::SLUGS, true) === true);
+	}//end namesAKnownSlug()
 }//end class

@@ -394,10 +394,21 @@ final class DecisionDocumentDefinition {
 			throw new InvalidArgumentException(sprintf('Decision document %s requires a remedy clause but configures none.', $this->kind));
 		}
 
+		$this->assertRulesComplete();
+	}//end assertComplete()
+
+	/**
+	 * Refuse a rule without an id or a condition.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a rule is incomplete.
+	 */
+	private function assertRulesComplete(): void {
 		foreach ($this->rules as $rule) {
 			if ($rule['id'] === '' || array_key_exists('when', $rule) === false) {
 				throw new InvalidArgumentException(sprintf('Decision document %s declares a rule without an id or a condition.', $this->kind));
 			}
 		}
-	}//end assertComplete()
+	}//end assertRulesComplete()
 }//end class

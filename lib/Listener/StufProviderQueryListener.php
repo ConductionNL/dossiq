@@ -257,17 +257,33 @@ class StufProviderQueryListener implements IEventListener {
 
 		$cases = [];
 		foreach ($rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === true) {
+			$row = self::asArray(row: $row);
+			if ($row !== null) {
 				$cases[] = $row;
 			}
 		}
 
 		return $cases;
 	}//end rows()
+
+	/**
+	 * One found row as an array, serialised when it is an object that can be, or null for anything else.
+	 *
+	 * @param mixed $row The found row.
+	 *
+	 * @return array<string, mixed>|null The row as an array, or null.
+	 */
+	private static function asArray(mixed $row): ?array {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = $row->jsonSerialize();
+		}
+
+		if (is_array($row) === false) {
+			return null;
+		}
+
+		return $row;
+	}//end asArray()
 
 	/**
 	 * The zaaksysteem's zaaktype for a case type, from the endpoint's mapping.

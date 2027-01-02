@@ -175,6 +175,18 @@ class CaseDraftData {
 			throw new InvalidArgumentException('draft-field-empty:' . (string)($field['to'] ?? ''));
 		}
 
+		return $this->mapped(field: $field, value: $value);
+	}//end valueOf()
+
+	/**
+	 * The value translated through the field's `values` table, or as it is when the field has none.
+	 *
+	 * @param array<string, mixed> $field The field declaration.
+	 * @param mixed                $value The value read.
+	 *
+	 * @return mixed
+	 */
+	private function mapped(array $field, mixed $value): mixed {
 		if (is_array($field['values'] ?? null) === false || is_scalar($value) === false) {
 			return $value;
 		}
@@ -184,7 +196,7 @@ class CaseDraftData {
 		}
 
 		return $field['values'][(string)$value];
-	}//end valueOf()
+	}//end mapped()
 
 	/**
 	 * Whether a value counts as empty: null, '' or [].

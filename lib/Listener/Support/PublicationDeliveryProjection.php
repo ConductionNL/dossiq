@@ -211,20 +211,11 @@ final class PublicationDeliveryProjection {
 	 */
 	private function applyOutcome(array $publications, ConcludedDelivery $delivery): ?array {
 		foreach ($publications as $i => $pub) {
-			if (is_array($pub) === false) {
+			if (is_array($pub) === false || $this->isDeliveryOf(pub: $pub, delivery: $delivery) === false) {
 				continue;
 			}
 
 			$stored = (array)($pub['delivery'] ?? []);
-			if ((string)($stored['correlationId'] ?? '') !== $delivery->correlationId) {
-				continue;
-			}
-
-			// The correlation id is the case uuid, shared by every channel.
-			if ($delivery->channel !== '' && (string)($pub['channel'] ?? '') !== $delivery->channel) {
-				continue;
-			}
-
 			if ((string)($stored['status'] ?? '') === $delivery->outcome['status']) {
 				return [];
 			}
@@ -235,4 +226,23 @@ final class PublicationDeliveryProjection {
 
 		return null;
 	}//end applyOutcome()
+
+	/**
+	 * Whether a stored publication is the one the delivery concluded: the same correlation id and, when the delivery names one, the same channel.
+	 *
+	 * The correlation id is the case uuid, shared by every channel.
+	 *
+	 * @param array<string, mixed> $pub      The stored publication.
+	 * @param ConcludedDelivery    $delivery The concluded delivery.
+	 *
+	 * @return bool True for the publication of this delivery.
+	 */
+	private function isDeliveryOf(array $pub, ConcludedDelivery $delivery): bool {
+		$stored = (array)($pub['delivery'] ?? []);
+		if ((string)($stored['correlationId'] ?? '') !== $delivery->correlationId) {
+			return false;
+		}
+
+		return $delivery->channel === '' || (string)($pub['channel'] ?? '') === $delivery->channel;
+	}//end isDeliveryOf()
 }//end class

@@ -88,11 +88,8 @@ final class ConnectedMessageReader {
 	private static function sourceOf(ThreadingLookup $call, Closure $clientFactory, array $subject): string {
 		['mailbox' => $mailbox, 'message' => $message] = $subject;
 		$source = (new MailSourceReader())->read(
-			manager: $call->manager,
-			clientFactory: $clientFactory,
-			account: $call->account,
-			mailbox: (string)$mailbox->getName(),
-			uid: (int)$message->getUid()
+			connection: ['manager' => $call->manager, 'clientFactory' => $clientFactory, 'account' => $call->account],
+			message: ['mailbox' => (string)$mailbox->getName(), 'uid' => (int)$message->getUid()]
 		);
 
 		if (is_string($source) === false) {

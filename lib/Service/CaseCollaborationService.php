@@ -350,15 +350,26 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 		}
 
 		foreach ((array)$matches as $match) {
-			if (is_array($match) === true) {
-				return $match;
-			}
-
-			return $match->jsonSerialize();
+			return $this->asMatchArray(match: $match);
 		}
 
 		return null;
 	}//end findActivityObject()
+
+	/**
+	 * One found object as an array, whether the service gave an array or an object.
+	 *
+	 * @param mixed $match The found object.
+	 *
+	 * @return array<string, mixed> The object as an array.
+	 */
+	private function asMatchArray(mixed $match): array {
+		if (is_array($match) === true) {
+			return $match;
+		}
+
+		return $match->jsonSerialize();
+	}//end asMatchArray()
 
 	/**
 	 * Resolve a remote bearer token against a claimed federated share id.

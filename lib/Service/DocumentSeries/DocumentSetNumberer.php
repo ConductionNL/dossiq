@@ -85,20 +85,20 @@ class DocumentSetNumberer {
 	/**
 	 * A filename that sorts the way the set is numbered, e.g. `01-first-decision.pdf`.
 	 *
-	 * @param int $sequence The document's sequence.
-	 * @param int $width The zero-padded width.
-	 * @param string $title The document's title.
-	 * @param string $source The document's source URI or path, for its extension.
-	 * @param string $defaultExtension The extension when the source carries none.
+	 * @param array{sequence: int, width: int}                                    $position The document's sequence and the zero-padded width.
+	 * @param array{title: string, source: string, defaultExtension?: string} $document The document's title, its source URI or path (for the
+	 *                                                                                  extension) and the extension when the source carries none
+	 *                                                                                  (`pdf` when left out).
 	 *
 	 * @return string The filename.
 	 *
 	 * @spec openspec/specs/numbered-document-series/spec.md
 	 */
-	public function filename(int $sequence, int $width, string $title, string $source, string $defaultExtension = 'pdf'): string {
-		$slug = $this->slugOf(title: $title);
+	public function filename(array $position, array $document): string {
+		$slug      = $this->slugOf(title: $document['title']);
+		$extension = $this->extensionOf(source: $document['source'], defaultExtension: ($document['defaultExtension'] ?? 'pdf'));
 
-		return sprintf('%0' . $width . 'd-%s.%s', $sequence, $slug, $this->extensionOf(source: $source, defaultExtension: $defaultExtension));
+		return sprintf('%0' . $position['width'] . 'd-%s.%s', $position['sequence'], $slug, $extension);
 	}//end filename()
 
 	/**

@@ -111,7 +111,7 @@ class AccessLinkProjection {
 	private function strippedRow(array $row): array {
 		$stripped = [];
 		foreach ($row as $key => $value) {
-			if (str_starts_with((string)$key, '@') === true && (string)$key !== '@self') {
+			if ($this->isHiddenKey(key: (string)$key) === true) {
 				continue;
 			}
 
@@ -119,18 +119,47 @@ class AccessLinkProjection {
 		}
 
 		if (isset($stripped['@self']) === true) {
-			$self = [];
-			if (is_array($stripped['@self']) === true) {
-				foreach (self::PUBLISHABLE_SELF_KEYS as $allowed) {
-					if (array_key_exists($allowed, $stripped['@self']) === true) {
-						$self[$allowed] = $stripped['@self'][$allowed];
-					}
-				}
-			}
-
-			$stripped['@self'] = $self;
+			$stripped['@self'] = $this->publishableSelf(selfBlock: $stripped['@self']);
 		}
 
 		return $stripped;
 	}//end strippedRow()
+
+	/**
+	 * Whether a row key is left out: every `@` key except `@self`.
+	 *
+	 * @param string $key The key.
+	 *
+	 * @return bool True when the key is left out.
+	 *
+	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-the-sharing-tab-names-each-links-state-and-a-holder-never-reads-case-internals-req-cal-04
+	 */
+	private function isHiddenKey(string $key): bool {
+		return str_starts_with($key, '@') === true && $key !== '@self';
+	}//end isHiddenKey()
+
+	/**
+	 * The `@self` block reduced to its publishable keys; an empty array when
+	 * it is not an array.
+	 *
+	 * @param mixed $selfBlock The row's `@self` value.
+	 *
+	 * @return array<string, mixed> The publishable keys that are present.
+	 *
+	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-the-sharing-tab-names-each-links-state-and-a-holder-never-reads-case-internals-req-cal-04
+	 */
+	private function publishableSelf(mixed $selfBlock): array {
+		if (is_array($selfBlock) === false) {
+			return [];
+		}
+
+		$kept = [];
+		foreach (self::PUBLISHABLE_SELF_KEYS as $allowed) {
+			if (array_key_exists($allowed, $selfBlock) === true) {
+				$kept[$allowed] = $selfBlock[$allowed];
+			}
+		}
+
+		return $kept;
+	}//end publishableSelf()
 }//end class

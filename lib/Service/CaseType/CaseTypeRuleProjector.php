@@ -96,23 +96,42 @@ class CaseTypeRuleProjector {
 				continue;
 			}
 
-			foreach ((array)($rule['actions'] ?? []) as $action) {
-				if ($this->entryRequirementOf(rule: $rule, scoped: ['action' => (array)$action, 'caseTypeId' => $caseTypeId]) !== null) {
-					continue;
-				}
-
-				$document = $this->sources->documents->build(rule: $rule, action: (array)$action, scope: $scope);
-				if ($document === null) {
-					$unprojected[] = (string)($rule['id'] ?? '?') . ': ' . (string)(((array)$action)['action'] ?? '?');
-					continue;
-				}
-
-				$flows[] = $document;
-			}
+			$projected = $this->projectRule(rule: $rule, caseTypeId: $caseTypeId, scope: $scope);
+			array_push($flows, ...$projected['flows']);
+			array_push($unprojected, ...$projected['unprojected']);
 		}
 
 		return ['flows' => $flows, 'unprojected' => $unprojected];
 	}//end plan()
+
+	/**
+	 * Project the actions of one enabled rule into flow documents.
+	 *
+	 * @param array<string, mixed> $rule       The rule.
+	 * @param string               $caseTypeId The case type id.
+	 * @param RuleFlowScope        $scope      The scope the flows run in.
+	 *
+	 * @return array{flows: array<int, array<string, mixed>>, unprojected: array<int, string>} The documents built, and the actions that could not be.
+	 */
+	private function projectRule(array $rule, string $caseTypeId, RuleFlowScope $scope): array {
+		$flows = [];
+		$unprojected = [];
+		foreach ((array)($rule['actions'] ?? []) as $action) {
+			if ($this->entryRequirementOf(rule: $rule, scoped: ['action' => (array)$action, 'caseTypeId' => $caseTypeId]) !== null) {
+				continue;
+			}
+
+			$document = $this->sources->documents->build(rule: $rule, action: (array)$action, scope: $scope);
+			if ($document === null) {
+				$unprojected[] = (string)($rule['id'] ?? '?') . ': ' . (string)(((array)$action)['action'] ?? '?');
+				continue;
+			}
+
+			$flows[] = $document;
+		}
+
+		return ['flows' => $flows, 'unprojected' => $unprojected];
+	}//end projectRule()
 
 	/**
 	 * The case type every flow of this plan belongs to.

@@ -98,24 +98,19 @@ class OwningCaseResolver implements OwningCaseResolverInterface {
 	 * needs the whole chain, and every unresolvable link must DENY rather than
 	 * fall through — a missing intermediate is not permission.
 	 *
-	 * @param string $objectId The child object UUID.
-	 * @param string $schemaKey The settings key naming the child's schema.
-	 * @param string $linkField The property on the child holding the intermediate ref.
-	 * @param string $viaSchemaKey The settings key naming the intermediate's schema.
-	 * @param string $caseField The property on the intermediate holding the case ref.
+	 * @param string                                                                              $objectId The child object UUID.
+	 * @param array{schemaKey: string, linkField: string, viaSchemaKey: string, caseField?: string} $via      The settings key naming the child's
+	 *        schema, the property on the child holding the intermediate ref, the settings key naming the intermediate's schema and the property
+	 *        on the intermediate holding the case ref (`case` when left out).
 	 *
 	 * @return string|null The owning case UUID, or null when unresolvable.
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
 	#[Override]
-	public function resolveVia(
-		string $objectId,
-		string $schemaKey,
-		string $linkField,
-		string $viaSchemaKey,
-		string $caseField = 'case',
-	): ?string {
+	public function resolveVia(string $objectId, array $via): ?string {
+		['schemaKey' => $schemaKey, 'linkField' => $linkField, 'viaSchemaKey' => $viaSchemaKey] = $via;
+		$caseField = ($via['caseField'] ?? 'case');
 		$child = $this->loadChild(objectId: $objectId, schemaKey: $schemaKey);
 		if ($child === null) {
 			return null;
