@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for DecidiqBesluitRecords.
+ * Unit tests for DecidiqDecisionRecords.
  *
  * @category  Tests
  * @package   OCA\Dossiq\Tests\Unit\Service\Zgw
@@ -23,7 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -36,9 +36,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
  */
-#[CoversClass(\OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\DecidiqDecisionStore::class)]
-final class DecidiqBesluitRecordsTest extends TestCase {
+final class DecidiqDecisionRecordsTest extends TestCase {
 
 	/**
 	 * A ZGW besluit as decidiq holds it.
@@ -71,9 +71,9 @@ final class DecidiqBesluitRecordsTest extends TestCase {
 	 *
 	 * @param string $schemaId decidiq's decision schema id, '' when decidiq is absent.
 	 *
-	 * @return DecidiqBesluitRecords
+	 * @return DecidiqDecisionRecords
 	 */
-	private function records(string $schemaId = '77'): DecidiqBesluitRecords {
+	private function records(string $schemaId = '77'): DecidiqDecisionRecords {
 		$this->objects ??= new FakeDecisionObjects();
 
 		$settings = $this->createMock(SettingsService::class);
@@ -92,7 +92,7 @@ final class DecidiqBesluitRecordsTest extends TestCase {
 			userSession: $this->createMock(IUserSession::class)
 		);
 
-		return new DecidiqBesluitRecords(settings: $settings, dates: $dates, store: $store);
+		return new DecidiqDecisionRecords(settings: $settings, dates: $dates, store: $store);
 	}//end records()
 
 	/**

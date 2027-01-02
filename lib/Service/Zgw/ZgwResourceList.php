@@ -97,14 +97,14 @@ class ZgwResourceList {
 	 *
 	 * @param ResourceRoute              $route         The request, API group and resource
 	 * @param array                      $mappingConfig The mapping configuration
-	 * @param DecidiqBesluitRecords|null $records       decidiq's besluiten when this route reads both stores, else null
+	 * @param DecidiqDecisionRecords|null $records       decidiq's besluiten when this route reads both stores, else null
 	 *
 	 * @return JSONResponse The paginated list
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
-	public function page(ResourceRoute $route, array $mappingConfig, ?DecidiqBesluitRecords $records): JSONResponse {
+	public function page(ResourceRoute $route, array $mappingConfig, ?DecidiqDecisionRecords $records): JSONResponse {
 		$params  = $route->request->getParams();
 		$filters = $this->zgw->fieldMapping()->queryFilters(params: $params, mappingConfig: $mappingConfig);
 
@@ -126,13 +126,13 @@ class ZgwResourceList {
 	 * @param array                      $filters       The translated filters.
 	 * @param array                      $window        The `offset` and `limit` of the page.
 	 * @param array                      $mappingConfig The mapping configuration
-	 * @param DecidiqBesluitRecords|null $records       decidiq's besluiten, or null to read the mapped schema alone
+	 * @param DecidiqDecisionRecords|null $records       decidiq's besluiten, or null to read the mapped schema alone
 	 *
 	 * @return array The paginated search result (`results`, `total`)
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
-	private function listedPage(array $filters, array $window, array $mappingConfig, ?DecidiqBesluitRecords $records): array {
+	private function listedPage(array $filters, array $window, array $mappingConfig, ?DecidiqDecisionRecords $records): array {
 		if ($records === null) {
 			return $this->searchPage(
 				searchParams: array_merge($filters, ['_limit' => $window['limit'], '_offset' => $window['offset']]),

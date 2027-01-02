@@ -44,7 +44,7 @@ use RuntimeException;
  * lives", option (a)); decidiq writes it as a decided decision.
  *
  * The projection is the one `occ dossiq:migrate-besluiten` writes
- * (BesluitMigrationService::FIELD_MAP), so a besluit reads back the same
+ * (DecisionMigrationService::FIELD_MAP), so a besluit reads back the same
  * whether it was written here or migrated.
  *
  * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
