@@ -248,37 +248,49 @@ class EngineInboxQuery implements EngineInboxQueryInterface {
             return $inbox->inbox($this->criteria->forFilters(criteria: $criteria), new TaskInboxPage(limit: $limit, offset: 0));
         } catch (Throwable $e) {
             $this->lastError = $e->getMessage();
-
-            // 🔴 A VERSION MISMATCH IS NOT A QUIET DAY. Every filter here is
-            // a NAMED argument on another app's class, so an OpenRegister
-            // older than the one that added a filter throws "Unknown named
-            // parameter", this catch turns it into no rows, and a count
-            // built on it answers a plausible ZERO for ever. Measured: the
-            // dashboard's "due today" tile read 0 against an instance whose
-            // OpenRegister predated the due-window filter, and the only
-            // trace was one warning among sixty.
-            //
-            // It is logged at ERROR and names the parameter, because the
-            // fix is an upgrade and nobody goes looking for one on the
-            // strength of a number that looks like "no work today".
-            if (str_contains($e->getMessage(), 'Unknown named parameter') === true) {
-                $this->logger->error(
-                    'Dossiq: the installed OpenRegister does not accept a task filter this app sends. '
-                    . 'Counts and lists using it will read empty until OpenRegister is upgraded.',
-                    [
-                        'exception' => $e->getMessage(),
-                        'criteria' => array_keys($criteria),
-                    ]
-                );
-
-                return null;
-            }
-
-            $this->logger->warning($failure[0], (['exception' => $e->getMessage()] + $failure[1]));
+            $this->logFailure(error: $e, criteria: $criteria, failure: $failure);
 
             return null;
         }
     }//end envelope()
+
+    /**
+     * Log why the inbox read failed: an error for a version mismatch, else the caller's warning.
+     *
+     * @param Throwable            $error    What the read threw.
+     * @param array<string, mixed> $criteria The filters that were sent.
+     * @param array{0: string, 1: array<string, mixed>} $failure The warning message and its context.
+     *
+     * @return void
+     */
+    private function logFailure(Throwable $error, array $criteria, array $failure): void {
+        // 🔴 A VERSION MISMATCH IS NOT A QUIET DAY. Every filter here is
+        // a NAMED argument on another app's class, so an OpenRegister
+        // older than the one that added a filter throws "Unknown named
+        // parameter", this catch turns it into no rows, and a count
+        // built on it answers a plausible ZERO for ever. Measured: the
+        // dashboard's "due today" tile read 0 against an instance whose
+        // OpenRegister predated the due-window filter, and the only
+        // trace was one warning among sixty.
+        //
+        // It is logged at ERROR and names the parameter, because the
+        // fix is an upgrade and nobody goes looking for one on the
+        // strength of a number that looks like "no work today".
+        if (str_contains($error->getMessage(), 'Unknown named parameter') === true) {
+            $this->logger->error(
+                'Dossiq: the installed OpenRegister does not accept a task filter this app sends. '
+                . 'Counts and lists using it will read empty until OpenRegister is upgraded.',
+                [
+                    'exception' => $error->getMessage(),
+                    'criteria' => array_keys($criteria),
+                ]
+            );
+
+            return;
+        }
+
+        $this->logger->warning($failure[0], (['exception' => $error->getMessage()] + $failure[1]));
+    }//end logFailure()
 
     /**
      * Pull the rows out of whichever envelope the inbox returned.
