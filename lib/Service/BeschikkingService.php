@@ -230,18 +230,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 			// own new number rather than a suffix on the one it replaces.
 			'reference' => $this->numberer->issue(caseId: $caseId, series: self::NUMBER_SERIES, defaultPrefix: self::NUMBER_PREFIX),
 			'decisionType' => (string)($overrides['decisionType'] ?? 'toekenning'),
-			'templateId' => $version['templateId'],
-			// The resolved version is STORED, not just resolved. It was
-			// computed here and dropped on the floor: every beschikking
-			// recorded which template made it and never which version of it,
-			// so a template edited after a decision issued left the appeal
-			// against that decision reading the wrong text. `draftVersion`
-			// below counts re-renders of this beschikking and answers a
-			// different question.
-			'templateVersion' => $version['version'],
-			'draftVersion' => 1,
-			'currentStatus' => 'draft',
-			'compositeContent' => $composition,
+			...$this->templateFields(version: $version, composition: $composition),
 			'rationale' => ($overrides['rationale'] ?? null),
 			// 🔴 THE CLAUSE COMES FROM THE CASE TYPE, NOT FROM THE TEMPLATE
 			// (REQ-DEC-03). Two case types sharing one template print
@@ -254,6 +243,32 @@ class BeschikkingService implements BeschikkingServiceInterface {
 			'legalRemediesClause' => $this->remedy->clauseFor(caseId: $caseId),
 		];
 	}//end newDecision()
+
+	/**
+	 * The template part of a new beschikking draft: which template and version made it, and its text.
+	 *
+	 * The resolved version is STORED, not just resolved. It was computed and
+	 * dropped on the floor: every beschikking recorded which template made it and
+	 * never which version of it, so a template edited after a decision issued left
+	 * the appeal against that decision reading the wrong text. `draftVersion`
+	 * counts re-renders of this beschikking and answers a different question.
+	 *
+	 * @param array<string, mixed> $version     The resolved template version.
+	 * @param array<string, mixed> $composition The rendered template.
+	 *
+	 * @return array<string, mixed> templateId, templateVersion, draftVersion, currentStatus and compositeContent.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	private function templateFields(array $version, array $composition): array {
+		return [
+			'templateId' => $version['templateId'],
+			'templateVersion' => $version['version'],
+			'draftVersion' => 1,
+			'currentStatus' => 'draft',
+			'compositeContent' => $composition,
+		];
+	}//end templateFields()
 
 	/**
 	 * Copy the non-empty object fields and the successor pointer from the overrides.
