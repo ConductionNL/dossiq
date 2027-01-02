@@ -53,8 +53,8 @@ use OCA\Dossiq\Kernel\Contracts\BagObjectReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\BelplanRoutingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BerichtenboxServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DossierExportPlanInterface;
-use OCA\Dossiq\Kernel\Contracts\BeschikkingGenerationServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionGenerationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionLifecycleServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionDocumentToolsInterface;
 use OCA\Dossiq\Kernel\Contracts\BesluitMaterialisationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BesluitMigrationServiceInterface;
@@ -900,8 +900,8 @@ final class ContractBindings {
 		BelplanRoutingServiceInterface::class => BelplanRoutingService::class,
 		BerichtenboxServiceInterface::class => BerichtenboxService::class,
 		DossierExportPlanInterface::class => DossierExportPlan::class,
-		BeschikkingGenerationServiceInterface::class => BeschikkingGenerationService::class,
-		BeschikkingServiceInterface::class => BeschikkingService::class,
+		DecisionGenerationServiceInterface::class => DecisionGenerationService::class,
+		DecisionLifecycleServiceInterface::class => DecisionLifecycleService::class,
 		DecisionDocumentToolsInterface::class => DecisionDocumentTools::class,
 		DecisionAuthority::class => DecidiqDecisionAuthority::class,
 		BesluitMaterialisationServiceInterface::class => BesluitMaterialisationService::class,

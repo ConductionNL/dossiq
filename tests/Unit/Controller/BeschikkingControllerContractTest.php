@@ -31,7 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\BeschikkingController;
-use OCA\Dossiq\Service\BeschikkingService;
+use OCA\Dossiq\Service\DecisionLifecycleService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -63,9 +63,9 @@ class BeschikkingControllerContractTest extends TestCase {
 	/**
 	 * The beschikking domain service.
 	 *
-	 * @var BeschikkingService|MockObject
+	 * @var DecisionLifecycleService|MockObject
 	 */
-	private BeschikkingService $decisionService;
+	private DecisionLifecycleService $decisionService;
 
 	/**
 	 * The user session.
@@ -97,7 +97,7 @@ class BeschikkingControllerContractTest extends TestCase {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
-		$this->decisionService = $this->createMock(BeschikkingService::class);
+		$this->decisionService = $this->createMock(DecisionLifecycleService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 

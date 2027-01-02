@@ -187,7 +187,7 @@
     "row": "4.4",
     "matrix": "dossiq",
     "decision": "existing",
-    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: lib/Flow/DossiqMergeTemplateNode.php; lib/Service/BeschikkingGenerationService.php; lib/Controller/TemplateController.php. built.state set to built.",
+    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: lib/Flow/DossiqMergeTemplateNode.php; lib/Service/DecisionGenerationService.php; lib/Controller/TemplateController.php. built.state set to built.",
     "change": null,
     "decidedOn": "2026-09-27"
   },
@@ -323,7 +323,7 @@
     "row": "7.4",
     "matrix": "dossiq",
     "decision": "existing",
-    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: src/dialogs/BeschikkingComposerDialog.vue; lib/Service/BeschikkingGenerationService.php; lib/Flow/DossiqRequestDecisionNode.php. built.state set to built.",
+    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: src/dialogs/BeschikkingComposerDialog.vue; lib/Service/DecisionGenerationService.php; lib/Flow/DossiqRequestDecisionNode.php. built.state set to built.",
     "change": null,
     "decidedOn": "2026-09-27"
   },

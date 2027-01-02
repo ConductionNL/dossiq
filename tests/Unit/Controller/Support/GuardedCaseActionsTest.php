@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
 use OCA\Dossiq\Controller\Support\CooperationRequestActions;
-use OCA\Dossiq\Kernel\Contracts\BeschikkingGenerationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionGenerationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoDoorsturenNotifierInterface;
@@ -73,9 +73,9 @@ final class GuardedCaseActionsTest extends TestCase {
 	/**
 	 * The beschikking service.
 	 *
-	 * @var BeschikkingGenerationServiceInterface&MockObject
+	 * @var DecisionGenerationServiceInterface&MockObject
 	 */
-	private BeschikkingGenerationServiceInterface $decisions;
+	private DecisionGenerationServiceInterface $decisions;
 
 	/**
 	 * The doorsturen notifier.
@@ -108,7 +108,7 @@ final class GuardedCaseActionsTest extends TestCase {
 		$this->repository = $this->createMock(DsoObjectRepositoryInterface::class);
 		$this->cases = $this->createMock(DsoCaseServiceInterface::class);
 		$this->samenwerk = $this->createMock(SamenwerkverzoekServiceInterface::class);
-		$this->decisions = $this->createMock(BeschikkingGenerationServiceInterface::class);
+		$this->decisions = $this->createMock(DecisionGenerationServiceInterface::class);
 		$this->notifier = $this->createMock(DsoDoorsturenNotifierInterface::class);
 		$this->writes = new GuardedCaseActions(
 			repository: $this->repository,
@@ -196,7 +196,7 @@ final class GuardedCaseActionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachWriteHandsTheBodysFieldsToItsService(): void {
-		$this->decisions->expects($this->once())->method('generateBeschikking')
+		$this->decisions->expects($this->once())->method('generateDecision')
 			->with('case-1', 'refused', '')->willReturn(['id' => 'b-1']);
 		$this->samenwerk->expects($this->once())->method('initiateSamenwerking')
 			->with('case-1', 'provincie', 'advies nodig', 'gemeente-a')->willReturn(['id' => 'sw-1']);
