@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
 /**
  * Reports the Document templates connection to integriq.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class ReportTemplatesConnection implements IRepairStep {
 
@@ -67,7 +67,7 @@ class ReportTemplatesConnection implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	#[Override]
 	public function getName(): string {
@@ -81,7 +81,7 @@ class ReportTemplatesConnection implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	#[Override]
 	public function run(IOutput $output): void {

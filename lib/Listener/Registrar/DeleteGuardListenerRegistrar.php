@@ -95,7 +95,7 @@ final class DeleteGuardListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerWooRefusalGroundDeleteGuard(IRegistrationContext $context): void {
@@ -116,7 +116,7 @@ final class DeleteGuardListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerCaseTypeDeleteGuard(IRegistrationContext $context): void {

@@ -85,7 +85,7 @@ SHALL NOT regress.
 #### Scenario: A decided bezwaar Decision materialises a ZGW Besluit
 
 - **GIVEN** a decidesk `bezwaar-decision` Decision reaches an outcome with disposition, datum and motivering
-- **WHEN** dossiq consumes the outcome via `applyToBezwaar()` / `BesluitMaterialisationService`
+- **WHEN** dossiq consumes the outcome via `applyToBezwaar()` / `DecisionMaterialisationService`
 - **THEN** dossiq SHALL write a ZGW `Besluit` on the case with the mapped result, the decided datum, the motivering as `toelichting`, and the rechtsmiddelenclausule
 - **AND** the `Besluit` SHALL match the prior Besluiten-API schema shape (verified by a contract test)
 

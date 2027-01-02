@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\BrcController;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
@@ -169,7 +169,7 @@ final class BrcStore {
 #[UsesClass(\OCA\Dossiq\Service\Zgw\BioRequest::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\BrcHelperFactory::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
-#[UsesClass(\OCA\Dossiq\Service\Zgw\ZaakBesluitWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\CaseDecisionWrite::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
@@ -184,9 +184,9 @@ final class BrcControllerTest extends TestCase {
 	/**
 	 * The besluiten decidiq holds, or null when the mapping reads its own schema alone.
 	 *
-	 * @var DecidiqBesluitRecords|null
+	 * @var DecidiqDecisionRecords|null
 	 */
-	private ?DecidiqBesluitRecords $decidiq = null;
+	private ?DecidiqDecisionRecords $decidiq = null;
 
 	/**
 	 * The logger the controller writes to, recording each message.
@@ -360,7 +360,7 @@ final class BrcControllerTest extends TestCase {
 			}
 		);
 		$this->bridgeOf($zgw)->method('objectService')->willReturnCallback(fn (): ?object => $this->store);
-		$this->resourcesOf($zgw)->method('decidiqBesluiten')->willReturnCallback(fn (): ?DecidiqBesluitRecords => $this->decidiq);
+		$this->resourcesOf($zgw)->method('decidiqBesluiten')->willReturnCallback(fn (): ?DecidiqDecisionRecords => $this->decidiq);
 		$this->resourcesOf($zgw)->method('rules')->willReturn($this->rules);
 		$this->logger = $logger;
 		$zgw->method('loadMappingConfig')->willReturnCallback(
@@ -447,10 +447,10 @@ final class BrcControllerTest extends TestCase {
 	/**
 	 * decidiq's besluiten, holding the one besluit of these tests.
 	 *
-	 * @return DecidiqBesluitRecords
+	 * @return DecidiqDecisionRecords
 	 */
-	private function decidiqHoldingTheBesluit(): DecidiqBesluitRecords {
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+	private function decidiqHoldingTheBesluit(): DecidiqDecisionRecords {
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->method('mappingFor')->willReturnCallback(
 			static function (string $uuid, array $mappingConfig): array {
 				if ($uuid !== self::BESLUIT) {
@@ -482,7 +482,7 @@ final class BrcControllerTest extends TestCase {
 		$this->assertSame(expected: [self::BESLUIT, 'decidiq', '77'], actual: $this->store->callsOf(method: 'find')[0]);
 		$this->assertSame(expected: [self::BESLUIT, true, true], actual: $this->store->callsOf(method: 'deleteObject')[0]);
 
-		$failing = $this->createMock(DecidiqBesluitRecords::class);
+		$failing = $this->createMock(DecidiqDecisionRecords::class);
 		$failing->method('mappingFor')->willThrowException(new \RuntimeException('decidiq down'));
 		$this->decidiq = $failing;
 		$this->assertSame(expected: 404, actual: $this->controller()->audittrailIndex(resource: 'besluiten', uuid: 'u-9')->getStatus());

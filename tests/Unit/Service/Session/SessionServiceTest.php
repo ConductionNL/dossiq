@@ -454,6 +454,29 @@ class SessionServiceTest extends TestCase {
 	}//end testOnlyAWaivableSessionIsWaived()
 
 	/**
+	 * Waiving the hearing is carried onto the case's objection proceedings, with its reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bezwaar-beroep-workflow/spec.md
+	 */
+	public function testAWaiverIsCarriedOntoTheCasesProceedings(): void {
+		$this->store->judgesMoves = true;
+		$marks = $this->createMock(CaseSessionMarks::class);
+		$marks->expects($this->once())->method('hearingWaived')
+			->with(self::CASE_ID, 'Applicant does not want to be heard')
+			->willReturn(true);
+		$service = new SessionService(
+			settingsService: $this->settings,
+			timeFactory: $this->clock,
+			caseDates: $this->caseDates(zone: 'UTC', clock: $this->clock),
+			followUps: new SessionFollowUps(marks: $marks)
+		);
+
+		$service->waive(caseId: self::CASE_ID, sessionKey: 'hearing', chairpersonId: self::CHAIR, reason: 'Applicant does not want to be heard');
+	}//end testAWaiverIsCarriedOntoTheCasesProceedings()
+
+	/**
 	 * A hearing that was already held cannot be waived afterwards.
 	 *
 	 * @return void

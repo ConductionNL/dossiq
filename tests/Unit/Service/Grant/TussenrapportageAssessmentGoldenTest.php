@@ -166,6 +166,15 @@ class TussenrapportageAssessmentGoldenTest extends TestCase {
 	}//end assessments()
 
 	/**
+	 * Both assessments by name only, for the tests that do not need the failure sentence.
+	 *
+	 * @return array<string, array{0: string}> Per assessment: its name.
+	 */
+	public static function assessmentNames(): array {
+		return array_map(static fn (array $row): array => [$row[0]], self::assessments());
+	}//end assessmentNames()
+
+	/**
 	 * One assessment of report r-1 on the given service.
 	 *
 	 * @param TussenrapportageService $service The service.
@@ -190,7 +199,7 @@ class TussenrapportageAssessmentGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('assessments')]
+	#[DataProvider('assessmentNames')]
 	public function testWithoutAnAssessorNothingIsAssessed(string $name): void {
 		self::assertSame(
 			'refused:Authenticatie vereist om te beoordelen',
@@ -207,7 +216,7 @@ class TussenrapportageAssessmentGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('assessments')]
+	#[DataProvider('assessmentNames')]
 	public function testAnUnreadyStoreRefuses(string $name): void {
 		self::assertSame('refused:OpenRegister is niet beschikbaar', $this->assess(service: $this->service(store: 'absent'), name: $name));
 		self::assertSame(

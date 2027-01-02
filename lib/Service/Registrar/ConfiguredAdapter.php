@@ -242,7 +242,7 @@ final class ConfiguredAdapter {
 	 *
 	 * @return string The class to bind, or '' for the mock with its warning.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function named(ContainerInterface $container, string $configKey, string $mockClass, ?string $defaultClass): string {
 		$named = trim($container->get(IAppConfig::class)->getValueString(AppIdentity::APP_ID, $configKey, ''));

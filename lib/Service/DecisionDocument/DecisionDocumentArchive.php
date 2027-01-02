@@ -37,7 +37,7 @@ use RuntimeException;
 /**
  * Archives a beschikking and assembles its audit packet.
  *
- * Moved unchanged out of BeschikkingService (method-decomposition slice 8fp),
+ * Moved unchanged out of DecisionLifecycleService (method-decomposition slice 8fp),
  * which delegates `archive()` and `exportAuditPacket()` here.
  *
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T13
@@ -78,7 +78,7 @@ class DecisionDocumentArchive {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function auditPacket(string $decisionId): string {
-		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
+		$decision = $this->repository->requireDecision(decisionId: $decisionId);
 
 		return $this->auditPacket->build(decisionId: $decisionId, decision: $decision);
 	}//end auditPacket()
@@ -98,7 +98,7 @@ class DecisionDocumentArchive {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function archive(string $decisionId): array {
-		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
+		$decision = $this->repository->requireDecision(decisionId: $decisionId);
 		$current = (string)($decision['currentStatus'] ?? '');
 
 		$stored = $this->steps->prepareArchive(decisionId: $decisionId, decision: $decision);

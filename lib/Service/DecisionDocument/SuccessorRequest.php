@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -34,9 +34,9 @@ namespace OCA\Dossiq\Service\DecisionDocument;
 use OCA\Dossiq\Exception\RefusedException;
 
 /**
- * The successor BeschikkingService::issueSuccessor() issues.
+ * The successor DecisionLifecycleService::issueSuccessor() issues.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class SuccessorRequest {
@@ -73,7 +73,7 @@ final class SuccessorRequest {
 	 *
 	 * @throws RefusedException 422 for an unknown kind.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function assertKnownKind(): void {
@@ -96,7 +96,7 @@ final class SuccessorRequest {
 	 *
 	 * @return array<string, mixed> The compose overrides.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function fieldsFrom(array $original): array {
@@ -122,7 +122,7 @@ final class SuccessorRequest {
 	 *
 	 * @return string The case id.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function caseIdFrom(array $original): string {
@@ -137,7 +137,7 @@ final class SuccessorRequest {
 	 *
 	 * @return string|null The template id.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function templateFrom(array $original): ?string {

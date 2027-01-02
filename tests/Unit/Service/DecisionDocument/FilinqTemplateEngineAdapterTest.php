@@ -740,7 +740,7 @@ class FilinqTemplateEngineAdapterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function testAPendingVendorRenderComposesWithItsJobAndNoDocument(): void {
 		$this->settings->method('getConfigValue')->willReturn('');
@@ -769,7 +769,7 @@ class FilinqTemplateEngineAdapterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function testAVendorAnswerWithoutJobOrDocumentIsRefused(): void {
 		$this->settings->method('getConfigValue')->willReturn('');

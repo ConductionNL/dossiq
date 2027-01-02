@@ -12,7 +12,7 @@
  * trusted `caseId` would POST to `/api/cases/%40objectId/...` and report a
  * generic failure.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  * @spec openspec/specs/template-library/spec.md
  */
 import axios from '@nextcloud/axios'

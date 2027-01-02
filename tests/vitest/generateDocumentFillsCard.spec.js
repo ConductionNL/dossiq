@@ -7,7 +7,7 @@
  * on a ground lighter than the hover tone (r21: background 240,241,243 for
  * 245,246,248, title weight 600 for 700, 26px under the title for 8).
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 import fs from 'fs'
