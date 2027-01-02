@@ -42,6 +42,7 @@ use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
 use OCA\Dossiq\Service\Archival\HeldCaseRecords;
 use OCA\Dossiq\Support\OptionalService;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\HoldOrder;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -311,8 +312,8 @@ class CaseLegalHoldListener implements IEventListener {
 		// this runs inside an event handler where there is no session user or
 		// active organisation to filter by — an organisation-scoped read would
 		// find nothing and silently reopen the same hole.
-		$caseObject = $objectMapper->find(
-			identifier: $caseId,
+		$caseObject = $objectMapper->findObject(
+			find: new MagicIdentifierFind(identifier: $caseId),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -402,8 +403,8 @@ class CaseLegalHoldListener implements IEventListener {
 
 		try {
 			// See resolveCaseObject(): findByUuid() does not exist on MagicMapper.
-			$proceeding = $objectMapper->find(
-				identifier: $proceedingId,
+			$proceeding = $objectMapper->findObject(
+				find: new MagicIdentifierFind(identifier: $proceedingId),
 				_rbac: false,
 				_multitenancy: false
 			);

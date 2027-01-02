@@ -35,6 +35,9 @@ namespace OCA\Dossiq\Service\Catalogue;
 
 use OCA\Dossiq\Kernel\Contracts\LinkableObjectTypesInterface;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
+use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use RuntimeException;
 use Override;
@@ -98,7 +101,7 @@ class LinkableObjectTypes implements LinkableObjectTypesInterface {
 
 		$own   = $this->ownSchemaIds();
 		$names = [];
-		foreach ($schemas->findAll() as $schema) {
+		foreach (self::allSchemas(mapper: $schemas) as $schema) {
 			if (isset($own[(string)$schema->getId()]) === true || self::isShipped(schema: $schema) === true) {
 				continue;
 			}
@@ -176,4 +179,17 @@ class LinkableObjectTypes implements LinkableObjectTypesInterface {
 
 		return trim((string)$schema->getSlug());
 	}//end nameOf()
+
+	/**
+	 * Every schema, across organisations of the current tenant.
+	 *
+	 * @param object $mapper OpenRegister's schema mapper.
+	 *
+	 * @return array<int, object> The schemas.
+	 */
+	private static function allSchemas(object $mapper): array {
+		$page = new SchemaPage(query: new ListQuery(limit: ListQuery::UNBOUNDED), multitenancy: true);
+
+		return $mapper->listSchemas(search: new SchemaSearchConditions(), page: $page);
+	}//end allSchemas()
 }//end class

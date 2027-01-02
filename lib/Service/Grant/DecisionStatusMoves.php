@@ -26,9 +26,11 @@ namespace OCA\Dossiq\Service\Grant;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition;
+use OCA\Dossiq\Service\DecisionDocument\DeclaredDecisionStatusMoves;
+use OCA\Dossiq\Service\DecisionDocument\DeclaredKindMove;
+use OCA\Dossiq\Service\DecisionDocument\DeclaredKindReference;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
-use OCA\Dossiq\Service\DecisionDocument\StoredDecisionStatus;
+use OCA\Dossiq\Service\DecisionDocument\PackageDecisionKinds;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 
 /**
@@ -44,23 +46,16 @@ class DecisionStatusMoves {
 	public const KIND = 'subsidieBeschikking';
 
 	/**
-	 * The grant decision as a kind on the decision-document core (T08 path 2, decided 8 Dec 2026, option (a)).
+	 * The package that declares the grant decision as a kind (T08 path 2, decided 8 Dec 2026, option (a)).
 	 *
 	 * No approval under mandate (the grant board draws none, so the signer's
 	 * signing approves it), no remedy clause on the record, and the signature
 	 * is the signer recorded from the session (`signedBy`), not a filinq
 	 * signature. Sending is granting: the core's `sent` is stored as `granted`.
-	 * A withdrawn grant reads as archived, so it moves nowhere.
-	 *
-	 * @var array<string, mixed>
+	 * A withdrawn grant reads as archived, so it moves nowhere. The package's
+	 * case type carries that under `decisionDocuments.subsidieBeschikking`.
 	 */
-	public const DECISION_KIND = [
-		'authorityRequired' => false,
-		'remedyRequired' => false,
-		'signed' => false,
-		'statusNames' => ['sent' => 'granted'],
-		'statusAliases' => ['withdrawn' => 'archived'],
-	];
+	public const PACKAGE = 'subsidie';
 
 	/**
 	 * The statuses the older `status` field holds; any other current status shows there as `draft`.
@@ -68,6 +63,13 @@ class DecisionStatusMoves {
 	 * @var array<int, string>
 	 */
 	public const LEGACY_STATUSES = ['draft', 'granted', 'withdrawn'];
+
+	/**
+	 * The kind's moves, read from the package on first use.
+	 *
+	 * @var DeclaredDecisionStatusMoves|null
+	 */
+	private ?DeclaredDecisionStatusMoves $declared = null;
 
 	/**
 	 * Constructor.
@@ -78,6 +80,23 @@ class DecisionStatusMoves {
 		private readonly DecisionDocumentLifecycle $lifecycle,
 	) {
 	}//end __construct()
+
+	/**
+	 * The grant decision's moves, as the subsidie package declares the kind.
+	 *
+	 * @return DeclaredDecisionStatusMoves The moves.
+	 *
+	 * @spec openspec/changes/subsidie-onto-configuration/design.md
+	 */
+	private function declared(): DeclaredDecisionStatusMoves {
+		if ($this->declared === null) {
+			$this->declared = (new PackageDecisionKinds(lifecycle: $this->lifecycle))->movesFor(
+				reference: new DeclaredKindReference(package: self::PACKAGE, kind: self::KIND, olderStatuses: self::LEGACY_STATUSES)
+			);
+		}
+
+		return $this->declared;
+	}//end declared()
 
 	/**
 	 * The fields the core writes to move a grant to a status, or a 400 with the core's sentence.
@@ -95,13 +114,7 @@ class DecisionStatusMoves {
 	 */
 	public function move(array $document, string $to, string $actor, DateTimeImmutable $now): array {
 		try {
-			return $this->lifecycle->transition(
-				definition: new DecisionDocumentDefinition(kind: self::KIND, block: self::DECISION_KIND),
-				document: $document,
-				to: $to,
-				actor: $actor,
-				moment: $now,
-			);
+			return $this->declared()->move(move: new DeclaredKindMove(document: $document, to: $to, actor: $actor, moment: $now));
 		} catch (RefusedException $e) {
 			throw new OCSBadRequestException($e->getSentence());
 		}
@@ -120,7 +133,7 @@ class DecisionStatusMoves {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function storedStatusOf(array $decision): string {
-		return (new StoredDecisionStatus())->statusOf(decision: $decision);
+		return $this->declared()->storedStatusOf(decision: $decision);
 	}//end storedStatusOf()
 
 	/**
@@ -135,6 +148,6 @@ class DecisionStatusMoves {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function withLegacyStatus(array $patch): array {
-		return (new StoredDecisionStatus())->withOlderField(patch: $patch, olderStatuses: self::LEGACY_STATUSES);
+		return $this->declared()->withOlderStatus(patch: $patch);
 	}//end withLegacyStatus()
 }//end class

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * BeschikkingController Unit Tests.
+ * DecisionController Unit Tests.
  *
  * Verifies authentication guards, request validation, and the mapping of
  * domain RuntimeExceptions to HTTP statuses (403 mandaat, 409 immutable /
@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Tests\Unit\Support\RequestWithBody;
-use OCA\Dossiq\Controller\BeschikkingController;
+use OCA\Dossiq\Controller\DecisionController;
 use OCA\Dossiq\Exception\InvalidTransitionException;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionLifecycleService;
@@ -44,15 +44,15 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Unit tests for BeschikkingController.
+ * Unit tests for DecisionController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\BeschikkingController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DecisionController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ComposeRequestBody::class)]
 #[UsesTrait(\OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals::class)]
-class BeschikkingControllerTest extends TestCase {
+class DecisionControllerTest extends TestCase {
 	/**
 	 * The beschikking service mock.
 	 *
@@ -84,9 +84,9 @@ class BeschikkingControllerTest extends TestCase {
 	/**
 	 * The controller under test.
 	 *
-	 * @var BeschikkingController
+	 * @var DecisionController
 	 */
-	private BeschikkingController $controller;
+	private DecisionController $controller;
 
 	/**
 	 * Set up fixtures.
@@ -102,7 +102,7 @@ class BeschikkingControllerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$this->guard = $this->createMock(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class);
 
-		$this->controller = new BeschikkingController(
+		$this->controller = new DecisionController(
 			'dossiq',
 			$this->request,
 			$this->service,
@@ -359,7 +359,7 @@ class BeschikkingControllerTest extends TestCase {
 		$this->request->method('getContent')->willReturn('{"approvedBy":"consulent-1"}');
 		$this->service->method('akkoord')->willThrowException(new RuntimeException('mandaat_insufficient'));
 
-		$response = $this->controller->akkoord('besch-1');
+		$response = $this->controller->approve('besch-1');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 	}//end testAkkoordMandaatForbidden()
@@ -406,7 +406,7 @@ class BeschikkingControllerTest extends TestCase {
 		$this->authenticate();
 		$this->request->method('getContent')->willReturn('{}');
 
-		$response = $this->controller->onderteken('besch-1');
+		$response = $this->controller->sign('besch-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}//end testOndertekenRequiresProvider()
@@ -427,13 +427,13 @@ class BeschikkingControllerTest extends TestCase {
 			$this->throwException(new RuntimeException('signing_in_progress')),
 		);
 
-		$this->assertSame(Http::STATUS_ACCEPTED, $this->controller->onderteken('besch-1')->getStatus());
-		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller->onderteken('besch-1')->getStatus());
-		$this->assertSame(Http::STATUS_CONFLICT, $this->controller->onderteken('besch-1')->getStatus());
+		$this->assertSame(Http::STATUS_ACCEPTED, $this->controller->sign('besch-1')->getStatus());
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller->sign('besch-1')->getStatus());
+		$this->assertSame(Http::STATUS_CONFLICT, $this->controller->sign('besch-1')->getStatus());
 	}//end testOndertekenAnswersAcceptedOrUnavailable()
 
 	/**
-	 * An invalid transition on verzend maps to 409.
+	 * An invalid transition on send maps to 409.
 	 *
 	 * @return void
 	 */
@@ -441,7 +441,7 @@ class BeschikkingControllerTest extends TestCase {
 		$this->authenticate();
 		$this->service->method('verzend')->willThrowException(new RuntimeException('invalid_transition'));
 
-		$response = $this->controller->verzend('besch-1');
+		$response = $this->controller->send('besch-1');
 
 		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
 	}//end testVerzendInvalidTransitionConflict()
@@ -457,7 +457,7 @@ class BeschikkingControllerTest extends TestCase {
 		$this->authenticate();
 		$this->service->method('verzend')->willThrowException(new InvalidTransitionException(allowedNext: ['sent', 'withdrawn']));
 
-		$response = $this->controller->verzend('besch-1');
+		$response = $this->controller->send('besch-1');
 
 		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
 		$this->assertSame(
@@ -475,7 +475,7 @@ class BeschikkingControllerTest extends TestCase {
 		$this->authenticate();
 		$this->service->method('verzend')->willThrowException(new InvalidTransitionException());
 
-		$response = $this->controller->verzend('besch-1');
+		$response = $this->controller->send('besch-1');
 
 		$this->assertSame(
 			['error' => 'Transition not allowed from the current status. No next state is allowed now.'],
@@ -500,7 +500,7 @@ class BeschikkingControllerTest extends TestCase {
 			)
 		);
 
-		$response = $this->controller->verzend('besch-1');
+		$response = $this->controller->send('besch-1');
 
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
 		$this->assertStringContainsString('no address', json_encode($response->getData()));
