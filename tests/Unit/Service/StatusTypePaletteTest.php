@@ -110,8 +110,8 @@ class StatusTypePaletteTest extends TestCase {
 				$name = (string)($name['nl'] ?? '');
 			}
 
-			$this->assertArrayHasKey($name, StatusTypePalette::COLOURS, $entry['file'] . ': ' . $name . ' has no board colour');
-			$this->assertSame(StatusTypePalette::COLOURS[$name], ($entry['row']['colour'] ?? null), $entry['file'] . ': ' . $name);
+			$this->assertArrayHasKey($name, StatusTypePalette::colours(), $entry['file'] . ': ' . $name . ' has no board colour');
+			$this->assertSame(StatusTypePalette::colours()[$name], ($entry['row']['colour'] ?? null), $entry['file'] . ': ' . $name);
 		}
 	}//end testEveryShippedStatusHasItsBoardColour()
 
@@ -123,10 +123,32 @@ class StatusTypePaletteTest extends TestCase {
 	public function testThePaletteStaysInTheSchemaHueList(): void {
 		$register = json_decode((string)file_get_contents($this->root() . '/lib/Settings/dossiq_register.json'), true);
 		$hues = $register['components']['schemas']['statusType']['properties']['colour']['enum'];
-		foreach (StatusTypePalette::COLOURS as $name => $colour) {
+		foreach (StatusTypePalette::colours() as $name => $colour) {
 			$this->assertContains($colour, $hues, $name);
 		}
 	}//end testThePaletteStaysInTheSchemaHueList()
+
+	/**
+	 * Both tables come from the tables file next to the class, and the recolour rule reads them.
+	 *
+	 * @return void
+	 */
+	public function testTheTablesFileFillsBothTables(): void {
+		$file = json_decode(json: (string)file_get_contents(filename: $this->root() . '/lib/Service/status-type-palette.json'), associative: true);
+
+		$this->assertSame(expected: $file['colours'], actual: StatusTypePalette::colours());
+		$this->assertSame(expected: $file['previouslyShipped'], actual: StatusTypePalette::previouslyShipped());
+		$this->assertCount(expectedCount: 151, haystack: StatusTypePalette::colours());
+		$this->assertCount(expectedCount: 42, haystack: StatusTypePalette::previouslyShipped());
+		$this->assertSame(expected: 'orange', actual: StatusTypePalette::previouslyShipped()['woo-verzoek-lakken']);
+		$this->assertSame(expected: 'blue-light', actual: StatusTypePalette::colours()['Opgepakt']);
+
+		$palette = new StatusTypePalette();
+		$shipped = ['name' => 'Besluit', '@self' => ['slug' => 'woo-verzoek-besluit']];
+		$this->assertSame(expected: 'orange', actual: $palette->recolour(row: ['name' => 'Lakken / Anonimiseren', 'colour' => 'grey']));
+		$this->assertSame(expected: 'teal', actual: $palette->recolour(row: $shipped + ['colour' => 'purple']));
+		$this->assertNull(actual: $palette->recolour(row: $shipped + ['colour' => 'red']));
+	}//end testTheTablesFileFillsBothTables()
 
 	/**
 	 * The boards' majority colours hold.
@@ -144,7 +166,7 @@ class StatusTypePaletteTest extends TestCase {
 			'Afgehandeld' => 'green',
 		];
 		foreach ($expected as $name => $colour) {
-			$this->assertSame($colour, StatusTypePalette::COLOURS[$name], $name);
+			$this->assertSame($colour, StatusTypePalette::colours()[$name], $name);
 		}
 	}//end testTheBoardsColours()
 
