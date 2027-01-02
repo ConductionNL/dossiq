@@ -123,6 +123,20 @@ class SessionFollowUps {
 	}//end plannedFields()
 
 	/**
+	 * Carry a waived hearing onto the case's objection proceedings, so the skip-hearing transition is allowed.
+	 *
+	 * @param SessionWrite         $write  The waived session.
+	 * @param array<string, mixed> $record The waived session record, which carries the reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bezwaar-beroep-workflow/spec.md
+	 */
+	public function recordWaived(SessionWrite $write, array $record): void {
+		$this->marks?->hearingWaived(caseId: $write->caseId, reason: (string)($record['waiverReason'] ?? ''));
+	}//end recordWaived()
+
+	/**
 	 * Mark the session's case with its recorded minutes, so its checklist can tick the step.
 	 *
 	 * @param array<string, mixed> $session The stored session, which names its case.
