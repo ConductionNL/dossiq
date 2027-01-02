@@ -84,9 +84,7 @@ interface CaseTransferServiceInterface {
 	 * {@see InternalHandover} because this class was already at its
 	 * complexity ceiling, which is decomposition and not a second mechanism.
 	 *
-	 * @param array{caseId: string, targetTeam: string, reason: string, initiatedBy: string, doorzending: bool} $handover
-	 *        The case uuid, the receiving team's Nextcloud group id, why the case is moving, who handed it on and
-	 *        whether this is a doorzending under Awb 2:3. Every key is required, so a caller says which it is.
+	 * @param array<string, mixed> $handover Every key required: caseId, targetTeam, reason, initiatedBy and doorzending (bool, Awb 2:3).
 	 *
 	 * @return array The transfer record.
 	 *
