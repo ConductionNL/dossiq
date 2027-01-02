@@ -67,58 +67,37 @@ use Override;
  */
 class AiService implements AiServiceInterface {
 	/**
-	 * Per operation: the label of its unavailable message, the log line and the
-	 * answer prefix of a failure, the result key recorded as confidence (null:
-	 * none), the answer keys with their defaults (null: the whole result as
-	 * `suggestion`), and whether the shaped answer is recorded as the
-	 * suggestion and the whole subject is logged on failure.
+	 * The operations file, next to this class. Per operation: the label of its
+	 * unavailable message, the log line and the answer prefix of a failure, the
+	 * result key recorded as confidence (null: none), the answer keys with their
+	 * defaults (null: the whole result as `suggestion`), and whether the shaped
+	 * answer is recorded as the suggestion and the whole subject is logged on failure.
+	 *
+	 * @var string
 	 */
-	private const OPERATIONS = [
-		'classification' => [
-			'label' => 'AI document classification',
-			'log' => 'AI classification failed',
-			'fail' => 'AI classification failed',
-			'confidence' => 'confidence',
-			'answer' => null,
-			'logSubject' => true,
-		],
-		'extraction' => [
-			'label' => 'AI data extraction',
-			'log' => 'AI extraction failed',
-			'fail' => 'AI data extraction failed',
-			'confidence' => 'averageConfidence',
-			'answer' => ['fields' => []],
-		],
-		'qa' => [
-			'label' => 'AI knowledge base Q&A',
-			'log' => 'AI Q&A failed',
-			'fail' => 'AI Q&A failed',
-			'confidence' => 'confidence',
-			'answer' => ['answer' => '', 'sources' => []],
-		],
-		'summary' => [
-			'label' => 'AI summarization',
-			'log' => 'AI summarization failed',
-			'fail' => 'AI summarization failed',
-			'confidence' => null,
-			'answer' => ['summary' => ''],
-			'suggestionIsAnswer' => true,
-		],
-		'routing' => [
-			'label' => 'AI case routing',
-			'log' => 'AI routing suggestion failed',
-			'fail' => 'AI routing suggestion failed',
-			'confidence' => 'confidence',
-			'answer' => ['suggestions' => []],
-		],
-		'decision_support' => [
-			'label' => 'AI decision support',
-			'log' => 'AI next-step suggestion failed',
-			'fail' => 'AI next-step suggestion failed',
-			'confidence' => null,
-			'answer' => ['suggestions' => []],
-		],
-	];
+	private const OPERATIONS_FILE = __DIR__.'/ai-operations.json';
+
+	/**
+	 * The decoded operations file, read once per request.
+	 *
+	 * @var array<string, array<string, mixed>>|null
+	 */
+	private static ?array $operations = null;
+
+	/**
+	 * The settings of one AI operation, from the operations file.
+	 *
+	 * @param string $type The operation, a key of the operations file.
+	 *
+	 * @return array<string, mixed> Its label, log and failure lines, confidence key and answer shape.
+	 */
+	private static function operation(string $type): array {
+		if (self::$operations === null) {
+			self::$operations = json_decode((string) file_get_contents(self::OPERATIONS_FILE), true, 512, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$operations[$type];
+	}//end operation()
 
 	/**
 	 * Constructor for AiService.
@@ -601,7 +580,7 @@ class AiService implements AiServiceInterface {
 	 * @spec openspec/specs/ai-assistance/spec.md
 	 */
 	private function operate(AiRequest $request): array {
-		$operation = self::OPERATIONS[$request->type];
+		$operation = self::operation(type: $request->type);
 		if ($this->isFeatureEnabled(feature: $request->type) === false) {
 			return [
 				'success' => false,
@@ -641,7 +620,7 @@ class AiService implements AiServiceInterface {
 	 * @spec openspec/specs/ai-assistance/spec.md
 	 */
 	private function answerOf(string $type, array $result): array {
-		$shape = self::OPERATIONS[$type]['answer'];
+		$shape = self::operation(type: $type)['answer'];
 		if ($shape === null) {
 			return ['suggestion' => $result];
 		}
@@ -665,7 +644,7 @@ class AiService implements AiServiceInterface {
 	 * @spec openspec/specs/ai-assistance/spec.md
 	 */
 	private function suggestionEntry(AiRequest $request, array $exchange): array {
-		$operation = self::OPERATIONS[$request->type];
+		$operation = self::operation(type: $request->type);
 		$suggestion = $exchange['result'];
 		if (($operation['suggestionIsAnswer'] ?? false) === true) {
 			$suggestion = $this->answerOf(type: $request->type, result: $suggestion);
@@ -722,7 +701,7 @@ class AiService implements AiServiceInterface {
 	 * @spec openspec/specs/ai-assistance/spec.md
 	 */
 	private function recordFailure(AiRequest $request, array $exchange): void {
-		$operation = self::OPERATIONS[$request->type];
+		$operation = self::operation(type: $request->type);
 		$entry = $request->head(model: $this->getModelIdentifier(), prompt: $exchange['prompt']) + [
 			'error' => $exchange['error'],
 			'userId' => $request->userId,

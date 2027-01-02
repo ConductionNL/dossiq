@@ -276,6 +276,33 @@ class AiServiceFailureAndDpiaGateTest extends TestCase {
 	}//end testTheFailureEntryMatchesTheSchema()
 
 	/**
+	 * Each operation words its refusal and its failure from the operations file.
+	 *
+	 * @return void
+	 */
+	public function testEveryOperationWordsItsMessagesFromTheOperationsFile(): void {
+		$path       = dirname(__DIR__, 3).'/lib/Service/ai-operations.json';
+		$operations = json_decode(json: (string) file_get_contents(filename: $path), associative: true);
+		$this->assertSame(expected: ['classification', 'extraction', 'qa', 'summary', 'routing', 'decision_support'], actual: array_keys($operations));
+
+		$failed = $this->callEveryOperation(service: $this->service(failing: true));
+		foreach ($failed as $type => $result) {
+			$expected = $operations[$type]['fail'].': AI model connection failed: connection refused';
+			$this->assertSame(expected: $expected, actual: $result['message'], message: $type);
+		}
+
+		$off = [];
+		foreach (array_keys($operations) as $type) {
+			$off['ai_feature_'.$type] = '0';
+		}
+
+		$refused = $this->callEveryOperation(service: $this->service(failing: true, overrides: $off));
+		foreach ($refused as $type => $result) {
+			$this->assertSame(expected: $operations[$type]['label'].' is not enabled', actual: $result['message'], message: $type);
+		}
+	}//end testEveryOperationWordsItsMessagesFromTheOperationsFile()
+
+	/**
 	 * Without the DPIA acknowledgement, every AI feature reports unavailable.
 	 *
 	 * @return void

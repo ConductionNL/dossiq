@@ -1,0 +1,57 @@
+{
+	"classification": {
+		"label": "AI document classification",
+		"log": "AI classification failed",
+		"fail": "AI classification failed",
+		"confidence": "confidence",
+		"answer": null,
+		"logSubject": true
+	},
+	"extraction": {
+		"label": "AI data extraction",
+		"log": "AI extraction failed",
+		"fail": "AI data extraction failed",
+		"confidence": "averageConfidence",
+		"answer": {
+			"fields": []
+		}
+	},
+	"qa": {
+		"label": "AI knowledge base Q&A",
+		"log": "AI Q&A failed",
+		"fail": "AI Q&A failed",
+		"confidence": "confidence",
+		"answer": {
+			"answer": "",
+			"sources": []
+		}
+	},
+	"summary": {
+		"label": "AI summarization",
+		"log": "AI summarization failed",
+		"fail": "AI summarization failed",
+		"confidence": null,
+		"answer": {
+			"summary": ""
+		},
+		"suggestionIsAnswer": true
+	},
+	"routing": {
+		"label": "AI case routing",
+		"log": "AI routing suggestion failed",
+		"fail": "AI routing suggestion failed",
+		"confidence": "confidence",
+		"answer": {
+			"suggestions": []
+		}
+	},
+	"decision_support": {
+		"label": "AI decision support",
+		"log": "AI next-step suggestion failed",
+		"fail": "AI next-step suggestion failed",
+		"confidence": null,
+		"answer": {
+			"suggestions": []
+		}
+	}
+}
