@@ -135,10 +135,12 @@ class GuardedCaseActions {
 	public function transition(string $caseId, array $body, string $userId): array {
 		return $this->dsoCaseService->transitionStatus(
 			caseId: $caseId,
-			newStatus: (string)($body['newStatus'] ?? ''),
-			besluitdatum: $this->fields->optionalString(body: $body, key: 'besluitdatum'),
-			notes: $this->fields->optionalString(body: $body, key: 'notes'),
-			userId: $userId
+			change: [
+				'newStatus' => (string)($body['newStatus'] ?? ''),
+				'besluitdatum' => $this->fields->optionalString(body: $body, key: 'besluitdatum'),
+				'notes' => $this->fields->optionalString(body: $body, key: 'notes'),
+				'userId' => $userId,
+			]
 		);
 	}//end transition()
 
