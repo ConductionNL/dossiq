@@ -3,7 +3,7 @@
 /**
  * Hands a signed beschikking to a real transport and answers what it said.
  *
- * 🔴 WHY THIS EXISTS (decision 148). BeschikkingService::verzend() used to ask
+ * 🔴 WHY THIS EXISTS (decision 148). DecisionLifecycleService::verzend() used to ask
  * BerichtenboxRoutingService for a channel NAME, which calls nothing, and then
  * mark the decision sent, start the six weeks to object and write a public
  * "Beschikking verzonden" line. A letter nobody received read as delivered on

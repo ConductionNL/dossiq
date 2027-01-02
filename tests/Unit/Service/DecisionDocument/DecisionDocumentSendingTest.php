@@ -120,7 +120,7 @@ class DecisionDocumentSendingTest extends TestCase {
 		$this->remedy = $this->createMock(CaseRemedy::class);
 		$this->timeline = $this->createMock(CaseTimeline::class);
 		$this->lifecycle = $this->createMock(DecisionDocumentLifecycle::class);
-		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'signed', 'caseId' => 'case-9']);
+		$this->repository->method('requireDecision')->willReturn(['currentStatus' => 'signed', 'caseId' => 'case-9']);
 	}//end setUp()
 
 	/**

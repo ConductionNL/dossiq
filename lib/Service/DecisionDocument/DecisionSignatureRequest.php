@@ -38,7 +38,7 @@ use RuntimeException;
 /**
  * Asks filinq for the signature on a beschikking; signs nothing itself.
  *
- * Moved unchanged out of BeschikkingService (method-decomposition slice 8fp),
+ * Moved unchanged out of DecisionLifecycleService (method-decomposition slice 8fp),
  * which delegates `onderteken()` here.
  *
  * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
@@ -95,7 +95,7 @@ class DecisionSignatureRequest {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function request(string $decisionId, string $tspProvider, string $signatory): array {
-		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
+		$decision = $this->repository->requireDecision(decisionId: $decisionId);
 		$this->assertRequestable(decisionId: $decisionId, decision: $decision);
 
 		$answer = $this->askForSignature(decision: $decision, ids: ['decisionId' => $decisionId, 'signatory' => $signatory]);
