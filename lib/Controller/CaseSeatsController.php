@@ -35,18 +35,18 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Controller\Support\CaseCaller;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseSeatsInterface;
 use OCA\Dossiq\Kernel\Contracts\CoordinatorRequirementInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Controller\Support\DeniesCaseAccess;
+use OCA\Dossiq\Controller\Support\FindsCaseWriterThroughCaller;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -57,6 +57,8 @@ use Throwable;
  * @spec openspec/specs/people-on-the-case/spec.md
  */
 class CaseSeatsController extends Controller {
+	use DeniesCaseAccess;
+	use FindsCaseWriterThroughCaller;
 
 	use SearchesObjects;
 
@@ -202,17 +204,6 @@ class CaseSeatsController extends Controller {
 	}//end seatNotSet()
 
 	/**
-	 * The caller, when they may write this case.
-	 *
-	 * @param string $caseId The case uuid.
-	 *
-	 * @return IUser|null The caller, or null.
-	 */
-	private function writerOf(string $caseId): ?IUser {
-		return (new CaseCaller(userSession: $this->userSession, accessGuard: $this->accessGuard))->writer(caseId: $caseId);
-	}//end writerOf()
-
-	/**
 	 * The stored case, or an empty array.
 	 *
 	 * @param string $caseId The case uuid.
@@ -250,9 +241,6 @@ class CaseSeatsController extends Controller {
 	 * @return JSONResponse The refusal.
 	 */
 	private function notYours(): JSONResponse {
-		return new JSONResponse(
-			['message' => 'You cannot read the people on this case.', 'error' => 'case-access-denied'],
-			Http::STATUS_FORBIDDEN,
-		);
+		return $this->caseAccessDenied(message: 'You cannot read the people on this case.');
 	}//end notYours()
 }//end class
