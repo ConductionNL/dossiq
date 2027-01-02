@@ -61,6 +61,11 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	private const VALID_AARD = ['informatieverzoek', 'statusverzoek', 'complaint', 'report', 'new_request', 'doorverbinding'];
 
 	/**
+	 * The value a blank field takes when a contactmoment is created, in the order they are applied.
+	 */
+	private const FIELD_DEFAULTS = ['identificationMethod' => 'non_geidentificeerd', 'nature' => 'informatieverzoek'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService The settings service.
@@ -213,31 +218,64 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md
 	 */
 	public function defaultsFor(array $record): array {
-		$defaults = [];
+		$defaults = array_merge($this->relatedCasesDefault(record: $record), $this->employeeDefault(record: $record));
 
-		$case = trim((string)($record['case'] ?? ''));
-		$relatedCases = array_values(array_filter((array)($record['relatedCases'] ?? [])));
-		if ($case !== '' && $relatedCases === []) {
-			$defaults['relatedCases'] = [$case];
-		}
-
-		if (trim((string)($record['kccEmployeeId'] ?? '')) === '') {
-			$uid = $this->userSession->getUser()?->getUID() ?? '';
-			if ($uid !== '') {
-				$defaults['kccEmployeeId'] = $uid;
+		foreach (self::FIELD_DEFAULTS as $field => $value) {
+			if ($this->isBlank(value: ($record[$field] ?? '')) === true) {
+				$defaults[$field] = $value;
 			}
-		}
-
-		if (trim((string)($record['identificationMethod'] ?? '')) === '') {
-			$defaults['identificationMethod'] = 'non_geidentificeerd';
-		}
-
-		if (trim((string)($record['nature'] ?? '')) === '') {
-			$defaults['nature'] = 'informatieverzoek';
 		}
 
 		return $defaults;
 	}//end defaultsFor()
+
+	/**
+	 * Whether a supplied value is empty once read as trimmed text.
+	 *
+	 * @param mixed $value The supplied value.
+	 *
+	 * @return bool True when it is blank.
+	 */
+	private function isBlank(mixed $value): bool {
+		return trim((string)$value) === '';
+	}//end isBlank()
+
+	/**
+	 * The related cases default: the linked case, when it is the only one.
+	 *
+	 * @param array<string, mixed> $record The contactmoment fields as supplied.
+	 *
+	 * @return array<string, mixed> `relatedCases` to set, or empty.
+	 */
+	private function relatedCasesDefault(array $record): array {
+		$case = trim((string)($record['case'] ?? ''));
+		$relatedCases = array_values(array_filter((array)($record['relatedCases'] ?? [])));
+		if ($case === '' || $relatedCases !== []) {
+			return [];
+		}
+
+		return ['relatedCases' => [$case]];
+	}//end relatedCasesDefault()
+
+	/**
+	 * The employee default: the signed-in user, when no employee was supplied.
+	 *
+	 * @param array<string, mixed> $record The contactmoment fields as supplied.
+	 *
+	 * @return array<string, mixed> `kccEmployeeId` to set, or empty.
+	 */
+	private function employeeDefault(array $record): array {
+		if ($this->isBlank(value: ($record['kccEmployeeId'] ?? '')) === false) {
+			return [];
+		}
+
+		$uid = ($this->userSession->getUser()?->getUID() ?? '');
+		if ($uid === '') {
+			return [];
+		}
+
+		return ['kccEmployeeId' => $uid];
+	}//end employeeDefault()
 
 	/**
 	 * Validate the required input fields for a new contactmoment.
@@ -272,18 +310,34 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 * @return int|null The duration in seconds, or null when not calculable.
 	 */
 	private function calculateDuration(array $data): ?int {
-		if (isset($data['startTime']) === false || isset($data['endTime']) === false) {
-			return null;
-		}
-
-		$start = strtotime((string)$data['startTime']);
-		$end = strtotime((string)$data['endTime']);
-		if ($start === false || $end === false || $end < $start) {
+		$start = $this->timestampOf(value: ($data['startTime'] ?? null));
+		$end = $this->timestampOf(value: ($data['endTime'] ?? null));
+		if ($start === null || $end === null || $end < $start) {
 			return null;
 		}
 
 		return ($end - $start);
 	}//end calculateDuration()
+
+	/**
+	 * A supplied time as a Unix timestamp.
+	 *
+	 * @param mixed $value The supplied time.
+	 *
+	 * @return int|null The timestamp, or null when absent or not a readable time.
+	 */
+	private function timestampOf(mixed $value): ?int {
+		if ($value === null) {
+			return null;
+		}
+
+		$timestamp = strtotime((string)$value);
+		if ($timestamp === false) {
+			return null;
+		}
+
+		return $timestamp;
+	}//end timestampOf()
 
 	/**
 	 * List contactmomenten for an identified burger, most recent first.

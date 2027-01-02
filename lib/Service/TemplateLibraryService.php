@@ -131,13 +131,8 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	private function templateMetadata(string $file): ?array {
-		$content = file_get_contents($file);
-		if ($content === false) {
-			return null;
-		}
-
-		$data = json_decode($content, true);
-		if (json_last_error() !== JSON_ERROR_NONE || is_array($data) === false) {
+		$data = $this->readTemplateFile(file: $file);
+		if ($data === null) {
 			$this->logger->warning(
 				'Invalid template file: ' . basename($file),
 				['app' => AppIdentity::APP_ID]
@@ -180,24 +175,35 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 	#[Override]
 	public function loadTemplate(string $templateId): ?array {
 		foreach ($this->templateFiles() as $file) {
-			$content = file_get_contents($file);
-			if ($content === false) {
-				continue;
-			}
-
-			$data = json_decode($content, true);
-			if (json_last_error() !== JSON_ERROR_NONE || is_array($data) === false) {
-				continue;
-			}
-
-			$fileId = $data['id'] ?? pathinfo($file, PATHINFO_FILENAME);
-			if ($fileId === $templateId) {
+			$data = $this->readTemplateFile(file: $file);
+			if ($data !== null && ($data['id'] ?? pathinfo($file, PATHINFO_FILENAME)) === $templateId) {
 				return $data;
 			}
 		}
 
 		return null;
 	}//end loadTemplate()
+
+	/**
+	 * Read one template file as an array.
+	 *
+	 * @param string $file The template file path
+	 *
+	 * @return array<string, mixed>|null The decoded template, or null when the file is unreadable or not a JSON object
+	 */
+	private function readTemplateFile(string $file): ?array {
+		$content = file_get_contents($file);
+		if ($content === false) {
+			return null;
+		}
+
+		$data = json_decode($content, true);
+		if (json_last_error() !== JSON_ERROR_NONE || is_array($data) === false) {
+			return null;
+		}
+
+		return $data;
+	}//end readTemplateFile()
 
 	/**
 	 * Activate a template by creating OpenRegister objects for the case type and related entities.

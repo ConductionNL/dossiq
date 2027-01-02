@@ -104,11 +104,11 @@ class PackageSettingRules {
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function reference(mixed $value): ?array {
-		if ($this->isReference(value: $value) === false || is_array($value[self::REFERENCE_KEY]) === false) {
+		$reference = $this->referenceBody(value: $value);
+		if ($reference === null) {
 			return null;
 		}
 
-		$reference = $value[self::REFERENCE_KEY];
 		$app = $this->text(value: $reference['app'] ?? null);
 		$slug = $this->text(value: $reference['slug'] ?? null);
 		$registers = $this->registers(value: $reference['register'] ?? null);
@@ -118,6 +118,21 @@ class PackageSettingRules {
 
 		return ['app' => $app, 'registers' => $registers, 'slug' => $slug];
 	}//end reference()
+
+	/**
+	 * The body of a reference value, or null when the value is not a reference with an object body.
+	 *
+	 * @param mixed $value The setting value.
+	 *
+	 * @return array<string, mixed>|null The reference body.
+	 */
+	private function referenceBody(mixed $value): ?array {
+		if ($this->isReference(value: $value) === false || is_array($value[self::REFERENCE_KEY]) === false) {
+			return null;
+		}
+
+		return $value[self::REFERENCE_KEY];
+	}//end referenceBody()
 
 	/**
 	 * The register slugs: one string, or a list newest first.

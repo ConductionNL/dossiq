@@ -300,6 +300,17 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 			return null;
 		}
 
+		return $this->colourOfTexts(name: $name);
+	}//end boardColourOf()
+
+	/**
+	 * The board colour for a name given as a map of language to text, the source language (nl) first.
+	 *
+	 * @param array<mixed> $name The translated name.
+	 *
+	 * @return string|null The colour of the first text the palette knows.
+	 */
+	private function colourOfTexts(array $name): ?string {
 		$texts = $name;
 		if (isset($name['nl']) === true) {
 			$texts = (['nl' => $name['nl']] + $name);
@@ -312,7 +323,7 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		}
 
 		return null;
-	}//end boardColourOf()
+	}//end colourOfTexts()
 
 	/**
 	 * Whether a colour is one nobody chose: none, empty, or the schema's grey default.

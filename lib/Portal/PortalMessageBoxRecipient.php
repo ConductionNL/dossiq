@@ -171,12 +171,7 @@ class PortalMessageBoxRecipient {
 	 * @return string|null
 	 */
 	private function applicantBsn(array $message, ?array $case): ?string {
-		if ($case === null || ($case['initiatorType'] ?? '') !== 'person') {
-			return null;
-		}
-
-		$subject = (string)($case['portalSubject'] ?? '');
-		if ($subject === '' || (string)($message['recipientRef'] ?? '') !== $subject) {
+		if ($this->isSubjectsPersonCase(message: $message, case: $case) === false) {
 			return null;
 		}
 
@@ -187,6 +182,24 @@ class PortalMessageBoxRecipient {
 
 		return $bsn;
 	}//end applicantBsn()
+
+	/**
+	 * Whether the case is a person's case and the message is addressed to the portal subject of that case.
+	 *
+	 * @param array<string, mixed>      $message The message.
+	 * @param array<string, mixed>|null $case    The case.
+	 *
+	 * @return bool True when the message goes to the person the case is about.
+	 */
+	private function isSubjectsPersonCase(array $message, ?array $case): bool {
+		if ($case === null || ($case['initiatorType'] ?? '') !== 'person') {
+			return false;
+		}
+
+		$subject = (string)($case['portalSubject'] ?? '');
+
+		return $subject !== '' && (string)($message['recipientRef'] ?? '') === $subject;
+	}//end isSubjectsPersonCase()
 
 	/**
 	 * Whether a value is nine digits passing the BSN 11-proef.
