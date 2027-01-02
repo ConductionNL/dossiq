@@ -166,10 +166,10 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		// second time here: integriq's digital post listener is the one check.
 		return $this->adapter->sendMessage(
 			$letter['bsn'],
-			$letter['subject'],
-			$letter['body'],
-			$letter['typeCode'],
 			[
+				'subject' => $letter['subject'],
+				'body' => $letter['body'],
+				'typeCode' => $letter['typeCode'],
 				'attachment' => $this->attachmentContentOf(letter: $letter),
 				'category' => $letter['category'],
 				'caseRef' => $letter['caseId'],

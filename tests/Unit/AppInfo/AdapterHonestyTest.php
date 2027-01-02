@@ -62,20 +62,11 @@ class RealBerichtenboxAdapter implements BerichtenboxAdapterInterface {
 	 * Pretend to send.
 	 *
 	 * @param string $bsn Citizen BSN.
-	 * @param string $subject Message subject.
-	 * @param string $body Plain text body.
-	 * @param string $typeCode Bericht type code.
-	 * @param array<string, mixed> $options Optional attachment, category and case reference.
+	 * @param array<string, mixed> $message Subject, body, type code and the optional attachment, category and case reference.
 	 *
 	 * @return array<string, string> The send result.
 	 */
-	public function sendMessage(
-		string $bsn,
-		string $subject,
-		string $body,
-		string $typeCode,
-		array $options = [],
-	): array {
+	public function sendMessage(string $bsn, array $message): array {
 		return ['messageId' => 'real-1', 'status' => 'sent'];
 	}//end sendMessage()
 }//end class

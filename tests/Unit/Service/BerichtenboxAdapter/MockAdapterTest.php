@@ -48,7 +48,7 @@ class MockAdapterTest extends TestCase {
 		$adapter = new MockAdapter($this->createMock(LoggerInterface::class));
 		$before = new DateTimeImmutable('-1 second');
 
-		$result = $adapter->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT');
+		$result = $adapter->sendMessage('123456782', ['subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT']);
 
 		$this->assertInstanceOf(BerichtenboxAdapterInterface::class, $adapter);
 		$this->assertSame(['messageId', 'status', 'sentAt'], array_keys($result));
@@ -68,8 +68,8 @@ class MockAdapterTest extends TestCase {
 	public function testEverySendGetsItsOwnId(): void {
 		$adapter = new MockAdapter($this->createMock(LoggerInterface::class));
 
-		$first = $adapter->sendMessage('123456782', 'A', 'a', 'X')['messageId'];
-		$second = $adapter->sendMessage('123456782', 'A', 'a', 'X')['messageId'];
+		$first = $adapter->sendMessage('123456782', ['subject' => 'A', 'body' => 'a', 'typeCode' => 'X'])['messageId'];
+		$second = $adapter->sendMessage('123456782', ['subject' => 'A', 'body' => 'a', 'typeCode' => 'X'])['messageId'];
 
 		$this->assertNotSame($first, $second);
 	}//end testEverySendGetsItsOwnId()
@@ -92,10 +92,7 @@ class MockAdapterTest extends TestCase {
 
 		$result = (new MockAdapter($logger))->sendMessage(
 			bsn: '123456782',
-			subject: 'Besluit',
-			body: 'De tekst',
-			typeCode: 'BESLUIT',
-			options: ['attachment' => 'files/besluit.pdf'],
+			message: ['subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT', 'attachment' => 'files/besluit.pdf'],
 		);
 
 		$this->assertSame('MockBerichtenbox: Message sent', $logged['message']);
@@ -125,6 +122,6 @@ class MockAdapterTest extends TestCase {
 				static fn (array $context): bool => $context['hasAttachment'] === false
 			));
 
-		(new MockAdapter($logger))->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT');
+		(new MockAdapter($logger))->sendMessage('123456782', ['subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT']);
 	}//end testALetterWithoutAnAttachmentIsLoggedAsSuch()
 }//end class

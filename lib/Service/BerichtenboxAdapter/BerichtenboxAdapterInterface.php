@@ -31,10 +31,8 @@ interface BerichtenboxAdapterInterface {
 	 * Send a message to the Berichtenbox.
 	 *
 	 * @param string $bsn Citizen BSN
-	 * @param string $subject Message subject
-	 * @param string $body Plain text message body
-	 * @param string $typeCode Bericht type code
-	 * @param array{attachment?: string|null, category?: string, caseRef?: string} $options `attachment`: PDF content (base64);
+	 * @param array{subject: string, body: string, typeCode: string, attachment?: string|null, category?: string, caseRef?: string} $message The letter's fields:
+	 *        `subject` and `body`: the plain text; `typeCode`: the bericht type code; `attachment`: PDF content (base64);
 	 *        `category`: what the letter is, `case-update` (default), `besluit` or `statutory` (opt-out-before-send);
 	 *        `caseRef`: the case the letter is about, so a case opt-out can match
 	 *
@@ -43,11 +41,5 @@ interface BerichtenboxAdapterInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
 	 */
-	public function sendMessage(
-		string $bsn,
-		string $subject,
-		string $body,
-		string $typeCode,
-		array $options = [],
-	): array;
+	public function sendMessage(string $bsn, array $message): array;
 }//end interface

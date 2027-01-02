@@ -77,7 +77,7 @@ class IntegriqAdapterSystemSenderTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		$result = $adapter->sendMessage('999993653', 'Ontvangstbevestiging', 'Wij hebben uw aanvraag ontvangen.', 'ONTVANGST');
+		$result = $adapter->sendMessage('999993653', ['subject' => 'Ontvangstbevestiging', 'body' => 'Wij hebben uw aanvraag ontvangen.', 'typeCode' => 'ONTVANGST']);
 
 		$this->assertSame('dp-900', $result['messageId']);
 		$this->assertSame('sent', $result['status']);

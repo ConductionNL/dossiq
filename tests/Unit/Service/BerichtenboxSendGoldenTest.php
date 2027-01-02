@@ -107,9 +107,9 @@ class BerichtenboxSendGoldenTest extends TestCase {
 	private function service(array $result, ?bool $installed): BerichtenboxService {
 		$adapter = $this->createMock(BerichtenboxAdapterInterface::class);
 		$adapter->method('sendMessage')->willReturnCallback(
-			function (string $bsn, string $subject, string $body, string $typeCode, array $options) use ($result): array {
+			function (string $bsn, array $message) use ($result): array {
 				// Logged as the seven positional arguments the recording was made with.
-				$args = [$bsn, $subject, $body, $typeCode, $options['attachment'], $options['category'], $options['caseRef']];
+				$args = [$bsn, $message['subject'], $message['body'], $message['typeCode'], $message['attachment'], $message['category'], $message['caseRef']];
 				$this->log[] = ['adapter' => $args];
 				return $result;
 			}

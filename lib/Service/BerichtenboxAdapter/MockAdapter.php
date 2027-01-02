@@ -50,10 +50,8 @@ class MockAdapter implements BerichtenboxAdapterInterface {
 	 * Simulate sending a Berichtenbox message.
 	 *
 	 * @param string $bsn Citizen BSN.
-	 * @param string $subject Message subject.
-	 * @param string $body Plain text body.
-	 * @param string $typeCode Bericht type code.
-	 * @param array{attachment?: string|null, category?: string, caseRef?: string} $options `attachment` is the optional content (base64);
+	 * @param array{subject: string, body: string, typeCode: string, attachment?: string|null, category?: string, caseRef?: string} $message The letter's fields:
+	 *        `subject`, `body` and the bericht `typeCode`; `attachment` is the optional content (base64);
 	 *        the mock keeps no opt-out list, so `category` and `caseRef` are ignored.
 	 *
 	 * @return array<string, string> Mock send result with a generated messageId.
@@ -61,16 +59,10 @@ class MockAdapter implements BerichtenboxAdapterInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	#[Override]
-	public function sendMessage(
-		string $bsn,
-		string $subject,
-		string $body,
-		string $typeCode,
-		array $options = [],
-	): array {
+	public function sendMessage(string $bsn, array $message): array {
 		return $this->simulatedSend(
 			maskedBsn: substr($bsn, 0, 4) . '*****',
-			letter: ['subject' => $subject, 'typeCode' => $typeCode, 'hasAttachment' => ($options['attachment'] ?? null) !== null]
+			letter: ['subject' => $message['subject'], 'typeCode' => $message['typeCode'], 'hasAttachment' => ($message['attachment'] ?? null) !== null]
 		);
 	}//end sendMessage()
 

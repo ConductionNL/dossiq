@@ -113,11 +113,9 @@ class IntegriqAdapter implements BerichtenboxAdapterInterface {
 	/**
 	 * Ask integriq to send one letter to a citizen's digital post.
 	 *
-	 * @param string      $bsn        The recipient's BSN.
-	 * @param string      $subject    The letter's subject.
-	 * @param string      $body       The letter's plain text body.
-	 * @param string      $typeCode   The bericht type code.
-	 * @param array{attachment?: string|null, category?: string, caseRef?: string} $options `attachment`: content, base64;
+	 * @param string $bsn The recipient's BSN.
+	 * @param array{subject: string, body: string, typeCode: string, attachment?: string|null, category?: string, caseRef?: string} $message The letter's fields:
+	 *        `subject`, `body` and the bericht `typeCode`; `attachment`: content, base64;
 	 *        `category`: what the letter is, integriq decides on it, not on the channel; `caseRef`: the case, so a case opt-out can match.
 	 *
 	 * @return array<string, mixed> Either a tracked send, or a refusal with its reason.
@@ -126,18 +124,12 @@ class IntegriqAdapter implements BerichtenboxAdapterInterface {
 	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
 	 */
 	#[Override]
-	public function sendMessage(
-		string $bsn,
-		string $subject,
-		string $body,
-		string $typeCode,
-		array $options = [],
-	): array {
-		$letter = new DigitalPostLetter(recipient: $bsn, subject: $subject);
-		$letter->body = $body;
-		$letter->attachment = $options['attachment'] ?? null;
-		$letter->category = $options['category'] ?? 'case-update';
-		$letter->caseRef = $options['caseRef'] ?? '';
+	public function sendMessage(string $bsn, array $message): array {
+		$letter = new DigitalPostLetter(recipient: $bsn, subject: $message['subject']);
+		$letter->body = $message['body'];
+		$letter->attachment = ($message['attachment'] ?? null);
+		$letter->category = ($message['category'] ?? 'case-update');
+		$letter->caseRef = ($message['caseRef'] ?? '');
 
 		return $this->sentThroughSeam(letter: $letter);
 	}//end sendMessage()
