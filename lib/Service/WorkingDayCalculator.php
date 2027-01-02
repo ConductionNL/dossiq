@@ -59,6 +59,7 @@ namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use OCA\Dossiq\Kernel\Contracts\WorkingDaysInterface;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -73,7 +74,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/milestone-tracking/spec.md
  */
-class WorkingDayCalculator {
+class WorkingDayCalculator implements WorkingDaysInterface {
 	/**
 	 * Dutch national holidays that fall on a fixed calendar date, as 'MM-DD'.
 	 *

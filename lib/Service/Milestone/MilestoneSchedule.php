@@ -50,7 +50,7 @@ namespace OCA\Dossiq\Service\Milestone;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\MilestoneScheduleInterface;
-use OCA\Dossiq\Service\WorkingDayCalculator;
+use OCA\Dossiq\Kernel\Contracts\WorkingDaysInterface;
 use Override;
 
 /**
@@ -75,10 +75,10 @@ class MilestoneSchedule implements MilestoneScheduleInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param WorkingDayCalculator $workingDays Weekend and Dutch-holiday arithmetic.
+	 * @param WorkingDaysInterface $workingDays Weekend and Dutch-holiday arithmetic.
 	 */
 	public function __construct(
-		private readonly WorkingDayCalculator $workingDays,
+		private readonly WorkingDaysInterface $workingDays,
 	) {
 	}//end __construct()
 

@@ -20,7 +20,7 @@
  * THAN HIDDEN. The BREACH is the engine's: {@see StatusDwellTimer} arms it in
  * the engine's own `businessDays` unit over the calendar the organisation
  * administers, and that is the authority. The COUNT held on the case is
- * dossiq's {@see \OCA\Dossiq\Service\WorkingDayCalculator}, because the engine
+ * dossiq's {@see WorkingDaysInterface}, because the engine
  * exposes projection (`SlaCalculator::add`) and no count between two dates. On
  * an organisation whose calendar differs from the Dutch national one the two
  * can disagree by a day. Closing that needs a count operation in openregister
@@ -49,7 +49,7 @@ namespace OCA\Dossiq\Service\Status;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseDateNormaliser;
-use OCA\Dossiq\Service\WorkingDayCalculator;
+use OCA\Dossiq\Kernel\Contracts\WorkingDaysInterface;
 
 /**
  * Writes and reads the dwell numbers the case carries.
@@ -61,11 +61,11 @@ class StatusDwellService {
 	/**
 	 * Constructor.
 	 *
-	 * @param WorkingDayCalculator $calendar The working-day arithmetic.
+	 * @param WorkingDaysInterface $calendar The working-day arithmetic.
 	 * @param CaseDateNormaliser   $dates    The one date read path.
 	 */
 	public function __construct(
-		private readonly WorkingDayCalculator $calendar,
+		private readonly WorkingDaysInterface $calendar,
 		private readonly CaseDateNormaliser $dates,
 	) {
 	}//end __construct()
