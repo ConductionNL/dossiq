@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\BerichtenboxAdapter\BerichtenboxAdapterInterface;
+use OCA\Dossiq\Service\BerichtenboxAdapter\DigitalPostLetter;
 use OCA\Dossiq\Service\BerichtenboxAdapter\IntegriqAdapter;
 use OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter;
 use OCA\Dossiq\Service\IntegrationStatusService;
@@ -61,21 +62,11 @@ class RealBerichtenboxAdapter implements BerichtenboxAdapterInterface {
 	/**
 	 * Pretend to send.
 	 *
-	 * @param string $bsn Citizen BSN.
-	 * @param string $subject Message subject.
-	 * @param string $body Plain text body.
-	 * @param string $typeCode Bericht type code.
-	 * @param array<string, mixed> $options Optional attachment, category and case reference.
+	 * @param DigitalPostLetter $letter The letter.
 	 *
 	 * @return array<string, string> The send result.
 	 */
-	public function sendMessage(
-		string $bsn,
-		string $subject,
-		string $body,
-		string $typeCode,
-		array $options = [],
-	): array {
+	public function sendMessage(DigitalPostLetter $letter): array {
 		return ['messageId' => 'real-1', 'status' => 'sent'];
 	}//end sendMessage()
 }//end class

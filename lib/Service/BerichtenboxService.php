@@ -32,6 +32,7 @@ use DateTime;
 use OCA\Dossiq\Kernel\Contracts\BerichtenboxServiceInterface;
 use OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal;
 use OCA\Dossiq\Service\BerichtenboxAdapter\BerichtenboxAdapterInterface;
+use OCA\Dossiq\Service\BerichtenboxAdapter\DigitalPostLetter;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
 use OCA\Dossiq\Service\Support\ResolvesLoggedObjectService;
@@ -165,15 +166,17 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		// decides, not the channel; hydra decision 4). dossiq does not ask a
 		// second time here: integriq's digital post listener is the one check.
 		return $this->adapter->sendMessage(
-			$letter['bsn'],
-			$letter['subject'],
-			$letter['body'],
-			$letter['typeCode'],
-			[
-				'attachment' => $this->attachmentContentOf(letter: $letter),
-				'category' => $letter['category'],
-				'caseRef' => $letter['caseId'],
-			]
+			DigitalPostLetter::fromParts(
+				[
+					'bsn' => $letter['bsn'],
+					'subject' => $letter['subject'],
+					'body' => $letter['body'],
+					'typeCode' => $letter['typeCode'],
+					'attachment' => $this->attachmentContentOf(letter: $letter),
+					'category' => $letter['category'],
+					'caseRef' => $letter['caseId'],
+				]
+			)
 		);
 	}//end sendThroughAdapter()
 

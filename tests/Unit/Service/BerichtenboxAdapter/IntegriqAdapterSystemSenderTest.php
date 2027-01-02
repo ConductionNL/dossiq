@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\BerichtenboxAdapter;
 
 use OCA\Dossiq\Service\BerichtenboxAdapter\IntegriqAdapter;
+use OCA\Dossiq\Service\BerichtenboxAdapter\DigitalPostLetter;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -77,7 +78,7 @@ class IntegriqAdapterSystemSenderTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		$result = $adapter->sendMessage('999993653', 'Ontvangstbevestiging', 'Wij hebben uw aanvraag ontvangen.', 'ONTVANGST');
+		$result = $adapter->sendMessage(DigitalPostLetter::fromParts(['bsn' => '999993653', 'subject' => 'Ontvangstbevestiging', 'body' => 'Wij hebben uw aanvraag ontvangen.', 'typeCode' => 'ONTVANGST']));
 
 		$this->assertSame('dp-900', $result['messageId']);
 		$this->assertSame('sent', $result['status']);
