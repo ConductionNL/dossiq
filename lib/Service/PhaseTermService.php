@@ -377,6 +377,25 @@ class PhaseTermService implements PhaseTermServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function spentPerPhase(string $caseId, array $finished): array {
+		$byPhase = $this->daysByPhaseId(caseId: $caseId);
+
+		$spent = [];
+		foreach ($finished as $phase) {
+			$phaseId = (string)($phase['id'] ?? '');
+			$spent[] = (int)($byPhase[$phaseId] ?? 0);
+		}//end foreach
+
+		return $spent;
+	}//end spentPerPhase()
+
+	/**
+	 * The days each visited phase of a case took, keyed by the phase's status type id.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array<string, int> Days per phase id; a phase without both dates is left out.
+	 */
+	private function daysByPhaseId(string $caseId): array {
 		$byPhase = [];
 		foreach ($this->termService->instancesForCase(caseId: $caseId) as $row) {
 			if ((new TermKind())->ofInstance($row) !== TermKind::PHASE) {
@@ -393,14 +412,8 @@ class PhaseTermService implements PhaseTermServiceInterface {
 			$byPhase[$phaseId] = $this->daysBetween(start: $start, stop: $stop);
 		}//end foreach
 
-		$spent = [];
-		foreach ($finished as $phase) {
-			$phaseId = (string)($phase['id'] ?? '');
-			$spent[] = (int)($byPhase[$phaseId] ?? 0);
-		}//end foreach
-
-		return $spent;
-	}//end spentPerPhase()
+		return $byPhase;
+	}//end daysByPhaseId()
 
 	/**
 	 * Whole days between two readable dates.
