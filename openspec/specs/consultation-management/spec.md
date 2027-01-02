@@ -400,6 +400,7 @@ The system SHALL support configurable consultation types per case type, defining
 Departments and external advisory bodies that can receive consultations MUST be stored in a searchable registry.
 
 #### Scenario: Configure advisory body
+@e2e exclude covered in part by tests/Unit/Settings/AdvisoryBodySchemaDeclaredTest.php::testAnAdvisoryBodyIsConfiguredWithItsNameTypeGroupEmailAndSpecializations and ::testAnAdvisoryBodyIsStoredInTheRegisterAndNotIndexed (phpunit): the advisory body schema asks for a name and a type (internal or external) and carries the default group, the email and the specializations as tags, and it is a register schema, not a table. Spec drift: only name and type are required, the rest is optional. The Adviesinstanties settings form and the save through OpenRegister are not driven here
 - **GIVEN** an admin accesses Settings > Adviesinstanties
 - **WHEN** they add a new advisory body
 - **THEN** they MUST provide: name, type (internal department / external organization), default contact group (Nextcloud group), email address, and specializations (tags)

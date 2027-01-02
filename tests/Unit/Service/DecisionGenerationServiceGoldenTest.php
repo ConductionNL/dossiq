@@ -1,7 +1,7 @@
 <?php
 
 /**
- * BeschikkingGenerationService golden test
+ * DecisionGenerationService golden test
  *
  * Pins what generating a decision document reads, asks the document app
  * for, saves as an attachment, logs and answers, across the missing
@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\BeschikkingGenerationService;
+use OCA\Dossiq\Service\DecisionGenerationService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -40,12 +40,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * Golden test for BeschikkingGenerationService::generateBeschikking().
+ * Golden test for DecisionGenerationService::generateDecision().
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\BeschikkingGenerationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionGenerationService::class)]
 #[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
-class BeschikkingGenerationServiceGoldenTest extends TestCase {
+class DecisionGenerationServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
 	/**
@@ -99,10 +99,10 @@ class BeschikkingGenerationServiceGoldenTest extends TestCase {
 			/**
 			 * Constructor.
 			 *
-			 * @param BeschikkingGenerationServiceGoldenTest $test  Keeps the calls.
+			 * @param DecisionGenerationServiceGoldenTest $test  Keeps the calls.
 			 * @param array<int, mixed>                      $saves The answer per save, or 'throw'.
 			 */
-			public function __construct(private BeschikkingGenerationServiceGoldenTest $test, private array $saves) {
+			public function __construct(private DecisionGenerationServiceGoldenTest $test, private array $saves) {
 			}
 
 			/**
@@ -134,10 +134,10 @@ class BeschikkingGenerationServiceGoldenTest extends TestCase {
 				/**
 				 * Constructor.
 				 *
-				 * @param BeschikkingGenerationServiceGoldenTest $test  Keeps the calls.
+				 * @param DecisionGenerationServiceGoldenTest $test  Keeps the calls.
 				 * @param array<string, mixed>                   $world The world.
 				 */
-				public function __construct(private BeschikkingGenerationServiceGoldenTest $test, private array $world) {
+				public function __construct(private DecisionGenerationServiceGoldenTest $test, private array $world) {
 				}
 
 				/**
@@ -166,12 +166,12 @@ class BeschikkingGenerationServiceGoldenTest extends TestCase {
 			/**
 			 * Constructor.
 			 *
-			 * @param BeschikkingGenerationServiceGoldenTest $test      Keeps the calls.
+			 * @param DecisionGenerationServiceGoldenTest $test      Keeps the calls.
 			 * @param object|null                            $documents The document service, or null.
 			 * @param object                                 $objects   The object service.
 			 * @param array<string, mixed>                   $world     The world.
 			 */
-			public function __construct(private BeschikkingGenerationServiceGoldenTest $test, private ?object $documents, private object $objects, private array $world) {
+			public function __construct(private DecisionGenerationServiceGoldenTest $test, private ?object $documents, private object $objects, private array $world) {
 			}
 
 			/**
@@ -229,8 +229,8 @@ class BeschikkingGenerationServiceGoldenTest extends TestCase {
 
 		$session->method('getUser')->willReturn($user);
 
-		$service = new BeschikkingGenerationService(appConfig: $appConfig, container: $container, userSession: $session, logger: $logger);
-		$answer = $service->generateBeschikking(
+		$service = new DecisionGenerationService(appConfig: $appConfig, container: $container, userSession: $session, logger: $logger);
+		$answer = $service->generateDecision(
 			caseId: 'case-1',
 			outcome: ($world['outcome'] ?? 'granted'),
 			motivation: ($world['motivation'] ?? 'Past in het plan'),
@@ -245,7 +245,7 @@ class BeschikkingGenerationServiceGoldenTest extends TestCase {
 	}//end observe()
 
 	/**
-	 * Every path through generateBeschikking().
+	 * Every path through generateDecision().
 	 *
 	 * @return void
 	 */

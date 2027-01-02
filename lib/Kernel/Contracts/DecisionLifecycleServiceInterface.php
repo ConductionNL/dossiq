@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of BeschikkingService
+ * Contract of DecisionLifecycleService
  *
- * The public surface of BeschikkingService that other components call, so they depend
+ * The public surface of DecisionLifecycleService that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -26,7 +26,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use RuntimeException;
 
 /**
- * Contract of BeschikkingService.
+ * Contract of DecisionLifecycleService.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -36,7 +36,7 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface BeschikkingServiceInterface {
+interface DecisionLifecycleServiceInterface {
 
 	/**
 	 * Grant mandaat-approval and transition to akkoord-mandaat. [T07]
@@ -66,7 +66,7 @@ interface BeschikkingServiceInterface {
 	 * @throws RefusedException 503 when no number can be reserved for it.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function compose(string $caseId, ?string $templateId = null, array $overrides = []): array;
 
@@ -112,7 +112,7 @@ interface BeschikkingServiceInterface {
 	 *                          still a draft or has already been replaced.
 	 * @throws \RuntimeException 'not_found' when the original does not exist.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/specs/numbered-document-series/spec.md
 	 */
 	public function issueSuccessor(string $originalId, string $kind, array $overrides = [], ?string $templateId = null): array;

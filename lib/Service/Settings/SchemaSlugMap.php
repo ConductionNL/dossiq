@@ -138,7 +138,7 @@ class SchemaSlugMap {
 		'bacAdviceRequest' => 'bac_advice_request_schema',
 		'appeal' => 'appeal_schema',
 		'objectionDecision' => 'objection_decision_schema',
-		// Beschikking lifecycle (beschikking-generatie spec) — Awb besluit.
+		// Beschikking lifecycle (decision-generation spec) — Awb besluit.
 		// These four were imported by `register.d/30-beschikking.json` but never
 		// mapped, so the reconciler never wrote their keys and every service that
 		// resolved one threw `..._not_configured` on the first call.

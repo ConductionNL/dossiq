@@ -252,7 +252,7 @@ class DsoController extends Controller {
 	 * Generate a beschikking document for a DSO case.
 	 *
 	 * Reads outcome and motivation from the request body. Authorizes the
-	 * mutation before delegating to BeschikkingGenerationService.
+	 * mutation before delegating to DecisionGenerationService.
 	 *
 	 * @param string $caseId The UUID of the case
 	 *

@@ -41,7 +41,7 @@ namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionLifecycleServiceInterface;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
@@ -68,7 +68,7 @@ use RuntimeException;
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
-class BeschikkingService implements BeschikkingServiceInterface {
+class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 
 	/**
 	 * The document series beschikkingen are numbered in (decision 167).
@@ -143,7 +143,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @throws RefusedException 503 when no number can be reserved for it.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function compose(string $caseId, ?string $templateId = null, array $overrides = []): array {
 		if ($caseId === '') {
@@ -177,7 +177,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 *
 	 * @throws RefusedException 422 when the renderer does not know the template.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function versionOf(string $templateId, string $effectiveDate): array {
 		try {
@@ -211,7 +211,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @throws RefusedException 503 when no number can be reserved for it.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function newDecision(string $caseId, array $version, array $overrides): array {
 		$composition = $this->templateAdapter->render(
@@ -264,7 +264,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @return array<string, mixed> The beschikking to save.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function withOverrideFields(array $decision, array $overrides): array {
 		// Only when there is something in them. Both are `type: object`, and
@@ -324,7 +324,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function akkoord(string $decisionId, string $approvedBy): array {
-		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
+		$decision = $this->repository->requireDecision(decisionId: $decisionId);
 		$current = (string)($decision['currentStatus'] ?? '');
 
 		$this->stateMachine->requireMove(decisionId: $decisionId, nextStatus: 'approved-mandate');
@@ -407,7 +407,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T11
 	 */
 	public function updateFields(string $decisionId, array $updates): array {
-		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
+		$decision = $this->repository->requireDecision(decisionId: $decisionId);
 
 		// The freeze is the register's (x-openregister-lifecycle readOnly from
 		// `signed`, `supersededBy` immutable); the save answers 'immutable'.
@@ -468,7 +468,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 *                          still a draft or has already been replaced.
 	 * @throws \RuntimeException 'not_found' when the original does not exist.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/specs/numbered-document-series/spec.md
 	 */
 	public function issueSuccessor(string $originalId, string $kind, array $overrides = [], ?string $templateId = null): array {
@@ -488,13 +488,13 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 *                          still a draft or has already been replaced.
 	 * @throws \RuntimeException 'not_found' when the original does not exist.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function issue(SuccessorRequest $request): array {
 		$request->assertKnownKind();
 
-		$original = $this->repository->requireBeschikking(decisionId: $request->originalId);
+		$original = $this->repository->requireDecision(decisionId: $request->originalId);
 		$this->refuseASuccessorOfADraft(original: $original);
 		$this->refuseASecondSuccessor(original: $original);
 

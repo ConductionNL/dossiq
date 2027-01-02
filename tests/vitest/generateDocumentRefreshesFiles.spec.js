@@ -7,7 +7,7 @@
  * Files tab already open reads its folder again instead of showing the drop
  * zone until a reload.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 import axios from '@nextcloud/axios'

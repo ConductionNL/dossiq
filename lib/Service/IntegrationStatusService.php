@@ -224,7 +224,7 @@ class IntegrationStatusService implements IntegrationStatusServiceInterface {
 	 *
 	 * @return array{status: string, message: string}|null The status and its words, or null without the readers.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function templatesStatus(): ?array {
 		if ($this->templateChoice === null || $this->appConfig === null) {
@@ -255,7 +255,7 @@ class IntegrationStatusService implements IntegrationStatusServiceInterface {
 	 *
 	 * @return bool True when the report was sent.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function recordTemplates(): bool {
 		$status = $this->templatesStatus();
