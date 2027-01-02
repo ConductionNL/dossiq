@@ -28,7 +28,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTransferServiceInterface;
 use OCA\Dossiq\Service\BerichtenboxService;
 use OCA\Dossiq\Service\CaseReassignmentService;
 use OCA\Dossiq\Service\CaseTransferService;
-use OCA\Dossiq\Service\Transfer\InternalHandover;
+use OCA\Dossiq\Service\Transfer\HandoverAct;
 use PHPUnit\Framework\TestCase;
 use ReflectionParameter;
 
@@ -50,7 +50,7 @@ class DeclaredFlagsArePassedTest extends TestCase {
 		return [
 			'handToTeam doorzending, contract' => [CaseTransferServiceInterface::class, 'handToTeam', 'doorzending'],
 			'handToTeam doorzending, service' => [CaseTransferService::class, 'handToTeam', 'doorzending'],
-			'initiate doorzending, handover' => [InternalHandover::class, 'initiate', 'doorzending'],
+			'initiate doorzending, handover' => [HandoverAct::class, '__construct', 'doorzending'],
 			'releaseCaseload commit, contract' => [CaseReassignmentServiceInterface::class, 'releaseCaseload', 'commit'],
 			'releaseCaseload commit, service' => [CaseReassignmentService::class, 'releaseCaseload', 'commit'],
 			'releaseCaseload filter, service' => [CaseReassignmentService::class, 'releaseCaseload', 'filter'],

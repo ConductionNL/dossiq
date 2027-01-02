@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\Custody\CaseCustodyChain;
 use OCA\Dossiq\Service\Custody\CaseTransferConsentGate;
 use OCA\Dossiq\Service\TenantAuditTrailService;
 use OCA\Dossiq\Service\Transfer\FederatedIdempotency;
+use OCA\Dossiq\Service\Transfer\HandoverAct;
 use OCA\Dossiq\Service\Transfer\InternalHandover;
 use OCA\Dossiq\Service\Transfer\TransferRegisterGateway;
 use OCA\Dossiq\Service\Transfer\TransferShareBroker;
@@ -139,6 +140,12 @@ trait MakesRecordedCaseTransfers {
 						if ($value instanceof \OCA\Dossiq\Service\Custody\CustodyMove) {
 							// A move is shown as its six fields, the way the golden records have always read.
 							$shown = array_merge($shown, array_diff_key(get_object_vars($value), ['pastWriteRules' => true]));
+							continue;
+						}
+
+						if ($value instanceof HandoverAct) {
+							// A handover act is shown as its four fields, the way the golden records have always read.
+							$shown = array_merge($shown, get_object_vars($value));
 							continue;
 						}
 
