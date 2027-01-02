@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Service\TenantService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 #[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\TenantMandateGate::class)]
 class MandateValidationMiddlewareTest extends TestCase {
 	use MakesActiveOrganisationContext;
 	use MakesTenantAnchors;
