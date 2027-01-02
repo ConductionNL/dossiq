@@ -326,11 +326,11 @@ describe('the simple profile', () => {
 			action: { ...manifestNewCase, id: 'nav-new-case' },
 		})
 		expect(built.nav.card).toBeUndefined()
-		expect(built.pages.some((page) => page.id === 'EndOfDay')).toBe(true)
+		expect(built.pages.some((page) => page.id === 'EndOfDay')).toBe(false)
 		const myWorkHome = built.pages.find((page) => page.id === 'MyWorkHome')
 		expect(
 			myWorkHome.config.viewLinks.some((link) => link.route === 'EndOfDay'),
-		).toBe(true)
+		).toBe(false)
 
 		// The counts use the filters of the pages they open, so the number
 		// beside an entry is the number of rows behind it.
@@ -452,15 +452,17 @@ describe('the simple profile', () => {
 		const lost = flat(build(fullFile).menu)
 			.filter((entry) => !shown.has(entry.id))
 			.filter((entry) => !linked.has(entry.route))
+			// A link into another app (Humaniq's close-day page) opens no page of this one.
+			.filter((entry) => !entry.href)
 			.map((entry) => entry.id)
 		expect(lost).toEqual([])
 
-		// The control: the three entries this profile takes out are really out,
+		// The control: the entries this profile takes out are really out,
 		// so the check above is passing on the links and not on the menu.
 		for (const id of ['PersonalQueueMenu', 'EndOfDayMenu']) {
 			expect(shown.has(id), id).toBe(false)
 		}
-		expect([...linked].sort()).toEqual(['Cases', 'EndOfDay', 'PersonalQueue'])
+		expect([...linked].sort()).toEqual(['Cases', 'PersonalQueue'])
 	})
 
 	it('adds the links to My work and the dashboard without changing the manifest or the full profile', () => {
@@ -469,7 +471,7 @@ describe('the simple profile', () => {
 				.find((page) => page.id === pageId)
 				.config.headerActions.map((action) => action.id)
 
-		// DqMyWork: the three links are pills on the switch row, not
+		// DqMyWork: the links are pills on the switch row, not
 		// buttons in the header.
 		expect(actionIds(built, 'MyWorkHome')).toEqual(['new-case'])
 		expect(
@@ -479,13 +481,9 @@ describe('the simple profile', () => {
 		).toEqual([
 			'PersonalQueue',
 			{ name: 'Cases', query: { savedView: 'default:my-work' } },
-			'EndOfDay',
 		])
-		// DqDashboard: Close out your day leads, the primary New case ends the row.
-		expect(actionIds(built, 'Dashboard')).toEqual([
-			'open-end-of-day',
-			'new-case',
-		])
+		// DqDashboard: the primary New case is the only header action; Close the day is Humaniq's.
+		expect(actionIds(built, 'Dashboard')).toEqual(['new-case'])
 		expect(actionIds(build(fullFile), 'MyWorkHome')).toEqual(['new-case'])
 		expect(actionIds(build(fullFile), 'Dashboard')).toEqual(['new-case'])
 
@@ -532,10 +530,10 @@ describe('the simple profile', () => {
 	// 78 -> 77: the in-app field inspection page retires; field inspectors work in Portaliq (#6071, field-inspection-only-in-portaliq).
 	// 77 -> 78: the department advice inbox (AdviceInbox, #5290).
 	// 78 -> 79: the processing register gets a sibling page, the processing log (ProcessingLog, #11254).
-	it('builds the same 79 pages as the full profile, so every route stays', () => {
+	it('builds the same 78 pages as the full profile, so every route stays', () => {
 		const ids = (source) => source.pages.map((page) => page.id)
 		expect(ids(built)).toEqual(ids(build(fullFile)))
-		expect(built.pages).toHaveLength(79)
+		expect(built.pages).toHaveLength(78)
 	})
 })
 
