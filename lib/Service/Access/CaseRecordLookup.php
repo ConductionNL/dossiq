@@ -105,7 +105,10 @@ class CaseRecordLookup {
 		$caseId = $query['value'];
 		$rows = [];
 		for ($page = 0; $page < self::MAX_PAGES; $page++) {
-			$read = $this->page(schema: $schema, field: $query['field'], value: $caseId, offset: ($page * self::PAGE), limit: self::PAGE);
+			$read = $this->page(
+				schema: $schema,
+				match: new FieldMatchPage(field: $query['field'], value: $caseId, offset: ($page * self::PAGE), limit: self::PAGE)
+			);
 			$rows = array_merge($rows, $read['rows']);
 			if ($read['read'] < self::PAGE) {
 				return $rows;
@@ -120,11 +123,8 @@ class CaseRecordLookup {
 	/**
 	 * One page of the rows of a schema whose field holds the value, read regardless of the caller.
 	 *
-	 * @param string $schema The schema slug; '' answers none.
-	 * @param string $field  The field.
-	 * @param string $value  The value.
-	 * @param int    $offset How many rows to skip.
-	 * @param int    $limit  The page size.
+	 * @param string         $schema The schema slug; '' answers none.
+	 * @param FieldMatchPage $match  The field, the value, how many rows to skip and the page size.
 	 *
 	 * @return array{rows: list<array<string, mixed>>, read: int} The rows that name the value exactly, and how
 	 *                                                            many rows the store answered: fewer than the
@@ -132,8 +132,10 @@ class CaseRecordLookup {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
 	 */
-	public function page(string $schema, string $field, string $value, int $offset, int $limit): array {
-		$rows = $this->unscopedPage(schema: $schema, filters: [$field => $value, '_limit' => $limit, '_offset' => $offset]);
+	public function page(string $schema, FieldMatchPage $match): array {
+		$field = $match->field;
+		$value = $match->value;
+		$rows = $this->unscopedPage(schema: $schema, filters: [$field => $value, '_limit' => $match->limit, '_offset' => $match->offset]);
 
 		return [
 			'rows' => array_values(

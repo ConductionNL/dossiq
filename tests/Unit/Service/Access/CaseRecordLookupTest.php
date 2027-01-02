@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\CaseRecordLookup;
+use OCA\Dossiq\Service\Access\FieldMatchPage;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
@@ -73,14 +74,14 @@ class CaseRecordLookupTest extends TestCase {
 			$this->register->seed('case', 'p-' . $n, ['caseType' => 'ct-9']);
 		}
 
-		$first = $this->lookup->page(schema: 'case', field: 'caseType', value: 'ct-9', offset: 0, limit: 3);
-		$last = $this->lookup->page(schema: 'case', field: 'caseType', value: 'ct-9', offset: 3, limit: 3);
+		$first = $this->lookup->page(schema: 'case', match: new FieldMatchPage(field: 'caseType', value: 'ct-9', offset: 0, limit: 3));
+		$last = $this->lookup->page(schema: 'case', match: new FieldMatchPage(field: 'caseType', value: 'ct-9', offset: 3, limit: 3));
 
 		self::assertSame(['p-0', 'p-1', 'p-2'], array_column($first['rows'], 'id'));
 		self::assertSame(3, $first['read']);
 		self::assertSame(['p-3', 'p-4'], array_column($last['rows'], 'id'));
 		self::assertSame(2, $last['read'], 'fewer than the limit: the last page');
-		self::assertSame(['rows' => [], 'read' => 0], $this->lookup->page(schema: '', field: 'caseType', value: 'ct-9', offset: 0, limit: 3));
+		self::assertSame(['rows' => [], 'read' => 0], $this->lookup->page(schema: '', match: new FieldMatchPage(field: 'caseType', value: 'ct-9', offset: 0, limit: 3)));
 	}//end testOnePageSaysHowManyRowsTheStoreAnswered()
 
 	public function testAValueWithMoreRowsThanItReadsIsRefusedNotReadInPart(): void {
