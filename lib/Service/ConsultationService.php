@@ -315,7 +315,8 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		// A task-only consultation has no row, so a close whose processed mark the engine refused stores nothing:
 		// refuse it, rather than answer `closed` and leave the advice unprocessed on the next read.
-		if ($newStatus === 'closed' && $this->records->taskStore !== null && $this->records->keepsRow(consultationId: (string)$consultationId) === false && $followed !== true) {
+		$rowless = $this->records->keepsRow(consultationId: (string)$consultationId) === false;
+		if ($newStatus === 'closed' && $this->records->taskStore !== null && $rowless === true && $followed !== true) {
 			throw new RuntimeException('The consultation could not be closed: its task did not record that the advice was processed');
 		}
 

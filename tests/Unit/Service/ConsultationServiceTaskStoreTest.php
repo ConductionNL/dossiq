@@ -371,7 +371,11 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 		$this->expectException(exception: \RuntimeException::class);
 		$this->expectExceptionMessage(message: 'did not record that the advice was processed');
 
-		$this->service()->updateStatus(consultationId: 'con-1', newStatus: 'closed');
+		try {
+			$this->service()->updateStatus(consultationId: 'con-1', newStatus: 'closed');
+		} finally {
+			$this->assertSame(expected: 0, actual: $this->rows->writes);
+		}
 	}//end testClosingATaskOnlyConsultationTheTaskRefusesIsRefused()
 
 	/**
