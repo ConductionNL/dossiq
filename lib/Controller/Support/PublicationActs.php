@@ -29,6 +29,7 @@ use Closure;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\HandlerActsAsSystemInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosurePublicationServiceInterface;
+use OCA\Dossiq\Service\Cases\HandlerAct;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -130,10 +131,7 @@ class PublicationActs {
 			// The handler decides; dossiq writes the publication, which the
 			// handler holds no create on in OpenCatalogi.
 			$result = $this->handlerActs->run(
-				caseId: $caseId,
-				user: $user,
-				stepField: 'wooPublicationStatus',
-				stepIn: $act['stepIn'],
+				act: new HandlerAct(caseId: $caseId, user: $user, stepField: 'wooPublicationStatus', stepIn: $act['stepIn']),
 				operation: fn (): array => $act['operation']($decisionId),
 			);
 			return $this->publicationResponse(result: $result);
