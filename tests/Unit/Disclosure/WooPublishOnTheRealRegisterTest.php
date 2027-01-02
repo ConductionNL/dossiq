@@ -129,7 +129,7 @@ class WooPublishOnTheRealRegisterTest extends TestCase {
 		$this->schemas = $merged['components']['schemas'];
 
 		$this->config = ['register' => 'dossiq'];
-		foreach (SchemaSlugMap::SLUG_TO_CONFIG_KEY as $slug => $key) {
+		foreach (SchemaSlugMap::slugToConfigKey() as $slug => $key) {
 			if (isset($this->schemas[$slug]) === true) {
 				$this->config[$key] = $slug;
 			}

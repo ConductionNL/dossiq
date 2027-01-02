@@ -77,10 +77,7 @@ final class ChecklistRunFailure {
 		}
 
 		if ($exception instanceof RuntimeException) {
-			return new JSONResponse(
-				['message' => $exception->getMessage()],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		return $this->serverFault(caseId: $caseId, exception: $exception);
@@ -124,6 +121,31 @@ final class ChecklistRunFailure {
 
 	/**
 	 * OpenRegister's validation refusal: a 400 logged at info.
+	 *
+	 * A REJECTED PAYLOAD IS THE CALLER'S FAULT, NOT THE SERVER'S.
+	 *
+	 * OpenRegister validates every write against the schema and throws
+	 * its own ValidationException with a message that already names the
+	 * offending property -- `Property 'checklist' should match format
+	 * 'uuid' but 'e2e-checklist' does not`. Without this arm that
+	 * exception fell through to the `Throwable` arm below and came
+	 * back as a 500, so a caller sending a bad payload was told the
+	 * server had broken and every such submission read as an outage.
+	 * It stayed invisible because the e2e citation covering this
+	 * endpoint asserted `not.toBe(403)`, which a 500 satisfies.
+	 *
+	 * 400 rather than the 422 the RuntimeException arm returns, because
+	 * this is OpenRegister's verdict on OpenRegister's schema and
+	 * OpenRegister answers 400 for it on its own endpoints
+	 * (ValidateObject::handleValidationException); the two APIs should
+	 * not disagree about the same rejection. 422 stays for the checks
+	 * this app makes itself, such as a required photo that is missing.
+	 *
+	 * NARROW ON PURPOSE. Widening the arm below to return 4xx for every
+	 * Throwable would make the symptom go away by reporting real server
+	 * faults as the caller's fault, which is the worse failure: a
+	 * genuine fault must still be a 500 and must still be logged as an
+	 * error, and it is, immediately below.
 	 *
 	 * @param string    $caseId    The case.
 	 * @param Throwable $exception The validation refusal.

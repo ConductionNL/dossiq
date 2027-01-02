@@ -193,10 +193,12 @@ class PortalWooAnswer implements PortalWooAnswerInterface {
 		try {
 			$this->resolution->recordAnswer(
 				caseId: $caseId,
-				received: [],
-				complete: false,
-				userId: self::RECORDED_BY,
-				when: $run->moment
+				answer: [
+					'received' => [],
+					'complete' => false,
+					'userId' => self::RECORDED_BY,
+					'when' => $run->moment,
+				],
 			);
 			$this->requests->write(
 				request: ['applicantAnswer' => $run->text, 'applicantAnsweredAt' => $run->moment->format('c')],

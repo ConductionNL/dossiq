@@ -135,7 +135,7 @@ final class PackageExamples {
 		}
 
 		$encoder = new JsonEncodedStringProperties();
-		$slugs = array_keys(SchemaSlugMap::SLUG_TO_CONFIG_KEY, $schema, true);
+		$slugs = array_keys(SchemaSlugMap::slugToConfigKey(), $schema, true);
 		foreach ($rows as $index => $row) {
 			foreach ($slugs as $slug) {
 				$row = $encoder->reencode(object: (array)$row, schemaSlug: (string)$slug);

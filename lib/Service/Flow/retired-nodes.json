@@ -1,0 +1,65 @@
+{
+	"dossiq.action.scheduleReminder": {
+		"replacement": null,
+		"reason": "the reminder job it queued never existed, so the step never sent a reminder"
+	},
+	"dossiq.action.sendEmail": {
+		"replacement": "openregister.send-email",
+		"reason": "OpenRegister now sends mail and notifications, writes objects and evaluates decision tables itself",
+		"translation": "email-action"
+	},
+	"dossiq.sendEmail": {
+		"replacement": "openregister.send-email",
+		"reason": "OpenRegister now sends mail and notifications, writes objects and evaluates decision tables itself",
+		"translation": "email-transition"
+	},
+	"dossiq.action.notifyRole": {
+		"replacement": "openregister.send-notification",
+		"reason": "OpenRegister now sends mail and notifications, writes objects and evaluates decision tables itself",
+		"translation": "notify-role"
+	},
+	"dossiq.notify": {
+		"replacement": "openregister.send-notification",
+		"reason": "OpenRegister now sends mail and notifications, writes objects and evaluates decision tables itself",
+		"translation": "notify-transition"
+	},
+	"dossiq.setField": {
+		"replacement": "openregister.object-write",
+		"reason": "OpenRegister now sends mail and notifications, writes objects and evaluates decision tables itself",
+		"translation": "set-field"
+	},
+	"dossiq.evaluateDecision": {
+		"replacement": "openregister.decision-table",
+		"reason": "OpenRegister now sends mail and notifications, writes objects and evaluates decision tables itself",
+		"translation": "decision"
+	},
+	"dossiq.action.createDocument": {
+		"replacement": "filinq.generate-document",
+		"reason": "Filinq now generates documents for the fleet",
+		"translation": "document-create"
+	},
+	"dossiq.action.mergeTemplate": {
+		"replacement": "filinq.generate-document",
+		"reason": "Filinq now generates documents for the fleet",
+		"translation": "document-merge"
+	},
+	"dossiq.requestDecision": {
+		"replacement": "decidiq.request-decision",
+		"reason": "Decidiq now raises decisions from a flow itself, with the same configuration"
+	},
+	"dossiq.webhook": {
+		"replacement": "openconnector.source-call",
+		"reason": "Integriq now makes outbound calls, through a source for the URL's base",
+		"translation": "webhook-transition"
+	},
+	"dossiq.action.callWebhook": {
+		"replacement": "openconnector.source-call",
+		"reason": "Integriq now makes outbound calls, through a source for the URL's base",
+		"translation": "webhook-action"
+	},
+	"dossiq.askPerson": {
+		"replacement": "openregister.user-task",
+		"reason": "OpenRegister's user-task step now asks a person, with typed performers (change ask-person-onto-the-user-task-node)",
+		"translation": "ask-person"
+	}
+}

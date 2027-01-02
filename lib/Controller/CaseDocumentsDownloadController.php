@@ -204,21 +204,42 @@ class CaseDocumentsDownloadController extends Controller {
 	 * @return DataDownloadResponse|JSONResponse
 	 */
 	private function readableDownload(string $objectId): DataDownloadResponse|JSONResponse {
-		// Read as the caller before any content is read (OWASP A01:2021).
-		$doc = $this->reader->loadReadable(infoObjectId: $objectId);
+		$file = $this->readableFile(uuid: $objectId);
+		if ($file instanceof JSONResponse) {
+			return $file;
+		}
+
+		return new DataDownloadResponse($file['content'], $file['fileName'], $file['mime']);
+	}//end readableDownload()
+
+	/**
+	 * The document's bytes, name and MIME type for a caller cleared to read it, or the refusal.
+	 *
+	 * The document is read as the caller before any content is read (OWASP A01:2021), so a
+	 * caller without read access gets the reader's 404 and no bytes.
+	 *
+	 * @param string $uuid The informatieobject UUID.
+	 *
+	 * @return array{content: string, fileName: string, mime: string}|JSONResponse
+	 */
+	private function readableFile(string $uuid): array|JSONResponse {
+		$doc = $this->reader->loadReadable(infoObjectId: $uuid);
 		if ($doc instanceof JSONResponse) {
 			return $doc;
 		}
 
 		$fileName = (string)($doc['fileName'] ?? 'document');
-		$content = $this->reader->contentFor(uuid: $objectId, fileName: $fileName);
+		$content  = $this->reader->contentFor(uuid: $uuid, fileName: $fileName);
 		if ($content === null) {
 			return new JSONResponse(['error' => 'File not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$mime = (string)($doc['format'] ?? 'application/octet-stream');
-		return new DataDownloadResponse($content, $fileName, $mime);
-	}//end readableDownload()
+		return [
+			'content'  => $content,
+			'fileName' => $fileName,
+			'mime'     => (string)($doc['format'] ?? 'application/octet-stream'),
+		];
+	}//end readableFile()
 
 	/**
 	 * ZGW DRC-compatible download with HTTP Range support.
@@ -240,21 +261,15 @@ class CaseDocumentsDownloadController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$doc = $this->reader->loadReadable(infoObjectId: $uuid);
-		if ($doc instanceof JSONResponse) {
-			return $doc;
-		}
-
-		$fileName = (string)($doc['fileName'] ?? 'document');
-		$content = $this->reader->contentFor(uuid: $uuid, fileName: $fileName);
-		if ($content === null) {
-			return new JSONResponse(['error' => 'File not found'], Http::STATUS_NOT_FOUND);
+		$file = $this->readableFile(uuid: $uuid);
+		if ($file instanceof JSONResponse) {
+			return $file;
 		}
 
 		return new RangeStreamResponse(
-			content: $content,
-			fileName: $fileName,
-			contentType: (string)($doc['format'] ?? 'application/octet-stream'),
+			content: $file['content'],
+			fileName: $file['fileName'],
+			contentType: $file['mime'],
 			rangeHeader: (string)$this->request->getHeader('Range'),
 		);
 	}//end downloadZgwDocumenten()

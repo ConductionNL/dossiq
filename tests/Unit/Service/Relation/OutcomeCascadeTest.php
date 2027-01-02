@@ -31,6 +31,7 @@ use RuntimeException;
 use OCA\Dossiq\Service\Relation\OutcomeCascade;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
+use OCA\Dossiq\Service\Transitions\StatusMoveRequest;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -188,7 +189,7 @@ class OutcomeCascadeTest extends TestCase {
 	public function testATransitionRunsOnTheReferencedCase(): void {
 		$this->transitions->expects($this->once())
 			->method('execute')
-			->with(caseId: 'case-1', transitionId: 'reopen', comment: 'Cascade from fi-1')
+			->with(caseId: 'case-1', request: new StatusMoveRequest(target: 'reopen', comment: 'Cascade from fi-1'))
 			->willReturn([]);
 
 		$this->cascade->run(name: 'reopen', targetId: 'fi-1');

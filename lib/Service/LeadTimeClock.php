@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Service\Term\WorkingDayRoll;
+use OCA\Dossiq\Service\Term\CountingMode;
 
 /**
  * The clock CaseTermsService::bindLeadTime() binds.
@@ -54,7 +54,7 @@ final class LeadTimeClock {
 		public readonly int $days,
 		public readonly DateTimeImmutable $start,
 		public readonly array $extra = [],
-		public readonly string $mode = WorkingDayRoll::MODE_CALENDAR_DAYS,
+		public readonly string $mode = CountingMode::CALENDAR_DAYS,
 	) {
 	}//end __construct()
 }//end class

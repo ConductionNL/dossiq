@@ -293,7 +293,7 @@ class CaseMergeStore {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function schemaId(string $slug): string {
-		$configKey = (string)(SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug] ?? '');
+		$configKey = (string)(SchemaSlugMap::slugToConfigKey()[$slug] ?? '');
 		if ($configKey === '') {
 			return '';
 		}

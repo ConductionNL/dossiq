@@ -139,6 +139,6 @@ class RequestsAreFiledCasesTest extends TestCase {
 	 */
 	public function testTheRequestSchemaIsNoLongerMapped(): void {
 		$this->assertNotContains(needle: 'portaal_verzoek_schema', haystack: ConfigKeys::ALL);
-		$this->assertArrayNotHasKey(key: 'portaalVerzoek', array: SchemaSlugMap::SLUG_TO_CONFIG_KEY);
+		$this->assertArrayNotHasKey(key: 'portaalVerzoek', array: SchemaSlugMap::slugToConfigKey());
 	}//end testTheRequestSchemaIsNoLongerMapped()
 }//end class

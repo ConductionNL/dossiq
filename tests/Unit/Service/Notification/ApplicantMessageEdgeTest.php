@@ -155,7 +155,10 @@ final class ApplicantMessageEdgeTest extends TestCase {
 		$case = ['uuid' => ' case-u ', 'identifier' => 'Z-9'];
 		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects($this->once())->method('sendTermijnNotification')
-			->with('tpl', 'term-u', 'a@example.nl', ['case' => 'override', 'x' => 1], $case)
+			->with(self::callback(fn (array $job): bool => self::equalTo('tpl')->evaluate($job['type'], '', true)
+				&& self::equalTo('term-u')->evaluate($job['termijnInstanceId'], '', true)
+				&& self::equalTo('a@example.nl')->evaluate($job['recipientUserId'], '', true)
+				&& self::equalTo(['case' => 'override', 'x' => 1])->evaluate(($job['context'] ?? []), '', true)), $case)
 			->willReturn([]);
 		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->expects($this->once())->method('record')->with('case-u')->willReturn('entry-1');
@@ -175,7 +178,10 @@ final class ApplicantMessageEdgeTest extends TestCase {
 	public function testTheApplicantsAddressComesFirst(): void {
 		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects($this->once())->method('sendTermijnNotification')
-			->with('tpl', '', 'sanne@example.nl', $this->anything(), $this->anything())
+			->with(self::callback(fn (array $job): bool => self::equalTo('tpl')->evaluate($job['type'], '', true)
+				&& self::equalTo('')->evaluate($job['termijnInstanceId'], '', true)
+				&& self::equalTo('sanne@example.nl')->evaluate($job['recipientUserId'], '', true)
+				&& ($this->anything())->evaluate(($job['context'] ?? []), '', true)), $this->anything())
 			->willReturn([]);
 
 		$messages = $this->messages(

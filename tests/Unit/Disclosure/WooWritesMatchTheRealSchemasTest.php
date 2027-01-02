@@ -134,7 +134,7 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 		parent::setUp();
 		$this->real = new RealSchemaValidator();
 		$config = ['register' => 'dossiq'];
-		foreach (SchemaSlugMap::SLUG_TO_CONFIG_KEY as $slug => $key) {
+		foreach (SchemaSlugMap::slugToConfigKey() as $slug => $key) {
 			if (isset($this->real->schemas[$slug]) === true) {
 				$config[$key] = $slug;
 			}

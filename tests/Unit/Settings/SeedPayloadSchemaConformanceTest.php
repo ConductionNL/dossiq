@@ -244,7 +244,7 @@ class SeedPayloadSchemaConformanceTest extends TestCase {
 			foreach (self::COLLECTION_SCHEMA as $key => $slug) {
 				// The settings key the installer resolves; most spell their slug,
 				// some (deadlineDefinition is `termijn_definitie_schema`) do not.
-				$settingsKey = (SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug] ?? strtolower((string)preg_replace('/(?<!^)[A-Z]/', '_$0', $slug)) . '_schema');
+				$settingsKey = (SchemaSlugMap::slugToConfigKey()[$slug] ?? strtolower((string)preg_replace('/(?<!^)[A-Z]/', '_$0', $slug)) . '_schema');
 				if ($settingsKey === (string)($data['schema'] ?? '')) {
 					$collection = $key;
 				}

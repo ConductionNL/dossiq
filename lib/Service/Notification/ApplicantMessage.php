@@ -231,10 +231,12 @@ class ApplicantMessage {
 	private function deliver(ApplicantNotice $notice): bool {
 		try {
 			$this->notifications->sendTermijnNotification(
-				$notice->template,
-				$notice->termId,
-				$notice->recipient,
-				array_merge(['case' => (string)($notice->case['identifier'] ?? $notice->caseId)], $notice->context),
+				[
+					'type' => $notice->template,
+					'termijnInstanceId' => $notice->termId,
+					'recipientUserId' => $notice->recipient,
+					'context' => array_merge(['case' => (string)($notice->case['identifier'] ?? $notice->caseId)], $notice->context),
+				],
 				// The case row, so the sender also offers the portal inbox and
 				// digital post, and records the result on the case (REQ-WRN-002).
 				$notice->case,

@@ -156,15 +156,14 @@ def case_type_read(label: str, case_type: dict) -> dict:
     return item
 
 
-SLUG_MAP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "lib", "Service", "Settings", "SchemaSlugMap.php")
+SLUG_MAP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "lib", "Service", "Settings", "schema-slug-map.json")
 
 
 def mapped_slugs(path: str = SLUG_MAP) -> dict:
-    """The settings key -> schema slug pairs SchemaSlugMap::SLUG_TO_CONFIG_KEY spells out as literals."""
+    """The settings key -> schema slug pairs of SchemaSlugMap::slugToConfigKey(), read from its JSON file."""
     with open(path, encoding="utf-8") as handle:
-        source = handle.read()
-    table = source.split("SLUG_TO_CONFIG_KEY = [", 1)[1].split("];", 1)[0]
-    return {key: slug for slug, key in re.findall(r"'([A-Za-z0-9]+)'\s*=>\s*'([a-z0-9_]+)'", table)}
+        table = json.load(handle)["slugToConfigKey"]
+    return {key: slug for slug, key in table.items() if re.fullmatch(r"[A-Za-z0-9]+", slug)}
 
 
 def schema_slug(settings_key: str, mapped: dict | None = None) -> str:

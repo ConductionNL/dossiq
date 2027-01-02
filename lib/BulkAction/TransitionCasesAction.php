@@ -26,6 +26,7 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
+use OCA\Dossiq\Service\Transitions\StatusMoveRequest;
 use OCA\OpenRegister\BulkAction\StepBulkActionInterface;
 use OCA\OpenRegister\BulkAction\BulkActionResult;
 use OCA\OpenRegister\BulkAction\BulkStep;
@@ -211,7 +212,7 @@ class TransitionCasesAction implements StepBulkActionInterface {
 	 */
 	private function commitMove(string $caseId, string $transitionId, ?string $comment): BulkActionResult {
 		try {
-			$outcome = $this->engine->execute(caseId: $caseId, transitionId: $transitionId, comment: $comment);
+			$outcome = $this->engine->execute(caseId: $caseId, request: new StatusMoveRequest(target: $transitionId, comment: $comment));
 
 			// Carried, not counted. The move succeeded, so the case belongs
 			// under `applied`; what the count cannot say is that the phase's

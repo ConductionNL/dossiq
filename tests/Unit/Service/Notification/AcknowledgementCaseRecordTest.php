@@ -129,10 +129,7 @@ class AcknowledgementCaseRecordTest extends TestCase {
 		$store = new AcknowledgementRecordStore();
 		$writer = $this->createMock(CaseFieldWriter::class);
 		$writer->expects($this->once())->method('write')->with(
-			$store,
-			'dossiq',
-			'case',
-			['id' => 'c-1'],
+			$this->callback(static fn (array $target): bool => $target['objectService'] === $store && $target['register'] === 'dossiq' && $target['schema'] === 'case' && $target['case'] === ['id' => 'c-1']),
 			['acknowledgementDuty' => ['status' => 'met']],
 		);
 

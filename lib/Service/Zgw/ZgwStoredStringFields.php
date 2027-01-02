@@ -82,7 +82,7 @@ final class ZgwStoredStringFields {
 		}
 
 		$fields = [];
-		foreach (array_keys(SchemaSlugMap::SLUG_TO_CONFIG_KEY, $setting, true) as $slug) {
+		foreach (array_keys(SchemaSlugMap::slugToConfigKey(), $setting, true) as $slug) {
 			$fields = array_merge($fields, ($map[$slug] ?? []));
 		}
 

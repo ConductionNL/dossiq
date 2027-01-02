@@ -69,10 +69,12 @@ class CaseFieldWriterTest extends TestCase {
 		};
 
 		$this->writer->write(
-			objectService: $objectService,
-			register: 'dossiq',
-			schema: 'case',
-			case: ['id' => 'case-1', 'title' => 'stale snapshot title'],
+			target: [
+				'objectService' => $objectService,
+				'register'      => 'dossiq',
+				'schema'        => 'case',
+				'case'          => ['id' => 'case-1', 'title' => 'stale snapshot title'],
+			],
 			changes: ['status' => 'status-uuid-9']
 		);
 
@@ -117,10 +119,12 @@ class CaseFieldWriterTest extends TestCase {
 
 		// The snapshot predates besluitDocument; the stored case must keep it.
 		$this->writer->write(
-			objectService: $objectService,
-			register: 'dossiq',
-			schema: 'case',
-			case: ['id' => 'case-1', 'title' => 'Dakkapel Kerkstraat 14'],
+			target: [
+				'objectService' => $objectService,
+				'register'      => 'dossiq',
+				'schema'        => 'case',
+				'case'          => ['id' => 'case-1', 'title' => 'Dakkapel Kerkstraat 14'],
+			],
 			changes: ['status' => 'status-uuid-9']
 		);
 
@@ -147,10 +151,12 @@ class CaseFieldWriterTest extends TestCase {
 		};
 
 		$this->writer->write(
-			objectService: $objectService,
-			register: 'dossiq',
-			schema: 'case',
-			case: ['id' => 'case-1'],
+			target: [
+				'objectService' => $objectService,
+				'register'      => 'dossiq',
+				'schema'        => 'case',
+				'case'          => ['id' => 'case-1'],
+			],
 			changes: []
 		);
 
@@ -177,10 +183,12 @@ class CaseFieldWriterTest extends TestCase {
 		$this->expectExceptionMessage('case_snapshot_has_no_id');
 
 		$this->writer->write(
-			objectService: $objectService,
-			register: 'dossiq',
-			schema: 'case',
-			case: ['title' => 'no id here'],
+			target: [
+				'objectService' => $objectService,
+				'register'      => 'dossiq',
+				'schema'        => 'case',
+				'case'          => ['title' => 'no id here'],
+			],
 			changes: ['status' => 'x']
 		);
 	}//end testASnapshotWithoutAnIdIsRefused()
@@ -205,10 +213,12 @@ class CaseFieldWriterTest extends TestCase {
 		};
 
 		$this->writer->write(
-			objectService: $objectService,
-			register: 'dossiq',
-			schema: 'case',
-			case: ['@self' => ['id' => 'case-uuid-7'], 'title' => 'x'],
+			target: [
+				'objectService' => $objectService,
+				'register'      => 'dossiq',
+				'schema'        => 'case',
+				'case'          => ['@self' => ['id' => 'case-uuid-7'], 'title' => 'x'],
+			],
 			changes: ['status' => 'y']
 		);
 
@@ -232,10 +242,12 @@ class CaseFieldWriterTest extends TestCase {
 		$this->expectExceptionMessage('object_service_cannot_write_partially');
 
 		$this->writer->write(
-			objectService: $objectService,
-			register: 'dossiq',
-			schema: 'case',
-			case: ['id' => 'case-1'],
+			target: [
+				'objectService' => $objectService,
+				'register'      => 'dossiq',
+				'schema'        => 'case',
+				'case'          => ['id' => 'case-1'],
+			],
 			changes: ['status' => 'x']
 		);
 	}//end testAServiceWithNoUsableSeamIsRefused()
@@ -265,10 +277,12 @@ class CaseFieldWriterTest extends TestCase {
 		$this->expectExceptionMessage('object_not_found_for_partial_write');
 
 		$this->writer->write(
-			objectService: $objectService,
-			register: 'dossiq',
-			schema: 'case',
-			case: ['id' => 'case-1'],
+			target: [
+				'objectService' => $objectService,
+				'register'      => 'dossiq',
+				'schema'        => 'case',
+				'case'          => ['id' => 'case-1'],
+			],
 			changes: ['status' => 'x']
 		);
 	}//end testAnUnreadableStoredCaseIsRefusedOnTheFallback()

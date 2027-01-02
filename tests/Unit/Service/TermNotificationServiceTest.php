@@ -115,7 +115,7 @@ class TermNotificationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testOntvangstbevestigingRendersZaakAndDeadline(): void {
-		$payload = $this->service->sendTermijnNotification('ontvangstbevestiging', 'ti-1', 'burger-1@example.nl');
+		$payload = $this->service->sendTermijnNotification(['type' => 'ontvangstbevestiging', 'termijnInstanceId' => 'ti-1', 'recipientUserId' => 'burger-1@example.nl']);
 		self::assertSame('Ontvangstbevestiging zaak Z/2026/300', $payload['subject']);
 		self::assertStringContainsString('27 juli 2026', $payload['body']);
 		self::assertSame('burger-1@example.nl', $payload['recipient']);
@@ -127,10 +127,12 @@ class TermNotificationServiceTest extends TestCase {
 	 */
 	public function testExtensionRendersNewDeadline(): void {
 		$payload = $this->service->sendTermijnNotification(
-			'extension',
-			'ti-1',
-			'burger-1@example.nl',
-			['newEinddatum' => '2026-08-31']
+			[
+				'type' => 'extension',
+				'termijnInstanceId' => 'ti-1',
+				'recipientUserId' => 'burger-1@example.nl',
+				'context' => ['newEinddatum' => '2026-08-31'],
+			],
 		);
 		self::assertStringContainsString('31 augustus 2026', $payload['body']);
 	}
@@ -140,10 +142,12 @@ class TermNotificationServiceTest extends TestCase {
 	 */
 	public function testIngebrekestellingReceiptRendersGraceEnd(): void {
 		$payload = $this->service->sendTermijnNotification(
-			'ingebrekestelling-receipt',
-			'ti-1',
-			'burger-1@example.nl',
-			['graceEnd' => '2026-08-12']
+			[
+				'type' => 'ingebrekestelling-receipt',
+				'termijnInstanceId' => 'ti-1',
+				'recipientUserId' => 'burger-1@example.nl',
+				'context' => ['graceEnd' => '2026-08-12'],
+			],
 		);
 		self::assertStringContainsString('12 augustus 2026', $payload['body']);
 		self::assertStringContainsString('AWB 4:17', $payload['body']);
@@ -154,10 +158,12 @@ class TermNotificationServiceTest extends TestCase {
 	 */
 	public function testDwangsomPaymentRendersEuroAmount(): void {
 		$payload = $this->service->sendTermijnNotification(
-			'dwangsom-payment',
-			'ti-1',
-			'burger-1@example.nl',
-			['bedragCents' => 35700, 'betalingsreferentie' => 'ERP-XYZ-987']
+			[
+				'type' => 'dwangsom-payment',
+				'termijnInstanceId' => 'ti-1',
+				'recipientUserId' => 'burger-1@example.nl',
+				'context' => ['bedragCents' => 35700, 'betalingsreferentie' => 'ERP-XYZ-987'],
+			],
 		);
 		self::assertStringContainsString('EUR 357,00', $payload['body']);
 		self::assertStringContainsString('ERP-XYZ-987', $payload['body']);
@@ -168,7 +174,7 @@ class TermNotificationServiceTest extends TestCase {
 	 */
 	public function testUnknownTemplateThrows(): void {
 		$this->expectException(\InvalidArgumentException::class);
-		$this->service->sendTermijnNotification('nope', 'ti-1', 'burger-1@example.nl');
+		$this->service->sendTermijnNotification(['type' => 'nope', 'termijnInstanceId' => 'ti-1', 'recipientUserId' => 'burger-1@example.nl']);
 	}
 
 	/**
@@ -197,7 +203,7 @@ class TermNotificationServiceTest extends TestCase {
 		);
 
 		try {
-			$service->sendTermijnNotification('ontvangstbevestiging', 'ti-1', '', ['case' => 'case-1']);
+			$service->sendTermijnNotification(['type' => 'ontvangstbevestiging', 'termijnInstanceId' => 'ti-1', 'recipientUserId' => '', 'context' => ['case' => 'case-1']]);
 			self::fail('a notice with nowhere to go must not come back as a payload');
 		} catch (NoticeNotSentException $e) {
 			$delivery = $e->getDelivery();
@@ -225,10 +231,12 @@ class TermNotificationServiceTest extends TestCase {
 		$service = $this->serviceReadingCases(cases: [$uuid => ['id' => $uuid, 'identifier' => '2026-0018']]);
 
 		$payload = $service->sendTermijnNotification(
-			'hersteltermijn-request',
-			'ti-1',
-			'burger-1@example.nl',
-			['items' => ['Een bouwtekening'], 'pauseDeadline' => '2026-11-01', 'case' => $uuid]
+			[
+				'type' => 'hersteltermijn-request',
+				'termijnInstanceId' => 'ti-1',
+				'recipientUserId' => 'burger-1@example.nl',
+				'context' => ['items' => ['Een bouwtekening'], 'pauseDeadline' => '2026-11-01', 'case' => $uuid],
+			],
 		);
 
 		self::assertSame(expected: 'Wij hebben nog iets nodig voor zaak 2026-0018', actual: $payload['subject']);
@@ -246,7 +254,7 @@ class TermNotificationServiceTest extends TestCase {
 	public function testACaseNumberIsLeftAsWritten(): void {
 		$service = $this->serviceReadingCases(cases: []);
 
-		$payload = $service->sendTermijnNotification('ontvangstbevestiging', 'ti-1', 'burger-1@example.nl', ['case' => '2026-0117']);
+		$payload = $service->sendTermijnNotification(['type' => 'ontvangstbevestiging', 'termijnInstanceId' => 'ti-1', 'recipientUserId' => 'burger-1@example.nl', 'context' => ['case' => '2026-0117']]);
 
 		self::assertSame(expected: 'Ontvangstbevestiging zaak 2026-0117', actual: $payload['subject']);
 	}//end testACaseNumberIsLeftAsWritten()
@@ -262,7 +270,7 @@ class TermNotificationServiceTest extends TestCase {
 		$uuid = '0b3c5a3e-1111-4222-8333-944455556666';
 		$service = $this->serviceReadingCases(cases: []);
 
-		$payload = $service->sendTermijnNotification('hersteltermijn-reminder', 'ti-1', 'burger-1@example.nl', ['case' => $uuid]);
+		$payload = $service->sendTermijnNotification(['type' => 'hersteltermijn-reminder', 'termijnInstanceId' => 'ti-1', 'recipientUserId' => 'burger-1@example.nl', 'context' => ['case' => $uuid]]);
 
 		self::assertSame(expected: 'Herinnering over zaak ' . $uuid, actual: $payload['subject']);
 	}//end testAnUnreadableCaseKeepsTheReference()

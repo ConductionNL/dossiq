@@ -113,8 +113,7 @@ class PlannedTermTest extends TestCase {
 		);
 
 		$this->service->bindForCase(
-			caseId: 'c1',
-			caseTypeId: 'ct1',
+			case: ['caseId' => 'c1', 'caseTypeId' => 'ct1'],
 			start: new DateTimeImmutable('2026-09-01'),
 		);
 
@@ -134,10 +133,8 @@ class PlannedTermTest extends TestCase {
 		);
 
 		$this->service->bindForCase(
-			caseId: 'c1',
-			caseTypeId: 'ct1',
+			case: ['caseId' => 'c1', 'caseTypeId' => 'ct1', 'plannedStart' => '2026-09-15'],
 			start: new DateTimeImmutable('2026-09-01'),
-			plannedStart: '2026-09-15',
 		);
 
 		self::assertSame('2026-09-15', $this->written[0]['plannedStartDate']);
@@ -232,7 +229,7 @@ class PlannedTermTest extends TestCase {
 	public function testACaseTypeWithNoPlanBindsNothing(): void {
 		$this->declarations->method('forCaseType')->willReturn($this->declared([]));
 
-		$this->service->bindForCase(caseId: 'c1', caseTypeId: 'ct1', start: new DateTimeImmutable('2026-09-01'));
+		$this->service->bindForCase(case: ['caseId' => 'c1', 'caseTypeId' => 'ct1'], start: new DateTimeImmutable('2026-09-01'));
 
 		self::assertSame([], $this->written);
 	}//end testACaseTypeWithNoPlanBindsNothing()

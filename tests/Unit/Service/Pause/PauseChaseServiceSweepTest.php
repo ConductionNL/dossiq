@@ -299,7 +299,10 @@ class PauseChaseServiceSweepTest extends TestCase {
 		);
 		$this->notifications->expects($this->once())
 			->method('sendTermijnNotification')
-			->with(PauseChaseService::TEMPLATE, 't1', 'aanvrager@example.org', $this->anything())
+			->with(self::callback(fn (array $job): bool => self::equalTo(PauseChaseService::TEMPLATE)->evaluate($job['type'], '', true)
+				&& self::equalTo('t1')->evaluate($job['termijnInstanceId'], '', true)
+				&& self::equalTo('aanvrager@example.org')->evaluate($job['recipientUserId'], '', true)
+				&& ($this->anything())->evaluate(($job['context'] ?? []), '', true)))
 			->willReturn([]);
 
 		$done = $this->service()->sweep(now: new DateTimeImmutable('2026-09-07T10:00:00+02:00'));

@@ -85,12 +85,10 @@ class AanvullingsverzoekResolutionService implements SupplementRequestResolution
 	/**
 	 * Record what arrived, and close the request when the handler says so.
 	 *
-	 * @param string                 $caseId   The case UUID.
-	 * @param array<int, string>     $received The items that arrived, by their text.
-	 * @param boolean                $complete Whether the handler says the
-	 *                                         request is now answered in full.
-	 * @param string                 $userId   Who recorded it.
-	 * @param DateTimeImmutable|null $when     When it arrived.
+	 * @param string $caseId The case UUID.
+	 * @param array  $answer What was answered: `received` (array of the items that arrived, by their text),
+	 *                       `complete` (bool: whether the handler says the request is now answered in full),
+	 *                       `userId` (string: who recorded it) and optionally `when` (DateTimeImmutable: when it arrived).
 	 *
 	 * @return array<string, mixed> The request as it now stands.
 	 *
@@ -100,19 +98,16 @@ class AanvullingsverzoekResolutionService implements SupplementRequestResolution
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	#[Override]
-	public function recordAnswer(
-		string $caseId,
-		array $received,
-		bool $complete,
-		string $userId,
-		?DateTimeImmutable $when = null,
-	): array {
-		$moment = ($when ?? new DateTimeImmutable());
+	public function recordAnswer(string $caseId, array $answer): array {
+		$moment = ($answer['when'] ?? new DateTimeImmutable());
 		$run = new AanvullingAnswerRun(caseId: $caseId, request: $this->openRequestFor(caseId: $caseId));
 
-		$run = $this->answered(run: $run, answer: ['moment' => $moment, 'received' => $received, 'userId' => $userId]);
+		$run = $this->answered(
+			run: $run,
+			answer: ['moment' => $moment, 'received' => $answer['received'], 'userId' => $answer['userId']],
+		);
 
-		return $this->recordAs(run: $run, complete: $complete);
+		return $this->recordAs(run: $run, complete: $answer['complete']);
 	}//end recordAnswer()
 
 	/**

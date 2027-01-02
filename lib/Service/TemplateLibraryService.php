@@ -131,6 +131,10 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	private function templateMetadata(string $file): ?array {
+		if (is_file($file) === false || is_readable($file) === false) {
+			return null;
+		}
+
 		$content = file_get_contents($file);
 		if ($content === false) {
 			return null;

@@ -174,10 +174,7 @@ class CaseNoticeLogTest extends TestCase {
 		$store = $this->objectService(found: ['id' => 'case-1', 'outboundCommunications' => [['moment' => 'received']]]);
 		$writer = $this->createMock(CaseFieldWriter::class);
 		$writer->expects($this->once())->method('write')->with(
-			$store,
-			'dossiq',
-			'case',
-			['id' => 'case-1'],
+			$this->callback(static fn (array $target): bool => $target['objectService'] === $store && $target['register'] === 'dossiq' && $target['schema'] === 'case' && $target['case'] === ['id' => 'case-1']),
 			['outboundCommunications' => [['moment' => 'received'], ['moment' => 'extension']]]
 		);
 		$logger = $this->createMock(LoggerInterface::class);
@@ -201,10 +198,7 @@ class CaseNoticeLogTest extends TestCase {
 			$store = $this->objectService(found: $found, runsAsSystem: false);
 			$writer = $this->createMock(CaseFieldWriter::class);
 			$writer->expects($this->once())->method('write')->with(
-				$store,
-				'dossiq',
-				'case',
-				['id' => 'case-1'],
+				$this->callback(static fn (array $target): bool => $target['objectService'] === $store && $target['register'] === 'dossiq' && $target['schema'] === 'case' && $target['case'] === ['id' => 'case-1']),
 				['outboundCommunications' => [['moment' => 'extension']]]
 			);
 

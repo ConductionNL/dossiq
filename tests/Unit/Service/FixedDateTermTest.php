@@ -137,8 +137,8 @@ class FixedDateTermTest extends TestCase {
 			$this->declared(['fixedEndDate' => '2027-03-01'])
 		);
 
-		$this->service->bindForCase(caseId: 'c1', caseTypeId: 'ct1', start: new DateTimeImmutable('2027-01-10'));
-		$this->service->bindForCase(caseId: 'c2', caseTypeId: 'ct1', start: new DateTimeImmutable('2027-02-20'));
+		$this->service->bindForCase(case: ['caseId' => 'c1', 'caseTypeId' => 'ct1'], start: new DateTimeImmutable('2027-01-10'));
+		$this->service->bindForCase(case: ['caseId' => 'c2', 'caseTypeId' => 'ct1'], start: new DateTimeImmutable('2027-02-20'));
 
 		self::assertCount(2, $this->written);
 		self::assertSame('2027-03-01', $this->written[0]['endDateCurrent']);
@@ -156,15 +156,13 @@ class FixedDateTermTest extends TestCase {
 			$this->declared(['fixedEndDate' => '2027-03-01', 'plannedLeadTimeDays' => 10, 'internalTargetDays' => 5])
 		);
 
-		self::assertSame([], $this->service->bindForCase(caseId: '', caseTypeId: 'ct1'));
-		self::assertSame([], $this->service->bindForCase(caseId: 'c1', caseTypeId: ''));
+		self::assertSame([], $this->service->bindForCase(case: ['caseId' => '', 'caseTypeId' => 'ct1']));
+		self::assertSame([], $this->service->bindForCase(case: ['caseId' => 'c1', 'caseTypeId' => '']));
 		self::assertSame([], $this->written);
 
 		$bound = $this->service->bindForCase(
-			caseId: 'c1',
-			caseTypeId: 'ct1',
+			case: ['caseId' => 'c1', 'caseTypeId' => 'ct1', 'plannedStart' => '2027-01-12'],
 			start: new DateTimeImmutable('2027-01-11T09:00:00+00:00'),
-			plannedStart: '2027-01-12',
 		);
 
 		self::assertSame([TermKind::STATUTORY, TermKind::PLANNED, TermKind::INTERNAL], array_column($bound, 'kind'));
@@ -185,8 +183,7 @@ class FixedDateTermTest extends TestCase {
 		);
 
 		$bound = $this->service->bindForCase(
-			caseId: 'c1',
-			caseTypeId: 'ct1',
+			case: ['caseId' => 'c1', 'caseTypeId' => 'ct1'],
 			start: new DateTimeImmutable('2026-09-15'),
 		);
 
@@ -210,7 +207,7 @@ class FixedDateTermTest extends TestCase {
 			$this->declared(['fixedEndDate' => '2027-03-01'])
 		);
 
-		$this->service->bindForCase(caseId: 'c1', caseTypeId: 'ct1', start: new DateTimeImmutable('2026-09-01'));
+		$this->service->bindForCase(case: ['caseId' => 'c1', 'caseTypeId' => 'ct1'], start: new DateTimeImmutable('2026-09-01'));
 
 		self::assertSame([], $this->written, 'A second statutory instance would give the case two legal clocks.');
 		self::assertSame('2027-03-01', $this->patched['endDateCurrent']);
@@ -227,7 +224,7 @@ class FixedDateTermTest extends TestCase {
 			$this->declared(['leadTimeDays' => 56])
 		);
 
-		$this->service->bindForCase(caseId: 'c1', caseTypeId: 'ct1', start: new DateTimeImmutable('2026-09-01'));
+		$this->service->bindForCase(case: ['caseId' => 'c1', 'caseTypeId' => 'ct1'], start: new DateTimeImmutable('2026-09-01'));
 
 		self::assertSame([], $this->written);
 		self::assertSame([], $this->patched);

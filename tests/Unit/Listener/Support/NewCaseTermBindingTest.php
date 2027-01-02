@@ -86,7 +86,7 @@ final class NewCaseTermBindingTest extends TestCase {
 			->willReturn(['id' => 'inst-1']);
 		$caseTerms = $this->createMock(CaseTermsServiceInterface::class);
 		$caseTerms->expects($this->once())->method('bindForCase')
-			->with('case-1', 'ct-uuid', $day, '2026-12-01', ['id' => 'planned-1'])
+			->with(['caseId' => 'case-1', 'caseTypeId' => 'ct-uuid', 'plannedStart' => '2026-12-01', 'plannedDefinition' => ['id' => 'planned-1']], $day)
 			->willReturn([]);
 
 		$binding = new NewCaseTermBinding(
