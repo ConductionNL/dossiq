@@ -112,7 +112,7 @@ Dossiq holds no delivery code. When the handler sends a signed decision, the del
 
 - **GIVEN** a signed decision that no transport can deliver
 - **WHEN** the handler sends it
-- **THEN** the send SHALL be refused with `decision-no-address`
+- **THEN** the send SHALL be refused with `beschikking-no-address` (the code still emits this rule until the rename in dossiq#11347 to #11350)
 - **AND** the decision SHALL stay `signed`, with no objection term started
 
 ### Requirement: A decision follows a formal state machine (REQ-BES-005)
