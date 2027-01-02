@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
  * The ZGW route table, the default mappings and the mapping key inventory
  * describe the same resources and must agree.
  *
- * A value in {@see ZgwService::RESOURCE_MAP} is the suffix of the
+ * A value in {@see ZgwService::resourceMap()} is the suffix of the
  * `zgw_mapping_<key>` appconfig entry {@see LoadDefaultZgwMappings} writes.
  * When the two disagree the endpoint does not error in any way a gate sees: it
  * answers 404 "No ZGW mapping configured for <api>/<resource>", which reads
@@ -91,7 +91,7 @@ class ZgwResourceMapConsistencyTest extends TestCase {
 		$this->assertNotEmpty($written, 'The repair step wrote no default mappings at all.');
 
 		$missing = [];
-		foreach (ZgwService::RESOURCE_MAP as $api => $resources) {
+		foreach (ZgwService::resourceMap() as $api => $resources) {
 			foreach ($resources as $resource => $mappingKey) {
 				if (in_array($mappingKey, $written, true) === false) {
 					$missing[] = sprintf('%s/%s -> zgw_mapping_%s', $api, $resource, $mappingKey);
@@ -122,7 +122,7 @@ class ZgwResourceMapConsistencyTest extends TestCase {
 		))->getResourceKeys();
 
 		$unknown = [];
-		foreach (ZgwService::RESOURCE_MAP as $api => $resources) {
+		foreach (ZgwService::resourceMap() as $api => $resources) {
 			foreach ($resources as $resource => $mappingKey) {
 				if (in_array($mappingKey, $known, true) === false) {
 					$unknown[] = sprintf('%s/%s -> %s', $api, $resource, $mappingKey);
@@ -178,12 +178,12 @@ class ZgwResourceMapConsistencyTest extends TestCase {
 	public function testZaakAndVerzendingKeepTheirMappingKeys(): void {
 		$this->assertSame(
 			'zaak',
-			ZgwService::RESOURCE_MAP['zaken']['zaken'],
+			ZgwService::resourceMap()['zaken']['zaken'],
 			'zaken/zaken must resolve to zgw_mapping_zaak, not to the case schema name.'
 		);
 		$this->assertSame(
 			'verzending',
-			ZgwService::RESOURCE_MAP['documenten']['verzendingen'],
+			ZgwService::resourceMap()['documenten']['verzendingen'],
 			'documenten/verzendingen must resolve to zgw_mapping_verzending, not to the dispatch schema name.'
 		);
 	}//end testZaakAndVerzendingKeepTheirMappingKeys()
