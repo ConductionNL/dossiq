@@ -30,7 +30,6 @@
         "Stap": "Korak",
         "Status": "Stanje",
         "Subject": "Zadeva",
-        "Task": "Naloga",
         "The document cannot be deleted.": "Dokumenta ni mogoče izbrisati.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Dokumenta ni mogoče izbrisati: obstajajo povezani ObjectInformatieObjecten.",
         "The document is not locked. Lock the document first.": "Dokument ni zaklenjen. Najprej zaklenite dokument.",

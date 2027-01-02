@@ -78,7 +78,6 @@
         "Stap": "Чекор",
         "Status": "Статус",
         "Subject": "Предмет",
-        "Task": "Задача",
         "The document cannot be deleted.": "Документот не може да биде избришан.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Документот не може да биде избришан: има поврзани ObjectInformatieObjecten.",
         "The document is not locked. Lock the document first.": "Документот не е заклучен. Прво заклучете го документот.",

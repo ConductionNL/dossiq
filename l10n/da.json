@@ -29,7 +29,6 @@
         "Overdue": "Forsinket",
         "Stap": "Trin",
         "Subject": "Emne",
-        "Task": "Opgave",
         "The document cannot be deleted.": "Dokumentet kan ikke slettes.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Dokumentet kan ikke slettes: der er relaterede ObjectInformatieObjecten.",
         "The document is not locked. Lock the document first.": "Dokumentet er ikke låst. Lås dokumentet først.",

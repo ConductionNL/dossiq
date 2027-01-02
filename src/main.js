@@ -58,6 +58,7 @@ import { useObjectStore } from './store/modules/object.js'
 import { storesReady } from './store/store.js'
 import { withConfigLabels } from './utils/configLabels.js'
 import { withConfiguredLenses } from './utils/configLenses.js'
+import { endOfDayRedirectRoute } from './utils/endOfDayRedirect.js'
 import {
 	followManifestPages,
 	manifestRouteOptions,
@@ -67,7 +68,6 @@ import {
 import { findCaseTypesByIdentifier, installNewCaseDeepLink } from './utils/newCaseDeepLink.js'
 import { installPageTitles } from './utils/pageTitle.js'
 import { currentPermissions } from './utils/permissions.js'
-import { endOfDayRedirectRoute } from './utils/endOfDayRedirect.js'
 import { routerBase } from './utils/routerBase.js'
 import {
 	buildProfiledManifest,

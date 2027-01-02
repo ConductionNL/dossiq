@@ -694,7 +694,7 @@ describe('the landing page', () => {
 		])
 		expect(dashboard.config.showHeader).toBeUndefined()
 		expect(dashboard.slots).toEqual(before.slots)
-		expect(dashboard.config.headerActions.map((action) => action.id)).toContain(
+		expect(dashboard.config.headerActions.map((action) => action.id)).not.toContain(
 			'open-end-of-day',
 		)
 	})

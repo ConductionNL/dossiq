@@ -13,8 +13,8 @@ export const HUMANIQ_CLOSE_DAY_PATH = '/apps/humaniq/mijn/dag-afsluiten'
  *
  * @param {object} [options] Injection points, for tests.
  * @param {object} [options.roots] The app web roots; defaults to `OC.appswebroots`.
- * @param {Function} [options.assign] Leaves the app for a URL; defaults to `window.location.assign`.
- * @param {Function} [options.generate] Builds a Nextcloud URL; defaults to an identity function.
+ * @param {(url: string) => void} [options.assign] Leaves the app for a URL; defaults to `window.location.assign`.
+ * @param {(path: string) => string} [options.generate] Builds a Nextcloud URL; defaults to an identity function.
  *
  * @return {object} A vue-router route record for `/end-of-day`.
  *
@@ -30,7 +30,7 @@ export function endOfDayRedirectRoute({
 		name: 'EndOfDay',
 		component: { render: () => null },
 		beforeEnter: () => {
-			if (roots && Object.prototype.hasOwnProperty.call(roots, 'humaniq')) {
+			if (roots && Object.hasOwn(roots, 'humaniq')) {
 				assign(generate(HUMANIQ_CLOSE_DAY_PATH))
 				return false
 			}

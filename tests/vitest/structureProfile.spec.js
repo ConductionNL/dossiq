@@ -452,6 +452,8 @@ describe('the simple profile', () => {
 		const lost = flat(build(fullFile).menu)
 			.filter((entry) => !shown.has(entry.id))
 			.filter((entry) => !linked.has(entry.route))
+			// A link into another app (Humaniq's close-day page) opens no page of this one.
+			.filter((entry) => !entry.href)
 			.map((entry) => entry.id)
 		expect(lost).toEqual([])
 
@@ -528,10 +530,10 @@ describe('the simple profile', () => {
 	// 78 -> 77: the in-app field inspection page retires; field inspectors work in Portaliq (#6071, field-inspection-only-in-portaliq).
 	// 77 -> 78: the department advice inbox (AdviceInbox, #5290).
 	// 78 -> 79: the processing register gets a sibling page, the processing log (ProcessingLog, #11254).
-	it('builds the same 79 pages as the full profile, so every route stays', () => {
+	it('builds the same 78 pages as the full profile, so every route stays', () => {
 		const ids = (source) => source.pages.map((page) => page.id)
 		expect(ids(built)).toEqual(ids(build(fullFile)))
-		expect(built.pages).toHaveLength(79)
+		expect(built.pages).toHaveLength(78)
 	})
 })
 

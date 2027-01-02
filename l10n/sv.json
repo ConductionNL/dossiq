@@ -29,7 +29,6 @@
         "Overdue": "Försenad",
         "Stap": "Steg",
         "Subject": "Ämne",
-        "Task": "Uppgift",
         "The document cannot be deleted.": "Dokumentet kan inte raderas.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Dokumentet kan inte raderas: det finns relaterade ObjectInformatieObjecten.",
         "The document is not locked. Lock the document first.": "Dokumentet är inte låst. Lås dokumentet först.",
