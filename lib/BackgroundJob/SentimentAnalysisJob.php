@@ -187,14 +187,16 @@ class SentimentAnalysisJob extends ServiceAccountTimedJob {
 	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-realtime-sentiment-detectie-en-escalatie-aanbeveling
 	 */
 	private function configuredRun(object $objectService): ?SentimentRun {
-		$run = new SentimentRun();
-		$run->objectService = $objectService;
-		$run->register = $this->settingsService->getConfigValue('register');
-		$run->contactmomentSchema = $this->settingsService->getConfigValue('contactmoment_schema');
-		$run->sentimentSchema = $this->settingsService->getConfigValue('klant_sentiment_schema');
-		if ($run->register === '' || $run->contactmomentSchema === '' || $run->sentimentSchema === '') {
+		$config = $this->requiredSettings(keys: ['register', 'contactmoment_schema', 'klant_sentiment_schema']);
+		if ($config === null) {
 			return null;
 		}
+
+		$run = new SentimentRun();
+		$run->objectService = $objectService;
+		$run->register = $config['register'];
+		$run->contactmomentSchema = $config['contactmoment_schema'];
+		$run->sentimentSchema = $config['klant_sentiment_schema'];
 
 		return $run;
 	}//end configuredRun()

@@ -85,6 +85,34 @@ class ReadsAsServiceAccountTest extends TestCase {
 	}//end testTheAccessorBuildsOpenRegisterObjects()
 
 	/**
+	 * The required settings come back by key when every one is configured.
+	 *
+	 * @return void
+	 */
+	public function testRequiredSettingsAnswerEveryConfiguredValueByKey(): void {
+		$settings = $this->createMock(SettingsServiceInterface::class);
+		$settings->method('getConfigValue')->willReturnMap([['register', 'crm'], ['schema_a', 'alpha']]);
+
+		$found = $this->reader(logger: $this->createMock(LoggerInterface::class), settings: $settings)->settings(keys: ['register', 'schema_a']);
+
+		self::assertSame(['register' => 'crm', 'schema_a' => 'alpha'], $found);
+	}//end testRequiredSettingsAnswerEveryConfiguredValueByKey()
+
+	/**
+	 * One empty setting makes the whole answer null, whichever key it is.
+	 *
+	 * @return void
+	 */
+	public function testRequiredSettingsAnswerNullWhenOneIsEmpty(): void {
+		$settings = $this->createMock(SettingsServiceInterface::class);
+		$settings->method('getConfigValue')->willReturnMap([['register', 'crm'], ['schema_a', ''], ['schema_b', 'beta']]);
+		$reader = $this->reader(logger: $this->createMock(LoggerInterface::class), settings: $settings);
+
+		self::assertNull($reader->settings(keys: ['register', 'schema_a', 'schema_b']));
+		self::assertNull($reader->settings(keys: ['schema_a']));
+	}//end testRequiredSettingsAnswerNullWhenOneIsEmpty()
+
+	/**
 	 * An object service whose search answers the given objects, or throws the given error.
 	 *
 	 * @param array<int, mixed>|RuntimeException $answer What the search answers or throws.
@@ -119,15 +147,16 @@ class ReadsAsServiceAccountTest extends TestCase {
 	/**
 	 * A class that uses the trait the way a job does.
 	 *
-	 * @param LoggerInterface $logger The logger.
+	 * @param LoggerInterface               $logger   The logger.
+	 * @param SettingsServiceInterface|null $settings The settings, a bare mock when null.
 	 *
 	 * @return object
 	 */
-	private function reader(LoggerInterface $logger): object {
+	private function reader(LoggerInterface $logger, ?SettingsServiceInterface $settings=null): object {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn([]);
 
-		return new class ($appManager, $this->createMock(SettingsServiceInterface::class), $logger) {
+		return new class ($appManager, ($settings ?? $this->createMock(SettingsServiceInterface::class)), $logger) {
 			use ReadsAsServiceAccount;
 
 			/**
@@ -150,6 +179,15 @@ class ReadsAsServiceAccountTest extends TestCase {
 			 */
 			public function read(object $objectService, string $level): ?array {
 				return $this->readOrLog(objectService: $objectService, register: 'reg', schema: 'sch', filters: [], failure: 'Nothing read', level: $level);
+			}
+
+			/**
+			 * @param array<int, string> $keys The setting keys.
+			 *
+			 * @return array<string, string>|null
+			 */
+			public function settings(array $keys): ?array {
+				return $this->requiredSettings(keys: $keys);
 			}
 
 			/**
