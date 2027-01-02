@@ -45,6 +45,7 @@ use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\Relation\CaseRelationCodec;
 use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
+use OCA\Dossiq\Service\Task\EngineTaskCompletion;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
@@ -296,7 +297,10 @@ class DependentTermOffer implements DependentTermOfferInterface {
 
 		$outcome = $this->followedExtension(offer: $offer);
 		if (array_key_exists('event', $outcome) === true) {
-			$this->tasks->complete($taskId, [], 'accepted', $actor);
+			$this->tasks->complete(
+				completion: new EngineTaskCompletion(taskId: $taskId, data: [], outcome: 'accepted'),
+				actor: $actor
+			);
 		}
 
 		return $outcome;
@@ -402,7 +406,10 @@ class DependentTermOffer implements DependentTermOfferInterface {
 		// The engine refuses a 'declined' outcome without a comment, so the
 		// decision is written down here: without it every decline failed and
 		// answered as if the offer no longer existed.
-		return $this->tasks->complete($taskId, [], 'declined', $actor, self::DECLINE_COMMENT);
+		return $this->tasks->complete(
+			completion: new EngineTaskCompletion(taskId: $taskId, data: [], outcome: 'declined', comment: self::DECLINE_COMMENT),
+			actor: $actor
+		);
 	}//end decline()
 
 	/**

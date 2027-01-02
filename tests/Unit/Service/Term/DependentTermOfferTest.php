@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
+use OCA\Dossiq\Service\Task\EngineTaskCompletion;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
@@ -216,7 +217,7 @@ class DependentTermOfferTest extends TestCase {
 			}
 		);
 		$this->tasks->expects($this->once())->method('complete')
-			->with('task-1', [], 'accepted', 'behandelaar');
+			->with(new EngineTaskCompletion(taskId: 'task-1', data: [], outcome: 'accepted'), 'behandelaar');
 
 		$outcome = $this->offer()->accept(taskId: 'task-1', actor: 'behandelaar');
 
@@ -299,7 +300,7 @@ class DependentTermOfferTest extends TestCase {
 		$this->offerIsOnTheTask();
 		$this->extension->expects($this->never())->method('requestExtension');
 		$this->tasks->expects($this->once())->method('complete')
-			->with('task-1', [], 'declined', 'behandelaar', DependentTermOffer::DECLINE_COMMENT)
+			->with(new EngineTaskCompletion(taskId: 'task-1', data: [], outcome: 'declined', comment: DependentTermOffer::DECLINE_COMMENT), 'behandelaar')
 			->willReturn(true);
 
 		$this->assertTrue($this->offer()->decline(taskId: 'task-1', actor: 'behandelaar'));

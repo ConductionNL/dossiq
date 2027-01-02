@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Mandate;
 
+use OCA\Dossiq\Service\Task\EngineTaskCompletion;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
 use OCA\Dossiq\Service\Mandate\MandateDecisions;
@@ -80,7 +81,7 @@ class MandateDecisionsTest extends TestCase {
 		$this->tasks->method('find')->with(taskId: 'task-1')->willReturn($this->mandateTask());
 		$this->mandates->method('heldBy')->with(actor: 'carol')->willReturn([['acts' => ['M.3.1.3']]]);
 		$this->tasks->expects($this->once())->method('complete')
-			->with('task-1', [], MandateDecisions::OUTCOME_APPROVED, 'carol', null)
+			->with(new EngineTaskCompletion(taskId: 'task-1', data: [], outcome: MandateDecisions::OUTCOME_APPROVED), 'carol')
 			->willReturn(true);
 		$this->mandates->expects($this->never())->method('recordUse');
 
@@ -172,7 +173,7 @@ class MandateDecisionsTest extends TestCase {
 	public function testRejectionCompletesWithTheReasonAndRecordsNoUse(): void {
 		$this->tasks->method('find')->willReturn($this->mandateTask());
 		$this->tasks->expects($this->once())->method('complete')
-			->with('task-1', [], MandateDecisions::OUTCOME_REJECTED, 'carol', 'Onvoldoende onderbouwing')
+			->with(new EngineTaskCompletion(taskId: 'task-1', data: [], outcome: MandateDecisions::OUTCOME_REJECTED, comment: 'Onvoldoende onderbouwing'), 'carol')
 			->willReturn(true);
 		$this->mandates->expects($this->never())->method('recordUse');
 

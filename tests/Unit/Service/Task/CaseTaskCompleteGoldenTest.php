@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
+use OCA\Dossiq\Service\Task\EngineTaskCompletion;
 use OCA\Dossiq\Service\Notice\CaseActNotices;
 use OCA\Dossiq\Service\Task\CaseTaskActions;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
@@ -33,8 +34,8 @@ class CaseTaskCompleteGoldenTest extends TestCase {
 			}
 		);
 		$engine->method('complete')->willReturnCallback(
-			static function (...$args) use (&$calls, $engineAccepts): bool {
-				$calls[] = array_merge(['complete'], $args);
+			static function (EngineTaskCompletion $completion, ?string $actor) use (&$calls, $engineAccepts): bool {
+				$calls[] = ['complete', $completion->taskId, $completion->data, $completion->outcome, $actor, $completion->comment];
 				return $engineAccepts;
 			}
 		);

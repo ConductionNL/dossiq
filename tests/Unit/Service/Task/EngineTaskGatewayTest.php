@@ -38,6 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
+use OCA\Dossiq\Service\Task\EngineTaskCompletion;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
@@ -734,6 +735,6 @@ class EngineTaskGatewayTest extends TestCase {
 			->willReturn(new Task());
 		$gateway = new EngineTaskGateway($this->settings('1'), $this->container($completion), new NullLogger());
 
-		$this->assertTrue($gateway->complete(taskId: 'task-1', data: ['verslag' => 'klaar'], outcome: 'approved', actor: 'behandelaar'));
+		$this->assertTrue($gateway->complete(completion: new EngineTaskCompletion(taskId: 'task-1', data: ['verslag' => 'klaar'], outcome: 'approved'), actor: 'behandelaar'));
 	}//end testCompleteHandsTheEngineATaskAnswer()
 }//end class

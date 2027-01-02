@@ -599,19 +599,18 @@ class EngineTaskGateway implements EngineTaskGatewayInterface {
      * because those are refusals it can make while the handler is still
      * looking at the form.
      *
-     * @param string               $taskId  The task to complete.
-     * @param array<string, mixed> $data    The form answers, keyed by field.
-     * @param string               $outcome The outcome word the engine records.
-     * @param string|null          $actor   The identity completing it.
-     * @param string|null          $comment Why, for an outcome that rejects or returns the
-     *                                      work: the engine refuses those without one.
+     * @param EngineTaskCompletion $completion The task, its form answers, the outcome word the
+     *                                         engine records and, for an outcome that rejects or
+     *                                         returns the work, the reason: the engine refuses
+     *                                         those without one.
+     * @param string|null          $actor      The identity completing it.
      *
      * @return boolean Whether the engine accepted it.
      *
      * @spec openspec/specs/task-management/spec.md
      */
-    public function complete(string $taskId, array $data, string $outcome, ?string $actor, ?string $comment = null): bool {
-        $id = trim($taskId);
+    public function complete(EngineTaskCompletion $completion, ?string $actor): bool {
+        $id = trim($completion->taskId);
         if ($id === '' || $this->settings->isOpenRegisterAvailable() === false
             || class_exists(self::COMPLETION_SERVICE) === false
         ) {
@@ -625,10 +624,14 @@ class EngineTaskGateway implements EngineTaskGatewayInterface {
             // service is the same answer as an engine that refuses: a named
             // failure on the return, never a null swallowed by a second catch
             // that would report "no service" as "nothing to do".
-            $completion = $this->container->get(self::COMPLETION_SERVICE);
+            $service = $this->container->get(self::COMPLETION_SERVICE);
 
-            $completion->complete(
-                request: new FormCompletionRequest(uuid: $id, answer: new TaskAnswer(outcome: $outcome, comment: $comment), data: $data),
+            $service->complete(
+                request: new FormCompletionRequest(
+                    uuid: $id,
+                    answer: new TaskAnswer(outcome: $completion->outcome, comment: $completion->comment),
+                    data: $completion->data
+                ),
                 actor: $actor
             );
 
