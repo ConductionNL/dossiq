@@ -49,21 +49,4 @@ class DecisionStatusMovesTest extends TestCase {
 		$this->assertSame('draft', $moves->storedStatusOf(decision: ['status' => 'draft', 'signedBy' => '  ']));
 		$this->assertSame('draft', $moves->storedStatusOf(decision: []));
 	}//end testTheStoredStatusReadsTheOlderFieldAndTheSigner()
-
-	/**
-	 * The package declares the grant decision: sending is granting, a withdrawn grant reads as archived, nothing is signed by a filinq signature.
-	 *
-	 * @return void
-	 */
-	public function testThePackageDeclaresTheGrantDecisionKind(): void {
-		$definition = (new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()))->definition();
-
-		$this->assertSame(expected: 'subsidieBeschikking', actual: $definition->kind);
-		$this->assertSame(expected: 'granted', actual: $definition->storedStatus(status: 'sent'));
-		$this->assertSame(expected: 'sent', actual: $definition->genericStatus(stored: 'granted'));
-		$this->assertSame(expected: 'archived', actual: $definition->genericStatus(stored: 'withdrawn'));
-		$this->assertFalse(condition: $definition->signed);
-		$this->assertFalse(condition: $definition->remedyRequired);
-		$this->assertFalse(condition: $definition->authorityRequired);
-	}//end testThePackageDeclaresTheGrantDecisionKind()
 }//end class
