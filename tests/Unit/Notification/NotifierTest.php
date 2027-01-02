@@ -375,7 +375,7 @@ class NotifierTest extends TestCase {
 		self::assertSame(
 			[],
 			$unrenderable,
-			"These subject keys are dispatched but not in Notifier::KNOWN_SUBJECTS, so Nextcloud drops them before anyone sees them:\n"
+			"These subject keys are dispatched but not in Notifier::knownSubjects(), so Nextcloud drops them before anyone sees them:\n"
 			. implode("\n", $unrenderable),
 		);
 	}//end testEverySubjectTheAppDispatchesCanBeRendered()
@@ -595,8 +595,7 @@ class NotifierTest extends TestCase {
 	 * @return array<string, array{0:string}>
 	 */
 	public static function registeredSubjectProvider(): array {
-		$reflection = new \ReflectionClass(Notifier::class);
-		$known = $reflection->getConstant('KNOWN_SUBJECTS');
+		$known = Notifier::knownSubjects();
 
 		$cases = [];
 		foreach ((array)$known as $subjectKey) {
