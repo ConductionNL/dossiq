@@ -445,12 +445,13 @@ class MandaatImportService implements MandaatImportServiceInterface {
 		$this->determineDecision(run: $run);
 
 		// Flip mandaten to active.
-		$this->repository->activateMandatenForBesluit(
-			objectService: $run->context['objectService'],
-			register: $run->context['register'],
-			mSchema: $run->context['mSchema'],
-			decisionId: $decisionId,
-			now: $run->now
+		$this->repository->activateMandatesForDecision(
+			store: [
+				'objectService' => $run->context['objectService'],
+				'register'      => $run->context['register'],
+				'schema'        => $run->context['mSchema'],
+			],
+			activation: ['decisionId' => $decisionId, 'now' => $run->now]
 		);
 
 		$this->lapsePriorDecision(run: $run);

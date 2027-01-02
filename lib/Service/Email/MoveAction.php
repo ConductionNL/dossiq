@@ -71,28 +71,18 @@ class MoveAction implements MoveActionInterface {
 	/**
 	 * File one message in another folder of the same account.
 	 *
-	 * @param InboundMessage        $message The message.
-	 * @param string                $target  The folder it goes to.
-	 * @param string                $note    Why, as the handler wrote it.
-	 * @param string                $actorId Who moved it, or '' for the pipeline.
-	 * @param array<string, string> $results The four authentication results.
+	 * @param InboundMessage $message The message.
+	 * @param MailMove       $move    The folder it goes to, why, who moved it and the four authentication results.
 	 *
 	 * @return array{moved: bool, entryId: string} What happened, and the log entry.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	#[Override]
-	public function move(
-		InboundMessage $message,
-		string $target,
-		string $note = '',
-		string $actorId = '',
-		array $results = [],
-	): array {
-		$moved = $this->moveOnServer(message: $message, target: $target);
-		$move = new MailMove(target: $target, note: $note, actorId: $actorId);
+	public function move(InboundMessage $message, MailMove $move): array {
+		$moved = $this->moveOnServer(message: $message, target: $move->target);
 		$reason = $this->recordedReason(move: $move, moved: $moved);
-		$entryId = $this->recordMove(message: $message, entry: ['note' => $note, 'results' => $results, 'reason' => $reason]);
+		$entryId = $this->recordMove(message: $message, entry: ['note' => $move->note, 'results' => $move->results, 'reason' => $reason]);
 		$this->amendMove(entryId: $entryId, move: $move);
 
 		return ['moved' => $moved, 'entryId' => $entryId];

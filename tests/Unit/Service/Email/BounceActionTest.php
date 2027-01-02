@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use OCA\Dossiq\Service\Email\IntakeLog;
+use OCA\Dossiq\Service\Email\MailMove;
 use OCA\Dossiq\Service\Email\MoveAction;
 use OCA\Dossiq\Tests\Support\FakeMailGateway;
 use OCP\IAppConfig;
@@ -330,9 +331,7 @@ class BounceActionTest extends TestCase {
 
 		$result = $move->move(
 			message: $this->message,
-			target: 'Team B',
-			note: 'Hoort bij team B.',
-			actorId: 'jan'
+			move: new MailMove(target: 'Team B', note: 'Hoort bij team B.', actorId: 'jan')
 		);
 
 		self::assertTrue($result['moved']);
@@ -356,7 +355,7 @@ class BounceActionTest extends TestCase {
 			logger: new NullLogger()
 		);
 
-		$result = $move->move(message: $this->message, target: 'Bestaat Niet', note: '', actorId: 'jan');
+		$result = $move->move(message: $this->message, move: new MailMove(target: 'Bestaat Niet', note: '', actorId: 'jan'));
 
 		self::assertFalse($result['moved']);
 		self::assertStringContainsString('did not confirm', $this->recorded[0]['reason']);

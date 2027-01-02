@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\SignedIn;
+use OCA\Dossiq\Service\External\Woz\WozAddress;
 use OCA\Dossiq\Service\External\Woz\WozAdapterInterface;
 use OCA\Dossiq\Service\External\Woz\WozLookupResult;
 use OCP\AppFramework\Controller;
@@ -145,10 +146,12 @@ class WozController extends Controller {
 
 		try {
 			$result = $this->wozAdapter->lookupAddress(
-				postcode: $postcode,
-				houseNumber: $houseNumber,
-				huisletter: $huisletter,
-				toevoeging: $toevoeging,
+				address: new WozAddress(
+					postcode: $postcode,
+					houseNumber: $houseNumber,
+					houseLetter: $huisletter,
+					addition: $toevoeging,
+				),
 			);
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq WOZ address lookup failed: ' . $e->getMessage());

@@ -46,6 +46,7 @@ use OCA\Dossiq\Kernel\Contracts\IntakePolicyInterface;
 use OCA\Dossiq\Kernel\Contracts\JunkRulesInterface;
 use OCA\Dossiq\Kernel\Contracts\MoveActionInterface;
 use OCA\Dossiq\Service\Email\InboundMessage;
+use OCA\Dossiq\Service\Email\MailMove;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
@@ -327,10 +328,12 @@ final class MailIntakeControllerCoverageTest extends TestCase {
 		$this->move->expects($this->once())->method('move')
 			->with(
 				$this->isInstanceOf(className: InboundMessage::class),
-				'INBOX/Archief',
-				'Not for us',
-				'intaker',
-				['spf' => 'pass', 'dkim' => 'fail', 'dmarc' => 'none', 'threading' => '']
+				$this->callback(
+					callback: static fn (MailMove $move): bool => $move->target === 'INBOX/Archief'
+						&& $move->note === 'Not for us'
+						&& $move->actorId === 'intaker'
+						&& $move->results === ['spf' => 'pass', 'dkim' => 'fail', 'dmarc' => 'none', 'threading' => '']
+				)
 			)
 			->willReturn(['moved' => true, 'entryId' => 'entry-3']);
 		$this->log->expects($this->once())->method('amend')->with(

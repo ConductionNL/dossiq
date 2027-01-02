@@ -29,6 +29,7 @@ use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Kernel\Contracts\MoveActionInterface;
 use OCA\Dossiq\Service\Email\MailAddress;
+use OCA\Dossiq\Service\Email\MailMove;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
@@ -120,10 +121,12 @@ class ForwardActs {
 	public function moveEntry(array $entry, array $filing): JSONResponse {
 		$result = $this->move->move(
 			message: $this->entries->messageOf(entry: $entry),
-			target: $filing['target'],
-			note: $filing['note'],
-			actorId: $this->entries->callerId(),
-			results: $this->entries->resultsOf(entry: $entry)
+			move: new MailMove(
+				target: $filing['target'],
+				note: $filing['note'],
+				actorId: $this->entries->callerId(),
+				results: $this->entries->resultsOf(entry: $entry)
+			)
 		);
 		return $this->moved(result: $result, filed: ['entryId' => $filing['entryId'], 'target' => $filing['target']]);
 	}//end moveEntry()

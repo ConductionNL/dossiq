@@ -55,11 +55,7 @@ class LogWozAdapter implements WozAdapterInterface {
 	 * Postcode/huisnummer are not personal data, so they are logged as-is,
 	 * matching the `LogBagAdapter` precedent.
 	 *
-	 * @param string $postcode Dutch postcode.
-	 * @param string $houseNumber House number.
-	 * @param string|null $huisletter Optional house letter.
-	 * @param string|null $toevoeging Optional house number
-	 *                                addition.
+	 * @param WozAddress $address The postcode, house number, and optional house letter and addition.
 	 * @param array<string,mixed> $context Lookup context.
 	 *
 	 * @return WozLookupResult The dispatch outcome.
@@ -67,20 +63,14 @@ class LogWozAdapter implements WozAdapterInterface {
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
 	#[Override]
-	public function lookupAddress(
-		string $postcode,
-		string $houseNumber,
-		?string $huisletter = null,
-		?string $toevoeging = null,
-		array $context = [],
-	): WozLookupResult {
+	public function lookupAddress(WozAddress $address, array $context = []): WozLookupResult {
 		$this->logger->info(
 			'Dossiq WOZ lookup deferred (no outbound connector bound)',
 			[
-				'postcode' => $postcode,
-				'houseNumber' => $houseNumber,
-				'huisletter' => $huisletter,
-				'toevoeging' => $toevoeging,
+				'postcode' => $address->postcode,
+				'houseNumber' => $address->houseNumber,
+				'huisletter' => $address->houseLetter,
+				'toevoeging' => $address->addition,
 				'context' => $context,
 			]
 		);
