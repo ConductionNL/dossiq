@@ -87,11 +87,8 @@ class CaseRebindImpact {
 	/**
 	 * The impact of rebinding this case onto that type, landing in that status.
 	 *
-	 * @param array<string, mixed>  $case             The case as read.
-	 * @param string                $targetCaseTypeId The target case type.
-	 * @param string                $targetStatusId   The landing status, or '' when none is chosen yet.
-	 * @param array<string, string> $remap            Source answer name => target field name, chosen by the coordinator.
-	 * @param array<string, mixed>  $answers          Target field name => answer, given in the dialog.
+	 * @param array<string, mixed> $case   The case as read.
+	 * @param RebindChoice         $choice The target, landing status, remaps the coordinator chose and answers given in the dialog.
 	 *
 	 * @return (array<int, array<string, mixed>>|bool)[] The `dropped`, `ported` and `required` rows, and `complete`.
 	 *
@@ -101,31 +98,7 @@ class CaseRebindImpact {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
-	public function compute(
-		array $case,
-		string $targetCaseTypeId,
-		string $targetStatusId,
-		array $remap = [],
-		array $answers = [],
-	): array {
-		$choice = new RebindChoice(caseTypeId: $targetCaseTypeId, statusId: $targetStatusId, remap: $remap, answers: $answers);
-
-		return $this->impactOf(case: $case, choice: $choice);
-	}//end compute()
-
-	/**
-	 * The impact of rebinding this case as the coordinator chose.
-	 *
-	 * @param array<string, mixed> $case   The case as read.
-	 * @param RebindChoice         $choice The target, landing status, remaps and answers.
-	 *
-	 * @return (array<int, array<string, mixed>>|bool)[] The `dropped`, `ported` and `required` rows, and `complete`.
-	 *
-	 * @psalm-return array{dropped: list<array<string, mixed>>, ported: list<array<string, mixed>>, required: list<array<string, mixed>>, complete: bool}
-	 *
-	 * @throws RefusedException When a remap names an answer or a field that does not exist, is taken, or does not fit.
-	 */
-	private function impactOf(array $case, RebindChoice $choice): array {
+	public function compute(array $case, RebindChoice $choice): array {
 		$run = new RebindImpactRun(
 			sourceDefs: $this->definitionsOf(caseTypeId: $this->store->referenceId(value: ($case['caseType'] ?? ''))),
 			targetDefs: $this->definitionsOf(caseTypeId: $choice->caseTypeId),
@@ -137,7 +110,7 @@ class CaseRebindImpact {
 		$run->dropped = $this->withCandidates(run: $run);
 
 		return $this->impact(run: $run, required: $this->requiredRows(run: $run, choice: $choice));
-	}//end impactOf()
+	}//end compute()
 
 	/**
 	 * The remaps keyed by comparable source name, each target name trimmed, empty ones left out.

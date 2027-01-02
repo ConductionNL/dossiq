@@ -55,6 +55,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseRebindServiceInterface;
 use OCA\Dossiq\Service\Cases\CaseRebindGate;
 use OCA\Dossiq\Service\Cases\CaseRebindImpact;
 use OCA\Dossiq\Service\Cases\CaseRebindTerms;
+use OCA\Dossiq\Service\Cases\RebindChoice;
 use OCA\Dossiq\Service\Cases\RebindMove;
 use OCA\Dossiq\Service\CaseType\EngineRunMigration;
 use OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords;
@@ -214,10 +215,12 @@ class CaseRebindService implements CaseRebindServiceInterface {
 		$statuses = $this->statusChoices(caseTypeId: $targetCaseTypeId);
 		$impact = $this->impact->compute(
 			case: $case,
-			targetCaseTypeId: $targetCaseTypeId,
-			targetStatusId: $target['statusId'],
-			remap: $target['remap'],
-			answers: $target['answers']
+			choice: new RebindChoice(
+				caseTypeId: $targetCaseTypeId,
+				statusId: $target['statusId'],
+				remap: $target['remap'],
+				answers: $target['answers'],
+			),
 		);
 
 		return [
@@ -493,10 +496,12 @@ class CaseRebindService implements CaseRebindServiceInterface {
 
 		$impact = $this->impact->compute(
 			case: $asked['case'],
-			targetCaseTypeId: $move->targetCaseTypeId,
-			targetStatusId: $move->targetStatusId,
-			remap: $asked['remap'],
-			answers: $asked['answers']
+			choice: new RebindChoice(
+				caseTypeId: $move->targetCaseTypeId,
+				statusId: $move->targetStatusId,
+				remap: $asked['remap'],
+				answers: $asked['answers'],
+			),
 		);
 		$this->gate->assertDropConfirmed(dropped: array_column($impact['dropped'], 'name'), confirmed: $asked['confirmDropped']);
 		$this->gate->assertNothingMissing(missing: $this->unanswered(impact: $impact));
