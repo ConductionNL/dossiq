@@ -313,10 +313,12 @@ class CaseRebindService implements CaseRebindServiceInterface {
 	private function applyRebind(RebindMove $move, array $applied): array {
 		$this->records->write(
 			caseId: $move->caseId,
-			case: $this->reboundCase(move: $move, applied: $applied),
-			fromStatus: $this->store->referenceId(value: ($applied['case']['status'] ?? '')),
-			done: 'rebound',
-			rule: 'rebind-not-written',
+			change: [
+				'case'       => $this->reboundCase(move: $move, applied: $applied),
+				'fromStatus' => $this->store->referenceId(value: ($applied['case']['status'] ?? '')),
+				'done'       => 'rebound',
+				'rule'       => 'rebind-not-written',
+			]
 		);
 
 		// THE SLUG, NOT THE UUID: {@see CaseRebindTerms::rearm()} keys the
