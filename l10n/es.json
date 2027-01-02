@@ -29,7 +29,6 @@
         "Stap": "Paso",
         "Status": "Estado",
         "Subject": "Asunto",
-        "Task": "Tarea",
         "The document cannot be deleted.": "El documento no se puede eliminar.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "El documento no se puede eliminar: hay ObjectInformatieObjecten relacionados.",
         "The document is not locked. Lock the document first.": "El documento no está bloqueado. Bloquee primero el documento.",

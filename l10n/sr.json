@@ -78,7 +78,6 @@
         "Stap": "Корак",
         "Status": "Статус",
         "Subject": "Предмет",
-        "Task": "Задатак",
         "The document cannot be deleted.": "Документ не може бити обрисан.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Документ не може бити обрисан: постоје повезани ObjectInformatieObjecten.",
         "The document is not locked. Lock the document first.": "Документ није закључан. Прво закључајте документ.",

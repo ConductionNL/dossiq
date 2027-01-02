@@ -30,7 +30,6 @@
         "Stap": "Pas",
         "Status": "Stare",
         "Subject": "Subiect",
-        "Task": "Sarcină",
         "The document cannot be deleted.": "Documentul nu poate fi șters.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Documentul nu poate fi șters: există ObjectInformatieObjecten asociate.",
         "The document is not locked. Lock the document first.": "Documentul nu este blocat. Blocați mai întâi documentul.",

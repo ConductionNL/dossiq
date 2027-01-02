@@ -30,7 +30,6 @@
         "Stap": "Samm",
         "Status": "Olek",
         "Subject": "Teema",
-        "Task": "Ülesanne",
         "The document cannot be deleted.": "Dokumenti ei saa kustutada.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Dokumenti ei saa kustutada: sellega on seotud ObjectInformatieObjecten.",
         "The document is not locked. Lock the document first.": "Dokument pole lukustatud. Lukustage esmalt dokument.",

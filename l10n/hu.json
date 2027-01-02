@@ -30,7 +30,6 @@
         "Stap": "Lépés",
         "Status": "Állapot",
         "Subject": "Tárgy",
-        "Task": "Feladat",
         "The document cannot be deleted.": "A dokumentum nem törölhető.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "A dokumentum nem törölhető: kapcsolódó ObjectInformatieObjecten létezik.",
         "The document is not locked. Lock the document first.": "A dokumentum nincs zárolva. Először zárolja a dokumentumot.",
