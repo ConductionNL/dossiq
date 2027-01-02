@@ -219,11 +219,23 @@ class AccrualNoticeController extends Controller {
 			return null;
 		}
 
+		return $this->termRunningRefusal(instance: $instance, reason: $reason);
+	}//end refusalFor()
+
+	/**
+	 * The 409 for a term that still runs, with the day it ends.
+	 *
+	 * @param array<string, mixed> $instance The term instance.
+	 * @param string               $reason   Why the notice is premature.
+	 *
+	 * @return JSONResponse 409 `{message, refusal, termEnds}`.
+	 */
+	private function termRunningRefusal(array $instance, string $reason): JSONResponse {
 		return new JSONResponse(
 			['message' => $reason, 'refusal' => 'term-running', 'termEnds' => (string)($instance['endDateCurrent'] ?? '')],
 			Http::STATUS_CONFLICT
 		);
-	}//end refusalFor()
+	}//end termRunningRefusal()
 
 	/**
 	 * Whether the term's case is not the named one, or the caller may not handle it.
@@ -311,16 +323,28 @@ class AccrualNoticeController extends Controller {
 			return new JSONResponse(['message' => 'Service unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		try {
-			$row = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $id);
-		} catch (Throwable $e) {
-			return new JSONResponse(['message' => 'Not found'], Http::STATUS_NOT_FOUND);
-		}
-
+		$row = $this->noticeRow(objectService: $objectService, scope: ['register' => $register, 'schema' => $schema], id: $id);
 		if ($row === null) {
 			return new JSONResponse(['message' => 'Not found'], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($row);
 	}//end show()
+
+	/**
+	 * One notice of default, or null when it is not there or cannot be read.
+	 *
+	 * @param object                $objectService The object service.
+	 * @param array<string, string> $scope         The register and schema of the notices.
+	 * @param string                $id            UUID of the notice.
+	 *
+	 * @return array<string, mixed>|null The notice, or null.
+	 */
+	private function noticeRow(object $objectService, array $scope, string $id): ?array {
+		try {
+			return $this->findObjectAsArray(objectService: $objectService, register: $scope['register'], schema: $scope['schema'], id: $id);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end noticeRow()
 }//end class
