@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ZaakBesluitWrite unit tests.
+ * CaseDecisionWrite unit tests.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service\Zgw
@@ -20,17 +20,17 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
-use OCA\Dossiq\Service\Zgw\ZaakBesluitWrite;
+use OCA\Dossiq\Service\Zgw\CaseDecisionWrite;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * Tests for ZaakBesluitWrite.
+ * Tests for CaseDecisionWrite.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\Zgw\ZaakBesluitWrite::class)]
-class ZaakBesluitWriteTest extends TestCase {
+#[CoversClass(\OCA\Dossiq\Service\Zgw\CaseDecisionWrite::class)]
+class CaseDecisionWriteTest extends TestCase {
 
 	/**
 	 * Every property reads back what the constructor was given.
@@ -39,7 +39,7 @@ class ZaakBesluitWriteTest extends TestCase {
 	 */
 	public function testPropertiesReadBack(): void {
 		$objectService = new stdClass();
-		$value = new ZaakBesluitWrite(
+		$value = new CaseDecisionWrite(
 			objectService: $objectService,
 			register: '5',
 			zbSchema: '12',

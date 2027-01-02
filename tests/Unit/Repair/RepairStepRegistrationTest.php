@@ -67,6 +67,7 @@ class RepairStepRegistrationTest extends TestCase {
 		'RetireUnscheduledBackgroundJobs' => 'removes jobs an earlier version scheduled; a fresh install never schedules them',
 		'PinCaseTypesAsViews' => 'carries pins from the retired My case types menu over; a fresh install has none',
 		'CarryRenamedSettingKeys' => 'carries settings stored under their earlier keys; a fresh install has none',
+		'RemoveRetiredIntegrationKeys' => 'deletes settings an earlier version stored; a fresh install has none',
 		'RewriteRenamedLayoutIds' => 'rewrites renamed ids in stored buildiq arrangements; a fresh install has none',
 		'MigratePayoutRowsToFinance' => 'hands the payout rows dossiq kept to the finance app; a fresh install has none',
 		'MoveTenantQuotaLimitsOntoOrganisation' => 'rewrites existing tenant quota rows; a fresh install has none',

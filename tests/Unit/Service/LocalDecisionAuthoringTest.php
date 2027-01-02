@@ -7,7 +7,7 @@
  * raised in decidiq over the typed event seam ({@see \OCA\Dossiq\Service\ContractDecisionDelegationService},
  * {@see \OCA\Dossiq\Flow\DossiqRequestDecisionNode}) and what a case stores is
  * the outcome decidiq concluded, written as a projection by
- * {@see \OCA\Dossiq\Service\BesluitMaterialisationService}. The migration that
+ * {@see \OCA\Dossiq\Service\DecisionMaterialisationService}. The migration that
  * got here is spread over five sibling changes, and nothing before this test
  * asserted the END STATE: nothing stopped a new handler from quietly writing
  * a verdict it computed itself. Fixing instances one by one is how the next
@@ -88,7 +88,7 @@ class LocalDecisionAuthoringTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const ALLOWED_DECISION_WRITERS = [
-		'lib/Service/BesluitMaterialisationService.php' => 'THE sanctioned door: materialises the ZGW Besluit as a projection of a decidiq DecisionConcludedEvent outcome; authors nothing of its own.',
+		'lib/Service/DecisionMaterialisationService.php' => 'THE sanctioned door: materialises the ZGW Besluit as a projection of a decidiq DecisionConcludedEvent outcome; authors nothing of its own.',
 		'lib/Service/Objection/DecisionService.php' => 'Awb record keeper: publish() raises the decision in decidiq (fails closed)'
 			.' and persists only the returned decisionRef plus notification audit on the record.',
 		'lib/Listener/ObjectionDecisionListener.php' => 'Fail-closed guard: reverts a bezwaar status when no published decision exists;'
@@ -99,7 +99,7 @@ class LocalDecisionAuthoringTest extends TestCase {
 			.' description on existing Woo besluit records to the wording AssessedDecision already writes; changes words, decides nothing.',
 		'lib/Repair/MapDisclosureRefusalGroundCodes.php' => 'Idempotent upgrade step that rewrites only the refusal ground codes stored on existing'
 			.' Woo assessments and decision records onto the settled list; maps codes, decides nothing.',
-		'lib/Service/BesluitMigrationService.php' => 'Operator-invoked, idempotent MOVE of besluit records this app already holds onto decidiq\'s Decision (dossiq#1837): it names the decision slug to read the source rows and writes each one back through decidiq, deliberating nothing.',
+		'lib/Service/DecisionMigrationService.php' => 'Operator-invoked, idempotent MOVE of besluit records this app already holds onto decidiq\'s Decision (dossiq#1837): it names the decision slug to read the source rows and writes each one back through decidiq, deliberating nothing.',
 		'lib/Service/Mandaat/MandaatRepository.php' => 'Mandateringsbesluit rows are mandate CONFIGURATION (who may sign), imported and maintained, not deliberated.',
 		'lib/Service/Mandate/MandateCopyToDecidiq.php' => 'Operator-invoked, idempotent COPY of mandate configuration onto decidiq\'s authority-delegation (mandate-matrix-asks-decidiq 2.1): it writes who may sign, never a Decision; the `decision` field it fills is the reference to the mandaterings-besluit that already exists.',
 		'lib/Service/MandaatImportService.php' => 'Imports the mandateringsbesluit; same configuration reasoning as MandaatRepository.',
@@ -167,7 +167,7 @@ class LocalDecisionAuthoringTest extends TestCase {
 		self::assertSame(
 			[],
 			$offenders,
-			"These files write decision-schema objects locally. dossiq owns cases; decidiq owns decisions. Raise the decision in decidiq via ContractDecisionDelegationService (or Decidiq's decidiq.request-decision flow step) and let BesluitMaterialisationService record the outcome. Only when the file verifiably records rather than decides may it join ALLOWED_DECISION_WRITERS, with the reason:\n - "
+			"These files write decision-schema objects locally. dossiq owns cases; decidiq owns decisions. Raise the decision in decidiq via ContractDecisionDelegationService (or Decidiq's decidiq.request-decision flow step) and let DecisionMaterialisationService record the outcome. Only when the file verifiably records rather than decides may it join ALLOWED_DECISION_WRITERS, with the reason:\n - "
 			. implode("\n - ", $offenders)
 		);
 

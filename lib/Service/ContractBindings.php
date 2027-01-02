@@ -56,9 +56,9 @@ use OCA\Dossiq\Kernel\Contracts\DossierExportPlanInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionGenerationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionLifecycleServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionDocumentToolsInterface;
-use OCA\Dossiq\Kernel\Contracts\BesluitMaterialisationServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\BesluitMigrationServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\BesluitvormingPublishHandlerInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionMaterialisationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionMigrationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionMakingPublishHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\BewijsstukServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\RecordEntryTrailInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectionDecisionDelegationInterface;
@@ -783,7 +783,7 @@ use OCA\Dossiq\Service\Term\TermsEndingFirst;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCA\Dossiq\Service\Transfer\TransferredCaseFollow;
-use OCA\Dossiq\Service\Transitions\BesluitvormingPublishHandler;
+use OCA\Dossiq\Service\Transitions\DecisionMakingPublishHandler;
 use OCA\Dossiq\Service\Transitions\CaseResultWriter;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use OCA\Dossiq\Service\Transitions\CreateSubCaseHandler;
@@ -904,9 +904,9 @@ final class ContractBindings {
 		DecisionLifecycleServiceInterface::class => DecisionLifecycleService::class,
 		DecisionDocumentToolsInterface::class => DecisionDocumentTools::class,
 		DecisionAuthority::class => DecidiqDecisionAuthority::class,
-		BesluitMaterialisationServiceInterface::class => BesluitMaterialisationService::class,
-		BesluitMigrationServiceInterface::class => BesluitMigrationService::class,
-		BesluitvormingPublishHandlerInterface::class => BesluitvormingPublishHandler::class,
+		DecisionMaterialisationServiceInterface::class => DecisionMaterialisationService::class,
+		DecisionMigrationServiceInterface::class => DecisionMigrationService::class,
+		DecisionMakingPublishHandlerInterface::class => DecisionMakingPublishHandler::class,
 		BewijsstukServiceInterface::class => BewijsstukService::class,
 		RecordEntryTrailInterface::class => RecordEntryTrail::class,
 		ObjectionDecisionDelegationInterface::class => BezwaarDecisionDelegationService::class,

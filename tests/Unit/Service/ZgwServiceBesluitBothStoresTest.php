@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\NotificatieService;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
@@ -98,12 +98,12 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	/**
 	 * The service over a local store holding LOCAL and decidiq records holding IN_DECIDIQ.
 	 *
-	 * @param DecidiqBesluitRecords $records  The decidiq records double.
+	 * @param DecidiqDecisionRecords $records  The decidiq records double.
 	 * @param string                $resource The BRC resource.
 	 *
 	 * @return ZgwService
 	 */
-	private function service(DecidiqBesluitRecords $records, string $resource = 'besluiten'): ZgwService {
+	private function service(DecidiqDecisionRecords $records, string $resource = 'besluiten'): ZgwService {
 		$this->local = new LocalBesluitObjects();
 		$this->local->rows[self::LOCAL] = ['id' => self::LOCAL, 'title' => 'Lokaal besluit'];
 
@@ -163,10 +163,10 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 *
 	 * @param bool $available Whether decidiq carries its decision schema.
 	 *
-	 * @return DecidiqBesluitRecords&MockObject
+	 * @return DecidiqDecisionRecords&MockObject
 	 */
-	private function records(bool $available = true): DecidiqBesluitRecords {
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+	private function records(bool $available = true): DecidiqDecisionRecords {
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->method('readsBeside')->willReturn($available);
 		$records->method('find')->willReturnCallback(
 			static fn (string $uuid): ?array => match ($uuid) {
@@ -397,9 +397,9 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 * @return void
 	 */
 	public function testDecidiqBesluitenAreOfferedForALocalMappingOnly(): void {
-		$beside = $this->createMock(DecidiqBesluitRecords::class);
+		$beside = $this->createMock(DecidiqDecisionRecords::class);
 		$beside->method('readsBeside')->willReturn(true);
-		$own = $this->createMock(DecidiqBesluitRecords::class);
+		$own = $this->createMock(DecidiqDecisionRecords::class);
 		$own->method('readsBeside')->willReturn(false);
 
 		self::assertSame(expected: $beside, actual: $this->service(records: $beside)->resources()->decidiqBesluiten(mappingConfig: ['sourceSchema' => '50']));

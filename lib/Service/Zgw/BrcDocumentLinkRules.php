@@ -41,20 +41,20 @@ class BrcDocumentLinkRules extends ZgwRulesBase {
 	/**
 	 * The besluiten decidiq holds, read before the local besluit schema (REQ-BRC-023).
 	 *
-	 * @var DecidiqBesluitRecords|null
+	 * @var DecidiqDecisionRecords|null
 	 */
-	private ?DecidiqBesluitRecords $besluitRecords = null;
+	private ?DecidiqDecisionRecords $besluitRecords = null;
 
 	/**
 	 * Read a besluit in decidiq before the local besluit schema.
 	 *
-	 * @param DecidiqBesluitRecords|null $records decidiq's besluiten, or null to read the local schema alone.
+	 * @param DecidiqDecisionRecords|null $records decidiq's besluiten, or null to read the local schema alone.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
-	public function readDecidiqBesluiten(?DecidiqBesluitRecords $records): void {
+	public function readDecidiqBesluiten(?DecidiqDecisionRecords $records): void {
 		$this->besluitRecords = $records;
 	}//end readDecidiqBesluiten()
 

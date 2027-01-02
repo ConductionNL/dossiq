@@ -4,7 +4,7 @@
  * `occ dossiq:migrate-besluiten` — move besluiten onto decidiq's Decision.
  *
  * Reports by default and writes only with `--commit`, because it moves records
- * across an app boundary. See {@see \OCA\Dossiq\Service\BesluitMigrationService}
+ * across an app boundary. See {@see \OCA\Dossiq\Service\DecisionMigrationService}
  * for why this is a command rather than a repair step.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Command;
 
-use OCA\Dossiq\Kernel\Contracts\BesluitMigrationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionMigrationServiceInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -44,10 +44,10 @@ class MigrateDecisionsToDecidiqCommand extends Command {
 	/**
 	 * Wire the command against the migration service.
 	 *
-	 * @param BesluitMigrationServiceInterface $migrationService Besluit → decidiq Decision migrator.
+	 * @param DecisionMigrationServiceInterface $migrationService Besluit → decidiq Decision migrator.
 	 */
 	public function __construct(
-		private readonly BesluitMigrationServiceInterface $migrationService,
+		private readonly DecisionMigrationServiceInterface $migrationService,
 	) {
 		parent::__construct();
 	}//end __construct()
