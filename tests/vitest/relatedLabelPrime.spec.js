@@ -77,13 +77,14 @@ describe('primeRelatedLabels', () => {
 describe('relatedLabelPrime', () => {
 	it('knows the case list route', () => {
 		expect(isLabelListRoute({ name: 'Cases' })).toBe(true)
+		expect(isLabelListRoute({ name: 'Dashboard' })).toBe(true)
 		expect(isLabelListRoute({ name: 'CaseDetail' })).toBe(false)
 		expect(isLabelListRoute(null)).toBe(false)
 	})
 
-	it('primes only on the case list', () => {
+	it('primes only on the case list and the Dashboard', () => {
 		const prime = vi.fn(() => ['caseType'])
-		expect(primeForRoute({ name: 'Dashboard' }, prime)).toEqual([])
+		expect(primeForRoute({ name: 'CaseDetail' }, prime)).toEqual([])
 		expect(prime).not.toHaveBeenCalled()
 		expect(primeForRoute({ name: 'Cases' }, prime)).toEqual(['caseType'])
 	})
@@ -94,7 +95,7 @@ describe('relatedLabelPrime', () => {
 			afterEach: (fn) => {
 				hook = fn
 			},
-			currentRoute: { value: { name: 'Dashboard' } },
+			currentRoute: { value: { name: 'CaseDetail' } },
 		}
 		const prime = vi.fn(() => [])
 		await installRelatedLabelPrime(router, Promise.resolve(), prime)
