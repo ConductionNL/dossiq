@@ -435,13 +435,13 @@ class CaseRebindServiceTest extends TestCase {
 		self::assertSame('In behandeling', $options['current']['status']);
 		self::assertSame(['Environmental permit'], array_column($options['targets'], 'title'));
 
-		$preview = $this->service()->preview(caseId: 'case-1', targetCaseTypeId: 'ct-omg', targetStatusId: '');
+		$preview = $this->service()->preview(request: ['caseId' => 'case-1', 'targetCaseTypeId' => 'ct-omg', 'targetStatusId' => '']);
 		self::assertSame(['In Bearbeitung', 'Review'], array_column($preview['statuses'], 'name'));
 		self::assertSame('Environmental permit', $preview['to']['title']);
 		self::assertSame('In behandeling', $preview['from']['status']);
 
 		$this->language = 'nl';
-		$preview = $this->service()->preview(caseId: 'case-1', targetCaseTypeId: 'ct-omg', targetStatusId: '');
+		$preview = $this->service()->preview(request: ['caseId' => 'case-1', 'targetCaseTypeId' => 'ct-omg', 'targetStatusId' => '']);
 		self::assertSame(['In Bearbeitung', 'Toetsing'], array_column($preview['statuses'], 'name'));
 		self::assertSame('Omgevingsvergunning', $preview['to']['title']);
 	}//end testLanguageMapsReadAsTextInTheReadersLanguage()
@@ -457,11 +457,7 @@ class CaseRebindServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePreviewOffersTheTargetsStatusesAndPicksNone(): void {
-		$preview = $this->service()->preview(
-			caseId: 'case-1',
-			targetCaseTypeId: 'ct-omg',
-			targetStatusId: ''
-		);
+		$preview = $this->service()->preview(request: ['caseId' => 'case-1', 'targetCaseTypeId' => 'ct-omg', 'targetStatusId' => '']);
 
 		self::assertSame(
 			['omg-behandeling', 'omg-toetsing'],
@@ -477,11 +473,7 @@ class CaseRebindServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePreviewNamesTheMissingRequiredProperties(): void {
-		$preview = $this->service()->preview(
-			caseId: 'case-1',
-			targetCaseTypeId: 'ct-omg',
-			targetStatusId: 'omg-toetsing'
-		);
+		$preview = $this->service()->preview(request: ['caseId' => 'case-1', 'targetCaseTypeId' => 'ct-omg', 'targetStatusId' => 'omg-toetsing']);
 
 		self::assertSame(['bouwjaar', 'oppervlakte'], $preview['missingProperties']);
 		self::assertFalse($preview['canRebind']);
@@ -734,11 +726,7 @@ class CaseRebindServiceTest extends TestCase {
 			'value' => '120',
 		];
 
-		$preview = $this->service()->preview(
-			caseId: 'case-1',
-			targetCaseTypeId: 'ct-omg',
-			targetStatusId: 'omg-toetsing'
-		);
+		$preview = $this->service()->preview(request: ['caseId' => 'case-1', 'targetCaseTypeId' => 'ct-omg', 'targetStatusId' => 'omg-toetsing']);
 
 		self::assertSame(['bouwjaar'], $preview['missingProperties']);
 		self::assertSame(['boomsoort'], array_column($preview['impact']['dropped'], 'name'));
@@ -750,12 +738,7 @@ class CaseRebindServiceTest extends TestCase {
 		self::assertSame(['bouwjaar'], array_column($preview['impact']['required'], 'name'));
 		self::assertFalse($preview['canRebind']);
 
-		$answered = $this->service()->preview(
-			caseId: 'case-1',
-			targetCaseTypeId: 'ct-omg',
-			targetStatusId: 'omg-toetsing',
-			properties: ['bouwjaar' => '1974']
-		);
+		$answered = $this->service()->preview(request: ['caseId' => 'case-1', 'targetCaseTypeId' => 'ct-omg', 'targetStatusId' => 'omg-toetsing', 'properties' => ['bouwjaar' => '1974']]);
 		self::assertTrue($answered['canRebind']);
 	}//end testThePreviewReadsTheListShapeAndGroupsTheImpact()
 
