@@ -199,9 +199,7 @@ class BelplanController extends Controller {
 		}
 
 		return $this->objects->patched(
-			store: $store,
-			id: $id,
-			changes: $this->requestedPatch(),
+			patch: ['store' => $store, 'id' => $id, 'changes' => $this->requestedPatch()],
 			answer: fn (mixed $updated): JSONResponse => new JSONResponse($this->toArray(result: $updated))
 		);
 	}//end update()
