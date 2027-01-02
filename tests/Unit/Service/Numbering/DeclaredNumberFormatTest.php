@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Numbering;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Numbering\DeclaredNumberFormat;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -30,6 +31,7 @@ use RuntimeException;
  * The format a package declares decides how a running number is written.
  */
 #[CoversClass(DeclaredNumberFormat::class)]
+#[UsesClass(\OCA\Dossiq\Service\Package\DeclaredCaseTypeValue::class)]
 final class DeclaredNumberFormatTest extends TestCase {
 
 	/**

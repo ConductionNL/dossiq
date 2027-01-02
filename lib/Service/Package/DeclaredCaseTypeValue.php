@@ -35,9 +35,16 @@ use RuntimeException;
 final class DeclaredCaseTypeValue {
 
 	/**
-	 * The value a package declares under a case type key.
+	 * Constructor.
 	 *
 	 * @param string $directory Where the packages live.
+	 */
+	public function __construct(private readonly string $directory) {
+	}//end __construct()
+
+	/**
+	 * The value a package declares under a case type key.
+	 *
 	 * @param string $package   The package id.
 	 * @param string $key       The case type key.
 	 *
@@ -47,8 +54,8 @@ final class DeclaredCaseTypeValue {
 	 *
 	 * @spec openspec/changes/subsidie-onto-configuration/design.md
 	 */
-	public static function read(string $directory, string $package, string $key): mixed {
-		$file = $directory . '/' . basename($package) . '/case-type.json';
+	public function read(string $package, string $key): mixed {
+		$file = $this->directory . '/' . basename($package) . '/case-type.json';
 		if (is_file($file) === false) {
 			throw new RuntimeException('There is no ' . $package . ' package.');
 		}
