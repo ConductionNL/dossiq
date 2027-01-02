@@ -72,20 +72,30 @@ final class CaseTypeLifecycleState {
 		}
 
 		$today = ($onDay ?? new DateTimeImmutable('today'));
-		$day = $today->format('Y-m-d');
-
-		$from = $this->day(value: ($caseType['validFrom'] ?? null));
-		if ($from !== '' && $day < $from) {
-			return self::RETIRED;
-		}
-
-		$until = $this->day(value: ($caseType['validUntil'] ?? null));
-		if ($until !== '' && $day > $until) {
+		if ($this->isOutsideValidity(caseType: $caseType, day: $today->format('Y-m-d')) === true) {
 			return self::RETIRED;
 		}
 
 		return self::IN_USE;
 	}//end stateOf()
+
+	/**
+	 * Whether a day falls before the case type's first valid day or after its last.
+	 *
+	 * @param array<string, mixed> $caseType The case type.
+	 * @param string               $day      The day, as Y-m-d.
+	 *
+	 * @return bool True when the day is outside the validity window.
+	 */
+	private function isOutsideValidity(array $caseType, string $day): bool {
+		$from = $this->day(value: ($caseType['validFrom'] ?? null));
+		if ($from !== '' && $day < $from) {
+			return true;
+		}
+
+		$until = $this->day(value: ($caseType['validUntil'] ?? null));
+		return $until !== '' && $day > $until;
+	}//end isOutsideValidity()
 
 	/**
 	 * Whether a case type will take a new case today.
