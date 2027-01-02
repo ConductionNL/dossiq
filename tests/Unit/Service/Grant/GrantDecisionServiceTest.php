@@ -43,6 +43,13 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-09
  */
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DeclaredDecisionStatusMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PackageDecisionKinds::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DeclaredKindMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DeclaredKindReference::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
 #[CoversClass(\OCA\Dossiq\Service\Grant\GrantDecisionService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
