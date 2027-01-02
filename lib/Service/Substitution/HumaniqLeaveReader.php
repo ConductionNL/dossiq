@@ -290,24 +290,43 @@ class HumaniqLeaveReader {
 	 */
 	private function covering(array $requests, string $day): ?array {
 		foreach ($requests as $request) {
-			// Re-checked here rather than trusted to the filter: a search that
-			// silently ignores an unknown field answers the whole collection,
-			// and an unapproved request would then set a period nobody granted.
-			if ((string)($request['status'] ?? '') !== 'approved') {
+			$period = $this->approvedPeriodOf(request: $request);
+			if ($period === null) {
 				continue;
 			}
 
-			$start = substr((string)($request['startDate'] ?? ''), 0, 10);
-			$end = substr((string)($request['endDate'] ?? ''), 0, 10);
-			if ($start === '' || $end === '') {
-				continue;
+			if ($day >= $period['startDate'] && $day <= $period['endDate']) {
+				return $period;
 			}
-
-			if ($day >= $start && $day <= $end) {
-				return ['startDate' => $start, 'endDate' => $end];
-			}
-		}//end foreach
+		}
 
 		return null;
 	}//end covering()
+
+	/**
+	 * The period of an approved request with both dates, as `Y-m-d`; null
+	 * for a request that is not approved or lacks a date.
+	 *
+	 * @param array<string, mixed> $request A read request.
+	 *
+	 * @return array{startDate: string, endDate: string}|null The period, or null.
+	 *
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
+	 */
+	private function approvedPeriodOf(array $request): ?array {
+		// Re-checked here rather than trusted to the filter: a search that
+		// silently ignores an unknown field answers the whole collection,
+		// and an unapproved request would then set a period nobody granted.
+		if ((string)($request['status'] ?? '') !== 'approved') {
+			return null;
+		}
+
+		$start = substr((string)($request['startDate'] ?? ''), 0, 10);
+		$end = substr((string)($request['endDate'] ?? ''), 0, 10);
+		if ($start === '' || $end === '') {
+			return null;
+		}
+
+		return ['startDate' => $start, 'endDate' => $end];
+	}//end approvedPeriodOf()
 }//end class
