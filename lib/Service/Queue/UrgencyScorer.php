@@ -135,11 +135,10 @@ class UrgencyScorer {
 	 * the idle part counts the calendar days since it, capped, and a moment in
 	 * the future counts as today.
 	 *
-	 * @param string|null $deadline Resolved deadline (Y-m-d or parseable date), or null.
-	 * @param string $priority Priority value (low/normal/high/urgent), any casing.
-	 * @param string|null $referenceDate The last activity on the item, or null for no idle part.
-	 * @param DateTimeImmutable $now The "now" instant the score is computed against.
-	 * @param UrgencyProfile|null $profile Thresholds and weights; null scores with the defaults.
+	 * @param ScorableItem      $item The resolved deadline (Y-m-d or parseable date, or null), the priority
+	 *                              (low/normal/high/urgent, any casing), the last activity (null for no idle part)
+	 *                              and the thresholds and weights (null scores with the defaults).
+	 * @param DateTimeImmutable $now  The "now" instant the score is computed against.
 	 *
 	 * @return array{
 	 *     deadlineTier: string,
@@ -152,19 +151,13 @@ class UrgencyScorer {
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
-	public function scoreItem(
-		?string $deadline,
-		string $priority,
-		?string $referenceDate,
-		DateTimeImmutable $now,
-		?UrgencyProfile $profile = null,
-	): array {
-		$run = new UrgencyScoreRun(today: new DateTimeImmutable($now->format('Y-m-d')), profile: ($profile ?? new UrgencyProfile()));
+	public function scoreItem(ScorableItem $item, DateTimeImmutable $now): array {
+		$run = new UrgencyScoreRun(today: new DateTimeImmutable($now->format('Y-m-d')), profile: ($item->profile ?? new UrgencyProfile()));
 
-		$this->scoreDeadline(run: $run, deadline: $deadline);
-		$priorityKey = strtolower(trim($priority));
+		$this->scoreDeadline(run: $run, deadline: $item->deadline);
+		$priorityKey = strtolower(trim($item->priority));
 		$run->priorityComponent = ((float)(self::PRIORITY_POINTS[$priorityKey] ?? self::DEFAULT_PRIORITY_POINTS) * $run->profile->priorityWeight);
-		$this->scoreIdle(run: $run, referenceDate: $referenceDate);
+		$this->scoreIdle(run: $run, referenceDate: $item->referenceDate);
 
 		return self::resultOf(run: $run);
 	}//end scoreItem()
