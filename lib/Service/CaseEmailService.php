@@ -627,26 +627,14 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	/**
 	 * Process an inbound email and link it to a case.
 	 *
-	 * @param string $from Sender email address
-	 * @param string $to Recipient email address
-	 * @param string $subject Email subject
-	 * @param string $body Email body
-	 * @param string $inReplyTo In-Reply-To header (for threading)
+	 * @param ReceivedEmail $email The email: sender, recipient, subject, body and In-Reply-To header.
 	 *
 	 * @return array<string, mixed> Processing result
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	public function processInbound(
-		string $from,
-		string $to,
-		string $subject,
-		string $body,
-		string $inReplyTo = '',
-	): array {
-		return $this->receive(
-			email: new ReceivedEmail(from: $from, to: $to, subject: $subject, body: $body, inReplyTo: $inReplyTo)
-		);
+	public function processInbound(ReceivedEmail $email): array {
+		return $this->receive(email: $email);
 	}//end processInbound()
 
 	/**
