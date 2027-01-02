@@ -90,4 +90,27 @@ class RenameDutchValueDecisionsSelfCheckTest extends TestCase {
 	public function testTheSummaryCountsTheRowsRewritten(): void {
 		self::assertSame('RenameDutchValues: 7 row value(s) translated.', (new RenameDutchValueDecisions())->summaryMessage(7));
 	}//end testTheSummaryCountsTheRowsRewritten()
+
+	/**
+	 * The value map is read from its JSON file: property => Dutch => English, with the LHS axis word left out.
+	 *
+	 * @return void
+	 */
+	public function testTheValueMapIsReadFromItsFile(): void {
+		$map = RenameDutchValueDecisions::valueMap();
+
+		self::assertGreaterThan(50, count($map));
+		foreach ($map as $property => $values) {
+			self::assertIsString($property);
+			self::assertNotSame([], $values, $property);
+			foreach ($values as $dutch => $english) {
+				self::assertIsString($english, $property.'.'.$dutch);
+				self::assertNotSame((string) $dutch, $english, $property.'.'.$dutch);
+			}
+		}
+
+		self::assertSame('planned', $map['status']['gepland']);
+		self::assertArrayNotHasKey('overheid', $map['actorType']);
+		self::assertSame($map, RenameDutchValueDecisions::valueMap());
+	}//end testTheValueMapIsReadFromItsFile()
 }//end class

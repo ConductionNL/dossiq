@@ -192,7 +192,7 @@ class LhsAxisVocabularyTest extends TestCase {
 	 */
 	public function testTheRenameMapLeavesTheActorTypeAxisAlone(): void {
 		$axis = $this->shippedMatrix()['actorTypeAxis'];
-		$renames = \OCA\Dossiq\Repair\RenameDutchValueDecisions::VALUE_MAP['actorType'] ?? [];
+		$renames = \OCA\Dossiq\Repair\RenameDutchValueDecisions::valueMap()['actorType'] ?? [];
 
 		foreach (array_keys($renames) as $from) {
 			$this->assertNotContains(

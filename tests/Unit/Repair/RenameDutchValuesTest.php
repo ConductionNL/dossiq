@@ -248,7 +248,7 @@ final class RenameDutchValuesTest extends TestCase {
 	 * @spec exclude Predicate of the Dutch-to-English vocabulary migration.
 	 */
 	public function testEveryMappedPropertyYieldsANonEmptyColumn(): void {
-		foreach (array_keys(RenameDutchValueDecisions::VALUE_MAP) as $property) {
+		foreach (array_keys(RenameDutchValueDecisions::valueMap()) as $property) {
 			self::assertNotSame('', $this->decisions->columnFor((string)$property), (string)$property);
 		}
 
@@ -268,7 +268,7 @@ final class RenameDutchValuesTest extends TestCase {
 	public function testNoMappedValueIsAnIdentityOrACaseOnlyChange(): void {
 		$normalise = static fn (string $value): string => strtolower(preg_replace('/[^a-z0-9]/i', '', $value) ?? '');
 
-		foreach (RenameDutchValueDecisions::VALUE_MAP as $property => $values) {
+		foreach (RenameDutchValueDecisions::valueMap() as $property => $values) {
 			foreach ($values as $old => $new) {
 				self::assertNotSame(
 					$normalise((string)$old),
