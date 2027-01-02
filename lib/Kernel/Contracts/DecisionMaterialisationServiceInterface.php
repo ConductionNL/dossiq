@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of BesluitMaterialisationService
+ * Contract of DecisionMaterialisationService
  *
- * The public surface of BesluitMaterialisationService that other components call, so they depend
+ * The public surface of DecisionMaterialisationService that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 use RuntimeException;
 
 /**
- * Contract of BesluitMaterialisationService.
+ * Contract of DecisionMaterialisationService.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -35,7 +35,7 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface BesluitMaterialisationServiceInterface {
+interface DecisionMaterialisationServiceInterface {
 
 	/**
 	 * Materialise the ZGW Besluit from a decidesk `DecisionConcludedEvent`.

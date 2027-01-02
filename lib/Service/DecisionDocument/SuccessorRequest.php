@@ -34,7 +34,7 @@ namespace OCA\Dossiq\Service\DecisionDocument;
 use OCA\Dossiq\Exception\RefusedException;
 
 /**
- * The successor BeschikkingService::issueSuccessor() issues.
+ * The successor DecisionLifecycleService::issueSuccessor() issues.
  *
  * @spec openspec/specs/decision-generation/spec.md
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md

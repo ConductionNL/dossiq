@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of BesluitvormingPublishHandler
+ * Contract of DecisionMakingPublishHandler
  *
- * The public surface of BesluitvormingPublishHandler that other components call, so they depend
+ * The public surface of DecisionMakingPublishHandler that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 use OCA\Dossiq\Service\Transitions\ActionHandlerInterface;
 
 /**
- * Contract of BesluitvormingPublishHandler.
+ * Contract of DecisionMakingPublishHandler.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -35,7 +35,7 @@ use OCA\Dossiq\Service\Transitions\ActionHandlerInterface;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface BesluitvormingPublishHandlerInterface extends ActionHandlerInterface {
+interface DecisionMakingPublishHandlerInterface extends ActionHandlerInterface {
 
 
 }//end interface

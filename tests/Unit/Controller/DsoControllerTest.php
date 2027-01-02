@@ -26,7 +26,7 @@ use OCA\Dossiq\Controller\DsoController;
 use OCA\Dossiq\Controller\Support\SignedInCaller;
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
 use OCA\Dossiq\Controller\Support\CooperationRequestActions;
-use OCA\Dossiq\Service\BeschikkingGenerationService;
+use OCA\Dossiq\Service\DecisionGenerationService;
 use OCA\Dossiq\Service\Dso\DsoDoorsturenNotifier;
 use OCA\Dossiq\Service\Dso\DsoObjectRepository;
 use OCA\Dossiq\Service\DsoCaseService;
@@ -373,11 +373,11 @@ class DsoControllerTest extends TestCase {
 	private DsoCaseService $dsoCaseService;
 
 	/**
-	 * The BeschikkingGenerationService mock.
+	 * The DecisionGenerationService mock.
 	 *
-	 * @var BeschikkingGenerationService|MockObject
+	 * @var DecisionGenerationService|MockObject
 	 */
-	private BeschikkingGenerationService $decisionService;
+	private DecisionGenerationService $decisionService;
 
 	/**
 	 * The SamenwerkverzoekService mock.
@@ -431,7 +431,7 @@ class DsoControllerTest extends TestCase {
 
 		$this->request = new DsoControllerRequestStub();
 		$this->dsoCaseService = $this->createMock(DsoCaseService::class);
-		$this->decisionService = $this->createMock(BeschikkingGenerationService::class);
+		$this->decisionService = $this->createMock(DecisionGenerationService::class);
 		$this->samenwerkService = $this->createMock(SamenwerkverzoekService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->settingsService = $this->createMock(SettingsService::class);

@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\BesluitMigrationService;
+use OCA\Dossiq\Service\DecisionMigrationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
@@ -63,7 +63,7 @@ interface BesluitMigrationObjectServiceStub {
  * Locks the four things that can go wrong here: reading the wrong schema,
  * duplicating on a re-run, losing the case link, and detaching too early.
  */
-final class BesluitMigrationServiceTest extends TestCase {
+final class DecisionMigrationServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
 
@@ -89,14 +89,14 @@ final class BesluitMigrationServiceTest extends TestCase {
 	 * @param array<int, array<string, mixed>> $targets Rows already in decidiq's schema.
 	 * @param bool $decidiq Whether decidiq is installed.
 	 *
-	 * @return BesluitMigrationService The service under test.
+	 * @return DecisionMigrationService The service under test.
 	 */
 	private function service(
 		string $localSchema,
 		array $sources = [],
 		array $targets = [],
 		bool $decidiq = true,
-	): BesluitMigrationService {
+	): DecisionMigrationService {
 		$this->written = [];
 		$this->deleted = [];
 
@@ -146,7 +146,7 @@ final class BesluitMigrationServiceTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 
-		return new BesluitMigrationService(
+		return new DecisionMigrationService(
 			$appConfig,
 			$appManager,
 			$this->container(),

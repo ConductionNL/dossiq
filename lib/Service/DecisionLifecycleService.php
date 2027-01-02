@@ -41,7 +41,7 @@ namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionLifecycleServiceInterface;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
@@ -68,7 +68,7 @@ use RuntimeException;
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
-class BeschikkingService implements BeschikkingServiceInterface {
+class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 
 	/**
 	 * The document series beschikkingen are numbered in (decision 167).
@@ -324,7 +324,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function akkoord(string $decisionId, string $approvedBy): array {
-		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
+		$decision = $this->repository->requireDecision(decisionId: $decisionId);
 		$current = (string)($decision['currentStatus'] ?? '');
 
 		$this->stateMachine->requireMove(decisionId: $decisionId, nextStatus: 'approved-mandate');
@@ -407,7 +407,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T11
 	 */
 	public function updateFields(string $decisionId, array $updates): array {
-		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
+		$decision = $this->repository->requireDecision(decisionId: $decisionId);
 
 		// The freeze is the register's (x-openregister-lifecycle readOnly from
 		// `signed`, `supersededBy` immutable); the save answers 'immutable'.
@@ -494,7 +494,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	private function issue(SuccessorRequest $request): array {
 		$request->assertKnownKind();
 
-		$original = $this->repository->requireBeschikking(decisionId: $request->originalId);
+		$original = $this->repository->requireDecision(decisionId: $request->originalId);
 		$this->refuseASuccessorOfADraft(original: $original);
 		$this->refuseASecondSuccessor(original: $original);
 

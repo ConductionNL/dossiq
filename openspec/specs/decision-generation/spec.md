@@ -26,7 +26,7 @@ The system SHALL compose a draft decision from a template (Docudesk) and the cur
 
 #### Scenario: Missing required fields are marked and block progression
 
-@e2e exclude covered in part by tests/Unit/Service/BeschikkingServiceTest.php::testAFieldTheHandlerMustStillFillIsMarkedRequired (phpunit): a beschikking composed without its motivering or its addressee name comes back with `motivering_required` and `geadresseerde_required` set, and one with both comes back without them. Spec drift, not built: the flags are `motivering_required` and `geadresseerde_required`, not a `_required` mark on the field, and no code refuses a move past `ontwerp` or answers a PATCH to `approve` with HTTP 400 for them
+@e2e exclude covered in part by tests/Unit/Service/DecisionLifecycleServiceTest.php::testAFieldTheHandlerMustStillFillIsMarkedRequired (phpunit): a beschikking composed without its motivering or its addressee name comes back with `motivering_required` and `geadresseerde_required` set, and one with both comes back without them. Spec drift, not built: the flags are `motivering_required` and `geadresseerde_required`, not a `_required` mark on the field, and no code refuses a move past `ontwerp` or answers a PATCH to `approve` with HTTP 400 for them
 
 - **GIVEN** a required field in the template cannot be filled from case data (e.g., rationale must be entered by hand)
 - **WHEN** the draft decision is displayed
@@ -54,7 +54,7 @@ Before a decision can transition from `draft` to `approved-mandate`, the system 
 - **WHEN** a handler selects a consulent (mandate limit €5,000) as approver
 - **THEN** the system SHALL reject the PATCH to `approve` with HTTP 403
 - **AND** the response SHALL say that the actor does not hold the mandate for this decision, and the decision SHALL stay a draft
-@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testMandaatRejectedWhenOverLimit (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testMandaatRejectedWhenOverLimit (phpunit)
 
 #### Scenario: An approver with the mandate is accepted and recorded
 @e2e exclude covered in part by tests/Unit/Service/DecisionDocument/DecisionDocumentTest.php::testABeschikkingIsApprovedUnderMandateOrNotAtAll (phpunit): the mandate is checked through the decision type's act, the state becomes `approved-mandate` and the act and allocation are recorded; the actor, the timestamp and the log entry are not asserted there
@@ -73,7 +73,7 @@ Signing of a decision SHALL occur via an eIDAS-qualified Trust Service Provider 
 **Feature tier**: V1
 
 #### Scenario: Valid signature is recorded and decision transitions to signed
-@e2e exclude covered in part by tests/Unit/Service/BeschikkingServiceTest.php::testFilinqsSignedRequestSignsTheDecisionWithItsDocument (phpunit): a concluded signing request moves the decision to `signed`, links the signed document and records the signature; the TSP certificate fields and the log entry's evidence are not asserted
+@e2e exclude covered in part by tests/Unit/Service/DecisionLifecycleServiceTest.php::testFilinqsSignedRequestSignsTheDecisionWithItsDocument (phpunit): a concluded signing request moves the decision to `signed`, links the signed document and records the signature; the TSP certificate fields and the log entry's evidence are not asserted
 
 - **GIVEN** the decision has status `approved-mandate` and the handler initiates signing
 - **WHEN** the TSP flow is invoked via OpenConnector
@@ -85,7 +85,7 @@ Signing of a decision SHALL occur via an eIDAS-qualified Trust Service Provider 
 - **AND** a `stateMachineLog` entry SHALL be created with `evidenceMaterial.kind: tsp-handtekening-rapport`
 
 #### Scenario: Invalid signature blocks transition
-@e2e exclude covered in part by tests/Unit/Service/BeschikkingServiceTest.php::testARequestThatEndsUnsignedIsShownAsNotConcluded (phpunit): an expired, declined or cancelled request leaves the decision at `approved-mandate` with no signature and a new request can be asked; the warning to the handler is not asserted
+@e2e exclude covered in part by tests/Unit/Service/DecisionLifecycleServiceTest.php::testARequestThatEndsUnsignedIsShownAsNotConcluded (phpunit): an expired, declined or cancelled request leaves the decision at `approved-mandate` with no signature and a new request can be asked; the warning to the handler is not asserted
 
 - **GIVEN** the TSP returns an invalid or expired certificate
 - **WHEN** the system processes the TSP response
@@ -122,7 +122,7 @@ The system SHALL enforce a formal state-machine with the sequence: `draft` → `
 **Feature tier**: V1
 
 #### Scenario: Invalid state transition is rejected
-@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testARefusedTransitionNamesTheAllowedNextStates and tests/Unit/Controller/BeschikkingControllerTest.php::testARefusedTransitionListsTheAllowedNextStates (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testARefusedTransitionNamesTheAllowedNextStates and tests/Unit/Controller/BeschikkingControllerTest.php::testARefusedTransitionListsTheAllowedNextStates (phpunit)
 
 - **GIVEN** a decision with status `signed`
 - **WHEN** an attempt is made to jump directly to `archived`
@@ -205,7 +205,7 @@ also told what to do instead.
 **Feature tier**: V1
 
 #### Scenario: A substantive edit is rejected after signing
-@e2e exclude covered by tests/Unit/Controller/BeschikkingControllerTest.php::testAnEditAfterSigningIsRefusedWith409AndTheImmutableSentence and tests/Unit/Service/BeschikkingServiceTest.php::testImmutabilityAfterSigning (phpunit)
+@e2e exclude covered by tests/Unit/Controller/BeschikkingControllerTest.php::testAnEditAfterSigningIsRefusedWith409AndTheImmutableSentence and tests/Unit/Service/DecisionLifecycleServiceTest.php::testImmutabilityAfterSigning (phpunit)
 
 - **GIVEN** a decision with status `signed`
 - **WHEN** an attempt is made to modify `rationale` or `decision`
@@ -247,7 +247,7 @@ also told what to do instead.
 - **THEN** the write SHALL succeed
 
 #### Scenario: Amendment decision references the original
-@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testACorrectionIsANewNumberedSuccessor and ::testTheNumberedSuccessorFitsTheRealSchema (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testACorrectionIsANewNumberedSuccessor and ::testTheNumberedSuccessorFitsTheRealSchema (phpunit)
 
 - **GIVEN** a handler decides to correct a signed decision
 - **WHEN** they issue a amendment decision
@@ -292,7 +292,7 @@ Decision templates in Docudesk SHALL be versioned with an effective date (`effec
 **Feature tier**: V1
 
 #### Scenario: Correct template version is selected based on known date
-@e2e exclude covered in part by tests/Unit/Service/BeschikkingServiceTest.php::testComposeAsksForTheTemplateVersionInForceOnTheDayOfComposing and ::testComposeStoresTheResolvedTemplateVersion, and tests/Unit/Service/DecisionDocument/FilinqTemplateEngineAdapterTest.php::testResolveVersionAsksFilinqForTheVersionInForceAtTheEndOfTheDate (phpunit): composing asks for the version in force on the day of composing, filinq answers from its version chain, and the answer is stored on the beschikking. Not tested: the choice between version 3 and 4 by `ingangsdatum`, which filinq owns
+@e2e exclude covered in part by tests/Unit/Service/DecisionLifecycleServiceTest.php::testComposeAsksForTheTemplateVersionInForceOnTheDayOfComposing and ::testComposeStoresTheResolvedTemplateVersion, and tests/Unit/Service/DecisionDocument/FilinqTemplateEngineAdapterTest.php::testResolveVersionAsksFilinqForTheVersionInForceAtTheEndOfTheDate (phpunit): composing asks for the version in force on the day of composing, filinq answers from its version chain, and the answer is stored on the beschikking. Not tested: the choice between version 3 and 4 by `ingangsdatum`, which filinq owns
 
 - **GIVEN** template `tpl-wmo-grant-home-help` has:
   - version 3 with `effectiveDate: 2025-01-01`
@@ -301,7 +301,7 @@ Decision templates in Docudesk SHALL be versioned with an effective date (`effec
 - **THEN** version 4 SHALL be used (since 2026-04-01 ≥ 2026-01-01)
 
 #### Scenario: Old decision re-issued uses original template version
-@e2e exclude spec drift, no test can hold: `BeschikkingService::compose` always asks for the version in force on today's date; it has no `bekendmakingDatum` input, and a correction is composed as a new numbered beschikking, so a re-issue does not use the original template version. The spec needs a decision: let compose take the original bekendmakingsdatum, or drop the scenario
+@e2e exclude spec drift, no test can hold: `DecisionLifecycleService::compose` always asks for the version in force on today's date; it has no `bekendmakingDatum` input, and a correction is composed as a new numbered beschikking, so a re-issue does not use the original template version. The spec needs a decision: let compose take the original bekendmakingsdatum, or drop the scenario
 
 - **GIVEN** a decision from 2025 is re-issued (corrected copy)
 - **WHEN** the composition occurs with the original `announcementDate: 2025-06-15`
@@ -449,7 +449,7 @@ calls it.
   written with a live schema id
 
 #### Scenario: The decision lifecycle resolves its three schemas
-@e2e exclude covered by tests/Unit/Service/Settings/BeschikkingLifecycleSchemasResolveTest.php::testTheSchemaIsDeclaredMappedAndAllowed (phpunit)
+@e2e exclude covered by tests/Unit/Service/Settings/DecisionLifecycleSchemasResolveTest.php::testTheSchemaIsDeclaredMappedAndAllowed (phpunit)
 
 - **GIVEN** a Dossiq instance with the register imported
 - **WHEN** a decision, a state machine log entry or a mandate
@@ -480,7 +480,7 @@ Who may issue a successor is whoever may change the case the decision belongs to
 **Feature tier**: V1
 
 #### Scenario: A correction is issued as a successor
-@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testTheNumberedSuccessorFitsTheRealSchema and ::testACorrectionIsANewNumberedSuccessor (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testTheNumberedSuccessorFitsTheRealSchema and ::testACorrectionIsANewNumberedSuccessor (phpunit)
 
 - **GIVEN** a decision with status `sent` and reference `B-2026-000123`
 - **WHEN** a handler issues a correction
@@ -491,7 +491,7 @@ Who may issue a successor is whoever may change the case the decision belongs to
 - **AND** the original SHALL still read `sent`, with its content unchanged
 
 #### Scenario: The original points forward to its successor
-@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testACorrectionIsANewNumberedSuccessor (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testACorrectionIsANewNumberedSuccessor (phpunit)
 
 - **GIVEN** a decision that has been replaced by a correction
 - **WHEN** the original is read
@@ -499,7 +499,7 @@ Who may issue a successor is whoever may change the case the decision belongs to
 - **AND** that pointer SHALL be the only field the freeze allows a successor to write on it
 
 #### Scenario: A withdrawal is a successor too
-@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testACorrectionIsANewNumberedSuccessor (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testACorrectionIsANewNumberedSuccessor (phpunit)
 
 - **GIVEN** a signed decision a handler must withdraw
 - **WHEN** an withdrawal decision is issued
@@ -507,7 +507,7 @@ Who may issue a successor is whoever may change the case the decision belongs to
 - **AND** the original SHALL remain readable in the form it was served
 
 #### Scenario: A superseded decision cannot be superseded twice
-@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testSuccessorRefusals (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testSuccessorRefusals (phpunit)
 
 - **GIVEN** a decision that already names a successor
 - **WHEN** a second correction of that same decision is attempted
@@ -515,7 +515,7 @@ Who may issue a successor is whoever may change the case the decision belongs to
 - **AND** the refusal SHALL name the successor to correct instead
 
 #### Scenario: A draft is changed, not succeeded
-@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testSuccessorRefusals (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testSuccessorRefusals (phpunit)
 
 - **GIVEN** a decision with status `draft`
 - **WHEN** a handler tries to issue a correction of it

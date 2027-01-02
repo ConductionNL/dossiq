@@ -1,7 +1,7 @@
 <?php
 
 /**
- * BeschikkingService Unit / Lifecycle Tests.
+ * DecisionLifecycleService Unit / Lifecycle Tests.
  *
  * Drives the full beschikking lifecycle (compose -> akkoord -> onderteken ->
  * verzend -> archive) against an in-memory ObjectService fake and the real
@@ -50,7 +50,7 @@ use OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority;
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
 use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter;
-use OCA\Dossiq\Service\BeschikkingService;
+use OCA\Dossiq\Service\DecisionLifecycleService;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -215,10 +215,10 @@ class FakeObjectService {
 }//end class
 
 /**
- * Unit tests for BeschikkingService.
+ * Unit tests for DecisionLifecycleService.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\BeschikkingService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionLifecycleService::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDelivery::class)]
 #[UsesClass(\OCA\Dossiq\Service\Notification\RequesterNoticeSender::class)]
 #[UsesClass(\OCA\Dossiq\Service\Notification\CaseNoticeLog::class)]
@@ -260,7 +260,7 @@ class FakeObjectService {
 #[UsesClass(\OCA\Dossiq\Service\Support\DeclaredLifecycleMoves::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\FrozenDecisionRefusal::class)]
-class BeschikkingServiceTest extends TestCase {
+class DecisionLifecycleServiceTest extends TestCase {
 
 	/**
 	 * The in-memory object store.
@@ -286,9 +286,9 @@ class BeschikkingServiceTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @var BeschikkingService
+	 * @var DecisionLifecycleService
 	 */
-	private BeschikkingService $service;
+	private DecisionLifecycleService $service;
 
 	/**
 	 * The template renderer the service uses; a test can make it know no template.
@@ -457,7 +457,7 @@ class BeschikkingServiceTest extends TestCase {
 			lifecycle: $this->lifecycle(logger: $logger),
 			moves: $stateMachine
 		);
-		$this->service = new BeschikkingService(
+		$this->service = new DecisionLifecycleService(
 			$stateMachine,
 			new DecisionDocumentSending(
 				repository: $this->repository,

@@ -473,7 +473,7 @@ cannot record the notice as sent. The beschikking's e-mail SHALL travel under in
 - **THEN** the delivery result SHALL have `status` `sent`, channel `digital-post` and `messageId` `ip-123`
 
 #### Scenario: A beschikking no transport took stays not sent
-@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testABeschikkingNoTransportTookIsNotMarkedSent + ::testASentBeschikkingCarriesTheTransportsMessageId (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testABeschikkingNoTransportTookIsNotMarkedSent + ::testASentBeschikkingCarriesTheTransportsMessageId (phpunit)
 - **GIVEN** a signed beschikking whose requester has no portal subject, no BSN and no e-mail address
 - **WHEN** a handler sends it
 - **THEN** the beschikking SHALL stay `signed`, with no objection term started

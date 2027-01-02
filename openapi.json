@@ -18200,7 +18200,7 @@
             "post": {
                 "operationId": "dso-generate-beschikking",
                 "summary": "Generate a beschikking document for a DSO case",
-                "description": "Generate a beschikking document for a DSO case. Reads outcome and motivation from the request body. Authorizes the mutation before delegating to BeschikkingGenerationService. Needs a signed-in Nextcloud user.",
+                "description": "Generate a beschikking document for a DSO case. Reads outcome and motivation from the request body. Authorizes the mutation before delegating to DecisionGenerationService. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "dso"
                 ],
