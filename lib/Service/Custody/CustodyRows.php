@@ -106,7 +106,7 @@ final class CustodyRows {
 	 */
 	private function read(array $filters, string $failure, bool $pastReadRules): array {
 		try {
-			$register = new DossierRegister(settingsService: $this->settingsService);
+			$register = DossierRegisters::over(settingsService: $this->settingsService);
 			[$objectService, $registerId] = $register->context();
 			$schema = $register->schema(key: 'case_custody_schema');
 

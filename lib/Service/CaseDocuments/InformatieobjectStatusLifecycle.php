@@ -38,7 +38,8 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 use DomainException;
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Service\Custody\DossierRegister;
+use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
+use OCA\Dossiq\Service\Custody\DossierRegisters;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
@@ -80,9 +81,9 @@ class InformatieobjectStatusLifecycle {
 	/**
 	 * The register, read and refused the one shared way.
 	 *
-	 * @var DossierRegister
+	 * @var DossierRegisterInterface
 	 */
-	private readonly DossierRegister $dossierRegister;
+	private readonly DossierRegisterInterface $dossierRegister;
 
 	/**
 	 * Constructor.
@@ -100,7 +101,7 @@ class InformatieobjectStatusLifecycle {
 		private readonly LoggerInterface $logger,
 		private readonly ?DocumentApprovalClearance $approvals = null,
 	) {
-		$this->dossierRegister = new DossierRegister(settingsService: $settingsService);
+		$this->dossierRegister = DossierRegisters::over(settingsService: $settingsService);
 	}//end __construct()
 
 	/**

@@ -39,14 +39,15 @@ namespace OCA\Dossiq\Service\Cases;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
 use OCA\Dossiq\Kernel\Contracts\IncidentStoreInterface;
-use OCA\Dossiq\Service\Custody\DossierRegister;
+use OCA\Dossiq\Service\Custody\DossierRegisters;
 use OCA\Dossiq\Service\Custody\StoredInstant;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use Override;
 
 /**
  * Record, list, hand on and settle the reports inside a case.
@@ -564,9 +565,9 @@ class IncidentStore implements IncidentStoreInterface {
 	/**
 	 * The dossier register and its configured schemas.
 	 *
-	 * @return DossierRegister The register reader.
+	 * @return DossierRegisterInterface The register reader.
 	 */
-	private function dossierRegister(): DossierRegister {
-		return new DossierRegister(settingsService: $this->settingsService);
+	private function dossierRegister(): DossierRegisterInterface {
+		return DossierRegisters::over(settingsService: $this->settingsService);
 	}//end dossierRegister()
 }//end class

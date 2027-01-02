@@ -17,7 +17,8 @@ namespace OCA\Dossiq\Service\Kcc;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\Dossiq\Service\Custody\DossierRegister;
+use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
+use OCA\Dossiq\Service\Custody\DossierRegisters;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IRequest;
@@ -79,9 +80,9 @@ class CitizenLookupRecorder {
 	/**
 	 * The register, read and refused the one shared way.
 	 *
-	 * @var DossierRegister
+	 * @var DossierRegisterInterface
 	 */
-	private readonly DossierRegister $dossierRegister;
+	private readonly DossierRegisterInterface $dossierRegister;
 
 	/**
 	 * Constructor.
@@ -97,7 +98,7 @@ class CitizenLookupRecorder {
 		private readonly IRequest $request,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->dossierRegister = new DossierRegister(settingsService: $settingsService);
+		$this->dossierRegister = DossierRegisters::over(settingsService: $settingsService);
 	}//end __construct()
 
 	/**

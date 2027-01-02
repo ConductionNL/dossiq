@@ -53,6 +53,7 @@ use OCA\Dossiq\Kernel\Contracts\BagObjectReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\BelplanRoutingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BerichtenboxServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DossierExportPlanInterface;
+use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingGenerationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionDocumentToolsInterface;
@@ -557,6 +558,7 @@ use OCA\Dossiq\Service\Conversation\MajorCaseDeclaration;
 use OCA\Dossiq\Service\Custody\CaseCustodyChain;
 use OCA\Dossiq\Service\Custody\CaseCustodyQuery;
 use OCA\Dossiq\Service\Custody\CaseTakeoverRequest;
+use OCA\Dossiq\Service\Custody\DossierRegister;
 use OCA\Dossiq\Service\Dashboard\DashboardWidgetScope;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceService;
 use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
@@ -902,6 +904,7 @@ final class ContractBindings {
 		BelplanRoutingServiceInterface::class => BelplanRoutingService::class,
 		BerichtenboxServiceInterface::class => BerichtenboxService::class,
 		DossierExportPlanInterface::class => DossierExportPlan::class,
+		DossierRegisterInterface::class => DossierRegister::class,
 		BeschikkingGenerationServiceInterface::class => BeschikkingGenerationService::class,
 		BeschikkingServiceInterface::class => BeschikkingService::class,
 		DecisionDocumentToolsInterface::class => DecisionDocumentTools::class,

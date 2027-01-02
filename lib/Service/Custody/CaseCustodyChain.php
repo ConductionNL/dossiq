@@ -33,13 +33,14 @@ namespace OCA\Dossiq\Service\Custody;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseCustodyChainInterface;
+use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use Override;
 
 /**
  * Opening, closing and reading the holdings of a case.
@@ -545,9 +546,9 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	/**
 	 * The dossier register and its configured schemas.
 	 *
-	 * @return DossierRegister The register reader.
+	 * @return DossierRegisterInterface The register reader.
 	 */
-	private function dossierRegister(): DossierRegister {
-		return new DossierRegister(settingsService: $this->settingsService);
+	private function dossierRegister(): DossierRegisterInterface {
+		return DossierRegisters::over(settingsService: $this->settingsService);
 	}//end dossierRegister()
 }//end class

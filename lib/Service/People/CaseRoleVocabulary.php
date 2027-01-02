@@ -14,15 +14,16 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\People;
 
 use OCA\Dossiq\Kernel\Contracts\CaseRoleVocabularyInterface;
-use OCA\Dossiq\Service\Custody\DossierRegister;
+use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
+use OCA\Dossiq\Service\Custody\DossierRegisters;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\DelegatesToDossierRegister;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
-use Override;
 
 /**
  * The instance's role types, written onto the case schema as the roles a
@@ -57,9 +58,9 @@ class CaseRoleVocabulary implements CaseRoleVocabularyInterface {
 	/**
 	 * The register and the configured schemas, read and refused the one shared way.
 	 *
-	 * @var DossierRegister
+	 * @var DossierRegisterInterface
 	 */
-	private readonly DossierRegister $dossierRegister;
+	private readonly DossierRegisterInterface $dossierRegister;
 
 	/**
 	 * @param SettingsService $settingsService OpenRegister access and the configured register and schemas.
@@ -73,7 +74,7 @@ class CaseRoleVocabulary implements CaseRoleVocabularyInterface {
 		private readonly LoggerInterface $logger,
 		private readonly LanguageMapText $text = new LanguageMapText(),
 	) {
-		$this->dossierRegister = new DossierRegister(settingsService: $settingsService);
+		$this->dossierRegister = DossierRegisters::over(settingsService: $settingsService);
 	}//end __construct()
 
 	/**

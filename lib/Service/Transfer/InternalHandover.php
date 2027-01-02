@@ -52,7 +52,8 @@ namespace OCA\Dossiq\Service\Transfer;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\Custody\DossierRegister;
+use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
+use OCA\Dossiq\Service\Custody\DossierRegisters;
 use OCA\Dossiq\Service\Routing\RoutingNote;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\DelegatesToDossierRegister;
@@ -108,9 +109,9 @@ class InternalHandover {
 	/**
 	 * The register and the configured schemas, read and refused the one shared way.
 	 *
-	 * @var DossierRegister
+	 * @var DossierRegisterInterface
 	 */
-	private readonly DossierRegister $dossierRegister;
+	private readonly DossierRegisterInterface $dossierRegister;
 
 	/**
 	 * Constructor.
@@ -130,7 +131,7 @@ class InternalHandover {
 		private readonly DoorzendingNotifier $doorzending,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->dossierRegister = new DossierRegister(settingsService: $settingsService);
+		$this->dossierRegister = DossierRegisters::over(settingsService: $settingsService);
 	}//end __construct()
 
 	/**

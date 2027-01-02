@@ -27,10 +27,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\CaseDocuments;
 
 use InvalidArgumentException;
-use OCA\Dossiq\Service\Custody\DossierRegister;
+use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
+use OCA\Dossiq\Service\Custody\DossierRegisters;
 use OCA\Dossiq\Service\InformatieobjectStore;
-use OCA\Dossiq\Service\Support\ObjectSearch;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\ObjectSearch;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -56,9 +57,9 @@ final class DossierRecords {
 	/**
 	 * The register, read and refused the one shared way.
 	 *
-	 * @var DossierRegister
+	 * @var DossierRegisterInterface
 	 */
-	private readonly DossierRegister $dossierRegister;
+	private readonly DossierRegisterInterface $dossierRegister;
 
 	/**
 	 * Constructor.
@@ -70,7 +71,7 @@ final class DossierRecords {
 	public function __construct(
 		private readonly SettingsService $settingsService,
 	) {
-		$this->dossierRegister = new DossierRegister(settingsService: $settingsService);
+		$this->dossierRegister = DossierRegisters::over(settingsService: $settingsService);
 	}//end __construct()
 
 	/**

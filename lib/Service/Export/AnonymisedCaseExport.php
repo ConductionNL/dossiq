@@ -31,11 +31,11 @@ namespace OCA\Dossiq\Service\Export;
 
 use OCA\Dossiq\Kernel\Contracts\AnonymisedCaseExportInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantAuditLogServiceInterface;
-use OCA\Dossiq\Service\Custody\DossierRegister;
+use OCA\Dossiq\Service\Custody\DossierRegisters;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use RuntimeException;
 use Override;
+use RuntimeException;
 
 /**
  * Anonymises a case list by the identifying fields of each case's case type.
@@ -142,7 +142,7 @@ class AnonymisedCaseExport implements AnonymisedCaseExportInterface {
 	 * @return array{0: object, 1: string, 2: string, 3: string} Where cases and case types live.
 	 */
 	private function store(): array {
-		$register = new DossierRegister(settingsService: $this->settingsService);
+		$register = DossierRegisters::over(settingsService: $this->settingsService);
 		[$objectService, $registerId] = $register->context();
 		return [$objectService, $registerId, $register->schema(key: 'case_schema'), $register->schema(key: 'case_type_schema')];
 	}//end store()

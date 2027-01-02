@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Consent;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Service\Custody\DossierRegister;
+use OCA\Dossiq\Service\Custody\DossierRegisters;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IUserSession;
@@ -177,7 +177,7 @@ class ConsentWithdrawal {
 	 * @throws \RuntimeException When OpenRegister or the consent schema is not configured.
 	 */
 	private function storeFor(string $consentId): array {
-		$register = new DossierRegister(settingsService: $this->settingsService);
+		$register = DossierRegisters::over(settingsService: $this->settingsService);
 		[$objectService, $registerId] = $register->context();
 
 		return [$objectService, $registerId, $register->schema(key: 'consent_schema'), $consentId];
