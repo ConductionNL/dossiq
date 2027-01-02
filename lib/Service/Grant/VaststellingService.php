@@ -37,6 +37,7 @@ namespace OCA\Dossiq\Service\Grant;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\VaststellingServiceInterface;
+use OCA\Dossiq\Service\ConfiguredSchemaLookup;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\AppFramework\OCS\OCSBadRequestException;
@@ -268,7 +269,7 @@ class VaststellingService implements VaststellingServiceInterface {
 	 * @throws OCSBadRequestException When OpenRegister is unavailable or unconfigured.
 	 */
 	private function resolve(): array {
-		$lookup = new GrantSchemaLookup(settingsService: $this->settingsService);
+		$lookup = new ConfiguredSchemaLookup(settingsService: $this->settingsService);
 		return $lookup->resolve(schemaConfigKey: 'subsidie_vaststelling_schema', unconfiguredMessage: 'Vaststelling-schema is niet geconfigureerd');
 	}//end resolve()
 }//end class

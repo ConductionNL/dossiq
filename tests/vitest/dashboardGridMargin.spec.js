@@ -20,7 +20,6 @@ describe('dashboard grid margins', () => {
 		for (const id of [
 			'Dashboard',
 			'MyWorkHome',
-			'EndOfDay',
 			'Doorlooptijd',
 			'ProcessMiningDashboard',
 			'TermijnDashboard',

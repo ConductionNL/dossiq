@@ -436,10 +436,6 @@
             "description": "REST controller for email-template templating + IMAP settings."
         },
         {
-            "name": "end-of-day",
-            "description": "The reader's day."
-        },
-        {
             "name": "field-evidence",
             "description": "Take one capture from a device and put it on the inspection."
         },
@@ -573,7 +569,7 @@
         },
         {
             "name": "personal-queue",
-            "description": "The caller's own queue, planned items and private stages; the end of day is EndOfDayController's."
+            "description": "The caller's own queue, planned items and private stages; it holds no end-of-day list (that lives in Humaniq)."
         },
         {
             "name": "pipelinq-case",
@@ -2657,9 +2653,9 @@
                 }
             }
         },
-        "/beschikkingen": {
+        "/decisions": {
             "post": {
-                "operationId": "beschikking-create",
+                "operationId": "decision-create",
                 "summary": "Compose a new beschikking from zaakdata. [T05]",
                 "description": "Compose a new beschikking from zaakdata. [T05]. Needs a signed-in Nextcloud user.",
                 "tags": [
@@ -2688,9 +2684,9 @@
                 }
             }
         },
-        "/beschikkingen/{id}": {
+        "/decisions/{id}": {
             "get": {
-                "operationId": "beschikking-show",
+                "operationId": "decision-show",
                 "summary": "Read a beschikking. [T06]",
                 "description": "Read a beschikking. [T06]. Needs a signed-in Nextcloud user.",
                 "tags": [
@@ -2730,7 +2726,7 @@
                 }
             },
             "patch": {
-                "operationId": "beschikking-update",
+                "operationId": "decision-update",
                 "summary": "Field-edit a beschikking (ontwerp only for content fields). [T11]",
                 "description": "Field-edit a beschikking (ontwerp only for content fields). [T11]. Needs a signed-in Nextcloud user.",
                 "tags": [
@@ -2767,9 +2763,9 @@
                 }
             }
         },
-        "/beschikkingen/{id}/akkoord": {
+        "/decisions/{id}/approve": {
             "patch": {
-                "operationId": "beschikking-akkoord",
+                "operationId": "decision-approve",
                 "summary": "Grant mandaat-approval. [T07]",
                 "description": "Grant mandaat-approval. [T07]. Needs a signed-in Nextcloud user.",
                 "tags": [
@@ -2806,11 +2802,11 @@
                 }
             }
         },
-        "/beschikkingen/{id}/audit-pakket": {
+        "/decisions/{id}/audit-package": {
             "get": {
-                "operationId": "beschikking-audit-pakket",
-                "summary": "Export the verifiable audit-pakket ZIP. [T10]",
-                "description": "Export the verifiable audit-pakket ZIP. [T10]. Needs a signed-in Nextcloud user.",
+                "operationId": "decision-audit-package",
+                "summary": "Export the verifiable audit-package ZIP. [T10]",
+                "description": "Export the verifiable audit-package ZIP. [T10]. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "beschikking"
                 ],
@@ -2851,9 +2847,9 @@
                 }
             }
         },
-        "/beschikkingen/{id}/onderteken": {
+        "/decisions/{id}/sign": {
             "patch": {
-                "operationId": "beschikking-onderteken",
+                "operationId": "decision-sign",
                 "summary": "Sign the beschikking via the TSP. [T08]",
                 "description": "Sign the beschikking via the TSP. [T08]. Needs a signed-in Nextcloud user.",
                 "tags": [
@@ -2947,9 +2943,9 @@
                 }
             }
         },
-        "/beschikkingen/{id}/successor": {
+        "/decisions/{id}/successor": {
             "post": {
-                "operationId": "beschikking-successor",
+                "operationId": "decision-successor",
                 "summary": "Issue a successor to the beschikking `{id}`",
                 "description": "Issue a successor to the beschikking `{id}`. Body: `decisionType` (`amendment` or `withdrawal`), and optionally `rationale`, `decision`, `addressee` and `templateId`. Needs a signed-in Nextcloud user.",
                 "tags": [
@@ -3006,9 +3002,9 @@
                 }
             }
         },
-        "/beschikkingen/{id}/verzend": {
+        "/decisions/{id}/send": {
             "patch": {
-                "operationId": "beschikking-verzend",
+                "operationId": "decision-send",
                 "summary": "Send the beschikking to the requester; refused when no transport took it. [T09]",
                 "description": "Send the beschikking to the requester; refused when no transport took it. [T09]. Needs a signed-in Nextcloud user.",
                 "tags": [
@@ -18196,7 +18192,7 @@
             "post": {
                 "operationId": "dso-generate-beschikking",
                 "summary": "Generate a beschikking document for a DSO case",
-                "description": "Generate a beschikking document for a DSO case. Reads outcome and motivation from the request body. Authorizes the mutation before delegating to BeschikkingGenerationService. Needs a signed-in Nextcloud user.",
+                "description": "Generate a beschikking document for a DSO case. Reads outcome and motivation from the request body. Authorizes the mutation before delegating to DecisionGenerationService. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "dso"
                 ],
@@ -23397,34 +23393,6 @@
                 }
             }
         },
-        "/personal-queue/end-of-day": {
-            "get": {
-                "operationId": "end-of-day-show",
-                "summary": "The reader's day: what they opened today without a note, the notes they recorded today, what comes first tomorrow and the figures. \"Opened\" is...",
-                "description": "The reader's day: what they opened today without a note, the notes they recorded today, what comes first tomorrow and the figures. \"Opened\" is OpenRegister's per-reader read state, not a second store of who saw what. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "end-of-day"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
         "/personal-queue/grouping": {
             "post": {
                 "operationId": "personal-queue-set-grouping",
@@ -26911,9 +26879,9 @@
                 }
             }
         },
-        "/subsidies/beschikkingen/{decisionId}/publish": {
+        "/subsidies/decisions/{decisionId}/publish": {
             "post": {
-                "operationId": "subsidie-publish-beschikking",
+                "operationId": "subsidie-publish-decision",
                 "summary": "Publish a beschikking (legal effect; starts the bezwaartermijn)",
                 "description": "Publish a beschikking (legal effect; starts the bezwaartermijn). Needs a signed-in Nextcloud user.",
                 "tags": [
@@ -26953,9 +26921,9 @@
                 }
             }
         },
-        "/subsidies/beschikkingen/{decisionId}/sign": {
+        "/subsidies/decisions/{decisionId}/sign": {
             "post": {
-                "operationId": "subsidie-sign-beschikking",
+                "operationId": "subsidie-sign-decision",
                 "summary": "Sign a beschikking (signer derived from the session)",
                 "description": "Sign a beschikking (signer derived from the session). Needs a signed-in Nextcloud user.",
                 "tags": [
@@ -27250,9 +27218,9 @@
                 }
             }
         },
-        "/subsidies/{id}/beschikking": {
+        "/subsidies/{id}/decision": {
             "post": {
-                "operationId": "subsidie-create-beschikking",
+                "operationId": "subsidie-create-decision",
                 "summary": "Draft a beschikking for an aanvraag",
                 "description": "Draft a beschikking for an aanvraag. Needs a signed-in Nextcloud user.",
                 "tags": [

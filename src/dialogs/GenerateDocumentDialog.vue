@@ -205,7 +205,7 @@ import { templateFillRows } from '../utils/templateFills.js'
  * (src/utils/filinqTemplates.js), as `filinq:<id>`: the same endpoint asks
  * Filinq for that template by id and files the result on the case.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  * @spec openspec/specs/template-library/spec.md
  */
 export default {
@@ -255,7 +255,7 @@ export default {
 		 * Whether Filinq, which renders the document, is missing here (#5392).
 		 *
 		 * @return {boolean} True when Generate cannot work.
-		 * @spec openspec/specs/beschikking-generatie/spec.md
+		 * @spec openspec/specs/decision-generation/spec.md
 		 */
 		filinqMissing() {
 			return appMissing('filinq')
@@ -339,7 +339,7 @@ export default {
 
 		/**
 		 * @return {string} The context line above the title.
-		 * @spec openspec/specs/beschikking-generatie/spec.md
+		 * @spec openspec/specs/decision-generation/spec.md
 		 */
 		eyebrow() {
 			return caseEyebrow(t('dossiq', 'Document'), this.kase)
@@ -430,7 +430,7 @@ export default {
 		 * Render the chosen template over the case and file the result.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/beschikking-generatie/spec.md
+		 * @spec openspec/specs/decision-generation/spec.md
 		 */
 		async onGenerate() {
 			if (!this.templateId || this.resolvedCaseId === '') {
@@ -462,7 +462,7 @@ export default {
 		/**
 		 * Close the dialog.
 		 *
-		 * @spec openspec/specs/beschikking-generatie/spec.md
+		 * @spec openspec/specs/decision-generation/spec.md
 		 */
 		onClose() {
 			this.$emit('close')

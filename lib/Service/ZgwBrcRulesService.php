@@ -63,7 +63,7 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules;
 use OCA\Dossiq\Service\Zgw\BrcImmutabilityRules;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Service\Zgw\ReadsLinkedObjects;
 use Psr\Log\LoggerInterface;
 use Override;
@@ -105,13 +105,13 @@ class ZgwBrcRulesService extends ZgwRulesBase {
 	 * @param LoggerInterface $logger The logger.
 	 * @param SettingsService $settingsService The settings service.
 	 * @param FieldValidator $fieldValidator The field validator.
-	 * @param DecidiqBesluitRecords|null $besluitRecords The besluiten decidiq holds, counted for brc-002 (REQ-BRC-023).
+	 * @param DecidiqDecisionRecords|null $besluitRecords The besluiten decidiq holds, counted for brc-002 (REQ-BRC-023).
 	 */
 	public function __construct(
 		LoggerInterface $logger,
 		SettingsService $settingsService,
 		FieldValidator $fieldValidator,
-		private readonly ?DecidiqBesluitRecords $besluitRecords = null,
+		private readonly ?DecidiqDecisionRecords $besluitRecords = null,
 	) {
 		parent::__construct(logger: $logger, settingsService: $settingsService, fieldValidator: $fieldValidator);
 		$this->immutability = new BrcImmutabilityRules(logger: $logger, settingsService: $settingsService, fieldValidator: $fieldValidator);

@@ -85,4 +85,48 @@ class LhsMatrixSeedTest extends TestCase {
 			actual: $answers
 		);
 	}//end testAConsiderableViolationByAnIndifferentCompanyGetsAPenaltyPaymentOrder()
+
+	/**
+	 * The matrix that ships is the active national one: three severities against four behaviours, mildest to hardest.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enforcement-lhs/spec.md
+	 */
+	public function testTheShippedMatrixIsTheActiveNationalGrid(): void {
+		$path = dirname(__DIR__, 3).'/lib/Settings/packages/lhs-matrix/seed/matrix.json';
+		$seed = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+		$matrix = $seed['rows'][0];
+
+		$this->assertTrue(condition: $matrix['active']);
+		$this->assertSame(expected: ['gering', 'aanzienlijk', 'ernstig'], actual: $matrix['severityAxis']);
+		$this->assertSame(expected: ['goedwillend', 'onverschillig', 'calculerend', 'crimineel'], actual: $matrix['behaviourAxis']);
+	}//end testTheShippedMatrixIsTheActiveNationalGrid()
+
+	/**
+	 * A citizen's grid runs from a warning for a minor violation by a well-meaning party to a penalty-payment and
+	 * administrative-coercion answer for a serious violation by a criminal one, and never gets milder to the right.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enforcement-lhs/spec.md
+	 */
+	public function testACitizenGridRunsFromAWarningToAdministrativeCoercion(): void {
+		$order = ['warning', 'herstelactie', 'last_under_penaltypayment', 'last_plus_pv', 'bestuursdwang', 'pv_plus_bestuursdwang'];
+		$grid = [];
+		foreach ($this->cells() as $cell) {
+			if ($cell['actorType'] === 'burger') {
+				$grid[$cell['severity']][$cell['behaviour']] = array_search(needle: $cell['intervention'], haystack: $order, strict: true);
+			}
+		}
+
+		$this->assertSame(expected: 'warning', actual: $order[$grid['gering']['goedwillend']]);
+		$this->assertSame(expected: 'bestuursdwang', actual: $order[$grid['ernstig']['crimineel']]);
+		foreach ($grid as $severity => $row) {
+			$steps = array_values($row);
+			$sorted = $steps;
+			sort($sorted);
+			$this->assertSame(expected: $sorted, actual: $steps, message: 'Row '.$severity.' gets milder towards the right');
+		}
+	}//end testACitizenGridRunsFromAWarningToAdministrativeCoercion()
 }//end class

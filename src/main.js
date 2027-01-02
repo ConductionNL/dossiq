@@ -58,6 +58,7 @@ import { useObjectStore } from './store/modules/object.js'
 import { storesReady } from './store/store.js'
 import { withConfigLabels } from './utils/configLabels.js'
 import { withConfiguredLenses } from './utils/configLenses.js'
+import { endOfDayRedirectRoute } from './utils/endOfDayRedirect.js'
 import {
 	followManifestPages,
 	manifestRouteOptions,
@@ -343,6 +344,9 @@ const router = createRouter({
 	),
 	routes: routesFromManifest(builtManifest, RoutePageRenderer),
 })
+
+// The retired end-of-day page: its address now leaves for Humaniq's close-day page.
+router.addRoute(endOfDayRedirectRoute({ generate: generateUrl }))
 
 // Pages added in buildiq get their routes once the saved edits land, and a
 // hard load of one waits for that instead of falling to the catch-all.

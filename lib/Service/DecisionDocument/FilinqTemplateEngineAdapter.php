@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  * @spec openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/tasks.md#2.2
  */
 
@@ -68,7 +68,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass Bound by name from `beschikking_template_adapter`.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 
@@ -127,7 +127,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 *
 	 * @throws RuntimeException When filinq is absent, no user is acting, or the render fails.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/tasks.md#2.2
 	 */
 	public function render(string $templateId, array $context): array {
@@ -168,7 +168,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 *
 	 * @throws RuntimeException When filinq answered without a job id or a document.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function toVendorComposition(array $result, array $job): array {
 		$jobId = trim((string)($result['vendorJobId'] ?? ''));
@@ -202,7 +202,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 *
 	 * @throws RuntimeException When filinq's DocumentService cannot be resolved.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function filinqDocumentService(): object {
 		$documentService = FleetAppId::getService($this->container, 'filinq', self::DOCUMENT_SERVICE);
@@ -223,7 +223,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 *
 	 * @throws RuntimeException When no user is acting.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function actingUser(): IUser {
 		$user = $this->userSession->getUser();
@@ -246,7 +246,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 *
 	 * @return array<string, mixed> The render options.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function renderOptions(array $context, array $job): array {
 		return [
@@ -270,7 +270,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 *
 	 * @return RuntimeException The exception to throw.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/tasks.md#2.2
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -329,7 +329,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 * @throws RuntimeException When filinq is absent, does not know the template,
 	 *                          or holds no version for it.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function resolveVersion(string $templateId, string $effectiveDate): array {
 		$templateService = FleetAppId::getService($this->container, 'filinq', self::TEMPLATE_SERVICE);
@@ -358,7 +358,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 *
 	 * @throws RuntimeException When filinq does not know the template.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function fetchTemplate(object $templateService, string $templateId): array {
 		try {
@@ -383,7 +383,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 *
 	 * @throws RuntimeException When filinq holds no version for the template.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function effectiveVersion(array $asked, array $template): string {
 		['templateId' => $templateId, 'effectiveDate' => $effectiveDate] = $asked;
@@ -416,7 +416,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 * @return string|null The version, as `v<n>`, or null when the chain
 	 *                     answers nothing for that date.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function versionInForce(string $templateId, string $effectiveDate): ?string {
 		$day = self::isoDay(date: $effectiveDate);
@@ -439,7 +439,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private static function isoDay(string $date): ?string {
 		$day = substr($date, 0, 10);
@@ -460,7 +460,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 *
 	 * @return int|null
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function versionNumberAt(string $templateId, string $day): ?int {
 		$versionService = FleetAppId::getService($this->container, 'filinq', self::TEMPLATE_VERSION_SERVICE);

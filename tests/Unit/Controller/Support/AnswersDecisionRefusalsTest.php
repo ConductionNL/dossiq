@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ class AnswersDecisionRefusalsTest extends TestCase {
 	 */
 	public static function refusals(): array {
 		return [
-			'not found'          => ['not_found', Http::STATUS_NOT_FOUND, 'Beschikking not found'],
+			'not found'          => ['not_found', Http::STATUS_NOT_FOUND, 'Decision not found'],
 			'mandate'            => ['mandaat_insufficient', Http::STATUS_FORBIDDEN, 'Insufficient mandaat for this decision'],
 			'immutable'          => ['immutable', Http::STATUS_CONFLICT, 'Beschikking is immutable in its current status'],
 			'transition'         => ['invalid_transition', Http::STATUS_CONFLICT, 'Transition not allowed from the current status'],

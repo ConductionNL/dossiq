@@ -46,6 +46,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseRecycleServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ObjectAuditEvents;
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -445,7 +446,7 @@ class CaseRecycleService implements CaseRecycleServiceInterface {
 		// row that is not in the recycle state, which are the same answer to a caller.
 		$entity = null;
 		try {
-			$entity = $mapper->find(identifier: $caseId, register: null, schema: null, includeDeleted: true);
+			$entity = $mapper->findObject(find: new MagicIdentifierFind(identifier: $caseId, includeDeleted: true));
 		} catch (Throwable $e) {
 			$this->logger->info(
 				'Dossiq: no deleted case behind this id',

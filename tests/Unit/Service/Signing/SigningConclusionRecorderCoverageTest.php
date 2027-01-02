@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Signing;
 
-use OCA\Dossiq\Service\BeschikkingService;
+use OCA\Dossiq\Service\DecisionLifecycleService;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Signing\SigningConclusion;
@@ -80,7 +80,7 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 				'currentStatus'    => 'approved',
 				'compositeContent' => ['fileId' => '41'],
 				'signing'          => [
-					'state'       => BeschikkingService::SIGNING_REQUESTED,
+					'state'       => DecisionLifecycleService::SIGNING_REQUESTED,
 					'requestId'   => 'req-1',
 					'signatory'   => 'mandated-officer',
 					'level'       => 'QES',
@@ -208,7 +208,7 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 			[
 				'id' => 'decision-2',
 				'currentStatus' => 'draft',
-				'signing' => ['state' => BeschikkingService::SIGNING_REQUESTED, 'requestId' => 'req-2', 'signatory' => 'officer', 'level' => 'SES'],
+				'signing' => ['state' => DecisionLifecycleService::SIGNING_REQUESTED, 'requestId' => 'req-2', 'signatory' => 'officer', 'level' => 'SES'],
 			]
 		);
 		$saved = null;
@@ -244,7 +244,7 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 				'id' => 'decision-3',
 				'currentStatus' => 'approved-mandate',
 				'compositeContent' => ['fileId' => '50'],
-				'signing' => ['state' => BeschikkingService::SIGNING_REQUESTED, 'requestId' => 'req-3', 'signatory' => 'officer', 'level' => 'AdES'],
+				'signing' => ['state' => DecisionLifecycleService::SIGNING_REQUESTED, 'requestId' => 'req-3', 'signatory' => 'officer', 'level' => 'AdES'],
 			]
 		);
 		$repository->method('save')->willReturnArgument(0);

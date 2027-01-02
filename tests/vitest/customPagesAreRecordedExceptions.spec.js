@@ -22,7 +22,6 @@ function readJson(...parts) {
 
 const RECORDED = [
 	'CaseTypeFlow',
-	'ProcessingRegister',
 	'PublicAppointment',
 	'PublicFederatedTransfer',
 	'PublicStatus',

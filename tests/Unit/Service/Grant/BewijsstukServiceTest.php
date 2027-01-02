@@ -40,7 +40,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-21
  */
 #[CoversClass(\OCA\Dossiq\Service\Grant\BewijsstukService::class)]
-#[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\ConfiguredSchemaLookup::class)]
 class BewijsstukServiceTest extends TestCase {
 
 	private BewijsstukService $service;

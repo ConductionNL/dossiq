@@ -150,4 +150,22 @@ class TermijnbewakingSchemasDeclaredTest extends TestCase {
 		);
 		self::assertArrayNotHasKey('deviatingPenaltyPaymentRegime', $byCaseType['sloopmelding']);
 	}//end testTheSeededDefinitionsCarryTheirDurationsAndTheWooRegime()
+
+	/**
+	 * The three definitions the spec documents are seeded with their durations: the regular building permit 56 days, the Wmo notification 42 and the Woo request 28.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-seed-termijndefinities-for-demo-zaaktypen-req-term-schema-002
+	 */
+	public function testTheThreeDocumentedDefinitionsAreSeededWithTheirDurations(): void {
+		$durations = [];
+		foreach ($this->seededDefinitions() as $definition) {
+			$durations[$definition['caseType']] = $definition['standardDurationDays'];
+		}
+
+		self::assertSame(56, $durations['omgevingsvergunning-regulier'] ?? null);
+		self::assertSame(42, $durations['wmo-melding'] ?? null);
+		self::assertSame(28, $durations['woo-verzoek'] ?? null);
+	}//end testTheThreeDocumentedDefinitionsAreSeededWithTheirDurations()
 }//end class

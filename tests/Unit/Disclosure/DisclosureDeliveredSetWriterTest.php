@@ -201,7 +201,10 @@ class DisclosureDeliveredSetWriterTest extends TestCase {
 	public function testDeliverFreezesOrDiscardsAroundTheSend(): void {
 		$writer = $this->writer();
 		$good = $writer->deliver(caseId: 'case-1', decisionId: 'dec-1', delivered: [], send: static fn (): string => 'pub-1');
-		$this->assertSame('frozen', $this->store->row(schema: 'wooDeliveredSet', uuid: $good['setId'])['status']);
+		$frozen = $this->store->row(schema: 'wooDeliveredSet', uuid: $good['setId']);
+		$this->assertSame('frozen', $frozen['status']);
+		// The frozen set names the publication the send answered.
+		$this->assertSame('pub-1', $frozen['publication']);
 
 		try {
 			$writer->deliver(caseId: 'case-2', decisionId: 'dec-2', delivered: [], send: static function (): string {

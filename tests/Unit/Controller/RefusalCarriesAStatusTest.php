@@ -35,7 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
-use OCA\Dossiq\Controller\BeschikkingController;
+use OCA\Dossiq\Controller\DecisionController;
 use OCA\Dossiq\Controller\MandaatMatrixController;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
@@ -44,7 +44,7 @@ use OCA\Dossiq\Controller\StatusTransitionController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Middleware\MandateDeniedException;
 use OCA\Dossiq\Middleware\MandateValidationMiddleware;
-use OCA\Dossiq\Service\BeschikkingService;
+use OCA\Dossiq\Service\DecisionLifecycleService;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\MandaatGebruikService;
@@ -77,13 +77,15 @@ use RuntimeException;
 #[CoversClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\StatusTransitionController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\MandaatMatrixController::class)]
-#[CoversClass(\OCA\Dossiq\Controller\BeschikkingController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DecisionController::class)]
 #[CoversClass(\OCA\Dossiq\Middleware\MandateValidationMiddleware::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\MandateDeniedException::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ComposeRequestBody::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\TenantMandateGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\MandateAsk::class)]
 class RefusalCarriesAStatusTest extends TestCase {
 	/**
 	 * A signed-in user session.
@@ -389,12 +391,12 @@ class RefusalCarriesAStatusTest extends TestCase {
 	/**
 	 * The decision controller, over a given decision service.
 	 *
-	 * @param BeschikkingService $service The service mock.
+	 * @param DecisionLifecycleService $service The service mock.
 	 *
-	 * @return BeschikkingController The controller.
+	 * @return DecisionController The controller.
 	 */
-	private function decisionController(BeschikkingService $service): BeschikkingController {
-		return new BeschikkingController(
+	private function decisionController(DecisionLifecycleService $service): DecisionController {
+		return new DecisionController(
 			appName: 'dossiq',
 			request: $this->createMock(IRequest::class),
 			decisionService: $service,
@@ -412,7 +414,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnUnreadableMandateSchemeAnswers503(): void {
-		$service = $this->createMock(BeschikkingService::class);
+		$service = $this->createMock(DecisionLifecycleService::class);
 		$service->method('akkoord')->willThrowException(
 			new RefusedException(
 				rule: 'mandaat-regeling-unreadable',
@@ -421,7 +423,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 			)
 		);
 
-		$response = $this->decisionController(service: $service)->akkoord('decision-1');
+		$response = $this->decisionController(service: $service)->approve('decision-1');
 		$body = (array)$response->getData();
 
 		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
@@ -436,10 +438,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnInsufficientMandateStillAnswers403(): void {
-		$service = $this->createMock(BeschikkingService::class);
+		$service = $this->createMock(DecisionLifecycleService::class);
 		$service->method('akkoord')->willThrowException(new RuntimeException('mandaat_insufficient'));
 
-		$response = $this->decisionController(service: $service)->akkoord('decision-1');
+		$response = $this->decisionController(service: $service)->approve('decision-1');
 
 		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 	}//end testAnInsufficientMandateStillAnswers403()

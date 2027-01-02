@@ -208,9 +208,9 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Service/DecisionDocument/SigningAdapterInterface.php` | 61 | Signs a beschikking PDF via an eIDAS-qualified TSP (OpenConnector). | generic, procedure name | C03 decision document | filinq render/sign seam (rename) |
 | `Service/DecisionDocument/TemplateAdapterChoice.php` | 75 | ONE RULE FOR THE SEAM AND THE CARD. A named class is what the admin chose; an empty `beschikking_template_adapter` binds filinq's... | generic, procedure name | C03 decision document | filinq render/sign seam (rename) |
 | `Service/DecisionDocument/TemplateEngineAdapterInterface.php` | 61 | Renders a beschikking template (Docudesk) to PDF/A-3. | generic, procedure name | C03 decision document | filinq render/sign seam (rename) |
-| `Service/BeschikkingGenerationService.php` | 340 | Service that generates beschikking documents for DSO vergunningaanvragen. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
-| `Service/BeschikkingService.php` | 557 | Beschikking lifecycle orchestrator. threshold, and the one that crossed it is `CoordinatorRequirement`: the seat a case type may insist... | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
-| `Service/BesluitMaterialisationService.php` | 186 | Materialises the ZGW Besluit from a decidesk Decision outcome. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
+| `Service/DecisionGenerationService.php` | 340 | Service that generates beschikking documents for DSO vergunningaanvragen. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
+| `Service/DecisionLifecycleService.php` | 557 | Beschikking lifecycle orchestrator. threshold, and the one that crossed it is `CoordinatorRequirement`: the seat a case type may insist... | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
+| `Service/DecisionMaterialisationService.php` | 186 | Materialises the ZGW Besluit from a decidesk Decision outcome. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Service/Objection/DecisionService.php` | 496 | Bezwaar decision service: draft, publish, and apply to the linked bezwaar via the status-transition-engine. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Service/Objection/DecisionValidator.php` | 302 | Validates a bezwaarDecision payload against the Awb validity matrix. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Service/BezwaarDecisionDelegationService.php` | 93 | Raises and consumes the decidesk `bezwaar-decision` Decision. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
@@ -251,9 +251,9 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | Class | Lines | What it does | Kind | Capability | Target |
 |---|---:|---|---|---|---|
 | `Controller/WOOAssessmentController.php` | 451 | Controller for WOO document assessment, deadline extension, besluit, and publication. sub-capability... | procedure logic | C06 review set and triage | dossiq review core |
-| `Flow/DossiqTxBesluitvormingPublishNode.php` | 114 | Flow node for the live `besluitvormingPublish` transition action. A thin wrapper: BesluitvormingPublishHandler keeps the logic. This is... | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi / DROP |
+| `Flow/DossiqTxDecisionMakingPublishNode.php` | 114 | Flow node for the live `besluitvormingPublish` transition action. A thin wrapper: DecisionMakingPublishHandler keeps the logic. This is... | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi / DROP |
 | `Listener/DisclosureRefusalGroundDeleteGuard.php` | 215 | Refuses the delete of a cited Woo refusal ground. | procedure logic | C06 review set and triage | dossiq review core (grounds are seed data) |
-| `Service/Transitions/BesluitvormingPublishHandler.php` | 97 | Auto-action handler that dispatches a besluit to DROP/LVBB. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi / DROP |
+| `Service/Transitions/DecisionMakingPublishHandler.php` | 97 | Auto-action handler that dispatches a besluit to DROP/LVBB. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi / DROP |
 | `Service/DisclosureAnonymisationAssistService.php` | 442 | Service orchestrating LLM-assisted, human-reviewed redaction proposals. | procedure logic | C06 review set and triage | dossiq review core |
 | `Service/DisclosureDocumentAssessmentService.php` | 518 | Service for WOO per-document disclosure assessments. | procedure logic | C06 review set and triage | dossiq review core |
 | `Service/WOORedactionService.php` | 256 | Service for WOO document redaction with Docudesk feature detection. | procedure logic | C06 review set and triage | filinq redaction |
@@ -355,7 +355,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Repair/MapDisclosureRefusalGroundCodes.php` | 277 | Maps stored grounds once per row, marked, idempotent and non-fatal. | one-off migration | - | retire after it has run on every instance |
 | `Repair/MigrateCommitteesToDecidiq.php` | 266 | Raises a GovernanceBody per local committee and records the mapping. | one-off migration | - | retire after it has run on every instance |
 | `Repair/RewriteDisclosurePublicationSummaries.php` | 308 | Rewrites "WOO besluit voor zaak <uuid>" to the summary new decisions carry. | one-off migration | - | retire after it has run on every instance |
-| `Service/BesluitMigrationService.php` | 569 | Migrates besluiten from this app's `decision` schema onto decidiq's. | one-off migration | - | retire after it has run on every instance |
+| `Service/DecisionMigrationService.php` | 569 | Migrates besluiten from this app's `decision` schema onto decidiq's. | one-off migration | - | retire after it has run on every instance |
 
 ## subsidie
 

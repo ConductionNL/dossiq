@@ -15,6 +15,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\AppointmentService;
+use OCA\Dossiq\Tests\Unit\Service\AppointmentBackend\AppointmentProviderDouble;
 use OCA\Dossiq\Service\BezwaarDecisionDelegationService;
 use OCA\Dossiq\Service\Objection\DecisionService;
 use OCA\Dossiq\Service\Objection\DecisionValidator;
@@ -143,6 +144,8 @@ class ObjectNamingStore {
 #[UsesClass(\OCA\Dossiq\Service\SubCase\SubCaseLink::class)]
 #[UsesClass(\OCA\Dossiq\Service\SubCase\SubCaseStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\JccBackend::class)]
+#[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\IntegriqAppointmentSeam::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
@@ -152,7 +155,7 @@ class ObjectNamingStore {
 #[UsesClass(\OCA\Dossiq\Service\Grant\StaatssteunClassifier::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\CofinancieringValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\RestAppointmentBackend::class)]
-#[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\ConfiguredSchemaLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
@@ -160,6 +163,7 @@ class ObjectNamingStore {
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Objection\DecisionStatusMoves::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\StoredDecisionStatus::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
 class CreatesIgnoreCallerIdentityTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -290,17 +294,20 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 		$objects->method('saveObject')->willReturnCallback(
 			fn (array $object, mixed ...$rest): ObjectEntity => $this->store->saveObject($object, new ObjectSaveOptions(uuid: $rest[3] ?? null))
 		);
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($objects);
+		$apps->method('isInstalled')->willReturn(true);
 		$client = $this->createMock(IClient::class);
 		$client->method('post')->willThrowException(new \Exception('booking backend is offline'));
 		$clients = $this->createMock(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
+		$provider = new AppointmentProviderDouble(clientService: $clients, logger: new NullLogger());
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			fn (string $class): object|null => (str_ends_with($class, 'Appointment\\RestAppointmentProvider') ? $provider : $objects)
+		);
 
 		return new AppointmentService(
 			$this->settings,
 			$apps,
-			$clients,
 			$container,
 			new NullLogger(),
 			$this->createMock(OwningCaseResolver::class),

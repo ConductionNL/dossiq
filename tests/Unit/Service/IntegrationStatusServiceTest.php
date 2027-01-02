@@ -364,7 +364,7 @@ class IntegrationStatusServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-the-card-reads-what-the-seam-bound
+	 * @spec openspec/specs/decision-generation/spec.md#scenario-the-card-reads-what-the-seam-bound
 	 */
 	public function testTheTemplatesCardReadsWhatTheSeamBinds(): void {
 		$this->assertSame('configured', $this->serviceForTemplates(filinq: true, named: '')->templatesStatus()['status']);
@@ -382,7 +382,7 @@ class IntegrationStatusServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function testSavingTheTemplateKeyReportsTheCard(): void {
 		$refreshed = $this->serviceForTemplates(filinq: true, named: '')->recordFromSave(['beschikking_template_adapter' => '']);

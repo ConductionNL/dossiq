@@ -223,11 +223,6 @@
 								"savedView": "default:my-work"
 							}
 						}
-					},
-					{
-						"label": "Close the day",
-						"icon": "ClipboardCheckOutline",
-						"route": "EndOfDay"
 					}
 				],
 				"showWidgetActions": false
@@ -8388,7 +8383,7 @@
 							"rowAction": {
 								"label": "Start a correction",
 								"variant": "outlined",
-								"endpoint": "/apps/dossiq/api/beschikkingen/{id}/successor?decisionType=amendment",
+								"endpoint": "/apps/dossiq/api/decisions/{id}/successor?decisionType=amendment",
 								"method": "POST",
 								"labels": {
 									"field": "state",
@@ -9932,20 +9927,6 @@
 							"emptyText": "No open Woo requests"
 						}
 					}
-				],
-				"headerActions": [
-					{
-						"id": "open-end-of-day",
-						"type": "open-page",
-						"label": "Close the day",
-						"icon": "ClipboardCheckOutline",
-						"target": "EndOfDay"
-					}
-				]
-			},
-			"configOrder": {
-				"headerActions": [
-					"open-end-of-day"
 				]
 			}
 		},

@@ -68,7 +68,7 @@ seeded request in dossiq-api-flows part 36.
 
 Fixed since, by code (a made-up id now answers 404; not yet re-measured live):
 `DELETE /api/kcc/routing-rules/{id}` and `POST /api/cases/{id}/reroute` (#9279), `PUT /api/kcc/belplannen/{id}` (#9264), `PATCH /api/mandate/mandaten|rollen|toewijzingen/{id}`
-(#9267), `PATCH /api/deadlines/definitions/{id}` (#9275), `DELETE /api/federation/shares/{shareId}` (#9292), `PATCH /api/beschikkingen/{id}` (#9291: OpenRegister's null for an unknown id was read as an empty beschikking and saved); `DELETE /api/mandate/rollen/{id}`,
+(#9267), `PATCH /api/deadlines/definitions/{id}` (#9275), `DELETE /api/federation/shares/{shareId}` (#9292), `PATCH /api/decisions/{id}` (#9291: OpenRegister's null for an unknown id was read as an empty beschikking and saved); `DELETE /api/mandate/rollen/{id}`,
 `PUT /api/email-templates/{templateId}`, `POST /api/dso/samenwerking/{samenwerkId}/respond`
 and `POST /api/substitutions/{id}/revoke` look the id up first and answer 404.
 
@@ -283,8 +283,8 @@ API, then on those real cases:
   report; anonymous 401. Needs decidiq: each request raises an advice Decision
   there. Not asserted: every request is numbered `ADV-<year>-0001`, and an
   assignee named on a request cannot read it (404).
-- Beschikkingen (`/api/beschikkingen`: compose, `{id}`, change, `akkoord`,
-  `onderteken`, `verzend`, `audit-pakket`, `successor`): a case type whose
+- Decisions (`/api/decisions`: compose, `{id}`, change, `approve`,
+  `sign`, `send`, `audit-package`, `successor`): a case type whose
   beschikking needs no mandate act (`decisionDocuments.beschikking.authorityRequired`
   false) and a case of a person with a BSN. Compose without a case is 400; a
   numbered draft is composed, read back and changed (the number and the status

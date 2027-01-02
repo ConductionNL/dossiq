@@ -266,7 +266,7 @@
         "logs": [
             [
                 "warning",
-                "Dossiq BeschikkingGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
+                "Dossiq DecisionGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
                 {
                     "app": "dossiq",
                     "caseId": "case-1",
@@ -333,14 +333,14 @@
         "logs": [
             [
                 "debug",
-                "Dossiq BeschikkingGenerationService: no DocumentService under any name filinq has shipped under.",
+                "Dossiq DecisionGenerationService: no DocumentService under any name filinq has shipped under.",
                 {
                     "app": "dossiq"
                 }
             ],
             [
                 "warning",
-                "Dossiq BeschikkingGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
+                "Dossiq DecisionGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
                 {
                     "app": "dossiq",
                     "caseId": "case-1",
@@ -403,7 +403,7 @@
         "logs": [
             [
                 "warning",
-                "Dossiq BeschikkingGenerationService: the resolved DocumentService has no generateDocument(); filinq has changed its contract.",
+                "Dossiq DecisionGenerationService: the resolved DocumentService has no generateDocument(); filinq has changed its contract.",
                 {
                     "app": "dossiq",
                     "class": "stdClass"
@@ -411,7 +411,7 @@
             ],
             [
                 "warning",
-                "Dossiq BeschikkingGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
+                "Dossiq DecisionGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
                 {
                     "app": "dossiq",
                     "caseId": "case-1",
@@ -474,7 +474,7 @@
         "logs": [
             [
                 "warning",
-                "Dossiq BeschikkingGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
+                "Dossiq DecisionGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
                 {
                     "app": "dossiq",
                     "caseId": "case-1",
@@ -537,7 +537,7 @@
         "logs": [
             [
                 "warning",
-                "Dossiq BeschikkingGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
+                "Dossiq DecisionGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
                 {
                     "app": "dossiq",
                     "caseId": "case-1",
@@ -838,7 +838,7 @@
         "logs": [
             [
                 "error",
-                "Dossiq BeschikkingGenerationService: document generation failed: render failed",
+                "Dossiq DecisionGenerationService: document generation failed: render failed",
                 {
                     "app": "dossiq",
                     "caseId": "case-1"
@@ -919,7 +919,7 @@
         "logs": [
             [
                 "error",
-                "Dossiq BeschikkingGenerationService: document generation failed: render failed",
+                "Dossiq DecisionGenerationService: document generation failed: render failed",
                 {
                     "app": "dossiq",
                     "caseId": "case-1"
@@ -1144,7 +1144,7 @@
         "logs": [
             [
                 "error",
-                "Dossiq BeschikkingGenerationService: could not attach bijlage: save refused",
+                "Dossiq DecisionGenerationService: could not attach bijlage: save refused",
                 {
                     "app": "dossiq"
                 }
@@ -1202,7 +1202,7 @@
         "logs": [
             [
                 "warning",
-                "Dossiq BeschikkingGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
+                "Dossiq DecisionGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
                 {
                     "app": "dossiq",
                     "caseId": "case-1",
@@ -1265,7 +1265,7 @@
         "logs": [
             [
                 "warning",
-                "Dossiq BeschikkingGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
+                "Dossiq DecisionGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
                 {
                     "app": "dossiq",
                     "caseId": "case-1",
@@ -1328,7 +1328,7 @@
         "logs": [
             [
                 "warning",
-                "Dossiq BeschikkingGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
+                "Dossiq DecisionGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
                 {
                     "app": "dossiq",
                     "caseId": "case-1",
@@ -1340,7 +1340,7 @@
             ],
             [
                 "warning",
-                "Dossiq BeschikkingGenerationService: could not create stub bijlage: save refused",
+                "Dossiq DecisionGenerationService: could not create stub bijlage: save refused",
                 {
                     "app": "dossiq"
                 }
@@ -1420,7 +1420,7 @@
         "logs": [
             [
                 "error",
-                "Dossiq BeschikkingGenerationService: document generation failed: render failed",
+                "Dossiq DecisionGenerationService: document generation failed: render failed",
                 {
                     "app": "dossiq",
                     "caseId": "case-1"
@@ -1428,7 +1428,7 @@
             ],
             [
                 "warning",
-                "Dossiq BeschikkingGenerationService: could not create stub bijlage: save refused",
+                "Dossiq DecisionGenerationService: could not create stub bijlage: save refused",
                 {
                     "app": "dossiq"
                 }
@@ -1484,7 +1484,7 @@
         "logs": [
             [
                 "error",
-                "Dossiq BeschikkingGenerationService: could not attach bijlage: not registered: OCA\\OpenRegister\\Service\\ObjectService",
+                "Dossiq DecisionGenerationService: could not attach bijlage: not registered: OCA\\OpenRegister\\Service\\ObjectService",
                 {
                     "app": "dossiq"
                 }
@@ -1518,7 +1518,7 @@
         "logs": [
             [
                 "warning",
-                "Dossiq BeschikkingGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
+                "Dossiq DecisionGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.",
                 {
                     "app": "dossiq",
                     "caseId": "case-1",
@@ -1530,7 +1530,7 @@
             ],
             [
                 "warning",
-                "Dossiq BeschikkingGenerationService: could not create stub bijlage: not registered: OCA\\OpenRegister\\Service\\ObjectService",
+                "Dossiq DecisionGenerationService: could not create stub bijlage: not registered: OCA\\OpenRegister\\Service\\ObjectService",
                 {
                     "app": "dossiq"
                 }

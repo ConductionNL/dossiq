@@ -153,4 +153,29 @@ class VthCaseTypeSeedContentTest extends TestCase {
 		self::assertSame('number', $seed['properties']['verbeurdBedrag']['propertyType']);
 		self::assertSame('date', $seed['properties']['verbeuringsDatum']['propertyType']);
 	}//end testInvorderingszaakCarriesItsSeedConfiguration()
+
+	/**
+	 * Handhavingszaak.
+	 *
+	 * The properties carry the English names they were renamed to; the spec
+	 * still lists the Dutch ones (interventie, dwangsomBedrag,
+	 * dwangsomMaximaal, begunstigingstermijn).
+	 *
+	 * @return void
+	 */
+	public function testHandhavingszaakCarriesItsSeedConfiguration(): void {
+		$seed = $this->seed('Handhavingszaak');
+
+		self::assertSame(['Constatering', 'Vooraankondiging', 'Zienswijze', 'Handhavingsbesluit', 'Begunstigingstermijn', 'Hercontrole', 'Afgehandeld'], $seed['statuses']);
+		$this->assertHolds(['behandelaar', 'overtreder', 'gemachtigde', 'teamleider'], $seed['roles']);
+		$this->assertHolds(['constateringsrapport', 'vooraankondigingsbrief', 'handhavingsbesluit', 'dwangsombeschikking', 'hercontrolerapport'], $seed['documents']);
+		self::assertSame('string', $seed['properties']['overtredingstype']['propertyType']);
+		self::assertSame(['gering', 'aanzienlijk', 'ernstig'], $seed['properties']['ernst']['enumValues']);
+		self::assertSame(['goedwillend', 'onverschillig', 'calculerend', 'crimineel'], $seed['properties']['gedrag']['enumValues']);
+		self::assertSame('string', $seed['properties']['intervention']['propertyType']);
+		self::assertSame('number', $seed['properties']['penaltyPaymentAmount']['propertyType']);
+		self::assertSame('number', $seed['properties']['penaltyPaymentMaximum']['propertyType']);
+		self::assertSame('number', $seed['properties']['compliancePeriod']['propertyType']);
+		self::assertArrayHasKey('bronInspectie', $seed['properties']);
+	}//end testHandhavingszaakCarriesItsSeedConfiguration()
 }//end class

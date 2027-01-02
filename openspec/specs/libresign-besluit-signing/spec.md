@@ -21,7 +21,7 @@ filinq's request id. While a request is open a second one SHALL be refused (409)
 not installed or does not take the request, the answer SHALL be 503 and nothing SHALL be written.
 
 #### Scenario: Filinq takes the request
-@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testAskingForTheSignatureLeavesTheDecisionWaiting (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testAskingForTheSignatureLeavesTheDecisionWaiting (phpunit)
 
 - **GIVEN** an approved decision and filinq installed
 - **WHEN** its signature is asked for
@@ -29,7 +29,7 @@ not installed or does not take the request, the answer SHALL be 503 and nothing 
 - **AND** the decision SHALL keep its status and carry `signing.state = requested`
 
 #### Scenario: Filinq is absent
-@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testWithoutFilinqTheSignatureIsRefused + tests/Unit/Controller/BeschikkingControllerTest.php::testOndertekenAnswersAcceptedOrUnavailable (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testWithoutFilinqTheSignatureIsRefused + tests/Unit/Controller/DecisionControllerTest.php::testOndertekenAnswersAcceptedOrUnavailable (phpunit)
 
 - **GIVEN** filinq does not take the request
 - **WHEN** the signature is asked for
@@ -47,7 +47,7 @@ NOT be written by any other identity: the decision keeps `signing.state = reques
 naming the decision and the signing request SHALL be logged.
 
 #### Scenario: Filinq's request expires
-@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testARequestThatEndsUnsignedIsShownAsNotConcluded (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testARequestThatEndsUnsignedIsShownAsNotConcluded (phpunit)
 
 - **GIVEN** a decision waiting on a signing request
 - **WHEN** filinq concludes it `expired` after `signing_request_expiry_days`
@@ -63,7 +63,7 @@ naming the decision and the signing request SHALL be logged.
 - **AND** an error naming the decision and the signing request SHALL be logged
 
 #### Scenario: Filinq's request is signed
-@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testFilinqsSignedRequestSignsTheDecisionWithItsDocument (phpunit); filinq's conclusion arrives as an event, which a unit run delivers to the recorder directly
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testFilinqsSignedRequestSignsTheDecisionWithItsDocument (phpunit); filinq's conclusion arrives as an event, which a unit run delivers to the recorder directly
 
 - **GIVEN** a decision waiting on a signing request
 - **WHEN** filinq concludes it `signed`
@@ -76,7 +76,7 @@ validation report is available and names filinq's signing request, rather than a
 produced.
 
 #### Scenario: A decision signed through filinq is exported
-@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testTheAuditPacketSaysNoValidationReportIsAvailable (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testTheAuditPacketSaysNoValidationReportIsAvailable (phpunit)
 
 - **GIVEN** a decision signed through filinq
 - **WHEN** its audit packet is exported

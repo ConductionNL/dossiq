@@ -41,6 +41,7 @@ requiring manual setup.
 - AND each case type MUST have at least 3 linked result types
 
 #### Scenario: Seed data is idempotent
+@e2e exclude covered by tests/Unit/Repair/CaseFlowSeedDataRepairStepTest.php::testAStatusThatAlreadyExistsIsNotRecreated, ::testACaseTypeStoredByAnEarlierRunIsFoundBySlug and ::testARerunKeepsAValueAnAdministratorChangedOnASeededCaseType (phpunit): a second run creates no second case type and no second status, keeps a value an administrator changed, and throws nothing
 - GIVEN an installation where seed data was already imported
 - WHEN the repair step runs again (e.g., after an update)
 - THEN the system MUST NOT create duplicate case types

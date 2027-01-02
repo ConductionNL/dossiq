@@ -2,7 +2,7 @@
 
 /**
  * Unit tests for DecisionDocumentRepository: find returns null when storage,
- * configuration or the lookup is missing; requireBeschikking refuses a missing
+ * configuration or the lookup is missing; requireDecision refuses a missing
  * beschikking and keeps its id; save refuses without storage or schema and
  * otherwise stores under the configured register and schema.
  *
@@ -131,7 +131,7 @@ class DecisionDocumentRepositoryTest extends TestCase {
 	public function testAFailingLookupIsLoggedAndReturnsNull(): void {
 		$this->settings->method('getObjectService')->willReturn($this->objectService(null, new RuntimeException('gone')));
 		$this->logger->expects($this->once())->method('error')
-			->with('BeschikkingService: find failed', ['exception' => 'gone', 'decisionId' => 'b-5']);
+			->with('DecisionLifecycleService: find failed', ['exception' => 'gone', 'decisionId' => 'b-5']);
 
 		$this->assertNull($this->repository()->find('b-5'));
 	}//end testAFailingLookupIsLoggedAndReturnsNull()
@@ -148,7 +148,7 @@ class DecisionDocumentRepositoryTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('not_found');
-		$this->repository()->requireBeschikking('b-7');
+		$this->repository()->requireDecision('b-7');
 	}//end testRequireBeschikkingRefusesAMissingOne()
 
 	public function testRequireBeschikkingAddsTheIdWhenAbsentAndKeepsAnExistingOne(): void {
@@ -157,8 +157,8 @@ class DecisionDocumentRepositoryTest extends TestCase {
 			$this->objectService(['id' => 'uuid-8', 'status' => 'concept'])
 		);
 
-		$this->assertSame(['status' => 'concept', 'id' => 'b-8'], $this->repository()->requireBeschikking('b-8'));
-		$this->assertSame(['id' => 'uuid-8', 'status' => 'concept'], $this->repository()->requireBeschikking('b-8'));
+		$this->assertSame(['status' => 'concept', 'id' => 'b-8'], $this->repository()->requireDecision('b-8'));
+		$this->assertSame(['id' => 'uuid-8', 'status' => 'concept'], $this->repository()->requireDecision('b-8'));
 	}//end testRequireBeschikkingAddsTheIdWhenAbsentAndKeepsAnExistingOne()
 
 	public function testSaveStoresUnderTheConfiguredRegisterAndSchema(): void {
