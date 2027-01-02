@@ -168,22 +168,78 @@ class PublicSurvivorView {
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
 	 */
 	public function survivorSeenThrough(object $link, string $caseId): ?array {
+		$read = $this->readThrough(link: $link, caseId: $caseId);
+		if ($read === null) {
+			return null;
+		}
+
+		return self::subjectOf(entity: $read['entity'], body: $read['body']);
+	}//end survivorSeenThrough()
+
+	/**
+	 * The case and what the link reader answered for it, null when either cannot be read.
+	 *
+	 * @param object $link   The access link the holder opened.
+	 * @param string $caseId The case to read.
+	 *
+	 * @return array{entity: mixed, body: mixed}|null The case and the reader's answer, or null.
+	 */
+	private function readThrough(object $link, string $caseId): ?array {
 		$reader = $this->linkReader();
-		$store = $this->caseStore();
+		$store  = $this->caseStore();
 		if ($reader === null || $store === null) {
 			return null;
 		}
 
 		try {
 			$entity = $this->find(store: $store, caseId: $caseId, asSystem: true);
-			$body = $reader->read($link, $entity);
+			$body   = $reader->read($link, $entity);
 		} catch (Throwable $e) {
-			$this->logger->debug('Dossiq: a surviving case could not be read through its link: ' . $e->getMessage());
+			$this->logger->debug('Dossiq: a case could not be read through its link: ' . $e->getMessage());
 			return null;
 		}
 
-		return self::subjectOf(entity: $entity, body: $body);
-	}//end survivorSeenThrough()
+		return ['entity' => $entity, 'body' => $body];
+	}//end readThrough()
+
+	/**
+	 * A case as its access link answers it: the case, the link's label and the timeline.
+	 *
+	 * Read through the same link reader as the survivor, so the public sees exactly
+	 * the fields the link grants and nothing a session would add.
+	 *
+	 * @param object $link   The access link the holder opened.
+	 * @param string $caseId The case the link names, or its survivor.
+	 *
+	 * @return array{object: array<string, mixed>, label: string, timeline: mixed}|null The answer, or null.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-public-status-page-opens-without-a-session-req-cm-84
+	 */
+	public function statusSeenThrough(object $link, string $caseId): ?array {
+		$read    = $this->readThrough(link: $link, caseId: $caseId);
+		$subject = self::subjectOf(entity: ($read['entity'] ?? null), body: ($read['body'] ?? null));
+		if ($subject === null) {
+			return null;
+		}
+
+		return self::statusOf(subject: $subject, body: $read['body']);
+	}//end statusSeenThrough()
+
+	/**
+	 * The status answer from the projected case and the link reader's answer.
+	 *
+	 * @param array<string, mixed> $subject The projected case.
+	 * @param mixed                $body    What the link reader answered.
+	 *
+	 * @return array{object: array<string, mixed>, label: string, timeline: mixed} The answer.
+	 */
+	private static function statusOf(array $subject, mixed $body): array {
+		return [
+			'object'   => $subject,
+			'label'    => (string)($body['link']['label'] ?? ''),
+			'timeline' => ($body['timeline'] ?? null),
+		];
+	}//end statusOf()
 
 	/**
 	 * OpenRegister's link reader, null when it is absent or cannot read.

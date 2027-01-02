@@ -39,6 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\PublicCaseTokenReader;
 use OCA\Dossiq\Kernel\Contracts\CaseMergeServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Cases\PublicSurvivorView;
@@ -50,7 +51,6 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * The surviving case behind a merged case's public link.
@@ -58,13 +58,6 @@ use Throwable;
  * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
  */
 class PublicCaseSurvivorController extends Controller {
-	/**
-	 * OpenRegister's public token reader.
-	 */
-	private const TOKEN_SERVICE_CLASS = 'OCA\\OpenRegister\\Service\\CaseTokenService';
-
-
-
 	/**
 	 * Constructor.
 	 *
@@ -131,7 +124,8 @@ class PublicCaseSurvivorController extends Controller {
 	 * @return array{id: string, link: object|null} The case id ('' when none) and the link it came through.
 	 */
 	private function subjectOf(PublicSurvivorView $view, string $token): array {
-		$objectId = (string)($this->resolveToken(token: $token)['object']['id'] ?? '');
+		$reader   = new PublicCaseTokenReader(settingsService: $this->settingsService, logger: $this->logger);
+		$objectId = (string)($reader->resolve(token: $token)['object']['id'] ?? '');
 		if ($objectId !== '') {
 			return ['id' => $objectId, 'link' => null];
 		}
@@ -165,33 +159,6 @@ class PublicCaseSurvivorController extends Controller {
 			default => $view->survivorSeenThrough(link: $subject['link'], caseId: $survivorId),
 		};
 	}//end renderedSurvivor()
-
-	/**
-	 * Resolve the token through OpenRegister, or answer nothing.
-	 *
-	 * @param string $token The token.
-	 *
-	 * @return array<string, mixed> The resolved payload, empty when it did not resolve.
-	 */
-	private function resolveToken(string $token): array {
-		$tokens = $this->settingsService->getOpenRegisterClass(class: self::TOKEN_SERVICE_CLASS);
-		if ($tokens === null || method_exists($tokens, 'resolve') === false) {
-			return [];
-		}
-
-		try {
-			$resolved = $tokens->resolve($token);
-		} catch (Throwable $e) {
-			$this->logger->debug('Dossiq: a public token did not resolve: ' . $e->getMessage());
-			return [];
-		}
-
-		if (is_array($resolved) === false) {
-			return [];
-		}
-
-		return $resolved;
-	}//end resolveToken()
 
 	/**
 	 * The one answer every failure gets.

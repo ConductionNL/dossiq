@@ -632,6 +632,10 @@
             "description": "The surviving case behind a merged case's public link."
         },
         {
+            "name": "public-status",
+            "description": "The status of a case for the holder of any public link."
+        },
+        {
             "name": "publication",
             "description": "Controller exposing besluitvorming publication endpoints."
         },
@@ -24367,6 +24371,43 @@
                         "in": "path",
                         "required": true,
                         "description": "The public \"track your case\" token.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/public/status/{token}": {
+            "get": {
+                "operationId": "public-status-show",
+                "summary": "The status of the case this token names",
+                "description": "The status of the case this token names. Ten a minute per address keeps a real link comfortable and makes guessing the token space pointless. Public: it needs no login.",
+                "tags": [
+                    "public-status"
+                ],
+                "security": [],
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "description": "The public link token.",
                         "schema": {
                             "type": "string"
                         }
