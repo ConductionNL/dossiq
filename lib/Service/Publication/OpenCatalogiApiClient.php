@@ -61,6 +61,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Publication;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Http\Client\IClientService;
@@ -271,11 +273,8 @@ class OpenCatalogiApiClient {
 	 */
 	private function addedFile(object $fileService, FileAttachment $attachment): array {
 		$file = $fileService->addFile(
-			objectEntity: $attachment->objectId,
-			fileName: $attachment->fileName,
-			content: $attachment->base64Content,
-			share: false,
-			tags: [],
+			target: new FileTarget(object: $attachment->objectId),
+			upload: new FileUpload(fileName: $attachment->fileName, content: $attachment->base64Content, share: false),
 		);
 
 		$formatted = $fileService->formatFile($file);

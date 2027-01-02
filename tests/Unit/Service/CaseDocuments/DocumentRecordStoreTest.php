@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -241,16 +243,13 @@ class DocumentRecordStoreTest extends TestCase {
 			 *
 			 * @return File The stored file, as openregister's FileService answers.
 			 */
-			public function addFile(
-				mixed $objectEntity,
-				string $fileName,
-				mixed $content,
-				bool $share = false,
-				array $tags = [],
-				mixed $_schema = null,
-				mixed $_register = null,
-				mixed $registerId = null,
-			): File {
+			public function addFile(FileTarget $target, FileUpload $upload): File {
+				$objectEntity = $target->object;
+				$fileName = $upload->fileName;
+				$content = $upload->content;
+				$share = $upload->share;
+				$tags = $upload->tags;
+				$registerId = $target->registerId;
 				$this->added[] = ['object' => $objectEntity, 'fileName' => $fileName, 'register' => $registerId];
 				return $this->file;
 			}
@@ -430,7 +429,13 @@ class DocumentRecordStoreTest extends TestCase {
 			 *
 			 * @return array<string, mixed> Not a file.
 			 */
-			public function addFile(mixed $objectEntity, string $fileName, mixed $content, bool $share = false, array $tags = [], mixed $registerId = null): array {
+			public function addFile(FileTarget $target, FileUpload $upload): array {
+				$objectEntity = $target->object;
+				$fileName = $upload->fileName;
+				$content = $upload->content;
+				$share = $upload->share;
+				$tags = $upload->tags;
+				$registerId = $target->registerId;
 				if ($this->fail === true) {
 					throw new RuntimeException('disk full');
 				}

@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\People\PersonLinkReader;
@@ -202,16 +204,13 @@ class CaseDocumentsServiceTest extends TestCase {
 			 *
 			 * @return object The stored file, as openregister's FileService answers.
 			 */
-			public function addFile(
-				mixed $objectEntity,
-				string $fileName,
-				mixed $content,
-				bool $share = false,
-				array $tags = [],
-				mixed $_schema = null,
-				mixed $_register = null,
-				mixed $registerId = null,
-			): object {
+			public function addFile(FileTarget $target, FileUpload $upload): object {
+				$objectEntity = $target->object;
+				$fileName = $upload->fileName;
+				$content = $upload->content;
+				$share = $upload->share;
+				$tags = $upload->tags;
+				$registerId = $target->registerId;
 				$this->added[] = ['object' => $objectEntity, 'fileName' => $fileName, 'content' => $content, 'register' => $registerId];
 				return ($this->fileWithId)($this->fileId);
 			}

@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\RecordTemplate\RecordTemplateReader;
@@ -207,7 +209,13 @@ class DisclosureGatherAddTest extends TestCase {
 			public function __construct(private array &$caseFiles, private DisclosureGatherAddTest $test) {
 			}
 
-			public function addFile(mixed $objectEntity, string $fileName, string $content, bool $share = false, array $tags = [], mixed $registerId = null): object {
+			public function addFile(FileTarget $target, FileUpload $upload): object {
+				$objectEntity = $target->object;
+				$fileName = $upload->fileName;
+				$content = (string)$upload->content;
+				$share = $upload->share;
+				$tags = $upload->tags;
+				$registerId = $target->registerId;
 				$fileId = 900 + count($this->caseFiles);
 				$this->caseFiles[$fileId] = $this->test->fileDouble(
 					path: DisclosureGatherAddTest::CASE_DIR . '/' . $fileName,

@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseDocuments;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Dossiq\Kernel\Contracts\DocumentRecordStoreInterface;
 use OCA\Dossiq\Service\Custody\DossierRegister;
 use OCA\Dossiq\Service\SettingsService;
@@ -276,8 +278,8 @@ class DocumentRecordStore implements DocumentRecordStoreInterface {
 
 		try {
 			$file = $fileService->addFile(
-				objectEntity: $objectId, fileName: $fileName, content: $content, share: false, tags: [],
-				registerId: $this->settingsService->getConfigValue('register'),
+				target: new FileTarget(object: $objectId, registerId: $this->settingsService->getConfigValue('register')),
+				upload: new FileUpload(fileName: $fileName, content: $content, share: false),
 			);
 		} catch (Throwable $e) {
 			throw new RuntimeException('The file could not be stored on ' . $objectId . ': ' . $e->getMessage(), 0, $e);
