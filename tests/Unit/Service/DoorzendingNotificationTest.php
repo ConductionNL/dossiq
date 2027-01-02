@@ -75,15 +75,13 @@ class DoorzendingNotificationTest extends TestCase {
 		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects(self::once())
 			->method('sendTermijnNotification')
-			->with(
-				DoorzendingNotifier::TEMPLATE,
-				'',
-				'aanvrager@example.org',
-				self::callback(
+			->with(self::callback(fn (array $job): bool => self::equalTo(DoorzendingNotifier::TEMPLATE)->evaluate($job['type'], '', true)
+				&& self::equalTo('')->evaluate($job['termijnInstanceId'], '', true)
+				&& self::equalTo('aanvrager@example.org')->evaluate($job['recipientUserId'], '', true)
+				&& (self::callback(
 					static fn (array $context): bool => ($context['destination'] === 'toezicht'
 						&& $context['case'] === 'ZAAK-2026-0001')
-				),
-			)
+				))->evaluate(($job['context'] ?? []), '', true)))
 			->willReturn(['subject' => 'Uw zaak ZAAK-2026-0001 is doorgestuurd']);
 
 		$result = $this->notifier(notifications: $notifications)->announce(

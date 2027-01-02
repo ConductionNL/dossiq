@@ -80,10 +80,12 @@ class DeadlineNotificationDispatchJob extends QueuedJob {
 
 		try {
 			$this->notificationService->sendTermijnNotification(
-				$notice['type'],
-				$notice['termInstanceId'],
-				$notice['recipientUserId'],
-				$notice['context'],
+				[
+					'type' => $notice['type'],
+					'termijnInstanceId' => $notice['termInstanceId'],
+					'recipientUserId' => $notice['recipientUserId'],
+					'context' => $notice['context'],
+				],
 			);
 			$this->logger->info(
 				'DeadlineNotificationDispatchJob: delivered',

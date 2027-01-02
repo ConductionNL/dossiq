@@ -96,7 +96,10 @@ class ApplicantMessageTest extends TestCase {
 		$case = ['id' => 'case-1', 'portalSubject' => 'ps-abc'];
 		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
-			->with('niet-ontvankelijk', '', 'ps-abc', self::anything(), $case)
+			->with(self::callback(fn (array $job): bool => self::equalTo('niet-ontvankelijk')->evaluate($job['type'], '', true)
+				&& self::equalTo('')->evaluate($job['termijnInstanceId'], '', true)
+				&& self::equalTo('ps-abc')->evaluate($job['recipientUserId'], '', true)
+				&& (self::anything())->evaluate(($job['context'] ?? []), '', true)), $case)
 			->willReturn(['dispatch' => ['status' => 'sent', 'channel' => 'portal-inbox']]);
 		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->expects(self::once())->method('record')->willReturn('entry-1');
@@ -114,7 +117,10 @@ class ApplicantMessageTest extends TestCase {
 	public function testEveryOutcomeOfASend(): void {
 		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
-			->with('niet-ontvankelijk', '', 'aanvrager@example.nl', ['case' => 'Z-7', 'extra' => 'x'], self::anything())
+			->with(self::callback(fn (array $job): bool => self::equalTo('niet-ontvankelijk')->evaluate($job['type'], '', true)
+				&& self::equalTo('')->evaluate($job['termijnInstanceId'], '', true)
+				&& self::equalTo('aanvrager@example.nl')->evaluate($job['recipientUserId'], '', true)
+				&& self::equalTo(['case' => 'Z-7', 'extra' => 'x'])->evaluate(($job['context'] ?? []), '', true)), self::anything())
 			->willReturn([]);
 		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->expects(self::once())->method('record')->with(

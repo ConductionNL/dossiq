@@ -366,17 +366,19 @@ class PauseChaseService implements PauseChaseServiceInterface {
 	private function sendReminder(PauseStep $step): bool {
 		try {
 			$this->chase->notifications->sendTermijnNotification(
-				self::TEMPLATE,
-				$step->instanceId,
-				$step->recipient,
 				[
-					'case' => $step->caseId,
-					'chaseText' => (string)$step->reason['chaseText'],
-					'pauseDeadline' => (string)($step->instance['pauseDeadline'] ?? ''),
-					// One name per reminder: the engine rung and the daily sweep
-					// asking for reminder N on this term ask for the same notice,
-					// and the sender sends it once.
-					'dedupeKey' => $step->instanceId . ':chase:' . $step->number,
+					'type' => self::TEMPLATE,
+					'termijnInstanceId' => $step->instanceId,
+					'recipientUserId' => $step->recipient,
+					'context' => [
+						'case' => $step->caseId,
+						'chaseText' => (string)$step->reason['chaseText'],
+						'pauseDeadline' => (string)($step->instance['pauseDeadline'] ?? ''),
+						// One name per reminder: the engine rung and the daily sweep
+						// asking for reminder N on this term ask for the same notice,
+						// and the sender sends it once.
+						'dedupeKey' => $step->instanceId . ':chase:' . $step->number,
+					],
 				],
 			);
 		} catch (Throwable $e) {

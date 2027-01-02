@@ -87,8 +87,9 @@ class DeadlineNotificationDispatchJobGoldenTest extends TestCase {
 	private function jobFor(bool $fails): DeadlineNotificationDispatchJob {
 		$service = $this->createMock(TermNotificationService::class);
 		$service->method('sendTermijnNotification')->willReturnCallback(
-			function (...$args) use ($fails): array {
-				$this->events[] = 'send ' . json_encode($args);
+			function (array $job, array $requester = []) use ($fails): array {
+				// The golden file keeps the flat argument list the send took before it took one job array.
+				$this->events[] = 'send ' . json_encode([$job['type'], $job['termijnInstanceId'], $job['recipientUserId'], ($job['context'] ?? []), $requester]);
 				if ($fails === true) {
 					throw new RuntimeException('mailer down');
 				}

@@ -371,7 +371,7 @@ class TermNoticeDeliveryTest extends TestCase {
 		$this->optOuts->optOut('burger@example.nl');
 		[$notifications] = $this->notifications(['id' => 't1', 'case' => 'case-1', 'endDateCurrent' => '2026-11-01'], $this->sender());
 
-		$payload = $notifications->sendTermijnNotification('ontvangstbevestiging', 't1', 'burger@example.nl', ['case' => 'Z-1']);
+		$payload = $notifications->sendTermijnNotification(['type' => 'ontvangstbevestiging', 'termijnInstanceId' => 't1', 'recipientUserId' => 'burger@example.nl', 'context' => ['case' => 'Z-1']]);
 
 		self::assertSame('sent', $payload['dispatch']['status']);
 		self::assertSame('statutory', $this->optOuts->log[0]['category']);
@@ -421,7 +421,7 @@ class TermNoticeDeliveryTest extends TestCase {
 		[$notifications] = $this->notifications($this->instance(), $this->sender());
 
 		try {
-			$notifications->sendTermijnNotification(PauseChaseService::TEMPLATE, 't1', 'burger@example.nl', ['dedupeKey' => 't1:chase:1']);
+			$notifications->sendTermijnNotification(['type' => PauseChaseService::TEMPLATE, 'termijnInstanceId' => 't1', 'recipientUserId' => 'burger@example.nl', 'context' => ['dedupeKey' => 't1:chase:1']]);
 			self::fail('A service notice must not go out unchecked.');
 		} catch (NoticeNotSentException $e) {
 			self::assertSame(OptOutGate::CODE_UNAVAILABLE, $e->getReasonCode());
@@ -431,7 +431,7 @@ class TermNoticeDeliveryTest extends TestCase {
 		self::assertSame([], $this->ledger->rows, 'the claim is given back, so a later run retries');
 
 		$this->optOuts = FakeIntegriqOptOuts::on($this->dispatcher);
-		$notifications->sendTermijnNotification(PauseChaseService::TEMPLATE, 't1', 'burger@example.nl', ['dedupeKey' => 't1:chase:1']);
+		$notifications->sendTermijnNotification(['type' => PauseChaseService::TEMPLATE, 'termijnInstanceId' => 't1', 'recipientUserId' => 'burger@example.nl', 'context' => ['dedupeKey' => 't1:chase:1']]);
 		self::assertCount(1, $this->sent);
 	}//end testWithoutIntegriqTheNoticeIsRefusedAndRetriedLater()
 
@@ -446,7 +446,7 @@ class TermNoticeDeliveryTest extends TestCase {
 		[$notifications] = $this->notifications($this->instance(), $this->sender());
 
 		$this->expectException(NoticeNotSentException::class);
-		$notifications->sendTermijnNotification(PauseChaseService::TEMPLATE, 't1', 'portal-subject-123', []);
+		$notifications->sendTermijnNotification(['type' => PauseChaseService::TEMPLATE, 'termijnInstanceId' => 't1', 'recipientUserId' => 'portal-subject-123', 'context' => []]);
 	}//end testANonMailAddressIsRefused()
 
 	/**
@@ -460,7 +460,7 @@ class TermNoticeDeliveryTest extends TestCase {
 		[$notifications] = $this->notifications($this->instance(), $this->sender(fromAddress: ''));
 
 		try {
-			$notifications->sendTermijnNotification(PauseChaseService::TEMPLATE, 't1', 'burger@example.nl', ['dedupeKey' => 't1:chase:1']);
+			$notifications->sendTermijnNotification(['type' => PauseChaseService::TEMPLATE, 'termijnInstanceId' => 't1', 'recipientUserId' => 'burger@example.nl', 'context' => ['dedupeKey' => 't1:chase:1']]);
 			self::fail('Nothing can be sent without a sender address.');
 		} catch (NoticeNotSentException $e) {
 			self::assertSame('no-sender-address', $e->getReasonCode());
@@ -482,7 +482,7 @@ class TermNoticeDeliveryTest extends TestCase {
 		$sender  = $this->sender(transports: '{"notice":"mail-account"}', gateway: $gateway);
 		[$notifications] = $this->notifications($this->instance(), $sender);
 
-		$payload = $notifications->sendTermijnNotification(PauseChaseService::TEMPLATE, 't1', 'burger@example.nl', ['dedupeKey' => 't1:chase:1']);
+		$payload = $notifications->sendTermijnNotification(['type' => PauseChaseService::TEMPLATE, 'termijnInstanceId' => 't1', 'recipientUserId' => 'burger@example.nl', 'context' => ['dedupeKey' => 't1:chase:1']]);
 
 		self::assertSame('sent', $payload['dispatch']['status']);
 		self::assertSame([], $this->sent, 'nothing went through Nextcloud\'s mailer');
@@ -504,7 +504,7 @@ class TermNoticeDeliveryTest extends TestCase {
 		$gateway = new FakeMailGateway();
 		[$notifications] = $this->notifications($this->instance(), $this->sender(transports: '{"case-mail":"mail-account","notice":"imailer"}', gateway: $gateway));
 
-		$notifications->sendTermijnNotification(PauseChaseService::TEMPLATE, 't1', 'burger@example.nl', ['dedupeKey' => 't1:chase:1']);
+		$notifications->sendTermijnNotification(['type' => PauseChaseService::TEMPLATE, 'termijnInstanceId' => 't1', 'recipientUserId' => 'burger@example.nl', 'context' => ['dedupeKey' => 't1:chase:1']]);
 
 		self::assertCount(1, $this->sent);
 		self::assertSame([], $gateway->sent);
@@ -523,7 +523,7 @@ class TermNoticeDeliveryTest extends TestCase {
 		[$notifications] = $this->notifications($this->instance(), $this->sender(transports: '{"notice":"mail-account"}', gateway: $gateway));
 
 		try {
-			$notifications->sendTermijnNotification(PauseChaseService::TEMPLATE, 't1', 'burger@example.nl', ['dedupeKey' => 't1:chase:1']);
+			$notifications->sendTermijnNotification(['type' => PauseChaseService::TEMPLATE, 'termijnInstanceId' => 't1', 'recipientUserId' => 'burger@example.nl', 'context' => ['dedupeKey' => 't1:chase:1']]);
 			self::fail('Nothing was taken, so nothing may read as sent.');
 		} catch (NoticeNotSentException $e) {
 			self::assertSame('mail-failed', $e->getReasonCode());

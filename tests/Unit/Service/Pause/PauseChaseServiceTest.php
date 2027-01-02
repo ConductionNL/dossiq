@@ -234,15 +234,13 @@ class PauseChaseServiceTest extends TestCase {
 
 		$this->notifications->expects($this->once())
 			->method('sendTermijnNotification')
-			->with(
-				PauseChaseService::TEMPLATE,
-				't1',
-				'aanvrager@example.org',
-				$this->callback(
+			->with(self::callback(fn (array $job): bool => self::equalTo(PauseChaseService::TEMPLATE)->evaluate($job['type'], '', true)
+				&& self::equalTo('t1')->evaluate($job['termijnInstanceId'], '', true)
+				&& self::equalTo('aanvrager@example.org')->evaluate($job['recipientUserId'], '', true)
+				&& ($this->callback(
 					static fn (array $context): bool
 						=> $context['chaseText'] === 'Wij hebben uw aanvulling nog niet ontvangen.'
-				)
-			)
+				))->evaluate(($job['context'] ?? []), '', true)))
 			->willReturn([]);
 
 		$this->timeline->expects($this->once())
@@ -467,7 +465,8 @@ class PauseChaseServiceTest extends TestCase {
 			}
 		);
 		$this->notifications->method('sendTermijnNotification')->willReturnCallback(
-			function (string $template, string $instanceId, string $recipient, array $context): array {
+			function (array $job, array $requester = []): array {
+				$context = ($job['context'] ?? []);
 				$this->assertSame(['case' => 'c1', 'chaseText' => 'Wij hebben uw aanvulling nog niet ontvangen.', 'pauseDeadline' => '2026-09-15', 'dedupeKey' => 't1:chase:2'], $context);
 				return [];
 			}
