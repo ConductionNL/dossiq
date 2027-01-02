@@ -83,6 +83,7 @@ class ObligationDeclarationEdgesTest extends TestCase {
 				'blocks' => ['closing'],
 				'term' => null,
 				'whenUnmet' => 'stay',
+				'cadences' => [],
 			]],
 			$kinds
 		);
@@ -217,4 +218,44 @@ class ObligationDeclarationEdgesTest extends TestCase {
 			array_map(static fn (array $kind): string => $kind['whenUnmet'], $kinds)
 		);
 	}//end testOnlyWithdrawReleasesTheCase()
+
+	/**
+	 * A kind's cadences keep only well-formed month-day periods, keyed by name.
+	 *
+	 * @return void
+	 */
+	public function testCadencesKeepOnlyWellFormedPeriods(): void {
+		$kinds = $this->declaration->kindsFor(
+			caseType: ['obligationKinds' => [[
+				'kind' => 'report',
+				'cadences' => [
+					'semiannually' => [
+						['from' => '01-01', 'to' => '06-30'],
+						['from' => '13-01', 'to' => '12-31'],
+						['from' => '07-01'],
+						'not a period',
+						['from' => ' 07-01 ', 'to' => '12-31'],
+					],
+					'' => [['from' => '01-01', 'to' => '12-31']],
+					'broken' => 'annually',
+				],
+			]]]
+		);
+
+		self::assertSame(
+			['semiannually' => [['from' => '01-01', 'to' => '06-30'], ['from' => '07-01', 'to' => '12-31']]],
+			$kinds['report']['cadences']
+		);
+	}//end testCadencesKeepOnlyWellFormedPeriods()
+
+	/**
+	 * A kind whose cadences are not a list declares none.
+	 *
+	 * @return void
+	 */
+	public function testANonListCadenceDeclaresNone(): void {
+		$kinds = $this->declaration->kindsFor(caseType: ['obligationKinds' => [['kind' => 'report', 'cadences' => 'yearly']]]);
+
+		self::assertSame([], $kinds['report']['cadences']);
+	}//end testANonListCadenceDeclaresNone()
 }//end class
