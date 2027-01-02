@@ -33,7 +33,6 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
-use OCA\Dossiq\Service\Notification\RequesterNotice;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
