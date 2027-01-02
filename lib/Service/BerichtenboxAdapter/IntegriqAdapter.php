@@ -114,7 +114,7 @@ class IntegriqAdapter implements BerichtenboxAdapterInterface {
 	 * Ask integriq to send one letter to a citizen's digital post.
 	 *
 	 * @param string $bsn The recipient's BSN.
-	 * @param array{subject: string, body: string, typeCode: string, attachment?: string|null, category?: string, caseRef?: string} $message The letter's fields:
+	 * @param array<string, string|null> $message The letter's fields:
 	 *        `subject`, `body` and the bericht `typeCode`; `attachment`: content, base64;
 	 *        `category`: what the letter is, integriq decides on it, not on the channel; `caseRef`: the case, so a case opt-out can match.
 	 *

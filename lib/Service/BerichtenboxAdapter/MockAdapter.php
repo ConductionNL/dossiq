@@ -50,7 +50,7 @@ class MockAdapter implements BerichtenboxAdapterInterface {
 	 * Simulate sending a Berichtenbox message.
 	 *
 	 * @param string $bsn Citizen BSN.
-	 * @param array{subject: string, body: string, typeCode: string, attachment?: string|null, category?: string, caseRef?: string} $message The letter's fields:
+	 * @param array<string, string|null> $message The letter's fields:
 	 *        `subject`, `body` and the bericht `typeCode`; `attachment` is the optional content (base64);
 	 *        the mock keeps no opt-out list, so `category` and `caseRef` are ignored.
 	 *

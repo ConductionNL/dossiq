@@ -31,7 +31,7 @@ interface BerichtenboxAdapterInterface {
 	 * Send a message to the Berichtenbox.
 	 *
 	 * @param string $bsn Citizen BSN
-	 * @param array{subject: string, body: string, typeCode: string, attachment?: string|null, category?: string, caseRef?: string} $message The letter's fields:
+	 * @param array<string, string|null> $message The letter's fields:
 	 *        `subject` and `body`: the plain text; `typeCode`: the bericht type code; `attachment`: PDF content (base64);
 	 *        `category`: what the letter is, `case-update` (default), `besluit` or `statutory` (opt-out-before-send);
 	 *        `caseRef`: the case the letter is about, so a case opt-out can match
