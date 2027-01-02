@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Onboarding;
 use OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser;
 use OCA\Dossiq\Service\Onboarding\LegacyStepRows;
 use OCA\Dossiq\Service\Task\OnboardingSteps;
+use OCA\Dossiq\Service\Task\OnboardingStepStart;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -71,11 +72,11 @@ class LegacyStepRowsTest extends TestCase {
 	 */
 	public function testOnlyAcceptedStepsCount(): void {
 		$steps = $this->createMock(OnboardingSteps::class);
-		$steps->method('open')->willReturnMap(
-			valueMap: [
-				['tenant-a', 'contract', 'pending', 'anna', ['onboardingRow' => 'row-1'], 'task-1'],
-				['tenant-a', 'branding', 'pending', 'anna', ['onboardingRow' => 'row-2'], ''],
-			]
+		$steps->method('open')->willReturnCallback(
+			static fn (OnboardingStepStart $start, ?string $actor): string => match ($start->step) {
+				'contract' => 'task-1',
+				default => '',
+			}
 		);
 		$carrier = new LegacyStepRows(
 			steps: $steps,

@@ -111,22 +111,56 @@ class TermService implements TermServiceInterface {
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
-		private readonly ?TermTimerService $timerService = null,
-		private readonly ?TermEventEntry $termEntry = null,
-		?TermDefinitions $definitions = null,
-		?TermInstanceStore $store = null,
-		private readonly ?CaseDeadlineMirror $mirror = null,
-		private readonly ?IL10N $l10n = null,
+		private readonly TermTimerService|null $timerService = null,
+		private readonly TermEventEntry|null $termEntry = null,
+		TermDefinitions|null $definitions = null,
+		TermInstanceStore|null $store = null,
+		private readonly CaseDeadlineMirror|null $mirror = null,
+		private readonly IL10N|null $l10n = null,
 	) {
-		$this->definitions = ($definitions ?? new TermDefinitions(
-			settingsService: $settingsService,
-			logger: $logger,
-			roll: null,
-			timer: $timerService,
-		));
-		$this->store = ($store ?? new TermInstanceStore(settingsService: $settingsService, logger: $logger));
+		$this->definitions = $this->definitionsOrDefault(definitions: $definitions);
+		$this->store = $this->storeOrDefault(store: $store);
 		$this->starts = new TermStarts(definitions: $this->definitions, store: $this->store);
 	}//end __construct()
+
+	/**
+	 * The definitions the service was given, or the ones built over its own settings, logger and timer.
+	 *
+	 * @param TermDefinitions|null $definitions The injected definitions, if any.
+	 *
+	 * @return TermDefinitions
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	private function definitionsOrDefault(?TermDefinitions $definitions): TermDefinitions {
+		if ($definitions !== null) {
+			return $definitions;
+		}
+
+		return new TermDefinitions(
+			settingsService: $this->settingsService,
+			logger: $this->logger,
+			roll: null,
+			timer: $this->timerService,
+		);
+	}//end definitionsOrDefault()
+
+	/**
+	 * The store the service was given, or the one built over its own settings and logger.
+	 *
+	 * @param TermInstanceStore|null $store The injected store, if any.
+	 *
+	 * @return TermInstanceStore
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	private function storeOrDefault(?TermInstanceStore $store): TermInstanceStore {
+		if ($store !== null) {
+			return $store;
+		}
+
+		return new TermInstanceStore(settingsService: $this->settingsService, logger: $this->logger);
+	}//end storeOrDefault()
 
 	/**
 	 * Create a new TermijnInstance for a zaak.
@@ -364,15 +398,29 @@ class TermService implements TermServiceInterface {
 		}
 
 		foreach ($instances as $instance) {
-			// An instance without a kind predates the kinds and is statutory (TermKind::ofInstance).
-			$kind = (string)($instance['kind'] ?? 'statutory');
-			if (($kind === 'statutory' || $kind === '') && ($instance['status'] ?? null) !== 'completed') {
+			if ($this->isRunningStatutory(instance: $instance) === true) {
 				return $instance;
 			}
 		}
 
 		return null;
 	}//end runningStatutoryTerm()
+
+	/**
+	 * Whether an instance is a statutory term that is not completed.
+	 *
+	 * An instance without a kind predates the kinds and is statutory (TermKind::ofInstance).
+	 *
+	 * @param array<string, mixed> $instance The term instance row.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	private function isRunningStatutory(array $instance): bool {
+		$kind = (string)($instance['kind'] ?? 'statutory');
+		return ($kind === 'statutory' || $kind === '') && ($instance['status'] ?? null) !== 'completed';
+	}//end isRunningStatutory()
 
 	/**
 	 * Persist a term instance of any kind.
@@ -686,10 +734,12 @@ class TermService implements TermServiceInterface {
 	private function mirrorEvent(array $event, DateTimeImmutable $moment): void {
 		$this->termEntry?->recordEvent(
 			instance: (array)$this->getTermijnInstance(termInstanceId: $event['deadlineInstance']),
-			type: $event['type'],
-			basis: $event['basis'],
-			rationale: $event['rationale'],
-			moment: $moment,
+			event: [
+				'type' => $event['type'],
+				'basis' => $event['basis'],
+				'rationale' => $event['rationale'],
+				'moment' => $moment,
+			],
 		);
 	}//end mirrorEvent()
 

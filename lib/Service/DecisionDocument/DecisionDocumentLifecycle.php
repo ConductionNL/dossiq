@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\DecisionDocument;
 
-use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
@@ -101,11 +100,8 @@ class DecisionDocumentLifecycle {
 	/**
 	 * The fields to write to move a document to a status.
 	 *
-	 * @param DecisionDocumentDefinition $definition The kind's definition.
-	 * @param array<string, mixed> $document The document as stored.
-	 * @param string $to The target status, generic; the changes carry the name the kind stores it under.
-	 * @param string $actor The acting user.
-	 * @param DateTimeImmutable|null $moment The moment; now when null.
+	 * @param string               $to   The target status, generic; the changes carry the name the kind stores it under.
+	 * @param DecisionDocumentMove $move The kind's definition, the document as stored, the acting user and the moment.
 	 *
 	 * @return array<string, mixed> The changes.
 	 *
@@ -115,20 +111,11 @@ class DecisionDocumentLifecycle {
 	 *
 	 * @spec openspec/specs/decision-document/spec.md
 	 */
-	public function transition(
-		DecisionDocumentDefinition $definition,
-		array $document,
-		string $to,
-		string $actor,
-		?DateTimeImmutable $moment = null,
-	): array {
-		self::assertMove(definition: $definition, document: $document, to: $to);
+	public function transition(string $to, DecisionDocumentMove $move): array {
+		self::assertMove(definition: $move->definition, document: $move->document, to: $to);
 
-		$changes = $this->changesTo(
-			to: $to,
-			move: new DecisionDocumentMove(definition: $definition, document: $document, actor: $actor, moment: ($moment ?? new DateTimeImmutable()))
-		);
-		$changes['currentStatus'] = $definition->storedStatus(status: (string)$changes['currentStatus']);
+		$changes = $this->changesTo(to: $to, move: $move);
+		$changes['currentStatus'] = $move->definition->storedStatus(status: (string)$changes['currentStatus']);
 
 		return $changes;
 	}//end transition()

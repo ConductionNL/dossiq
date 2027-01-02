@@ -21,6 +21,7 @@ use OCA\Dossiq\BulkAction\LifecycleCasesAction;
 use OCA\Dossiq\BulkAction\ReassignCasesAction;
 use OCA\Dossiq\BulkAction\SetCaseAttributeAction;
 use OCA\Dossiq\BulkAction\TransitionCasesAction;
+use OCA\Dossiq\Service\Bulk\BulkHandoffRequest;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use OCA\Dossiq\Service\Bulk\CaseTypeVersionGuard;
 use OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException;
@@ -191,10 +192,12 @@ class BulkHandoffTest extends TestCase {
 	public function testTheActIsHandedOverScopedToTheCaseRegisterAndSchema(): void {
 		$job = $this->handoff()->create(
 			actionId: TransitionCasesAction::ID,
-			parameters: ['transitionId' => 'to-decided'],
-			selection: ['ids' => ['case-1', 'case-2']],
-			justification: null,
-			actorUid: 'coordinator-1',
+			request: new BulkHandoffRequest(
+				parameters: ['transitionId' => 'to-decided'],
+				selection: ['ids' => ['case-1', 'case-2']],
+				justification: null,
+				actorUid: 'coordinator-1',
+			),
 		);
 
 		$this->assertSame(expected: 'previewed', actual: $job['state']);
@@ -218,10 +221,12 @@ class BulkHandoffTest extends TestCase {
 	public function testTheJustificationTravelsWithARedistribution(): void {
 		$this->handoff()->create(
 			actionId: ReassignCasesAction::ID,
-			parameters: ['toUser' => 'handler-2', 'reason' => 'Team reorganised on 1 October'],
-			selection: ['ids' => ['case-1']],
-			justification: 'Team reorganised on 1 October',
-			actorUid: 'coordinator-1',
+			request: new BulkHandoffRequest(
+				parameters: ['toUser' => 'handler-2', 'reason' => 'Team reorganised on 1 October'],
+				selection: ['ids' => ['case-1']],
+				justification: 'Team reorganised on 1 October',
+				actorUid: 'coordinator-1',
+			),
 		);
 
 		$this->assertSame(expected: 'Team reorganised on 1 October', actual: $this->jobService->calls[0]['justification']);
@@ -243,10 +248,12 @@ class BulkHandoffTest extends TestCase {
 
 		$this->handoff()->create(
 			actionId: 'openregister:set-properties',
-			parameters: [],
-			selection: ['ids' => ['case-1']],
-			justification: null,
-			actorUid: 'coordinator-1',
+			request: new BulkHandoffRequest(
+				parameters: [],
+				selection: ['ids' => ['case-1']],
+				justification: null,
+				actorUid: 'coordinator-1',
+			),
 		);
 	}//end testAnActionDossiqDoesNotDeclareIsRefused()
 
@@ -274,10 +281,12 @@ class BulkHandoffTest extends TestCase {
 		try {
 			$this->handoff()->create(
 				actionId: SetCaseAttributeAction::ID,
-				parameters: ['property' => 'confidentiality', 'value' => 'openbaar'],
-				selection: ['ids' => ['case-1', 'case-2']],
-				justification: null,
-				actorUid: 'coordinator-1',
+				request: new BulkHandoffRequest(
+					parameters: ['property' => 'confidentiality', 'value' => 'openbaar'],
+					selection: ['ids' => ['case-1', 'case-2']],
+					justification: null,
+					actorUid: 'coordinator-1',
+				),
 			);
 			$this->fail(message: 'The mixed-version selection was not refused');
 		} catch (MixedCaseTypeVersionsException $e) {
@@ -304,10 +313,12 @@ class BulkHandoffTest extends TestCase {
 
 		$this->handoff()->create(
 			actionId: LifecycleCasesAction::ID,
-			parameters: ['gesture' => 'suspend', 'reason' => 'Awaiting documents', 'days' => 14],
-			selection: ['ids' => ['case-1']],
-			justification: 'Awaiting documents',
-			actorUid: 'coordinator-1',
+			request: new BulkHandoffRequest(
+				parameters: ['gesture' => 'suspend', 'reason' => 'Awaiting documents', 'days' => 14],
+				selection: ['ids' => ['case-1']],
+				justification: 'Awaiting documents',
+				actorUid: 'coordinator-1',
+			),
 		);
 
 		$this->assertCount(expectedCount: 1, haystack: $this->jobService->calls);
@@ -336,10 +347,12 @@ class BulkHandoffTest extends TestCase {
 
 		$handoff->create(
 			actionId: TransitionCasesAction::ID,
-			parameters: ['transitionId' => 'to-decided'],
-			selection: ['ids' => ['case-1']],
-			justification: null,
-			actorUid: 'coordinator-1',
+			request: new BulkHandoffRequest(
+				parameters: ['transitionId' => 'to-decided'],
+				selection: ['ids' => ['case-1']],
+				justification: null,
+				actorUid: 'coordinator-1',
+			),
 		);
 	}//end testAnInstanceWithoutOpenRegisterRefusesTheAct()
 }//end class

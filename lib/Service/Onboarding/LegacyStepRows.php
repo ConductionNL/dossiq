@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Service\Onboarding;
 use OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Task\OnboardingSteps;
+use OCA\Dossiq\Service\Task\OnboardingStepStart;
 use OCA\Dossiq\Service\TenantOnboardingService;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -79,7 +80,8 @@ final class LegacyStepRows {
 			}
 
 			$metadata = $this->metadata(row: $row);
-			if ($this->steps->open(tenantId: $tenantId, step: $step, status: $status, actor: $actor, metadata: $metadata) !== '') {
+			$start = new OnboardingStepStart(tenantId: $tenantId, step: $step, status: $status, metadata: $metadata);
+			if ($this->steps->open(start: $start, actor: $actor) !== '') {
 				$carried++;
 			}
 		}

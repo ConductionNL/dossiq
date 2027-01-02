@@ -200,7 +200,7 @@ final class CaseRebindControllerTest extends TestCase {
 
 		$this->params = ['target' => ' t-1 ', 'status' => ' s-2 ', 'remap' => ['a' => 'b'], 'properties' => 'not-a-list'];
 		$this->rebind->expects(self::once())->method('preview')
-			->with(caseId: 'case-1', targetCaseTypeId: 't-1', targetStatusId: 's-2', remap: ['a' => 'b'], properties: [])
+			->with(request: ['caseId' => 'case-1', 'targetCaseTypeId' => 't-1', 'targetStatusId' => 's-2', 'remap' => ['a' => 'b'], 'properties' => []])
 			->willReturn(['dropped' => []]);
 
 		self::assertSame(['targets' => ['t-1'], 'preview' => ['dropped' => []]], $this->controller->options('case-1')->getData());

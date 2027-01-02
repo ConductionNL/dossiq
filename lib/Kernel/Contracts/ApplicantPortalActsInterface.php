@@ -52,16 +52,16 @@ interface ApplicantPortalActsInterface {
 	/**
 	 * Record a write the applicant made on their case and tell the assignee.
 	 *
-	 * @param string             $caseId     The case the write landed on.
-	 * @param string             $act        `amendment`, `document`, `task-answer` or `answer`.
-	 * @param array<int, string> $fields     The field names the act touched.
-	 * @param string             $occurredAt The moment of the write, ISO 8601.
-	 * @param array<string, mixed> $mandate  The mandate the write ran under: `actingFor`, `actingForLabel`, or none.
+	 * @param string               $caseId The case the write landed on.
+	 * @param array<string, mixed> $write  The write: `act` (`amendment`, `document`, `task-answer` or `answer`),
+	 *                                     `fields` (the field names the act touched), `occurredAt` (the moment of
+	 *                                     the write, ISO 8601) and optionally `mandate` (the mandate the write ran
+	 *                                     under: `actingFor`, `actingForLabel`, or none).
 	 *
 	 * @return boolean True when the case is dossiq's and the act was recorded.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
-	public function recordWrite(string $caseId, string $act, array $fields, string $occurredAt, array $mandate=[]): bool;
+	public function recordWrite(string $caseId, array $write): bool;
 }//end interface

@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use Error;
 use InvalidArgumentException;
 use OCA\Dossiq\Controller\BulkJobHandoffController;
+use OCA\Dossiq\Service\Bulk\BulkHandoffRequest;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
@@ -122,8 +123,8 @@ class BulkJobHandoffControllerGoldenTest extends TestCase {
 
 		$handoff = $this->createMock(BulkJobHandoff::class);
 		$handoff->method('create')->willReturnCallback(
-			function (string $actionId, array $parameters, array $selection, ?string $justification, string $actorUid) use ($failure): array {
-				$this->log[] = ['create' => [$actionId, $parameters, $selection, $justification, $actorUid]];
+			function (string $actionId, BulkHandoffRequest $request) use ($failure): array {
+				$this->log[] = ['create' => [$actionId, $request->parameters, $request->selection, $request->justification, $request->actorUid]];
 				if ($failure !== null) {
 					throw $failure;
 				}

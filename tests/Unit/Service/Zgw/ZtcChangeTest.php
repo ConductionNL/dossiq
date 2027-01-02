@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
+use OCA\Dossiq\Service\Zgw\ZtcChange;
 use OCA\Dossiq\Service\Zgw\ZtcConceptRules;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -53,11 +54,8 @@ final class ZtcChangeTest extends TestCase {
 		$rules = new ZtcConceptRules(results: new ZgwRuleResults(logger: $this->createMock(LoggerInterface::class)));
 
 		return $rules->checkConceptProtection(
-			resource: $resource,
-			action: $action,
-			body: $body,
-			existingObject: ['isDraft' => false],
-			parentCaseTypeDraft: false
+			change: new ZtcChange(resource: $resource, action: $action, body: $body),
+			stored: ['existingObject' => ['isDraft' => false], 'parentCaseTypeDraft' => false]
 		)['detail'] ?? null;
 	}//end refusal()
 

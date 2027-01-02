@@ -219,7 +219,7 @@ class DisclosureCollectionReportTest extends TestCase {
 			$this->register->seed('wooDocumentAssessment', 'a-' . $i, ['caseRef' => self::CASE_ID, 'documentRef' => 'doc-' . $i]);
 		}
 
-		$this->collection->exclude(caseId: self::CASE_ID, documentRef: 'doc-9', reason: 'out-of-period', note: 'Van 2019', userId: 'pjansen');
+		$this->collection->exclude(caseId: self::CASE_ID, exclusion: ['documentRef' => 'doc-9', 'reason' => 'out-of-period', 'note' => 'Van 2019', 'userId' => 'pjansen']);
 
 		$report = $this->collection->report(caseId: self::CASE_ID);
 		self::assertSame(12, $report['arrived']);
@@ -246,7 +246,7 @@ class DisclosureCollectionReportTest extends TestCase {
 			$this->document(id: 'doc-' . $i, custodian: 'A');
 		}
 
-		$this->collection->exclude(caseId: self::CASE_ID, documentRef: 'doc-3', reason: 'out-of-period', note: 'Van 2019', userId: 'pjansen');
+		$this->collection->exclude(caseId: self::CASE_ID, exclusion: ['documentRef' => 'doc-3', 'reason' => 'out-of-period', 'note' => 'Van 2019', 'userId' => 'pjansen']);
 		$this->collection->record(caseId: self::CASE_ID, fields: ['source' => 'files', 'fileName' => 'copy.pdf', 'reason' => 'duplicate', 'duplicateOf' => 'doc-1', 'custodian' => 'A']);
 		$this->register->hiddenFromCaller = ['wooExclusion'];
 
@@ -261,11 +261,11 @@ class DisclosureCollectionReportTest extends TestCase {
 
 	public function testADocumentExcludedOutOfTheCallersSightIsNotExcludedTwice(): void {
 		$this->document(id: 'doc-1', custodian: 'A');
-		$this->collection->exclude(caseId: self::CASE_ID, documentRef: 'doc-1', reason: 'out-of-scope', note: '', userId: 'pjansen');
+		$this->collection->exclude(caseId: self::CASE_ID, exclusion: ['documentRef' => 'doc-1', 'reason' => 'out-of-scope', 'note' => '', 'userId' => 'pjansen']);
 		$this->register->hiddenFromCaller = ['wooExclusion'];
 
 		try {
-			$this->collection->exclude(caseId: self::CASE_ID, documentRef: 'doc-1', reason: 'out-of-scope', note: '', userId: 'colleague');
+			$this->collection->exclude(caseId: self::CASE_ID, exclusion: ['documentRef' => 'doc-1', 'reason' => 'out-of-scope', 'note' => '', 'userId' => 'colleague']);
 			self::fail('the second exclusion must be refused');
 		} catch (DisclosureCorpusRefused $refused) {
 			self::assertSame('document_excluded', $refused->getMessage());
@@ -277,7 +277,7 @@ class DisclosureCollectionReportTest extends TestCase {
 	public function testEveryNewExclusionIsReconciled(): void {
 		$this->document(id: 'doc-1', custodian: 'A');
 
-		$this->collection->exclude(caseId: self::CASE_ID, documentRef: 'doc-1', reason: 'out-of-scope', note: '', userId: 'pjansen');
+		$this->collection->exclude(caseId: self::CASE_ID, exclusion: ['documentRef' => 'doc-1', 'reason' => 'out-of-scope', 'note' => '', 'userId' => 'pjansen']);
 		$this->collection->record(caseId: self::CASE_ID, fields: ['source' => 'files', 'fileName' => 'kapot.msg', 'reason' => 'unreadable']);
 
 		self::assertSame([['case' => self::CASE_ID, 'created' => 1], ['case' => self::CASE_ID, 'created' => 1]], $this->reconciledAfterCreate);
@@ -326,15 +326,15 @@ class DisclosureCollectionReportTest extends TestCase {
 		$refusals = [];
 		foreach ([['doc-1', 'out-of-scope'], ['doc-x', 'out-of-scope'], ['doc-2', 'because']] as [$doc, $reason]) {
 			try {
-				$this->collection->exclude(caseId: self::CASE_ID, documentRef: $doc, reason: $reason, note: '', userId: 'pjansen');
+				$this->collection->exclude(caseId: self::CASE_ID, exclusion: ['documentRef' => $doc, 'reason' => $reason, 'note' => '', 'userId' => 'pjansen']);
 			} catch (DisclosureCorpusRefused $refused) {
 				$refusals[] = [$refused->getMessage(), $refused->getStatus()];
 			}
 		}
 
-		$this->collection->exclude(caseId: self::CASE_ID, documentRef: 'doc-2', reason: 'out-of-scope', note: '', userId: 'pjansen');
+		$this->collection->exclude(caseId: self::CASE_ID, exclusion: ['documentRef' => 'doc-2', 'reason' => 'out-of-scope', 'note' => '', 'userId' => 'pjansen']);
 		try {
-			$this->collection->exclude(caseId: self::CASE_ID, documentRef: 'doc-2', reason: 'out-of-scope', note: '', userId: 'pjansen');
+			$this->collection->exclude(caseId: self::CASE_ID, exclusion: ['documentRef' => 'doc-2', 'reason' => 'out-of-scope', 'note' => '', 'userId' => 'pjansen']);
 		} catch (DisclosureCorpusRefused $refused) {
 			$refusals[] = [$refused->getMessage(), $refused->getStatus()];
 		}

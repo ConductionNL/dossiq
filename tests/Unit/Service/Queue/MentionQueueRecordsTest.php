@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 
 use OCA\Dossiq\Service\Queue\MentionQueueRecords;
+use OCA\Dossiq\Service\Queue\MentionRecord;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,7 +44,7 @@ class MentionQueueRecordsTest extends TestCase {
 	public function testAMentionIsRecorded(): void {
 		$records = $this->records(objects: $this->objects(saved: ['id' => 'm-1']));
 
-		$this->assertTrue($records->record(person: 'els', actor: 'piet', subjectType: ' ', subjectId: 'case-1', noteId: 'note-9'));
+		$this->assertTrue($records->record(mention: new MentionRecord(person: 'els', actor: 'piet', subjectType: ' ', subjectId: 'case-1', noteId: 'note-9')));
 
 		$this->assertSame('saveObject', $this->calls[0][0]);
 		$args = $this->calls[0][1];
@@ -61,10 +62,10 @@ class MentionQueueRecordsTest extends TestCase {
 	public function testIncompleteOrUnsavedMentionsAreNotRecorded(): void {
 		$records = $this->records(objects: $this->objects(saved: 'not an object'));
 
-		$this->assertFalse($records->record(person: ' ', actor: 'piet', subjectType: 'case', subjectId: 'case-1', noteId: ''));
-		$this->assertFalse($records->record(person: 'els', actor: 'piet', subjectType: 'case', subjectId: '', noteId: ''));
+		$this->assertFalse($records->record(mention: new MentionRecord(person: ' ', actor: 'piet', subjectType: 'case', subjectId: 'case-1', noteId: '')));
+		$this->assertFalse($records->record(mention: new MentionRecord(person: 'els', actor: 'piet', subjectType: 'case', subjectId: '', noteId: '')));
 		$this->assertSame([], $this->calls);
-		$this->assertFalse($records->record(person: 'els', actor: 'piet', subjectType: 'advice', subjectId: 'adv-1', noteId: ''));
+		$this->assertFalse($records->record(mention: new MentionRecord(person: 'els', actor: 'piet', subjectType: 'advice', subjectId: 'adv-1', noteId: '')));
 		$this->assertSame('advice', $this->calls[0][1]['object']['subjectType']);
 	}//end testIncompleteOrUnsavedMentionsAreNotRecorded()
 
@@ -82,8 +83,8 @@ class MentionQueueRecordsTest extends TestCase {
 			)
 		);
 
-		$this->assertFalse($this->records(objects: $this->objects(saved: []), register: ' ', logger: $logger)->record(person: 'els', actor: 'a', subjectType: 'case', subjectId: 'c', noteId: ''));
-		$this->assertFalse($this->records(objects: null, logger: $logger)->record(person: 'els', actor: 'a', subjectType: 'case', subjectId: 'c', noteId: ''));
+		$this->assertFalse($this->records(objects: $this->objects(saved: []), register: ' ', logger: $logger)->record(mention: new MentionRecord(person: 'els', actor: 'a', subjectType: 'case', subjectId: 'c', noteId: '')));
+		$this->assertFalse($this->records(objects: null, logger: $logger)->record(mention: new MentionRecord(person: 'els', actor: 'a', subjectType: 'case', subjectId: 'c', noteId: '')));
 	}//end testAMissingStoreIsLoggedOnRecord()
 
 	/**

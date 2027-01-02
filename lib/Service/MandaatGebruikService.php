@@ -61,10 +61,8 @@ class MandaatGebruikService implements MandaatGebruikServiceInterface {
 	/**
 	 * Log a mandate use.
 	 *
-	 * @param string $caseId Case id.
-	 * @param string $decisionId Decision id.
-	 * @param string $mandateId Mandate id.
-	 * @param string $userId User id.
+	 * @param array{caseId: string, decisionId: string, mandateId: string, userId: string} $use Who used which mandate
+	 *                                        for which decision on which case.
 	 * @param array<string, mixed> $snapshots The role at decision time as `roleSnapshot` and the terms that
 	 *                                        applied as `conditionsApplied`; either may be absent.
 	 *
@@ -72,23 +70,17 @@ class MandaatGebruikService implements MandaatGebruikServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-05-case-decision-integration/tasks.md
 	 */
-	public function logMandaatGebruik(
-		string $caseId,
-		string $decisionId,
-		string $mandateId,
-		string $userId,
-		array $snapshots = [],
-	): array {
+	public function logMandaatGebruik(array $use, array $snapshots = []): array {
 		return $this->storeUse(
 			row: [
-				'caseId' => $caseId,
-				'decisionId' => $decisionId,
-				'mandateId' => $mandateId,
-				'userId' => $userId,
+				'caseId' => $use['caseId'],
+				'decisionId' => $use['decisionId'],
+				'mandateId' => $use['mandateId'],
+				'userId' => $use['userId'],
 				'moment' => (new DateTimeImmutable())->format('Y-m-d\TH:i:sP'),
 				'roleOnMomentFromDecision' => ($snapshots['roleSnapshot'] ?? []),
 				'usedTerms' => ($snapshots['conditionsApplied'] ?? []),
-				'mandateVersionId' => $mandateId,
+				'mandateVersionId' => $use['mandateId'],
 			]
 		);
 	}//end logMandaatGebruik()

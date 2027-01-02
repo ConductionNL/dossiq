@@ -175,11 +175,7 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 			'contextSnapshot' => self::snapshotOf(record: $current),
 		];
 
-		if ($asAddressee === true) {
-			return $this->updateAsAddressee(doorverbindingId: $doorverbindingId, patch: $answer);
-		}
-
-		return $this->update(doorverbindingId: $doorverbindingId, patch: $answer);
+		return $this->saveAnswer(doorverbindingId: $doorverbindingId, answer: $answer, asAddressee: $asAddressee);
 	}//end acceptTransfer()
 
 	/**
@@ -209,12 +205,27 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 			'contextSnapshot' => self::snapshotOf(record: $current),
 		];
 
+		return $this->saveAnswer(doorverbindingId: $doorverbindingId, answer: $answer, asAddressee: $asAddressee);
+	}//end rejectTransfer()
+
+	/**
+	 * Persist an answer, past the caller's RBAC when they were read as the addressee.
+	 *
+	 * @param string               $doorverbindingId The doorverbinding UUID.
+	 * @param array<string, mixed> $answer           The answer fields to store.
+	 * @param bool                 $asAddressee      Whether assertAnswerable() read the transfer as its addressee.
+	 *
+	 * @return array<string, mixed> The updated record.
+	 *
+	 * @throws RuntimeException When the update fails.
+	 */
+	private function saveAnswer(string $doorverbindingId, array $answer, bool $asAddressee): array {
 		if ($asAddressee === true) {
 			return $this->updateAsAddressee(doorverbindingId: $doorverbindingId, patch: $answer);
 		}
 
 		return $this->update(doorverbindingId: $doorverbindingId, patch: $answer);
-	}//end rejectTransfer()
+	}//end saveAnswer()
 
 	/**
 	 * Refuse when the doorverbinding is already answered or the caller is not its recipient.
@@ -376,14 +387,15 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 	private function update(string $doorverbindingId, array $patch): array {
 		[$objectService, $register, $schema] = $this->resolve();
 
-		try {
-			$updated = $this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $doorverbindingId, changes: $patch);
-		} catch (Throwable $e) {
-			$this->logUpdateFailure(error: $e);
-			throw new RuntimeException('Could not update doorverbinding');
-		}
-
-		return $this->toArray(result: $updated);
+		return $this->guardedWrite(
+			write: fn (): mixed => $this->patchObjectAsArray(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				id: $doorverbindingId,
+				changes: $patch
+			)
+		);
 	}//end update()
 
 	/**
@@ -402,27 +414,44 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 		// OpenRegister's patchObject() looks its target up under the caller's
 		// read rules whatever the flags, so the addressee's patch found nothing
 		// ("Object not found in magic table"). Read and save past RBAC instead.
-		try {
-			$stored = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $doorverbindingId);
-			if ($stored === null) {
-				throw new RuntimeException('Doorverbinding not found');
-			}
+		return $this->guardedWrite(
+			write: function () use ($objectService, $register, $schema, $doorverbindingId, $patch): mixed {
+				$stored = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $doorverbindingId);
+				if ($stored === null) {
+					throw new RuntimeException('Doorverbinding not found');
+				}
 
-			unset($stored['@self'], $stored['id'], $stored['uuid']);
-			$updated = $this->saveObjectAsArrayUnscoped(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				object: array_merge($stored, $patch),
-				uuid: $doorverbindingId
-			);
+				unset($stored['@self'], $stored['id'], $stored['uuid']);
+				return $this->saveObjectAsArrayUnscoped(
+					objectService: $objectService,
+					register: $register,
+					schema: $schema,
+					object: array_merge($stored, $patch),
+					uuid: $doorverbindingId
+				);
+			}
+		);
+	}//end updateAsAddressee()
+
+	/**
+	 * Run a doorverbinding write; a failure is logged and reported as one generic error.
+	 *
+	 * @param callable $write Performs the write and returns what OpenRegister stored.
+	 *
+	 * @return array<string, mixed> The updated record.
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function guardedWrite(callable $write): array {
+		try {
+			$updated = $write();
 		} catch (Throwable $e) {
 			$this->logUpdateFailure(error: $e);
 			throw new RuntimeException('Could not update doorverbinding');
 		}
 
 		return $this->toArray(result: $updated);
-	}//end updateAsAddressee()
+	}//end guardedWrite()
 
 	/**
 	 * Log a failed doorverbinding write.

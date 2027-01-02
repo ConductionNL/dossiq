@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\Starter\ShippedAdoptionTarget;
 use OCA\Dossiq\Service\Starter\ShippedConfigurationService;
 use OCA\Dossiq\Service\Starter\ShippedFingerprint;
 use OCA\Dossiq\Service\Starter\ShippedSets;
@@ -235,11 +236,7 @@ class SeedDataOriginTest extends TestCase {
 		);
 
 		$result = $this->shipped->adopt(
-			targetSchema: 'caseType',
-			objectsKey: 'case_type_schema',
-			targetObject: 'ct-1',
-			set: ShippedSets::MUNICIPAL_ROLES,
-			newShipped: ['title' => 'Bezwaar', 'processingDeadline' => 'P12W'],
+			target: new ShippedAdoptionTarget(targetSchema: 'caseType', objectsKey: 'case_type_schema', targetObject: 'ct-1', set: ShippedSets::MUNICIPAL_ROLES, newShipped: ['title' => 'Bezwaar', 'processingDeadline' => 'P12W']),
 		);
 
 		self::assertTrue(condition: $result['adopted']);
@@ -275,11 +272,7 @@ class SeedDataOriginTest extends TestCase {
 		$this->harness->seed(schema: 'caseType', uuid: 'ct-1', row: $edited);
 
 		$refused = $this->shipped->adopt(
-			targetSchema: 'caseType',
-			objectsKey: 'case_type_schema',
-			targetObject: 'ct-1',
-			set: ShippedSets::MUNICIPAL_ROLES,
-			newShipped: ['title' => 'Bezwaar', 'processingDeadline' => 'P12W'],
+			target: new ShippedAdoptionTarget(targetSchema: 'caseType', objectsKey: 'case_type_schema', targetObject: 'ct-1', set: ShippedSets::MUNICIPAL_ROLES, newShipped: ['title' => 'Bezwaar', 'processingDeadline' => 'P12W']),
 		);
 
 		self::assertFalse(condition: $refused['adopted']);
@@ -293,11 +286,7 @@ class SeedDataOriginTest extends TestCase {
 		// `adoptOverLocalChange()` is the administrator saying they know what
 		// goes, which is a different gesture rather than a flag on the first.
 		$accepted = $this->shipped->adoptOverLocalChange(
-			targetSchema: 'caseType',
-			objectsKey: 'case_type_schema',
-			targetObject: 'ct-1',
-			set: ShippedSets::MUNICIPAL_ROLES,
-			newShipped: ['title' => 'Bezwaar', 'processingDeadline' => 'P12W'],
+			target: new ShippedAdoptionTarget(targetSchema: 'caseType', objectsKey: 'case_type_schema', targetObject: 'ct-1', set: ShippedSets::MUNICIPAL_ROLES, newShipped: ['title' => 'Bezwaar', 'processingDeadline' => 'P12W']),
 		);
 
 		self::assertTrue(condition: $accepted['adopted']);

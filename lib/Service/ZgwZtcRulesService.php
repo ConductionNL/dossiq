@@ -49,6 +49,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
+use OCA\Dossiq\Service\Zgw\ZtcChange;
 use OCA\Dossiq\Service\Zgw\ZtcConceptRules;
 use OCA\Dossiq\Service\Zgw\ZtcPublishAndDeleteChecks;
 use OCA\Dossiq\Service\Zgw\ZtcTypeReferences;
@@ -164,11 +165,8 @@ class ZgwZtcRulesService extends ZgwRulesBase {
 		?bool $parentCaseTypeDraft,
 	): ?array {
 		return $this->concept->checkConceptProtection(
-			resource: $resource,
-			action: $action,
-			body: $body,
-			existingObject: $existingObject,
-			parentCaseTypeDraft: $parentCaseTypeDraft
+			change: new ZtcChange(resource: $resource, action: $action, body: $body),
+			stored: ['existingObject' => $existingObject, 'parentCaseTypeDraft' => $parentCaseTypeDraft]
 		);
 	}//end checkConceptProtection()
 

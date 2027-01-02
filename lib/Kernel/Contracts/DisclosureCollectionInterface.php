@@ -40,11 +40,9 @@ interface DisclosureCollectionInterface {
 	/**
 	 * Set a document on the case aside before review.
 	 *
-	 * @param string $caseId      The case uuid.
-	 * @param string $documentRef The document's uuid.
-	 * @param string $reason      One of {@see self::REASONS}.
-	 * @param string $note        What the handler wrote.
-	 * @param string $userId      Who sets it aside.
+	 * @param string $caseId    The case uuid.
+	 * @param array{documentRef: string, reason: string, note: string, userId: string} $exclusion The document's uuid, the reason (one of
+	 *                          {@see self::REASONS}), what the handler wrote and who sets it aside.
 	 *
 	 * @return array<string, mixed> The exclusion as stored.
 	 *
@@ -53,7 +51,7 @@ interface DisclosureCollectionInterface {
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-every-exclusion-before-review-is-kept-with-its-reason-req-wrc-003
 	 */
-	public function exclude(string $caseId, string $documentRef, string $reason, string $note, string $userId): array;
+	public function exclude(string $caseId, array $exclusion): array;
 
 	/**
 	 * The collection report: per custodian, per system, the exclusions and the reconciliation.

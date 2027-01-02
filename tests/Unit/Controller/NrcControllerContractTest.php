@@ -46,6 +46,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\NrcController;
+use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -266,7 +267,7 @@ class NrcControllerContractTest extends TestCase {
 		$expected = new JSONResponse(data: ['url' => 'https://example.test/abonnementen/ab-1']);
 		$this->resourcesOf($this->zgwService)->expects($this->once())
 			->method('update')
-			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'notificaties' && $r->resource === 'abonnement' && $r->uuid === 'ab-1'), true)
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'notificaties' && $r->resource === 'abonnement' && $r->uuid === 'ab-1'), $this->callback(static fn (RuleFlags $f): bool => $f->action === 'patch'))
 			->willReturn($expected);
 
 		$response = $this->controller->patch(resource: 'abonnement', uuid: 'ab-1');
@@ -287,7 +288,7 @@ class NrcControllerContractTest extends TestCase {
 
 		$this->resourcesOf($this->zgwService)->expects($this->once())
 			->method('update')
-			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'notificaties' && $r->resource === 'kanaal' && $r->uuid === 'kan-9'), true)
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'notificaties' && $r->resource === 'kanaal' && $r->uuid === 'kan-9'), $this->callback(static fn (RuleFlags $f): bool => $f->action === 'patch'))
 			->willReturn(new JSONResponse(data: ['naam' => 'zaken']));
 
 		$response = $this->controller->patch(resource: 'kanaal', uuid: 'kan-9');

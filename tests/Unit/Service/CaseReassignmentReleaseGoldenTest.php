@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
+use OCA\Dossiq\Service\Bulk\BulkHandoffRequest;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use OCA\Dossiq\Service\CaseReassignmentService;
 use OCA\Dossiq\Service\SettingsService;
@@ -179,8 +180,8 @@ class CaseReassignmentReleaseGoldenTest extends TestCase {
 	public function testACommittedReleaseCommitsTheJob(): void {
 		$created = [];
 		$this->handoff->expects($this->once())->method('create')->willReturnCallback(
-			function (string $actionId, array $parameters, array $selection, ?string $justification, string $actorUid) use (&$created): array {
-				$created = [$parameters, $selection, $justification, $actorUid];
+			function (string $actionId, BulkHandoffRequest $request) use (&$created): array {
+				$created = [$request->parameters, $request->selection, $request->justification, $request->actorUid];
 				return ['id' => 9, 'state' => 'previewed'];
 			}
 		);

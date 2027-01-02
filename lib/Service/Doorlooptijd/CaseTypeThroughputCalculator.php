@@ -294,30 +294,60 @@ class CaseTypeThroughputCalculator {
 	private function bucketByCaseTypeAndMonth(array $cases, array $inPeriod): array {
 		$buckets = [];
 		foreach ($cases as $caseData) {
-			$end = ($caseData['_endDate'] ?? null);
-			$caseTypeId = (string)($caseData['caseType'] ?? '');
-			if (($caseData['_isOpen'] ?? false) === true || $end === null || ($caseData['_throughputDays'] ?? null) === null || $caseTypeId === '') {
+			$placement = $this->placementInPeriod(caseData: $caseData, inPeriod: $inPeriod);
+			if ($placement === null) {
 				continue;
 			}
 
-			$month = substr((string)$end, 0, 7);
-			if (isset($inPeriod[$month]) === false) {
-				continue;
-			}
-
+			[$caseTypeId, $month] = $placement;
 			$bucket = ($buckets[$caseTypeId][$month] ?? ['days' => [], 'met' => 0, 'judged' => 0]);
-			$bucket['days'][] = (int)$caseData['_throughputDays'];
-			$deadline = ($caseData['_deadline'] ?? null);
-			if ($deadline !== null) {
-				$bucket['judged']++;
-				$bucket['met'] += (int)($end <= $deadline);
-			}
-
-			$buckets[$caseTypeId][$month] = $bucket;
-		}//end foreach
+			$buckets[$caseTypeId][$month] = $this->withCase(bucket: $bucket, caseData: $caseData);
+		}
 
 		return $buckets;
 	}//end bucketByCaseTypeAndMonth()
+
+	/**
+	 * The case type and month a closed case is counted under, or null when it does not count.
+	 *
+	 * @param array<string, mixed> $caseData The enriched case.
+	 * @param array<string, bool>  $inPeriod The months of the period, `Y-m` as key.
+	 *
+	 * @return array{0: string, 1: string}|null The case type id and the month, or null when the case does not count.
+	 */
+	private function placementInPeriod(array $caseData, array $inPeriod): ?array {
+		$end = ($caseData['_endDate'] ?? null);
+		$caseTypeId = (string)($caseData['caseType'] ?? '');
+		if (($caseData['_isOpen'] ?? false) === true || $end === null || ($caseData['_throughputDays'] ?? null) === null || $caseTypeId === '') {
+			return null;
+		}
+
+		$month = substr((string)$end, 0, 7);
+		if (isset($inPeriod[$month]) === false) {
+			return null;
+		}
+
+		return [$caseTypeId, $month];
+	}//end placementInPeriod()
+
+	/**
+	 * A bucket with one more closed case: its days, and whether it met its deadline when it has one.
+	 *
+	 * @param array{days: list<int>, met: int, judged: int} $bucket   The bucket so far.
+	 * @param array<string, mixed>                          $caseData The closed case.
+	 *
+	 * @return array{days: list<int>, met: int, judged: int} The bucket with the case added.
+	 */
+	private function withCase(array $bucket, array $caseData): array {
+		$bucket['days'][] = (int)$caseData['_throughputDays'];
+		$deadline = ($caseData['_deadline'] ?? null);
+		if ($deadline !== null) {
+			$bucket['judged']++;
+			$bucket['met'] += (int)($caseData['_endDate'] <= $deadline);
+		}
+
+		return $bucket;
+	}//end withCase()
 
 	/**
 	 * The rounded percentage met of judged, or null when nothing was judged.

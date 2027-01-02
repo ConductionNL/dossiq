@@ -80,32 +80,24 @@ class DerivedCaseTypeReferences {
 	 * is unconfigured, and in both of those the honest answer is no default
 	 * route.
 	 *
-	 * @param object                                                               $objectService The OpenRegister ObjectService.
-	 * @param string                                                               $register      The register slug.
-	 * @param string                                                               $schema        The case type schema id.
-	 * @param array<string, mixed>                                                 $caseType      The freshly created case type.
-	 * @param array{status: array<string, string>, template: array<string, string>} $maps          Old status id to new status
-	 *                                                                                             id, and old template id to
-	 *                                                                                             new template id.
+	 * @param CaseTypeCopyTarget $target The OpenRegister ObjectService, the register slug and the case type schema id.
+	 * @param CopiedChildren     $copied The freshly created case type, and the old to new status and template ids.
 	 *
 	 * @return array<string, mixed> The case type, repointed when it needed it.
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
-	public function repoint(
-		object $objectService,
-		string $register,
-		string $schema,
-		array $caseType,
-		array $maps,
-	): array {
-		[$caseType, $changed] = $this->repointedReferences(caseType: $caseType, maps: $maps);
+	public function repoint(CaseTypeCopyTarget $target, CopiedChildren $copied): array {
+		$maps = ['status' => $copied->statusMap, 'template' => $copied->templateMap];
+		[$caseType, $changed] = $this->repointedReferences(caseType: $copied->caseType, maps: $maps);
 
 		if ($changed === false) {
 			return $caseType;
 		}
 
-		return $this->saveRepointed(store: ['objectService' => $objectService, 'register' => $register, 'schema' => $schema], caseType: $caseType);
+		$store = ['objectService' => $target->objectService, 'register' => $target->register, 'schema' => $target->schema];
+
+		return $this->saveRepointed(store: $store, caseType: $caseType);
 	}//end repoint()
 
 	/**

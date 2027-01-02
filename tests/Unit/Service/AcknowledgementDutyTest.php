@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\AcknowledgementDelivery;
+use OCA\Dossiq\Service\CaseDocuments\CollectedFile;
 use OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord;
 use OCA\Dossiq\Service\Notification\AcknowledgementLetterFiling;
 use OCA\Dossiq\Kernel\Contracts\CaseFileCollectorInterface;
@@ -960,8 +961,8 @@ class AcknowledgementDutyTest extends TestCase {
 		$filed = [];
 		$collector = $this->createMock(CaseFileCollectorInterface::class);
 		$collector->expects($this->once())->method('collect')->willReturnCallback(
-			static function (string $caseId, string $fileName, string $content, array $provenance, string $mimeType = '') use (&$filed): string {
-				$filed = ['caseId' => $caseId, 'fileName' => $fileName, 'content' => $content, 'provenance' => $provenance, 'mimeType' => $mimeType];
+			static function (string $caseId, CollectedFile $file) use (&$filed): string {
+				$filed = ['caseId' => $caseId, 'fileName' => $file->fileName, 'content' => $file->content, 'provenance' => $file->provenance, 'mimeType' => $file->mimeType];
 				return 'doc-1';
 			}
 		);

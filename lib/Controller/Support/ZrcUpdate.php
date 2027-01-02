@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
+use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\IRequest;
@@ -111,10 +112,12 @@ class ZrcUpdate {
 
 		$response = $this->zgwService->resources()->update(
 			new ResourceRoute(request: $this->request, api: self::ZGW_API, resource: $resource, uuid: $uuid),
-			$isPatch,
-			null,
-			$caseClosed,
-			$hasGeforceerd
+			new RuleFlags(
+				action: match ($isPatch) { true => 'patch', default => 'update' },
+				parentCaseTypeDraft: null,
+				caseClosed: $caseClosed,
+				hasGeforceerd: $hasGeforceerd
+			)
 		);
 
 		return $this->enrichUpdated(resource: $resource, uuid: $uuid, response: $response);

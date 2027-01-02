@@ -40,6 +40,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Cases\IncidentRecord;
+use OCA\Dossiq\Service\Cases\IncidentReport;
 use OCA\Dossiq\Service\Cases\IncidentStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -101,9 +102,9 @@ class IncidentStoreTest extends TestCase {
 		// RECORDED OUT OF ORDER ON PURPOSE. Recorded in order, a list that did
 		// not sort at all would pass this and still read every late report in
 		// the wrong place.
-		$incidents->record(caseId: 'case-1', eventDate: '2026-09-02T09:00:00+02:00', description: 'September', reporter: 'buurman');
-		$incidents->record(caseId: 'case-1', eventDate: '2026-06-14T09:00:00+02:00', description: 'Juni', reporter: 'wijkagent');
-		$incidents->record(caseId: 'case-1', eventDate: '2026-03-21T09:00:00+01:00', description: 'Maart', reporter: 'melder');
+		$incidents->record(caseId: 'case-1', report: new IncidentReport(eventDate: '2026-09-02T09:00:00+02:00', description: 'September', reporter: 'buurman'));
+		$incidents->record(caseId: 'case-1', report: new IncidentReport(eventDate: '2026-06-14T09:00:00+02:00', description: 'Juni', reporter: 'wijkagent'));
+		$incidents->record(caseId: 'case-1', report: new IncidentReport(eventDate: '2026-03-21T09:00:00+01:00', description: 'Maart', reporter: 'melder'));
 
 		$listed = $incidents->onCase(caseId: 'case-1');
 
@@ -129,8 +130,10 @@ class IncidentStoreTest extends TestCase {
 		$incidents = $this->incidents();
 		$recorded = $incidents->record(
 			caseId: 'case-1',
-			eventDate: '2026-03-21T09:00:00+01:00',
-			description: 'Geluidsoverlast',
+			report: new IncidentReport(
+				eventDate: '2026-03-21T09:00:00+01:00',
+				description: 'Geluidsoverlast',
+			),
 		);
 
 		self::assertSame('open', $recorded['state']);
@@ -153,7 +156,7 @@ class IncidentStoreTest extends TestCase {
 		$incidents = $this->incidents();
 
 		try {
-			$incidents->record(caseId: 'case-1', eventDate: '', description: 'Zonder datum');
+			$incidents->record(caseId: 'case-1', report: new IncidentReport(eventDate: '', description: 'Zonder datum'));
 			self::fail('A report with no date must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame(IncidentStore::INCOMPLETE, $e->getRule());
@@ -161,8 +164,10 @@ class IncidentStoreTest extends TestCase {
 
 		$recorded = $incidents->record(
 			caseId: 'case-1',
-			eventDate: '2026-03-21T09:00:00+01:00',
-			description: 'Geluidsoverlast',
+			report: new IncidentReport(
+				eventDate: '2026-03-21T09:00:00+01:00',
+				description: 'Geluidsoverlast',
+			),
 		);
 
 		$this->expectException(RefusedException::class);
@@ -178,7 +183,7 @@ class IncidentStoreTest extends TestCase {
 	 */
 	public function testAssigningAReportLeavesTheCaseWhereItIs(): void {
 		$incidents = $this->incidents();
-		$first = $incidents->record(caseId: 'case-1', eventDate: '2026-03-21T09:00:00+01:00', description: 'Maart');
+		$first = $incidents->record(caseId: 'case-1', report: new IncidentReport(eventDate: '2026-03-21T09:00:00+01:00', description: 'Maart'));
 
 		$assigned = $incidents->assign(incidentId: (string)$first['id'], assignee: 'inspecteur');
 
@@ -209,21 +214,27 @@ class IncidentStoreTest extends TestCase {
 		$incidents = $this->incidents();
 		$march = $incidents->record(
 			caseId: 'case-1',
-			eventDate: '2026-03-21T09:00:00+01:00',
-			description: 'Maart',
-			assignee: 'inspecteur',
+			report: new IncidentReport(
+				eventDate: '2026-03-21T09:00:00+01:00',
+				description: 'Maart',
+				assignee: 'inspecteur',
+			),
 		);
 		$incidents->record(
 			caseId: 'case-1',
-			eventDate: '2026-06-14T09:00:00+02:00',
-			description: 'Juni',
-			assignee: 'inspecteur',
+			report: new IncidentReport(
+				eventDate: '2026-06-14T09:00:00+02:00',
+				description: 'Juni',
+				assignee: 'inspecteur',
+			),
 		);
 		$incidents->record(
 			caseId: 'case-1',
-			eventDate: '2026-09-02T09:00:00+02:00',
-			description: 'September',
-			assignee: 'iemand anders',
+			report: new IncidentReport(
+				eventDate: '2026-09-02T09:00:00+02:00',
+				description: 'September',
+				assignee: 'iemand anders',
+			),
 		);
 
 		self::assertSame(
@@ -338,8 +349,10 @@ class IncidentStoreTest extends TestCase {
 		$incidents = $this->incidents();
 		$recorded = $incidents->record(
 			caseId: 'case-1',
-			eventDate: '2026-03-21T09:00:00+01:00',
-			description: 'Geluidsoverlast',
+			report: new IncidentReport(
+				eventDate: '2026-03-21T09:00:00+01:00',
+				description: 'Geluidsoverlast',
+			),
 		);
 		$incidents->settle(incidentId: (string)$recorded['id'], outcome: 'Waarschuwing gegeven');
 
@@ -352,7 +365,7 @@ class IncidentStoreTest extends TestCase {
 		}
 
 		try {
-			$incidents->record(caseId: 'case-1', eventDate: '2099-01-01', description: 'Later');
+			$incidents->record(caseId: 'case-1', report: new IncidentReport(eventDate: '2099-01-01', description: 'Later'));
 			self::fail('A report dated in the future must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame(IncidentStore::FUTURE, $e->getRule());

@@ -22,6 +22,8 @@ use InvalidArgumentException;
 use OCA\Dossiq\Controller\CaseSessionController;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\SessionServiceInterface;
+use OCA\Dossiq\Service\Session\SessionPlan;
+use OCA\Dossiq\Service\Session\SessionWaiver;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -120,11 +122,13 @@ class CaseSessionControllerTest extends TestCase {
 		];
 		$this->caseAccess->method('allowsHandle')->with('case-1', $this->anything())->willReturn(true);
 		$this->sessions->expects($this->once())->method('schedule')->with(
-			'case-1',
-			'hoorgesprek',
-			'2026-12-10T10:00:00+01:00',
-			'pieter',
-			['invitees' => [['role' => 'Klager', 'name' => 'Sanne de Vries']], 'location' => 'Stadhuis, kamer 2'],
+			new SessionPlan(
+				'case-1',
+				'hoorgesprek',
+				'2026-12-10T10:00:00+01:00',
+				'pieter',
+				['invitees' => [['role' => 'Klager', 'name' => 'Sanne de Vries']], 'location' => 'Stadhuis, kamer 2'],
+			)
 		)->willReturn(['id' => 'session-1', 'status' => 'planned']);
 
 		$response = $this->controller()->create(caseId: 'case-1');
@@ -142,7 +146,7 @@ class CaseSessionControllerTest extends TestCase {
 		$this->params = ['sessionKey' => 'hoorgesprek', 'scheduledDate' => '2026-12-10T10:00:00+01:00', 'chairpersonId' => 'fatma'];
 		$this->caseAccess->method('allowsHandle')->willReturn(true);
 		$this->sessions->expects($this->once())->method('schedule')
-			->with('case-1', 'hoorgesprek', '2026-12-10T10:00:00+01:00', 'fatma', ['invitees' => []])
+			->with(new SessionPlan('case-1', 'hoorgesprek', '2026-12-10T10:00:00+01:00', 'fatma', ['invitees' => []]))
 			->willReturn(['id' => 'session-1']);
 
 		$this->assertSame(expected: Http::STATUS_CREATED, actual: $this->controller()->create(caseId: 'case-1')->getStatus());
@@ -327,7 +331,7 @@ class CaseSessionControllerTest extends TestCase {
 		$this->params = ['sessionKey' => ' hoorzitting ', 'reason' => ' De bezwaarmaker ziet af van horen. '];
 		$this->caseAccess->method('allowsHandle')->with('case-1', $this->anything())->willReturn(true);
 		$this->sessions->expects($this->once())->method('waive')
-			->with('case-1', 'hoorzitting', 'pieter', 'De bezwaarmaker ziet af van horen.', [])
+			->with(new SessionWaiver('case-1', 'hoorzitting', 'pieter', 'De bezwaarmaker ziet af van horen.', []))
 			->willReturn(['id' => 'session-2', 'status' => 'afgezien']);
 
 		$response = $this->controller()->waive(caseId: 'case-1');

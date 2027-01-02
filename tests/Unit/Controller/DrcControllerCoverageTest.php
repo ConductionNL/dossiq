@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Controller\DrcFileController;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwMappingService;
@@ -453,7 +454,7 @@ class DrcControllerCoverageTest extends TestCase {
 			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'documenten' && $r->resource === 'objectinformatieobjecten'))
 			->willReturn($created);
 		$this->resourcesOf($zgw)->expects($this->once())->method('update')
-			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'documenten' && $r->resource === 'verzendingen' && $r->uuid === self::UUID), false)
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'documenten' && $r->resource === 'verzendingen' && $r->uuid === self::UUID), $this->callback(static fn (RuleFlags $f): bool => $f->action === 'update'))
 			->willReturn($updated);
 		$controller = $this->controller(zgw: $zgw);
 

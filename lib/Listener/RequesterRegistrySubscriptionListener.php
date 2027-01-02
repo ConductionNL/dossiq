@@ -102,24 +102,37 @@ class RequesterRegistrySubscriptionListener implements IEventListener {
 			return;
 		}
 
-		// The serialised form, which carries `@self.schema`; the bare object
-		// data does not say which schema it belongs to.
-		$case = $new->jsonSerialize();
-		if ($this->slugResolver->resolveFromPayload(payload: $case) !== 'case') {
-			return;
-		}
-
-		$requester = self::reference(value: ($case['requester'] ?? ''));
+		$requester = $this->newRequester(new: $new, old: $old);
 		if ($requester === '') {
-			return;
-		}
-
-		if ($old !== null && self::reference(value: ($old->jsonSerialize()['requester'] ?? '')) === $requester) {
 			return;
 		}
 
 		$this->subscriptions->subscribe(objectUuid: $requester);
 	}//end consider()
+
+	/**
+	 * The requester a case has newly got, or '' when the object is no case, has none, or kept the one it had.
+	 *
+	 * @param ObjectEntity      $new The object as saved.
+	 * @param ObjectEntity|null $old The object before, null on a create.
+	 *
+	 * @return string
+	 */
+	private function newRequester(ObjectEntity $new, ?ObjectEntity $old): string {
+		// The serialised form, which carries `@self.schema`; the bare object
+		// data does not say which schema it belongs to.
+		$case = $new->jsonSerialize();
+		if ($this->slugResolver->resolveFromPayload(payload: $case) !== 'case') {
+			return '';
+		}
+
+		$requester = self::reference(value: ($case['requester'] ?? ''));
+		if ($old !== null && self::reference(value: ($old->jsonSerialize()['requester'] ?? '')) === $requester) {
+			return '';
+		}
+
+		return $requester;
+	}//end newRequester()
 
 	/**
 	 * A reference as a uuid string, whether stored bare or as an object.

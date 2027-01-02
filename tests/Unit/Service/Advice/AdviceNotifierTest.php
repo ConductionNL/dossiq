@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
 use OCA\Dossiq\Service\Advice\AdviceNotifier;
+use OCA\Dossiq\Service\Advice\AdviceTransitionNotice;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
@@ -134,8 +135,8 @@ class AdviceNotifierTest extends TestCase {
 	public function testTransitionsNotifyTheRightPerson(): void {
 		$notifier = $this->notifier();
 
-		$notifier->fireTransitionNotification(to: 'requested', current: ['advisor' => 'adv', 'subject' => 'Noise permit'], adviceId: 'a-1', callerId: 'handler');
-		$notifier->fireTransitionNotification(to: 'received', current: ['advisor' => 'adv'], adviceId: 'a-1', callerId: 'handler', summary: 'Positive');
+		$notifier->fireTransitionNotification(to: 'requested', notice: new AdviceTransitionNotice(current: ['advisor' => 'adv', 'subject' => 'Noise permit'], adviceId: 'a-1', callerId: 'handler'));
+		$notifier->fireTransitionNotification(to: 'received', notice: new AdviceTransitionNotice(current: ['advisor' => 'adv'], adviceId: 'a-1', callerId: 'handler', summary: 'Positive'));
 
 		$this->assertSame(['adv'], $this->sent[0]['setUser']);
 		$this->assertSame(['advies_aangevraagd', ['object' => 'a-1']], $this->sent[0]['setSubject']);
@@ -153,9 +154,9 @@ class AdviceNotifierTest extends TestCase {
 	public function testNobodyIsNotifiedWithoutARecipient(): void {
 		$notifier = $this->notifier();
 
-		$notifier->fireTransitionNotification(to: 'requested', current: [], adviceId: 'a-1', callerId: 'handler');
-		$notifier->fireTransitionNotification(to: 'received', current: ['advisor' => 'adv'], adviceId: 'a-1', callerId: '');
-		$notifier->fireTransitionNotification(to: 'withdrawn', current: ['advisor' => 'adv'], adviceId: 'a-1', callerId: 'handler');
+		$notifier->fireTransitionNotification(to: 'requested', notice: new AdviceTransitionNotice(current: [], adviceId: 'a-1', callerId: 'handler'));
+		$notifier->fireTransitionNotification(to: 'received', notice: new AdviceTransitionNotice(current: ['advisor' => 'adv'], adviceId: 'a-1', callerId: ''));
+		$notifier->fireTransitionNotification(to: 'withdrawn', notice: new AdviceTransitionNotice(current: ['advisor' => 'adv'], adviceId: 'a-1', callerId: 'handler'));
 		$notifier->notifyAdviseur(caseId: 'c-1', payload: ['advisor' => ''], saved: ['id' => 'a-1']);
 
 		$this->assertSame([], $this->sent);

@@ -39,6 +39,7 @@ use InvalidArgumentException;
 use OCA\Dossiq\BulkAction\ReassignCasesAction;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseReassignmentServiceInterface;
+use OCA\Dossiq\Service\Bulk\BulkHandoffRequest;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use OCA\Dossiq\Service\Support\ReadsFinalStatusIds;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -446,10 +447,12 @@ class CaseReassignmentService implements CaseReassignmentServiceInterface {
 	private function createJob(CaseloadReleaseRun $run): array {
 		return $this->handoff->create(
 			actionId: ReassignCasesAction::ID,
-			parameters: ['toUser' => $run->toUser, 'reason' => $run->justification, 'batchId' => $run->batchId],
-			selection: ['ids' => $run->caseIds],
-			justification: $run->justification,
-			actorUid: $run->actorId,
+			request: new BulkHandoffRequest(
+				parameters: ['toUser' => $run->toUser, 'reason' => $run->justification, 'batchId' => $run->batchId],
+				selection: ['ids' => $run->caseIds],
+				justification: $run->justification,
+				actorUid: $run->actorId,
+			),
 		);
 	}//end createJob()
 

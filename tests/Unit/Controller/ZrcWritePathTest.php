@@ -304,8 +304,8 @@ final class ZrcWritePathTest extends TestCase {
 		$patch = $this->controller()->patch(resource: 'zaakinformatieobjecten', uuid: 'u2');
 
 		// The store cannot find the existing zaak, so the closed-state lookup fails closed: closed, no geforceerd.
-		$this->assertSame(['u1', false, null, true, false], [$this->updates[0][0]->uuid, $this->updates[0][1], $this->updates[0][2], $this->updates[0][3], $this->updates[0][4]]);
-		$this->assertSame(['u2', true], [$this->updates[1][0]->uuid, $this->updates[1][1]]);
+		$this->assertSame(['u1', 'update', null, true, false], [$this->updates[0][0]->uuid, $this->updates[0][1]->action, $this->updates[0][1]->parentCaseTypeDraft, $this->updates[0][1]->caseClosed, $this->updates[0][1]->hasGeforceerd]);
+		$this->assertSame(['u2', 'patch'], [$this->updates[1][0]->uuid, $this->updates[1][1]->action]);
 		$this->assertSame([], $update->getData()['relevanteAndereZaken']);
 		$this->assertSame(expected: 'Hoort bij, omgekeerd: kent', actual: $patch->getData()['aardRelatieWeergave']);
 	}

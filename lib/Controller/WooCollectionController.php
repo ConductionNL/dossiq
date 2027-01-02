@@ -155,10 +155,12 @@ class WooCollectionController extends Controller {
 		return $this->run(caseId: $id, change: true, step: function (IUser $user) use ($id, $documentRef): JSONResponse {
 			$exclusion = $this->collection->exclude(
 				caseId: $id,
-				documentRef: $documentRef,
-				reason: (string)$this->request->getParam('reason', ''),
-				note: trim((string)$this->request->getParam('note', '')),
-				userId: $user->getUID(),
+				exclusion: [
+					'documentRef' => $documentRef,
+					'reason' => (string)$this->request->getParam('reason', ''),
+					'note' => trim((string)$this->request->getParam('note', '')),
+					'userId' => $user->getUID(),
+				]
 			);
 
 			return new JSONResponse(['exclusion' => $exclusion], Http::STATUS_CREATED);

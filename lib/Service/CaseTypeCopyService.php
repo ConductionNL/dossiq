@@ -37,6 +37,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeCopyServiceInterface;
 use OCA\Dossiq\Service\CaseType\CaseTypeChildCopy;
 use OCA\Dossiq\Service\CaseType\CaseTypeCopyTarget;
 use OCA\Dossiq\Service\CaseType\CaseTypeDerivation;
+use OCA\Dossiq\Service\CaseType\CopiedChildren;
 use OCA\Dossiq\Service\CaseType\CopiedTransitions;
 use OCA\Dossiq\Service\CaseType\DerivedCaseTypePayload;
 use OCA\Dossiq\Service\CaseType\DerivedCaseTypeReferences;
@@ -340,11 +341,8 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 
 		$target = $derivation->target;
 		$created = $this->references->repoint(
-			objectService: $target->objectService,
-			register: $target->register,
-			schema: $target->schema,
-			caseType: $created,
-			maps: ['status' => $statusMap, 'template' => $templateMap]
+			target: $target,
+			copied: new CopiedChildren(caseType: $created, statusMap: $statusMap, templateMap: $templateMap)
 		);
 
 		$this->logger->info(

@@ -316,13 +316,29 @@ class CaseTypePartDeleteGuard implements IEventListener {
 		}
 
 		foreach (self::PARTS as $part => $spec) {
-			foreach ([$spec['slug'], $this->settingsService->getConfigValue($spec['own'])] as $name) {
-				if ($name !== '' && ($schema === $name || str_ends_with($schema, '/'.$name) === true)) {
-					return $part;
-				}
+			if ($this->namesPart(schema: $schema, spec: $spec) === true) {
+				return $part;
 			}
 		}
 
 		return null;
 	}//end partOf()
+
+	/**
+	 * Whether a schema reference is this part's slug or the one configured for it, alone or after a slash.
+	 *
+	 * @param string               $schema The entity's schema id or slug.
+	 * @param array<string, string> $spec   The part's entry of PARTS; its slug and own-schema setting are read.
+	 *
+	 * @return bool
+	 */
+	private function namesPart(string $schema, array $spec): bool {
+		foreach ([$spec['slug'], $this->settingsService->getConfigValue($spec['own'])] as $name) {
+			if ($name !== '' && ($schema === $name || str_ends_with($schema, '/'.$name) === true)) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end namesPart()
 }//end class

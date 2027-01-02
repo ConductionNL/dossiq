@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Kernel\Contracts;
 
 use InvalidArgumentException;
+use OCA\Dossiq\Service\Bulk\BulkHandoffRequest;
 use OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException;
 use RuntimeException;
 
@@ -42,11 +43,8 @@ interface BulkJobHandoffInterface {
 	/**
 	 * Create a previewed bulk job over cases.
 	 *
-	 * @param string               $actionId      The dossiq action to run.
-	 * @param array<string, mixed> $parameters    The action's parameters.
-	 * @param array<string, mixed> $selection     Either `{"ids": [...]}` or `{"query": {...}}`.
-	 * @param string|null          $justification The reason the coordinator typed.
-	 * @param string               $actorUid      Who is doing it.
+	 * @param string             $actionId The dossiq action to run.
+	 * @param BulkHandoffRequest $request  The action's parameters, the selection, the reason the coordinator typed and who is doing it.
 	 *
 	 * @return array<string, mixed> The previewed job, as the job serialises itself.
 	 *
@@ -56,11 +54,5 @@ interface BulkJobHandoffInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	public function create(
-		string $actionId,
-		array $parameters,
-		array $selection,
-		?string $justification,
-		string $actorUid,
-	): array;
+	public function create(string $actionId, BulkHandoffRequest $request): array;
 }//end interface

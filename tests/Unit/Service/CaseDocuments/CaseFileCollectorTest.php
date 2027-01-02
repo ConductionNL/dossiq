@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\CaseDocuments\CaseFileCollector;
 use OCA\Dossiq\Service\CaseDocuments\CaseMailThreads;
+use OCA\Dossiq\Service\CaseDocuments\CollectedFile;
 use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\CaseDocuments\MailHeaderReader;
@@ -97,8 +98,8 @@ class CaseFileCollectorTest extends TestCase {
 		$this->store->method('findRecord')->willReturn(null);
 		$this->projection->method('folderOf')->willReturn(null);
 
-		self::assertSame('', $this->collector()->collect(caseId: self::CASE_ID, fileName: 'a.pdf', content: 'x', provenance: []));
-		self::assertSame('', $this->collector()->collect(caseId: self::CASE_ID, fileName: 'a.pdf', content: 'x', provenance: []));
+		self::assertSame('', $this->collector()->collect(caseId: self::CASE_ID, file: new CollectedFile(fileName: 'a.pdf', content: 'x', provenance: [])));
+		self::assertSame('', $this->collector()->collect(caseId: self::CASE_ID, file: new CollectedFile(fileName: 'a.pdf', content: 'x', provenance: [])));
 		self::assertSame([], $this->saved);
 	}//end testNothingIsCollectedWithoutAFileOrARecord()
 
@@ -117,7 +118,7 @@ class CaseFileCollectorTest extends TestCase {
 		$this->projection->expects(self::once())->method('projectNode')->with($file)->willReturn(['title' => 'notulen']);
 		$this->store->expects(self::once())->method('ensureJoin')->with(self::CASE_ID, 'record-1');
 
-		$recordId = $this->collector()->collect(caseId: self::CASE_ID, fileName: 'notulen.pdf', content: 'x', provenance: ['source' => 'files']);
+		$recordId = $this->collector()->collect(caseId: self::CASE_ID, file: new CollectedFile(fileName: 'notulen.pdf', content: 'x', provenance: ['source' => 'files']));
 
 		self::assertSame('record-1', $recordId);
 		self::assertSame(['title' => 'notulen', 'provenance' => ['source' => 'files']], $this->saved[0]);
@@ -133,8 +134,8 @@ class CaseFileCollectorTest extends TestCase {
 		$this->store->method('findRecord')->willReturn(['title' => 'bericht']);
 		$this->projection->method('folderOf')->willReturn(null);
 
-		$this->collector()->collect(caseId: self::CASE_ID, fileName: 'bericht', content: 'x', provenance: ['source' => 'm'], mimeType: 'message/rfc822');
-		$this->collector()->collect(caseId: self::CASE_ID, fileName: 'bericht.eml', content: 'x', provenance: ['source' => 'm']);
+		$this->collector()->collect(caseId: self::CASE_ID, file: new CollectedFile(fileName: 'bericht', content: 'x', provenance: ['source' => 'm'], mimeType: 'message/rfc822'));
+		$this->collector()->collect(caseId: self::CASE_ID, file: new CollectedFile(fileName: 'bericht.eml', content: 'x', provenance: ['source' => 'm']));
 
 		self::assertSame(['unreadable' => true], $this->saved[0]['provenance']['mail']);
 		self::assertSame(['unreadable' => true], $this->saved[1]['provenance']['mail']);
@@ -154,8 +155,8 @@ class CaseFileCollectorTest extends TestCase {
 			->with(self::CASE_ID, 'antwoord.eml', 'mail bytes')
 			->willReturn(['threadId' => 'mail-1', 'messageId' => 'b@x', 'parentIds' => ['a@x'], 'sentAt' => '2024-03-13T09:00:00+00:00']);
 
-		$this->collector()->collect(caseId: self::CASE_ID, fileName: 'antwoord.eml', content: 'mail bytes', provenance: ['source' => 'files', 'custodian' => 'Wethouder']);
-		$this->collector()->collect(caseId: self::CASE_ID, fileName: 'notulen.pdf', content: 'x', provenance: ['source' => 'files']);
+		$this->collector()->collect(caseId: self::CASE_ID, file: new CollectedFile(fileName: 'antwoord.eml', content: 'mail bytes', provenance: ['source' => 'files', 'custodian' => 'Wethouder']));
+		$this->collector()->collect(caseId: self::CASE_ID, file: new CollectedFile(fileName: 'notulen.pdf', content: 'x', provenance: ['source' => 'files']));
 
 		self::assertSame(
 			['source' => 'files', 'custodian' => 'Wethouder', 'mail' => ['unreadable' => true], 'threadId' => 'mail-1', 'messageId' => 'b@x', 'parentIds' => ['a@x'], 'sentAt' => '2024-03-13T09:00:00+00:00'],
@@ -188,8 +189,8 @@ class CaseFileCollectorTest extends TestCase {
 			mailHeaders: $headers,
 			mailThreads: $this->mailThreads,
 		);
-		$collector->collect(caseId: self::CASE_ID, fileName: 'vraag.eml', content: 'x', provenance: ['source' => 'm']);
-		$collector->collect(caseId: self::CASE_ID, fileName: 'vraag.eml', content: 'x', provenance: ['source' => 'm']);
+		$collector->collect(caseId: self::CASE_ID, file: new CollectedFile(fileName: 'vraag.eml', content: 'x', provenance: ['source' => 'm']));
+		$collector->collect(caseId: self::CASE_ID, file: new CollectedFile(fileName: 'vraag.eml', content: 'x', provenance: ['source' => 'm']));
 
 		self::assertSame(['from' => 'a@x', 'subject' => 'Vraag'], $this->saved[0]['provenance']['mail']);
 		self::assertSame(['unreadable' => true], $this->saved[1]['provenance']['mail']);

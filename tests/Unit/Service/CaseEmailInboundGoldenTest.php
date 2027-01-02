@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\CaseEmailService;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\Email\OutboundMailRules;
+use OCA\Dossiq\Service\Email\ReceivedEmail;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -91,7 +92,7 @@ class CaseEmailInboundGoldenTest extends TestCase {
 			->willReturn('msg-9');
 		$this->logger->expects($this->once())->method('info')->with('Inbound email auto-linked to case case-7', ['app' => 'dossiq']);
 
-		$answer = $this->service()->processInbound('anna@example.test', 'zaken@gemeente.test', 'Re: [ZAAK-2026-00042] Vergunning', 'Hallo', '<m-1@example.test>');
+		$answer = $this->service()->processInbound(new ReceivedEmail(from: 'anna@example.test', to: 'zaken@gemeente.test', subject: 'Re: [ZAAK-2026-00042] Vergunning', body: 'Hallo', inReplyTo: '<m-1@example.test>'));
 
 		$this->assertSame(['linked' => true, 'caseId' => 'case-7', 'messageId' => 'msg-9', 'method' => 'auto'], $answer);
 	}//end testAnEmailNamingAKnownCaseIsLinked()
@@ -106,7 +107,7 @@ class CaseEmailInboundGoldenTest extends TestCase {
 		$this->repository->expects($this->never())->method('recordReceivedEmail');
 		$this->logger->expects($this->never())->method('info');
 
-		$answer = $this->service()->processInbound('anna@example.test', 'zaken@gemeente.test', '[ZAAK-2026-0001] Vraag', 'Hallo');
+		$answer = $this->service()->processInbound(new ReceivedEmail(from: 'anna@example.test', to: 'zaken@gemeente.test', subject: '[ZAAK-2026-0001] Vraag', body: 'Hallo', inReplyTo: ''));
 
 		$this->assertSame(['linked' => false, 'caseNumber' => '2026-0001', 'from' => 'anna@example.test', 'subject' => '[ZAAK-2026-0001] Vraag', 'method' => 'unlinked'], $answer);
 	}//end testAnEmailNamingAnUnknownCaseIsUnlinked()
@@ -119,7 +120,7 @@ class CaseEmailInboundGoldenTest extends TestCase {
 	public function testAnEmailNamingNoCaseIsUnlinked(): void {
 		$this->repository->expects($this->never())->method('findCaseIdByIdentifier');
 
-		$answer = $this->service()->processInbound('anna@example.test', 'zaken@gemeente.test', 'Vraag over ZAAK-2026-0001', 'Hallo');
+		$answer = $this->service()->processInbound(new ReceivedEmail(from: 'anna@example.test', to: 'zaken@gemeente.test', subject: 'Vraag over ZAAK-2026-0001', body: 'Hallo', inReplyTo: ''));
 
 		$this->assertSame(['linked' => false, 'caseNumber' => null, 'from' => 'anna@example.test', 'subject' => 'Vraag over ZAAK-2026-0001', 'method' => 'unlinked'], $answer);
 	}//end testAnEmailNamingNoCaseIsUnlinked()
@@ -135,6 +136,6 @@ class CaseEmailInboundGoldenTest extends TestCase {
 			->with(['caseId' => 'case-7', 'from' => 'a@x.test', 'recipient' => 'b@y.test', 'subject' => '[ZAAK-2026-0001]', 'body' => 'B', 'inReplyTo' => ''])
 			->willReturn('msg-1');
 
-		$this->assertSame('msg-1', $this->service()->processInbound('a@x.test', 'b@y.test', '[ZAAK-2026-0001]', 'B')['messageId']);
+		$this->assertSame('msg-1', $this->service()->processInbound(new ReceivedEmail(from: 'a@x.test', to: 'b@y.test', subject: '[ZAAK-2026-0001]', body: 'B', inReplyTo: ''))['messageId']);
 	}//end testALinkedEmailWithoutAReplyToRecordsAnEmptyOne()
 }//end class

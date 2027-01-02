@@ -79,11 +79,10 @@ interface CaseRebindServiceInterface {
 	 * `canRebind` is true only when a status is chosen and that impact is
 	 * complete, so the dialog cannot enable a button the write would refuse.
 	 *
-	 * @param string                $caseId           The case uuid.
-	 * @param string                $targetCaseTypeId The case type asked about.
-	 * @param string                $targetStatusId   The status the coordinator picked, or ''.
-	 * @param array<string, string> $remap            Dropped answer name => target field name.
-	 * @param array<string, mixed>  $properties       Answers to the target's required fields.
+	 * @param array<string, mixed> $request The question: `caseId` (the case uuid), `targetCaseTypeId` (the case type
+	 *                                      asked about), `targetStatusId` (the status the coordinator picked, or ''),
+	 *                                      and optionally `remap` (dropped answer name => target field name) and
+	 *                                      `properties` (answers to the target's required fields).
 	 *
 	 * @return array<string, mixed> The statuses to choose from, the impact, and whether it can be done.
 	 *
@@ -93,13 +92,7 @@ interface CaseRebindServiceInterface {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
-	public function preview(
-		string $caseId,
-		string $targetCaseTypeId,
-		string $targetStatusId,
-		array $remap = [],
-		array $properties = [],
-	): array;
+	public function preview(array $request): array;
 
 	/**
 	 * Rebind this case, in the order D-2 sets out.

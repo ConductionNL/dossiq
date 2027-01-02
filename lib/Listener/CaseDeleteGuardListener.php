@@ -413,19 +413,31 @@ class CaseDeleteGuardListener implements IEventListener {
 			return false;
 		}
 
-		$self = ($object['@self'] ?? []);
-		$candidate = '';
-		if (is_array($self) === true && is_scalar(($self['schema'] ?? null)) === true) {
-			$candidate = (string)$self['schema'];
-		}
-
-		if ($candidate === '' && is_scalar(($object['schema'] ?? null)) === true) {
-			$candidate = (string)$object['schema'];
-		}
+		$candidate = $this->schemaReference(object: $object);
 
 		return $candidate !== '' && (
 			$candidate === $expected
 			|| str_ends_with($candidate, '/' . $expected)
 		);
 	}//end isCaseSchema()
+
+	/**
+	 * The schema an object names: `@self.schema` first, then a top-level `schema`, or an empty string.
+	 *
+	 * @param array<string, mixed> $object Object payload (incl. `@self`).
+	 *
+	 * @return string
+	 */
+	private function schemaReference(array $object): string {
+		$self = ($object['@self'] ?? []);
+		if (is_array($self) === true && is_scalar(($self['schema'] ?? null)) === true && (string)$self['schema'] !== '') {
+			return (string)$self['schema'];
+		}
+
+		if (is_scalar(($object['schema'] ?? null)) === true) {
+			return (string)$object['schema'];
+		}
+
+		return '';
+	}//end schemaReference()
 }//end class

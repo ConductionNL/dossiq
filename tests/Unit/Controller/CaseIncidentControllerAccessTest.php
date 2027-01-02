@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseIncidentController;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
+use OCA\Dossiq\Service\Cases\IncidentReport;
 use OCA\Dossiq\Service\Cases\IncidentStore;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -190,7 +191,7 @@ class CaseIncidentControllerAccessTest extends TestCase {
 		$this->incidents->method('onCase')->willReturn([['id' => 'inc-1']]);
 		$this->incidents->method('recordingDelayDays')->willReturn(2);
 		$this->incidents->expects($this->once())->method('record')
-			->with('case-1', '2026-01-01', 'Viel van de trap', 'buurman', 'anna')
+			->with('case-1', new IncidentReport('2026-01-01', 'Viel van de trap', 'buurman', 'anna'))
 			->willReturn(['id' => 'inc-2']);
 		$this->incidents->expects($this->once())->method('assign')->with('inc-1', 'bert')->willReturn(['id' => 'inc-1', 'assignee' => 'bert']);
 		$this->incidents->expects($this->once())->method('settle')->with('inc-1', 'afgehandeld')->willReturn(['id' => 'inc-1', 'outcome' => 'afgehandeld']);

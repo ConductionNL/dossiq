@@ -1060,13 +1060,15 @@
                         },
                         "activity": "[{\"type\":\"created\"}]"
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new"
-                    },
-                    "answers": {
-                        "zeta": "z"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new"
+                        },
+                        "answers": {
+                            "zeta": "z"
+                        }
                     }
                 }
             },
@@ -1285,13 +1287,15 @@
                         },
                         "activity": "[{\"type\":\"created\"}]"
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "",
-                    "remap": {
-                        "old": "new"
-                    },
-                    "answers": {
-                        "zeta": "z"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "",
+                        "remap": {
+                            "old": "new"
+                        },
+                        "answers": {
+                            "zeta": "z"
+                        }
                     }
                 }
             },
@@ -1517,13 +1521,15 @@
                         },
                         "activity": "[{\"type\":\"created\"}]"
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new"
-                    },
-                    "answers": {
-                        "zeta": "z"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new"
+                        },
+                        "answers": {
+                            "zeta": "z"
+                        }
                     }
                 }
             },
@@ -1742,8 +1748,12 @@
                         },
                         "activity": "[{\"type\":\"created\"}]"
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": [],
+                        "answers": []
+                    }
                 }
             },
             {
@@ -1991,19 +2001,21 @@
                         },
                         "activity": "[{\"type\":\"created\"}]"
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new",
-                        "actor": "mallory"
-                    },
-                    "answers": {
-                        "zeta": "z",
-                        "actor": "mallory",
-                        "actorUid": "mallory",
-                        "userId": "mallory",
-                        "requestedBy": "mallory",
-                        "owner": "mallory"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new",
+                            "actor": "mallory"
+                        },
+                        "answers": {
+                            "zeta": "z",
+                            "actor": "mallory",
+                            "actorUid": "mallory",
+                            "userId": "mallory",
+                            "requestedBy": "mallory",
+                            "owner": "mallory"
+                        }
                     }
                 }
             },
@@ -2270,19 +2282,21 @@
                             "old": "x"
                         }
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new",
-                        "actor": "mallory"
-                    },
-                    "answers": {
-                        "zeta": "z",
-                        "actor": "mallory",
-                        "actorUid": "mallory",
-                        "userId": "mallory",
-                        "requestedBy": "mallory",
-                        "owner": "mallory"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new",
+                            "actor": "mallory"
+                        },
+                        "answers": {
+                            "zeta": "z",
+                            "actor": "mallory",
+                            "actorUid": "mallory",
+                            "userId": "mallory",
+                            "requestedBy": "mallory",
+                            "owner": "mallory"
+                        }
                     }
                 }
             },
@@ -2541,19 +2555,21 @@
                             "old": "x"
                         }
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new",
-                        "actor": "mallory"
-                    },
-                    "answers": {
-                        "zeta": "z",
-                        "actor": "mallory",
-                        "actorUid": "mallory",
-                        "userId": "mallory",
-                        "requestedBy": "mallory",
-                        "owner": "mallory"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new",
+                            "actor": "mallory"
+                        },
+                        "answers": {
+                            "zeta": "z",
+                            "actor": "mallory",
+                            "actorUid": "mallory",
+                            "userId": "mallory",
+                            "requestedBy": "mallory",
+                            "owner": "mallory"
+                        }
                     }
                 }
             },
@@ -2808,19 +2824,21 @@
                             "old": "x"
                         }
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new",
-                        "actor": "mallory"
-                    },
-                    "answers": {
-                        "zeta": "z",
-                        "actor": "mallory",
-                        "actorUid": "mallory",
-                        "userId": "mallory",
-                        "requestedBy": "mallory",
-                        "owner": "mallory"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new",
+                            "actor": "mallory"
+                        },
+                        "answers": {
+                            "zeta": "z",
+                            "actor": "mallory",
+                            "actorUid": "mallory",
+                            "userId": "mallory",
+                            "requestedBy": "mallory",
+                            "owner": "mallory"
+                        }
                     }
                 }
             },
@@ -3075,19 +3093,21 @@
                             "old": "x"
                         }
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new",
-                        "actor": "mallory"
-                    },
-                    "answers": {
-                        "zeta": "z",
-                        "actor": "mallory",
-                        "actorUid": "mallory",
-                        "userId": "mallory",
-                        "requestedBy": "mallory",
-                        "owner": "mallory"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new",
+                            "actor": "mallory"
+                        },
+                        "answers": {
+                            "zeta": "z",
+                            "actor": "mallory",
+                            "actorUid": "mallory",
+                            "userId": "mallory",
+                            "requestedBy": "mallory",
+                            "owner": "mallory"
+                        }
                     }
                 }
             },
@@ -3342,19 +3362,21 @@
                             "old": "x"
                         }
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new",
-                        "actor": "mallory"
-                    },
-                    "answers": {
-                        "zeta": "z",
-                        "actor": "mallory",
-                        "actorUid": "mallory",
-                        "userId": "mallory",
-                        "requestedBy": "mallory",
-                        "owner": "mallory"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new",
+                            "actor": "mallory"
+                        },
+                        "answers": {
+                            "zeta": "z",
+                            "actor": "mallory",
+                            "actorUid": "mallory",
+                            "userId": "mallory",
+                            "requestedBy": "mallory",
+                            "owner": "mallory"
+                        }
                     }
                 }
             },
@@ -3609,19 +3631,21 @@
                         },
                         "activity": "[{\"type\":\"created\"}]"
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new",
-                        "actor": "mallory"
-                    },
-                    "answers": {
-                        "zeta": "z",
-                        "actor": "mallory",
-                        "actorUid": "mallory",
-                        "userId": "mallory",
-                        "requestedBy": "mallory",
-                        "owner": "mallory"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new",
+                            "actor": "mallory"
+                        },
+                        "answers": {
+                            "zeta": "z",
+                            "actor": "mallory",
+                            "actorUid": "mallory",
+                            "userId": "mallory",
+                            "requestedBy": "mallory",
+                            "owner": "mallory"
+                        }
                     }
                 }
             },
@@ -3875,19 +3899,21 @@
                         },
                         "activity": "[{\"type\":\"created\"}]"
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new",
-                        "actor": "mallory"
-                    },
-                    "answers": {
-                        "zeta": "z",
-                        "actor": "mallory",
-                        "actorUid": "mallory",
-                        "userId": "mallory",
-                        "requestedBy": "mallory",
-                        "owner": "mallory"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new",
+                            "actor": "mallory"
+                        },
+                        "answers": {
+                            "zeta": "z",
+                            "actor": "mallory",
+                            "actorUid": "mallory",
+                            "userId": "mallory",
+                            "requestedBy": "mallory",
+                            "owner": "mallory"
+                        }
                     }
                 }
             },
@@ -4133,19 +4159,21 @@
                         },
                         "activity": "[{\"type\":\"created\"}]"
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new",
-                        "actor": "mallory"
-                    },
-                    "answers": {
-                        "zeta": "z",
-                        "actor": "mallory",
-                        "actorUid": "mallory",
-                        "userId": "mallory",
-                        "requestedBy": "mallory",
-                        "owner": "mallory"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new",
+                            "actor": "mallory"
+                        },
+                        "answers": {
+                            "zeta": "z",
+                            "actor": "mallory",
+                            "actorUid": "mallory",
+                            "userId": "mallory",
+                            "requestedBy": "mallory",
+                            "owner": "mallory"
+                        }
                     }
                 }
             },
@@ -4398,8 +4426,12 @@
                         },
                         "activity": "[{\"type\":\"created\"}]"
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": [],
+                        "answers": []
+                    }
                 }
             },
             {
@@ -4836,19 +4868,21 @@
                         },
                         "activity": "[{\"type\":\"created\"}]"
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new",
-                        "actor": "mallory"
-                    },
-                    "answers": {
-                        "zeta": "z",
-                        "actor": "mallory",
-                        "actorUid": "mallory",
-                        "userId": "mallory",
-                        "requestedBy": "mallory",
-                        "owner": "mallory"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new",
+                            "actor": "mallory"
+                        },
+                        "answers": {
+                            "zeta": "z",
+                            "actor": "mallory",
+                            "actorUid": "mallory",
+                            "userId": "mallory",
+                            "requestedBy": "mallory",
+                            "owner": "mallory"
+                        }
                     }
                 }
             },
@@ -4945,19 +4979,21 @@
                         },
                         "activity": "[{\"type\":\"created\"}]"
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new",
-                        "actor": "mallory"
-                    },
-                    "answers": {
-                        "zeta": "z",
-                        "actor": "mallory",
-                        "actorUid": "mallory",
-                        "userId": "mallory",
-                        "requestedBy": "mallory",
-                        "owner": "mallory"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new",
+                            "actor": "mallory"
+                        },
+                        "answers": {
+                            "zeta": "z",
+                            "actor": "mallory",
+                            "actorUid": "mallory",
+                            "userId": "mallory",
+                            "requestedBy": "mallory",
+                            "owner": "mallory"
+                        }
                     }
                 }
             },
@@ -5062,19 +5098,21 @@
                         },
                         "activity": "[{\"type\":\"created\"}]"
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new",
-                        "actor": "mallory"
-                    },
-                    "answers": {
-                        "zeta": "z",
-                        "actor": "mallory",
-                        "actorUid": "mallory",
-                        "userId": "mallory",
-                        "requestedBy": "mallory",
-                        "owner": "mallory"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new",
+                            "actor": "mallory"
+                        },
+                        "answers": {
+                            "zeta": "z",
+                            "actor": "mallory",
+                            "actorUid": "mallory",
+                            "userId": "mallory",
+                            "requestedBy": "mallory",
+                            "owner": "mallory"
+                        }
                     }
                 }
             },
@@ -5207,19 +5245,21 @@
                         },
                         "activity": "[{\"type\":\"created\"}]"
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new",
-                        "actor": "mallory"
-                    },
-                    "answers": {
-                        "zeta": "z",
-                        "actor": "mallory",
-                        "actorUid": "mallory",
-                        "userId": "mallory",
-                        "requestedBy": "mallory",
-                        "owner": "mallory"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new",
+                            "actor": "mallory"
+                        },
+                        "answers": {
+                            "zeta": "z",
+                            "actor": "mallory",
+                            "actorUid": "mallory",
+                            "userId": "mallory",
+                            "requestedBy": "mallory",
+                            "owner": "mallory"
+                        }
                     }
                 }
             },
@@ -5450,19 +5490,21 @@
                         },
                         "activity": "[{\"type\":\"created\"}]"
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new",
-                        "actor": "mallory"
-                    },
-                    "answers": {
-                        "zeta": "z",
-                        "actor": "mallory",
-                        "actorUid": "mallory",
-                        "userId": "mallory",
-                        "requestedBy": "mallory",
-                        "owner": "mallory"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new",
+                            "actor": "mallory"
+                        },
+                        "answers": {
+                            "zeta": "z",
+                            "actor": "mallory",
+                            "actorUid": "mallory",
+                            "userId": "mallory",
+                            "requestedBy": "mallory",
+                            "owner": "mallory"
+                        }
                     }
                 }
             },
@@ -5674,19 +5716,21 @@
                         },
                         "activity": "[{\"type\":\"created\"}]"
                     },
-                    "targetCaseTypeId": "ct-b",
-                    "targetStatusId": "st-b1",
-                    "remap": {
-                        "old": "new",
-                        "actor": "mallory"
-                    },
-                    "answers": {
-                        "zeta": "z",
-                        "actor": "mallory",
-                        "actorUid": "mallory",
-                        "userId": "mallory",
-                        "requestedBy": "mallory",
-                        "owner": "mallory"
+                    "choice": {
+                        "caseTypeId": "ct-b",
+                        "statusId": "st-b1",
+                        "remap": {
+                            "old": "new",
+                            "actor": "mallory"
+                        },
+                        "answers": {
+                            "zeta": "z",
+                            "actor": "mallory",
+                            "actorUid": "mallory",
+                            "userId": "mallory",
+                            "requestedBy": "mallory",
+                            "owner": "mallory"
+                        }
                     }
                 }
             },

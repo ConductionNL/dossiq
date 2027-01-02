@@ -235,7 +235,7 @@ class DemoCaseloadSeedDataServiceEdgesTest extends TestCase {
 	 */
 	public function testRefusalsAndUnusableRowsThroughTheSeedingPath(): void {
 		$this->gateway->method('findMany')->willReturnCallback(
-			static fn (object $os, string $registerId, string $schemaId, array $filters): array => match ($schemaId) {
+			static fn (object $os, array $lookup): array => match ($lookup['schemaId']) {
 				'ct' => [
 					self::row(['id' => 'ct-blank', 'identifier' => '']),
 					self::row(['id' => 'ct-1', 'identifier' => 'grant', 'processingDeadline' => '']),

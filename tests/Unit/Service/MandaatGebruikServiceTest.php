@@ -162,10 +162,7 @@ class MandaatGebruikServiceTest extends TestCase {
 		$objects = $this->objectService(saved: ['id' => 'mg-1']);
 
 		$result = $this->service(objectService: $objects)->logMandaatGebruik(
-			caseId: 'case-1',
-			decisionId: 'dec-1',
-			mandateId: 'man-1',
-			userId: 'alice',
+			use: ['caseId' => 'case-1', 'decisionId' => 'dec-1', 'mandateId' => 'man-1', 'userId' => 'alice'],
 			snapshots: ['roleSnapshot' => ['role' => 'behandelaar'], 'conditionsApplied' => ['max' => 5000]]
 		);
 
@@ -193,10 +190,7 @@ class MandaatGebruikServiceTest extends TestCase {
 	 */
 	public function testAnUnreadableSaveReturnsTheRow(): void {
 		$result = $this->service(objectService: $this->objectService(saved: 'ok'))->logMandaatGebruik(
-			caseId: 'case-1',
-			decisionId: 'dec-1',
-			mandateId: 'man-1',
-			userId: 'alice'
+			use: ['caseId' => 'case-1', 'decisionId' => 'dec-1', 'mandateId' => 'man-1', 'userId' => 'alice']
 		);
 
 		$this->assertSame('man-1', $result['mandateId']);
@@ -215,10 +209,7 @@ class MandaatGebruikServiceTest extends TestCase {
 		);
 
 		$result = $this->service(objectService: $this->objectService(saved: new RuntimeException('offline')))->logMandaatGebruik(
-			caseId: 'case-1',
-			decisionId: 'dec-1',
-			mandateId: 'man-1',
-			userId: 'alice'
+			use: ['caseId' => 'case-1', 'decisionId' => 'dec-1', 'mandateId' => 'man-1', 'userId' => 'alice']
 		);
 
 		$this->assertSame('case-1', $result['caseId']);
@@ -233,7 +224,9 @@ class MandaatGebruikServiceTest extends TestCase {
 		$objects = $this->objectService(saved: ['id' => 'x'], rows: [['id' => 'x']]);
 		$service = $this->service(objectService: $objects, schema: '');
 
-		$this->assertSame([], $service->logMandaatGebruik(caseId: 'c', decisionId: 'd', mandateId: 'm', userId: 'u'));
+		$this->assertSame([], $service->logMandaatGebruik(
+			use: ['caseId' => 'c', 'decisionId' => 'd', 'mandateId' => 'm', 'userId' => 'u']
+		));
 		$this->assertSame([], $service->getDecisionAuditTrail(caseId: 'c'));
 		$this->assertSame([], $service->getDecisionByMandaat(mandateId: 'm'));
 		$this->assertSame([], $objects->calls);
@@ -247,7 +240,9 @@ class MandaatGebruikServiceTest extends TestCase {
 	public function testWithoutOpenRegisterReturnsEmpty(): void {
 		$service = $this->service(objectService: null);
 
-		$this->assertSame([], $service->logMandaatGebruik(caseId: 'c', decisionId: 'd', mandateId: 'm', userId: 'u'));
+		$this->assertSame([], $service->logMandaatGebruik(
+			use: ['caseId' => 'c', 'decisionId' => 'd', 'mandateId' => 'm', 'userId' => 'u']
+		));
 		$this->assertSame([], $service->getDecisionAuditTrail(caseId: 'c'));
 		$this->assertSame([], $service->getDecisionByMandaat(mandateId: 'm'));
 	}//end testWithoutOpenRegisterReturnsEmpty()

@@ -80,24 +80,20 @@ class MentionQueueRecords {
 	 * this runs, and a failed queue record must not turn a saved note into an
 	 * error the author sees. The failure is logged, and the bell still rang.
 	 *
-	 * @param string $person      Who was mentioned.
-	 * @param string $actor       Who mentioned them.
-	 * @param string $subjectType What they were mentioned in: usually a case.
-	 * @param string $subjectId   The subject's id.
-	 * @param string $noteId      The note carrying the mention.
+	 * @param MentionRecord $mention Who was mentioned, by whom, in what, and the note carrying it.
 	 *
 	 * @return bool TRUE when the record was written.
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
-	public function record(string $person, string $actor, string $subjectType, string $subjectId, string $noteId): bool {
+	public function record(MentionRecord $mention): bool {
 		return $this->store(
 			mention: [
-				'person' => $person,
-				'actor' => $actor,
-				'subjectType' => $subjectType,
-				'subjectId' => $subjectId,
-				'noteId' => $noteId,
+				'person' => $mention->person,
+				'actor' => $mention->actor,
+				'subjectType' => $mention->subjectType,
+				'subjectId' => $mention->subjectId,
+				'noteId' => $mention->noteId,
 			]
 		);
 	}//end record()

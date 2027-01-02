@@ -74,26 +74,57 @@ class FileRestrictionAdmitListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (is_a($event, self::EVENT) === false
-			|| method_exists($event, 'getFileId') === false
-			|| method_exists($event, 'getUserId') === false
-			|| method_exists($event, 'admit') === false
-		) {
+		$request = $this->fileRequest(event: $event);
+		if ($request === null || method_exists($event, 'admit') === false) {
 			return;
 		}
 
 		try {
-			$user = $this->userManager->get((string)$event->getUserId());
-			if ($user === null) {
-				return;
-			}
-
-			$documentId = $this->files->recordIdOfFile(fileId: (int)$event->getFileId());
-			if ($documentId !== '' && $this->rule->handlesACaseOf(user: $user, documentId: $documentId) === true) {
+			if ($this->admits(request: $request) === true) {
 				$event->admit();
 			}
 		} catch (Throwable $e) {
 			return;
 		}
 	}//end handle()
+
+	/**
+	 * The file and the user a file restriction event asks about, or null for any other event.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array{fileId: int, userId: string}|null
+	 *
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
+	 */
+	private function fileRequest(Event $event): array|null {
+		if (is_a($event, self::EVENT) === false
+			|| method_exists($event, 'getFileId') === false
+			|| method_exists($event, 'getUserId') === false
+		) {
+			return null;
+		}
+
+		return ['fileId' => (int)$event->getFileId(), 'userId' => (string)$event->getUserId()];
+	}//end fileRequest()
+
+	/**
+	 * Whether the user holds a case of the document the file belongs to, so the restriction is lifted.
+	 *
+	 * @param array{fileId: int, userId: string} $request The file and the user.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
+	 */
+	private function admits(array $request): bool {
+		$user = $this->userManager->get($request['userId']);
+		if ($user === null) {
+			return false;
+		}
+
+		$documentId = $this->files->recordIdOfFile(fileId: $request['fileId']);
+
+		return $documentId !== '' && $this->rule->handlesACaseOf(user: $user, documentId: $documentId) === true;
+	}//end admits()
 }//end class

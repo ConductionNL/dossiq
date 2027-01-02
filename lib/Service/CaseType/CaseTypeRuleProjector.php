@@ -92,7 +92,7 @@ class CaseTypeRuleProjector {
 		$flows = [];
 		$unprojected = [];
 		foreach ((array)($caseType['rules'] ?? []) as $rule) {
-			if (is_array($rule) === false || ($rule['enabled'] ?? true) === false) {
+			if ($this->isEnabledRule(rule: $rule) === false) {
 				continue;
 			}
 
@@ -103,6 +103,17 @@ class CaseTypeRuleProjector {
 
 		return ['flows' => $flows, 'unprojected' => $unprojected];
 	}//end plan()
+
+	/**
+	 * Whether a stored rule is a rule and is not switched off.
+	 *
+	 * @param mixed $rule The stored rule.
+	 *
+	 * @return boolean True for an enabled rule.
+	 */
+	private function isEnabledRule(mixed $rule): bool {
+		return (is_array($rule) === true && ($rule['enabled'] ?? true) !== false);
+	}//end isEnabledRule()
 
 	/**
 	 * Project the actions of one enabled rule into flow documents.

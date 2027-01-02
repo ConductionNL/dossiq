@@ -258,31 +258,85 @@ class NotificatieService {
 	 * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
 	 */
 	private function deliverToSubscription(array $subscription, array $notification): void {
-		if ($this->listensTo(subscription: $subscription, notification: $notification) === false) {
+		$target = $this->deliveryTarget(subscription: $subscription, notification: $notification);
+		if ($target === null) {
 			return;
 		}
 
-		$callbackUrl = trim((string)($subscription['callbackUrl'] ?? ''));
-		$abonnementId = self::subscriptionId(subscription: $subscription);
-		if ($callbackUrl === '' || $abonnementId === '') {
-			return;
-		}
-
-		if (class_exists('\\' . self::SOURCE_EVENT) === false || class_exists('\\' . self::DELIVERY_EVENT) === false) {
-			$this->logger->warning(
-				'Notification not delivered: Integriq, which makes outbound calls, is not installed',
-				['notificationChannel' => $notification['notificationChannel'], 'abonnement' => $abonnementId]
-			);
-			return;
-		}
-
-		$sourceId = $this->sourceFor(abonnementId: $abonnementId, callbackUrl: $callbackUrl, auth: (string)($subscription['auth'] ?? ''));
+		$sourceId = $this->sourceFor(
+			abonnementId: $target['abonnementId'],
+			callbackUrl: $target['callbackUrl'],
+			auth: (string)($subscription['auth'] ?? ''),
+		);
 		if ($sourceId === null) {
 			return;
 		}
 
-		$this->requestDelivery(abonnementId: $abonnementId, sourceId: $sourceId, notification: $notification);
+		$this->requestDelivery(abonnementId: $target['abonnementId'], sourceId: $sourceId, notification: $notification);
 	}//end deliverToSubscription()
+
+	/**
+	 * The callback and abonnement of a subscription that listens to the notification and can be delivered to.
+	 *
+	 * Null when it does not listen, has no callback or id, or Integriq (which makes the outbound call) is not installed.
+	 *
+	 * @param array $subscription The subscription data
+	 * @param array $notification The notification payload
+	 *
+	 * @return array{callbackUrl: string, abonnementId: string}|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
+	 */
+	private function deliveryTarget(array $subscription, array $notification): ?array {
+		if ($this->listensTo(subscription: $subscription, notification: $notification) === false) {
+			return null;
+		}
+
+		$address = $this->addressOf(subscription: $subscription);
+		if ($address === null) {
+			return null;
+		}
+
+		if ($this->integriqInstalled() === false) {
+			$this->logger->warning(
+				'Notification not delivered: Integriq, which makes outbound calls, is not installed',
+				['notificationChannel' => $notification['notificationChannel'], 'abonnement' => $address['abonnementId']]
+			);
+			return null;
+		}
+
+		return $address;
+	}//end deliveryTarget()
+
+	/**
+	 * The callback URL and id of a subscription, or null when either is missing.
+	 *
+	 * @param array $subscription The subscription data
+	 *
+	 * @return array{callbackUrl: string, abonnementId: string}|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
+	 */
+	private function addressOf(array $subscription): ?array {
+		$callbackUrl = trim((string)($subscription['callbackUrl'] ?? ''));
+		$abonnementId = self::subscriptionId(subscription: $subscription);
+		if ($callbackUrl === '' || $abonnementId === '') {
+			return null;
+		}
+
+		return ['callbackUrl' => $callbackUrl, 'abonnementId' => $abonnementId];
+	}//end addressOf()
+
+	/**
+	 * Whether Integriq's source and delivery events exist in this instance.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
+	 */
+	private function integriqInstalled(): bool {
+		return class_exists('\\' . self::SOURCE_EVENT) === true && class_exists('\\' . self::DELIVERY_EVENT) === true;
+	}//end integriqInstalled()
 
 	/**
 	 * The uuid of the abonnement's own Source in Integriq, found, created or updated on request.

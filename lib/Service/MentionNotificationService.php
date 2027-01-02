@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\MentionNotificationServiceInterface;
 use OCA\Dossiq\Service\Notes\MentionedNote;
 use OCA\Dossiq\Service\Notes\NoteMention;
 use OCA\Dossiq\Service\Queue\MentionQueueRecords;
+use OCA\Dossiq\Service\Queue\MentionRecord;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
 use Psr\Log\LoggerInterface;
@@ -129,11 +130,13 @@ class MentionNotificationService implements MentionNotificationServiceInterface 
 			$this->notificationManager->notify($this->notificationFor(mention: $mention, recipient: $recipient));
 
 			$this->queueRecords->record(
-				person: $recipient,
-				actor: $mention->writer(),
-				subjectType: $note->objectType(),
-				subjectId: $note->objectId,
-				noteId: $note->noteId
+				mention: new MentionRecord(
+					person: $recipient,
+					actor: $mention->writer(),
+					subjectType: $note->objectType(),
+					subjectId: $note->objectId,
+					noteId: $note->noteId
+				)
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(

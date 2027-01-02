@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Advice\AdviceNotifier;
 use OCA\Dossiq\Service\Advice\AdviceRepository;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\AdviceService;
+use OCA\Dossiq\Service\Advice\AdviceTransitionNotice;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\IUserSession;
@@ -186,7 +187,7 @@ class AdviceKindAndOutcomeTest extends TestCase {
 			)
 			->willReturn(['id' => 'advice-1']);
 		$this->notifier->expects($this->once())->method('fireTransitionNotification')
-			->with('received', $this->anything(), 'advice-1', $this->anything(), 'positive-with-conditions: Akkoord met voorwaarden.');
+			->with('received', $this->callback(static fn (AdviceTransitionNotice $notice): bool => $notice->adviceId === 'advice-1' && $notice->summary === 'positive-with-conditions: Akkoord met voorwaarden.'));
 
 		$service->transitionStatus(
 			adviceId: 'advice-1',
