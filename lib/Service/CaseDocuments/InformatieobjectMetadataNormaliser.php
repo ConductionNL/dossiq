@@ -10,7 +10,7 @@
  * upload throws the uploaded file away with it, and the person sees a failed
  * upload rather than a shortened tag.
  *
- * Split out of {@see \OCA\Dossiq\Service\CaseDocumentsService} so that service
+ * Split out of {@see \OCA\Dossiq\Kernel\Contracts\CaseDocumentsServiceInterface} so that service
  * keeps the dossier as a whole — upload, join, grouping, status — while the
  * per-field coercion lives in one testable place.
  *

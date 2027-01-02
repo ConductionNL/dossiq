@@ -41,7 +41,7 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 use OCA\Dossiq\Kernel\Contracts\GeneratedDocumentFilerInterface;
 use OCA\Dossiq\Service\Actions\AddressesTheCase;
 use OCA\Dossiq\Service\Support\OwnedFileFinder;
-use OCA\Dossiq\Service\CaseDocumentsService;
+use OCA\Dossiq\Kernel\Contracts\CaseDocumentsServiceInterface;
 use OCP\Files\File;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -66,13 +66,13 @@ class GeneratedDocumentFiler implements GeneratedDocumentFilerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseDocumentsService $dossier     The case dossier.
+	 * @param CaseDocumentsServiceInterface $dossier     The case dossier.
 	 * @param OwnedFileFinder    $files       Reads the file Filinq stored, through its owner's folder.
 	 * @param IUserSession       $userSession Supplies the author.
 	 * @param ContainerInterface $container   Resolves the party writer, for {@see AddressesTheCase}.
 	 */
 	public function __construct(
-		private readonly CaseDocumentsService $dossier,
+		private readonly CaseDocumentsServiceInterface $dossier,
 		private readonly OwnedFileFinder $files,
 		private readonly IUserSession $userSession,
 		private readonly ContainerInterface $container,

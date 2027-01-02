@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\CaseDocuments;
 
 use OCA\Dossiq\Kernel\Contracts\DossierZipExporterInterface;
-use OCA\Dossiq\Service\CaseDocumentsService;
+use OCA\Dossiq\Kernel\Contracts\CaseDocumentsServiceInterface;
 use OCA\Dossiq\Service\ZipManifestBuilder;
 use Psr\Log\LoggerInterface;
 use Override;
@@ -50,14 +50,14 @@ class DossierZipExporter implements DossierZipExporterInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseDocumentsService $fileService The dossier orchestrator.
+	 * @param CaseDocumentsServiceInterface $fileService The dossier orchestrator.
 	 * @param ZipManifestBuilder $zipBuilder The ZIP export builder.
 	 * @param LoggerInterface $logger The logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly CaseDocumentsService $fileService,
+		private readonly CaseDocumentsServiceInterface $fileService,
 		private readonly ZipManifestBuilder $zipBuilder,
 		private readonly LoggerInterface $logger,
 	) {

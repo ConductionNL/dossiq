@@ -38,7 +38,7 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 use OCA\Dossiq\Kernel\Contracts\DocumentVerdictsInterface;
 use OCA\Dossiq\Kernel\Contracts\InformatieobjectReaderInterface;
 use OCA\Dossiq\Service\Documents\ScanVerdictReader;
-use OCA\Dossiq\Service\CaseDocumentsService;
+use OCA\Dossiq\Kernel\Contracts\CaseDocumentsServiceInterface;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -53,7 +53,7 @@ class InformatieobjectReader implements InformatieobjectReaderInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseDocumentsService $fileService The dossier orchestrator.
+	 * @param CaseDocumentsServiceInterface $fileService The dossier orchestrator.
 	 * @param ZgwDocumentService $documentService The binary storage service.
 	 * @param ScanVerdictReader|null $verdicts What the virus scanner recorded per file, for the listing's Scan column.
 	 * @param DocumentVerdictsInterface|null $reviewVerdicts The review verdict of each document, for the row pill.
@@ -62,7 +62,7 @@ class InformatieobjectReader implements InformatieobjectReaderInterface {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly CaseDocumentsService $fileService,
+		private readonly CaseDocumentsServiceInterface $fileService,
 		private readonly ZgwDocumentService $documentService,
 		private readonly ?ScanVerdictReader $verdicts = null,
 		private readonly ?DocumentVerdictsInterface $reviewVerdicts = null,

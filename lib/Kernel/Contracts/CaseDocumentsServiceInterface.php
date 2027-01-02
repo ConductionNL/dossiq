@@ -140,4 +140,47 @@ interface CaseDocumentsServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 */
 	public function updateMetadata(string $infoObjectId, array $metadata): array;
+
+	/**
+	 * Upload a document, creating an informatieobject and a zaakinformatieobject join.
+	 *
+	 * @param string $caseId The case (zaak) UUID the document is linked to.
+	 * @param string $fileName The original filename.
+	 * @param string $content The raw binary file content.
+	 * @param array<string, mixed> $metadata Document metadata (titel, informatieobjecttype,
+	 *                                       vertrouwelijkheidaanduiding, auteur, beschrijving, …).
+	 *
+	 * @return array<string, mixed> The created informatieobject summary.
+	 *
+	 * @throws \RuntimeException When OpenRegister is unavailable or required fields/config missing.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
+	 */
+	public function uploadDocument(string $caseId, string $fileName, string $content, array $metadata): array;
+
+	/**
+	 * Every document on a case, whether or not the caller may read it.
+	 *
+	 * @param string $caseId The case (zaak) UUID.
+	 *
+	 * @return list<array<string, mixed>> The documents.
+	 *
+	 * @throws \RuntimeException When OpenRegister is unavailable or config missing.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md
+	 */
+	public function presentDocumentsOfCase(string $caseId): array;
+
+	/**
+	 * Fetch a single informatieobject as an array.
+	 *
+	 * @param string $infoObjectId The informatieobject UUID.
+	 *
+	 * @return array<string, mixed>|null The document or null when not found.
+	 *
+	 * @throws \RuntimeException When OpenRegister/config unavailable.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
+	 */
+	public function getInformatieobject(string $infoObjectId): ?array;
 }//end interface

@@ -35,7 +35,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Intake;
 
 use OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver;
-use OCA\Dossiq\Service\CaseDocumentsService;
+use OCA\Dossiq\Kernel\Contracts\CaseDocumentsServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -56,12 +56,12 @@ class RoutedFilesFiling {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseDocumentsService $documents Writes a document onto a case, as an upload does.
+	 * @param CaseDocumentsServiceInterface $documents Writes a document onto a case, as an upload does.
 	 * @param DocumentTypeResolver $types     The catalogue row of a document type name.
 	 * @param LoggerInterface      $logger    Logger.
 	 */
 	public function __construct(
-		private readonly CaseDocumentsService $documents,
+		private readonly CaseDocumentsServiceInterface $documents,
 		private readonly DocumentTypeResolver $types,
 		private readonly LoggerInterface $logger,
 	) {

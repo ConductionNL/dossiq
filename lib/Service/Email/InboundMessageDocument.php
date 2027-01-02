@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Service\Email;
 
 use OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectAddress;
-use OCA\Dossiq\Service\CaseDocumentsService;
+use OCA\Dossiq\Kernel\Contracts\CaseDocumentsServiceInterface;
 
 /**
  * The message an intake accepted, as a document on its case.
@@ -46,13 +46,13 @@ class InboundMessageDocument {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseDocumentsService $documents The writer that makes the file, its informatieobject and the case join.
+	 * @param CaseDocumentsServiceInterface $documents The writer that makes the file, its informatieobject and the case join.
 	 * @param DocumentTypeResolver $types The document type catalogue lookup.
 	 * @param MailDocumentNames $names How a filed mail is named and dated.
 	 * @param InformatieobjectAddress $addresses The address a case document link names.
 	 */
 	public function __construct(
-		private readonly CaseDocumentsService $documents,
+		private readonly CaseDocumentsServiceInterface $documents,
 		private readonly DocumentTypeResolver $types,
 		private readonly MailDocumentNames $names,
 		private readonly InformatieobjectAddress $addresses,
