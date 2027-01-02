@@ -148,7 +148,7 @@ class CarryMailPartiesIntoRegister implements IRepairStep {
 	}//end dueTarget()
 
 	/**
-	 * Walk the joins and write the parties of each mail.
+	 * Walk the joins, write the parties of each mail and say what happened.
 	 *
 	 * @param RepairSchema $target The join schema.
 	 * @param IOutput      $output The upgrade output.
@@ -156,29 +156,40 @@ class CarryMailPartiesIntoRegister implements IRepairStep {
 	 * @return void
 	 */
 	private function carry(RepairSchema $target, IOutput $output): void {
-		$mails = 0;
-		$failed = 0;
-		foreach ($target->rows(pageSize: self::PAGE_SIZE) as $join) {
-			$carried = $this->carryJoin(join: $join);
-			if ($carried === null) {
-				$failed++;
-				continue;
-			}
-
-			$mails += $carried;
-		}
-
-		if ($failed > 0) {
+		$counts = $this->walk(target: $target);
+		if ($counts['failed'] > 0) {
 			$output->info(
-				'Dossiq mail parties: the parties of ' . $mails . ' mail(s) are in the register and ' . $failed
+				'Dossiq mail parties: the parties of ' . $counts['mails'] . ' mail(s) are in the register and ' . $counts['failed']
 				. ' could not be carried; the step runs again on the next upgrade or repair.'
 			);
 			return;
 		}
 
 		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DONE_KEY, self::DONE_VERSION);
-		$output->info('Dossiq mail parties: the parties of ' . $mails . ' mail(s) are now in the register.');
+		$output->info('Dossiq mail parties: the parties of ' . $counts['mails'] . ' mail(s) are now in the register.');
 	}//end carry()
+
+	/**
+	 * Carry every join, counting the mails written and the joins that failed.
+	 *
+	 * @param RepairSchema $target The join schema.
+	 *
+	 * @return array{mails: int, failed: int}
+	 */
+	private function walk(RepairSchema $target): array {
+		$counts = ['mails' => 0, 'failed' => 0];
+		foreach ($target->rows(pageSize: self::PAGE_SIZE) as $join) {
+			$carried = $this->carryJoin(join: $join);
+			if ($carried === null) {
+				$counts['failed']++;
+				continue;
+			}
+
+			$counts['mails'] += $carried;
+		}
+
+		return $counts;
+	}//end walk()
 
 	/**
 	 * Write the parties of the mail behind one case-document join.

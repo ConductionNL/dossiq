@@ -156,7 +156,7 @@ class MailPartyRecords {
 	 * @return int How many rows were saved.
 	 */
 	private function saveMissing(array $store, array $rows): int {
-		$stored = $this->storedKeys(store: $store, case: $rows[0]['case'], document: $rows[0]['document']);
+		$stored = $this->storedKeys(store: $store, mail: ['case' => $rows[0]['case'], 'document' => $rows[0]['document']]);
 		$target = new ObjectFindTarget(register: $store['register'], schema: $store['schema']);
 		$saved = 0;
 		foreach ($rows as $row) {
@@ -172,16 +172,15 @@ class MailPartyRecords {
 	/**
 	 * The role and address keys of the parties already stored for one mail, read page by page.
 	 *
-	 * @param array{objectService: object, register: string, schema: string} $store    Where the parties live.
-	 * @param string                                                          $case     The case uuid.
-	 * @param string                                                          $document The document record uuid.
+	 * @param array{objectService: object, register: string, schema: string} $store Where the parties live.
+	 * @param array{case: string, document: string}                           $mail  The case uuid and the document record uuid.
 	 *
 	 * @return list<string> The keys.
 	 */
-	private function storedKeys(array $store, string $case, string $document): array {
+	private function storedKeys(array $store, array $mail): array {
 		$keys = [];
 		for ($page = 0; $page < self::MAX_PAGES; $page++) {
-			$filters = ['case' => $case, 'document' => $document, '_limit' => self::PAGE_SIZE, '_offset' => ($page * self::PAGE_SIZE)];
+			$filters = ['case' => $mail['case'], 'document' => $mail['document'], '_limit' => self::PAGE_SIZE, '_offset' => ($page * self::PAGE_SIZE)];
 			$found = $this->searchStoreAsArrays(store: $store, filters: $filters);
 			$keys = array_merge($keys, array_map(self::keyOf(...), $found));
 			if (count($found) < self::PAGE_SIZE) {
