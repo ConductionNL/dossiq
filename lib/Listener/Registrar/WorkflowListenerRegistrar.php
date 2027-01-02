@@ -32,6 +32,7 @@ use OCA\Dossiq\Listener\AcknowledgementOnCreateListener;
 use OCA\Dossiq\Listener\CaseNumberListener;
 use OCA\Dossiq\Listener\CasePhaseTermListener;
 use OCA\Dossiq\Listener\CasePlanProjectionListener;
+use OCA\Dossiq\Listener\CaseCreatedBillingListener;
 use OCA\Dossiq\Listener\CustodyCaseCreatedListener;
 use OCA\Dossiq\Listener\DeadlineCaseCreatedListener;
 use OCA\Dossiq\Listener\IntakeTermStartListener;
@@ -157,6 +158,13 @@ class WorkflowListenerRegistrar {
 		$context->registerEventListener(
 			event: ObjectCreatedEvent::class,
 			listener: CustodyCaseCreatedListener::class
+		);
+
+		// A created case adds one `case_created` billing event for its tenant
+		// (tenant-billing REQ-007-A), once the case's own write has committed.
+		$context->registerEventListener(
+			event: ObjectCreatedEvent::class,
+			listener: CaseCreatedBillingListener::class
 		);
 	}//end registerDeadlineAndCustodyListeners()
 
