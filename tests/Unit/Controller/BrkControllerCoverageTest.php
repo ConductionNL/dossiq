@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\BrkController;
 use OCA\Dossiq\Service\External\Brk\BrkAdapterInterface;
 use OCA\Dossiq\Service\External\Brk\BrkLookupResult;
+use OCA\Dossiq\Service\External\Brk\CadastralDesignation;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -111,8 +112,8 @@ class BrkControllerCoverageTest extends TestCase {
 	 */
 	public function testParcelPassesTheSequenceNumber(): void {
 		$this->params(sequence: 'A0001');
-		$this->brkAdapter->expects($this->once())->method('lookupByKadastraleAanduiding')
-			->with('VBSTD', 'A', '1234', 'A0001')
+		$this->brkAdapter->expects($this->once())->method('lookupByCadastralDesignation')
+			->with(new CadastralDesignation(municipalityCode: 'VBSTD', section: 'A', parcelNumber: '1234', sequenceNumber: 'A0001'))
 			->willReturn(new BrkLookupResult(lookupStatus: 'FOUND', parcel: ['sectie' => 'A'], dormant: false));
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $this->controller->parcel()->getStatus());
@@ -125,8 +126,8 @@ class BrkControllerCoverageTest extends TestCase {
 	 */
 	public function testParcelPassesNullForANonStringSequenceNumber(): void {
 		$this->params(sequence: ['x']);
-		$this->brkAdapter->expects($this->once())->method('lookupByKadastraleAanduiding')
-			->with('VBSTD', 'A', '1234', null)
+		$this->brkAdapter->expects($this->once())->method('lookupByCadastralDesignation')
+			->with(new CadastralDesignation(municipalityCode: 'VBSTD', section: 'A', parcelNumber: '1234'))
 			->willReturn(new BrkLookupResult(lookupStatus: 'FOUND', parcel: [], dormant: false));
 
 		$this->controller->parcel();

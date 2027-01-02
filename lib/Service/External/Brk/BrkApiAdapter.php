@@ -10,7 +10,7 @@
  * `integration.brk.mode` ∈ {test, live}; base URL and X-Api-Key come from
  * `integration.brk.baseUrl` / `integration.brk.apiKey`.
  *
- * Kadastrale-aanduiding search (`lookupByKadastraleAanduiding`) uses the
+ * Kadastrale-aanduiding search (`lookupByCadastralDesignation`) uses the
  * `/kadastraalonroerendezaken` resource with `kadastraleGemeenteCode` +
  * `sectie` + `perceelnummer` (+ optional `appartementsrechtVolgnummer`)
  * query parameters, which returns 200 with an empty
@@ -117,11 +117,7 @@ class BrkApiAdapter implements BrkAdapterInterface {
 	 * Look up a parcel by kadastrale aanduiding against the configured
 	 * tier.
 	 *
-	 * @param string $municipalityCode Kadastrale gemeentecode.
-	 * @param string $section Sectie (1-2 uppercase letters).
-	 * @param string $perceelnummer Perceelnummer (1-5 digits).
-	 * @param string|null $sequenceNumber Optional appartementsrecht
-	 *                                    volgnummer.
+	 * @param CadastralDesignation $designation The parcel's cadastral designation.
 	 * @param array<string,mixed> $context Lookup context.
 	 *
 	 * @return BrkLookupResult
@@ -129,21 +125,18 @@ class BrkApiAdapter implements BrkAdapterInterface {
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
 	#[Override]
-	public function lookupByKadastraleAanduiding(
-		string $municipalityCode,
-		string $section,
-		string $perceelnummer,
-		?string $sequenceNumber = null,
-		array $context = [],
-	): BrkLookupResult {
-		$query = $this->parcelQuery(parcel: [$municipalityCode, $section, $perceelnummer], sequenceNumber: $sequenceNumber);
+	public function lookupByCadastralDesignation(CadastralDesignation $designation, array $context = []): BrkLookupResult {
+		$query = $this->parcelQuery(
+			parcel: [$designation->municipalityCode, $designation->section, $designation->parcelNumber],
+			sequenceNumber: $designation->sequenceNumber
+		);
 		$invalid = $this->invalidReason(query: $query);
 		if ($invalid !== null) {
 			return new BrkLookupResult(lookupStatus: 'INVALID_INPUT', parcel: [], dormant: false, extras: ['reason' => $invalid]);
 		}
 
 		return $this->search(query: $query, context: $context);
-	}//end lookupByKadastraleAanduiding()
+	}//end lookupByCadastralDesignation()
 
 	/**
 	 * The search query for a kadastrale aanduiding, with section and volgnummer in upper case.

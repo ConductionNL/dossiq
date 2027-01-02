@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\External\Brk;
 
 use OCA\Dossiq\Service\External\Brk\BrkApiAdapter;
+use OCA\Dossiq\Service\External\Brk\CadastralDesignation;
 use OCA\Dossiq\Service\External\Brk\BrkResponseMapper;
 use OCA\Dossiq\Service\External\Brk\LogBrkAdapter;
 use OCA\Dossiq\Service\External\IntegrationMode;
@@ -125,7 +126,9 @@ class BrkAdapterTest extends TestCase {
 	public function testLogAdapterDefersAndIsDormant(): void {
 		$adapter = new LogBrkAdapter(logger: $this->createMock(LoggerInterface::class));
 
-		$searchResult = $adapter->lookupByKadastraleAanduiding(municipalityCode: 'VBSTD', section: 'A', perceelnummer: '1234');
+		$searchResult = $adapter->lookupByCadastralDesignation(
+			designation: new CadastralDesignation(municipalityCode: 'VBSTD', section: 'A', parcelNumber: '1234')
+		);
 		$this->assertSame('LOOKUP_DEFERRED', $searchResult->lookupStatus);
 		$this->assertTrue($searchResult->dormant);
 		$this->assertSame([], $searchResult->parcel);
@@ -160,7 +163,9 @@ class BrkAdapterTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$result = $adapter->lookupByKadastraleAanduiding(municipalityCode: 'VBSTD', section: 'a', perceelnummer: '1234');
+		$result = $adapter->lookupByCadastralDesignation(
+			designation: new CadastralDesignation(municipalityCode: 'VBSTD', section: 'a', parcelNumber: '1234')
+		);
 
 		$this->assertStringEndsWith('/kadastraalonroerendezaken', $captured['url']);
 		$this->assertSame('VBSTD', $captured['options']['query']['kadastraleGemeenteCode']);
@@ -190,11 +195,13 @@ class BrkAdapterTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$adapter->lookupByKadastraleAanduiding(
-			municipalityCode: 'VBSTD',
-			section: 'A',
-			perceelnummer: '1234',
-			sequenceNumber: 'a2',
+		$adapter->lookupByCadastralDesignation(
+			designation: new CadastralDesignation(
+				municipalityCode: 'VBSTD',
+				section: 'A',
+				parcelNumber: '1234',
+				sequenceNumber: 'a2',
+			),
 		);
 
 		$this->assertSame('A2', $captured['options']['query']['appartementsrechtVolgnummer']);
@@ -218,20 +225,26 @@ class BrkAdapterTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$result = $adapter->lookupByKadastraleAanduiding(municipalityCode: '', section: 'A', perceelnummer: '1234');
+		$result = $adapter->lookupByCadastralDesignation(designation: new CadastralDesignation(municipalityCode: '', section: 'A', parcelNumber: '1234'));
 		$this->assertSame('INVALID_INPUT', $result->lookupStatus);
 
-		$result = $adapter->lookupByKadastraleAanduiding(municipalityCode: 'VBSTD', section: 'ABC', perceelnummer: '1234');
+		$result = $adapter->lookupByCadastralDesignation(
+			designation: new CadastralDesignation(municipalityCode: 'VBSTD', section: 'ABC', parcelNumber: '1234')
+		);
 		$this->assertSame('INVALID_INPUT', $result->lookupStatus);
 
-		$result = $adapter->lookupByKadastraleAanduiding(municipalityCode: 'VBSTD', section: 'A', perceelnummer: 'not-a-number');
+		$result = $adapter->lookupByCadastralDesignation(
+			designation: new CadastralDesignation(municipalityCode: 'VBSTD', section: 'A', parcelNumber: 'not-a-number')
+		);
 		$this->assertSame('INVALID_INPUT', $result->lookupStatus);
 
-		$result = $adapter->lookupByKadastraleAanduiding(
-			municipalityCode: 'VBSTD',
-			section: 'A',
-			perceelnummer: '1234',
-			sequenceNumber: 'invalid',
+		$result = $adapter->lookupByCadastralDesignation(
+			designation: new CadastralDesignation(
+				municipalityCode: 'VBSTD',
+				section: 'A',
+				parcelNumber: '1234',
+				sequenceNumber: 'invalid',
+			),
 		);
 		$this->assertSame('INVALID_INPUT', $result->lookupStatus);
 	}//end testInvalidKadastraleAanduidingInputIsRejectedWithoutNetworkCall()
@@ -250,7 +263,9 @@ class BrkAdapterTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$result = $adapter->lookupByKadastraleAanduiding(municipalityCode: 'ZZZZZ', section: 'Z', perceelnummer: '99999');
+		$result = $adapter->lookupByCadastralDesignation(
+			designation: new CadastralDesignation(municipalityCode: 'ZZZZZ', section: 'Z', parcelNumber: '99999')
+		);
 		$this->assertSame('NOT_FOUND', $result->lookupStatus);
 	}//end testSearchEmptyResultIsNotFound()
 
@@ -352,7 +367,9 @@ class BrkAdapterTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$searchResult = $adapter->lookupByKadastraleAanduiding(municipalityCode: 'VBSTD', section: 'A', perceelnummer: '1234');
+		$searchResult = $adapter->lookupByCadastralDesignation(
+			designation: new CadastralDesignation(municipalityCode: 'VBSTD', section: 'A', parcelNumber: '1234')
+		);
 		$this->assertSame('LOOKUP_ERROR', $searchResult->lookupStatus);
 		$this->assertSame('transport-error', $searchResult->extras['reason']);
 

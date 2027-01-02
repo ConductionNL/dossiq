@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\External\Brk;
 
 use OCA\Dossiq\Service\External\Brk\BrkApiAdapter;
+use OCA\Dossiq\Service\External\Brk\CadastralDesignation;
 use OCA\Dossiq\Service\External\Brk\BrkResponseMapper;
 use OCA\Dossiq\Service\External\IntegrationMode;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
@@ -35,7 +36,7 @@ use Psr\Log\AbstractLogger;
 use RuntimeException;
 
 /**
- * Golden test for BrkApiAdapter::lookupByKadastraleAanduiding(): every answer, request and log line.
+ * Golden test for BrkApiAdapter::lookupByCadastralDesignation(): every answer, request and log line.
  *
  * @covers \OCA\Dossiq\Service\External\Brk\BrkApiAdapter
  * @uses \OCA\Dossiq\Service\External\Brk\BrkLookupResult
@@ -123,7 +124,15 @@ class BrkApiAdapterSearchGoldenTest extends TestCase {
 		);
 
 		$ask = ($world['ask'] ?? []) + ['municipalityCode' => 'VBSTD', 'section' => 'a', 'perceelnummer' => '1234'];
-		$result = $adapter->lookupByKadastraleAanduiding(...$ask);
+		$result = $adapter->lookupByCadastralDesignation(
+			designation: new CadastralDesignation(
+				municipalityCode: $ask['municipalityCode'],
+				section: $ask['section'],
+				parcelNumber: $ask['perceelnummer'],
+				sequenceNumber: ($ask['sequenceNumber'] ?? null)
+			),
+			context: ($ask['context'] ?? [])
+		);
 
 		return [
 			'answer' => ['lookupStatus' => $result->lookupStatus, 'parcel' => $result->parcel, 'dormant' => $result->dormant, 'extras' => $result->extras],
@@ -133,7 +142,7 @@ class BrkApiAdapterSearchGoldenTest extends TestCase {
 	}//end observe()
 
 	/**
-	 * Every path through lookupByKadastraleAanduiding().
+	 * Every path through lookupByCadastralDesignation().
 	 *
 	 * @return void
 	 */
