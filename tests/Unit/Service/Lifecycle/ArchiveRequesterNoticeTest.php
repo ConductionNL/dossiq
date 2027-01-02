@@ -164,7 +164,10 @@ class ArchiveRequesterNoticeTest extends TestCase {
 			->with(
 				$this->anything(),
 				$this->callback(
-					callback: static fn (RequesterNotice $notice): bool => $notice->rendered === ['subject' => 'Uw zaak is afgehandeld', 'body' => 'Wij hebben uw zaak Klacht afgehandeld.']
+					callback: static fn (RequesterNotice $notice): bool => $notice->rendered === [
+						'subject' => 'Uw zaak is afgehandeld',
+						'body' => 'Wij hebben uw zaak Klacht afgehandeld.',
+					]
 				),
 			)
 			->willReturn(['status' => 'sent', 'channel' => 'email']);
@@ -186,7 +189,10 @@ class ArchiveRequesterNoticeTest extends TestCase {
 			->with(
 				$this->anything(),
 				$this->callback(
-					callback: static fn (RequesterNotice $notice): bool => $notice->rendered === ['subject' => 'Uw zaak is afgehandeld', 'body' => "Wij hebben uw zaak over uw verzoek afgehandeld.\n\nUw verzoek is toegewezen."]
+					callback: static fn (RequesterNotice $notice): bool => $notice->rendered === [
+						'subject' => 'Uw zaak is afgehandeld',
+						'body' => "Wij hebben uw zaak over uw verzoek afgehandeld.\n\nUw verzoek is toegewezen.",
+					]
 				),
 			)
 			->willReturn(['status' => 'sent', 'channel' => 'email']);
