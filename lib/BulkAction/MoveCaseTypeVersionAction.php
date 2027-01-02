@@ -60,6 +60,7 @@ use Throwable;
 class MoveCaseTypeVersionAction implements StepBulkActionInterface {
 
 	use ReadsCaseObject;
+	use RequiresParameters;
 
 	/**
 	 * The action id every caller names.
@@ -163,13 +164,8 @@ class MoveCaseTypeVersionAction implements StepBulkActionInterface {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	public function validateParameters(array $parameters): void {
-		if (trim((string)($parameters['target'] ?? '')) === '') {
-			throw new InvalidArgumentException('target is required: name the case type version to move onto');
-		}
-
-		if (trim((string)($parameters['reason'] ?? '')) === '') {
-			throw new InvalidArgumentException('reason is required');
-		}
+		$this->requireText(parameters: $parameters, name: 'target', hint: ': name the case type version to move onto');
+		$this->requireText(parameters: $parameters, name: 'reason');
 	}//end validateParameters()
 
 	/**

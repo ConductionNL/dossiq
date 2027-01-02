@@ -48,6 +48,7 @@ use Throwable;
 class LifecycleCasesAction implements StepBulkActionInterface {
 
 	use ReadsCaseObject;
+	use RequiresParameters;
 
 	/**
 	 * The action id every caller names.
@@ -164,9 +165,7 @@ class LifecycleCasesAction implements StepBulkActionInterface {
 			throw new InvalidArgumentException('gesture must be one of suspend, resume, extend');
 		}
 
-		if (trim((string)($parameters['reason'] ?? '')) === '') {
-			throw new InvalidArgumentException('reason is required');
-		}
+		$this->requireText(parameters: $parameters, name: 'reason');
 	}//end validateParameters()
 
 	/**

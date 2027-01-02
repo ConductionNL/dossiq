@@ -53,6 +53,7 @@ use Throwable;
 class SetCaseAttributeAction implements StepBulkActionInterface {
 
 	use ReadsCaseObject;
+	use RequiresParameters;
 
 	/**
 	 * The action id every caller names.
@@ -168,10 +169,7 @@ class SetCaseAttributeAction implements StepBulkActionInterface {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function validateParameters(array $parameters): void {
-		$property = trim((string)($parameters['property'] ?? ''));
-		if ($property === '') {
-			throw new InvalidArgumentException('property is required');
-		}
+		$property = $this->requireText(parameters: $parameters, name: 'property');
 
 		if (in_array($property, self::NOT_WRITABLE, true) === true) {
 			throw new InvalidArgumentException($property . ' has its own write path and is not set in bulk');
