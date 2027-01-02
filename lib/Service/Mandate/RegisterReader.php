@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Service\Mandate;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use RuntimeException;
 
 /**
@@ -87,6 +88,9 @@ final class RegisterReader {
 			throw new RuntimeException('No schema is configured for ' . $configKey);
 		}
 
-		$this->saveObjectAsArray(objectService: $this->objectService, register: $this->register, schema: $schema, object: $row);
+		$this->saveObjectAsArray(
+			objectService: $this->objectService,
+			write: new ObjectWrite(register: $this->register, schema: $schema, object: $row)
+		);
 	}//end save()
 }//end class

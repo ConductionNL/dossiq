@@ -37,6 +37,7 @@ use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\IUserSession;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -494,12 +495,12 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 		[$objectService, $register] = $this->dossierRegister()->context();
 
 		$schema = $this->dossierRegister()->schema(key: 'case_custody_schema');
-		$arguments = ['objectService' => $objectService, 'register' => $register, 'schema' => $schema, 'object' => $holding, 'uuid' => $uuid];
+		$write = new ObjectWrite(register: $register, schema: $schema, object: $holding, uuid: $uuid);
 		if ($writeScope === self::SCOPE_UNSCOPED) {
-			return $this->saveObjectAsArrayUnscoped(...$arguments);
+			return $this->saveObjectAsArrayUnscoped(objectService: $objectService, write: $write);
 		}
 
-		return $this->saveObjectAsArray(...$arguments);
+		return $this->saveObjectAsArray(objectService: $objectService, write: $write);
 	}//end saveHolding()
 
 	/**

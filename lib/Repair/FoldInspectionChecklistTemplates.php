@@ -37,6 +37,7 @@ namespace OCA\Dossiq\Repair;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Inspection\InspectionTemplateMapper;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
@@ -236,9 +237,7 @@ class FoldInspectionChecklistTemplates implements IRepairStep {
 		try {
 			$this->saveObjectAsArray(
 				objectService: $run->objects,
-				register: $run->register,
-				schema: InspectionTemplateMapper::SCHEMA,
-				object: $template
+				write: new ObjectWrite(register: $run->register, schema: InspectionTemplateMapper::SCHEMA, object: $template)
 			);
 		} catch (Throwable $e) {
 			$run->counts['unreadable']++;

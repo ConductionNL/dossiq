@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\Support\ConfiguredSchemaWriter;
 use OCA\Dossiq\Service\Support\ReadsConfiguredSource;
 use OCA\Dossiq\Service\Support\SearchesConfiguredSchema;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -113,9 +114,11 @@ class MandaatRepository {
 		foreach ($this->mandatenOf(store: $store, decisionId: $activation['decisionId']) as $m) {
 			$this->saveObjectAsArray(
 				objectService: $store['objectService'],
-				register: $store['register'],
-				schema: $store['schema'],
-				object: $this->activated(mandaat: $m, now: $activation['now'])
+				write: new ObjectWrite(
+					register: $store['register'],
+					schema: $store['schema'],
+					object: $this->activated(mandaat: $m, now: $activation['now'])
+				)
 			);
 		}
 	}//end activateMandatesForDecision()

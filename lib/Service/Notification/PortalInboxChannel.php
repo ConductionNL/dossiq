@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Service\Notification;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -126,9 +127,7 @@ final class PortalInboxChannel {
 			objectService: $objectService,
 			operation: fn (): ?array => $this->saveObjectAsArray(
 				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				object: $message
+				write: new ObjectWrite(register: $register, schema: $schema, object: $message)
 			)
 		);
 	}//end savePortalMessage()

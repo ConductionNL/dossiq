@@ -33,6 +33,7 @@ use OCA\Dossiq\Kernel\Contracts\ChecklistTemplateStoreInterface;
 use OCA\Dossiq\Service\Inspection\InspectionTemplateMapper;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use Psr\Log\LoggerInterface;
@@ -225,10 +226,12 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 
 		$saved = $this->saveObjectAsArray(
 			objectService: $objectService,
-			register: $this->settingsService->getConfigValue('register'),
-			schema: InspectionTemplateMapper::SCHEMA,
-			object: $template,
-			uuid: $id
+			write: new ObjectWrite(
+				register: $this->settingsService->getConfigValue('register'),
+				schema: InspectionTemplateMapper::SCHEMA,
+				object: $template,
+				uuid: $id
+			)
 		);
 
 		return $this->mapper->toFlat(template: ($saved ?? $template));

@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Service\People;
 use OCA\Dossiq\Kernel\Contracts\CompanyNumberLookupInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\IL10N;
 use Throwable;
 use Override;
@@ -197,11 +198,9 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	 */
 	private function takeOver(object $objectService, string $register, array $company): ?array {
 		return $this->saveObjectAsArrayUnscoped(
-				objectService: $objectService,
-				register: $register,
-				schema: self::SCHEMA,
-				object: $company
-			);
+			objectService: $objectService,
+			write: new ObjectWrite(register: $register, schema: self::SCHEMA, object: $company)
+		);
 	}//end takeOver()
 
 	/**

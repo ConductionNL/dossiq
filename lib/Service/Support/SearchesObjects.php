@@ -385,29 +385,20 @@ trait SearchesObjects {
 	 * service was reached through an untyped container lookup, which returned
 	 * whatever it returned and told no one.
 	 *
-	 * @param object $objectService The OpenRegister object service.
-	 * @param int|string $register Register id, UUID or slug.
-	 * @param int|string $schema Schema id, UUID or slug.
-	 * @param array<string,mixed> $object The object to store.
-	 * @param string|null $uuid The UUID of the object to update, or null to create.
+	 * @param object      $objectService The OpenRegister object service.
+	 * @param ObjectWrite $write         The register, schema, object and, for an update, its uuid.
 	 *
 	 * @return array<string,mixed>|null The stored object, or null if it cannot be represented as one.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-complaint-management/tasks.md#task-TASK-CM-02
 	 */
-	protected function saveObjectAsArray(
-		object $objectService,
-		int|string $register,
-		int|string $schema,
-		array $object,
-		?string $uuid = null,
-	): ?array {
+	protected function saveObjectAsArray(object $objectService, ObjectWrite $write): ?array {
 		return $this->objectToArrayOrNull(
 			value: $objectService->saveObject(
-				object: $object,
+				object: $write->object,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $uuid
+					target: new ObjectFindTarget(register: $write->register, schema: $write->schema),
+					uuid: $write->uuid
 				)
 			)
 		);
@@ -420,29 +411,20 @@ trait SearchesObjects {
 	 * evaluation scope, which is where portaliq files a resident's case, so a
 	 * listener on that save is refused unless the write itself bypasses RBAC.
 	 *
-	 * @param object              $objectService The OpenRegister object service.
-	 * @param int|string          $register      Register id, UUID or slug.
-	 * @param int|string          $schema        Schema id, UUID or slug.
-	 * @param array<string,mixed> $object        The object to store.
-	 * @param string|null         $uuid          The UUID of the object to update, or null to create.
+	 * @param object      $objectService The OpenRegister object service.
+	 * @param ObjectWrite $write         The register, schema, object and, for an update, its uuid.
 	 *
 	 * @return array<string,mixed>|null The stored object, or null if it cannot be represented as one.
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
 	 */
-	protected function saveObjectAsArrayUnscoped(
-		object $objectService,
-		int|string $register,
-		int|string $schema,
-		array $object,
-		?string $uuid = null,
-	): ?array {
+	protected function saveObjectAsArrayUnscoped(object $objectService, ObjectWrite $write): ?array {
 		return $this->objectToArrayOrNull(
 			value: $objectService->saveObject(
-				object: $object,
+				object: $write->object,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $uuid
+					target: new ObjectFindTarget(register: $write->register, schema: $write->schema),
+					uuid: $write->uuid
 				),
 				_rbac: false
 			)
@@ -478,10 +460,7 @@ trait SearchesObjects {
 
 		return $this->saveObjectAsArrayUnscoped(
 			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			object: array_merge($stored, $changes),
-			uuid: $id
+			write: new ObjectWrite(register: $register, schema: $schema, object: array_merge($stored, $changes), uuid: $id)
 		);
 	}//end patchObjectAsArrayUnscoped()
 
@@ -567,10 +546,12 @@ trait SearchesObjects {
 
 		return $this->saveObjectAsArray(
 			objectService: $objectService,
-			register: $request['register'],
-			schema: $request['schema'],
-			object: array_merge($stored, $request['changes']),
-			uuid: $request['id']
+			write: new ObjectWrite(
+				register: $request['register'],
+				schema: $request['schema'],
+				object: array_merge($stored, $request['changes']),
+				uuid: $request['id']
+			)
 		);
 	}//end patchByReadAndSave()
 

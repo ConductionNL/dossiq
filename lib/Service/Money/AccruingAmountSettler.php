@@ -37,6 +37,7 @@ use OCA\Dossiq\Kernel\Contracts\AccruingAmountSettlerInterface;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use RuntimeException;
 use Override;
 
@@ -131,10 +132,16 @@ class AccruingAmountSettler implements AccruingAmountSettlerInterface {
 		$row['status'] = $settlement['status'];
 		// OpenRegister re-materialises the stored calculations on this save,
 		// so the answer carries the amount accrued up to stoppedOn.
-		$stopped = ($this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $schema, object: $row) ?? $row);
+		$stopped = ($this->saveObjectAsArray(
+			objectService: $objectService,
+			write: new ObjectWrite(register: $register, schema: $schema, object: $row)
+		) ?? $row);
 		$stopped[$settlement['lockField']] = (int)($stopped[$settlement['amountField']] ?? 0);
 
-		return ($this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $schema, object: $stopped) ?? $stopped);
+		return ($this->saveObjectAsArray(
+			objectService: $objectService,
+			write: new ObjectWrite(register: $register, schema: $schema, object: $stopped)
+		) ?? $stopped);
 	}//end settled()
 
 	/**

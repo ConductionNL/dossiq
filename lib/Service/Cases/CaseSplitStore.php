@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Custody\DossierRegisters;
 use OCA\Dossiq\Service\Custody\ReadsDossierRows;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -271,10 +272,12 @@ class CaseSplitStore {
 		[$objectService, $register] = $this->context();
 		$this->saveObjectAsArray(
 			objectService: $objectService,
-			register: $register,
-			schema: $this->schema(key: 'case_schema'),
-			object: $case,
-			uuid: $this->uuidOf(row: $case),
+			write: new ObjectWrite(
+				register: $register,
+				schema: $this->schema(key: 'case_schema'),
+				object: $case,
+				uuid: $this->uuidOf(row: $case)
+			)
 		);
 	}//end saveCaseRow()
 
@@ -372,9 +375,7 @@ class CaseSplitStore {
 
 		return $this->saveObjectAsArray(
 			objectService: $objectService,
-			register: $register,
-			schema: $this->schema(key: 'case_schema'),
-			object: $payload,
+			write: new ObjectWrite(register: $register, schema: $this->schema(key: 'case_schema'), object: $payload)
 		);
 	}//end writeCase()
 

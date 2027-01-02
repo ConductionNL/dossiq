@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\Substitution\HumaniqLeaveReader;
 use OCA\Dossiq\Service\Substitution\SubstitutedWorkResolver;
 use OCA\Dossiq\Service\Substitution\SubstitutionValidator;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Override;
@@ -186,9 +187,7 @@ class SubstitutionService implements SubstitutionServiceInterface {
 
 		return $this->saveObjectAsArray(
 			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			object: $row
+			write: new ObjectWrite(register: $register, schema: $schema, object: $row)
 		);
 	}//end saveSubstitution()
 

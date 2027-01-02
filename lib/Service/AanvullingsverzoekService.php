@@ -56,6 +56,7 @@ use OCA\Dossiq\Kernel\Contracts\DisclosureRequestIntakeInterface;
 use OCA\Dossiq\Service\Support\AskedItems;
 use OCA\Dossiq\Service\Support\PortalTaskOfRequest;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\Dossiq\Service\Term\DayCount;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -707,9 +708,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	private function createRequest(RequestWrite $write): ?array {
 		return $this->saveObjectAsArray(
 			objectService: $write->objectService,
-			register: $write->register,
-			schema: self::SCHEMA,
-			object: $write->request
+			write: new ObjectWrite(register: $write->register, schema: self::SCHEMA, object: $write->request)
 		);
 	}//end createRequest()
 

@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Service\People;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -209,14 +210,16 @@ class CaseRoleHolder {
 	private function saveBinding(RoleBinding $binding, string $roleType): ?array {
 		return $this->saveObjectAsArray(
 			objectService: $this->objectService(),
-			register: $this->settingsService->getConfigValue('register'),
-			schema: $this->settingsService->getConfigValue('role_schema'),
-			object: [
+			write: new ObjectWrite(
+				register: $this->settingsService->getConfigValue('register'),
+				schema: $this->settingsService->getConfigValue('role_schema'),
+				object: [
 				'name' => $this->nameOf(uid: trim($binding->uid), displayName: $binding->displayName),
 				'roleType' => $roleType,
 				'case' => $binding->caseId,
 				'participant' => CaseSeats::USER_PREFIX . trim($binding->uid),
-			],
+			]
+			)
 		);
 	}//end saveBinding()
 

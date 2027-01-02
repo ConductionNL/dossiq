@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\DayCount;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -294,7 +295,10 @@ class TerugvorderingService {
 	private function saveClawback(array $store, array $record): array {
 		[$objectService, $register, $schema] = $store;
 		try {
-			return ($this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $schema, object: $record) ?? $record);
+			return ($this->saveObjectAsArray(
+				objectService: $objectService,
+				write: new ObjectWrite(register: $register, schema: $schema, object: $record)
+			) ?? $record);
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq subsidie: createClawbackCase failed: ' . $e->getMessage());
 			throw new OCSBadRequestException('Kon terugvordering niet aanmaken');

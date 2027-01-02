@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Objection;
 
+use OCA\Dossiq\Service\Support\ObjectWrite;
 /**
  * Saves a record into a store array through `saveObjectAsArray()`, answering the record itself when the save answers nothing.
  *
@@ -40,9 +41,7 @@ trait SavesIntoStore {
 	private function saveIntoStore(array $store, array $record): array {
 		return ($this->saveObjectAsArray(
 			objectService: $store['objectService'],
-			register: $store['register'],
-			schema: $store['schema'],
-			object: $record
+			write: new ObjectWrite(register: $store['register'], schema: $store['schema'], object: $record)
 		) ?? $record);
 	}//end saveIntoStore()
 }//end trait

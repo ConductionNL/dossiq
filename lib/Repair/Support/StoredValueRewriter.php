@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Repair\Support;
 
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 
 /**
  * Finds the rows holding a wrong value and writes the right one.
@@ -98,9 +99,7 @@ final class StoredValueRewriter {
 
 		$saved = $this->saveObjectAsArray(
 			objectService: $this->objectService,
-			register: self::REGISTER_SLUG,
-			schema: $rewrite->schema,
-			object: $row,
+			write: new ObjectWrite(register: self::REGISTER_SLUG, schema: $rewrite->schema, object: $row)
 		);
 
 		return ($saved !== null);

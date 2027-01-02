@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\Dossiq\Service\Objection\SavesIntoStore;
 use PHPUnit\Framework\TestCase;
 
@@ -48,8 +49,8 @@ class SavesIntoStoreTest extends TestCase {
 				return $this->saveIntoStore(store: $store, record: $record);
 			}
 
-			private function saveObjectAsArray(mixed $objectService, mixed $register, mixed $schema, array $object): ?array {
-				$this->handed = [$objectService, $register, $schema, $object];
+			private function saveObjectAsArray(mixed $objectService, ObjectWrite $write): ?array {
+				$this->handed = [$objectService, $write->register, $write->schema, $write->object];
 				return $this->saved;
 			}
 		};

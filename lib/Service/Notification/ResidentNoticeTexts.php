@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Service\Notification;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\Dossiq\Service\Term\NoticeTemplates;
 use RuntimeException;
 
@@ -272,10 +273,12 @@ class ResidentNoticeTexts {
 
 		$this->saveObjectAsArrayUnscoped(
 			objectService: $store['objectService'],
-			register: $store['register'],
-			schema: $store['schema'],
-			object: (['key' => $key, 'language' => self::LANGUAGE] + $content),
-			uuid: $this->uuidOrNull(uuid: $uuid),
+			write: new ObjectWrite(
+				register: $store['register'],
+				schema: $store['schema'],
+				object: (['key' => $key, 'language' => self::LANGUAGE] + $content),
+				uuid: $this->uuidOrNull(uuid: $uuid)
+			)
 		);
 	}//end write()
 

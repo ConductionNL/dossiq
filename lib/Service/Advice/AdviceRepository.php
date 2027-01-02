@@ -43,6 +43,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ConfiguredSchemaRows;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -254,10 +255,7 @@ class AdviceRepository {
 		unset($stored['@self'], $stored['id'], $stored['uuid']);
 		return $this->saveObjectAsArrayUnscoped(
 			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			object: array_merge($stored, $update),
-			uuid: $adviceId
+			write: new ObjectWrite(register: $register, schema: $schema, object: array_merge($stored, $update), uuid: $adviceId)
 		);
 	}//end mergedAndSaved()
 

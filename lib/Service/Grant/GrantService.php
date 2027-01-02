@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\RowList;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\Dossiq\Service\TermTimerService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use Psr\Log\LoggerInterface;
@@ -239,7 +240,10 @@ class GrantService implements GrantServiceInterface {
 		}
 
 		try {
-			return ($this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $schema, object: $record) ?? $record);
+			return ($this->saveObjectAsArray(
+				objectService: $objectService,
+				write: new ObjectWrite(register: $register, schema: $schema, object: $record)
+			) ?? $record);
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq subsidie: createAanvraag failed: ' . $e->getMessage());
 			throw new OCSBadRequestException('Kon subsidieaanvraag niet aanmaken');

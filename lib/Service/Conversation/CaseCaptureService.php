@@ -38,6 +38,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseCaptureServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use RuntimeException;
 use Override;
 
@@ -157,9 +158,10 @@ class CaseCaptureService implements CaseCaptureServiceInterface {
 	private function storeDocument(CaptureFiling $capture): array {
 		$document = $this->saveObjectAsArray(
 			objectService: $capture->store['objectService'],
-			register: $capture->store['register'],
-			schema: $capture->store['documentSchema'],
-			object: [
+			write: new ObjectWrite(
+				register: $capture->store['register'],
+				schema: $capture->store['documentSchema'],
+				object: [
 				'title' => $capture->fileName,
 				'fileName' => $capture->fileName,
 				'format' => $capture->mimeType,
@@ -167,7 +169,8 @@ class CaseCaptureService implements CaseCaptureServiceInterface {
 				'creationDate' => $capture->now,
 				'author' => ($capture->author ?? ''),
 				'description' => $this->captureDescription(mimeType: $capture->mimeType, taskId: $capture->taskId),
-			],
+			]
+			)
 		);
 
 		if ($document === null) {
@@ -190,15 +193,17 @@ class CaseCaptureService implements CaseCaptureServiceInterface {
 	private function fileOnCase(CaptureFiling $capture, array $document): array {
 		$caseDocument = $this->saveObjectAsArray(
 			objectService: $capture->store['objectService'],
-			register: $capture->store['register'],
-			schema: $capture->store['caseDocumentSchema'],
-			object: [
+			write: new ObjectWrite(
+				register: $capture->store['register'],
+				schema: $capture->store['caseDocumentSchema'],
+				object: [
 				'case' => $capture->caseId,
 				'document' => self::documentReference(document: $document),
 				'title' => $capture->fileName,
 				'description' => $this->captureDescription(mimeType: $capture->mimeType, taskId: $capture->taskId),
 				'registrationDate' => $capture->now,
-			],
+			]
+			)
 		);
 
 		if ($caseDocument === null) {

@@ -102,9 +102,7 @@ final class ConfiguredSchemaWriter {
 		try {
 			$saved = $this->saveObjectAsArray(
 				objectService: $target['objectService'],
-				register: $target['register'],
-				schema: $target['schema'],
-				object: $object
+				write: new ObjectWrite(register: $target['register'], schema: $target['schema'], object: $object)
 			);
 			return ($saved ?? $object);
 		} catch (\Throwable $e) {

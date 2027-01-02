@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\CaseNumberServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\Dossiq\Service\Support\SystemOperation;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -263,10 +264,12 @@ class CaseNumberService implements CaseNumberServiceInterface {
 		$this->systemOperation->run(
 			fn () => $this->saveObjectAsArray(
 				objectService: $scope[0],
-				register: $scope[1],
-				schema: $scope[2],
-				object: $case,
-				uuid: trim((string)($case['id'] ?? ($case['uuid'] ?? ''))),
+				write: new ObjectWrite(
+					register: $scope[1],
+					schema: $scope[2],
+					object: $case,
+					uuid: trim((string)($case['id'] ?? ($case['uuid'] ?? '')))
+				)
 			)
 		);
 	}//end storeNumbered()

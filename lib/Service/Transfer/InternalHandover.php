@@ -58,6 +58,7 @@ use OCA\Dossiq\Service\Routing\RoutingNote;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\DelegatesToDossierRegister;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -688,10 +689,7 @@ class InternalHandover {
 
 		return $this->saveObjectAsArray(
 			objectService: $objectService,
-			register: $register,
-			schema: $this->schema(key: 'case_transfer_schema'),
-			object: $record,
-			uuid: $uuid,
+			write: new ObjectWrite(register: $register, schema: $this->schema(key: 'case_transfer_schema'), object: $record, uuid: $uuid)
 		);
 	}//end storeTransferRow()
 

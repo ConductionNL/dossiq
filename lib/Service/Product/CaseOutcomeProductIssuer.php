@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Service\Product;
 use OCA\Dossiq\Kernel\Contracts\CaseOutcomeProductIssuerInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use Override;
@@ -222,9 +223,7 @@ class CaseOutcomeProductIssuer implements CaseOutcomeProductIssuerInterface {
 			objectService: $outcome->objectService,
 			operation: fn (): ?array => $this->saveObjectAsArray(
 				objectService: $outcome->objectService,
-				register: $outcome->register,
-				schema: $this->schemaOf(declared: $outcome->declared),
-				object: $product
+				write: new ObjectWrite(register: $outcome->register, schema: $this->schemaOf(declared: $outcome->declared), object: $product)
 			)
 		);
 	}//end issue()

@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\CaseType\CaseTypeReferenceResolver;
 use OCA\Dossiq\Service\Support\CastArray;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -160,7 +161,10 @@ class QuickActionService implements QuickActionServiceInterface {
 	private function createdCaseId(array $store, array $record): string {
 		[$objectService, $register, $caseSchema] = $store;
 		try {
-			$created = ($this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $caseSchema, object: $record) ?? []);
+			$created = ($this->saveObjectAsArray(
+				objectService: $objectService,
+				write: new ObjectWrite(register: $register, schema: $caseSchema, object: $record)
+			) ?? []);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: failed to create case via quick-action: ' . $e->getMessage(),
@@ -194,7 +198,10 @@ class QuickActionService implements QuickActionServiceInterface {
 		$record = $this->klachtRecord(summary: $summary, burgerId: $burgerId, deadline: $deadline);
 
 		try {
-			$created = ($this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $caseSchema, object: $record) ?? []);
+			$created = ($this->saveObjectAsArray(
+				objectService: $objectService,
+				write: new ObjectWrite(register: $register, schema: $caseSchema, object: $record)
+			) ?? []);
 		} catch (Throwable $e) {
 			throw $this->klachtNotRegistered(error: $e);
 		}

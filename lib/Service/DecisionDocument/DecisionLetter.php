@@ -42,6 +42,7 @@ use OCA\Dossiq\Kernel\Contracts\DecisionLetterInterface;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver;
 use Override;
@@ -249,13 +250,15 @@ class DecisionLetter implements DecisionLetterInterface {
 
 		$this->saveObjectAsArray(
 			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			object: [
+			write: new ObjectWrite(
+				register: $register,
+				schema: $schema,
+				object: [
 				'decision' => $decisionId,
 				'informatieobject' => $documentId,
 				'registrationDate' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			],
+			]
+			)
 		);
 	}//end link()
 

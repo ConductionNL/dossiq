@@ -53,6 +53,7 @@ use OCA\Dossiq\Kernel\Contracts\EvidenceMetadataServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TranscriptionServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -210,9 +211,7 @@ class FieldEvidenceController extends Controller {
 	private function storeEvidence(EvidenceCaptureRun $run, array $payload): JSONResponse {
 		$stored = $this->saveObjectAsArray(
 			objectService: $run->objectService,
-			register: $run->register,
-			schema: $run->evidenceSchema,
-			object: $payload,
+			write: new ObjectWrite(register: $run->register, schema: $run->evidenceSchema, object: $payload)
 		);
 		if ($stored === null) {
 			return new JSONResponse(['error' => 'The evidence could not be stored.'], Http::STATUS_INTERNAL_SERVER_ERROR);

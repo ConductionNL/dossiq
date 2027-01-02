@@ -52,6 +52,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\TaskAttachmentServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -367,9 +368,7 @@ class TaskAttachmentService implements TaskAttachmentServiceInterface {
 		// Publishing runs on completion, which a portal answer makes without a signed-in user.
 		$this->saveObjectAsArrayUnscoped(
 			objectService: $store['objectService'],
-			register: $store['register'],
-			schema: $store['schema'],
-			object: $object,
+			write: new ObjectWrite(register: $store['register'], schema: $store['schema'], object: $object)
 		);
 	}//end saveDocument()
 

@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Service\People;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\IL10N;
 use Throwable;
 
@@ -149,7 +150,10 @@ class PersonRegistryLookup {
 			return null;
 		}
 
-		return $this->saveObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: 'brpPerson', object: $person);
+		return $this->saveObjectAsArrayUnscoped(
+			objectService: $objectService,
+			write: new ObjectWrite(register: $register, schema: 'brpPerson', object: $person)
+		);
 	}//end takeOver()
 
 	/**

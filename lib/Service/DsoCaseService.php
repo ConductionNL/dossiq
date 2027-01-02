@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Dso\DsoCaseSteps;
 use OCA\Dossiq\Service\Dso\DsoTriageNotice;
 use OCA\Dossiq\Service\Support\AssigneeOrAdminGuard;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -155,9 +156,7 @@ class DsoCaseService implements DsoCaseServiceInterface {
 		// does on the read side.
 		$created = $this->saveObjectAsArray(
 			objectService: $objectService,
-			register: $register,
-			schema: $caseSchema,
-			object: $case
+			write: new ObjectWrite(register: $register, schema: $caseSchema, object: $case)
 		) ?? [];
 		$this->logCreated(permitApplicationId: $permitApplicationId, case: $case);
 		$this->tellTriage(permitApplicationId: $permitApplicationId, permitApplication: $permitApplication, created: $created);

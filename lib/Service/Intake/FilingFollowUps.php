@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReadsConfiguredSource;
 use OCA\Dossiq\Service\Support\ReferenceId;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\IUserManager;
 use OCP\L10N\IFactory;
 use OCP\Notification\IManager;
@@ -167,7 +168,10 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 		}
 
 		$row = ['name' => $party['name'], 'roleType' => $roleType, 'case' => $party['case'], 'participant' => $party['participant']];
-		$this->saveObjectAsArray(objectService: $roles[0], register: $roles[1], schema: $roles[2], object: $row);
+		$this->saveObjectAsArray(
+			objectService: $roles[0],
+			write: new ObjectWrite(register: $roles[1], schema: $roles[2], object: $row)
+		);
 
 		return 'added';
 	}//end addParty()

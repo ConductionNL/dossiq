@@ -56,6 +56,7 @@ use OCA\Dossiq\Service\Routing\RoutingNote;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use Override;
@@ -320,9 +321,7 @@ class IntakeFanOut implements IntakeFanOutInterface {
 		[$objectService, $register, $schema] = $this->caseStore();
 		$stored = $this->saveObjectAsArray(
 			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			object: self::payloadFor(destination: $destination, run: $run)
+			write: new ObjectWrite(register: $register, schema: $schema, object: self::payloadFor(destination: $destination, run: $run))
 		);
 		if ($stored === null) {
 			throw $this->notWritten(title: $destination['title']);
