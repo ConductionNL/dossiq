@@ -147,14 +147,14 @@ class ZgwWriteStore {
 	 *
 	 * @param ResourceWrite              $write   The write on the stored object.
 	 * @param array                      $data    The English data to save
-	 * @param DecidiqBesluitRecords|null $records decidiq's besluiten when this route reads both stores, else null
+	 * @param DecidiqDecisionRecords|null $records decidiq's besluiten when this route reads both stores, else null
 	 *
 	 * @return JSONResponse The updated object
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function storeUpdated(ResourceWrite $write, array $data, ?DecidiqBesluitRecords $records): JSONResponse {
+	public function storeUpdated(ResourceWrite $write, array $data, ?DecidiqDecisionRecords $records): JSONResponse {
 		if ($records !== null && $records->find(uuid: $write->route->uuid) !== null) {
 			// The besluit is held in decidiq (REQ-BRC-023): the correction is stored there.
 			return $this->updatedAnswer(write: $write, object: $records->save(uuid: $write->route->uuid, besluit: $data));

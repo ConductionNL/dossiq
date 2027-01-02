@@ -22,7 +22,7 @@
 			"reason": "Hands the case to the decision app as a delegated decision of a configured type. Dossiq asks nobody itself: the decision app's request puts it on the decision maker's queue, and Decidiq's request-decision step carries that mechanism."
 		},
 		{
-			"mechanism": "flow:DossiqTxBesluitvormingPublishNode",
+			"mechanism": "flow:DossiqTxDecisionMakingPublishNode",
 			"reason": "Publishes a decision that has already been taken. The approval that preceded it is what asked a person, and Decidiq's request-decision step carries that mechanism."
 		},
 		{

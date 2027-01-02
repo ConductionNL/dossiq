@@ -24,7 +24,7 @@ use OCA\Dossiq\Flow\DossiqTxCreateTaskNode;
 use OCA\Dossiq\Flow\DossiqTxCreateSubCaseNode;
 use OCA\Dossiq\Flow\DossiqEnsureCommitteeNode;
 use OCA\Dossiq\Flow\DossiqTxSetStatusNode;
-use OCA\Dossiq\Flow\DossiqTxBesluitvormingPublishNode;
+use OCA\Dossiq\Flow\DossiqTxDecisionMakingPublishNode;
 use OCA\Dossiq\Flow\DossiqTxSendMessageNode;
 use OCA\Dossiq\Flow\DossiqTxSetCaseAnswerNode;
 use OCA\Dossiq\Flow\DossiqTxRaiseDecisionNode;
@@ -63,7 +63,7 @@ class DossiqFlowNodeListenerTest extends TestCase {
         DossiqTxCreateSubCaseNode::class => 'dossiq.createSubCase',
         DossiqTxSetStatusNode::class => 'dossiq.setStatus',
         DossiqEnsureCommitteeNode::class => 'dossiq.ensureCommittee',
-        DossiqTxBesluitvormingPublishNode::class => 'dossiq.besluitvormingPublish',
+        DossiqTxDecisionMakingPublishNode::class => 'dossiq.besluitvormingPublish',
         DossiqTxSuspendTermNode::class => 'dossiq.suspendTerm',
         DossiqTxRaiseDecisionNode::class => 'dossiq.raiseDecision',
         DossiqTxSendMessageNode::class => 'dossiq.sendMessage',
