@@ -116,11 +116,11 @@ class MandaatMatrixScenariosTest extends TestCase {
 		self::assertSame('observer', $role['allocationType']);
 		self::assertSame('hoofd.vth', $role['observerFor']);
 
-		$verdict = $service->isAuthorized('hoofd.stadsbeheer', 'vergunning_verlenen', 'Z/2026/W1', ['bedragCents' => 7500000], $during);
+		$verdict = $service->isAuthorized(['userId' => 'hoofd.stadsbeheer', 'decisionType' => 'vergunning_verlenen', 'caseId' => 'Z/2026/W1', 'caseProperties' => ['bedragCents' => 7500000]], $during);
 		self::assertTrue($verdict['authorized']);
 		self::assertSame('m-hoofd-vth', $verdict['mandaatId']);
 
-		$after = $service->isAuthorized('hoofd.stadsbeheer', 'vergunning_verlenen', 'Z/2026/W1', ['bedragCents' => 7500000], new DateTimeImmutable('2026-07-01'));
+		$after = $service->isAuthorized(['userId' => 'hoofd.stadsbeheer', 'decisionType' => 'vergunning_verlenen', 'caseId' => 'Z/2026/W1', 'caseProperties' => ['bedragCents' => 7500000]], new DateTimeImmutable('2026-07-01'));
 		self::assertFalse($after['authorized']);
 		self::assertSame(MandaatCheckService::REDEN_NIET_BEVOEGD, $after['reason']);
 	}//end testAWaarnemerIsAuthorizedOnlyInsideTheCoveragePeriod()
