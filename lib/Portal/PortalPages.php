@@ -563,27 +563,17 @@ class PortalPages {
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function residentCaseBlocks(array $collections, array $actions): array {
-		$blocks = [];
 		// WHAT WAS DECIDED AND WHY, above where the case stands, as board
 		// CaseCompleted draws it: portaliq's case screen as the outcome only.
 		// It renders nothing until the case has ended; on a running case it
 		// draws the banner of what the case still needs from the resident.
 		// The case screen at the bottom keeps `display: actions`, which shows
 		// no outcome.
-		$blocks[] = ['type' => 'citizenCase', 'collection' => 'mijnZaken', 'display' => 'outcome'];
-		$blocks[] = ['type' => 'steps', 'collection' => 'mijnZaken'];
-		// "Uw taken bij deze zaak" below the steps, as board Zaak draws it
-		// (portal-case-page-status-button): only the requests on THIS case.
-		if ($this->rows->declares(rows: $collections, id: 'vragenAanU') === true) {
-			$blocks[] = [
-				'type' => 'tasks',
-				'collection' => 'vragenAanU',
-				'recordField' => 'case',
-				'dueField' => 'hersteltermijn',
-				'titleFields' => ['summary'],
-				'label' => $this->words->say(name: 'caseTasks'),
-			];
-		}
+		$blocks = [
+			['type' => 'citizenCase', 'collection' => 'mijnZaken', 'display' => 'outcome'],
+			['type' => 'steps', 'collection' => 'mijnZaken'],
+		];
+		$blocks = array_merge($blocks, $this->caseTaskBlocks(collections: $collections));
 
 		// "Gegevens" over the facts without a second history under them, then
 		// "Stukken" with the add button beside it, as the Zaak board orders
@@ -591,12 +581,7 @@ class PortalPages {
 		$blocks[] = ['type' => 'detail', 'collection' => 'mijnZaken', 'label' => $this->words->say(name: 'caseDetails'), 'timeline' => false];
 		$blocks[] = ['type' => 'documents', 'collection' => 'mijnZaken', 'label' => $this->words->say(name: 'caseDocuments'), 'upload' => true];
 		$blocks[] = ['type' => 'timeline', 'collection' => 'mijnZaken'];
-		// A way to write, landing the open case in the reply's recordField.
-		// The bezwaar and the klacht declare `onCase`, so portaliq lists them
-		// in the case screen below with their window.
-		if ($this->rows->declares(rows: $actions, id: 'replyToMessage') === true) {
-			$blocks[] = ['type' => 'cta', 'action' => 'replyToMessage', 'label' => $this->words->say(name: 'caseWrite'), 'withRecord' => true];
-		}
+		$blocks   = array_merge($blocks, $this->caseReplyBlocks(actions: $actions));
 
 		// The case screen as the board's notice: the closed-window sentence,
 		// no second status block and no second documents list.
@@ -604,6 +589,48 @@ class PortalPages {
 
 		return $blocks;
 	}//end residentCaseBlocks()
+
+	/**
+	 * "Uw taken bij deze zaak" below the steps, as board Zaak draws it
+	 * (portal-case-page-status-button): only the requests on THIS case.
+	 *
+	 * @param array<string, mixed> $collections The declared collections.
+	 *
+	 * @return array<int, array<string, mixed>> The tasks block, or none when no requests are declared.
+	 */
+	private function caseTaskBlocks(array $collections): array {
+		if ($this->rows->declares(rows: $collections, id: 'vragenAanU') === false) {
+			return [];
+		}
+
+		return [
+			[
+				'type' => 'tasks',
+				'collection' => 'vragenAanU',
+				'recordField' => 'case',
+				'dueField' => 'hersteltermijn',
+				'titleFields' => ['summary'],
+				'label' => $this->words->say(name: 'caseTasks'),
+			],
+		];
+	}//end caseTaskBlocks()
+
+	/**
+	 * A way to write, landing the open case in the reply's recordField.
+	 * The bezwaar and the klacht declare `onCase`, so portaliq lists them
+	 * in the case screen below with their window.
+	 *
+	 * @param array<string, mixed> $actions The declared actions.
+	 *
+	 * @return array<int, array<string, mixed>> The write button, or none when no reply action is declared.
+	 */
+	private function caseReplyBlocks(array $actions): array {
+		if ($this->rows->declares(rows: $actions, id: 'replyToMessage') === false) {
+			return [];
+		}
+
+		return [['type' => 'cta', 'action' => 'replyToMessage', 'label' => $this->words->say(name: 'caseWrite'), 'withRecord' => true]];
+	}//end caseReplyBlocks()
 
 	/**
 	 * The case page also mounts portaliq's case screen (development #3247).
