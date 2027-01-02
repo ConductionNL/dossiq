@@ -207,8 +207,8 @@ class SentimentAnalysisJobWorkTest extends TestCase {
 		$reason = 'Sentiment ' . $angry['label'] . ' (escalatie: ' . $angry['escalationLevel'] . ')';
 		$this->assertSame(
 			[
-				['case-1', 'cm-angry', 'sentiment_detected', 'systeem', $reason],
-				['2', 'cm-angry', 'sentiment_detected', 'systeem', $reason],
+				['case-1', ['type' => 'sentiment_detected', 'interactionId' => 'cm-angry', 'employee' => 'systeem', 'summary' => $reason]],
+				['2', ['type' => 'sentiment_detected', 'interactionId' => 'cm-angry', 'employee' => 'systeem', 'summary' => $reason]],
 			],
 			$activities
 		);
