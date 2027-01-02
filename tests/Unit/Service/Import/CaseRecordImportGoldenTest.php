@@ -176,16 +176,13 @@ class CaseRecordImportGoldenTest extends TestCase {
 			}
 
 			/**
-			 * @param object                     $objectService The object service.
-			 * @param array<string, mixed>       $caseType      The case type.
-			 * @param array<string, mixed>       $import        The import.
-			 * @param array<string, mixed>       $source        The source.
-			 * @param array<string, string>|null $cache         The run's cache.
+			 * @param array<string, mixed>       $run   The run: object service, case type, import and source.
+			 * @param array<string, string>|null $cache The run's cache.
 			 *
 			 * @return string The case of the same number, or ''.
 			 */
-			public function caseOfSameNumber(object $objectService, array $caseType, array $import, array $source, ?array &$cache): string {
-				$number = (string)($source[(string)($import['numberField'] ?? '')] ?? '');
+			public function caseOfSameNumber(array $run, ?array &$cache): string {
+				$number = (string)($run['source'][(string)($run['import']['numberField'] ?? '')] ?? '');
 				$this->test->calls[] = ['caseOfSameNumber', $number, $cache];
 				if ($number === '') {
 					return '';

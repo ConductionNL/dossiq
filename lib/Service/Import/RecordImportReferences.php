@@ -119,11 +119,9 @@ class RecordImportReferences {
 	/**
 	 * The case a record's number already became, or ''.
 	 *
-	 * @param object                     $objectService The OpenRegister ObjectService.
-	 * @param array<string, mixed>       $caseType      The case type.
-	 * @param array<string, mixed>       $import        The declaration, with `dedupeBy`.
-	 * @param array<string, mixed>       $source        The source record.
-	 * @param array<string, string>|null $cache         Number => case id, read on first need.
+	 * @param array{objectService: object, caseType: array<string, mixed>, import: array<string, mixed>, source: array<string, mixed>} $run
+	 *        The run: the OpenRegister ObjectService, the case type, the declaration (with `dedupeBy`) and the source record.
+	 * @param array<string, string>|null $cache Number => case id, read on first need.
 	 *
 	 * @return string The case id, or '' when the number is new or none is declared.
 	 *
@@ -131,13 +129,13 @@ class RecordImportReferences {
 	 *
 	 * @spec openspec/specs/case-record-import/spec.md
 	 */
-	public function caseOfSameNumber(object $objectService, array $caseType, array $import, array $source, ?array &$cache): string {
-		$number = $this->numberOf(import: $import, source: $source);
+	public function caseOfSameNumber(array $run, ?array &$cache): string {
+		$number = $this->numberOf(import: $run['import'], source: $run['source']);
 		if ($number === '') {
 			return '';
 		}
 
-		$cache = ($cache ?? $this->casesByFormerReference(objectService: $objectService, caseType: $caseType, import: $import));
+		$cache = ($cache ?? $this->casesByFormerReference(objectService: $run['objectService'], caseType: $run['caseType'], import: $run['import']));
 		return (string)($cache[$number] ?? '');
 	}//end caseOfSameNumber()
 
