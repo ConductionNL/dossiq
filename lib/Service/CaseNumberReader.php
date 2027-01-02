@@ -87,7 +87,7 @@ class CaseNumberReader {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-every-requester-letter-names-the-case-by-its-number
 	 */
 	public function numberOf(string $caseId): string {
-		$row = $this->caseRow(caseId: $caseId);
+		$row = $this->caseRow(caseId: trim($caseId));
 		if ($row === null) {
 			return '';
 		}
@@ -96,24 +96,24 @@ class CaseNumberReader {
 	}//end numberOf()
 
 	/**
-	 * The case row as the system reads it, or null when it is not configured, not found or unreadable.
+	 * The stored case, or null when the register is not configured, the id is empty or the read failed.
 	 *
-	 * @param string $caseId The case UUID.
+	 * @param string $caseId The trimmed case id.
 	 *
-	 * @return array<string, mixed>|null
+	 * @return array<string, mixed>|null The case, or null.
 	 */
 	private function caseRow(string $caseId): ?array {
 		$objectService = $this->settings->getObjectService();
 		$register = $this->settings->getConfigValue('register');
 		$schema = $this->settings->getConfigValue('case_schema');
-		if ($objectService === null || $register === '' || $schema === '' || trim($caseId) === '') {
+		if ($objectService === null || $register === '' || $schema === '' || $caseId === '') {
 			return null;
 		}
 
 		try {
 			$row = $this->runAsSystemIfAvailable(
 				objectService: $objectService,
-				operation: fn (): ?array => $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: trim($caseId))
+				operation: fn (): ?array => $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: the case number for a letter could not be read', ['case' => $caseId, 'error' => $e->getMessage()]);

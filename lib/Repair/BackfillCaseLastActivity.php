@@ -221,14 +221,7 @@ class BackfillCaseLastActivity implements IRepairStep {
 			return '';
 		}
 
-		$newest = null;
-		foreach (self::ACTIVITY_FIELDS as $field) {
-			$moment = $this->dates->tryParse(value: ($case[$field] ?? null));
-			if ($moment !== null && $moment <= $now && ($newest === null || $moment > $newest)) {
-				$newest = $moment;
-			}
-		}
-
+		$newest = $this->newestActivity(case: $case, now: $now);
 		$newest ??= $this->dates->tryParse(value: (($case['@self'] ?? [])['created'] ?? null));
 		if ($newest === null) {
 			return '';
@@ -236,6 +229,30 @@ class BackfillCaseLastActivity implements IRepairStep {
 
 		return $this->dates->formatMoment(moment: $newest);
 	}//end dateFor()
+
+	/**
+	 * The newest activity moment the case carries that is not in the future, or null.
+	 *
+	 * @param array<string, mixed> $case The stored case.
+	 * @param DateTimeInterface    $now  The current moment.
+	 *
+	 * @return DateTimeInterface|null The moment, or null.
+	 */
+	private function newestActivity(array $case, DateTimeInterface $now): ?DateTimeInterface {
+		$newest = null;
+		foreach (self::ACTIVITY_FIELDS as $field) {
+			$moment = $this->dates->tryParse(value: ($case[$field] ?? null));
+			if ($moment === null || $moment > $now) {
+				continue;
+			}
+
+			if ($newest === null || $moment > $newest) {
+				$newest = $moment;
+			}
+		}
+
+		return $newest;
+	}//end newestActivity()
 
 	/**
 	 * Read every case first, then date the ones without a date.

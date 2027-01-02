@@ -484,13 +484,24 @@ class ZgwBrcRulesService extends ZgwRulesBase {
 
 		$btOmschrijving = $this->textOf(value: ($btData['title'] ?? ($btData['name'] ?? '')));
 		foreach ($this->decodeList(value: $ztData['decisionTypes'] ?? []) as $dt) {
-			$dtStr = (string)$dt;
-			// Match by omschrijving or UUID.
-			if ($this->extractUuid(url: $dtStr) === $btUuid || ($btOmschrijving !== '' && $dtStr === $btOmschrijving)) {
+			if ($this->namesDecisionType(entry: (string)$dt, uuid: $btUuid, description: $btOmschrijving) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end caseTypeListsDecisionType()
+
+	/**
+	 * Whether one listed decision type entry names the decision type, by UUID or by omschrijving.
+	 *
+	 * @param string      $entry       The listed entry.
+	 * @param string|null $uuid        The decision type's UUID.
+	 * @param string      $description The decision type's omschrijving.
+	 *
+	 * @return bool True when the entry names it.
+	 */
+	private function namesDecisionType(string $entry, ?string $uuid, string $description): bool {
+		return $this->extractUuid(url: $entry) === $uuid || ($description !== '' && $entry === $description);
+	}//end namesDecisionType()
 }//end class

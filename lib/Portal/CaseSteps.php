@@ -265,11 +265,11 @@ class CaseSteps {
 	}//end enteredAt()
 
 	/**
-	 * The case's status history as a list, decoded when it is stored as JSON, or empty when it is neither.
+	 * The case's status history as a list, decoded when it is stored as JSON, or an empty list.
 	 *
-	 * @param array<string, mixed> $case The case row.
+	 * @param array<string, mixed> $case The stored case.
 	 *
-	 * @return array<int|string, mixed>
+	 * @return array<int|string, mixed> The history entries.
 	 */
 	private function historyOf(array $case): array {
 		$history = ($case['statusHistory'] ?? '');

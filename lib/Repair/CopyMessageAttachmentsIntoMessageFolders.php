@@ -276,21 +276,7 @@ class CopyMessageAttachmentsIntoMessageFolders implements IRepairStep {
 	 * @return File|null The file, null when nothing answers.
 	 */
 	private function fileOf(string $attachmentId): ?File {
-		$fileId = 0;
-		if (ctype_digit($attachmentId) === true) {
-			$fileId = (int)$attachmentId;
-		}
-
-		if ($fileId === 0) {
-			try {
-				$record = $this->store->findRecord(recordId: $attachmentId);
-			} catch (Throwable) {
-				$record = null;
-			}
-
-			$fileId = (int)(($record ?? [])['fileId'] ?? 0);
-		}
-
+		$fileId = $this->fileIdOf(attachmentId: $attachmentId);
 		if ($fileId <= 0) {
 			return null;
 		}
@@ -303,4 +289,25 @@ class CopyMessageAttachmentsIntoMessageFolders implements IRepairStep {
 
 		return null;
 	}//end fileOf()
+
+	/**
+	 * The file id an attachment id names: the id itself when it is all digits, else the one its record holds.
+	 *
+	 * @param string $attachmentId The attachment id.
+	 *
+	 * @return int The file id, 0 when there is none.
+	 */
+	private function fileIdOf(string $attachmentId): int {
+		if (ctype_digit($attachmentId) === true && (int)$attachmentId !== 0) {
+			return (int)$attachmentId;
+		}
+
+		try {
+			$record = $this->store->findRecord(recordId: $attachmentId);
+		} catch (Throwable) {
+			$record = null;
+		}
+
+		return (int)(($record ?? [])['fileId'] ?? 0);
+	}//end fileIdOf()
 }//end class
