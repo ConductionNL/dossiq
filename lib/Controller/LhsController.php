@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\LhsLookupServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\LhsRecommendationServiceInterface;
+use OCA\Dossiq\Controller\Support\AnswersErrorBodies;
 use OCA\Dossiq\Service\Support\OwningCaseResolver;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -54,6 +55,8 @@ use Throwable;
  * @psalm-suppress UnusedClass
  */
 class LhsController extends Controller {
+	use AnswersErrorBodies;
+
 	/**
 	 * Constructor.
 	 *
@@ -214,31 +217,7 @@ class LhsController extends Controller {
 		return $this->serverError(error: 'LHS-aanbeveling mislukt');
 	}//end recommendFailed()
 
-	/**
-	 * A 400 with its error.
-	 *
-	 * @param string $error The error.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-enforcement-lhs/tasks.md#T03
-	 */
-	private function badRequest(string $error): JSONResponse {
-		return new JSONResponse(['error' => $error], Http::STATUS_BAD_REQUEST);
-	}//end badRequest()
 
-	/**
-	 * A 500 with its error.
-	 *
-	 * @param string $error The error.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-enforcement-lhs/tasks.md#T03
-	 */
-	private function serverError(string $error): JSONResponse {
-		return new JSONResponse(['error' => $error], Http::STATUS_INTERNAL_SERVER_ERROR);
-	}//end serverError()
 
 	/**
 	 * The 401 every LHS endpoint answers a caller without a session.

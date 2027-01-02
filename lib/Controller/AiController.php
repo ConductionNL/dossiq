@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\AnswersErrorBodies;
 use OCA\Dossiq\Controller\Support\SuggestionActionReport;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\AiAuditServiceInterface;
@@ -55,6 +56,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
 class AiController extends Controller {
+	use AnswersErrorBodies;
+
 	/**
 	 * Constructor for AiController.
 	 *
@@ -388,16 +391,6 @@ class AiController extends Controller {
 		);
 	}//end auditFailed()
 
-	/**
-	 * A 400 carrying the error.
-	 *
-	 * @param string $error What the request lacks or got wrong.
-	 *
-	 * @return JSONResponse
-	 */
-	private function badRequest(string $error): JSONResponse {
-		return new JSONResponse(['error' => $error], Http::STATUS_BAD_REQUEST);
-	}//end badRequest()
 
 	/**
 	 * Answer a suggestion for the requested case, for a signed-in caller.
