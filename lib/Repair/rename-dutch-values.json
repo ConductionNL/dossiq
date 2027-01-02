@@ -1,0 +1,349 @@
+{
+	"valueMap": {
+		"status": {
+			"gepland": "planned",
+			"aangevraagd": "requested",
+			"ontvangen": "received",
+			"verlopen": "expired",
+			"concept": "draft",
+			"in_uitvoering": "in_execution",
+			"ingediend": "submitted",
+			"gearchiveerd": "archived",
+			"in_beoordeling": "in_assessment",
+			"beoordeeld": "assessed",
+			"beschikking_opgesteld": "decision_prepared",
+			"verleend": "granted",
+			"afgewezen": "rejected",
+			"vastgesteld": "determined",
+			"in-behandeling": "in-handling",
+			"afgehandeld": "handled",
+			"betaald": "paid",
+			"on-hold-bezwaar": "on-hold-objection",
+			"vervallen": "lapsed",
+			"definitief": "final",
+			"ter_vaststelling": "for_determination",
+			"Ontvangen": "Received",
+			"Ontvankelijkheidstoets": "AdmissibilityCheck",
+			"In behandeling": "In handling",
+			"Hoorzitting gepland": "Hearing planned",
+			"Hoorzitting afgerond": "Hearing completed",
+			"Advies uitgebracht": "Advice uitgebracht",
+			"Beslissing op bezwaar": "Decision on objection",
+			"Afgehandeld": "Handled",
+			"Niet-ontvankelijk": "Inadmissible",
+			"Ingetrokken": "Withdrawn",
+			"uitgevoerd": "executed",
+			"geannuleerd": "cancelled",
+			"in_behandeling": "in_handling",
+			"advies_uitgebracht": "advice_uitgebracht",
+			"afgesloten": "closed",
+			"niet-ontvankelijk": "inadmissible",
+			"ontvangst_bevestigd": "receipt_confirmed",
+			"hoorgesprek_gepland": "hoorgesprek_planned",
+			"hoorgesprek_afgerond": "hoorgesprek_completed",
+			"niet_storen": "non_storen",
+			"melding": "report",
+			"onderzoek-loopt": "investigation-loopt",
+			"beschikking-voorbereiding": "decision-voorbereiding",
+			"beschikking-verleend": "decision-granted",
+			"uitvoering": "execution",
+			"evaluatie": "evaluation",
+			"ondersteuning-gestart": "support-gestart",
+			"ondersteuning-loopt": "support-loopt",
+			"verlenging-aangevraagd": "extension-requested",
+			"aanvraag-ontvangen": "request-received",
+			"toetsing-afgerond": "toetsing-completed",
+			"beschikking-gereed": "decision-gereed",
+			"bijstand-actief": "social-assistance-active",
+			"re-integratie-loopt": "re-integration-loopt",
+			"tussenrapportage_ontvangen": "interim_report_received",
+			"tussenrapportage_beoordeeld": "interim_report_assessed",
+			"vaststelling_aangevraagd": "determination_requested",
+			"terugvordering_gestart": "recovery_gestart",
+			"afgerond": "completed",
+			"verwacht": "expected",
+			"goedgekeurd": "approved",
+			"afgekeurd": "rejected",
+			"gedeeltelijk_goedgekeurd": "gedeeltelijk_approved",
+			"gedeeltelijk_betaald": "gedeeltelijk_paid",
+			"invordering_afgerond": "recovery_completed",
+			"gepauzeerd": "paused",
+			"voltooid": "completed",
+			"overschreden": "exceeded",
+			"gestopt-wegens-beschikking": "gestopt-wegens-decision",
+			"bezwaar-bevroren": "objection-bevroren",
+			"geaccepteerd": "accepted",
+			"geweigerd": "refused"
+		},
+		"type": {
+			"motie": "motion",
+			"amendement": "amendment",
+			"rapport": "report",
+			"notulen": "minutes",
+			"hoorzitting": "hearing",
+			"dt_advies": "dt_advice",
+			"advies": "advice",
+			"waarschuwing": "warning",
+			"last_onder_dwangsom": "last_under_penaltypayment",
+			"proces_verbaal": "process_verbaal",
+			"tekst": "text",
+			"foto": "photo",
+			"documentVerzoek": "documentRequest",
+			"geen": "none",
+			"pauze": "pause",
+			"overschreden": "exceeded",
+			"ingebrekestelling-ontvangen": "ingebrekestelling-received",
+			"dwangsom-gestart": "penaltypayment-gestart",
+			"pauze-verlopen": "pause-expired",
+			"bezwaar-ingediend": "objection-submitted",
+			"bezwaar-opgelost": "objection-resolved",
+			"ja_nee_nvt": "yes_no_na"
+		},
+		"stem": {
+			"voor": "for",
+			"tegen": "against",
+			"onthouding": "abstention"
+		},
+		"role": {
+			"raadslid": "councilMember",
+			"wethouder": "alderman",
+			"burgemeester": "mayor",
+			"griffier": "clerk"
+		},
+		"objectType": {
+			"zaak": "case"
+		},
+		"cascadeAction": {
+			"reopen_bezwaar": "reopen_objection"
+		},
+		"priority": {
+			"hoog": "high",
+			"normaal": "normal",
+			"laag": "low"
+		},
+		"result": {
+			"niet_conform": "non_conform",
+			"deels_conform": "partly_conform",
+			"geweigerd-geen-toegang": "geweigerd-none-toegang"
+		},
+		"overallResult": {
+			"niet_conform": "non_conform",
+			"deels_conform": "partly_conform"
+		},
+		"currentStatus": {
+			"ontwerp": "draft",
+			"akkoord-mandaat": "approved-mandate",
+			"ondertekend": "signed",
+			"verzonden": "sent",
+			"ontvangen-bevestiging": "received-confirmation",
+			"gearchiveerd": "archived"
+		},
+		"trigger": {
+			"handmatig": "manual",
+			"automatisch": "automatic"
+		},
+		"stateAidCategory": {
+			"geen": "none"
+		},
+		"linkedIn": {
+			"aanvraag": "request",
+			"tussenrapportage": "interimReport",
+			"vaststelling": "determination"
+		},
+		"dsoStatus": {
+			"ingediend": "submitted",
+			"in_behandeling": "in_handling",
+			"verleend": "granted",
+			"geweigerd": "refused"
+		},
+		"intakeChannel": {
+			"overig": "other"
+		},
+		"archiveStatus": {
+			"gearchiveerd": "archived",
+			"gearchiveerd_procestermijn_onbekend": "archived_retention_period_unknown",
+			"actief": "active"
+		},
+		"paymentIndication": {
+			"nog_niet": "not_yet"
+		},
+		"proposalType": {
+			"dt_advies": "dt_advice"
+		},
+		"receivedChannel": {
+			"formulier": "form"
+		},
+		"adviceType": {
+			"deels_gegrond": "partly_upheld",
+			"niet_ontvankelijk": "inadmissible",
+			"gegrond": "upheld",
+			"ongegrond": "dismissed",
+			"ontvankelijk": "admissible"
+		},
+		"dispositionType": {
+			"deels_gegrond": "partly_upheld",
+			"niet_ontvankelijk": "inadmissible",
+			"gegrond": "upheld",
+			"ongegrond": "dismissed",
+			"ontvankelijk": "admissible",
+			"gegrond_handhaven": "upheld_maintain",
+			"gegrond_herroepen": "upheld_revoke",
+			"gegrond_wijzigen": "upheld_amend"
+		},
+		"filingMethod": {
+			"beide": "both"
+		},
+		"judgmentOutcome": {
+			"in_stand_gelaten": "upheld",
+			"niet_ontvankelijk": "inadmissible",
+			"gegrond_rechtsgevolgen_in_stand": "upheld_legal_effects_maintained",
+			"gegrond": "upheld",
+			"ongegrond": "dismissed",
+			"ontvankelijk": "admissible"
+		},
+		"advies": {
+			"positief_met_voorwaarden": "positief_with_terms",
+			"negatief": "negative",
+			"niet_van_toepassing": "non_from_application",
+			"positief": "positive"
+		},
+		"intervention": {
+			"waarschuwing": "warning",
+			"last_onder_dwangsom": "last_under_penaltypayment"
+		},
+		"actorType": {
+			"medewerker": "employee"
+		},
+		"recommendedIntervention": {
+			"waarschuwing": "warning",
+			"last_onder_dwangsom": "last_under_penaltypayment"
+		},
+		"finalIntervention": {
+			"waarschuwing": "warning",
+			"last_onder_dwangsom": "last_under_penaltypayment"
+		},
+		"responseType": {
+			"tekst": "text",
+			"foto": "photo",
+			"ja_nee_nvt": "yes_no_na"
+		},
+		"photoRequired": {
+			"bij_nee": "if_no"
+		},
+		"followUpType": {
+			"documentVerzoek": "documentRequest",
+			"geen": "none"
+		},
+		"domain": {
+			"algemeen": "general",
+			"sociaal_domein": "social_domain"
+		},
+		"conclusion": {
+			"niet_ontvankelijk": "inadmissible",
+			"gegrond": "upheld",
+			"ongegrond": "dismissed",
+			"ontvankelijk": "admissible",
+			"gedeeltelijk_gegrond": "partly_upheld"
+		},
+		"opinion": {
+			"deels_gegrond": "partly_upheld",
+			"niet_ontvankelijk": "inadmissible",
+			"gegrond": "upheld",
+			"ongegrond": "dismissed",
+			"ontvankelijk": "admissible"
+		},
+		"approvalStatus": {
+			"wacht_op_goedkeuring": "awaiting_approval",
+			"goedgekeurd": "approved",
+			"afgekeurd": "rejected"
+		},
+		"decisionType": {
+			"afwijzing": "rejection",
+			"wijziging": "amendment",
+			"intrekking": "withdrawal"
+		},
+		"identificationMethod": {
+			"niet_geidentificeerd": "non_geidentificeerd"
+		},
+		"nature": {
+			"klacht": "complaint",
+			"melding": "report",
+			"nieuwe_aanvraag": "new_request"
+		},
+		"actionType": {
+			"nieuwe_zaak": "new_case",
+			"klacht_registreren": "complaint_registreren"
+		},
+		"sentimentLabel": {
+			"neutraal": "neutral",
+			"negatief": "negative",
+			"positief": "positive"
+		},
+		"escalationLevel": {
+			"geen": "none"
+		},
+		"gedeeldeGegevens": {
+			"alleen-anonimiseerde-samenvatting": "alleen-anonimiseerde-summary"
+		},
+		"requestKind": {
+			"algemene-bijstand": "general-social-assistance",
+			"inburgering-gerelateerde-bijstand": "inburgering-related-social-assistance",
+			"bijstand-werkloze-uitkeringontvangers": "social-assistance-werkloze-uitkeringontvangers"
+		},
+		"distanceToLabourMarket": {
+			"gemiddeld": "average"
+		},
+		"interimReportFrequency": {
+			"geen": "none",
+			"jaarlijks": "annually",
+			"op_mijlpaal": "on_milestone"
+		},
+		"substantiveAssessmentOpinion": {
+			"nader_onderzoek": "nader_investigation"
+		},
+		"financialAssessmentOpinion": {
+			"onacceptabel_cofinanciering": "onacceptabel_co_financing"
+		},
+		"evidenceType": {
+			"urenstaat": "timesheet",
+			"factuur": "invoice",
+			"accountantsverklaring": "auditorsStatement"
+		},
+		"senderType": {
+			"gemachtigde": "authorisedRepresentative"
+		},
+		"kind": {
+			"subsidie-aanvraag": "subsidy-request"
+		},
+		"submitterType": {
+			"gemachtigde": "authorisedRepresentative"
+		},
+		"notificationChannel": {
+			"portaal": "portal"
+		},
+		"validityStatus": {
+			"onbekend": "unknown",
+			"geldig": "valid"
+		},
+		"competenceType": {
+			"mandaat": "mandate"
+		},
+		"allocationType": {
+			"waarnemer": "observer"
+		},
+		"escalationReason": {
+			"niet_bevoegd": "non_competent",
+			"plafond_overschreden": "ceiling_exceeded",
+			"subdelegatie_niet_toegestaan": "subdelegatie_non_permitted"
+		},
+		"natureRelationshipDisplay": {
+			"Hoort bij, omgekeerd": "Hoort at omgekeerd"
+		},
+		"items": {
+			"financieel": "financial"
+		}
+	},
+	"notes": {
+		"actorType": "🔴 `overheid` => `government` IS DELIBERATELY ABSENT (dossiq#1596).\n\nactorType is not free vocabulary: it is one AXIS of the Landelijke Handhavingsstrategie matrix, and the matrix's 48 cells are keyed `severity:behaviour:actorType`. Translating one member of that axis and not the cells split the vocabulary in half. The recommendation schema then offered `government` while every cell said `overheid`, so `LhsRecommendationService::recommend()` threw \"Geen LHS-cel gevonden\" for a quarter of the matrix — twelve of the forty-eight cells were unreachable, and nothing reported it because the throw looks like bad input rather than a broken vocabulary.\n\nThe other three axis values (burger, bedrijf, recidivist) were never translated, which is the tell: this was a single-word rename applied to a member of a set, not a translation of the set.\n\nRestoring it here would re-break the axis on the next upgrade. `RealignLhsActorTypeVocabulary` repairs instances that already ran it."
+	}
+}

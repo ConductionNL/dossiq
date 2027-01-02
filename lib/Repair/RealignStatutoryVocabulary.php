@@ -6,7 +6,7 @@
  * Moves the values `RenameDutchValues` anglicised out of the ZGW and StUF
  * vocabularies back to the spelling their schema declares (dossiq#1841).
  *
- * WHAT WENT WRONG. `RenameDutchValueDecisions::VALUE_MAP` is keyed by property
+ * WHAT WENT WRONG. `RenameDutchValueDecisions::valueMap()` is keyed by property
  * and applied by COLUMN, against no schema at all, to every OpenRegister shard
  * table on the instance. Seventeen of its entries reached four properties whose
  * vocabulary is a standard's and is therefore Dutch by statute:

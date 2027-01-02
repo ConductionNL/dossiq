@@ -257,7 +257,7 @@ final class ShippedEnumValueConformanceTest extends TestCase {
 	public function testEveryMigratedValueSatisfiesItsDeclaredEnum(): void {
 		$considered = 0;
 		$findings = $this->migrationViolations(
-			valueMap: RenameDutchValueDecisions::VALUE_MAP,
+			valueMap: RenameDutchValueDecisions::valueMap(),
 			considered: $considered
 		);
 

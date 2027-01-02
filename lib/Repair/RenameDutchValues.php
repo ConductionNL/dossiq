@@ -103,7 +103,7 @@ class RenameDutchValues implements IRepairStep {
 			return 0;
 		}
 
-		$planned = $this->decisions->plannedRewrites(valueMap: RenameDutchValueDecisions::VALUE_MAP, columns: $columns);
+		$planned = $this->decisions->plannedRewrites(valueMap: RenameDutchValueDecisions::valueMap(), columns: $columns);
 
 		$updated = 0;
 		foreach ($planned as $rewrite) {
