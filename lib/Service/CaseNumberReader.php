@@ -120,6 +120,10 @@ class CaseNumberReader {
 			return null;
 		}
 
-		return is_array($row) === true ? $row : null;
+		if (is_array($row) === false) {
+			return null;
+		}
+
+		return $row;
 	}//end caseRow()
 }//end class
