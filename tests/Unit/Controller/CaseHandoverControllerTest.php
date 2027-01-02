@@ -183,7 +183,7 @@ class CaseHandoverControllerTest extends TestCase {
 	public function testTheDoorzendingDeclarationReachesTheService(): void {
 		$this->transfers->expects(self::once())
 			->method('handToTeam')
-			->with('case-1', 'toezicht', 'Awb 2:3', 'jan', true)
+			->with(['caseId' => 'case-1', 'targetTeam' => 'toezicht', 'reason' => 'Awb 2:3', 'initiatedBy' => 'jan', 'doorzending' => true])
 			->willReturn(['status' => 'pending']);
 		$this->body = ['team' => 'toezicht', 'reason' => 'Awb 2:3', 'doorzending' => true];
 
