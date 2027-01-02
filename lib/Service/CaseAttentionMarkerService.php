@@ -69,6 +69,7 @@ namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseAttentionMarkerServiceInterface;
+use OCA\Dossiq\Service\Support\CaseAttentionMarkerDeclarations;
 use OCA\Dossiq\Service\Support\ReferenceId;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -80,27 +81,6 @@ use Override;
  * @spec openspec/specs/case-management/spec.md
  */
 class CaseAttentionMarkerService implements CaseAttentionMarkerServiceInterface {
-
-	/**
-	 * The panels of the case page a marker may point at.
-	 *
-	 * The ids the `case-panels` strip in `src/manifest.json` already uses. A
-	 * marker pointing at a panel that is not on the page sends a handler
-	 * looking for a tab that does not exist, so the list is closed.
-	 *
-	 * @var array<int, string>
-	 */
-	public const PANELS = [
-		'case-data-panel',
-		'case-files',
-		'case-notes-panel',
-		'case-people-panel',
-		'case-communication-panel',
-		'case-email-panel',
-		'case-work-panel',
-		'case-decisions-panel',
-		'case-related-panel',
-	];
 
 	/**
 	 * The conditions this app can actually evaluate.
@@ -132,31 +112,6 @@ class CaseAttentionMarkerService implements CaseAttentionMarkerServiceInterface 
 	 * thing while claiming not to.
 	 */
 	public const CLEAR_CONDITION = 'condition-no-longer-true';
-
-	/**
-	 * The markers every case type carries unless it declares its own.
-	 *
-	 * Three conditions the fleet already produces, each pointing at the panel
-	 * where the work behind it is done.
-	 *
-	 * @var array<int, array<string, string>>
-	 */
-	public const SHIPPED_MARKERS = [
-		[
-			'id' => 'advice-request-overdue',
-			'label' => 'An advice request is past its date',
-			'tab' => 'case-work-panel',
-			'raiseWhen' => 'advice-request-overdue',
-			'clearWhen' => self::CLEAR_CONDITION,
-		],
-		[
-			'id' => 'term-exceeded',
-			'label' => 'The date this case had to be decided by has passed',
-			'tab' => 'case-data-panel',
-			'raiseWhen' => 'term-exceeded',
-			'clearWhen' => self::CLEAR_CONDITION,
-		],
-	];
 
 	/**
 	 * Constructor.
@@ -275,7 +230,7 @@ class CaseAttentionMarkerService implements CaseAttentionMarkerServiceInterface 
 			$problems[] = sprintf('The %s is declared twice.', $named);
 		}
 
-		if (in_array(trim((string)($declaration['tab'] ?? '')), self::PANELS, true) === false) {
+		if (in_array(trim((string)($declaration['tab'] ?? '')), CaseAttentionMarkerDeclarations::panels(), true) === false) {
 			$problems[] = sprintf('The %s points at no panel of the case page.', $named);
 		}
 
@@ -337,7 +292,7 @@ class CaseAttentionMarkerService implements CaseAttentionMarkerServiceInterface 
 		}
 
 		if ($declared === []) {
-			$declared = self::SHIPPED_MARKERS;
+			$declared = CaseAttentionMarkerDeclarations::shippedMarkers();
 		}
 
 		return $declared;
