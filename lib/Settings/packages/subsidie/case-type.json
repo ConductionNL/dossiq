@@ -64,6 +64,10 @@
     "isDraft": false,
     "confidentiality": "zaakvertrouwelijk",
     "initialStatus": "b3c1a000-0000-4000-a000-00005ab50001",
+    "decisionNumberFormat": {
+      "prefix": "SUB",
+      "width": 6
+    },
     "applicationStatusMoves": {
       "received": ["in_assessment", "withdrawn"],
       "in_assessment": ["assessed", "rejected", "withdrawn"],
