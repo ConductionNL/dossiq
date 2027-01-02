@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Package;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Package\PackageDeclarations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -30,6 +31,9 @@ use RuntimeException;
  * A package answers for the tables and formats its case type declares.
  */
 #[CoversClass(PackageDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Numbering\DeclaredNumberFormat::class)]
+#[UsesClass(\OCA\Dossiq\Service\Package\DeclaredCaseTypeValue::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\DeclaredTransitionTable::class)]
 final class PackageDeclarationsTest extends TestCase {
 
 	/**

@@ -62,6 +62,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\StoredDecisionStatus::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Numbering\DeclaredNumberFormat::class)]
+#[UsesClass(\OCA\Dossiq\Service\Package\DeclaredCaseTypeValue::class)]
+#[UsesClass(\OCA\Dossiq\Service\Package\PackageDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\DeclaredTransitionTable::class)]
 class DecisionSignAndDraftTest extends TestCase {
 
 	/**

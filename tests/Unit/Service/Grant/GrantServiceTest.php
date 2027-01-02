@@ -31,6 +31,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Grant\GrantService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -39,6 +40,10 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-04
  */
 #[CoversClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Numbering\DeclaredNumberFormat::class)]
+#[UsesClass(\OCA\Dossiq\Service\Package\DeclaredCaseTypeValue::class)]
+#[UsesClass(\OCA\Dossiq\Service\Package\PackageDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\DeclaredTransitionTable::class)]
 class GrantServiceTest extends TestCase {
 
 	/**
