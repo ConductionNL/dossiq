@@ -135,10 +135,8 @@ class CaseTermsServicePlannedDefinitionTest extends TestCase {
 		$this->declarations->method('forCaseType')->willReturn($this->declared([]));
 
 		$this->service->bindForCase(
-			caseId: 'c1',
-			caseTypeId: 'ct1',
+			case: ['caseId' => 'c1', 'caseTypeId' => 'ct1', 'plannedDefinition' => self::plannedDefinition()],
 			start: new DateTimeImmutable('2026-09-01'),
-			plannedDefinition: self::plannedDefinition(),
 		);
 
 		self::assertCount(1, $this->written, 'One clock: the planned end, and no statutory term.');
@@ -157,10 +155,8 @@ class CaseTermsServicePlannedDefinitionTest extends TestCase {
 		$this->declarations->method('forCaseType')->willReturn($this->declared(['plannedLeadTimeDays' => 10]));
 
 		$this->service->bindForCase(
-			caseId: 'c1',
-			caseTypeId: 'ct1',
+			case: ['caseId' => 'c1', 'caseTypeId' => 'ct1', 'plannedDefinition' => self::plannedDefinition()],
 			start: new DateTimeImmutable('2026-09-01'),
-			plannedDefinition: self::plannedDefinition(),
 		);
 
 		self::assertCount(1, $this->written);
@@ -177,7 +173,7 @@ class CaseTermsServicePlannedDefinitionTest extends TestCase {
 	public function testNoNormBindsNoPlannedClock(): void {
 		$this->declarations->method('forCaseType')->willReturn($this->declared([]));
 
-		$this->service->bindForCase(caseId: 'c1', caseTypeId: 'ct1', start: new DateTimeImmutable('2026-09-01'));
+		$this->service->bindForCase(case: ['caseId' => 'c1', 'caseTypeId' => 'ct1'], start: new DateTimeImmutable('2026-09-01'));
 
 		self::assertSame([], $this->written);
 	}//end testNoNormBindsNoPlannedClock()

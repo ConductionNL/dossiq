@@ -191,7 +191,7 @@ class DeadlineCaseCreatedListenerRefusalsTest extends TestCase {
 			->willReturn(['id' => 't1']);
 		$this->caseTerms->expects($this->once())
 			->method('bindForCase')
-			->with('case-1', 'ct-uuid', null, '2026-12-01', null)
+			->with(['caseId' => 'case-1', 'caseTypeId' => 'ct-uuid', 'plannedStart' => '2026-12-01', 'plannedDefinition' => null], null)
 			->willThrowException(new RuntimeException('no planned definition'));
 		$this->logger->expects($this->never())->method('error');
 		$this->logger->expects($this->once())
