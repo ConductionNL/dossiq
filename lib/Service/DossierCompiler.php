@@ -220,33 +220,30 @@ class DossierCompiler {
 	 * @return array<int, string> Ordered, de-duplicated case UUIDs.
 	 */
 	private function resolveDossierCaseUuids(array $case, string $caseId): array {
-		$related = [];
-		$rawRelated = ($case['relatedCases'] ?? []);
-		if (is_array($rawRelated) === true) {
-			foreach ($rawRelated as $entry) {
-				$uuid = $this->extractUuid(value: $entry);
-				if ($uuid !== '' && $uuid !== $caseId) {
-					$related[] = $uuid;
-				}
-			}
-		}
-
-		$ordered = array_merge($related, [$caseId]);
+		$ordered = array_merge($this->relatedUuids(case: $case, caseId: $caseId), [$caseId]);
 
 		// De-duplicate while preserving first-seen order.
-		$seen = [];
-		$result = [];
-		foreach ($ordered as $uuid) {
-			if (isset($seen[$uuid]) === true) {
-				continue;
-			}
+		return array_values(array_unique($ordered));
+	}//end resolveDossierCaseUuids()
 
-			$seen[$uuid] = true;
-			$result[] = $uuid;
+	/**
+	 * The UUIDs of the cases a case relates to, without the case itself.
+	 *
+	 * @param array<string, mixed> $case The resolved case record.
+	 * @param string $caseId The requested case UUID.
+	 *
+	 * @return array<int, string>
+	 */
+	private function relatedUuids(array $case, string $caseId): array {
+		$rawRelated = ($case['relatedCases'] ?? []);
+		if (is_array($rawRelated) === false) {
+			return [];
 		}
 
-		return $result;
-	}//end resolveDossierCaseUuids()
+		$uuids = array_map(fn ($entry): string => $this->extractUuid(value: $entry), $rawRelated);
+
+		return array_values(array_filter($uuids, static fn (string $uuid): bool => $uuid !== '' && $uuid !== $caseId));
+	}//end relatedUuids()
 
 	/**
 	 * Extract a UUID from a relatedCases entry (string or object/array).
