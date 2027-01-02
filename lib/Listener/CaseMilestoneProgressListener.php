@@ -134,10 +134,12 @@ class CaseMilestoneProgressListener implements IEventListener {
 		$line  = (new MilestoneProgressLine())->lineFor(progress: $this->milestones->getCaseProgressForCase(caseId: $caseId));
 		$write = function () use ($objectService, $register, $schema, $caseId, $line): void {
 			$this->writer->write(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				case: ['id' => $caseId],
+				target: [
+					'objectService' => $objectService,
+					'register'      => $register,
+					'schema'        => $schema,
+					'case'          => ['id' => $caseId],
+				],
 				changes: ['milestoneProgress' => $line]
 			);
 		};

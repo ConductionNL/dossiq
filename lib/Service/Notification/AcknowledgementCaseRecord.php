@@ -142,7 +142,7 @@ final class AcknowledgementCaseRecord {
 		}
 
 		try {
-			$this->writer->write(...$target, case: ['id' => $caseId], changes: $changes);
+			$this->writer->write(target: $target + ['case' => ['id' => $caseId]], changes: $changes);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq acknowledgement: case {case} could not record the acknowledgement',

@@ -139,10 +139,12 @@ final class CaseNoticeLog {
 	private function writeNotices(array $location, array $list): void {
 		[$objectService, $register, $schema, $caseId] = $location;
 		$this->writer->write(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			case: ['id' => $caseId],
+			target: [
+				'objectService' => $objectService,
+				'register'      => $register,
+				'schema'        => $schema,
+				'case'          => ['id' => $caseId],
+			],
 			changes: ['outboundCommunications' => array_values($list)],
 		);
 	}//end writeNotices()

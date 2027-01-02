@@ -541,11 +541,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -689,11 +691,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -795,11 +799,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -1159,11 +1165,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -1474,11 +1482,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -1789,11 +1799,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -2109,11 +2121,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -2434,11 +2448,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -2749,11 +2765,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -3064,11 +3082,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -3379,11 +3399,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -3607,11 +3629,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -3900,11 +3924,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -4211,11 +4237,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -4526,11 +4554,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -4841,11 +4871,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -5196,11 +5228,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -5496,11 +5530,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -5856,11 +5892,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -6208,11 +6246,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {
@@ -6523,11 +6563,13 @@
             [
                 "CaseFieldWriter::write",
                 {
-                    "objectService": "object",
-                    "register": "reg",
-                    "schema": "case",
-                    "case": {
-                        "id": "case-1"
+                    "target": {
+                        "objectService": [],
+                        "register": "reg",
+                        "schema": "case",
+                        "case": {
+                            "id": "case-1"
+                        }
                     },
                     "changes": {
                         "acknowledgementDuty": {

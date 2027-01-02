@@ -171,10 +171,12 @@ class IntakeFormBindings implements IntakeFormBindingsInterface {
 		}
 
 		$this->writer->write(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			case: ['id' => $caseTypeId],
+			target: [
+				'objectService' => $objectService,
+				'register'      => $register,
+				'schema'        => $schema,
+				'case'          => ['id' => $caseTypeId],
+			],
 			changes: [IntakeFormBinding::FORM_REF => '']
 		);
 	}//end unbind()

@@ -348,8 +348,8 @@ final class RequesterNoticeSenderChannelsTest extends TestCase {
 		$written = [];
 		$writer = $this->createMock(CaseFieldWriter::class);
 		$writer->expects($this->once())->method('write')->willReturnCallback(
-			static function (object $objectService, string $register, string $schema, array $case, array $changes) use (&$written): void {
-				$written = [$register, $schema, $case, $changes];
+			static function (array $target, array $changes) use (&$written): void {
+				$written = [$target['register'], $target['schema'], $target['case'], $changes];
 			}
 		);
 

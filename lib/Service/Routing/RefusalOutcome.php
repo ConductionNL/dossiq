@@ -508,10 +508,12 @@ class RefusalOutcome implements RefusalOutcomeInterface {
 
 		try {
 			$this->writer->write(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				case: ['id' => $caseId],
+				target: [
+					'objectService' => $objectService,
+					'register'      => $register,
+					'schema'        => $schema,
+					'case'          => ['id' => $caseId],
+				],
 				changes: $changes,
 			);
 		} catch (Throwable $e) {

@@ -111,10 +111,7 @@ class CaseMilestoneProgressListenerTest extends TestCase {
 			'total' => 3,
 		]);
 		$this->writer->expects($this->once())->method('write')->with(
-			$this->anything(),
-			'5',
-			'9',
-			['id' => 'case-1'],
+			$this->callback(static fn (array $target): bool => $target['register'] === '5' && $target['schema'] === '9' && $target['case'] === ['id' => 'case-1']),
 			['milestoneProgress' => '2/3 Documents complete']
 		);
 
@@ -124,10 +121,7 @@ class CaseMilestoneProgressListenerTest extends TestCase {
 	public function testAReversedMilestoneRewritesTheLine(): void {
 		$this->milestones->method('getCaseProgressForCase')->willReturn(['milestones' => [], 'reached' => 0, 'total' => 3]);
 		$this->writer->expects($this->once())->method('write')->with(
-			$this->anything(),
-			'5',
-			'9',
-			['id' => 'case-1'],
+			$this->callback(static fn (array $target): bool => $target['register'] === '5' && $target['schema'] === '9' && $target['case'] === ['id' => 'case-1']),
 			['milestoneProgress' => '']
 		);
 
@@ -143,10 +137,7 @@ class CaseMilestoneProgressListenerTest extends TestCase {
 		$this->milestones->expects($this->once())->method('getCaseProgressForCase')->with('case-7')
 			->willReturn(['milestones' => [], 'reached' => 0, 'total' => 0]);
 		$this->writer->expects($this->once())->method('write')->with(
-			$this->anything(),
-			'5',
-			'9',
-			['id' => 'case-7'],
+			$this->callback(static fn (array $target): bool => $target['register'] === '5' && $target['schema'] === '9' && $target['case'] === ['id' => 'case-7']),
 			$this->anything()
 		);
 
