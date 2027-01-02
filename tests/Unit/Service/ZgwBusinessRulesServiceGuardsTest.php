@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\Zgw\ZgwRuleCall;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\Zgw\ZgwRulesDispatcher;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
@@ -97,9 +98,9 @@ final class ZgwBusinessRulesServiceGuardsTest extends TestCase {
 			}
 		);
 		$dispatcher->method('dispatch')->willReturnCallback(
-			function (string $zgwApi, string $resource, string $action, array $body, ?array $existingObject = null): array {
-				$this->calls[] = ['dispatch', $zgwApi, $resource, $action, $body, $existingObject];
-				return ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $body];
+			function (string $zgwApi, ZgwRuleCall $call): array {
+				$this->calls[] = ['dispatch', $zgwApi, $call->resource, $call->action, $call->body, $call->existingObject];
+				return ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $call->body];
 			}
 		);
 

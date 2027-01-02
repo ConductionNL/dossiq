@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
+use OCA\Dossiq\Service\Zgw\ZgwRuleCall;
 use OCA\Dossiq\Service\Zgw\ZgwRulesDispatcher;
 use OCA\Dossiq\Service\Zgw\ZgwZrcZaakinformatieobjectRules;
 use OCA\Dossiq\Service\Zgw\ZgwZtcResultaattypeRules;
@@ -97,7 +98,7 @@ class ZgwRulesDispatcherGoldenTest extends TestCase {
 		];
 		foreach ($routes as [$api, $resource, $action, $method, $args]) {
 			$this->calls = [];
-			$answer = $this->dispatcher()->dispatch($api, $resource, $action, $body, $existing);
+			$answer = $this->dispatcher()->dispatch($api, new ZgwRuleCall($resource, $action, $body, $existing));
 			self::assertSame(['from' => $method], $answer, $api . ' ' . $resource . ' ' . $action);
 			self::assertSame([[$method, $args]], $this->calls);
 		}
@@ -121,7 +122,7 @@ class ZgwRulesDispatcherGoldenTest extends TestCase {
 			$this->calls = [];
 			self::assertSame(
 				['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $body],
-				$this->dispatcher()->dispatch($api, $resource, $action, $body, null)
+				$this->dispatcher()->dispatch($api, new ZgwRuleCall($resource, $action, $body, null))
 			);
 			self::assertSame([], $this->calls, $api . ' ' . $resource . ' ' . $action);
 		}
