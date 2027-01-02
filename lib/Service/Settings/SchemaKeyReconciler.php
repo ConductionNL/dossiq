@@ -94,7 +94,7 @@ class SchemaKeyReconciler {
 		}
 
 		$written = 0;
-		foreach (array_keys(SchemaSlugMap::SLUG_TO_CONFIG_KEY) as $slug) {
+		foreach (array_keys(SchemaSlugMap::slugToConfigKey()) as $slug) {
 			$written += $this->reconcileSingleSchemaKey(schemaMapper: $schemaMapper, slug: (string)$slug);
 		}
 
@@ -170,11 +170,11 @@ class SchemaKeyReconciler {
 		}
 
 		$slug = $schema->getSlug();
-		if (isset(SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug]) === false) {
+		if (isset(SchemaSlugMap::slugToConfigKey()[$slug]) === false) {
 			return 0;
 		}
 
-		$configKey = SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug];
+		$configKey = SchemaSlugMap::slugToConfigKey()[$slug];
 		$schemaId = (string)$schema->getId();
 
 		$this->writeSchemaKey(slug: (string)$slug, schemaId: $schemaId);
@@ -198,14 +198,14 @@ class SchemaKeyReconciler {
 	 * or the key already holds the correct ID; returns 1 when it (re)writes.
 	 *
 	 * @param object $schemaMapper The OpenRegister SchemaMapper.
-	 * @param string $slug         The schema slug (e.g. 'caseType'), a key of SchemaSlugMap::SLUG_TO_CONFIG_KEY.
+	 * @param string $slug         The schema slug (e.g. 'caseType'), a key of SchemaSlugMap::slugToConfigKey().
 	 *
 	 * @return int 1 when the key was (re)written, 0 otherwise.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function reconcileSingleSchemaKey(object $schemaMapper, string $slug): int {
-		$configKey = SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug];
+		$configKey = SchemaSlugMap::slugToConfigKey()[$slug];
 		$schemaId = $this->resolveSchemaId(schemaMapper: $schemaMapper, slug: $slug);
 
 		if ($schemaId === '') {
@@ -225,13 +225,13 @@ class SchemaKeyReconciler {
 	 * Write one schema id to its appconfig key, keeping the stable
 	 * workflow_definition_schema alias in sync.
 	 *
-	 * @param string $slug     The schema slug, a key of SchemaSlugMap::SLUG_TO_CONFIG_KEY.
+	 * @param string $slug     The schema slug, a key of SchemaSlugMap::slugToConfigKey().
 	 * @param string $schemaId The live schema id.
 	 *
 	 * @return void
 	 */
 	private function writeSchemaKey(string $slug, string $schemaId): void {
-		$this->appConfig->setValueString(AppIdentity::APP_ID, SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug], $schemaId);
+		$this->appConfig->setValueString(AppIdentity::APP_ID, SchemaSlugMap::slugToConfigKey()[$slug], $schemaId);
 
 		if ($slug === SchemaSlugMap::WORKFLOW_TEMPLATE_SLUG) {
 			$this->appConfig->setValueString(

@@ -62,7 +62,7 @@ class ZgwMappingSchemaTypeTest extends TestCase {
 	 * @return array<string, array> Mapping key to its configuration
 	 */
 	private function mappingsKeyedBySettingsKey(): array {
-		$keys = array_values(SchemaSlugMap::SLUG_TO_CONFIG_KEY);
+		$keys = array_values(SchemaSlugMap::slugToConfigKey());
 		$settings = array_combine($keys, $keys);
 
 		$settingsService = $this->createMock(SettingsService::class);
@@ -138,7 +138,7 @@ class ZgwMappingSchemaTypeTest extends TestCase {
 	 * @return void
 	 */
 	public function testJsonEncodedPropertiesAreDeclaredStrings(): void {
-		$slugForKey = array_flip(SchemaSlugMap::SLUG_TO_CONFIG_KEY);
+		$slugForKey = array_flip(SchemaSlugMap::slugToConfigKey());
 		$schemas = $this->registerSchemas();
 		$mismatched = [];
 		$checked = 0;
@@ -240,7 +240,7 @@ class ZgwMappingSchemaTypeTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryInboundMappingWritesAPropertyTheSchemaDeclares(): void {
-		$slugForKey = array_flip(SchemaSlugMap::SLUG_TO_CONFIG_KEY);
+		$slugForKey = array_flip(SchemaSlugMap::slugToConfigKey());
 		$schemas = $this->registerSchemas();
 		$unknown = [];
 		$checked = 0;
@@ -285,7 +285,7 @@ class ZgwMappingSchemaTypeTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryOutboundTemplateReadsAPropertyTheSchemaDeclares(): void {
-		$slugForKey = array_flip(SchemaSlugMap::SLUG_TO_CONFIG_KEY);
+		$slugForKey = array_flip(SchemaSlugMap::slugToConfigKey());
 		$schemas = $this->registerSchemas();
 		$unknown = [];
 		$checked = 0;
@@ -374,7 +374,7 @@ class ZgwMappingSchemaTypeTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryWrittenEnumIsTranslatedOrDeliberatelyIdentical(): void {
-		$slugForKey = array_flip(SchemaSlugMap::SLUG_TO_CONFIG_KEY);
+		$slugForKey = array_flip(SchemaSlugMap::slugToConfigKey());
 		$schemas = $this->registerSchemas();
 		$untranslated = [];
 		$checked = 0;
@@ -429,7 +429,7 @@ class ZgwMappingSchemaTypeTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryTranslationTableIsKeyedByRegisterValues(): void {
-		$slugForKey = array_flip(SchemaSlugMap::SLUG_TO_CONFIG_KEY);
+		$slugForKey = array_flip(SchemaSlugMap::slugToConfigKey());
 		$schemas = $this->registerSchemas();
 		$wrong = [];
 

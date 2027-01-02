@@ -308,7 +308,7 @@ class ReconcileCaseRecordGrantsTest extends TestCase {
 		$shipped = new ShippedPrivateRecords($this);
 		$slugs = [];
 		foreach ((array)($shipped->caseType(slug: 'woo-verzoek')['reviewerAccess']['records'] ?? []) as $record) {
-			$slugs[] = (string)(array_flip(SchemaSlugMap::SLUG_TO_CONFIG_KEY)[$record['schemaKey']] ?? '');
+			$slugs[] = (string)(array_flip(SchemaSlugMap::slugToConfigKey())[$record['schemaKey']] ?? '');
 		}
 
 		$slugs = array_values(array_unique(array_filter($slugs)));

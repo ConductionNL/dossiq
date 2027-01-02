@@ -101,7 +101,7 @@ class SlugMapOwnedKeysTest extends TestCase {
 	 */
 	public static function slugs(): array {
 		$cases = [];
-		foreach (SchemaSlugMap::SLUG_TO_CONFIG_KEY as $slug => $key) {
+		foreach (SchemaSlugMap::slugToConfigKey() as $slug => $key) {
 			$cases[$slug] = [(string) $slug, $key];
 		}
 

@@ -198,7 +198,7 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 	 * @return array<string, array<string, mixed>>
 	 */
 	private function rowsOfSlug(string $slug, array $wanted): array {
-		$configKey = (SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug] ?? '');
+		$configKey = (SchemaSlugMap::slugToConfigKey()[$slug] ?? '');
 		if ($configKey === '') {
 			return [];
 		}
@@ -348,7 +348,7 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 		$slugs = [];
 		foreach (PackageAdminTab::LISTS as $listSlugs) {
 			foreach ($listSlugs as $slug) {
-				$configKey = (SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug] ?? '');
+				$configKey = (SchemaSlugMap::slugToConfigKey()[$slug] ?? '');
 				$schemaId = '';
 				if ($configKey !== '') {
 					$schemaId = $this->store->schemaIdOf(configKey: $configKey);

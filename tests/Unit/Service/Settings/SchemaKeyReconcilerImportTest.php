@@ -98,8 +98,8 @@ final class SchemaKeyReconcilerImportTest extends TestCase {
 	}//end entity()
 
 	public function testTheFirstImportedRegisterAndEveryKnownSchemaAreConfigured(): void {
-		$catalogusKey = SchemaSlugMap::SLUG_TO_CONFIG_KEY['zgwCatalogus'];
-		$workflowKey  = SchemaSlugMap::SLUG_TO_CONFIG_KEY[SchemaSlugMap::WORKFLOW_TEMPLATE_SLUG];
+		$catalogusKey = SchemaSlugMap::slugToConfigKey()['zgwCatalogus'];
+		$workflowKey  = SchemaSlugMap::slugToConfigKey()[SchemaSlugMap::WORKFLOW_TEMPLATE_SLUG];
 
 		$count = $this->reconciler()->autoConfigureAfterImport(
 			importResult: [

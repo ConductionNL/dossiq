@@ -96,7 +96,7 @@ class TenderRecordsSchemasTest extends TestCase {
 			$expected = $fields['required'];
 			sort($expected);
 			$this->assertSame($expected, $required, $slug . ' requires what the spec requires');
-			$this->assertArrayHasKey($slug, SchemaSlugMap::SLUG_TO_CONFIG_KEY, $slug . ' has a config key');
+			$this->assertArrayHasKey($slug, SchemaSlugMap::slugToConfigKey(), $slug . ' has a config key');
 		}
 	}//end testEveryNamedFieldIsDeclared()
 
