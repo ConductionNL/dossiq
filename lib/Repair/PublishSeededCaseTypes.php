@@ -40,13 +40,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Repair;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Repair\Support\ConfiguredRepairStep;
 use OCA\Dossiq\Repair\Support\RepairSchemas;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCP\IAppConfig;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Log\LoggerInterface;
 use Throwable;
 use Override;
 
@@ -55,7 +52,7 @@ use Override;
  *
  * @spec openspec/specs/case-types/spec.md
  */
-class PublishSeededCaseTypes implements IRepairStep {
+class PublishSeededCaseTypes extends ConfiguredRepairStep {
 
 	use SearchesObjects;
 
@@ -84,20 +81,6 @@ class PublishSeededCaseTypes implements IRepairStep {
 		'invorderingszaak',
 		'omgevingsvergunning-kleinbouw',
 	];
-
-	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface $settingsService Bridge to OpenRegister.
-	 * @param IAppConfig $appConfig Where the step records that it ran.
-	 * @param LoggerInterface $logger Logger.
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly IAppConfig $appConfig,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
 
 	/**
 	 * Get the name of this repair step.
