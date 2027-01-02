@@ -33,7 +33,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\BeschikkingGenerationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionGenerationServiceInterface;
 use OCA\Dossiq\Service\Support\NamesTheSessionUser;
 use OCA\Dossiq\Support\FleetAppId;
 use OCA\Dossiq\Support\NormalisesObjectRows;
@@ -50,7 +50,7 @@ use Override;
  *
  * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T04
  */
-class BeschikkingGenerationService implements BeschikkingGenerationServiceInterface {
+class DecisionGenerationService implements DecisionGenerationServiceInterface {
 	use NormalisesObjectRows;
 	use NamesTheSessionUser {
 		sessionUid as private currentUserId;
@@ -105,7 +105,7 @@ class BeschikkingGenerationService implements BeschikkingGenerationServiceInterf
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T04
 	 */
 	#[Override]
-	public function generateBeschikking(string $caseId, string $outcome, string $motivation): array {
+	public function generateDecision(string $caseId, string $outcome, string $motivation): array {
 		$ask = ['caseId' => $caseId, 'outcome' => $outcome, 'motivation' => $motivation];
 		$templateId = $this->templateFor(outcome: $outcome);
 		$documentService = $this->resolveDocumentService();
@@ -132,7 +132,7 @@ class BeschikkingGenerationService implements BeschikkingGenerationServiceInterf
 		} catch (\Throwable $e) {
 			return $this->failedAnswer(ask: $ask, error: $e);
 		}//end try
-	}//end generateBeschikking()
+	}//end generateDecision()
 
 	/**
 	 * The configured template for an outcome: the refusal template for `refused`, the grant template otherwise.
@@ -188,7 +188,7 @@ class BeschikkingGenerationService implements BeschikkingGenerationServiceInterf
 	 */
 	private function unavailableAnswer(array $ask, array $found): array {
 		$this->logger->warning(
-			'Dossiq BeschikkingGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.',
+			'Dossiq DecisionGenerationService: filinq unavailable, template unconfigured or no session; creating stub bijlage.',
 			['app' => AppIdentity::APP_ID, 'caseId' => $ask['caseId'], 'outcome' => $ask['outcome']] + $found
 		);
 
@@ -211,7 +211,7 @@ class BeschikkingGenerationService implements BeschikkingGenerationServiceInterf
 	 */
 	private function failedAnswer(array $ask, \Throwable $error): array {
 		$this->logger->error(
-			'Dossiq BeschikkingGenerationService: document generation failed: ' . $error->getMessage(),
+			'Dossiq DecisionGenerationService: document generation failed: ' . $error->getMessage(),
 			['app' => AppIdentity::APP_ID, 'caseId' => $ask['caseId']]
 		);
 
@@ -291,7 +291,7 @@ class BeschikkingGenerationService implements BeschikkingGenerationServiceInterf
 
 		if ($service === null) {
 			$this->logger->debug(
-				'Dossiq BeschikkingGenerationService: no DocumentService under any name filinq has shipped under.',
+				'Dossiq DecisionGenerationService: no DocumentService under any name filinq has shipped under.',
 				['app' => AppIdentity::APP_ID]
 			);
 			return null;
@@ -299,7 +299,7 @@ class BeschikkingGenerationService implements BeschikkingGenerationServiceInterf
 
 		if (method_exists($service, 'generateDocument') === false) {
 			$this->logger->warning(
-				'Dossiq BeschikkingGenerationService: the resolved DocumentService has no generateDocument(); '
+				'Dossiq DecisionGenerationService: the resolved DocumentService has no generateDocument(); '
 				. 'filinq has changed its contract.',
 				['app' => AppIdentity::APP_ID, 'class' => get_class($service)]
 			);
@@ -412,7 +412,7 @@ class BeschikkingGenerationService implements BeschikkingGenerationServiceInterf
 	 * @return void
 	 */
 	private function logBijlageNotSaved(string $failure, \Throwable $error): void {
-		$message = 'Dossiq BeschikkingGenerationService: ' . $failure . ': ' . $error->getMessage();
+		$message = 'Dossiq DecisionGenerationService: ' . $failure . ': ' . $error->getMessage();
 		if ($failure === self::ATTACH_NOT_SAVED) {
 			$this->logger->error($message, ['app' => AppIdentity::APP_ID]);
 			return;

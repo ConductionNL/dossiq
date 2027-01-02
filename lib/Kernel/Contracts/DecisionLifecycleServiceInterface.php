@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of BeschikkingService
+ * Contract of DecisionLifecycleService
  *
- * The public surface of BeschikkingService that other components call, so they depend
+ * The public surface of DecisionLifecycleService that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -26,7 +26,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use RuntimeException;
 
 /**
- * Contract of BeschikkingService.
+ * Contract of DecisionLifecycleService.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -36,7 +36,7 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface BeschikkingServiceInterface {
+interface DecisionLifecycleServiceInterface {
 
 	/**
 	 * Grant mandaat-approval and transition to akkoord-mandaat. [T07]

@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Mcp;
 
 use OCA\Dossiq\Kernel\Contracts\DecisionDocumentToolsInterface;
-use OCA\Dossiq\Service\BeschikkingService;
+use OCA\Dossiq\Service\DecisionLifecycleService;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IUserSession;
@@ -50,12 +50,12 @@ class DecisionDocumentTools implements DecisionDocumentToolsInterface {
 	 *
 	 * @param IUserSession       $userSession The caller's session.
 	 * @param CaseAccessQuestionInterface    $caseAccess  Answers whether the caller may change the case.
-	 * @param BeschikkingService $decisions   Composes the draft from a template.
+	 * @param DecisionLifecycleService $decisions   Composes the draft from a template.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
 		private readonly CaseAccessQuestionInterface $caseAccess,
-		private readonly BeschikkingService $decisions,
+		private readonly DecisionLifecycleService $decisions,
 	) {
 	}//end __construct()
 

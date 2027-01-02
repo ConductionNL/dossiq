@@ -161,6 +161,7 @@ never an orphaned or unreachable capability.
   OpenRegister
 
 #### Scenario: Failed decision evaluation does not roll back the transition
+@e2e exclude covered by StatusTransitionServiceFailedActionsTest::testAFailedDecisionEvaluationDoesNotRollBackTheMove (phpunit)
 - **GIVEN** the same transition, but the decision evaluation fails (e.g.
   `no_rule_matched`)
 - **WHEN** the transition executes

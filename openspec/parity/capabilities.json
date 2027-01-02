@@ -977,7 +977,7 @@
 			"from": "partial",
 			"to": "yes",
 			"cause": "built",
-			"reason": "A signed beschikking is frozen at every door, pre-persist listeners on OpenRegister's own object API as well as BeschikkingService, and a correction is issued as a numbered successor: compose numbers every beschikking (reference) and a successor carries supersedes pointing at the one it replaces (BeschikkingService::issueSuccessor, archived change frozen-beschikking-and-numbered-successor, REQ-BES-012)."
+			"reason": "A signed beschikking is frozen at every door, pre-persist listeners on OpenRegister's own object API as well as DecisionLifecycleService, and a correction is issued as a numbered successor: compose numbers every beschikking (reference) and a successor carries supersedes pointing at the one it replaces (DecisionLifecycleService::issueSuccessor, archived change frozen-beschikking-and-numbered-successor, REQ-BES-012)."
 		},
 		{
 			"id": "Q3.22",
@@ -15081,7 +15081,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Service/Flow/RetiredDocumentSteps.php (the template-merge step runs as filinq's generate-document node); src/dialogs/GenerateDocumentDialog.vue (src/manifest.json#CaseDetail, :6002); lib/Service/BeschikkingGenerationService.php; lib/Controller/TemplateController.php",
+				"evidence": "lib/Service/Flow/RetiredDocumentSteps.php (the template-merge step runs as filinq's generate-document node); src/dialogs/GenerateDocumentDialog.vue (src/manifest.json#CaseDetail, :6002); lib/Service/DecisionGenerationService.php; lib/Controller/TemplateController.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
@@ -17374,7 +17374,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "src/dialogs/GenerateDocumentDialog.vue; lib/Service/BeschikkingGenerationService.php; lib/Service/Flow/RetiredDocumentSteps.php (the flow's generate-document step is filinq's); lib/Listener/DocumentGeneratedListener.php (files the generated letter on the case); dossiq#3180 1d09a091e",
+				"evidence": "src/dialogs/GenerateDocumentDialog.vue; lib/Service/DecisionGenerationService.php; lib/Service/Flow/RetiredDocumentSteps.php (the flow's generate-document step is filinq's); lib/Listener/DocumentGeneratedListener.php (files the generated letter on the case); dossiq#3180 1d09a091e",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
@@ -25053,7 +25053,7 @@
 			"status": "pending",
 			"source": "dossiq#2314, published as 7.8",
 			"dossiq": "yes",
-			"dossiqNote": "A signed beschikking is frozen at every door, pre-persist listeners on OpenRegister's own object API as well as BeschikkingService, and a correction is issued as a numbered successor: compose numbers every beschikking (reference) and a successor carries supersedes pointing at the one it replaces (BeschikkingService::issueSuccessor, archived change frozen-beschikking-and-numbered-successor, REQ-BES-012). Re-rated partial -> yes on 2026-12-03 from the archived change (competitor-parity-2026-09 item 24). Earlier reading: 30-beschikking.json declares the beschikking immutable once signed, StateMachineService pins four immutable statuses, BeschikkingService::updateFields throws on a content field at or after signed, and the controller answers 409. decisionType already carries amendment. What is missing is the pointer at the record it replaces and the derived successor number.",
+			"dossiqNote": "A signed beschikking is frozen at every door, pre-persist listeners on OpenRegister's own object API as well as DecisionLifecycleService, and a correction is issued as a numbered successor: compose numbers every beschikking (reference) and a successor carries supersedes pointing at the one it replaces (DecisionLifecycleService::issueSuccessor, archived change frozen-beschikking-and-numbered-successor, REQ-BES-012). Re-rated partial -> yes on 2026-12-03 from the archived change (competitor-parity-2026-09 item 24). Earlier reading: 30-beschikking.json declares the beschikking immutable once signed, StateMachineService pins four immutable statuses, DecisionLifecycleService::updateFields throws on a content field at or after signed, and the controller answers 409. decisionType already carries amendment. What is missing is the pointer at the record it replaces and the derived successor number.",
 			"name_nl": "Genomen besluit bevroren, met een correctie als genummerde opvolger",
 			"opencase": "no",
 			"gzac": "no",
@@ -25075,7 +25075,7 @@
 				"state": "built",
 				"owner": "ConductionNL/dossiq",
 				"change": "openspec/changes/archive/2026-10-10-frozen-beschikking-and-numbered-successor",
-				"evidence": "BeschikkingService::compose() writes reference and, for a successor, supersedes; issueSuccessor refuses a non-frozen original; the frozen guard sits on the persistence path (lib/Service/FrozenRecord, lib/Service/DecisionDocument/SuccessorRequest.php)."
+				"evidence": "DecisionLifecycleService::compose() writes reference and, for a successor, supersedes; issueSuccessor refuses a non-frozen original; the frozen guard sits on the persistence path (lib/Service/FrozenRecord, lib/Service/DecisionDocument/SuccessorRequest.php)."
 			}
 		},
 		{
@@ -25319,7 +25319,7 @@
 			"status": "pending",
 			"source": "dossiq#2314, published as 10.12",
 			"dossiq": "partial",
-			"dossiqNote": "The beschikking state machine log carries actorType, employee or systeem, and trigger, manual or automatic, written by BeschikkingService and read by AuditPacketBuilder. It is a two-value axis on one subsystem, with no import, migration or cascade cause, and the general trail is OpenRegister's.",
+			"dossiqNote": "The beschikking state machine log carries actorType, employee or systeem, and trigger, manual or automatic, written by DecisionLifecycleService and read by AuditPacketBuilder. It is a two-value axis on one subsystem, with no import, migration or cascade cause, and the general trail is OpenRegister's.",
 			"name_nl": "Auditregel met de oorzaak erbij: een mens, een taak, een import of een cascade",
 			"opencase": "partial",
 			"gzac": "partial",
