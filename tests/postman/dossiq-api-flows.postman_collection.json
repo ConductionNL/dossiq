@@ -69141,7 +69141,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69150,7 +69150,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen"
+								"decisions"
 							]
 						},
 						"body": {
@@ -69212,7 +69212,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69221,7 +69221,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen"
+								"decisions"
 							]
 						},
 						"body": {
@@ -69271,7 +69271,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69280,7 +69280,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen"
+								"decisions"
 							]
 						},
 						"body": {
@@ -69345,7 +69345,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69354,7 +69354,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen"
+								"decisions"
 							]
 						},
 						"body": {
@@ -69424,7 +69424,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69433,7 +69433,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen"
+								"decisions"
 							]
 						},
 						"body": {
@@ -69492,7 +69492,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69501,7 +69501,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -69562,7 +69562,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69571,7 +69571,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -69600,8 +69600,8 @@
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the refusal says: Beschikking not found\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Beschikking not found\");",
+									"pm.test(\"the refusal says: Decision not found\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Decision not found\");",
 									"});",
 									"pm.test(\"no beschikking is returned\", function () {",
 									"    pm.expect(pm.response.json()).to.not.have.property('currentStatus');",
@@ -69629,7 +69629,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69638,7 +69638,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -69685,7 +69685,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69694,7 +69694,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -69761,7 +69761,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69770,7 +69770,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -69803,8 +69803,8 @@
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the refusal says: Beschikking not found\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Beschikking not found\");",
+									"pm.test(\"the refusal says: Decision not found\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Decision not found\");",
 									"});",
 									"pm.test(\"no beschikking is returned\", function () {",
 									"    pm.expect(pm.response.json()).to.not.have.property('currentStatus');",
@@ -69836,7 +69836,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69845,7 +69845,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -69892,7 +69892,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/verzend",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/send",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69901,9 +69901,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"verzend"
+								"send"
 							]
 						},
 						"auth": {
@@ -69961,7 +69961,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/onderteken",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/sign",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69970,9 +69970,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"onderteken"
+								"sign"
 							]
 						},
 						"body": {
@@ -70034,7 +70034,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/onderteken",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/sign",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70043,9 +70043,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"onderteken"
+								"sign"
 							]
 						},
 						"body": {
@@ -70107,7 +70107,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/successor",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/successor",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70116,7 +70116,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
 								"successor"
 							]
@@ -70181,7 +70181,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/successor",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/successor",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70190,7 +70190,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
 								"successor"
 							]
@@ -70251,7 +70251,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_m}}/akkoord",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_m}}/approve",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70260,9 +70260,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_m}}",
-								"akkoord"
+								"approve"
 							]
 						},
 						"auth": {
@@ -70317,7 +70317,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/akkoord",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/approve",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70326,9 +70326,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"akkoord"
+								"approve"
 							]
 						},
 						"auth": {
@@ -70356,8 +70356,8 @@
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the refusal says: Beschikking not found\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Beschikking not found\");",
+									"pm.test(\"the refusal says: Decision not found\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Decision not found\");",
 									"});",
 									"pm.test(\"no beschikking is returned\", function () {",
 									"    pm.expect(pm.response.json()).to.not.have.property('currentStatus');",
@@ -70385,7 +70385,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/akkoord",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/approve",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70394,9 +70394,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"akkoord"
+								"approve"
 							]
 						},
 						"auth": {
@@ -70438,7 +70438,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/akkoord",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/approve",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70447,9 +70447,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"akkoord"
+								"approve"
 							]
 						},
 						"auth": {
@@ -70505,7 +70505,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/akkoord",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/approve",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70514,9 +70514,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"akkoord"
+								"approve"
 							]
 						},
 						"auth": {
@@ -70574,7 +70574,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/onderteken",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/sign",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70583,9 +70583,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"onderteken"
+								"sign"
 							]
 						},
 						"body": {
@@ -70643,7 +70643,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70652,7 +70652,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -70787,7 +70787,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70796,7 +70796,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -70921,7 +70921,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/audit-pakket",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/audit-package",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70930,9 +70930,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"audit-pakket"
+								"audit-package"
 							]
 						},
 						"auth": {
@@ -70960,8 +70960,8 @@
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the refusal says: Beschikking not found\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Beschikking not found\");",
+									"pm.test(\"the refusal says: Decision not found\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Decision not found\");",
 									"});",
 									"pm.test(\"no beschikking is returned\", function () {",
 									"    pm.expect(pm.response.json()).to.not.have.property('currentStatus');",
@@ -70989,7 +70989,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/audit-pakket",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/audit-package",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70998,9 +70998,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"audit-pakket"
+								"audit-package"
 							]
 						},
 						"auth": {
@@ -71042,7 +71042,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/audit-pakket",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/audit-package",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71051,9 +71051,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"audit-pakket"
+								"audit-package"
 							]
 						},
 						"auth": {
@@ -71109,7 +71109,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/verzend",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/send",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71118,9 +71118,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"verzend"
+								"send"
 							]
 						},
 						"auth": {
@@ -71148,8 +71148,8 @@
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the refusal says: Beschikking not found\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Beschikking not found\");",
+									"pm.test(\"the refusal says: Decision not found\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Decision not found\");",
 									"});",
 									"pm.test(\"no beschikking is returned\", function () {",
 									"    pm.expect(pm.response.json()).to.not.have.property('currentStatus');",
@@ -71177,7 +71177,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/verzend",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/send",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71186,9 +71186,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"verzend"
+								"send"
 							]
 						},
 						"auth": {
@@ -71230,7 +71230,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/verzend",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/send",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71239,9 +71239,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"verzend"
+								"send"
 							]
 						},
 						"auth": {
@@ -71300,7 +71300,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/verzend",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/send",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71309,9 +71309,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"verzend"
+								"send"
 							]
 						},
 						"auth": {
@@ -71369,7 +71369,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/successor",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/successor",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71378,7 +71378,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
 								"successor"
 							]
@@ -71412,8 +71412,8 @@
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the refusal says: Beschikking not found\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Beschikking not found\");",
+									"pm.test(\"the refusal says: Decision not found\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Decision not found\");",
 									"});",
 									"pm.test(\"no beschikking is returned\", function () {",
 									"    pm.expect(pm.response.json()).to.not.have.property('currentStatus');",
@@ -71445,7 +71445,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/successor",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/successor",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71454,7 +71454,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
 								"successor"
 							]
@@ -71506,7 +71506,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/successor",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/successor",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71515,7 +71515,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
 								"successor"
 							]
@@ -71584,7 +71584,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71593,7 +71593,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -71655,7 +71655,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/successor",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/successor",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71664,7 +71664,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
 								"successor"
 							]
