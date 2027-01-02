@@ -344,12 +344,8 @@ class UnreadTriggerService {
 		}
 
 		$names = [];
-		foreach ($declared as $name) {
-			if (is_string($name) === false && is_numeric($name) === false) {
-				continue;
-			}
-
-			$name = trim((string)$name);
+		foreach ($declared as $declaredName) {
+			$name = $this->trimmedName(declared: $declaredName);
 			if ($name !== '' && in_array($name, $names, true) === false) {
 				$names[] = $name;
 			}
@@ -357,4 +353,19 @@ class UnreadTriggerService {
 
 		return $names;
 	}//end declaredNames()
+
+	/**
+	 * One declared name as trimmed text.
+	 *
+	 * @param mixed $declared The declared entry.
+	 *
+	 * @return string The trimmed name; empty for anything but a string or a number.
+	 */
+	private function trimmedName(mixed $declared): string {
+		if (is_string($declared) === false && is_numeric($declared) === false) {
+			return '';
+		}
+
+		return trim((string)$declared);
+	}//end trimmedName()
 }//end class
