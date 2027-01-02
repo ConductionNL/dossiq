@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Cases\IncidentRecord;
+use OCA\Dossiq\Service\Cases\IncidentReport;
 use OCA\Dossiq\Service\Cases\IncidentStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -170,7 +171,7 @@ class IncidentStoreRefusalTest extends TestCase {
 		$this->register->refusedSchemas = ['caseIncident'];
 
 		try {
-			$this->store()->record(caseId: 'case-1', eventDate: '2026-03-21T09:00:00+01:00', description: 'Maart');
+			$this->store()->record(caseId: 'case-1', report: new IncidentReport(eventDate: '2026-03-21T09:00:00+01:00', description: 'Maart'));
 			self::fail('A refused write must not read as recorded.');
 		} catch (RefusedException $e) {
 			self::assertSame(IncidentStore::UNWRITABLE, $e->getRule());
@@ -217,8 +218,10 @@ class IncidentStoreRefusalTest extends TestCase {
 		try {
 			$this->storeOver(settings: $settings)->record(
 				caseId: 'case-1',
-				eventDate: '2026-03-21T09:00:00+01:00',
-				description: 'Maart',
+				report: new IncidentReport(
+					eventDate: '2026-03-21T09:00:00+01:00',
+					description: 'Maart',
+				),
 			);
 			self::fail('A write with no stored object must be refused.');
 		} catch (RefusedException $e) {

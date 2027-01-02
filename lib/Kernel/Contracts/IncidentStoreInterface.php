@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
+use OCA\Dossiq\Service\Cases\IncidentReport;
+
 use OCA\Dossiq\Exception\RefusedException;
 
 /**
@@ -65,11 +67,8 @@ interface IncidentStoreInterface {
 	/**
 	 * Record one report on a case.
 	 *
-	 * @param string $caseId      The case it happened inside.
-	 * @param string $eventDate   When it happened, in ISO 8601.
-	 * @param string $description What happened.
-	 * @param string $reporter    Who reported it.
-	 * @param string $assignee    Who will work it, or an empty string.
+	 * @param string         $caseId The case it happened inside.
+	 * @param IncidentReport $report When it happened, what happened, who reported it and who works it.
 	 *
 	 * @return array<string, mixed> The stored incident.
 	 *
@@ -77,13 +76,7 @@ interface IncidentStoreInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-holds-several-dated-incidents-req-cm-53
 	 */
-	public function record(
-		string $caseId,
-		string $eventDate,
-		string $description,
-		string $reporter = '',
-		string $assignee = '',
-	): array;
+	public function record(string $caseId, IncidentReport $report): array;
 
 	/**
 	 * How many days late one report was written down.
