@@ -56,4 +56,24 @@ final class ReferenceId {
 
 		return trim($value);
 	}//end idOf()
+
+	/**
+	 * The id of a reference that is a bare id or an expanded object, its `id` else its `@self.id`.
+	 *
+	 * Unlike idOf() it reads the stored `@self` id and casts a scalar, so an
+	 * integer id still names the object.
+	 *
+	 * @param mixed $value A bare id or an expanded object row.
+	 *
+	 * @return string The trimmed id, or an empty string.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function storedIdOf(mixed $value): string {
+		if (is_array($value) === true) {
+			$value = ($value['id'] ?? ($value['@self']['id'] ?? ''));
+		}
+
+		return trim((string)$value);
+	}//end storedIdOf()
 }//end class
