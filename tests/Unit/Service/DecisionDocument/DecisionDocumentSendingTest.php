@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
@@ -218,7 +219,7 @@ class DecisionDocumentSendingTest extends TestCase {
 	public function testACoreRefusalStopsTheSendBeforeAnyTransport(): void {
 		$this->stateMachine->method('allowsMove')->willReturn(true);
 		$this->lifecycle->expects($this->once())->method('transition')
-			->with($this->anything(), ['currentStatus' => 'signed', 'caseId' => 'case-9'], 'sent', 'anna')
+			->with('sent', $this->callback(fn (DecisionDocumentMove $move): bool => $move->document == ['currentStatus' => 'signed', 'caseId' => 'case-9'] && $move->actor === 'anna'))
 			->willThrowException(new RefusedException(rule: 'decision-document-transition', sentence: 'Not from here.'));
 		$this->delivery->expects($this->never())->method('deliver');
 		$this->remedy->expects($this->never())->method('termDaysFor');
