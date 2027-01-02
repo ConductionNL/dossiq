@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\CasePriorityDerivationListener;
+use OCA\Dossiq\Listener\Registrar\ListenerSlot;
 use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -72,9 +73,11 @@ class PrioritisedSubscriptionTest extends TestCase {
 
 		(new PrioritisedSubscription(container: $this->containerWith(caseSchema: '42')))->add(
 			dispatcher: $dispatcher,
-			event: ObjectUpdatingEvent::class,
-			listener: CasePriorityDerivationListener::class,
-			priority: -200
+			slot: new ListenerSlot(
+				event: ObjectUpdatingEvent::class,
+				listener: CasePriorityDerivationListener::class,
+				priority: -200
+			)
 		);
 
 		self::assertSame(
@@ -97,9 +100,11 @@ class PrioritisedSubscriptionTest extends TestCase {
 
 		(new PrioritisedSubscription(container: $this->containerWith(caseSchema: '')))->add(
 			dispatcher: $this->createMock(IEventDispatcher::class),
-			event: ObjectUpdatingEvent::class,
-			listener: CasePriorityDerivationListener::class,
-			priority: -200
+			slot: new ListenerSlot(
+				event: ObjectUpdatingEvent::class,
+				listener: CasePriorityDerivationListener::class,
+				priority: -200
+			)
 		);
 
 		self::assertSame([['case']], \OCA\OpenRegister\Event\ObjectEventSubscription::$calls);
@@ -119,9 +124,11 @@ class PrioritisedSubscriptionTest extends TestCase {
 
 		(new PrioritisedSubscription(container: $this->containerWith(caseSchema: '42')))->add(
 			dispatcher: $this->recordingDispatcher(),
-			event: ObjectUpdatingEvent::class,
-			listener: CasePriorityDerivationListener::class,
-			priority: -200
+			slot: new ListenerSlot(
+				event: ObjectUpdatingEvent::class,
+				listener: CasePriorityDerivationListener::class,
+				priority: -200
+			)
 		);
 
 		self::assertSame([[ObjectUpdatingEvent::class, CasePriorityDerivationListener::class, -200]], $this->listeners);

@@ -219,13 +219,7 @@ class PreSaveBlock {
 					continue;
 				}
 
-				$via->add(
-					dispatcher: $dispatcher,
-					event: $event,
-					listener: $listener,
-					priority: 0,
-					schemas: $schemas
-				);
+				$via->add(dispatcher: $dispatcher, slot: new ListenerSlot(event: $event, listener: $listener, priority: 0, schemas: $schemas));
 			}
 		}
 	}//end subscribe()
