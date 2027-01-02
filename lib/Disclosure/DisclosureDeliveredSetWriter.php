@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Disclosure;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseReviewerAccessInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
@@ -295,16 +297,26 @@ class DisclosureDeliveredSetWriter implements DisclosureDeliveredSetWriterInterf
 			$this->quietly(
 				what: 'keep a delivered file in the set folder',
 				operation: fn () => $fileService->addFile(
-					objectEntity: $setId,
-					fileName: sprintf('%03d-%s', ($index + 1), $name),
-					content: $bytes,
-					share: false,
-					tags: ['woo-delivered'],
-					registerId: $this->settings->getConfigValue('register'),
+					target: new FileTarget(object: $setId, registerId: $this->settings->getConfigValue('register')),
+					upload: self::deliveredUpload(fileName: sprintf('%03d-%s', ($index + 1), $name), bytes: $bytes)
 				)
 			);
 		}
 	}//end keepTheDeliveredBytes()
+
+	/**
+	 * A delivered file as the set folder keeps it: unshared and tagged woo-delivered.
+	 *
+	 * @param string $fileName The numbered file name.
+	 * @param string $bytes    The decoded bytes.
+	 *
+	 * @return FileUpload
+	 *
+	 * @spec openspec/specs/woo-delivered-set/spec.md#requirement-a-frozen-set-and-its-assessments-refuse-change-req-wds-002
+	 */
+	private static function deliveredUpload(string $fileName, string $bytes): FileUpload {
+		return new FileUpload(fileName: $fileName, content: $bytes, share: false, tags: ['woo-delivered']);
+	}//end deliveredUpload()
 
 	/**
 	 * Freeze the set with its publication.

@@ -103,23 +103,38 @@ class ReviewWrites implements ReviewWritesInterface {
 
 		$created = 0;
 		if ($this->reviews->isAvailable() === true && $caseId !== '') {
-			$reviews = $this->reviews->forCase(caseId: $caseId);
-			foreach (array_unique($documentRefs) as $documentRef) {
-				$documentRef = (string)$documentRef;
-				if ($documentRef === '' || isset($reviews[$documentRef]) === true) {
-					continue;
-				}
-
-				$this->reviews->save(review: ['case' => $caseId, 'documentRef' => $documentRef, 'relevance' => DocumentRelevance::UNMARKED]);
-				$reviews[$documentRef] = ['documentRef' => $documentRef];
-				$created++;
-			}
+			$created = $this->createMissing(caseId: $caseId, documentRefs: $documentRefs);
 		}
 
 		$this->reviewerAccess->reconcileAfterCreate(caseId: $caseId, created: $created);
 
 		return $created;
 	}//end openReviews()
+
+	/**
+	 * Save an unmarked review for each referenced document the case has none for yet.
+	 *
+	 * @param string            $caseId       The case id.
+	 * @param array<int, mixed> $documentRefs The document references.
+	 *
+	 * @return int How many reviews were created.
+	 */
+	private function createMissing(string $caseId, array $documentRefs): int {
+		$created = 0;
+		$reviews = $this->reviews->forCase(caseId: $caseId);
+		foreach (array_unique($documentRefs) as $documentRef) {
+			$documentRef = (string)$documentRef;
+			if ($documentRef === '' || isset($reviews[$documentRef]) === true) {
+				continue;
+			}
+
+			$this->reviews->save(review: ['case' => $caseId, 'documentRef' => $documentRef, 'relevance' => DocumentRelevance::UNMARKED]);
+			$reviews[$documentRef] = ['documentRef' => $documentRef];
+			$created++;
+		}
+
+		return $created;
+	}//end createMissing()
 
 	/**
 	 * Record the pages this person displayed, and say which required pages nobody has seen yet.

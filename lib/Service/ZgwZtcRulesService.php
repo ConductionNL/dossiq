@@ -365,9 +365,7 @@ class ZgwZtcRulesService extends ZgwRulesBase {
 		$iotRef = $body['informatieobjecttype'] ?? '';
 		$schema = $this->settingsService->getConfigValue(key: 'document_type_schema');
 		$register = $this->mappingConfig['sourceRegister'] ?? '';
-		if ($iotRef === '' || $this->objectService === null || empty($register) === true || empty($schema) === true
-			|| $this->needsNameLookup(iotRef: $iotRef) === false
-		) {
+		if ($this->canLookUpByName(iotRef: $iotRef, source: ['register' => $register, 'schema' => $schema]) === false) {
 			return $this->isValid(body: $body);
 		}
 
@@ -379,6 +377,22 @@ class ZgwZtcRulesService extends ZgwRulesBase {
 
 		return $this->isValid(body: $body);
 	}//end rulesZaaktypeinformatieobjecttypenCreate()
+
+	/**
+	 * Whether an informatieobjecttype reference can be resolved by its name.
+	 *
+	 * @param mixed                                $iotRef The reference in the body.
+	 * @param array{register: mixed, schema: mixed} $source The source register and the document type schema.
+	 *
+	 * @return bool False when there is nothing to look up or nothing to look it up in.
+	 */
+	private function canLookUpByName(mixed $iotRef, array $source): bool {
+		if ($iotRef === '' || $this->objectService === null || empty($source['register']) === true || empty($source['schema']) === true) {
+			return false;
+		}
+
+		return $this->needsNameLookup(iotRef: $iotRef) !== false;
+	}//end canLookUpByName()
 
 	/**
 	 * Whether an informatieobjecttype reference must be resolved by name.

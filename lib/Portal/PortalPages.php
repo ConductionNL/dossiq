@@ -381,14 +381,23 @@ class PortalPages {
 			}
 		}
 
-		$label = ($action['label'] ?? null);
-		$summary = ($action['summary'] ?? null);
 		$audiences = ($action['audiences'] ?? null);
 
-		return is_string($label) === true && trim($label) !== ''
-			&& is_string($summary) === true && trim($summary) !== ''
+		return $this->isFilled(value: ($action['label'] ?? null)) === true
+			&& $this->isFilled(value: ($action['summary'] ?? null)) === true
 			&& is_array($audiences) === true && $audiences !== [];
 	}//end isStartPoint()
+
+	/**
+	 * Whether a value is a string with something in it.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for a non-blank string.
+	 */
+	private function isFilled(mixed $value): bool {
+		return is_string($value) === true && trim($value) !== '';
+	}//end isFilled()
 
 	/**
 	 * The action ids the pages offer through an `action` block.

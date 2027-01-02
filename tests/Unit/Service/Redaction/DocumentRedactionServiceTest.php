@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Redaction;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Review\DocumentText;
 use OCA\Dossiq\Service\Ai\AiAuditService;
@@ -283,7 +285,13 @@ class DocumentRedactionServiceTest extends TestCase {
 			 *
 			 * @return object
 			 */
-			public function addFile(string $objectEntity, string $fileName, string $content, bool $share = false, array $tags = [], string $registerId = ''): object {
+			public function addFile(FileTarget $target, FileUpload $upload): object {
+				$objectEntity = (string)$target->object;
+				$fileName = $upload->fileName;
+				$content = (string)$upload->content;
+				$share = $upload->share;
+				$tags = $upload->tags;
+				$registerId = (string)($target->registerId ?? '');
 				$this->stored[$fileName] = $objectEntity . ':' . $content;
 
 				return $this->file;

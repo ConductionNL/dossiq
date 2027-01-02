@@ -229,22 +229,34 @@ class PackagePartRules {
 		}
 
 		foreach ($paths as $path) {
-			$seed = $this->decode(files: $files, path: $path);
-			if ($seed === null) {
-				continue;
-			}
-
-			array_push($this->errors, ...(new PackageSeedRules())->errors(seed: $seed, path: $path));
-
-			$rows = ($seed['rows'] ?? null);
-			if (is_array($rows) === false || $rows === [] || array_is_list($rows) === false) {
-				$this->errors[] = "{$path}: rows must be a non-empty list.";
-				continue;
-			}
-
-			$this->checkRows(rows: $rows, where: $path);
+			$this->checkSeedFile(files: $files, path: $path);
 		}
 	}//end checkSeed()
+
+	/**
+	 * Check one seed file: its shape and then its rows.
+	 *
+	 * @param array<string, mixed> $files The package files, by path.
+	 * @param string               $path  The seed file's path.
+	 *
+	 * @return void
+	 */
+	private function checkSeedFile(array $files, string $path): void {
+		$seed = $this->decode(files: $files, path: $path);
+		if ($seed === null) {
+			return;
+		}
+
+		array_push($this->errors, ...(new PackageSeedRules())->errors(seed: $seed, path: $path));
+
+		$rows = ($seed['rows'] ?? null);
+		if (is_array($rows) === false || $rows === [] || array_is_list($rows) === false) {
+			$this->errors[] = "{$path}: rows must be a non-empty list.";
+			return;
+		}
+
+		$this->checkRows(rows: $rows, where: $path);
+	}//end checkSeedFile()
 
 	/**
 	 * Check `settings.json`: flat keys an app config can hold, scalar values,

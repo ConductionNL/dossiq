@@ -81,22 +81,33 @@ class DocumentText implements DocumentTextInterface {
 			return null;
 		}
 
-		try {
-			$text = $extraction->getExtractedText((int)$fileId);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq: the extracted text of a document could not be read, so no text condition matches it',
-				['app' => AppIdentity::APP_ID, 'fileId' => (int)$fileId, 'exception' => $e->getMessage()]
-			);
-			return null;
-		}
-
+		$text = $this->textOf(extraction: $extraction, fileId: (int)$fileId);
 		if (is_string($text) === false || trim($text) === '') {
 			return null;
 		}
 
 		return $text;
 	}//end extracted()
+
+	/**
+	 * The text the extraction service holds for a file, or null, logged, when it cannot be read.
+	 *
+	 * @param object $extraction The extraction service.
+	 * @param int    $fileId     The file id.
+	 *
+	 * @return mixed The text as the service answers it, or null.
+	 */
+	private function textOf(object $extraction, int $fileId): mixed {
+		try {
+			return $extraction->getExtractedText($fileId);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq: the extracted text of a document could not be read, so no text condition matches it',
+				['app' => AppIdentity::APP_ID, 'fileId' => $fileId, 'exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end textOf()
 
 	/**
 	 * OpenRegister's extraction service when it reads extracted text, else null.

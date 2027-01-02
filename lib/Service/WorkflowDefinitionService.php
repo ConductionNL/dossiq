@@ -154,18 +154,30 @@ class WorkflowDefinitionService implements WorkflowDefinitionServiceInterface {
 		}
 
 		if ($variant !== null) {
-			$wanted = $this->guard->variantOf(row: ['variant' => $variant]);
-			foreach ($active as $candidate) {
-				if ($this->guard->variantOf(row: $candidate) === $wanted) {
-					return $candidate;
-				}
-			}
-
-			return null;
+			return $this->ofVariant(active: $active, variant: $variant);
 		}
 
 		return $this->guard->defaultAmong(active: $active, caseTypeId: $caseTypeId);
 	}//end getActiveDefinitionFor()
+
+	/**
+	 * The first active definition that is of the named variant.
+	 *
+	 * @param array<int, array<string, mixed>> $active  The active definitions of the case type.
+	 * @param string                           $variant The variant asked for.
+	 *
+	 * @return array<string, mixed>|null The definition, or null when none is of that variant.
+	 */
+	private function ofVariant(array $active, string $variant): ?array {
+		$wanted = $this->guard->variantOf(row: ['variant' => $variant]);
+		foreach ($active as $candidate) {
+			if ($this->guard->variantOf(row: $candidate) === $wanted) {
+				return $candidate;
+			}
+		}
+
+		return null;
+	}//end ofVariant()
 
 	/**
 	 * Every published+active definition of a caseType, at most one per route.

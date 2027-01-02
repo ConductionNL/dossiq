@@ -151,6 +151,41 @@ class QuotaGateCoverageTest extends TestCase {
 	}//end testFailedAdminLookupIsLogged()
 
 	/**
+	 * Only the write that moves usage from below the soft limit to at or above it notifies.
+	 *
+	 * The register throws, so a write that would notify logs exactly one warning and the others log none.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheWriteCrossingTheSoftLimitNotifies(): void {
+		$register = new class {
+			/**
+			 * @param array<string, mixed> $config
+			 * @return never
+			 */
+			public function findAll(array $config): array {
+				throw new RuntimeException('register down');
+			}
+		};
+		$cases = [
+			'stays below the soft limit'    => [7, 7, 0],
+			'starts above the soft limit'   => [8, 9, 0],
+			'lands exactly on the soft limit' => [7, 8, 1],
+		];
+		foreach ($cases as $name => [$previous, $after, $warnings]) {
+			$logger = $this->createMock(LoggerInterface::class);
+			$logger->expects($this->exactly($warnings))->method('warning');
+
+			$this->gate(
+				quota: ['limit' => 10, 'currentUsage' => $previous],
+				consumed: ['currentUsage' => $after],
+				objectService: $register,
+				logger: $logger,
+			)->record(quotaType: 'cases_per_month');
+		}
+	}//end testOnlyTheWriteCrossingTheSoftLimitNotifies()
+
+	/**
 	 * A failed notice to one administrator is logged and the next one still gets theirs.
 	 *
 	 * @return void
