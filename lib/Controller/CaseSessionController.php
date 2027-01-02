@@ -32,6 +32,8 @@ namespace OCA\Dossiq\Controller;
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\SessionServiceInterface;
+use OCA\Dossiq\Service\Session\SessionPlan;
+use OCA\Dossiq\Service\Session\SessionWaiver;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -123,11 +125,13 @@ class CaseSessionController extends Controller {
 
 		try {
 			$session = $this->sessions->schedule(
-				caseId: $caseId,
-				sessionKey: trim((string)$this->request->getParam('sessionKey', '')),
-				scheduledDate: trim((string)$this->request->getParam('scheduledDate', '')),
-				chairpersonId: $this->chairpersonOf(user: $user),
-				plan: ['invitees' => array_values($invitees)] + $payload,
+				new SessionPlan(
+					caseId: $caseId,
+					sessionKey: trim((string)$this->request->getParam('sessionKey', '')),
+					scheduledDate: trim((string)$this->request->getParam('scheduledDate', '')),
+					chairpersonId: $this->chairpersonOf(user: $user),
+					plan: ['invitees' => array_values($invitees)] + $payload,
+				)
 			);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
@@ -252,11 +256,13 @@ class CaseSessionController extends Controller {
 
 		try {
 			$session = $this->sessions->waive(
-				caseId: $caseId,
-				sessionKey: trim((string)$this->request->getParam('sessionKey', '')),
-				chairpersonId: $this->chairpersonOf(user: $user),
-				reason: trim((string)$this->request->getParam('reason', '')),
-				payload: $payload,
+				new SessionWaiver(
+					caseId: $caseId,
+					sessionKey: trim((string)$this->request->getParam('sessionKey', '')),
+					chairpersonId: $this->chairpersonOf(user: $user),
+					reason: trim((string)$this->request->getParam('reason', '')),
+					payload: $payload,
+				)
 			);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
