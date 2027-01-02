@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Mandate;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\Task\EngineTaskCompletion;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCP\AppFramework\Http;
 use OCP\IUserSession;
@@ -216,7 +217,8 @@ class MandateDecisions {
 			$outcome = self::OUTCOME_REJECTED;
 		}
 
-		if ($this->tasks->complete(taskId: $taskId, data: [], outcome: $outcome, actor: $this->actor(), comment: $reason) === true) {
+		$completion = new EngineTaskCompletion(taskId: $taskId, data: [], outcome: $outcome, comment: $reason);
+		if ($this->tasks->complete(completion: $completion, actor: $this->actor()) === true) {
 			return;
 		}
 

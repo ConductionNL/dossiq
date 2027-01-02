@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
+use OCA\Dossiq\Service\Task\EngineTaskCompletion;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
@@ -312,8 +313,8 @@ class DependentTermOfferGoldenTest extends TestCase {
 		);
 		$completed = [];
 		$this->tasks->method('complete')->willReturnCallback(
-			static function (string $taskId, array $data, string $outcome, ?string $actor) use (&$completed): bool {
-				$completed[] = [$taskId, $data, $outcome, $actor];
+			static function (EngineTaskCompletion $completion, ?string $actor) use (&$completed): bool {
+				$completed[] = [$completion->taskId, $completion->data, $completion->outcome, $actor];
 				return true;
 			}
 		);

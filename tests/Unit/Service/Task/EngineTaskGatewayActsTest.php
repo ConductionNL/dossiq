@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
+use OCA\Dossiq\Service\Task\EngineTaskCompletion;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
@@ -203,17 +204,17 @@ class EngineTaskGatewayActsTest extends TestCase {
 		$container->method('get')->willReturn($completion);
 		$gateway = new EngineTaskGateway($this->settings(), $container, new NullLogger());
 
-		$this->assertFalse(condition: $gateway->complete(taskId: 'task-1', data: [], outcome: 'done', actor: 'anna'));
+		$this->assertFalse(condition: $gateway->complete(completion: new EngineTaskCompletion(taskId: 'task-1', data: [], outcome: 'done'), actor: 'anna'));
 		$this->assertSame(expected: 'required_field:verslag', actual: $gateway->lastError());
 
 		$broken = $this->createMock(ContainerInterface::class);
 		$broken->method('get')->willThrowException(new RuntimeException('cannot build'));
 		$gateway = new EngineTaskGateway($this->settings(), $broken, new NullLogger());
 
-		$this->assertFalse(condition: $gateway->complete(taskId: 'task-1', data: [], outcome: 'done', actor: 'anna'));
+		$this->assertFalse(condition: $gateway->complete(completion: new EngineTaskCompletion(taskId: 'task-1', data: [], outcome: 'done'), actor: 'anna'));
 		$this->assertSame(expected: 'cannot build', actual: $gateway->lastError());
 
-		$this->assertFalse(condition: $gateway->complete(taskId: ' ', data: [], outcome: 'done', actor: 'anna'));
+		$this->assertFalse(condition: $gateway->complete(completion: new EngineTaskCompletion(taskId: ' ', data: [], outcome: 'done'), actor: 'anna'));
 		$this->assertSame(expected: 'The task engine cannot complete a task on this instance.', actual: $gateway->lastError());
 	}//end testCompletionRefusalsAreKept()
 }//end class

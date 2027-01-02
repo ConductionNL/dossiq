@@ -160,7 +160,7 @@ class CaseTaskActions implements CaseTaskActionsInterface {
 		}
 
 		$this->refuseIncomplete(task: $task, data: $data);
-		if ($this->engineTasks->complete(taskId: $taskId, data: $data, outcome: $outcome, actor: $actor) === false) {
+		if ($this->engineTasks->complete(completion: new EngineTaskCompletion(taskId: $taskId, data: $data, outcome: $outcome), actor: $actor) === false) {
 			throw new RuntimeException($this->engineTasks->lastError());
 		}
 

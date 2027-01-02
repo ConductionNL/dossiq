@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
+use OCA\Dossiq\Service\Task\EngineTaskCompletion;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
@@ -203,11 +204,11 @@ class EngineTaskGatewayLifecycleTest extends TestCase {
 		$container->expects($this->never())->method('get');
 
 		$absent = new EngineTaskGateway($this->settings(false), $container, new NullLogger());
-		self::assertFalse($absent->complete('task-1', [], 'approved', 'behandelaar'));
+		self::assertFalse($absent->complete(new EngineTaskCompletion(taskId: 'task-1', data: [], outcome: 'approved'), 'behandelaar'));
 		self::assertSame('The task engine cannot complete a task on this instance.', $absent->lastError());
 
 		$blank = new EngineTaskGateway($this->settings(true), $container, new NullLogger());
-		self::assertFalse($blank->complete('  ', [], 'approved', 'behandelaar'));
+		self::assertFalse($blank->complete(new EngineTaskCompletion(taskId: '  ', data: [], outcome: 'approved'), 'behandelaar'));
 		self::assertSame('The task engine cannot complete a task on this instance.', $blank->lastError());
 	}//end testACompletionThatCannotBeMadeIsNamed()
 
@@ -224,7 +225,7 @@ class EngineTaskGatewayLifecycleTest extends TestCase {
 
 		$gateway = new EngineTaskGateway($this->settings(), $container, new NullLogger());
 
-		self::assertFalse($gateway->complete('task-1', [], 'approved', 'behandelaar'));
+		self::assertFalse($gateway->complete(new EngineTaskCompletion(taskId: 'task-1', data: [], outcome: 'approved'), 'behandelaar'));
 		self::assertSame('field "verslag" is required', $gateway->lastError());
 	}//end testARefusedCompletionKeepsTheEnginesReason()
 
@@ -239,7 +240,7 @@ class EngineTaskGatewayLifecycleTest extends TestCase {
 
 		$gateway = new EngineTaskGateway($this->settings(), $container, new NullLogger());
 
-		self::assertFalse($gateway->complete('task-1', [], 'approved', null));
+		self::assertFalse($gateway->complete(new EngineTaskCompletion(taskId: 'task-1', data: [], outcome: 'approved'), null));
 		self::assertSame('cannot autowire', $gateway->lastError());
 	}//end testAnUnbuildableCompletionServiceIsARefusal()
 
