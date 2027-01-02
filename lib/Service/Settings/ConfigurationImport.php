@@ -281,6 +281,20 @@ class ConfigurationImport {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	private function readEffectiveConfiguration(): array {
+		$monolith = $this->readMonolith();
+		if (isset($monolith['error']) === true) {
+			return $monolith;
+		}
+
+		return ['data' => $this->withFragments(configData: $monolith['data'])];
+	}//end readEffectiveConfiguration()
+
+	/**
+	 * Read the register monolith from disk.
+	 *
+	 * @return array{data?: array<string, mixed>, error?: array{success: false, message: string}} The decoded file, or the failure.
+	 */
+	private function readMonolith(): array {
 		$configPath = __DIR__ . '/../../Settings/dossiq_register.json';
 		if (file_exists($configPath) === false) {
 			$this->logger->error(
@@ -297,6 +311,17 @@ class ConfigurationImport {
 			return $this->configurationError(message: 'Invalid JSON in configuration file');
 		}
 
+		return ['data' => $configData];
+	}//end readMonolith()
+
+	/**
+	 * The configuration with the modular register fragments merged on top, and every schema declared as stored.
+	 *
+	 * @param array<string, mixed> $configData The register monolith.
+	 *
+	 * @return array<string, mixed> The effective configuration.
+	 */
+	private function withFragments(array $configData): array {
 		// ADR-037: deep-merge any modular register fragments from
 		// lib/Settings/register.d/*.json on top of the monolith. This lets
 		// concurrent same-app builds add registers/schemas via isolated
@@ -320,8 +345,8 @@ class ConfigurationImport {
 		// register has to say so, or OpenRegister cannot name its objects.
 		$configData = $this->storage->declare(config: $configData);
 
-		return ['data' => $configData];
-	}//end readEffectiveConfiguration()
+		return $configData;
+	}//end withFragments()
 
 	/**
 	 * The caller-facing failure of reading the configuration.
