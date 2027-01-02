@@ -43,8 +43,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\External\Brk;
 
-use OCA\Dossiq\Service\External\HalResponseBody;
 use OCA\Dossiq\Service\External\IntegrationMode;
+use OCA\Dossiq\Service\Support\AnswersHalLookup;
 use OCA\Dossiq\Service\Support\SendsHalHeaders;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -58,6 +58,7 @@ use Override;
  * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
  */
 class BrkApiAdapter implements BrkAdapterInterface {
+	use AnswersHalLookup;
 	use SendsHalHeaders;
 
 	/**
@@ -231,53 +232,26 @@ class BrkApiAdapter implements BrkAdapterInterface {
 	 * @return BrkLookupResult
 	 */
 	private function searchResult(IResponse $response, array $context): BrkLookupResult {
-		$status = (int)$response->getStatusCode();
-		if ($status < 200 || $status >= 300) {
-			return $this->errorResult(status: $status, context: $context);
-		}
-
-		$percelen = $this->extractPercelen(body: (string)$response->getBody());
-		if ($percelen === []) {
-			return new BrkLookupResult(lookupStatus: 'NOT_FOUND', parcel: [], dormant: false);
-		}
-
-		return $this->foundSearchResult(percelen: $percelen);
+		return $this->resultOf(
+			outcome: $this->halSearchOutcome(response: $response, integration: 'brk', listKey: 'kadastraalOnroerendeZaken', context: $context)
+		);
 	}//end searchResult()
 
 	/**
-	 * Extract the `_embedded.kadastraalOnroerendeZaken` list from a decoded
-	 * response body, defensively defaulting to an empty list on any
-	 * unexpected shape.
+	 * The result object of a lookup outcome.
 	 *
-	 * @param string $body Raw response body.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function extractPercelen(string $body): array {
-		return (new HalResponseBody())->embeddedList(body: $body, key: 'kadastraalOnroerendeZaken');
-	}//end extractPercelen()
-
-	/**
-	 * Build the FOUND result for a non-empty kadastrale-aanduiding search.
-	 *
-	 * @param array<int,array<string,mixed>> $percelen Raw Kadaster fragments.
+	 * @param array{lookupStatus: string, entity: array<string, mixed>, extras: array<string, mixed>} $outcome The outcome.
 	 *
 	 * @return BrkLookupResult
 	 */
-	private function foundSearchResult(array $percelen): BrkLookupResult {
-		$matches = $this->mapper->mapMany(rawList: $percelen);
-
+	private function resultOf(array $outcome): BrkLookupResult {
 		return new BrkLookupResult(
-			lookupStatus: 'FOUND',
-			parcel: $matches[0],
+			lookupStatus: $outcome['lookupStatus'],
+			parcel: $outcome['entity'],
 			dormant: false,
-			extras: [
-				'tier' => $this->mode->resolve(integration: 'brk', allowed: [IntegrationMode::TEST, IntegrationMode::LIVE]),
-				'count' => count($matches),
-				'matches' => $matches,
-			]
+			extras: $outcome['extras']
 		);
-	}//end foundSearchResult()
+	}//end resultOf()
 
 	/**
 	 * Look up a kadastraal onroerende zaak by identificatie against the
@@ -324,53 +298,8 @@ class BrkApiAdapter implements BrkAdapterInterface {
 	 * @return BrkLookupResult
 	 */
 	private function objectResult(IResponse $response, array $context): BrkLookupResult {
-		$object = (new HalResponseBody())->objectOf(response: $response, key: 'kadastraalOnroerendeZaak');
-		if (is_int($object) === true) {
-			return $this->errorResult(status: $object, context: $context);
-		}
-
-		if ($object === []) {
-			return new BrkLookupResult(lookupStatus: 'NOT_FOUND', parcel: [], dormant: false);
-		}
-
-		return $this->foundObject(object: $object);
+		return $this->resultOf(
+			outcome: $this->halObjectOutcome(response: $response, integration: 'brk', objectKey: 'kadastraalOnroerendeZaak', context: $context)
+		);
 	}//end objectResult()
-
-	/**
-	 * The FOUND result for one object, with the tier it came from.
-	 *
-	 * @param array<string, mixed> $object The object as the registry answered it.
-	 *
-	 * @return BrkLookupResult
-	 */
-	private function foundObject(array $object): BrkLookupResult {
-		return new BrkLookupResult(
-			lookupStatus: 'FOUND',
-			parcel: $this->mapper->map($object),
-			dormant: false,
-			extras: ['tier' => $this->mode->resolve(integration: 'brk', allowed: [IntegrationMode::TEST, IntegrationMode::LIVE])]
-		);
-	}//end foundObject()
-
-	/**
-	 * Build a LOOKUP_ERROR result for a non-2xx, non-404 HTTP status.
-	 *
-	 * @param int $status HTTP status code.
-	 * @param array<string,mixed> $context Lookup context.
-	 *
-	 * @return BrkLookupResult
-	 */
-	private function errorResult(int $status, array $context): BrkLookupResult {
-		$this->logger->warning(
-			'Dossiq BRK lookup returned a non-success status',
-			['status' => $status, 'context' => $context]
-		);
-
-		return new BrkLookupResult(
-			lookupStatus: 'LOOKUP_ERROR',
-			parcel: [],
-			dormant: false,
-			extras: ['reason' => 'http-' . $status]
-		);
-	}//end errorResult()
 }//end class

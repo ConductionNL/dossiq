@@ -50,8 +50,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\External\Woz;
 
-use OCA\Dossiq\Service\External\HalResponseBody;
 use OCA\Dossiq\Service\External\IntegrationMode;
+use OCA\Dossiq\Service\Support\AnswersHalLookup;
 use OCA\Dossiq\Service\Support\SendsHalHeaders;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -65,6 +65,7 @@ use Override;
  * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
  */
 class WozApiAdapter implements WozAdapterInterface {
+	use AnswersHalLookup;
 	use SendsHalHeaders;
 
 	/**
@@ -224,59 +225,32 @@ class WozApiAdapter implements WozAdapterInterface {
 	/**
 	 * The lookup result of a `/wozobjecten` search response.
 	 *
-	 * @param IResponse           $response The response.
+	 * @param IResponse           $response The search response.
 	 * @param array<string,mixed> $context  Lookup context.
 	 *
 	 * @return WozLookupResult
 	 */
 	private function searchResultOf(IResponse $response, array $context): WozLookupResult {
-		$status = (int)$response->getStatusCode();
-		if ($status < 200 || $status >= 300) {
-			return $this->errorResult(status: $status, context: $context);
-		}
-
-		$wozObjecten = $this->extractWozObjecten(body: (string)$response->getBody());
-		if ($wozObjecten === []) {
-			return new WozLookupResult(lookupStatus: 'NOT_FOUND', wozObject: [], dormant: false);
-		}
-
-		return $this->foundSearchResult(wozObjecten: $wozObjecten);
+		return $this->resultOf(
+			outcome: $this->halSearchOutcome(response: $response, integration: 'woz', listKey: 'wozObjecten', context: $context)
+		);
 	}//end searchResultOf()
 
 	/**
-	 * Extract the `_embedded.wozObjecten` list from a decoded response
-	 * body, defensively defaulting to an empty list on any unexpected
-	 * shape.
+	 * The result object of a lookup outcome.
 	 *
-	 * @param string $body Raw response body.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function extractWozObjecten(string $body): array {
-		return (new HalResponseBody())->embeddedList(body: $body, key: 'wozObjecten');
-	}//end extractWozObjecten()
-
-	/**
-	 * Build the FOUND result for a non-empty search.
-	 *
-	 * @param array<int,array<string,mixed>> $wozObjecten Raw Kadaster fragments.
+	 * @param array{lookupStatus: string, entity: array<string, mixed>, extras: array<string, mixed>} $outcome The outcome.
 	 *
 	 * @return WozLookupResult
 	 */
-	private function foundSearchResult(array $wozObjecten): WozLookupResult {
-		$matches = $this->mapper->mapMany(rawList: $wozObjecten);
-
+	private function resultOf(array $outcome): WozLookupResult {
 		return new WozLookupResult(
-			lookupStatus: 'FOUND',
-			wozObject: $matches[0],
+			lookupStatus: $outcome['lookupStatus'],
+			wozObject: $outcome['entity'],
 			dormant: false,
-			extras: [
-				'tier' => $this->mode->resolve(integration: 'woz', allowed: [IntegrationMode::TEST, IntegrationMode::LIVE]),
-				'count' => count($matches),
-				'matches' => $matches,
-			]
+			extras: $outcome['extras']
 		);
-	}//end foundSearchResult()
+	}//end resultOf()
 
 	/**
 	 * Look up a single WOZ object by its wozobjectnummer against the
@@ -323,53 +297,8 @@ class WozApiAdapter implements WozAdapterInterface {
 	 * @return WozLookupResult
 	 */
 	private function objectResult(IResponse $response, array $context): WozLookupResult {
-		$object = (new HalResponseBody())->objectOf(response: $response, key: 'wozObject');
-		if (is_int($object) === true) {
-			return $this->errorResult(status: $object, context: $context);
-		}
-
-		if ($object === []) {
-			return new WozLookupResult(lookupStatus: 'NOT_FOUND', wozObject: [], dormant: false);
-		}
-
-		return $this->foundObject(object: $object);
+		return $this->resultOf(
+			outcome: $this->halObjectOutcome(response: $response, integration: 'woz', objectKey: 'wozObject', context: $context)
+		);
 	}//end objectResult()
-
-	/**
-	 * The FOUND result for one object, with the tier it came from.
-	 *
-	 * @param array<string, mixed> $object The object as the registry answered it.
-	 *
-	 * @return WozLookupResult
-	 */
-	private function foundObject(array $object): WozLookupResult {
-		return new WozLookupResult(
-			lookupStatus: 'FOUND',
-			wozObject: $this->mapper->map($object),
-			dormant: false,
-			extras: ['tier' => $this->mode->resolve(integration: 'woz', allowed: [IntegrationMode::TEST, IntegrationMode::LIVE])]
-		);
-	}//end foundObject()
-
-	/**
-	 * Build a LOOKUP_ERROR result for a non-2xx, non-404 HTTP status.
-	 *
-	 * @param int $status HTTP status code.
-	 * @param array<string,mixed> $context Lookup context.
-	 *
-	 * @return WozLookupResult
-	 */
-	private function errorResult(int $status, array $context): WozLookupResult {
-		$this->logger->warning(
-			'Dossiq WOZ lookup returned a non-success status',
-			['status' => $status, 'context' => $context]
-		);
-
-		return new WozLookupResult(
-			lookupStatus: 'LOOKUP_ERROR',
-			wozObject: [],
-			dormant: false,
-			extras: ['reason' => 'http-' . $status]
-		);
-	}//end errorResult()
 }//end class

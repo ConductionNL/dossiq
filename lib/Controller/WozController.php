@@ -34,16 +34,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Controller\Support\SignedIn;
+use OCA\Dossiq\Controller\Support\AnswersRegisterLookups;
 use OCA\Dossiq\Service\External\Woz\WozAdapterInterface;
-use OCA\Dossiq\Service\External\Woz\WozLookupResult;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Controller for WOZ value lookups.
@@ -53,6 +51,8 @@ use Throwable;
  * @psalm-suppress UnusedClass
  */
 class WozController extends Controller {
+	use AnswersRegisterLookups;
+
 	/**
 	 * Constructor.
 	 *
@@ -120,14 +120,12 @@ class WozController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function addressDesignationLookup(string $addressDesignationId): JSONResponse {
-		try {
-			$result = $this->wozAdapter->lookupByNummeraanduiding(addressDesignationId: $addressDesignationId);
-		} catch (Throwable $e) {
-			$this->logger->error('Dossiq WOZ nummeraanduiding lookup failed: ' . $e->getMessage());
-			return new JSONResponse(['error' => 'WOZ lookup failed'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		return $this->toResponse(result: $result);
+		return $this->lookupResponse(
+			lookup: fn () => $this->wozAdapter->lookupByNummeraanduiding(addressDesignationId: $addressDesignationId),
+			entityKey: 'wozObject',
+			logLabel: 'WOZ nummeraanduiding lookup',
+			failureMsg: 'WOZ lookup failed'
+		);
 	}//end nummeraanduidingLookup()
 
 	/**
@@ -140,39 +138,22 @@ class WozController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function addressLookup(string $postcode, string $houseNumber): JSONResponse {
-		$huisletter = $this->optionalParam(key: 'huisletter');
-		$toevoeging = $this->optionalParam(key: 'huisnummertoevoeging');
+		$huisletter = $this->nonEmptyString(name: 'huisletter');
+		$toevoeging = $this->nonEmptyString(name: 'huisnummertoevoeging');
 
-		try {
-			$result = $this->wozAdapter->lookupAddress(
+		return $this->lookupResponse(
+			lookup: fn () => $this->wozAdapter->lookupAddress(
 				postcode: $postcode,
 				houseNumber: $houseNumber,
 				huisletter: $huisletter,
 				toevoeging: $toevoeging,
-			);
-		} catch (Throwable $e) {
-			$this->logger->error('Dossiq WOZ address lookup failed: ' . $e->getMessage());
-			return new JSONResponse(['error' => 'WOZ lookup failed'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		return $this->toResponse(result: $result);
+			),
+			entityKey: 'wozObject',
+			logLabel: 'WOZ address lookup',
+			failureMsg: 'WOZ lookup failed'
+		);
 	}//end addressLookup()
 
-	/**
-	 * Read an optional non-empty string request parameter, or null.
-	 *
-	 * @param string $key Query parameter name.
-	 *
-	 * @return string|null
-	 */
-	private function optionalParam(string $key): ?string {
-		$param = $this->request->getParam($key);
-		if (is_string($param) === true && $param !== '') {
-			return $param;
-		}
-
-		return null;
-	}//end optionalParam()
 
 	/**
 	 * Look up a single WOZ object by its wozobjectnummer.
@@ -195,46 +176,13 @@ class WozController extends Controller {
 			return new JSONResponse(['error' => 'wozobjectnummer is required'], Http::STATUS_BAD_REQUEST);
 		}
 
-		try {
-			$result = $this->wozAdapter->lookupByWozObjectNummer(wozobjectnummer: $wozobjectnummer);
-		} catch (Throwable $e) {
-			$this->logger->error('Dossiq WOZ object lookup failed: ' . $e->getMessage());
-			return new JSONResponse(['error' => 'WOZ object lookup failed'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		return $this->toResponse(result: $result);
+		return $this->lookupResponse(
+			lookup: fn () => $this->wozAdapter->lookupByWozObjectNummer(wozobjectnummer: $wozobjectnummer),
+			entityKey: 'wozObject',
+			logLabel: 'WOZ object lookup',
+			failureMsg: 'WOZ object lookup failed'
+		);
 	}//end object()
 
-	/**
-	 * Require an active user session.
-	 *
-	 * @return JSONResponse|null A 401 response when unauthenticated, else
-	 *                           null.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	private function requireUser(): ?JSONResponse {
-		return (new SignedIn())->refusal(session: $this->userSession);
-	}//end requireUser()
 
-	/**
-	 * Wrap a WozLookupResult as a 200 JSON response — the adapter's own
-	 * `lookupStatus` (including LOOKUP_DEFERRED / NOT_FOUND / INVALID_INPUT
-	 * / LOOKUP_ERROR) carries the outcome; the controller never turns
-	 * "not configured" or "not found" into an HTTP error.
-	 *
-	 * @param WozLookupResult $result Adapter result.
-	 *
-	 * @return JSONResponse
-	 */
-	private function toResponse(WozLookupResult $result): JSONResponse {
-		return new JSONResponse(
-			[
-				'lookupStatus' => $result->lookupStatus,
-				'wozObject' => $result->wozObject,
-				'dormant' => $result->dormant,
-				'extras' => $result->extras,
-			]
-		);
-	}//end toResponse()
 }//end class
