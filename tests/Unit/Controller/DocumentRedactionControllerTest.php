@@ -20,6 +20,7 @@ use OCA\Dossiq\Controller\DocumentRedactionController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Redaction\DocumentRedactionService;
+use OCA\Dossiq\Service\Redaction\RedactedUploadAct;
 use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCP\IRequest;
@@ -197,7 +198,7 @@ class DocumentRedactionControllerTest extends TestCase {
 		file_put_contents($tmp, '%PDF-gelakt');
 		$this->request->method('getUploadedFile')->willReturn(['name' => 'gelakt.pdf', 'tmp_name' => $tmp, 'type' => 'application/pdf', 'size' => 11]);
 		$this->redactions->expects($this->once())->method('upload')
-			->with('case-1', 'doc-1', 'gelakt.pdf', '%PDF-gelakt', 'pjansen')
+			->with('case-1', new RedactedUploadAct('doc-1', 'gelakt.pdf', '%PDF-gelakt', 'pjansen'))
 			->willReturn(['redactedDocumentRef' => 'copy-1', 'redaction' => []]);
 
 		$response = $this->controller(handler: true)->upload(id: 'case-1', documentRef: 'doc-1');

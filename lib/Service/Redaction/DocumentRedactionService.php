@@ -172,11 +172,8 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	/**
 	 * Record a version the officer redacted elsewhere as the redacted copy.
 	 *
-	 * @param string $caseId      The case.
-	 * @param string $documentRef The partly public document.
-	 * @param string $fileName    The uploaded file's name.
-	 * @param string $content     The uploaded bytes.
-	 * @param string $userId      The officer.
+	 * @param string            $caseId The case.
+	 * @param RedactedUploadAct $act    The partly public document, the uploaded file and the officer.
 	 *
 	 * @return array{redactedDocumentRef: string, redaction: array<string, mixed>}
 	 *
@@ -184,10 +181,10 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md#requirement-an-officer-can-upload-a-redacted-version-instead-req-drd-004
 	 */
-	public function upload(string $caseId, string $documentRef, string $fileName, string $content, string $userId): array {
+	public function upload(string $caseId, RedactedUploadAct $act): array {
 		return $this->uploadFor(
-			run: new RedactionRun(caseId: $caseId, documentRef: $documentRef, userId: $userId),
-			upload: new RedactedUpload(fileName: $fileName, content: $content)
+			run: new RedactionRun(caseId: $caseId, documentRef: $act->documentRef, userId: $act->userId),
+			upload: new RedactedUpload(fileName: $act->fileName, content: $act->content)
 		);
 	}//end upload()
 
