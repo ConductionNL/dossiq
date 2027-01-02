@@ -92,27 +92,57 @@ class CaseTypeRuleProjector {
 		$flows = [];
 		$unprojected = [];
 		foreach ((array)($caseType['rules'] ?? []) as $rule) {
-			if (is_array($rule) === false || ($rule['enabled'] ?? true) === false) {
+			if ($this->isEnabledRule(rule: $rule) === false) {
 				continue;
 			}
 
-			foreach ((array)($rule['actions'] ?? []) as $action) {
-				if ($this->entryRequirementOf(rule: $rule, scoped: ['action' => (array)$action, 'caseTypeId' => $caseTypeId]) !== null) {
-					continue;
-				}
-
-				$document = $this->sources->documents->build(rule: $rule, action: (array)$action, scope: $scope);
-				if ($document === null) {
-					$unprojected[] = (string)($rule['id'] ?? '?') . ': ' . (string)(((array)$action)['action'] ?? '?');
-					continue;
-				}
-
-				$flows[] = $document;
-			}
+			$projected = $this->projectRule(rule: $rule, caseTypeId: $caseTypeId, scope: $scope);
+			array_push($flows, ...$projected['flows']);
+			array_push($unprojected, ...$projected['unprojected']);
 		}
 
 		return ['flows' => $flows, 'unprojected' => $unprojected];
 	}//end plan()
+
+	/**
+	 * Whether a stored rule is a rule and is not switched off.
+	 *
+	 * @param mixed $rule The stored rule.
+	 *
+	 * @return boolean True for an enabled rule.
+	 */
+	private function isEnabledRule(mixed $rule): bool {
+		return (is_array($rule) === true && ($rule['enabled'] ?? true) !== false);
+	}//end isEnabledRule()
+
+	/**
+	 * The flow documents one rule's actions project to, and the actions left over.
+	 *
+	 * @param array<string, mixed> $rule       The enabled rule.
+	 * @param string               $caseTypeId The case type uuid.
+	 * @param RuleFlowScope        $scope      The case type every flow belongs to.
+	 *
+	 * @return array{flows: array<int, array<string, mixed>>, unprojected: array<int, string>} The projection.
+	 */
+	private function projectRule(array $rule, string $caseTypeId, RuleFlowScope $scope): array {
+		$flows = [];
+		$unprojected = [];
+		foreach ((array)($rule['actions'] ?? []) as $action) {
+			if ($this->entryRequirementOf(rule: $rule, scoped: ['action' => (array)$action, 'caseTypeId' => $caseTypeId]) !== null) {
+				continue;
+			}
+
+			$document = $this->sources->documents->build(rule: $rule, action: (array)$action, scope: $scope);
+			if ($document === null) {
+				$unprojected[] = (string)($rule['id'] ?? '?') . ': ' . (string)(((array)$action)['action'] ?? '?');
+				continue;
+			}
+
+			$flows[] = $document;
+		}
+
+		return ['flows' => $flows, 'unprojected' => $unprojected];
+	}//end projectRule()
 
 	/**
 	 * The case type every flow of this plan belongs to.
