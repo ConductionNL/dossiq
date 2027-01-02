@@ -69,7 +69,7 @@ class DecisionMoves implements DecisionMovesInterface {
 	/**
 	 * The exception message a refused mutation carries.
 	 *
-	 * `BeschikkingController` maps it to HTTP 409.
+	 * `DecisionController` maps it to HTTP 409.
 	 *
 	 * @var string
 	 */

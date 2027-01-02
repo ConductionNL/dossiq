@@ -21004,7 +21004,7 @@
 			"name": "beschikking",
 			"item": [
 				{
-					"name": "GET /api/beschikkingen/{id} (missing id)",
+					"name": "GET /api/decisions/{id} (missing id)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -21021,7 +21021,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{missing_id}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{missing_id}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -21030,7 +21030,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}"
 							]
 						},
@@ -21056,7 +21056,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('GET /api/beschikkingen/{id} as admin answers 404', function () {",
+									"pm.test('GET /api/decisions/{id} as admin answers 404', function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
 									"pm.test('body is a JSON object', function () {",
@@ -21075,7 +21075,7 @@
 					]
 				},
 				{
-					"name": "GET /api/beschikkingen/{id} (anonymous refused)",
+					"name": "GET /api/decisions/{id} (anonymous refused)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -21092,7 +21092,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{missing_id}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{missing_id}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -21101,7 +21101,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}"
 							]
 						},
@@ -21115,7 +21115,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('GET /api/beschikkingen/{id} refuses an anonymous caller', function () {",
+									"pm.test('GET /api/decisions/{id} refuses an anonymous caller', function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
 									"});",
 									"pm.test('the refusal leaks no data', function () {",
@@ -21127,7 +21127,7 @@
 					]
 				},
 				{
-					"name": "GET /api/beschikkingen/{id}/audit-pakket (missing id)",
+					"name": "GET /api/decisions/{id}/audit-package (missing id)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -21144,7 +21144,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{missing_id}}/audit-pakket",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{missing_id}}/audit-package",
 							"host": [
 								"{{base_url}}"
 							],
@@ -21153,9 +21153,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}",
-								"audit-pakket"
+								"audit-package"
 							]
 						},
 						"auth": {
@@ -21180,7 +21180,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('GET /api/beschikkingen/{id}/audit-pakket as admin answers 404', function () {",
+									"pm.test('GET /api/decisions/{id}/audit-package as admin answers 404', function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
 									"pm.test('body is a JSON object', function () {",
@@ -21199,7 +21199,7 @@
 					]
 				},
 				{
-					"name": "GET /api/beschikkingen/{id}/audit-pakket (anonymous refused)",
+					"name": "GET /api/decisions/{id}/audit-package (anonymous refused)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -21216,7 +21216,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{missing_id}}/audit-pakket",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{missing_id}}/audit-package",
 							"host": [
 								"{{base_url}}"
 							],
@@ -21225,9 +21225,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}",
-								"audit-pakket"
+								"audit-package"
 							]
 						},
 						"auth": {
@@ -21240,7 +21240,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('GET /api/beschikkingen/{id}/audit-pakket refuses an anonymous caller', function () {",
+									"pm.test('GET /api/decisions/{id}/audit-package refuses an anonymous caller', function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
 									"});",
 									"pm.test('the refusal leaks no data', function () {",
