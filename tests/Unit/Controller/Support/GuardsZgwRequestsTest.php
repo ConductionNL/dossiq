@@ -167,9 +167,10 @@ final class GuardsZgwRequestsTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(['sourceRegister' => 'r', 'sourceSchema' => 's']);
 		$host = $this->host();
 
-		$refusal = $host->call('missingResourceRefusal', ['objectService' => $objectService, 'resource' => 'x', 'uuid' => 'u1', 'detail' => 'Not found']);
+		$lookup = ['resource' => 'x', 'uuid' => 'u1', 'detail' => 'Not found'];
+		$refusal = $host->call('missingResourceRefusal', ['objectService' => $objectService, 'lookup' => $lookup]);
 		self::assertSame(Http::STATUS_NOT_FOUND, $refusal->getStatus());
 		self::assertSame(['detail' => 'Not found'], $refusal->getData());
-		self::assertNull($host->call('missingResourceRefusal', ['objectService' => null, 'resource' => 'x', 'uuid' => 'u1', 'detail' => 'Not found']));
+		self::assertNull($host->call('missingResourceRefusal', ['objectService' => null, 'lookup' => $lookup]));
 	}//end testMissingResourceIsNotFound()
 }//end class
