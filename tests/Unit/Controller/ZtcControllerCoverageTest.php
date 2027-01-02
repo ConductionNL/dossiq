@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\ZtcController;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\RuleFlags;
+use OCA\Dossiq\Service\Zgw\ZgwAuditEntryTarget;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -304,7 +305,7 @@ class ZtcControllerCoverageTest extends TestCase {
 		$this->auditOf($this->zgw)->expects(self::once())->method('listAnswer')
 			->with($this->request, 'catalogi', 'zaaktypen', 'zt-1')->willReturn($list);
 		$this->auditOf($this->zgw)->expects(self::once())->method('entryAnswer')
-			->with($this->request, 'catalogi', 'zaaktypen', 'zt-1', 'a-1')->willReturn($entry);
+			->with($this->request, new ZgwAuditEntryTarget('catalogi', 'zaaktypen', 'zt-1', 'a-1'))->willReturn($entry);
 
 		$controller = $this->controller();
 		self::assertSame(expected: $list, actual: $controller->audittrailIndex(resource: 'zaaktypen', uuid: 'zt-1'));

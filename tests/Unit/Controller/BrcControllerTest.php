@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
+use OCA\Dossiq\Service\Zgw\ZgwAuditEntryTarget;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
@@ -412,6 +413,11 @@ final class BrcControllerTest extends TestCase {
 				function (IRequest|ResourceRoute $request, ...$arguments) use ($handler, $count): JSONResponse {
 					if ($request instanceof ResourceRoute) {
 						$arguments = array_merge([$request->api, $request->resource, $request->uuid], $arguments);
+					}
+
+					if (($arguments[0] ?? null) instanceof ZgwAuditEntryTarget) {
+						$target = $arguments[0];
+						$arguments = [$target->zgwApi, $target->resource, $target->uuid, $target->auditUuid];
 					}
 
 					$arguments = array_map(static fn (mixed $argument): mixed => $argument instanceof RuleFlags ? $argument->isPatch() : $argument, $arguments);

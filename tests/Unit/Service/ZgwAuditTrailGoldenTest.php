@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\Zgw\ZgwAuditEntryTarget;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -245,10 +246,10 @@ class ZgwAuditTrailGoldenTest extends TestCase {
 	public function testShowAnswersTheMatchingLog(): void {
 		$service = $this->service(self::logs());
 
-		$this->assertSame('partial_update', $service->auditTrail()->entryAnswer($this->request(), 'zaken', 'zaken', 'z-1', 'a-2')->getData()['action']);
+		$this->assertSame('partial_update', $service->auditTrail()->entryAnswer($this->request(), new ZgwAuditEntryTarget('zaken', 'zaken', 'z-1', 'a-2'))->getData()['action']);
 		$this->assertSame(
 			['uuid' => 'a-3', 'bron' => 'procest', 'applicatieId' => 'procest', 'applicatieWeergave' => 'Dossiq', 'action' => 'destroy', 'actieWeergave' => 'Object verwijderd', 'result' => 200] + self::resourceFields() + ['aanmaakdatum' => 'c3'],
-			$service->auditTrail()->entryAnswer($this->request(), 'zaken', 'zaken', 'z-1', 'a-3')->getData()
+			$service->auditTrail()->entryAnswer($this->request(), new ZgwAuditEntryTarget('zaken', 'zaken', 'z-1', 'a-3'))->getData()
 		);
 		$this->assertSame([], $this->warnings);
 	}//end testShowAnswersTheMatchingLog()
@@ -260,7 +261,7 @@ class ZgwAuditTrailGoldenTest extends TestCase {
 	 */
 	public function testShowFallsBackToASyntheticEntry(): void {
 		foreach ([self::logs(), null, new RuntimeException('down')] as $logs) {
-			$data = $this->service($logs)->auditTrail()->entryAnswer($this->request(), 'zaken', 'zaken', 'z-1', 'a-9')->getData();
+			$data = $this->service($logs)->auditTrail()->entryAnswer($this->request(), new ZgwAuditEntryTarget('zaken', 'zaken', 'z-1', 'a-9'))->getData();
 
 			unset($data['aanmaakdatum']);
 			$this->assertSame(
