@@ -24,6 +24,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Package\PackageDeclarations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
  * A package answers for the tables and formats its case type declares.
@@ -42,6 +43,25 @@ final class PackageDeclarationsTest extends TestCase {
 		$this->assertTrue(condition: $table->allows(from: 'received', to: 'in_assessment'));
 		$this->assertFalse(condition: $table->allows(from: 'received', to: 'granted'));
 	}//end testTransitionsReadTheDeclaredTable()
+
+	/**
+	 * The subsidie package declares a 13 week decision term.
+	 *
+	 * @return void
+	 */
+	public function testWholeNumberReadsTheDeclaredTerm(): void {
+		$this->assertSame(expected: 13, actual: (new PackageDeclarations(package: 'subsidie'))->wholeNumber(key: 'decisionTermWeeks'));
+	}//end testWholeNumberReadsTheDeclaredTerm()
+
+	/**
+	 * A number the package does not declare is refused, not guessed.
+	 *
+	 * @return void
+	 */
+	public function testMissingNumberIsRefused(): void {
+		$this->expectException(exception: RuntimeException::class);
+		(new PackageDeclarations(package: 'subsidie'))->wholeNumber(key: 'noSuchNumber');
+	}//end testMissingNumberIsRefused()
 
 	/**
 	 * The subsidie package hands out its decision number format.

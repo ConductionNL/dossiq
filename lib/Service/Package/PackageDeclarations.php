@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Service\Package;
 
 use OCA\Dossiq\Service\Numbering\DeclaredNumberFormat;
 use OCA\Dossiq\Service\Status\DeclaredTransitionTable;
+use RuntimeException;
 
 /**
  * What one package declares on its case type.
@@ -60,6 +61,31 @@ final class PackageDeclarations {
 	public function transitions(string $key): DeclaredTransitionTable {
 		return new DeclaredTransitionTable(package: $this->package, key: $key, directory: $this->directory);
 	}//end transitions()
+
+	/**
+	 * A positive whole number the package declares on its case type.
+	 *
+	 * @param string $key The case type key that holds the number.
+	 *
+	 * @return int The number.
+	 *
+	 * @throws RuntimeException When the package is missing or declares no such number.
+	 *
+	 * @spec openspec/changes/subsidie-onto-configuration/design.md
+	 */
+	public function wholeNumber(string $key): int {
+		$file = $this->directory . '/' . basename($this->package) . '/case-type.json';
+		if (is_file($file) === false) {
+			throw new RuntimeException('There is no ' . $this->package . ' package.');
+		}
+
+		$declared = ((array)(json_decode((string)file_get_contents($file), true)['caseType'] ?? []))[$key] ?? null;
+		if (is_int($declared) === false || $declared < 1) {
+			throw new RuntimeException('The ' . $this->package . ' package declares no ' . $key . ' number.');
+		}
+
+		return $declared;
+	}//end wholeNumber()
 
 	/**
 	 * The number format the package declares under a key.

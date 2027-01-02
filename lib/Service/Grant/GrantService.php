@@ -194,7 +194,7 @@ class GrantService implements GrantServiceInterface {
 	 * decision term (REQ-SUB-002).
 	 *
 	 * @param array<string, mixed> $payload The aanvraag properties.
-	 * @param int $termWeken The regeling decision term.
+	 * @param int|null $termWeken The regeling decision term; the package's term when null.
 	 *
 	 * @return array<string, mixed> The created aanvraag record.
 	 *
@@ -203,7 +203,8 @@ class GrantService implements GrantServiceInterface {
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-002-awb-termijn-binding-for-each-phase
 	 */
 	#[Override]
-	public function createAanvraag(array $payload, int $termWeken = self::DEFAULT_AANVRAAG_TERMIJN_WEKEN): array {
+	public function createAanvraag(array $payload, ?int $termWeken = null): array {
+		$termWeken ??= (new PackageDeclarations(package: 'subsidie'))->wholeNumber(key: 'decisionTermWeeks');
 		$payload = array_diff_key($payload, CallerIdentity::KEYS);
 		[$objectService, $register, $schema] = $this->resolve(schemaConfigKey: 'subsidie_aanvraag_schema');
 

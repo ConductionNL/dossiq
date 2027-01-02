@@ -153,7 +153,11 @@ class SubsidieController extends Controller {
 			$body['handler'] = $userId;
 		}
 
-		$term = (int)($body['termijnWeken'] ?? GrantServiceInterface::DEFAULT_AANVRAAG_TERMIJN_WEKEN);
+		$term = ($body['termijnWeken'] ?? null);
+		if ($term !== null) {
+			$term = (int)$term;
+		}
+
 		unset($body['termijnWeken']);
 
 		try {
