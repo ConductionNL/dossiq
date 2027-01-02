@@ -17,7 +17,7 @@
  * is red on the same chooser). The Files tab is opened after generating: a
  * tab already open does not reload when the dialog adds the letter.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -124,7 +124,7 @@ test.afterAll(async () => {
 })
 
 test.describe('generate document from the case', () => {
-	// @e2e beschikking-generatie::generate-a-letter-onto-the-documents-tab
+	// @e2e decision-generation::generate-a-letter-onto-the-documents-tab
 	test('Ontvangstbevestiging lands on the Files tab as an outgoing draft by you', async ({
 		page,
 	}) => {

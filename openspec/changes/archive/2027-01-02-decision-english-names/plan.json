@@ -1,0 +1,11 @@
+{
+  "change": "decision-english-names",
+  "tracking_issue": 11346,
+  "feature_branch": "feature/11346/decision-english-names",
+  "tasks": [
+    {"id": 1, "title": "Rename the capability and fold vth-beschikking-generation into it", "status": "done"},
+    {"id": 2, "title": "Rewrite routes, classes, schemas and properties to English", "status": "done"},
+    {"id": 3, "title": "Rewrite the two drifted route scenarios", "status": "done"},
+    {"id": 4, "title": "Merge the screens lists and update every reference", "status": "done"}
+  ]
+}

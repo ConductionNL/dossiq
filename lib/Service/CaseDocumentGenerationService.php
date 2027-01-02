@@ -33,7 +33,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  * @spec openspec/specs/template-library/spec.md
  */
 
@@ -56,7 +56,7 @@ use Throwable;
 /**
  * Generate a document on a case from a library template.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class CaseDocumentGenerationService implements CaseDocumentGenerationServiceInterface {
 	/**
@@ -102,7 +102,7 @@ class CaseDocumentGenerationService implements CaseDocumentGenerationServiceInte
 	 * @return ActionResult Succeeded with the new informatieobject id, or a
 	 *                      named failure having created nothing.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
 	public function generate(string $caseId, string $templateId): ActionResult {

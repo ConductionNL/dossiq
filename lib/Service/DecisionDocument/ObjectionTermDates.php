@@ -25,7 +25,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\Dossiq\Service\TermTimerService;
 /**
  * Computes the Awb 6:7 bezwaartermijn dates of a beschikking.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class ObjectionTermDates {
 	/**
@@ -77,7 +77,7 @@ class ObjectionTermDates {
 	 * @return array{endDate: string, herinnering: string} Both as `Y-m-d`.
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function computeTermijn(string $bekendmaking, array $definitie = [], int $termDays = 0): array {
 		$span = new DateInterval('P6W');

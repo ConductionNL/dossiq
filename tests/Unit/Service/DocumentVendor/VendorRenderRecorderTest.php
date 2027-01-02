@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -19,7 +19,7 @@ use OCA\Dossiq\Service\DocumentVendor\VendorRenderRecorder;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 final class VendorRenderRecorderTest extends TestCase {
 
