@@ -350,6 +350,23 @@ class CaseTimeline implements CaseTimelineInterface {
 			return [];
 		}
 
+		$entries = $this->readPublic(coordinates: $coordinates, caseId: $caseId, limit: $limit);
+
+		return $this->projectAll(entries: $entries);
+	}//end publicEntries()
+
+	/**
+	 * Read the public timeline entries of a case, logging and rethrowing a failure.
+	 *
+	 * @param TimelineCoordinates $coordinates The object service, register and case schema.
+	 * @param string              $caseId      The case id.
+	 * @param int                 $limit       The most entries to read.
+	 *
+	 * @return mixed The entries as OpenRegister answered them; an empty array when the case is not there.
+	 *
+	 * @throws Throwable When the read fails.
+	 */
+	private function readPublic(TimelineCoordinates $coordinates, string $caseId, int $limit): mixed {
 		try {
 			$entries = [];
 			$object = $this->unscopedCase(coordinates: $coordinates, caseId: $caseId);
@@ -373,8 +390,8 @@ class CaseTimeline implements CaseTimelineInterface {
 			throw $e;
 		}
 
-		return $this->projectAll(entries: $entries);
-	}//end publicEntries()
+		return $entries;
+	}//end readPublic()
 
 	/**
 	 * Whether OpenRegister or its timeline reader is absent.
