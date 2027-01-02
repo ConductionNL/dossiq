@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use ArrayObject;
 use OCA\Dossiq\Service\NotificatieService;
+use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
@@ -298,7 +299,10 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 
 		$response = match ($handler) {
 			'create' => $service->resources()->create($route, ...$args),
-			'update' => $service->resources()->update($route, ...$args),
+			'update' => $service->resources()->update(
+				$route,
+				new RuleFlags(action: $args['partial'] === true ? 'patch' : 'update', parentCaseTypeDraft: $args['parentZtDraft'], caseClosed: $args['caseClosed'], hasGeforceerd: $args['hasForceer'])
+			),
 			'destroy' => $service->resources()->destroy($route, ...$args),
 		};
 

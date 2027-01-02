@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\ZtcController;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
+use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
@@ -155,7 +156,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	public function testAnAllowedUpdateIsAFullWrite(): void {
 		$this->allow();
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: 200);
-		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'catalogi' && $r->resource === 'statustypen' && $r->uuid === 'u-1'), false, null)->willReturn($answer);
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'catalogi' && $r->resource === 'statustypen' && $r->uuid === 'u-1'), $this->callback(static fn (RuleFlags $f): bool => $f->action === 'update' && $f->parentCaseTypeDraft === null))->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->update(resource: 'statustypen', uuid: 'u-1'));
 	}//end testAnAllowedUpdateIsAFullWrite()
@@ -168,7 +169,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	public function testAnAllowedPatchIsAPartialWrite(): void {
 		$this->allow();
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: 200);
-		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'catalogi' && $r->resource === 'statustypen' && $r->uuid === 'u-1'), true, null)->willReturn($answer);
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'catalogi' && $r->resource === 'statustypen' && $r->uuid === 'u-1'), $this->callback(static fn (RuleFlags $f): bool => $f->action === 'patch' && $f->parentCaseTypeDraft === null))->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->patch(resource: 'statustypen', uuid: 'u-1'));
 	}//end testAnAllowedPatchIsAPartialWrite()

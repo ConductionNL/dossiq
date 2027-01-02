@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -156,7 +157,7 @@ trait GuardsZgwRequests {
 	 */
 	private function forcedResourceUpdate(string $resource, string $uuid): JSONResponse {
 		$route = $this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid);
-		return $this->zgwService->resources()->update($route, false, null, null, true);
+		return $this->zgwService->resources()->update($route, new RuleFlags(action: 'update', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true));
 	}//end forcedResourceUpdate()
 
 	/**
@@ -171,7 +172,7 @@ trait GuardsZgwRequests {
 	 */
 	private function forcedResourcePatch(string $resource, string $uuid): JSONResponse {
 		$route = $this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid);
-		return $this->zgwService->resources()->update($route, true, null, null, true);
+		return $this->zgwService->resources()->update($route, new RuleFlags(action: 'patch', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true));
 	}//end forcedResourcePatch()
 
 	/**

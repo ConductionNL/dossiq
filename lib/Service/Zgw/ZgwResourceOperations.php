@@ -152,23 +152,16 @@ class ZgwResourceOperations {
 	/**
 	 * Update (PUT) or patch (PATCH) one object of a ZGW resource.
 	 *
-	 * @param ResourceRoute $requested     The request, API group, resource and the resource UUID as the caller read it
-	 * @param bool          $partial       Whether this is a partial update (PATCH)
-	 * @param bool|null     $parentZtDraft Whether parent zaaktype is draft (ztc-010)
-	 * @param bool|null     $caseClosed    Whether the parent zaak is closed (zrc-007)
-	 * @param bool          $hasForceer    Whether consumer has geforceerd-bijwerken
+	 * @param ResourceRoute $requested The request, API group, resource and the resource UUID as the caller read it
+	 * @param RuleFlags     $flags     The action (update or patch), whether the parent zaaktype is draft (ztc-010),
+	 *                                 whether the parent zaak is closed (zrc-007) and whether the consumer has
+	 *                                 geforceerd-bijwerken
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	public function update(
-		ResourceRoute $requested,
-		bool $partial,
-		?bool $parentZtDraft,
-		?bool $caseClosed,
-		bool $hasForceer,
-	): JSONResponse {
+	public function update(ResourceRoute $requested, RuleFlags $flags): JSONResponse {
 		// The uuid comes from the URL path: Nextcloud's getParam() merges the JSON body
 		// into controller args, so a body "uuid" field can override the route's {uuid}.
 		$route = new ResourceRoute(
@@ -177,8 +170,6 @@ class ZgwResourceOperations {
 			resource: $requested->resource,
 			uuid: $this->zgw->requestParts()->pathUuid(request: $requested->request, uuid: $requested->uuid)
 		);
-		$action = match ($partial) { true => 'patch', default => 'update' };
-		$flags = new RuleFlags(action: $action, parentCaseTypeDraft: $parentZtDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer);
 
 		$draft = $this->existingWrite(route: $route, operation: 'ZGW update');
 		if ($draft instanceof JSONResponse) {
