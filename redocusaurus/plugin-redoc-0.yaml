@@ -258,8 +258,6 @@ tags:
     description: Controller for case email operations.
   - name: email-template
     description: REST controller for email-template templating + IMAP settings.
-  - name: end-of-day
-    description: The reader's day.
   - name: field-evidence
     description: Take one capture from a device and put it on the inspection.
   - name: file-request
@@ -340,8 +338,8 @@ tags:
       the person.
   - name: personal-queue
     description: >-
-      The caller's own queue, planned items and private stages; the end of day
-      is EndOfDayController's.
+      The caller's own queue, planned items and private stages; it holds no
+      end-of-day list (that lives in Humaniq).
   - name: pipelinq-case
     description: Read and act through pipelinq on a case, over the consumers.
   - name: pipelinq-contact-moment
@@ -16486,31 +16484,6 @@ paths:
                 hour:
                   description: The hour.
               additionalProperties: false
-      responses:
-        '200':
-          description: The request succeeded.
-          headers:
-            API-Version:
-              $ref: '#/components/headers/API-Version'
-          content:
-            application/json:
-              schema: {}
-        '401':
-          $ref: '#/components/responses/Problem401'
-  /personal-queue/end-of-day:
-    get:
-      operationId: end-of-day-show
-      summary: >-
-        The reader's day: what they opened today without a note, the notes they
-        recorded today, what comes first tomorrow and the figures. "Opened"
-        is...
-      description: >-
-        The reader's day: what they opened today without a note, the notes they
-        recorded today, what comes first tomorrow and the figures. "Opened" is
-        OpenRegister's per-reader read state, not a second store of who saw
-        what. Needs a signed-in Nextcloud user.
-      tags:
-        - end-of-day
       responses:
         '200':
           description: The request succeeded.
