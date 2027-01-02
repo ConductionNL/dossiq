@@ -193,15 +193,24 @@ class ShipAssistantPrompts implements IRepairStep {
 		$scope = (string)($decoded['usageScope'] ?? '');
 		$prompts = [];
 		foreach ($decoded['prompts'] as $prompt) {
-			if (is_array($prompt) === false || trim((string)($prompt['label'] ?? '')) === ''
-				|| trim((string)($prompt['prompt'] ?? '')) === ''
-			) {
-				continue;
+			if ($this->isUsablePrompt(prompt: $prompt) === true) {
+				$prompts[] = array_merge(['usageScope' => $scope], $prompt);
 			}
-
-			$prompts[] = array_merge(['usageScope' => $scope], $prompt);
 		}
 
 		return $prompts;
 	}//end shippedPrompts()
+
+	/**
+	 * Whether a shipped prompt entry has both a label and a prompt text.
+	 *
+	 * @param mixed $prompt The entry.
+	 *
+	 * @return bool True for a usable entry.
+	 */
+	private function isUsablePrompt(mixed $prompt): bool {
+		return is_array($prompt) === true
+			&& trim((string)($prompt['label'] ?? '')) !== ''
+			&& trim((string)($prompt['prompt'] ?? '')) !== '';
+	}//end isUsablePrompt()
 }//end class
