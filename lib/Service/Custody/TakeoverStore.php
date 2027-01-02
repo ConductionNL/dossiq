@@ -36,6 +36,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -215,10 +216,7 @@ class TakeoverStore {
 			[$objectService, $register] = $this->context();
 			$saved = $this->saveObjectAsArrayUnscoped(
 				objectService: $objectService,
-				register: $register,
-				schema: $this->schema(key: 'case_takeover_schema'),
-				object: $record,
-				uuid: $uuid,
+				write: new ObjectWrite(register: $register, schema: $this->schema(key: 'case_takeover_schema'), object: $record, uuid: $uuid)
 			);
 		} catch (Throwable $e) {
 			throw $this->unrecorded(previous: $e);

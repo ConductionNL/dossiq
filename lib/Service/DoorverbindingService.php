@@ -33,6 +33,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DoorverbindingServiceInterface;
 use OCA\Dossiq\Service\Support\CastArray;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -436,10 +437,7 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 				unset($stored['@self'], $stored['id'], $stored['uuid']);
 				return $this->saveObjectAsArrayUnscoped(
 					objectService: $objectService,
-					register: $register,
-					schema: $schema,
-					object: array_merge($stored, $patch),
-					uuid: $doorverbindingId
+					write: new ObjectWrite(register: $register, schema: $schema, object: array_merge($stored, $patch), uuid: $doorverbindingId)
 				);
 			}
 		);

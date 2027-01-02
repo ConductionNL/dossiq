@@ -40,6 +40,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ResolvesSchemaStore;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
@@ -266,9 +267,7 @@ class TermInstanceStore {
 		if ($this->userSession !== null && $this->userSession->getUser() === null) {
 			return $this->saveObjectAsArrayUnscoped(
 				objectService: $store['objectService'],
-				register: $store['register'],
-				schema: $store['schema'],
-				object: $object
+				write: new ObjectWrite(register: $store['register'], schema: $store['schema'], object: $object)
 			);
 		}
 
