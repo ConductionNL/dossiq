@@ -1,7 +1,7 @@
 <?php
 
 /**
- * BeschikkingService guard and delegation tests.
+ * DecisionLifecycleService guard and delegation tests.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\BeschikkingService;
+use OCA\Dossiq\Service\DecisionLifecycleService;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
@@ -45,11 +45,11 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * The guards of the beschikking lifecycle, with every collaborator doubled.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\BeschikkingService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionLifecycleService::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\SuccessorRequest::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
-class BeschikkingServiceCoverageTest extends TestCase {
+class DecisionLifecycleServiceCoverageTest extends TestCase {
 
 	/**
 	 * The state machine.
@@ -83,9 +83,9 @@ class BeschikkingServiceCoverageTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @var BeschikkingService
+	 * @var DecisionLifecycleService
 	 */
-	private BeschikkingService $service;
+	private DecisionLifecycleService $service;
 
 	/**
 	 * Build the service on doubles.
@@ -98,7 +98,7 @@ class BeschikkingServiceCoverageTest extends TestCase {
 		$this->repository = $this->createMock(DecisionDocumentRepository::class);
 		$this->approval = $this->createMock(DecisionDocumentSteps::class);
 
-		$this->service = new BeschikkingService(
+		$this->service = new DecisionLifecycleService(
 			stateMachine: $this->moves,
 			sending: $this->createMock(DecisionDocumentSending::class),
 			signatureRequest: $this->createMock(DecisionSignatureRequest::class),
@@ -154,7 +154,7 @@ class BeschikkingServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnApprovalTheLifecycleRefusesIsAnInvalidTransition(): void {
-		$this->repository->method('requireBeschikking')->willReturn(['id' => 'dec-1', 'currentStatus' => 'sent']);
+		$this->repository->method('requireDecision')->willReturn(['id' => 'dec-1', 'currentStatus' => 'sent']);
 		$this->moves->expects($this->once())->method('requireMove')
 			->with(decisionId: 'dec-1', nextStatus: 'approved-mandate')
 			->willThrowException(new \OCA\Dossiq\Exception\InvalidTransitionException(allowedNext: ['approved']));
@@ -176,7 +176,7 @@ class BeschikkingServiceCoverageTest extends TestCase {
 	public function testApprovalSavesWhatTheCoreApprovedAndLogsItsStatus(): void {
 		$stored = ['id' => 'dec-1', 'caseId' => 'case-1', 'currentStatus' => 'draft'];
 		$approved = ['currentStatus' => 'approved-mandate', 'mandateGranted' => ['mandateSchemeId' => 'deleg-1']] + $stored;
-		$this->repository->method('requireBeschikking')->willReturn($stored);
+		$this->repository->method('requireDecision')->willReturn($stored);
 		$this->moves->method('allowsMove')->willReturn(true);
 		$this->approval->expects($this->once())->method('approve')->with(decision: $stored, approvedBy: 'alice')->willReturn($approved);
 		$this->repository->expects($this->once())->method('save')->with(decision: $approved)->willReturnArgument(0);
@@ -191,7 +191,7 @@ class BeschikkingServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testASecondSuccessorWithoutANumberIsNamedByItsId(): void {
-		$this->repository->method('requireBeschikking')->willReturn(['id' => 'dec-1', 'currentStatus' => 'sent', 'supersededBy' => ' dec-2 ']);
+		$this->repository->method('requireDecision')->willReturn(['id' => 'dec-1', 'currentStatus' => 'sent', 'supersededBy' => ' dec-2 ']);
 		$this->moves->method('isImmutable')->willReturn(true);
 		$this->repository->expects($this->once())->method('find')->with(decisionId: 'dec-2')->willReturn(['id' => 'dec-2', 'reference' => '  ']);
 		$this->repository->expects($this->never())->method('save');

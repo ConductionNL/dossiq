@@ -23,7 +23,7 @@ use OCA\Dossiq\Controller\DsoController;
 use OCA\Dossiq\Controller\Support\SignedInCaller;
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
 use OCA\Dossiq\Controller\Support\CooperationRequestActions;
-use OCA\Dossiq\Service\BeschikkingGenerationService;
+use OCA\Dossiq\Service\DecisionGenerationService;
 use OCA\Dossiq\Service\Dso\DsoDoorsturenNotifier;
 use OCA\Dossiq\Service\Dso\DsoObjectRepository;
 use OCA\Dossiq\Service\DsoCaseService;
@@ -171,8 +171,8 @@ class DsoCaseMutationsGoldenTest extends TestCase {
 			}
 		);
 
-		$decisions = $this->createMock(BeschikkingGenerationService::class);
-		$decisions->method('generateBeschikking')->willReturnCallback(
+		$decisions = $this->createMock(DecisionGenerationService::class);
+		$decisions->method('generateDecision')->willReturnCallback(
 			function (string $caseId, string $outcome, string $motivation): array {
 				$this->log[] = ['generateBeschikking' => [$caseId, $outcome, $motivation]];
 				return ['id' => 'b-1'];

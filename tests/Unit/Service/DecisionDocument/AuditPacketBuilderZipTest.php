@@ -154,7 +154,7 @@ class AuditPacketBuilderZipTest extends TestCase {
 	public function testAnUnreadableLogIsAnEmptyLog(): void {
 		$this->register->missingSchemas = ['stateMachineLog'];
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('error')->with('BeschikkingService: findStateMachineLogs failed');
+		$logger->expects($this->once())->method('error')->with('DecisionLifecycleService: findStateMachineLogs failed');
 
 		$entries = $this->entries($this->builder('stateMachineLog', $logger)->build('dec-1', []));
 		$this->assertSame([], json_decode($entries['state-machine-log.json'], true));

@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Settings\SchemaSlugMap::class)]
-class BeschikkingLifecycleSchemasResolveTest extends TestCase {
+class DecisionLifecycleSchemasResolveTest extends TestCase {
 	/**
 	 * The schemas a beschikking, its log entry and a mandate arrangement are saved under.
 	 *

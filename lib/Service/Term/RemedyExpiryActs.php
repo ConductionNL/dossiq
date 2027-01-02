@@ -33,7 +33,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Term;
 
 use OCA\Dossiq\Kernel\Contracts\TermExpiryActsInterface;
-use OCA\Dossiq\Service\BeschikkingService;
+use OCA\Dossiq\Service\DecisionLifecycleService;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\TermKind;
 use Psr\Log\LoggerInterface;
@@ -62,12 +62,12 @@ class RemedyExpiryActs implements TermExpiryActsInterface {
 	 * Constructor.
 	 *
 	 * @param CaseRemedy         $remedies  What the case's case type declares on its remedy.
-	 * @param BeschikkingService $decisions Archives a decision through its lifecycle.
+	 * @param DecisionLifecycleService $decisions Archives a decision through its lifecycle.
 	 * @param LoggerInterface    $logger    Logs an act that failed.
 	 */
 	public function __construct(
 		private readonly CaseRemedy $remedies,
-		private readonly BeschikkingService $decisions,
+		private readonly DecisionLifecycleService $decisions,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

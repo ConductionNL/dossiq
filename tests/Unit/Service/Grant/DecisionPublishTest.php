@@ -44,7 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for GrantDecisionService::publish().
  */
-class BeschikkingPublishTest extends TestCase {
+class DecisionPublishTest extends TestCase {
 	/**
 	 * Stored beschikkingen by id.
 	 *
@@ -72,10 +72,10 @@ class BeschikkingPublishTest extends TestCase {
 			/**
 			 * Constructor.
 			 *
-			 * @param BeschikkingPublishTest $test Where rows live.
+			 * @param DecisionPublishTest $test Where rows live.
 			 * @param string                 $fail Which call throws.
 			 */
-			public function __construct(private BeschikkingPublishTest $test, private string $fail) {
+			public function __construct(private DecisionPublishTest $test, private string $fail) {
 			}//end __construct()
 
 			/**

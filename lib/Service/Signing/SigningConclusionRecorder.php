@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Service\Signing;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
-use OCA\Dossiq\Service\BeschikkingService;
+use OCA\Dossiq\Service\DecisionLifecycleService;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps;
 use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 
@@ -128,7 +128,7 @@ class SigningConclusionRecorder {
 			return false;
 		}
 
-		return (string)($decision['signing']['state'] ?? '') === BeschikkingService::SIGNING_REQUESTED
+		return (string)($decision['signing']['state'] ?? '') === DecisionLifecycleService::SIGNING_REQUESTED
 			&& (string)($decision['signing']['requestId'] ?? '') === $requestId;
 	}//end awaits()
 

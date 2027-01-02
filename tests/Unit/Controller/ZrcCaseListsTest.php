@@ -90,7 +90,7 @@ class ZrcCaseListsStore {
 
 #[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\ZrcNestedController::class)]
-#[UsesClass(\OCA\Dossiq\Service\BeschikkingGenerationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionGenerationService::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseReadAccess::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcWriteParts::class)]
