@@ -566,6 +566,10 @@ $extra = [
         // request became part of, under the same public-group read.
     ['name' => 'publicCaseSurvivor#survivor', 'url' => '/api/public/case-tokens/{token}/survivor', 'verb' => 'GET', 'requirements' => ['token' => '[^/]+']],
 
+        // One public status answer for any public link (access link or case token),
+        // following a merge to the surviving case. Read by the public status page.
+    ['name' => 'publicStatus#show', 'url' => '/api/public/status/{token}', 'verb' => 'GET', 'requirements' => ['token' => '[^/]+']],
+
         // The two answers to a followed term move (dependent-term-follows-
         // predecessor, row Q3.21). The days are on the task, not in the body,
         // so neither endpoint takes one.

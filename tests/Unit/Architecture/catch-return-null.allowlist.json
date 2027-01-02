@@ -176,10 +176,10 @@
     },
     {
       "file": "lib/Service/Cases/PublicSurvivorView.php",
-      "method": "survivorSeenThrough",
+      "method": "readThrough",
       "occurrence": 1,
       "class": "read-miss",
-      "reason": "`survivorSeenThrough()` answers `return null` when the survivor cannot be read through OpenRegister's AccessLinkReader for the link's anonymous holder; the catch logs at debug naming the read. As for the case-token read, a survivor the link holder may not see answers like one that does not exist, and the controller answers not found (REQ-CM-38)."
+      "reason": "`readThrough()` answers `return null` when the case (a survivor, or the case a public status link names) cannot be read through OpenRegister's AccessLinkReader for the link's anonymous holder; the catch logs at debug naming the read. As for the case-token read, a survivor the link holder may not see answers like one that does not exist, and the controller answers not found (REQ-CM-38)."
     },
     {
       "file": "lib/Service/DecisionDocument/AuditPacketBuilder.php",
