@@ -170,6 +170,40 @@ final class PdokRequestShapesTest extends TestCase {
 	}
 
 	/**
+	 * A suggest is kept for five minutes and the other reads for a day: a
+	 * typed-ahead suggestion going stale costs a keystroke, a resolved address
+	 * going stale costs a request to PDOK on every page view.
+	 *
+	 * @return void
+	 */
+	public function testASuggestIsKeptBrieflyAndAResolvedAddressForADay(): void {
+		$service = $this->service();
+
+		$service->suggest('Dorpsstr');
+		$service->free('Dorpsstraat 1');
+		$service->lookup('adr-1');
+		$service->reverse(52.0, 5.0);
+
+		$this->assertSame(
+			[300, 86400, 86400, 86400],
+			array_values($this->ttls)
+		);
+	}
+
+	public function testAnAdminMayShortenOrLengthenEitherLifetime(): void {
+		$this->settings = [
+			'pdok_cache_suggest_ttl_seconds' => '60',
+			'pdok_cache_lookup_ttl_seconds' => '3600',
+		];
+		$service = $this->service();
+
+		$service->suggest('Dorpsstr');
+		$service->lookup('adr-1');
+
+		$this->assertSame([60, 3600], array_values($this->ttls));
+	}
+
+	/**
 	 * An admin may name another integriq source for the reads.
 	 *
 	 * @return void
