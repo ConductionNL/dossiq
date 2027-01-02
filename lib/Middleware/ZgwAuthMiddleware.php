@@ -52,49 +52,24 @@ use Psr\Log\LoggerInterface;
  */
 class ZgwAuthMiddleware extends Middleware {
 	/**
-	 * Map of ZGW API groups to component codes.
+	 * The file with the ZGW API group to component map, the component scope-name prefixes and the
+	 * HTTP method to scope suffix map, next to this class.
 	 *
-	 * @var array<string, string>
+	 * A scope grant like "besluiten.aanmaken" is only valid for the BRC component; it must NOT satisfy
+	 * a ZRC "zaken.aanmaken" request even though both share the ".aanmaken" suffix. The prefix map
+	 * enforces the full scope-name match.
+	 *
+	 * @var string
 	 */
-	private const API_TO_COMPONENT = [
-		'zaken' => 'zrc',
-		'catalogi' => 'ztc',
-		'besluiten' => 'brc',
-		'documenten' => 'drc',
-		'notificaties' => 'nrc',
-		'autorisaties' => 'ac',
-	];
+	private const TABLES_FILE = __DIR__.'/zgw-scope-tables.json';
 
 	/**
-	 * Canonical scope-name prefix for each ZGW component.
+	 * The decoded tables file, read once per request.
 	 *
-	 * A scope grant like "besluiten.aanmaken" is only valid for the BRC component;
-	 * it must NOT satisfy a ZRC "zaken.aanmaken" request even though both share
-	 * the ".aanmaken" suffix.  This map enforces the full scope-name match.
-	 *
-	 * @var array<string, string>
+	 * @var array{apiToComponent: array<string, string>, componentScopePrefix: array<string, string>,
+	 *            methodToScope: array<string, string>}|null
 	 */
-	private const COMPONENT_SCOPE_PREFIX = [
-		'zrc' => 'zaken',
-		'ztc' => 'catalogi',
-		'brc' => 'besluiten',
-		'drc' => 'documenten',
-		'nrc' => 'notificaties',
-		'ac' => 'autorisaties',
-	];
-
-	/**
-	 * Map of HTTP methods to ZGW scope suffixes.
-	 *
-	 * @var array<string, string>
-	 */
-	private const METHOD_TO_SCOPE = [
-		'GET' => 'lezen',
-		'POST' => 'aanmaken',
-		'PUT' => 'bijwerken',
-		'PATCH' => 'bijwerken',
-		'DELETE' => 'verwijderen',
-	];
+	private static ?array $tables = null;
 
 	/**
 	 * The scope action a catalogi publish needs: `catalogi.schrijven`, the
@@ -121,6 +96,20 @@ class ZgwAuthMiddleware extends Middleware {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The ZGW scope tables, decoded from the file on first use.
+	 *
+	 * @return array{apiToComponent: array<string, string>, componentScopePrefix: array<string, string>,
+	 *                methodToScope: array<string, string>} The tables.
+	 */
+	private static function tables(): array {
+		if (self::$tables === null) {
+			self::$tables = json_decode((string)file_get_contents(self::TABLES_FILE), true, 512, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$tables;
+	}//end tables()
 
 	/**
 	 * Resolve the caller and enforce scopes before controller execution.
@@ -323,7 +312,7 @@ class ZgwAuthMiddleware extends Middleware {
 	 */
 	private function requiredSuffix(string $component): string {
 		$method = $this->request->getMethod();
-		$requiredSuffix = self::METHOD_TO_SCOPE[$method] ?? null;
+		$requiredSuffix = self::tables()['methodToScope'][$method] ?? null;
 		if ($requiredSuffix === null) {
 			throw $this->forbidden(message: 'Unsupported HTTP method');
 		}
@@ -368,7 +357,7 @@ class ZgwAuthMiddleware extends Middleware {
 		// Check scope includes the required action with the correct resource prefix.
 		// A grant "besluiten.aanmaken" must NOT satisfy a ZRC "zaken.aanmaken" request;
 		// verify that both the suffix (action) AND the prefix (resource) match.
-		$expectedPrefix = self::COMPONENT_SCOPE_PREFIX[$component] ?? $component;
+		$expectedPrefix = self::tables()['componentScopePrefix'][$component] ?? $component;
 		$grantedScopes = $scopeGrant['scopes'] ?? [];
 
 		foreach ($grantedScopes as $scope) {
@@ -392,7 +381,7 @@ class ZgwAuthMiddleware extends Middleware {
 	 * (or with index.php prefix in some NC configurations)
 	 *
 	 * The API group name ("zaken", "catalogi", "besluiten", etc.) is extracted
-	 * via regex and mapped to its component code via API_TO_COMPONENT.
+	 * via regex and mapped to its component code via the `apiToComponent` table.
 	 *
 	 * Returns null (fail-closed) if the URL does not match the expected pattern
 	 * or if the extracted group is not a known ZGW API group.
@@ -412,7 +401,7 @@ class ZgwAuthMiddleware extends Middleware {
 		}
 
 		$apiGroup = $matches[1];
-		return self::API_TO_COMPONENT[$apiGroup] ?? null;
+		return self::tables()['apiToComponent'][$apiGroup] ?? null;
 	}//end deriveComponentFromUrl()
 
 	/**
