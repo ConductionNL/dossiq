@@ -32,6 +32,7 @@ use OCA\Dossiq\Controller\BrcController;
 use OCA\Dossiq\Controller\NrcController;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
+use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -173,8 +174,8 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 		$api = ['brc' => 'besluiten', 'nrc' => 'notificaties'][$component];
 		$arguments = [
 			'create' => [new ResourceRoute(request: $this->request, api: $api, resource: 'others')],
-			'update' => [new ResourceRoute(request: $this->request, api: $api, resource: 'others', uuid: 'u-1'), false],
-			'patch' => [new ResourceRoute(request: $this->request, api: $api, resource: 'others', uuid: 'u-1'), true],
+			'update' => [new ResourceRoute(request: $this->request, api: $api, resource: 'others', uuid: 'u-1'), $this->callback(static fn (RuleFlags $f): bool => $f->action === 'update')],
+			'patch' => [new ResourceRoute(request: $this->request, api: $api, resource: 'others', uuid: 'u-1'), $this->callback(static fn (RuleFlags $f): bool => $f->action === 'patch')],
 			'destroy' => [new ResourceRoute(request: $this->request, api: $api, resource: 'others', uuid: 'u-1')],
 		][$endpoint];
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: 200);

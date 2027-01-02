@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\ZtcController;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -268,7 +269,7 @@ class ZtcControllerCoverageTest extends TestCase {
 			->with($store, 'statustypen', ['caseType' => 'zt-1'])->willReturn(false);
 		$answer = new JSONResponse(data: ['url' => 'st'], statusCode: 200);
 		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')
-			->with(new ResourceRoute(request: $this->request, api: 'catalogi', resource: 'statustypen', uuid: 'st-1'), true, false)->willReturn($answer);
+			->with(new ResourceRoute(request: $this->request, api: 'catalogi', resource: 'statustypen', uuid: 'st-1'), new RuleFlags(action: 'patch', parentCaseTypeDraft: false, caseClosed: null, hasGeforceerd: true))->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->patch(resource: 'statustypen', uuid: 'st-1'));
 		self::assertSame(expected: [['st-1', 'r-1', 's-st']], actual: $store->finds);

@@ -46,6 +46,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Controller\DrcFileController;
+use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
@@ -322,14 +323,13 @@ class DrcControllerContractTest extends TestCase {
 			->willReturnCallback(
 				static function (
 					ResourceRoute $route,
-					bool $partial = false,
-					mixed ...$rest,
+					RuleFlags $flags,
 				) use (&$seen, $expected): JSONResponse {
 					$seen = [
 						'zgwApi' => $route->api,
 						'resource' => $route->resource,
 						'uuid' => $route->uuid,
-						'partial' => $partial,
+						'partial' => $flags->isPatch(),
 					];
 					return $expected;
 				}
