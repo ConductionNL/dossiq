@@ -71,7 +71,7 @@ final class DeclaredNumberFormat {
 			return $this->format;
 		}
 
-		$declared = (array)DeclaredCaseTypeValue::read(directory: $this->directory, package: $this->package, key: $this->key);
+		$declared = (array)(new DeclaredCaseTypeValue(directory: $this->directory))->read(package: $this->package, key: $this->key);
 		$prefix = (string)($declared['prefix'] ?? '');
 		$width = (int)($declared['width'] ?? 0);
 		if ($prefix === '' || $width < 1) {

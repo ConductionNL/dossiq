@@ -74,7 +74,7 @@ final class PackageDeclarations {
 	 * @spec openspec/changes/subsidie-onto-configuration/design.md
 	 */
 	public function wholeNumber(string $key): int {
-		$declared = DeclaredCaseTypeValue::read(directory: $this->directory, package: $this->package, key: $key);
+		$declared = (new DeclaredCaseTypeValue(directory: $this->directory))->read(package: $this->package, key: $key);
 		if (is_int($declared) === false || $declared < 1) {
 			throw new RuntimeException('The ' . $this->package . ' package declares no ' . $key . ' number.');
 		}
