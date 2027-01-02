@@ -17,7 +17,7 @@
  *
  * 🔴 THE TESTS NOW DRIVE `case`, NOT THE SLUG FROM THE INCIDENT. remove-casetask
  * deleted the task schema and took `caseTask` out of
- * {@see SchemaSlugMap::SLUG_TO_CONFIG_KEY}, so a reconcile over that slug writes
+ * {@see SchemaSlugMap::slugToConfigKey()}, so a reconcile over that slug writes
  * nothing at all. Left as it was, the first two tests failed and the third
  * PASSED VACUOUSLY, because "the key was not written again" is also true of a
  * key nothing writes. `case` is the same shape of risk and is still mapped: the

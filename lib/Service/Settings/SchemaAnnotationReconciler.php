@@ -198,7 +198,7 @@ class SchemaAnnotationReconciler {
 	 */
 	private static function ownedAnnotations(array $declaredCfg): array {
 		$annotations = [];
-		foreach (SchemaSlugMap::SCHEMA_ANNOTATION_KEYS as $annotationKey) {
+		foreach (SchemaSlugMap::schemaAnnotationKeys() as $annotationKey) {
 			if (array_key_exists($annotationKey, $declaredCfg) === true) {
 				$annotations[$annotationKey] = $declaredCfg[$annotationKey];
 			}

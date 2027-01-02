@@ -67,8 +67,8 @@ class WooCorpusSchemasTest extends TestCase {
 
 	public function testEverySchemaHasAConfigKey(): void {
 		foreach (array_keys(self::KEYS) as $slug) {
-			self::assertArrayHasKey($slug, SchemaSlugMap::SLUG_TO_CONFIG_KEY, $slug . ' has a config key');
-			self::assertLessThan(64, strlen(SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug]));
+			self::assertArrayHasKey($slug, SchemaSlugMap::slugToConfigKey(), $slug . ' has a config key');
+			self::assertLessThan(64, strlen(SchemaSlugMap::slugToConfigKey()[$slug]));
 		}
 	}//end testEverySchemaHasAConfigKey()
 }//end class

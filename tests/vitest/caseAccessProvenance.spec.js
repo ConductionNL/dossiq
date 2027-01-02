@@ -26,7 +26,8 @@
  *
  *  - the hierarchy declaration never reaching the instance. An unknown
  *    configuration key is dropped on import in silence, so the schema block
- *    and `SchemaSlugMap::SCHEMA_ANNOTATION_KEYS` are asserted together.
+ *    and `SchemaSlugMap::schemaAnnotationKeys()` (read from
+ *    `schema-slug-map.json`) are asserted together.
  *
  * @spec openspec/specs/deelzaak-support/spec.md
  */
@@ -43,9 +44,11 @@ const register = JSON.parse(
 		'utf8',
 	),
 )
-const slugMapSource = fs.readFileSync(
-	path.join(ROOT, 'lib', 'Service', 'Settings', 'SchemaSlugMap.php'),
-	'utf8',
+const slugMap = JSON.parse(
+	fs.readFileSync(
+		path.join(ROOT, 'lib', 'Service', 'Settings', 'schema-slug-map.json'),
+		'utf8',
+	),
 )
 const accessTabSource = fs.readFileSync(
 	path.join(ROOT, 'src', 'views', 'cases', 'components', 'CaseAccessTab.vue'),
@@ -119,7 +122,7 @@ describe('the case declares which edge a grant travels down', () => {
 		// a block that is not in this list never reaches the instance and
 		// OpenRegister reports no inheritance while dossiq believes it
 		// declared some.
-		expect(slugMapSource).toContain("'x-openregister-hierarchy'")
+		expect(slugMap.schemaAnnotationKeys).toContain('x-openregister-hierarchy')
 	})
 
 	it('moves the case schema version, or the block is never imported', () => {

@@ -54,7 +54,7 @@ class DocumentSchemaReviewTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReviewBlockIsReconciledOntoTheInstance(): void {
-		self::assertContains('x-openregister-review', SchemaSlugMap::SCHEMA_ANNOTATION_KEYS);
+		self::assertContains('x-openregister-review', SchemaSlugMap::schemaAnnotationKeys());
 	}//end testTheReviewBlockIsReconciledOntoTheInstance()
 
 	/**

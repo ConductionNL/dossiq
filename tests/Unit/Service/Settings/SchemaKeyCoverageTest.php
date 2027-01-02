@@ -3,7 +3,7 @@
 /**
  * Schema key coverage sweep.
  *
- * `SchemaKeyReconciler` walks `SchemaSlugMap::SLUG_TO_CONFIG_KEY` and writes
+ * `SchemaKeyReconciler` walks `SchemaSlugMap::slugToConfigKey()` and writes
  * one appconfig key per entry. A schema key that app code resolves but the
  * map does not carry is never written, so `getConfigValue()` answers '' and
  * the service that asked throws `..._not_configured` on its first call. That
@@ -76,7 +76,7 @@ class SchemaKeyCoverageTest extends TestCase {
 			'The sweep found no schema keys at all: the detector is broken, not the tree clean.'
 		);
 
-		$mapped = array_values(SchemaSlugMap::SLUG_TO_CONFIG_KEY);
+		$mapped = array_values(SchemaSlugMap::slugToConfigKey());
 		$offenders = [];
 
 		foreach ($resolved as $key) {
@@ -95,7 +95,7 @@ class SchemaKeyCoverageTest extends TestCase {
 			[],
 			$offenders,
 			"These schema keys are resolved by app code but written by nothing, so every service that reads "
-			. "one is dead at runtime. Add the schema slug to SchemaSlugMap::SLUG_TO_CONFIG_KEY:\n - "
+			. "one is dead at runtime. Add the schema slug to SchemaSlugMap::slugToConfigKey():\n - "
 			. implode("\n - ", $offenders)
 		);
 	}//end testEverySchemaKeyIsReconciledOrRecorded()
@@ -109,7 +109,7 @@ class SchemaKeyCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRecordedGapListHasNoStaleEntries(): void {
-		$mapped = array_values(SchemaSlugMap::SLUG_TO_CONFIG_KEY);
+		$mapped = array_values(SchemaSlugMap::slugToConfigKey());
 		$stale = array_values(array_intersect(array_keys(self::KNOWN_UNRECONCILED), $mapped));
 
 		self::assertSame(
@@ -130,7 +130,7 @@ class SchemaKeyCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBeschikkingLifecycleSchemasAreMapped(): void {
-		$mapped = SchemaSlugMap::SLUG_TO_CONFIG_KEY;
+		$mapped = SchemaSlugMap::slugToConfigKey();
 
 		self::assertSame('beschikking_schema', $mapped['beschikking'] ?? null);
 		self::assertSame('state_machine_log_schema', $mapped['stateMachineLog'] ?? null);
@@ -149,7 +149,7 @@ class SchemaKeyCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBerichtenboxMessageSchemaIsMappedAndDeclared(): void {
-		self::assertSame('berichtenbox_message_schema', SchemaSlugMap::SLUG_TO_CONFIG_KEY['caseBerichtenboxMessage'] ?? null);
+		self::assertSame('berichtenbox_message_schema', SchemaSlugMap::slugToConfigKey()['caseBerichtenboxMessage'] ?? null);
 
 		$descriptor = json_decode((string)file_get_contents(dirname(__DIR__, 4) . '/lib/Settings/dossiq_register.json'), true);
 		self::assertArrayHasKey('caseBerichtenboxMessage', $descriptor['components']['schemas']);

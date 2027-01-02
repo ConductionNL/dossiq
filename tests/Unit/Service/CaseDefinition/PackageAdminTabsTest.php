@@ -278,7 +278,7 @@ class PackageAdminTabsTest extends TestCase {
 		$reads = 0;
 		foreach (PackageAdminTab::LISTS as $slugs) {
 			foreach ($slugs as $slug) {
-				if ((SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug] ?? '') !== '') {
+				if ((SchemaSlugMap::slugToConfigKey()[$slug] ?? '') !== '') {
 					$reads++;
 				}
 			}
@@ -311,7 +311,7 @@ class PackageAdminTabsTest extends TestCase {
 				['set' => 'vth', 'setVersion' => '1.0.0', 'targetSchema' => 'contentTemplate', 'targetObject' => 'tp-gone'],
 			],
 		];
-		$configKey = SchemaSlugMap::SLUG_TO_CONFIG_KEY['contentTemplate'];
+		$configKey = SchemaSlugMap::slugToConfigKey()['contentTemplate'];
 		$objects = [$configKey => ['tp-1' => ['title' => 'Besluit'], 'tp-2' => ['title' => 'Brief', 'status' => 'active']]];
 		$store = $this->store(ledger: $ledger, objects: $objects);
 
