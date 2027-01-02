@@ -31,6 +31,8 @@ namespace OCA\Dossiq\Service\Term;
  *
  * A caller that only names the mode, and never reads the calendar, depends on this
  * class and not on {@see WorkingDayRoll}.
+ *
+ * @spec openspec/specs/termijn-binding/spec.md
  */
 final class CountingMode {
 
