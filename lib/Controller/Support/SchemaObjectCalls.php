@@ -97,16 +97,16 @@ final class SchemaObjectCalls {
 	/**
 	 * Write only the given fields onto a stored object and answer it.
 	 *
-	 * @param array{0: object, 1: string, 2: string} $store The object service, register and schema.
-	 * @param string $id The object's uuid.
-	 * @param array<string, mixed> $changes The fields to write.
+	 * @param array{store: array{0: object, 1: string, 2: string}, id: string, changes: array<string, mixed>} $patch
+	 *        The `store` (object service, register, schema), the object's uuid as `id`, and the `changes` to write.
 	 * @param Closure $answer Turns the patched object into the response.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T12
 	 */
-	public function patched(array $store, string $id, array $changes, Closure $answer): JSONResponse {
+	public function patched(array $patch, Closure $answer): JSONResponse {
+		['store' => $store, 'id' => $id, 'changes' => $changes] = $patch;
 		[$objectService, $register, $schema] = $store;
 
 		// A patch on an id nobody stored is a 404, not a 500 from the write.
