@@ -328,32 +328,43 @@ class AcController extends ZgwController {
 		}
 
 		try {
-			$consumer = $this->findConsumerByUuid(uuid: $uuid);
-			if ($consumer === null) {
-				return $this->notFound();
-			}
-
-			$body = $this->zgwService->requestParts()->body($this->request);
-
-			// C1: Block setting heeftAlleAutorisaties=true unless caller has ac.superuser scope,
-			// then run the same AC business rules as create (ac-001/002/003). The
-			// applicatie being updated is excluded from the clientId uniqueness
-			// check, so keeping its own clientIds is not a conflict.
-			$validationError = $this->handler()->refuseBody(body: $body, excludeUuid: $uuid);
-			if ($validationError !== null) {
-				return $validationError;
-			}
-
-			$consumerData = $this->representation()->toConsumer(body: $body);
-			$this->applyConsumerFields(consumer: $consumer, consumerData: $consumerData);
-
-			$updated = $this->zgwService->callerAuth()->consumers()->update(entity: $consumer);
-
-			return $this->applicatieResponse(consumer: $updated, statusCode: Http::STATUS_OK);
+			return $this->updateConsumer(uuid: $uuid);
 		} catch (\Throwable $e) {
 			return $this->failedWrite(context: 'AC update error: ', exception: $e);
 		}//end try
 	}//end update()
+
+	/**
+	 * Update the consumer behind an applicatie from the request body.
+	 *
+	 * @param string $uuid The applicatie UUID.
+	 *
+	 * @return JSONResponse The updated applicatie, or the refusal.
+	 */
+	private function updateConsumer(string $uuid): JSONResponse {
+		$consumer = $this->findConsumerByUuid(uuid: $uuid);
+		if ($consumer === null) {
+			return $this->notFound();
+		}
+
+		$body = $this->zgwService->requestParts()->body($this->request);
+
+		// C1: Block setting heeftAlleAutorisaties=true unless caller has ac.superuser scope,
+		// then run the same AC business rules as create (ac-001/002/003). The
+		// applicatie being updated is excluded from the clientId uniqueness
+		// check, so keeping its own clientIds is not a conflict.
+		$validationError = $this->handler()->refuseBody(body: $body, excludeUuid: $uuid);
+		if ($validationError !== null) {
+			return $validationError;
+		}
+
+		$consumerData = $this->representation()->toConsumer(body: $body);
+		$this->applyConsumerFields(consumer: $consumer, consumerData: $consumerData);
+
+		$updated = $this->zgwService->callerAuth()->consumers()->update(entity: $consumer);
+
+		return $this->applicatieResponse(consumer: $updated, statusCode: Http::STATUS_OK);
+	}//end updateConsumer()
 
 	/**
 	 * Apply the known consumer fields of an applicatie body to a consumer.
