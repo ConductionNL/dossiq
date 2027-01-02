@@ -158,15 +158,17 @@ class DocumentCopier implements DocumentCopierInterface {
 		[$record, $file] = [$source['record'], $source['file']];
 		return $this->collector->collect(
 			caseId: $copy->targetCaseId,
-			fileName: (string)($record['fileName'] ?? $file->getName()),
-			content: $file->getContent(),
-			provenance: [
-				'kind' => 'copy',
-				'document' => $copy->id,
-				'by' => $copy->user->getUID(),
-				'at' => (new DateTimeImmutable())->format(format: DATE_ATOM),
-			],
-			mimeType: (string)($record['format'] ?? $file->getMimeType()),
+			file: new CollectedFile(
+				fileName: (string)($record['fileName'] ?? $file->getName()),
+				content: $file->getContent(),
+				provenance: [
+					'kind' => 'copy',
+					'document' => $copy->id,
+					'by' => $copy->user->getUID(),
+					'at' => (new DateTimeImmutable())->format(format: DATE_ATOM),
+				],
+				mimeType: (string)($record['format'] ?? $file->getMimeType()),
+			),
 		);
 	}//end collect()
 

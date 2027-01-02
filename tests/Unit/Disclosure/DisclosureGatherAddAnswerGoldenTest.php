@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseDocuments\CaseFileCollector;
+use OCA\Dossiq\Service\CaseDocuments\CollectedFile;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Disclosure\DisclosureCollection;
 use OCA\Dossiq\Service\Documents\CallerReadable;
@@ -180,8 +181,8 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 		$this->collection->method('duplicateOf')->with('case-1', hash('sha256', 'bytes'))->willReturn('');
 		$collected = [];
 		$this->collector->expects($this->once())->method('collect')->willReturnCallback(
-			function (string $caseId, string $fileName, string $content, array $provenance, string $mimeType) use (&$collected): string {
-				$collected = [$caseId, $fileName, $content, $provenance, $mimeType];
+			function (string $caseId, CollectedFile $file) use (&$collected): string {
+				$collected = [$caseId, $file->fileName, $file->content, $file->provenance, $file->mimeType];
 				return 'doc-1';
 			}
 		);
@@ -333,7 +334,7 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 			->willReturn(['fileName' => 'mail.eml', 'content' => 'eml', 'mimeType' => 'message/rfc822']);
 		$this->collection->method('duplicateOf')->willReturn('');
 		$this->collector->expects($this->once())->method('collect')
-			->with('case-1', 'mail.eml', 'eml', $this->anything(), 'message/rfc822')
+			->with('case-1', $this->callback(static fn (CollectedFile $file): bool => $file->fileName === 'mail.eml' && $file->content === 'eml' && $file->mimeType === 'message/rfc822'))
 			->willReturn('doc-2');
 
 		$results = $this->add(picks: [['source' => DisclosureSources::SOURCE_MICROSOFT365, 'key' => 'h-1', 'custodian' => 'piet']]);
