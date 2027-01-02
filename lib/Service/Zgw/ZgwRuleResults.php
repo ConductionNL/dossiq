@@ -43,18 +43,6 @@ use Override;
  */
 class ZgwRuleResults implements ZgwRuleResultsInterface {
 	/**
-	 * The status of a refusal because the check could not run.
-	 *
-	 * The same status the ZGW endpoints answer when OpenRegister is absent.
-	 */
-	public const NOT_VERIFIED_STATUS = 503;
-
-	/**
-	 * The code of a refusal because the check could not run.
-	 */
-	public const NOT_VERIFIED_CODE = 'check-not-completed';
-
-	/**
 	 * Constructor.
 	 *
 	 * @param LoggerInterface $logger The logger.

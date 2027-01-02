@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwRuleResultsInterface;
 use OCA\Dossiq\Service\FieldValidator;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
@@ -56,13 +57,13 @@ class ZgwReferenceResolver {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwRuleResults  $results         Builds the refusals.
+	 * @param ZgwRuleResultsInterface  $results         Builds the refusals.
 	 * @param ZgwRuleLookups  $lookups         Reads the store and the schema settings in the request's context.
 	 * @param FieldValidator  $fieldValidator  Reads UUIDs and URLs.
 	 * @param LoggerInterface $logger          Notes a document that is not held here.
 	 */
 	public function __construct(
-		private readonly ZgwRuleResults $results,
+		private readonly ZgwRuleResultsInterface $results,
 		private readonly ZgwRuleLookups $lookups,
 		private readonly FieldValidator $fieldValidator,
 		private readonly LoggerInterface $logger,
