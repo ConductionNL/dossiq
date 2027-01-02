@@ -51,49 +51,33 @@ use Override;
 class ZgwService implements ZgwServiceInterface {
 
 	/**
-	 * @var array<string, array<string, string>>
+	 * The resource map file, next to this class: per ZGW API, the register key of each resource.
+	 *
+	 * @var string
 	 */
-	public const RESOURCE_MAP = [
-		'zaken' => [
-			'zaken' => 'zaak',
-			'statussen' => 'status',
-			'resultaten' => 'result',
-			'rollen' => 'role',
-			'zaakeigenschappen' => 'zaakeigenschap',
-			'zaakinformatieobjecten' => 'zaakinformatieobject',
-			'zaakobjecten' => 'zaakobject',
-			'klantcontacten' => 'klantcontact',
-		],
-		'catalogi' => [
-			'catalogussen' => 'catalogus',
-			'zaaktypen' => 'caseType',
-			'statustypen' => 'statustype',
-			'resultaattypen' => 'resultaattype',
-			'roltypen' => 'roltype',
-			'eigenschappen' => 'eigenschap',
-			'informatieobjecttypen' => 'informatieobjecttype',
-			'besluittypen' => 'besluittype',
-			'zaaktype-informatieobjecttypen' => 'zaaktypeinformatieobjecttype',
-		],
-		'besluiten' => [
-			'besluiten' => 'decision',
-			'besluittypen' => 'besluittype',
-			'besluitinformatieobjecten' => 'besluitinformatieobject',
-		],
-		'autorisaties' => [
-			'applicaties' => 'applicatie',
-		],
-		'documenten' => [
-			'enkelvoudiginformatieobjecten' => 'enkelvoudiginformatieobject',
-			'objectinformatieobjecten' => 'objectinformatieobject',
-			'gebruiksrechten' => 'gebruiksrechten',
-			'verzendingen' => 'verzending',
-		],
-		'notificaties' => [
-			'kanaal' => 'kanaal',
-			'abonnement' => 'abonnement',
-		],
-	];
+	private const RESOURCE_MAP_FILE = __DIR__.'/zgw-resource-map.json';
+
+	/**
+	 * The decoded resource map, read once per request.
+	 *
+	 * @var array<string, array<string, string>>|null
+	 */
+	private static ?array $resourceMap = null;
+
+	/**
+	 * Per ZGW API, the register key of each resource.
+	 *
+	 * @return array<string, array<string, string>> ZGW API => resource name => register key.
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	public static function resourceMap(): array {
+		if (self::$resourceMap === null) {
+			self::$resourceMap = json_decode((string) file_get_contents(self::RESOURCE_MAP_FILE), true, 512, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$resourceMap;
+	}//end resourceMap()
 
 	/**
 	 * The OpenRegister ObjectService (loaded dynamically).
@@ -190,7 +174,7 @@ class ZgwService implements ZgwServiceInterface {
 	 */
 	#[Override]
 	public function loadMappingConfig(string $zgwApi, string $resource): ?array {
-		$resourceKey = self::RESOURCE_MAP[$zgwApi][$resource] ?? null;
+		$resourceKey = self::resourceMap()[$zgwApi][$resource] ?? null;
 		if ($resourceKey === null) {
 			return null;
 		}

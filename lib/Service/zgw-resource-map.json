@@ -1,0 +1,41 @@
+{
+	"zaken": {
+		"zaken": "zaak",
+		"statussen": "status",
+		"resultaten": "result",
+		"rollen": "role",
+		"zaakeigenschappen": "zaakeigenschap",
+		"zaakinformatieobjecten": "zaakinformatieobject",
+		"zaakobjecten": "zaakobject",
+		"klantcontacten": "klantcontact"
+	},
+	"catalogi": {
+		"catalogussen": "catalogus",
+		"zaaktypen": "caseType",
+		"statustypen": "statustype",
+		"resultaattypen": "resultaattype",
+		"roltypen": "roltype",
+		"eigenschappen": "eigenschap",
+		"informatieobjecttypen": "informatieobjecttype",
+		"besluittypen": "besluittype",
+		"zaaktype-informatieobjecttypen": "zaaktypeinformatieobjecttype"
+	},
+	"besluiten": {
+		"besluiten": "decision",
+		"besluittypen": "besluittype",
+		"besluitinformatieobjecten": "besluitinformatieobject"
+	},
+	"autorisaties": {
+		"applicaties": "applicatie"
+	},
+	"documenten": {
+		"enkelvoudiginformatieobjecten": "enkelvoudiginformatieobject",
+		"objectinformatieobjecten": "objectinformatieobject",
+		"gebruiksrechten": "gebruiksrechten",
+		"verzendingen": "verzending"
+	},
+	"notificaties": {
+		"kanaal": "kanaal",
+		"abonnement": "abonnement"
+	}
+}

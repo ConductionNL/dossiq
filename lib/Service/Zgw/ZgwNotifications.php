@@ -38,18 +38,26 @@ use Psr\Log\LoggerInterface;
 class ZgwNotifications {
 
 	/**
+	 * Per ZGW API, the register key of each resource.
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	private readonly array $resourceKeys;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param NotificatieService                   $notificationService The notification service
 	 * @param LoggerInterface                      $logger              Logs a delete whose notification failed
-	 * @param array<string, array<string, string>> $resourceKeys        Per ZGW API, the register key of each resource
-	 *                                                                  (default: every mapped resource)
+	 * @param array<string, array<string, string>>|null $resourceKeys   Per ZGW API, the register key of each resource
+	 *                                                                  (null: every mapped resource)
 	 */
 	public function __construct(
 		private readonly NotificatieService $notificationService,
 		private readonly LoggerInterface $logger,
-		private readonly array $resourceKeys = ZgwService::RESOURCE_MAP,
+		?array $resourceKeys = null,
 	) {
+		$this->resourceKeys = ($resourceKeys ?? ZgwService::resourceMap());
 	}//end __construct()
 
 	/**

@@ -14,6 +14,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\Zgw\ZgwNotifications;
+use OCA\Dossiq\Service\ZgwService;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -55,6 +56,29 @@ class ZgwNotificationsTest extends TestCase {
 			actual: $published
 		);
 	}//end testAWriteIsPublishedUnderTheRegisterKey()
+
+	/**
+	 * Without its own keys, a write is published under the key the ZGW resource map file gives it.
+	 *
+	 * @return void
+	 */
+	public function testWithoutKeysTheResourceMapFileNamesTheRegisterKey(): void {
+		$published = [];
+		$service   = $this->createMock(originalClassName: NotificatieService::class);
+		$service->method('publish')->willReturnCallback(
+			static function (...$arguments) use (&$published): void {
+				$published[] = $arguments[1]['resource'];
+			}
+		);
+
+		$notifications = new ZgwNotifications(notificationService: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$notifications->publish(zgwApi: 'zaken', resource: 'statussen', resourceUrl: 'https://nc/statussen/s-1', action: 'create');
+		$notifications->publish(zgwApi: 'besluiten', resource: 'besluiten', resourceUrl: 'https://nc/besluiten/b-1', action: 'create');
+
+		$path = dirname(__DIR__, 4).'/lib/Service/zgw-resource-map.json';
+		self::assertSame(expected: json_decode(json: (string) file_get_contents(filename: $path), associative: true), actual: ZgwService::resourceMap());
+		self::assertSame(expected: ['status', 'decision'], actual: $published);
+	}//end testWithoutKeysTheResourceMapFileNamesTheRegisterKey()
 
 	/**
 	 * A delete is published as destroy on the object's ZGW url.
