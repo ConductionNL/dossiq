@@ -147,7 +147,7 @@ class DoorlooptijdService implements DoorlooptijdServiceInterface {
 	 *
 	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
-	public function closedOnOrAfter(?string $within, ?DateTimeImmutable $today = null): ?string {
+	public function closedOnOrAfter(string|null $within, DateTimeImmutable|null $today = null): string|null {
 		if ($within === null || preg_match('/^(\d+)([dm])$/', $within, $match) !== 1) {
 			return null;
 		}
@@ -185,6 +185,42 @@ class DoorlooptijdService implements DoorlooptijdServiceInterface {
 	}//end atRiskDays()
 
 	/**
+	 * The case type to limit a download to, or null for every case type.
+	 *
+	 * @param array<string, mixed> $params Query parameters from the controller.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/doorlooptijd-csv/spec.md#requirement-the-processing-time-figures-download-as-csv
+	 */
+	private function caseTypeFilter(array $params): string|null {
+		$caseType = ($params['caseType'] ?? null);
+		if (is_string($caseType) === true && $caseType !== '') {
+			return $caseType;
+		}
+
+		return null;
+	}//end caseTypeFilter()
+
+	/**
+	 * The period of a download in months: `12m` when absent or malformed, kept between 1 and 36.
+	 *
+	 * @param array<string, mixed> $params Query parameters from the controller.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/doorlooptijd-csv/spec.md#requirement-the-processing-time-figures-download-as-csv
+	 */
+	private function periodMonths(array $params): int {
+		$period = ($params['period'] ?? null);
+		if (is_string($period) === true && preg_match('/^(\d+)m$/', $period, $match) === 1) {
+			return max(1, min(36, (int)$match[1]));
+		}
+
+		return 12;
+	}//end periodMonths()
+
+	/**
 	 * The processing-time figures per case type and month, for a download.
 	 *
 	 * Reads the same cases as {@see getMetrics()}: the same case type
@@ -198,15 +234,8 @@ class DoorlooptijdService implements DoorlooptijdServiceInterface {
 	 */
 	#[Override]
 	public function getMonthlyRows(array $params): array {
-		$caseTypeFilter = null;
-		if (isset($params['caseType']) === true && is_string($params['caseType']) === true && $params['caseType'] !== '') {
-			$caseTypeFilter = $params['caseType'];
-		}
-
-		$months = 12;
-		if (isset($params['period']) === true && is_string($params['period']) === true && preg_match('/^(\d+)m$/', $params['period'], $match) === 1) {
-			$months = max(1, min(36, (int)$match[1]));
-		}
+		$caseTypeFilter = $this->caseTypeFilter(params: $params);
+		$months = $this->periodMonths(params: $params);
 
 		$caseTypes = $this->loadCaseTypes();
 		$enriched = $this->caseEnricher->enrichCases(cases: $this->loadCases(caseTypeFilter: $caseTypeFilter), caseTypes: $caseTypes);

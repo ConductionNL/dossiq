@@ -146,7 +146,11 @@ class CaseTransferServiceGoldenTest extends TestCase {
 		foreach (self::cases() as $name => [$method, $args, $behaviour]) {
 			$service = $this->recordedTransferService(behaviour: $behaviour);
 			try {
-				$answer = $method === 'initiateTransfer' ? $service->initiateTransfer(request: $args) : $service->$method(...$args);
+				$answer = match ($method) {
+					'initiateTransfer' => $service->initiateTransfer(request: $args),
+					'handToTeam' => $service->handToTeam(handover: $args),
+					default => $service->$method(...$args),
+				};
 			} catch (Throwable $e) {
 				$answer = ['threw' => get_class($e), 'message' => $e->getMessage()];
 			}

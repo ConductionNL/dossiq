@@ -65,7 +65,7 @@ final class KpiOpenRegisterServices {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function languageService(): ?object {
+	public function languageService(): object|null {
 		if ($this->appManager->isInstalled('openregister') === false) {
 			return null;
 		}
@@ -76,15 +76,25 @@ final class KpiOpenRegisterServices {
 		}
 
 		$service = $this->container->get($serviceId);
-		if (is_object($service) === false
-			|| method_exists($service, 'setReturnAllTranslations') === false
-			|| method_exists($service, 'shouldReturnAllTranslations') === false
-		) {
+		if ($this->isLanguageService(service: $service) === false) {
 			return null;
 		}
 
 		return $service;
 	}//end languageService()
+
+	/**
+	 * Whether the service can answer for all translations.
+	 *
+	 * @param mixed $service What the container returned.
+	 *
+	 * @return bool
+	 */
+	private function isLanguageService(mixed $service): bool {
+		return is_object($service) === true
+			&& method_exists($service, 'setReturnAllTranslations') === true
+			&& method_exists($service, 'shouldReturnAllTranslations') === true;
+	}//end isLanguageService()
 
 	/**
 	 * OpenRegister's ObjectService, or null when the app is absent.

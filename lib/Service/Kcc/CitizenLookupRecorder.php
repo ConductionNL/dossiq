@@ -101,26 +101,7 @@ class CitizenLookupRecorder {
 	}//end __construct()
 
 	/**
-	 * Record one lookup.
-	 *
-	 * @param string             $employeeId The account that looked.
-	 * @param string             $subjectId  The citizen reference it looked with.
-	 * @param bool               $allowed    Whether the guard permitted it.
-	 * @param array<int, string> $fields     The sensitive fields answered, [] when none.
-	 * @param string             $ground     Why the caller was allowed, or why not.
-	 *
-	 * @return bool True when the row was written. Never throws.
-	 *
-	 * @spec openspec/specs/security-hardening/spec.md#requirement-every-citizen-lookup-is-recorded-refusals-included-req-sec-cl-3
-	 */
-	public function record(string $employeeId, string $subjectId, bool $allowed, array $fields = [], string $ground = ''): bool {
-		return $this->recorded(
-			lookup: new CitizenLookup(employeeId: $employeeId, subjectId: $subjectId, allowed: $allowed, fields: $fields, ground: $ground)
-		);
-	}//end record()
-
-	/**
-	 * Write the lookup's row, answering false and logging when it could not be written.
+	 * Record one lookup: write its row, answering false and logging when it could not be written.
 	 *
 	 * The row is written as a system operation. It is evidence the platform
 	 * keeps about the caller, not a write the caller makes: a refused caller
@@ -133,7 +114,7 @@ class CitizenLookupRecorder {
 	 *
 	 * @spec openspec/specs/security-hardening/spec.md#requirement-every-citizen-lookup-is-recorded-refusals-included-req-sec-cl-3
 	 */
-	private function recorded(CitizenLookup $lookup): bool {
+	public function record(CitizenLookup $lookup): bool {
 		try {
 			[$objectService, $register] = $this->target();
 
@@ -151,7 +132,7 @@ class CitizenLookupRecorder {
 			// fail-open is the right one here and nowhere else.
 			return $this->unrecorded(error: $e, lookup: $lookup);
 		}
-	}//end recorded()
+	}//end record()
 
 	/**
 	 * Log that a lookup could not be recorded.

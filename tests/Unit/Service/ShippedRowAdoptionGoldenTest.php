@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\Starter\ShippedAdoptionTarget;
 use OCA\Dossiq\Service\Starter\ShippedConfigurationService;
 use OCA\Dossiq\Service\Starter\ShippedFingerprint;
 use OCA\Dossiq\Service\Starter\ShippedSets;
@@ -173,20 +174,12 @@ class ShippedRowAdoptionGoldenTest extends TestCase {
 		$shipped = ['title' => 'Type ' . $id, 'processingDeadline' => 'P12W'];
 		if ($act === 'adopt') {
 			$answer = $this->shipped->adopt(
-				targetSchema: 'caseType',
-				objectsKey: 'case_type_schema',
-				targetObject: $id,
-				set: self::SET,
-				newShipped: $shipped,
+				target: new ShippedAdoptionTarget(targetSchema: 'caseType', objectsKey: 'case_type_schema', targetObject: $id, set: self::SET, newShipped: $shipped),
 				version: $version,
 			);
 		} else {
 			$answer = $this->shipped->adoptOverLocalChange(
-				targetSchema: 'caseType',
-				objectsKey: 'case_type_schema',
-				targetObject: $id,
-				set: self::SET,
-				newShipped: $shipped,
+				target: new ShippedAdoptionTarget(targetSchema: 'caseType', objectsKey: 'case_type_schema', targetObject: $id, set: self::SET, newShipped: $shipped),
 			);
 		}
 

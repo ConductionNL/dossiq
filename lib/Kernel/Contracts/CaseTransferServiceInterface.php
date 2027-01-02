@@ -84,23 +84,13 @@ interface CaseTransferServiceInterface {
 	 * {@see InternalHandover} because this class was already at its
 	 * complexity ceiling, which is decomposition and not a second mechanism.
 	 *
-	 * @param string $caseId The case uuid.
-	 * @param string $targetTeam The receiving team's Nextcloud group id.
-	 * @param string $reason Why the case is moving.
-	 * @param string $initiatedBy Who handed it on.
-	 * @param bool $doorzending Whether this is a doorzending under Awb 2:3.
+	 * @param array<string, mixed> $handover Every key required: caseId, targetTeam, reason, initiatedBy and doorzending (bool, Awb 2:3).
 	 *
 	 * @return array The transfer record.
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 */
-	public function handToTeam(
-		string $caseId,
-		string $targetTeam,
-		string $reason,
-		string $initiatedBy,
-		bool $doorzending,
-	): array;
+	public function handToTeam(array $handover): array;
 
 	/**
 	 * Initiate a case transfer to a target organization, optionally over

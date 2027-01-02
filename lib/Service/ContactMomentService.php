@@ -451,23 +451,15 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 * entries are never edited or removed.
 	 *
 	 * @param string $caseId The case UUID.
-	 * @param string $interactionId The contactmoment UUID.
-	 * @param string $type The activity type.
-	 * @param string $employeeName The handling medewerker.
-	 * @param string $summary A short summary of the activity.
+	 * @param array{type: string, interactionId: string, employee: string, summary: string} $entry The activity: its
+	 *        type, the contactmoment UUID, the handling medewerker and a short summary.
 	 *
 	 * @return bool True on success.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T04
 	 */
 	#[Override]
-	public function recordActivity(
-		string $caseId,
-		string $interactionId,
-		string $type,
-		string $employeeName,
-		string $summary,
-	): bool {
+	public function recordActivity(string $caseId, array $entry): bool {
 		if ($caseId === '') {
 			return false;
 		}
@@ -475,7 +467,7 @@ class ContactMomentService implements ContactMomentServiceInterface {
 		try {
 			return $this->appendActivity(
 				caseId: $caseId,
-				entry: ['type' => $type, 'interactionId' => $interactionId, 'employee' => $employeeName, 'summary' => $summary],
+				entry: $entry,
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(

@@ -415,10 +415,12 @@ class ContactMomentController extends Controller {
 		if ($confirm === true) {
 			$this->contactMomentService->recordActivity(
 				$caseId,
-				'',
-				'status_given',
-				$user->getUID(),
-				$result['draftText'],
+				[
+					'type' => 'status_given',
+					'interactionId' => '',
+					'employee' => $user->getUID(),
+					'summary' => $result['draftText'],
+				],
 			);
 		}
 

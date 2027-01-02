@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\NotesController;
 use OCA\Dossiq\Service\MentionNotificationService;
 use OCA\Dossiq\Service\Queue\MentionQueueRecords;
+use OCA\Dossiq\Service\Queue\MentionRecord;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IRequest;
@@ -107,8 +108,14 @@ class NoteMentionGoldenTest extends TestCase {
 
 		$queue = $this->getMockBuilder(MentionQueueRecords::class)->disableOriginalConstructor()->onlyMethods(['record'])->getMock();
 		$queue->method('record')->willReturnCallback(
-			function (string $person, string $actor, string $subjectType, string $subjectId, string $noteId): bool {
-				$this->queued[] = ['person' => $person, 'actor' => $actor, 'subjectType' => $subjectType, 'subjectId' => $subjectId, 'noteId' => $noteId];
+			function (MentionRecord $mention): bool {
+				$this->queued[] = [
+					'person' => $mention->person,
+					'actor' => $mention->actor,
+					'subjectType' => $mention->subjectType,
+					'subjectId' => $mention->subjectId,
+					'noteId' => $mention->noteId,
+				];
 				return true;
 			}
 		);

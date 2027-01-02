@@ -254,16 +254,8 @@ class RetiredWebhookSteps {
 	 * @throws UnmappableStep When the URL is not a usable http or https URL.
 	 */
 	private function baseAndEndpoint(string $url): array {
-		$parts = parse_url($url);
-		if ($url === '' || is_array($parts) === false) {
-			throw new UnmappableStep(message: 'the step names no URL that can be read');
-		}
-
-		$scheme = strtolower((string)($parts['scheme'] ?? ''));
-		if (in_array($scheme, ['http', 'https'], true) === false || (string)($parts['host'] ?? '') === '') {
-			throw new UnmappableStep(message: 'its URL is not an http or https URL with a host');
-		}
-
+		$parts  = self::parsedUrl(url: $url);
+		$scheme = self::httpScheme(parts: $parts);
 		if (isset($parts['user']) === true || isset($parts['pass']) === true) {
 			throw new UnmappableStep(message: 'its URL carries a user name or password, which belong on the source in Integriq');
 		}
@@ -275,6 +267,42 @@ class RetiredWebhookSteps {
 
 		return [$base, self::endpointOf(parts: $parts)];
 	}//end baseAndEndpoint()
+
+	/**
+	 * The parse_url() parts of a URL the step names.
+	 *
+	 * @param string $url The URL the retired step called.
+	 *
+	 * @return array<string, mixed> The parts.
+	 *
+	 * @throws UnmappableStep When the URL is empty or cannot be read.
+	 */
+	private static function parsedUrl(string $url): array {
+		$parts = parse_url($url);
+		if ($url === '' || is_array($parts) === false) {
+			throw new UnmappableStep(message: 'the step names no URL that can be read');
+		}
+
+		return $parts;
+	}//end parsedUrl()
+
+	/**
+	 * The lower-cased scheme of a parsed URL that is http or https and has a host.
+	 *
+	 * @param array<string, mixed> $parts The parse_url() parts.
+	 *
+	 * @return string `http` or `https`.
+	 *
+	 * @throws UnmappableStep When the scheme is another one or the host is missing.
+	 */
+	private static function httpScheme(array $parts): string {
+		$scheme = strtolower((string)($parts['scheme'] ?? ''));
+		if (in_array($scheme, ['http', 'https'], true) === false || (string)($parts['host'] ?? '') === '') {
+			throw new UnmappableStep(message: 'its URL is not an http or https URL with a host');
+		}
+
+		return $scheme;
+	}//end httpScheme()
 
 	/**
 	 * The path and query of a parsed URL, as an endpoint starting with a slash.

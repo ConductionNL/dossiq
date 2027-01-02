@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\Zgw\ValidityDateFilter;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Service\Zgw\ZtcHelperFactory;
@@ -416,10 +417,12 @@ class ZtcController extends ZgwController {
 
 		$response = $this->zgwService->resources()->update(
 			$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
-			$isPatch,
-			$parentZtDraft,
-			null,
-			true
+			new RuleFlags(
+				action: match ($isPatch) { true => 'patch', default => 'update' },
+				parentCaseTypeDraft: $parentZtDraft,
+				caseClosed: null,
+				hasGeforceerd: true
+			)
 		);
 
 		return $this->presented(resource: $resource, response: $response);

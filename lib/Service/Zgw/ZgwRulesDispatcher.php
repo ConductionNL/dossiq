@@ -95,31 +95,20 @@ class ZgwRulesDispatcher {
 	/**
 	 * Dispatch to the appropriate per-register rule service.
 	 *
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $action The action
-	 * @param array $body The request body
-	 * @param array|null $existingObject The existing object data
+	 * @param string      $zgwApi The ZGW API group
+	 * @param ZgwRuleCall $call   The resource, action, request body and existing object
 	 *
 	 * @return array The validation result
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
-	public function dispatch(
-		string $zgwApi,
-		string $resource,
-		string $action,
-		array $body,
-		?array $existingObject,
-	): array {
-		$call = new ZgwRuleCall(resource: $resource, action: $action, body: $body, existingObject: $existingObject);
-
+	public function dispatch(string $zgwApi, ZgwRuleCall $call): array {
 		return match ($zgwApi) {
 			'zaken' => $this->dispatchZrc(call: $call),
 			'catalogi' => $this->dispatchZtc(call: $call),
 			'documenten' => $this->dispatchDrc(call: $call),
 			'besluiten' => $this->dispatchBrc(call: $call),
-			default => $this->isValid(body: $body),
+			default => $this->isValid(body: $call->body),
 		};
 	}//end dispatch()
 

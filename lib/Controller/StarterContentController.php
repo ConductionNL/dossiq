@@ -38,6 +38,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeRetirementServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DomainCopyServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ReusableProcessStepServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ShippedConfigurationServiceInterface;
+use OCA\Dossiq\Service\Starter\ShippedAdoptionTarget;
 use OCA\Dossiq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -189,13 +190,7 @@ class StarterContentController extends Controller {
 	 * @return JSONResponse 200, 409 for a refusal, 404 for an object that is not there.
 	 */
 	private function adopt(ShippedAdoption $adoption): JSONResponse {
-		$result = $this->shipped->adopt(
-			targetSchema: $adoption->schema,
-			objectsKey: $adoption->objectsKey,
-			targetObject: $adoption->id,
-			set: $adoption->set,
-			newShipped: $adoption->newShipped,
-		);
+		$result = $this->shipped->adopt(target: $this->adoptionTarget(adoption: $adoption));
 
 		if ($adoption->overLocalChange === true) {
 			$result = $this->adoptOverLocalChange(adoption: $adoption);
@@ -212,14 +207,25 @@ class StarterContentController extends Controller {
 	 * @return array<string, mixed>
 	 */
 	private function adoptOverLocalChange(ShippedAdoption $adoption): array {
-		return $this->shipped->adoptOverLocalChange(
+		return $this->shipped->adoptOverLocalChange(target: $this->adoptionTarget(adoption: $adoption));
+	}//end adoptOverLocalChange()
+
+	/**
+	 * The object an adoption request names, as the service takes it.
+	 *
+	 * @param ShippedAdoption $adoption The adoption.
+	 *
+	 * @return ShippedAdoptionTarget
+	 */
+	private function adoptionTarget(ShippedAdoption $adoption): ShippedAdoptionTarget {
+		return new ShippedAdoptionTarget(
 			targetSchema: $adoption->schema,
 			objectsKey: $adoption->objectsKey,
 			targetObject: $adoption->id,
 			set: $adoption->set,
 			newShipped: $adoption->newShipped,
 		);
-	}//end adoptOverLocalChange()
+	}//end adoptionTarget()
 
 	/**
 	 * The status an adoption answers with.

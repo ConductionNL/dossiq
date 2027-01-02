@@ -277,10 +277,12 @@ final class MailIntakeControllerCoverageTest extends TestCase {
 						&& $message->from === 'aanvrager@voorbeeld.nl'
 						&& $message->source !== ''
 				),
-				'Gemeente Elders <post@elders.nl>',
-				'Belongs to Elders',
-				'intaker',
-				['spf' => 'pass', 'dkim' => 'fail', 'dmarc' => 'none', 'threading' => '']
+				[
+					'toAddress' => 'Gemeente Elders <post@elders.nl>',
+					'reason'    => 'Belongs to Elders',
+					'actorId'   => 'intaker',
+					'results'   => ['spf' => 'pass', 'dkim' => 'fail', 'dmarc' => 'none', 'threading' => ''],
+				]
 			)
 			->willReturn(['sent' => true, 'entryId' => 'entry-2']);
 		$this->log->expects($this->once())->method('amend')->with(

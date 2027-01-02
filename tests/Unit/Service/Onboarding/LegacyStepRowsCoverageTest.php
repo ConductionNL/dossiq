@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Onboarding;
 use OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser;
 use OCA\Dossiq\Service\Onboarding\LegacyStepRows;
 use OCA\Dossiq\Service\Task\OnboardingSteps;
+use OCA\Dossiq\Service\Task\OnboardingStepStart;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -47,11 +48,8 @@ class LegacyStepRowsCoverageTest extends TestCase {
 	public function testCompletionFieldsAreCarriedAndUnknownStepsSkipped(): void {
 		$steps = $this->createMock(OnboardingSteps::class);
 		$steps->expects($this->once())->method('open')->with(
-			'tenant-a',
-			'contract',
-			'done',
-			'anna',
-			['onboardingRow' => 'row-1', 'completedBy' => 'piet', 'completedAt' => '2026-11-01']
+			new OnboardingStepStart('tenant-a', 'contract', 'done', ['onboardingRow' => 'row-1', 'completedBy' => 'piet', 'completedAt' => '2026-11-01']),
+			'anna'
 		)->willReturn('task-1');
 		$store = new class {
 			/**

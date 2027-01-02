@@ -253,7 +253,7 @@ class ContactMomentControllerContractTest extends TestCase {
 
 		$this->contactMomentService->expects($this->once())
 			->method('recordActivity')
-			->with('case-1', '', 'status_given', 'alice', 'Uw aanvraag heeft de status: in behandeling.')
+			->with('case-1', ['type' => 'status_given', 'interactionId' => '', 'employee' => 'alice', 'summary' => 'Uw aanvraag heeft de status: in behandeling.'])
 			->willReturn(true);
 
 		$response = $this->controller->statusGeven();

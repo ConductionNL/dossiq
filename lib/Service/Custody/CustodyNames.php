@@ -89,6 +89,18 @@ class CustodyNames {
 			return null;
 		}
 
+		return $this->withPersonNames(row: $this->withUnitNames(row: $row));
+	}//end rowWithNames()
+
+	/**
+	 * A row with the display name of each unit (group) it names, the id
+	 * standing in for a group that no longer exists.
+	 *
+	 * @param array<string, mixed> $row A holding or a takeover request.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function withUnitNames(array $row): array {
 		foreach (self::UNIT_KEYS as $key) {
 			$gid = $this->idAt(row: $row, key: $key);
 			if ($gid !== '') {
@@ -96,6 +108,18 @@ class CustodyNames {
 			}
 		}
 
+		return $row;
+	}//end withUnitNames()
+
+	/**
+	 * A row with the display name of each person it names, the id standing
+	 * in for a user without a display name.
+	 *
+	 * @param array<string, mixed> $row A holding or a takeover request.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function withPersonNames(array $row): array {
 		foreach (self::PERSON_KEYS as $key) {
 			$uid = $this->idAt(row: $row, key: $key);
 			if ($uid !== '') {
@@ -104,7 +128,7 @@ class CustodyNames {
 		}
 
 		return $row;
-	}//end rowWithNames()
+	}//end withPersonNames()
 
 	/**
 	 * The id a row holds under a key, trimmed, or '' when it holds none.

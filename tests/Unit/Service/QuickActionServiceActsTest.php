@@ -212,7 +212,7 @@ final class QuickActionServiceActsTest extends TestCase {
 		$timer = $this->createMock(TermTimerService::class);
 		$timer->method('rollTermEndFor')->willReturnCallback(static fn (\DateTimeInterface $date): \DateTimeInterface => $date->modify('+1 day'));
 		$service = $this->service($this->store([], ['id' => 'kl-9']), timer: $timer);
-		$this->moments->expects($this->once())->method('recordActivity')->with('c-1', '', 'klacht_geregistreerd', 'KCC', 'Klacht geregistreerd als zaak kl-9');
+		$this->moments->expects($this->once())->method('recordActivity')->with('c-1', ['type' => 'klacht_geregistreerd', 'interactionId' => '', 'employee' => 'KCC', 'summary' => 'Klacht geregistreerd als zaak kl-9']);
 
 		self::assertSame(['klachtCaseId' => 'kl-9', 'deadline' => '2027-01-19'], $service->executeKlachtRegistreren('c-1', ' Te lang gewacht ', 'bsn-1'));
 	}//end testAComplaintIsRegisteredAndNoted()

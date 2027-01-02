@@ -204,9 +204,11 @@ class BounceActionTest extends TestCase {
 
 		$result = $bounce->bounce(
 			message: $this->message,
-			toAddress: 'info@anderegemeente.nl',
-			reason: 'Dit hoort bij de gemeente hiernaast.',
-			actorId: 'jan'
+			forward: [
+				'toAddress' => 'info@anderegemeente.nl',
+				'reason' => 'Dit hoort bij de gemeente hiernaast.',
+				'actorId' => 'jan',
+			]
 		);
 
 		self::assertTrue($result['sent']);
@@ -240,9 +242,11 @@ class BounceActionTest extends TestCase {
 
 		$bounce->bounce(
 			message: $this->message,
-			toAddress: 'info@anderegemeente.nl',
-			reason: 'Verkeerd bestuursorgaan.',
-			actorId: 'jan'
+			forward: [
+				'toAddress' => 'info@anderegemeente.nl',
+				'reason' => 'Verkeerd bestuursorgaan.',
+				'actorId' => 'jan',
+			]
 		);
 
 		self::assertSame('', $this->recorded[0]['caseId']);
@@ -264,9 +268,11 @@ class BounceActionTest extends TestCase {
 
 		$bounce->bounce(
 			message: $this->message,
-			toAddress: 'info@anderegemeente.nl',
-			reason: 'Verkeerd bestuursorgaan.',
-			actorId: 'jan'
+			forward: [
+				'toAddress' => 'info@anderegemeente.nl',
+				'reason' => 'Verkeerd bestuursorgaan.',
+				'actorId' => 'jan',
+			]
 		);
 
 		$everyRecipient = array_merge(...$this->sentTo);
@@ -288,8 +294,10 @@ class BounceActionTest extends TestCase {
 
 		$result = $bounce->bounce(
 			message: $this->message,
-			toAddress: 'geen adres',
-			reason: 'Verkeerd bestuursorgaan.'
+			forward: [
+				'toAddress' => 'geen adres',
+				'reason' => 'Verkeerd bestuursorgaan.',
+			]
 		);
 
 		self::assertFalse($result['sent']);

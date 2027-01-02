@@ -31,6 +31,7 @@ use OCA\Dossiq\Controller\BrcController;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
+use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\Zgw\ZgwAuditEntryTarget;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
@@ -419,6 +420,7 @@ final class BrcControllerTest extends TestCase {
 						$arguments = [$target->zgwApi, $target->resource, $target->uuid, $target->auditUuid];
 					}
 
+					$arguments = array_map(static fn (mixed $argument): mixed => $argument instanceof RuleFlags ? $argument->isPatch() : $argument, $arguments);
 					$this->handled[] = [$handler, array_slice($arguments, 0, $count)];
 					return new JSONResponse(data: ['by' => $handler]);
 				}

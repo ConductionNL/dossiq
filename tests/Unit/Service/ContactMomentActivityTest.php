@@ -376,7 +376,7 @@ class ContactMomentActivityTest extends TestCase {
 		$earlier = ['type' => 'call', 'summary' => 'eerder'];
 		$store = $this->store(case: ['id' => 'case-1', 'title' => 'Bouw', 'activity' => ['k' => $earlier]]);
 
-		self::assertTrue($this->service(objectService: $store)->recordActivity('case-1', 'cm-1', 'contactmoment', 'Jan', 'Belde over status'));
+		self::assertTrue($this->service(objectService: $store)->recordActivity('case-1', ['type' => 'contactmoment', 'interactionId' => 'cm-1', 'employee' => 'Jan', 'summary' => 'Belde over status']));
 
 		self::assertCount(1, $store->patches);
 		[$id, $data, $schema] = $store->patches[0];
@@ -401,7 +401,7 @@ class ContactMomentActivityTest extends TestCase {
 		$earlier = ['type' => 'reassigned', 'summary' => 'eerder'];
 		$store = $this->store(case: ['id' => 'case-1', 'activity' => json_encode([$earlier])]);
 
-		self::assertTrue(condition: $this->service(objectService: $store)->recordActivity('case-1', 'cm-1', 'contactmoment', 'Jan', 'Belde'));
+		self::assertTrue(condition: $this->service(objectService: $store)->recordActivity('case-1', ['type' => 'contactmoment', 'interactionId' => 'cm-1', 'employee' => 'Jan', 'summary' => 'Belde']));
 
 		$activity = json_decode($store->patches[0][1]['activity'], true);
 		self::assertCount(expectedCount: 2, haystack: $activity);
@@ -416,7 +416,7 @@ class ContactMomentActivityTest extends TestCase {
 	 */
 	public function testRecordActivityRefusalsWriteNothing(): void {
 		$store = $this->store(case: ['id' => 'case-1']);
-		self::assertFalse($this->service(objectService: $store)->recordActivity('', 'cm-1', 't', 'e', 's'));
+		self::assertFalse($this->service(objectService: $store)->recordActivity('', ['type' => 't', 'interactionId' => 'cm-1', 'employee' => 'e', 'summary' => 's']));
 		self::assertSame([], $store->patches);
 	}//end testRecordActivityRefusalsWriteNothing()
 
@@ -426,7 +426,7 @@ class ContactMomentActivityTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordActivityWithoutOpenRegister(): void {
-		self::assertFalse($this->service(objectService: null)->recordActivity('case-1', 'cm-1', 't', 'e', 's'));
+		self::assertFalse($this->service(objectService: null)->recordActivity('case-1', ['type' => 't', 'interactionId' => 'cm-1', 'employee' => 'e', 'summary' => 's']));
 	}//end testRecordActivityWithoutOpenRegister()
 
 	/**
@@ -438,7 +438,7 @@ class ContactMomentActivityTest extends TestCase {
 		$this->config['case_schema'] = '';
 		$store = $this->store(case: ['id' => 'case-1']);
 
-		self::assertFalse($this->service(objectService: $store)->recordActivity('case-1', 'cm-1', 't', 'e', 's'));
+		self::assertFalse($this->service(objectService: $store)->recordActivity('case-1', ['type' => 't', 'interactionId' => 'cm-1', 'employee' => 'e', 'summary' => 's']));
 		self::assertSame([], $store->patches);
 	}//end testRecordActivityWithoutCaseSchema()
 
@@ -450,7 +450,7 @@ class ContactMomentActivityTest extends TestCase {
 	public function testRecordActivityFailureIsLogged(): void {
 		$this->logger->expects($this->once())->method('error')->with($this->stringContains('failed to record case activity'));
 
-		self::assertFalse($this->service(objectService: $this->store(fail: true))->recordActivity('case-1', 'cm-1', 't', 'e', 's'));
+		self::assertFalse($this->service(objectService: $this->store(fail: true))->recordActivity('case-1', ['type' => 't', 'interactionId' => 'cm-1', 'employee' => 'e', 'summary' => 's']));
 	}//end testRecordActivityFailureIsLogged()
 
 	/**

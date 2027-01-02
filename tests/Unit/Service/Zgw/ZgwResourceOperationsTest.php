@@ -168,7 +168,7 @@ class ZgwResourceOperationsTest extends TestCase {
 		$this->assertSame($unavailable, $ops->index($this->request, 'zaken', 'zaken'));
 		$this->assertSame($unavailable, $ops->create(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken'), null, false));
 		$this->assertSame($unavailable, $ops->show($this->request, 'zaken', 'zaken', 'u-1'));
-		$this->assertSame($unavailable, $ops->update(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-1'), false, null, null, false));
+		$this->assertSame($unavailable, $ops->update(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-1'), new RuleFlags(action: 'update', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: false)));
 		$this->assertSame($unavailable, $ops->destroy(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-1'), null, null, false));
 	}//end testWithoutOpenRegisterEveryOperationIsUnavailable()
 
@@ -343,8 +343,8 @@ class ZgwResourceOperationsTest extends TestCase {
 		$this->parts->method('writer')->willReturn($writer);
 		$ops = $this->operations();
 
-		$ops->update(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-body'), true, true, false, true);
-		$ops->update(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-body'), false, null, null, false);
+		$ops->update(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-body'), new RuleFlags(action: 'patch', parentCaseTypeDraft: true, caseClosed: false, hasGeforceerd: true));
+		$ops->update(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-body'), new RuleFlags(action: 'update', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: false));
 
 		$this->assertSame(
 			[
@@ -378,7 +378,7 @@ class ZgwResourceOperationsTest extends TestCase {
 		$this->parts->expects($this->never())->method('destroyer');
 		$ops = $this->operations();
 
-		$this->assertSame($missing, $ops->update(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-1'), false, null, null, false));
+		$this->assertSame($missing, $ops->update(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-1'), new RuleFlags(action: 'update', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: false)));
 		$this->assertSame($missing, $ops->destroy(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-1'), null, null, false));
 		$this->assertSame(['ZGW update', 'ZGW delete'], $operations);
 	}//end testAnUnreadableObjectIsNotWritten()
