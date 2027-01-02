@@ -52,6 +52,7 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
 use OCA\Dossiq\Service\Lifecycle\LoadsCaseOrRefuses;
 use OCA\Dossiq\Service\Notification\ApplicantMessage;
+use OCA\Dossiq\Service\Notification\OwedMessage;
 use OCA\Dossiq\Service\Support\StoredArray;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\IL10N;
@@ -485,10 +486,12 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 		// the case still sits in intake.
 		$told = $this->letters->send(
 			case: $judgement['case'],
-			caseType: $this->caseTypeOf(case: $judgement['case']),
-			moment: $judgement['declaration']['moment'],
-			template: self::TEMPLATE,
-			context: ['reason' => $judgement['record']['reason']],
+			message: new OwedMessage(
+				caseType: $this->caseTypeOf(case: $judgement['case']),
+				moment: $judgement['declaration']['moment'],
+				template: self::TEMPLATE,
+				context: ['reason' => $judgement['record']['reason']],
+			),
 		);
 
 		$this->logger->info(

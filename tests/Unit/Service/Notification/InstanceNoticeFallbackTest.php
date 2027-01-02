@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
+use OCA\Dossiq\Service\Notification\OwedMessage;
 use OCA\Dossiq\Service\Notification\ApplicantMessage;
 use OCA\Dossiq\Service\Notification\InstanceNoticeFallback;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -77,8 +78,8 @@ class InstanceNoticeFallbackTest extends TestCase {
 			}
 		);
 		$messages->method('send')->willReturnCallback(
-			callback: function (array $case, array $caseType, string $moment, string $template, array $context = []) use ($sent): array {
-				$this->sends[] = ['moment' => $moment, 'template' => $template, 'context' => $context];
+			callback: function (array $case, OwedMessage $message) use ($sent): array {
+				$this->sends[] = ['moment' => $message->moment, 'template' => $message->template, 'context' => $message->context];
 				$reason = 'no-address';
 				if ($sent === true) {
 					$reason = '';

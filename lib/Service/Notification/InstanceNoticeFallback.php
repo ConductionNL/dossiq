@@ -96,10 +96,12 @@ class InstanceNoticeFallback {
 
 		$outcome = $this->messages->send(
 			case: $case,
-			caseType: $plan['caseType'],
-			moment: $plan['declared'],
-			template: $plan['template'],
-			context: $this->contextFor(case: $case, moment: $moment, occurrence: $occurrence),
+			message: new OwedMessage(
+				caseType: $plan['caseType'],
+				moment: $plan['declared'],
+				template: $plan['template'],
+				context: $this->contextFor(case: $case, moment: $moment, occurrence: $occurrence),
+			),
 		);
 
 		return $this->wasSent(outcome: $outcome, moment: $moment);

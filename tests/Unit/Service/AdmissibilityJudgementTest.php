@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\Notification\OwedMessage;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Intake\AdmissibilityJudgement;
 use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
@@ -136,8 +137,8 @@ class AdmissibilityJudgementTest extends TestCase {
 		$letters = $this->createMock(ApplicantMessage::class);
 		$letters->method('declares')->willReturn($messageSent);
 		$letters->method('send')->willReturnCallback(
-			function (array $case, array $type, string $moment, string $template, array $context) use ($messageSent): array {
-				$this->letter = ['moment' => $moment, 'template' => $template, 'context' => $context];
+			function (array $case, OwedMessage $message) use ($messageSent): array {
+				$this->letter = ['moment' => $message->moment, 'template' => $message->template, 'context' => $message->context];
 
 				$reason = 'no-address';
 				if ($messageSent === true) {
@@ -148,7 +149,7 @@ class AdmissibilityJudgementTest extends TestCase {
 					'sent' => $messageSent,
 					'reason' => $reason,
 					'recipient' => '',
-					'template' => $template,
+					'template' => $message->template,
 					'sentAt' => '',
 				];
 			}

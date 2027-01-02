@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
+use OCA\Dossiq\Service\Notification\OwedMessage;
 use OCA\Dossiq\Service\Notification\ApplicantMessage;
 use OCA\Dossiq\Service\Notification\InstanceNoticeFallback;
 use OCA\Dossiq\Service\Notification\MessageMoments;
@@ -111,8 +112,8 @@ class InstanceNoticeFallbackCoverageTest extends TestCase {
 			->willThrowException(new RuntimeException('status gone'));
 		$statuses = [];
 		$this->messages->method('send')->willReturnCallback(
-			static function (array $case, array $caseType, string $moment, string $template, array $context) use (&$statuses): array {
-				$statuses[] = $context['status'];
+			static function (array $case, OwedMessage $message) use (&$statuses): array {
+				$statuses[] = $message->context['status'];
 				return ['sent' => true];
 			}
 		);

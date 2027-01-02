@@ -79,7 +79,7 @@ class AdmissibilityJudgementGoldenTest extends TestCase {
 							continue;
 						}
 
-						$named[$param->getName()] = (is_object($value) === true ? 'object' : $value);
+						$named[$param->getName()] = $this->recorded(value: $value);
 					}
 
 					$short = substr($class, (strrpos($class, '\\') + 1));
@@ -95,6 +95,25 @@ class AdmissibilityJudgementGoldenTest extends TestCase {
 
 		return $mock;
 	}//end double()
+
+	/**
+	 * How an argument is written to the golden file: a value object as its data, any other object as the word "object".
+	 *
+	 * @param mixed $value The argument.
+	 *
+	 * @return mixed
+	 */
+	private function recorded(mixed $value): mixed {
+		if ($value instanceof \JsonSerializable) {
+			return $value->jsonSerialize();
+		}
+
+		if (is_object($value) === true) {
+			return 'object';
+		}
+
+		return $value;
+	}//end recorded()
 
 	/**
 	 * Run one verdict against a world and record every effect.

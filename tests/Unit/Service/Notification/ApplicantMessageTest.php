@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Exception\NoticeNotSentException;
+use OCA\Dossiq\Service\Notification\OwedMessage;
 use OCA\Dossiq\Service\CaseTypeAcknowledgement;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\Notification\ApplicantMessage;
@@ -77,9 +78,7 @@ class ApplicantMessageTest extends TestCase {
 
 		$outcome = $this->messages($notifications, $timeline)->send(
 			['id' => 'case-1', 'email' => 'aanvrager@example.nl'],
-			self::CASE_TYPE,
-			'case-decided',
-			'niet-ontvankelijk',
+			new OwedMessage(self::CASE_TYPE, 'case-decided', 'niet-ontvankelijk'),
 		);
 
 		self::assertFalse($outcome['sent']);
@@ -104,7 +103,7 @@ class ApplicantMessageTest extends TestCase {
 		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->expects(self::once())->method('record')->willReturn('entry-1');
 
-		$outcome = $this->messages($notifications, $timeline)->send($case, self::CASE_TYPE, 'case-decided', 'niet-ontvankelijk');
+		$outcome = $this->messages($notifications, $timeline)->send($case, new OwedMessage(self::CASE_TYPE, 'case-decided', 'niet-ontvankelijk'));
 
 		self::assertTrue($outcome['sent']);
 	}//end testAPortalOnlyResidentIsHandedToTheSenderWithTheCase()
@@ -136,10 +135,14 @@ class ApplicantMessageTest extends TestCase {
 		)->willReturn('entry-1');
 		$messages = $this->messages($notifications, $timeline);
 
-		self::assertSame('moment-not-declared', $messages->send(['id' => 'case-1'], self::CASE_TYPE, 'case-opened', 'x')['reason']);
-		self::assertSame('no-address', $messages->send(['id' => 'case-1'], self::CASE_TYPE, 'case-decided', 'niet-ontvankelijk')['reason']);
+		self::assertSame('moment-not-declared', $messages->send(['id' => 'case-1'], new OwedMessage(self::CASE_TYPE, 'case-opened', 'x'))['reason']);
+		$decided = new OwedMessage(self::CASE_TYPE, 'case-decided', 'niet-ontvankelijk');
+		self::assertSame('no-address', $messages->send(['id' => 'case-1'], $decided)['reason']);
 
-		$outcome = $messages->send(['id' => 'case-1', 'identifier' => 'Z-7', 'email' => 'aanvrager@example.nl'], self::CASE_TYPE, 'case-decided', 'niet-ontvankelijk', ['extra' => 'x']);
+		$outcome = $messages->send(
+			['id' => 'case-1', 'identifier' => 'Z-7', 'email' => 'aanvrager@example.nl'],
+			new OwedMessage(self::CASE_TYPE, 'case-decided', 'niet-ontvankelijk', ['extra' => 'x'])
+		);
 		self::assertTrue($outcome['sent']);
 		self::assertSame(['', 'aanvrager@example.nl', 'niet-ontvankelijk'], [$outcome['reason'], $outcome['recipient'], $outcome['template']]);
 		self::assertNotSame('', $outcome['sentAt']);

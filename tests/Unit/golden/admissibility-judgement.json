@@ -96,17 +96,19 @@
                             "reason": "Te laat ingediend"
                         }
                     },
-                    "caseType": {
-                        "id": "ct-1",
-                        "admissibilityJudgement": {
-                            "enabled": true,
-                            "inadmissibleResultType": "rt-niet"
+                    "message": {
+                        "caseType": {
+                            "id": "ct-1",
+                            "admissibilityJudgement": {
+                                "enabled": true,
+                                "inadmissibleResultType": "rt-niet"
+                            }
+                        },
+                        "moment": "case-inadmissible",
+                        "template": "niet-ontvankelijk",
+                        "context": {
+                            "reason": "Te laat ingediend"
                         }
-                    },
-                    "moment": "case-inadmissible",
-                    "template": "niet-ontvankelijk",
-                    "context": {
-                        "reason": "Te laat ingediend"
                     }
                 }
             ]
@@ -372,14 +374,16 @@
                             "reason": "Te laat ingediend"
                         }
                     },
-                    "caseType": {
-                        "id": "ct-1",
-                        "admissibilityJudgement": "{\"enabled\":true,\"inadmissibleResultType\":\" rt-json \",\"moment\":\" own-moment \"}"
-                    },
-                    "moment": "own-moment",
-                    "template": "niet-ontvankelijk",
-                    "context": {
-                        "reason": "Te laat ingediend"
+                    "message": {
+                        "caseType": {
+                            "id": "ct-1",
+                            "admissibilityJudgement": "{\"enabled\":true,\"inadmissibleResultType\":\" rt-json \",\"moment\":\" own-moment \"}"
+                        },
+                        "moment": "own-moment",
+                        "template": "niet-ontvankelijk",
+                        "context": {
+                            "reason": "Te laat ingediend"
+                        }
                     }
                 }
             ]
@@ -709,17 +713,19 @@
                             "reason": "Te laat ingediend"
                         }
                     },
-                    "caseType": {
-                        "id": "ct-1",
-                        "admissibilityJudgement": {
-                            "enabled": true,
-                            "inadmissibleResultType": "rt-niet"
+                    "message": {
+                        "caseType": {
+                            "id": "ct-1",
+                            "admissibilityJudgement": {
+                                "enabled": true,
+                                "inadmissibleResultType": "rt-niet"
+                            }
+                        },
+                        "moment": "case-inadmissible",
+                        "template": "niet-ontvankelijk",
+                        "context": {
+                            "reason": "Te laat ingediend"
                         }
-                    },
-                    "moment": "case-inadmissible",
-                    "template": "niet-ontvankelijk",
-                    "context": {
-                        "reason": "Te laat ingediend"
                     }
                 }
             ]
@@ -811,18 +817,20 @@
                             "reason": "Te laat ingediend"
                         }
                     },
-                    "caseType": {
-                        "id": "ct-1",
-                        "admissibilityJudgement": {
-                            "enabled": true,
-                            "inadmissibleResultType": "rt",
-                            "moment": "told-later"
+                    "message": {
+                        "caseType": {
+                            "id": "ct-1",
+                            "admissibilityJudgement": {
+                                "enabled": true,
+                                "inadmissibleResultType": "rt",
+                                "moment": "told-later"
+                            }
+                        },
+                        "moment": "told-later",
+                        "template": "niet-ontvankelijk",
+                        "context": {
+                            "reason": "Te laat ingediend"
                         }
-                    },
-                    "moment": "told-later",
-                    "template": "niet-ontvankelijk",
-                    "context": {
-                        "reason": "Te laat ingediend"
                     }
                 }
             ]
@@ -914,18 +922,20 @@
                             "reason": "Te laat ingediend"
                         }
                     },
-                    "caseType": {
-                        "id": "ct-1",
-                        "admissibilityJudgement": {
-                            "enabled": true,
-                            "inadmissibleResultType": "rt",
-                            "moment": " "
+                    "message": {
+                        "caseType": {
+                            "id": "ct-1",
+                            "admissibilityJudgement": {
+                                "enabled": true,
+                                "inadmissibleResultType": "rt",
+                                "moment": " "
+                            }
+                        },
+                        "moment": "case-inadmissible",
+                        "template": "niet-ontvankelijk",
+                        "context": {
+                            "reason": "Te laat ingediend"
                         }
-                    },
-                    "moment": "case-inadmissible",
-                    "template": "niet-ontvankelijk",
-                    "context": {
-                        "reason": "Te laat ingediend"
                     }
                 }
             ]
@@ -1017,17 +1027,19 @@
                             "reason": "Te laat ingediend"
                         }
                     },
-                    "caseType": {
-                        "id": "ct-1",
-                        "admissibilityJudgement": {
-                            "enabled": true,
-                            "inadmissibleResultType": "rt-niet"
+                    "message": {
+                        "caseType": {
+                            "id": "ct-1",
+                            "admissibilityJudgement": {
+                                "enabled": true,
+                                "inadmissibleResultType": "rt-niet"
+                            }
+                        },
+                        "moment": "case-inadmissible",
+                        "template": "niet-ontvankelijk",
+                        "context": {
+                            "reason": "Te laat ingediend"
                         }
-                    },
-                    "moment": "case-inadmissible",
-                    "template": "niet-ontvankelijk",
-                    "context": {
-                        "reason": "Te laat ingediend"
                     }
                 }
             ]
@@ -1201,17 +1213,19 @@
                             "reason": "Te laat ingediend"
                         }
                     },
-                    "caseType": {
-                        "id": "ct-1",
-                        "admissibilityJudgement": {
-                            "enabled": true,
-                            "inadmissibleResultType": "rt-niet"
+                    "message": {
+                        "caseType": {
+                            "id": "ct-1",
+                            "admissibilityJudgement": {
+                                "enabled": true,
+                                "inadmissibleResultType": "rt-niet"
+                            }
+                        },
+                        "moment": "case-inadmissible",
+                        "template": "niet-ontvankelijk",
+                        "context": {
+                            "reason": "Te laat ingediend"
                         }
-                    },
-                    "moment": "case-inadmissible",
-                    "template": "niet-ontvankelijk",
-                    "context": {
-                        "reason": "Te laat ingediend"
                     }
                 }
             ]
@@ -1307,17 +1321,19 @@
                             "reason": "Te laat ingediend"
                         }
                     },
-                    "caseType": {
-                        "id": "ct-1",
-                        "admissibilityJudgement": {
-                            "enabled": true,
-                            "inadmissibleResultType": "rt-niet"
+                    "message": {
+                        "caseType": {
+                            "id": "ct-1",
+                            "admissibilityJudgement": {
+                                "enabled": true,
+                                "inadmissibleResultType": "rt-niet"
+                            }
+                        },
+                        "moment": "case-inadmissible",
+                        "template": "niet-ontvankelijk",
+                        "context": {
+                            "reason": "Te laat ingediend"
                         }
-                    },
-                    "moment": "case-inadmissible",
-                    "template": "niet-ontvankelijk",
-                    "context": {
-                        "reason": "Te laat ingediend"
                     }
                 }
             ]
@@ -1412,17 +1428,19 @@
                             "reason": "Te laat ingediend"
                         }
                     },
-                    "caseType": {
-                        "id": "ct-1",
-                        "admissibilityJudgement": {
-                            "enabled": true,
-                            "inadmissibleResultType": "rt-niet"
+                    "message": {
+                        "caseType": {
+                            "id": "ct-1",
+                            "admissibilityJudgement": {
+                                "enabled": true,
+                                "inadmissibleResultType": "rt-niet"
+                            }
+                        },
+                        "moment": "case-inadmissible",
+                        "template": "niet-ontvankelijk",
+                        "context": {
+                            "reason": "Te laat ingediend"
                         }
-                    },
-                    "moment": "case-inadmissible",
-                    "template": "niet-ontvankelijk",
-                    "context": {
-                        "reason": "Te laat ingediend"
                     }
                 }
             ]

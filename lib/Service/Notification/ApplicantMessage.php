@@ -104,24 +104,24 @@ class ApplicantMessage {
 	/**
 	 * Send the message this moment owes the applicant.
 	 *
-	 * @param array<string, mixed> $case     The stored case.
-	 * @param array<string, mixed> $caseType The effective case type row.
-	 * @param string               $moment   The declared moment.
-	 * @param string               $template The template to render.
-	 * @param array<string, mixed> $context  What the template needs beside the case.
+	 * @param array<string, mixed> $case    The stored case.
+	 * @param OwedMessage          $message The case type, moment, template and context of the message.
 	 *
 	 * @return array{sent: bool, reason: string, recipient: string, template: string, sentAt: string}
 	 *         What happened, for the caller to record.
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-an-inadmissible-verdict-ends-the-case-at-intake-req-dec-02
 	 */
-	public function send(array $case, array $caseType, string $moment, string $template, array $context = []): array {
-		if ($this->declares(caseType: $caseType, moment: $moment) === false) {
+	public function send(array $case, OwedMessage $message): array {
+		if ($this->declares(caseType: $message->caseType, moment: $message->moment) === false) {
 			return $this->outcome(fields: ['sent' => false, 'reason' => 'moment-not-declared']);
 		}
 
 		return $this->deliverNotice(
-			notice: $this->noticeFor(caseRow: $case, message: ['moment' => $moment, 'template' => $template, 'context' => $context])
+			notice: $this->noticeFor(
+				caseRow: $case,
+				message: ['moment' => $message->moment, 'template' => $message->template, 'context' => $message->context]
+			)
 		);
 	}//end send()
 

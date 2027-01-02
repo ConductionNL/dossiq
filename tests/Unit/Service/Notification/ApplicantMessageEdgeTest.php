@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Service\CaseTypeAcknowledgement;
+use OCA\Dossiq\Service\Notification\OwedMessage;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\Notification\ApplicantMessage;
 use OCA\Dossiq\Service\TermNotificationService;
@@ -111,7 +112,7 @@ final class ApplicantMessageEdgeTest extends TestCase {
 		$notifications->expects($this->never())->method('sendTermijnNotification');
 
 		$outcome = $this->messages([['moment' => 'case-decided', 'enabled' => false]], ['a@example.nl'], $notifications)
-			->send(['id' => 'case-1'], [], 'case-decided', 'tpl');
+			->send(['id' => 'case-1'], new OwedMessage([], 'case-decided', 'tpl'));
 
 		$this->assertSame(['sent' => false, 'reason' => 'moment-not-declared', 'recipient' => '', 'template' => '', 'sentAt' => ''], $outcome);
 	}//end testADisabledMomentSendsNothing()
@@ -122,7 +123,7 @@ final class ApplicantMessageEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoAddressWarns(): void {
-		$outcome = $this->messages([['moment' => 'm']], [])->send(['id' => 'case-1', 'portalSubject' => '  '], [], 'm', 'tpl');
+		$outcome = $this->messages([['moment' => 'm']], [])->send(['id' => 'case-1', 'portalSubject' => '  '], new OwedMessage([], 'm', 'tpl'));
 
 		$this->assertSame('no-address', $outcome['reason']);
 		$this->assertSame([['warning', 'Dossiq applicant message: the case carries no address, so nothing was sent', ['moment' => 'm', 'template' => 'tpl']]], $this->logged);
@@ -140,7 +141,7 @@ final class ApplicantMessageEdgeTest extends TestCase {
 		$timeline->expects($this->never())->method('record');
 
 		$outcome = $this->messages([['moment' => 'm']], [' first@example.nl ', 'second@example.nl'], $notifications, $timeline)
-			->send(['id' => 'case-1'], [], 'm', 'tpl');
+			->send(['id' => 'case-1'], new OwedMessage([], 'm', 'tpl'));
 
 		$this->assertSame(['sent' => false, 'reason' => 'send-failed', 'recipient' => 'first@example.nl', 'template' => '', 'sentAt' => ''], $outcome);
 		$this->assertSame([['error', 'Dossiq applicant message: the message could not be sent', ['moment' => 'm', 'template' => 'tpl', 'error' => 'smtp down']]], $this->logged);
@@ -164,7 +165,7 @@ final class ApplicantMessageEdgeTest extends TestCase {
 		$timeline->expects($this->once())->method('record')->with('case-u')->willReturn('entry-1');
 
 		$outcome = $this->messages([['moment' => 'm']], ['a@example.nl'], $notifications, $timeline, ['uuid' => 'term-u'])
-			->send($case, [], 'm', 'tpl', ['case' => 'override', 'x' => 1]);
+			->send($case, new OwedMessage([], 'm', 'tpl', ['case' => 'override', 'x' => 1]));
 
 		$this->assertTrue($outcome['sent']);
 	}//end testTheNoticeIsPlacedOnTheTerm()
@@ -190,7 +191,10 @@ final class ApplicantMessageEdgeTest extends TestCase {
 			notifications: $notifications,
 			applicant: ['sanne@example.nl']
 		);
-		$outcome = $messages->send(case: ['id' => 'case-1', 'initiatorSourceId' => 'sanne@example.nl'], caseType: [], moment: 'm', template: 'tpl');
+		$outcome = $messages->send(
+			case: ['id' => 'case-1', 'initiatorSourceId' => 'sanne@example.nl'],
+			message: new OwedMessage(caseType: [], moment: 'm', template: 'tpl')
+		);
 
 		$this->assertTrue(condition: $outcome['sent']);
 		$this->assertSame(expected: 'sanne@example.nl', actual: $outcome['recipient']);
