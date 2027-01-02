@@ -37,6 +37,7 @@ use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoDoorsturenNotifierInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoObjectRepositoryInterface;
 use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
+use OCA\Dossiq\Service\Dso\PermitForwarding;
 use OCP\IUser;
 
 /**
@@ -179,10 +180,7 @@ class GuardedCaseActions {
 		$reason = (string)($body['reason'] ?? '');
 		$this->doorsturenNotifier->dispatchDoorgestuurd(
 			case: $case,
-			caseId: $caseId,
-			targetBevoegdGezag: $target,
-			reason: $reason,
-			userId: $userId
+			forwarding: new PermitForwarding(caseId: $caseId, targetAuthority: $target, reason: $reason, userId: $userId)
 		);
 
 		$message = 'Forwarded through the DSO to ' . $target;

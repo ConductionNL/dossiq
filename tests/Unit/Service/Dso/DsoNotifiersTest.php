@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Dso;
 use OCA\Dossiq\Event\VergunningStatusChangedEvent;
 use OCA\Dossiq\Service\Dso\DsoDoorsturenNotifier;
 use OCA\Dossiq\Service\Dso\DsoStatusChangeNotifier;
+use OCA\Dossiq\Service\Dso\PermitForwarding;
 use OCP\EventDispatcher\GenericEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
@@ -38,7 +39,7 @@ class DsoNotifiersTest extends TestCase {
 			}
 		);
 
-		(new DsoDoorsturenNotifier($events))->dispatchDoorgestuurd($case, 'case-1', 'provincie-utrecht', 'Provinciaal belang', 'alice');
+		(new DsoDoorsturenNotifier($events))->dispatchDoorgestuurd($case, new PermitForwarding('case-1', 'provincie-utrecht', 'Provinciaal belang', 'alice'));
 
 		$this->assertSame('OCA\\Dossiq\\Event\\VergunningDoorgestuurd', $dispatched[0]);
 		$this->assertSame($case, $dispatched[1]->getSubject());

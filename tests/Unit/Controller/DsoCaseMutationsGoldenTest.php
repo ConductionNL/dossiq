@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\BeschikkingGenerationService;
 use OCA\Dossiq\Service\Dso\DsoDoorsturenNotifier;
 use OCA\Dossiq\Service\Dso\DsoObjectRepository;
 use OCA\Dossiq\Service\DsoCaseService;
+use OCA\Dossiq\Service\Dso\PermitForwarding;
 use OCA\Dossiq\Service\SamenwerkverzoekService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\AppFramework\Http\JSONResponse;
@@ -187,8 +188,8 @@ class DsoCaseMutationsGoldenTest extends TestCase {
 
 		$notifier = $this->createMock(DsoDoorsturenNotifier::class);
 		$notifier->method('dispatchDoorgestuurd')->willReturnCallback(
-			function (array $zaak, string $caseId, string $targetBevoegdGezag, string $reason, string $userId): void {
-				$this->log[] = ['dispatchDoorgestuurd' => [$zaak['id'], $caseId, $targetBevoegdGezag, $reason, $userId]];
+			function (array $zaak, PermitForwarding $forwarding): void {
+				$this->log[] = ['dispatchDoorgestuurd' => [$zaak['id'], $forwarding->caseId, $forwarding->targetAuthority, $forwarding->reason, $forwarding->userId]];
 			}
 		);
 
