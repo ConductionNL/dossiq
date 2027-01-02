@@ -182,48 +182,66 @@ class PortalPages {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function residentPages(ResidentPortal $portal): array {
-		$collections = $portal->collections;
-		$actions = $portal->actions;
-		$group = $portal->group;
-		$labels = $portal->labels;
-		$listPages = $this->residentListPages(portal: $portal);
+		$listPages  = $this->residentListPages(portal: $portal);
 		$startPages = $this->startPages(portal: $portal, offered: $this->offeredActions(pages: $listPages));
-
-		$pages = [];
-		$pages[] = [
-			'id' => 'overzicht',
-			'label' => ($labels['overzicht'] ?? $this->words->say(name: 'overview')),
-			'group' => $group,
-			// The page a resident lands on. Portaliq gathers the rows of every
-			// `tasks` block on a home page under "Dit moet u nog doen" and
-			// renders the rest below it.
-			'home' => true,
-			'menu' => false,
-			'blocks' => $this->residentOverviewBlocks(portal: $portal, startPages: $startPages),
-		];
-
-		$pages[] = [
-			'id' => 'mijnZaken',
-			'label' => ($labels['mijnZaken'] ?? $this->words->say(name: 'yourCase')),
-			'group' => $group,
-			'menu' => false,
-			// THE PAGE A CASE OPENS ON. `steps`, `documents` and `timeline`
-			// render only on a record page whose collection names that
-			// provider, and portaliq finds this page by its `record` key
-			// whenever a case is opened from a list, a card or a notice.
-			// The case's own title is the page heading, and the way back
-			// passes through Mijn zaken, as on the board (portaliq#1253).
-			'record' => ['collection' => 'mijnZaken', 'titleFields' => ['title'], 'heading' => 'record', 'under' => 'cases'],
-			'blocks' => $this->residentCaseBlocks(collections: $collections, actions: $actions),
+		$pages      = [
+			$this->overviewPage(portal: $portal, startPages: $startPages),
+			$this->casePage(portal: $portal),
 		];
 
 		// A start page's icon is for its tile on the overview, not a page key.
 		$startPages = array_map(static fn (array $page): array => array_diff_key($page, array_flip(self::TILE_ICON_KEYS)), $startPages);
 
-		$documentsPage = (new ResidentDocumentsPage(words: $this->words))->page(group: $group, labels: $labels);
+		$documentsPage = (new ResidentDocumentsPage(words: $this->words))->page(group: $portal->group, labels: $portal->labels);
 
 		return array_merge($pages, $listPages, $startPages, $this->permitPages(portal: $portal), [$documentsPage]);
 	}//end residentPages()
+
+	/**
+	 * The overview page a resident lands on.
+	 *
+	 * Portaliq gathers the rows of every `tasks` block on a home page under
+	 * "Dit moet u nog doen" and renders the rest below it.
+	 *
+	 * @param ResidentPortal                   $portal     The resident portal's configuration.
+	 * @param array<int, array<string, mixed>> $startPages The start pages, whose tiles the overview shows.
+	 *
+	 * @return array<string, mixed> The page.
+	 */
+	private function overviewPage(ResidentPortal $portal, array $startPages): array {
+		return [
+			'id' => 'overzicht',
+			'label' => ($portal->labels['overzicht'] ?? $this->words->say(name: 'overview')),
+			'group' => $portal->group,
+			'home' => true,
+			'menu' => false,
+			'blocks' => $this->residentOverviewBlocks(portal: $portal, startPages: $startPages),
+		];
+	}//end overviewPage()
+
+	/**
+	 * The page a case opens on.
+	 *
+	 * `steps`, `documents` and `timeline` render only on a record page whose
+	 * collection names that provider, and portaliq finds this page by its `record`
+	 * key whenever a case is opened from a list, a card or a notice. The case's own
+	 * title is the page heading, and the way back passes through Mijn zaken, as on
+	 * the board (portaliq#1253).
+	 *
+	 * @param ResidentPortal $portal The resident portal's configuration.
+	 *
+	 * @return array<string, mixed> The page.
+	 */
+	private function casePage(ResidentPortal $portal): array {
+		return [
+			'id' => 'mijnZaken',
+			'label' => ($portal->labels['mijnZaken'] ?? $this->words->say(name: 'yourCase')),
+			'group' => $portal->group,
+			'menu' => false,
+			'record' => ['collection' => 'mijnZaken', 'titleFields' => ['title'], 'heading' => 'record', 'under' => 'cases'],
+			'blocks' => $this->residentCaseBlocks(collections: $portal->collections, actions: $portal->actions),
+		];
+	}//end casePage()
 
 	/**
 	 * The page one permit opens on, so a permit's title on the theme page is a
