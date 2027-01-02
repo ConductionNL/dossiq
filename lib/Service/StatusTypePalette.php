@@ -39,214 +39,59 @@ use Override;
 final class StatusTypePalette implements StatusTypePaletteInterface {
 
 	/**
+	 * The tables file, next to this class: the colour per shipped status name, and the
+	 * colour each shipped row held before this palette, by its slug or id.
+	 *
+	 * @var string
+	 */
+	private const TABLES_FILE = __DIR__.'/status-type-palette.json';
+
+	/**
+	 * The decoded tables file, read once per request.
+	 *
+	 * @var array{colours: array<string, string>, previouslyShipped: array<string, string>}|null
+	 */
+	private static ?array $tables = null;
+
+	/**
 	 * The colour per shipped status name.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Status name => board colour.
+	 *
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-shipped-status-takes-the-colour-its-boards-draw
 	 */
-	public const COLOURS = [
-		'Aangemeld' => 'blue',
-		'Aanvraag ontvangen' => 'blue',
-		'Beroep ontvangen' => 'blue',
-		'Besteld' => 'blue',
-		'Bevestigd' => 'blue',
-		'Concept' => 'blue',
-		'Geselecteerd' => 'blue',
-		'Melding ontvangen' => 'blue',
-		'Nieuw' => 'blue',
-		'Ontvangen' => 'blue',
-		'Ontvangst' => 'blue',
-		'Refinement' => 'blue',
-		'Opstellen' => 'blue',
-		'Received' => 'blue',
-		'Verkenning' => 'blue',
-		'Voorbereiding' => 'blue',
-		'Wacht op deponering' => 'blue',
-		'Advies' => 'purple',
-		'Ambtelijk advies' => 'purple',
-		'Assessment' => 'purple',
-		'Beoordelen documenten' => 'purple',
-		'Beoordelen wijziging' => 'purple',
-		'Beoordeling' => 'purple',
-		'Beoordeling ontvankelijkheid' => 'purple',
-		'Besluit in voorbereiding' => 'purple',
-		'Bestellen' => 'purple',
-		'Bijstand loopt' => 'purple',
-		'Concept-antwoord' => 'purple',
-		'Constatering' => 'purple',
-		'Evaluatie' => 'purple',
-		'Gegevens overdragen' => 'purple',
-		'Hercontrole' => 'purple',
-		'Hoorgesprek' => 'purple',
-		'Hoorzitting afgerond' => 'purple',
-		'Identiteit vastgesteld' => 'purple',
-		'In behandeling' => 'purple',
-		'In onderzoek' => 'purple',
-		'In progress' => 'purple',
-		'In uitvoering' => 'purple',
-		'Indicatie' => 'purple',
-		'Inhoudelijke toets' => 'purple',
-		'Inrichten' => 'purple',
-		'Inschrijving' => 'purple',
-		'Inspectie' => 'purple',
-		'Inspectie fase 1' => 'purple',
-		'Inspectie fase 2' => 'purple',
-		'Inspectie fase 3' => 'purple',
-		'Internetconsultatie' => 'purple',
-		'Investigation' => 'purple',
-		'Jeugdhulp loopt' => 'purple',
-		'Juridische toets' => 'purple',
-		'Offerte' => 'purple',
-		'Onderzoek' => 'purple',
-		'Ontvankelijkheidstoets' => 'purple',
-		'Oordeel' => 'purple',
-		'Opvolging' => 'purple',
-		'Overleg' => 'purple',
-		'Parafering' => 'purple',
-		'Plan van aanpak' => 'purple',
-		'Rapport' => 'purple',
-		'Re-integratie loopt' => 'purple',
-		'Toetsing' => 'purple',
-		'Toetsing afgerond' => 'purple',
-		'Uitvoering' => 'purple',
-		'Veiligheidstoets' => 'purple',
-		'Verweerschrift in voorbereiding' => 'purple',
-		'Voorschotten' => 'purple',
-		'Voorstel opstellen' => 'purple',
-		'Zitting afgerond' => 'purple',
-		'Zoeken documenten' => 'purple',
-		'Advies Raad van State' => 'orange',
-		'Afsluiten' => 'orange',
-		'Afspraak gepland' => 'orange',
-		'Afstemming' => 'orange',
-		'Begunstigingstermijn' => 'orange',
-		'Bij commissie' => 'orange',
-		'Geagendeerd' => 'orange',
-		'Gepland' => 'orange',
-		'Gereed voor agendering' => 'orange',
-		'Hoorzitting gepland' => 'orange',
-		'In liquidatie' => 'orange',
-		'Lakken / Anonimiseren' => 'orange',
-		'Ter besluitvorming' => 'orange',
-		'Ter goedkeuring' => 'orange',
-		'Toewijzen' => 'orange',
-		'Vastleggen' => 'orange',
-		'Vergadering' => 'orange',
-		'Verlenging' => 'orange',
-		'Verlenging aangevraagd' => 'orange',
-		'Verweerschrift ingediend' => 'orange',
-		'Vooraankondiging' => 'orange',
-		'Voornemen verzonden' => 'orange',
-		'Wacht op aanvulling' => 'orange',
-		'Wacht op klant' => 'orange',
-		'Zienswijze' => 'orange',
-		'Zitting gepland' => 'orange',
-		'Advies uitgebracht' => 'teal',
-		'Antwoordbrief' => 'teal',
-		'Beslissing op bezwaar' => 'teal',
-		'Besluit' => 'teal',
-		'Besluit genomen' => 'teal',
-		'Besluitvorming' => 'teal',
-		'Decision' => 'teal',
-		'Gunning' => 'teal',
-		'Handhavingsbesluit' => 'teal',
-		'Hoofdlijnen' => 'teal',
-		'Interne afstemming' => 'teal',
-		'Uitgezet' => 'teal',
-		'Uitspraak ontvangen' => 'teal',
-		'Afgehandeld' => 'green',
-		'Afgerond' => 'green',
-		'Akkoord' => 'green',
-		'Bekendmaking' => 'green',
-		'Beschikt' => 'green',
-		'Betaald' => 'green',
-		'Completed' => 'green',
-		'Gegund' => 'green',
-		'Goedgekeurd' => 'green',
-		'Geleverd' => 'green',
-		'In werking getreden' => 'green',
-		'Ingeschreven' => 'green',
-		'Opgelost' => 'green',
-		'Overeenstemming bereikt' => 'green',
-		'Publicatie' => 'green',
-		'Publiceren' => 'green',
-		'Schikking' => 'green',
-		'Uitgegeven' => 'green',
-		'Vastgesteld' => 'green',
-		'Verzonden' => 'green',
-		'Afgewezen' => 'red',
-		'Gestrand' => 'red',
-		'Geweigerd' => 'red',
-		'Invordering' => 'red',
-		'Niet-ontvankelijk' => 'red',
-		'Te laat' => 'red',
-		'Te laat gesignaleerd' => 'red',
-		'Verbeuring' => 'red',
-		'Beëindigd' => 'grey',
-		'Gearchiveerd' => 'grey',
-		'Geen overeenstemming' => 'grey',
-		'Gesloten' => 'grey',
-		'Ingetrokken' => 'grey',
-		'Ontbonden' => 'grey',
-		'Overgedragen' => 'grey',
-		'Uitgeschreven' => 'grey',
-		'Eerste Kamer' => 'orange-light',
-		'In review' => 'orange-light',
-		'Te deployen' => 'orange-light',
-		'Ter ondertekening' => 'orange-light',
-		'Tweede Kamer' => 'orange-light',
-		'Opgepakt' => 'blue-light',
-	];
+	public static function colours(): array {
+		return self::tables()['colours'];
+	}//end colours()
 
 	/**
 	 * The colour each shipped row held before this palette, by its slug or id.
 	 * A stored row still holding it was never recoloured here.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Slug or id => the colour it shipped with.
+	 *
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-shipped-status-takes-the-colour-its-boards-draw
 	 */
-	public const PREVIOUSLY_SHIPPED = [
-		'1805e8a6-ae4d-56e2-9d67-ccb259a78e22' => 'orange',
-		'5715f8d4-37ad-516c-a747-c238cf21dbf4' => 'orange',
-		'93e9ca9f-1199-56f2-a229-5c08a478cda2' => 'blue',
-		'bp-completed' => 'green',
-		'bp-decision' => 'purple',
-		'bp-inprogress' => 'orange',
-		'bp-received' => 'blue',
-		'complaint-completed' => 'green',
-		'complaint-inprogress' => 'orange',
-		'complaint-investigation' => 'orange',
-		'complaint-received' => 'blue',
-		'foi-completed' => 'green',
-		'foi-decision' => 'purple',
-		'foi-inprogress' => 'orange',
-		'foi-received' => 'blue',
-		'grant-assessment' => 'orange',
-		'grant-completed' => 'green',
-		'grant-decision' => 'purple',
-		'grant-inprogress' => 'orange',
-		'grant-received' => 'blue',
-		'klacht-afgehandeld' => 'green',
-		'klacht-onderzoek' => 'orange',
-		'klacht-ontvangen' => 'blue',
-		'melding-afgehandeld' => 'green',
-		'melding-in-behandeling' => 'orange',
-		'melding-ontvangen' => 'blue',
-		'omgevingsvergunning-afgehandeld' => 'green',
-		'omgevingsvergunning-besluitvorming' => 'purple',
-		'omgevingsvergunning-in-behandeling' => 'orange',
-		'omgevingsvergunning-ontvangen' => 'blue',
-		'subsidieaanvraag-afgehandeld' => 'green',
-		'subsidieaanvraag-beoordeling' => 'orange',
-		'subsidieaanvraag-besluitvorming' => 'purple',
-		'subsidieaanvraag-ontvangen' => 'blue',
-		'woo-verzoek-afgehandeld' => 'grey',
-		'woo-verzoek-beoordelen' => 'orange',
-		'woo-verzoek-besluit' => 'purple',
-		'woo-verzoek-lakken' => 'orange',
-		'woo-verzoek-ontvangst' => 'blue',
-		'woo-verzoek-ontvankelijkheid' => 'blue',
-		'woo-verzoek-publicatie' => 'green',
-		'woo-verzoek-zoeken' => 'orange',
-	];
+	public static function previouslyShipped(): array {
+		return self::tables()['previouslyShipped'];
+	}//end previouslyShipped()
+
+	/**
+	 * Read and decode the tables file once.
+	 *
+	 * @return array{colours: array<string, string>, previouslyShipped: array<string, string>} The tables.
+	 */
+	private static function tables(): array {
+		if (self::$tables === null) {
+			$decoded      = json_decode((string) file_get_contents(self::TABLES_FILE), true, 512, JSON_THROW_ON_ERROR);
+			self::$tables = [
+				'colours'           => $decoded['colours'],
+				'previouslyShipped' => $decoded['previouslyShipped'],
+			];
+		}
+
+		return self::$tables;
+	}//end tables()
 
 	/**
 	 * The colour a shipped status should take now, or null to leave it.
@@ -290,7 +135,7 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 	private function boardColourOf(array $row): ?string {
 		$name = ($row['name'] ?? null);
 		if (is_string($name) === true) {
-			return (self::COLOURS[$name] ?? null);
+			return (self::colours()[$name] ?? null);
 		}
 
 		if (is_array($name) === false) {
@@ -313,9 +158,10 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 			$texts = (['nl' => $name['nl']] + $name);
 		}
 
+		$colours = self::colours();
 		foreach ($texts as $text) {
-			if (is_string($text) === true && isset(self::COLOURS[$text]) === true) {
-				return self::COLOURS[$text];
+			if (is_string($text) === true && isset($colours[$text]) === true) {
+				return $colours[$text];
 			}
 		}
 
@@ -347,8 +193,9 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 			$self = [];
 		}
 
+		$shipped = self::previouslyShipped();
 		foreach ([($self['slug'] ?? null), ($row['id'] ?? null), ($self['id'] ?? null)] as $key) {
-			if (is_string($key) === true && (self::PREVIOUSLY_SHIPPED[$key] ?? null) === $colour) {
+			if (is_string($key) === true && ($shipped[$key] ?? null) === $colour) {
 				return true;
 			}
 		}
