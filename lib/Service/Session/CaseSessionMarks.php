@@ -130,11 +130,7 @@ class CaseSessionMarks {
 		try {
 			return $this->markProceedings(target: $target, waiver: ['case' => $caseId, 'reason' => $reason]) > 0;
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq: a waived hearing could not be written on its objection proceeding',
-				['case' => $caseId, 'error' => $e->getMessage()]
-			);
-			return false;
+			return $this->refused(caseId: $caseId, error: $e);
 		}
 	}//end hearingWaived()
 
@@ -156,20 +152,42 @@ class CaseSessionMarks {
 			schema: $schema,
 			filters: ['case' => $waiver['case']]
 		);
-		$marked = 0;
-		foreach ($proceedings as $proceeding) {
-			$id = (string)($proceeding['id'] ?? ($proceeding['@self']['id'] ?? ''));
-			if ($id === '') {
-				continue;
-			}
-
-			$changes = ['hearingWaived' => true, 'waiverReason' => $waiver['reason']];
+		$ids = array_filter(array_map(static fn (array $row): string => self::idOf(row: $row), $proceedings));
+		$changes = ['hearingWaived' => true, 'waiverReason' => $waiver['reason']];
+		foreach ($ids as $id) {
 			$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $id, changes: $changes);
-			$marked++;
 		}
 
-		return $marked;
+		return count($ids);
 	}//end markProceedings()
+
+	/**
+	 * The id of a stored object row, or '' when it has none.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string The id.
+	 */
+	private static function idOf(array $row): string {
+		return (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
+	}//end idOf()
+
+	/**
+	 * Log a waiver that could not be written on its proceeding.
+	 *
+	 * @param string    $caseId The case uuid.
+	 * @param Throwable $error  What went wrong.
+	 *
+	 * @return bool Always false.
+	 */
+	private function refused(string $caseId, Throwable $error): bool {
+		$this->logger->warning(
+			'Dossiq: a waived hearing could not be written on its objection proceeding',
+			['case' => $caseId, 'error' => $error->getMessage()]
+		);
+
+		return false;
+	}//end refused()
 
 	/**
 	 * Patch the case, logging a failed write.
