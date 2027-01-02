@@ -1,0 +1,29 @@
+{
+	"panels": [
+		"case-data-panel",
+		"case-files",
+		"case-notes-panel",
+		"case-people-panel",
+		"case-communication-panel",
+		"case-email-panel",
+		"case-work-panel",
+		"case-decisions-panel",
+		"case-related-panel"
+	],
+	"shippedMarkers": [
+		{
+			"id": "advice-request-overdue",
+			"label": "An advice request is past its date",
+			"tab": "case-work-panel",
+			"raiseWhen": "advice-request-overdue",
+			"clearWhen": "condition-no-longer-true"
+		},
+		{
+			"id": "term-exceeded",
+			"label": "The date this case had to be decided by has passed",
+			"tab": "case-data-panel",
+			"raiseWhen": "term-exceeded",
+			"clearWhen": "condition-no-longer-true"
+		}
+	]
+}

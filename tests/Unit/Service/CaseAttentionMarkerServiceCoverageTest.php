@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseAttentionConditionService;
 use OCA\Dossiq\Service\CaseAttentionMarkerService;
+use OCA\Dossiq\Service\Support\CaseAttentionMarkerDeclarations;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -135,7 +136,7 @@ class CaseAttentionMarkerServiceCoverageTest extends TestCase {
 
 		$service = new CaseAttentionMarkerService(resolver: $resolver, logger: $logger);
 		self::assertSame(
-			expected: CaseAttentionMarkerService::SHIPPED_MARKERS,
+			expected: CaseAttentionMarkerDeclarations::shippedMarkers(),
 			actual: $service->declarationsFor(caseTypeId: ' ct-1 ')
 		);
 	}//end testAnUnreadableCaseTypeFallsBackToTheShippedSet()

@@ -49,6 +49,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseAttentionConditionService;
 use OCA\Dossiq\Service\CaseAttentionMarkerService;
+use OCA\Dossiq\Service\Support\CaseAttentionMarkerDeclarations;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -177,7 +178,7 @@ class CaseAttentionMarkerTest extends TestCase {
 	public function testEveryShippedMarkerIsWhole(): void {
 		self::assertSame(
 			expected: [],
-			actual: $this->service()->validateDeclarations(declarations: CaseAttentionMarkerService::SHIPPED_MARKERS)
+			actual: $this->service()->validateDeclarations(declarations: CaseAttentionMarkerDeclarations::shippedMarkers())
 		);
 	}//end testEveryShippedMarkerIsWhole()
 
@@ -390,7 +391,7 @@ class CaseAttentionMarkerTest extends TestCase {
 		$declaration = (array)$fragment['components']['schemas']['caseType']['properties']['attentionMarkers']['items']['properties'];
 
 		self::assertSame(
-			expected: CaseAttentionMarkerService::PANELS,
+			expected: CaseAttentionMarkerDeclarations::panels(),
 			actual: (array)$declaration['tab']['enum'],
 			message: 'the panels this service knows are the panels the schema offers'
 		);
@@ -450,7 +451,7 @@ class CaseAttentionMarkerTest extends TestCase {
 
 		self::assertSame(
 			expected: [],
-			actual: array_diff(CaseAttentionMarkerService::PANELS, $panels),
+			actual: array_diff(CaseAttentionMarkerDeclarations::panels(), $panels),
 			message: 'a marker may not point at a panel the case page does not render'
 		);
 	}//end testTheVocabularyIsTheDeclaredOne()
