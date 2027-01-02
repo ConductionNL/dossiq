@@ -49,6 +49,22 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/add-work-queue/spec.md#requirement-three-surfaces-one-rule
  */
 class EngineTaskInbox {
+    /**
+     * The task fields read off an inbox row, by name: the array key and the
+     * entity getter. `kind` tells an advice task from other work; the
+     * `workflowStepId` says which phase a checklist task belongs to, so a
+     * required item cannot be ticked off by a task another phase created.
+     */
+    private const ROW_FIELDS = [
+        'title' => ['title', 'getTitle'],
+        'status' => ['state', 'getState'],
+        'priority' => ['priority', 'getPriority'],
+        'dueDate' => ['dueAt', 'getDueAt'],
+        'case' => ['objectUuid', 'getObjectUuid'],
+        'assignee' => ['assignee', 'getAssignee'],
+        'kind' => ['kind', 'getKind'],
+        'workflowStepId' => ['workflowStepId', 'getWorkflowStepId'],
+    ];
 
     /**
      * The plumbing, built on first use.
@@ -284,52 +300,43 @@ class EngineTaskInbox {
      * @spec openspec/changes/advice-onto-task/tasks.md
      */
     private function asArray(mixed $row): array {
-        $get = static function (mixed $r, string $key, string $method): string {
-            if (is_array($r) === true) {
-                return (string) ($r[$key] ?? '');
-            }
-
-            if (is_object($r) === true && method_exists($r, $method) === true) {
-                return (string) ($r->$method() ?? '');
-            }
-
-            return '';
-        };
-
-        $id = $get($row, 'uuid', 'getUuid');
+        $id = $this->field(row: $row, source: ['uuid', 'getUuid']);
         if ($id === '') {
             return [];
         }
 
-        return [
-            'id' => $id,
-            'title' => $get($row, 'title', 'getTitle'),
-            'status' => $get($row, 'state', 'getState'),
-            'priority' => $get($row, 'priority', 'getPriority'),
-            'dueDate' => $get($row, 'dueAt', 'getDueAt'),
-            'case' => $get($row, 'objectUuid', 'getObjectUuid'),
-            'assignee' => $get($row, 'assignee', 'getAssignee'),
-            // What kind of work the task is (`advice` for an advice request
-            // filed as a task). The personal queue groups advice tasks under
-            // "Advice asked of you" while `advice_store` is `task`
-            // (advice-onto-task 4.3), and needs the kind to tell them apart.
-            'kind' => $get($row, 'kind', 'getKind'),
-            // Which status asked for this task. The engine spells it the
-            // same way `caseTask` did, so there is nothing to translate,
-            // but it was DROPPED here while the only reader of it still
-            // queried the register. `StatusChecklist` reads it now, and it
-            // is the field that says which phase a checklist task belongs
-            // to: without it every task on the case looks like this
-            // status's, and a required item could be ticked off by a task
-            // some other phase created.
-            'workflowStepId' => $get($row, 'workflowStepId', 'getWorkflowStepId'),
-            // NOT through `$get`: the engine stores a typed list of
-            // {id, label, description, checked} and casting that to a
-            // string gives "Array". `caseTask` held JSON in a string,
-            // which is the shape the entity exists to remove.
-            'checklist' => $this->checklistOf(row: $row),
-        ];
+        $fields = [];
+        foreach (self::ROW_FIELDS as $name => $source) {
+            $fields[$name] = $this->field(row: $row, source: $source);
+        }
+
+        // NOT through `field`: the engine stores a typed list of
+        // {id, label, description, checked} and casting that to a string
+        // gives "Array". `caseTask` held JSON in a string, which is the
+        // shape the entity exists to remove.
+        return ['id' => $id] + $fields + ['checklist' => $this->checklistOf(row: $row)];
     }//end asArray()
+
+    /**
+     * One field of an inbox row as a string, from an array key or an entity getter.
+     *
+     * @param mixed                $row    The inbox row.
+     * @param array{0: string, 1: string} $source The array key and the getter method.
+     *
+     * @return string The value, or '' when the row does not carry it.
+     */
+    private function field(mixed $row, array $source): string {
+        [$key, $method] = $source;
+        if (is_array($row) === true) {
+            return (string) ($row[$key] ?? '');
+        }
+
+        if (is_object($row) === true && method_exists($row, $method) === true) {
+            return (string) ($row->$method() ?? '');
+        }
+
+        return '';
+    }//end field()
 
     /**
      * The checklist on one row, as the typed list the engine stores.
