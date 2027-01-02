@@ -168,6 +168,59 @@ class CitizenManifest implements CitizenManifestInterface {
 	public const OBJECTION_WINDOW_DAYS = 42;
 
 	/**
+	 * The fixed head of the objection action. `recordField` is the case a
+	 * resident objects to: portaliq's cta with `withRecord: true` on the case
+	 * page presets it to the case on screen, and `crossRefs` checks it is theirs.
+	 */
+	private const OBJECTION_HEAD = [
+		'id' => 'createBezwaar',
+		'type' => 'create',
+		'recordField' => 'contestedCase',
+		'label' => 'Bezwaar maken',
+		'summary' => 'Bent u het niet eens met een besluit? Maak binnen zes weken bezwaar.',
+	];
+
+	/**
+	 * The fixed head of the general Woo request action.
+	 *
+	 * `iconPath` is the icon its tile draws under "Wat kan ik regelen", as board
+	 * MyOverview draws "Woo-verzoek indienen" (a page with a pen). `summary` is
+	 * the sentence the home tile reads; the mockup's "binnen vijf werkdagen belt
+	 * een medewerker u" is a service promise dossiq cannot know holds for an
+	 * instance, so an editor adds that on the page instead. It is a plain create,
+	 * so the half-filled request is a draft of the case itself (decision 180,
+	 * Ruben's a1). What the endpoint did on top of the write is the case type's
+	 * own intake now (`portalIntake` on the Woo case type,
+	 * CaseTypeIntakeListener), and the answers land where the case keeps them
+	 * through `fieldMap` (portaliq create-action-field-map). `partyField` is the
+	 * party the session files for, written by portaliq (as residentCaseFiling()).
+	 */
+	private const WOO_GENERAL_HEAD = [
+		'id' => 'startWooVerzoekAlgemeen',
+		'label' => 'Informatie opvragen (Woo-verzoek)',
+		'iconPath' => self::WOO_TILE_ICON,
+		'summary' => 'Vraag documenten van de gemeente op. Dit kan dankzij de Wet open overheid (Woo).',
+		'audiences' => ['citizen', 'client'],
+		'type' => 'create',
+		'register' => PortalContributionProvider::REGISTER,
+		'schema' => 'case',
+		'scopeField' => 'portalSubject',
+		'partyField' => self::PARTY_FIELD,
+	];
+
+	/**
+	 * Where and when the objection action shows on a case: on the page of the
+	 * case it objects to, open from the day after the decision went out through
+	 * the six weeks; portaliq computes the window and fills in the case.
+	 */
+	private const OBJECTION_ON_CASE = [
+		'crossRef' => 'contestedCase',
+		'order' => 10,
+		'window' => ['from' => self::DECISION_SENT_FIELD, 'days' => self::OBJECTION_WINDOW_DAYS],
+		'closedText' => 'De termijn voor bezwaar is voorbij. Neem contact met ons op als u toch bezwaar wilt maken.',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, string> $caseTypes The case type uuid each case-opening action
@@ -630,27 +683,50 @@ class CitizenManifest implements CitizenManifestInterface {
 			// with `collectionId` set. RequestCaseIntake checks ownership again.
 			'attachTo' => ['app' => 'opencatalogi', 'schema' => 'collection'],
 			'rowField' => 'collectionId',
+			...$this->wooForm(
+				fields: array_merge(['collectionId'], DisclosureRequestPortalForm::FIELDS),
+				fieldConfigs: (['collectionId' => ['visible' => false]] + DisclosureRequestPortalForm::FIELD_CONFIGS),
+				steps: $steps
+			),
+		];
+	}//end startWooVerzoekAction()
+
+	/**
+	 * The form part both Woo request actions share: trust level, fields, steps, draft and confirmation.
+	 *
+	 * WHICH FIELDS THE FORM REFUSES TO SEND EMPTY are declared in
+	 * `requiredFields`, not as `required` on the field: portaliq reads a required
+	 * marker only from the written schema's own `required` list and from an
+	 * action's `requiredFields` (REQ-SMF-023/024), and the dossier action forwards
+	 * to dossiq's endpoint rather than writing a schema, so nothing else could mark
+	 * it. A `fieldConfigs.*.required` is dropped in silence, which is how the
+	 * marker was lost before. The success message is still here for a portal that
+	 * renders no confirmation page: it reads this one line instead (portaliq
+	 * REQ-SMF-022).
+	 *
+	 * @param array<int, string>                  $fields       The fields the form sends.
+	 * @param array<string, array<string, mixed>> $fieldConfigs How each field is shown.
+	 * @param array<int, array<string, mixed>>    $steps        The form's steps.
+	 *
+	 * @return array<string, mixed> minTrust, fields, requiredFields, fieldConfigs, optionsProviders, steps, draft,
+	 *                              confirmation, submitLabel and successMessage.
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md
+	 */
+	private function wooForm(array $fields, array $fieldConfigs, array $steps): array {
+		return [
 			'minTrust' => 'low',
-			'fields' => array_merge(['collectionId'], DisclosureRequestPortalForm::FIELDS),
-			// WHICH FIELDS THE FORM REFUSES TO SEND EMPTY. Declared here, not
-			// as `required` on the field: portaliq reads a required marker
-			// only from the written schema's own `required` list and from an
-			// action's `requiredFields` (REQ-SMF-023/024), and this action
-			// forwards to dossiq's endpoint rather than writing a schema, so
-			// nothing else could mark it. A `fieldConfigs.*.required` is
-			// dropped in silence, which is how the marker was lost before.
+			'fields' => $fields,
 			'requiredFields' => ['onderwerp'],
-			'fieldConfigs' => (['collectionId' => ['visible' => false]] + DisclosureRequestPortalForm::FIELD_CONFIGS),
+			'fieldConfigs' => $fieldConfigs,
 			'optionsProviders' => DisclosureRequestPortalForm::OPTIONS,
 			'steps' => $steps,
 			'draft' => DisclosureRequestPortalForm::DRAFT,
 			'confirmation' => DisclosureRequestPortalForm::CONFIRMATION,
 			'submitLabel' => 'Verzoek versturen',
-			// Still here for a portal that renders no confirmation page: it
-			// reads this one line instead (portaliq REQ-SMF-022).
 			'successMessage' => 'Uw Woo-verzoek is ontvangen. U vindt het onder Mijn zaken.',
 		];
-	}//end startWooVerzoekAction()
+	}//end wooForm()
 
 	/**
 	 * The same Woo request, started without a dossier
@@ -672,44 +748,17 @@ class CitizenManifest implements CitizenManifestInterface {
 	 */
 	private function startWooVerzoekAlgemeenAction(): array {
 		return [
-			'id' => 'startWooVerzoekAlgemeen',
-			'label' => 'Informatie opvragen (Woo-verzoek)',
-			// The icon its tile draws under "Wat kan ik regelen", as board
-			// MyOverview draws "Woo-verzoek indienen" (a page with a pen).
-			'iconPath' => self::WOO_TILE_ICON,
-			// The sentence the home tile reads. The mockup's "binnen vijf
-			// werkdagen belt een medewerker u" is a service promise dossiq
-			// cannot know holds for an instance, so an editor adds that on the
-			// page instead.
-			'summary' => 'Vraag documenten van de gemeente op. Dit kan dankzij de Wet open overheid (Woo).',
-			'audiences' => ['citizen', 'client'],
-			// A plain create, so the half-filled request is a draft of the case
-			// itself (decision 180, Ruben's a1). What the endpoint did on top of
-			// the write is the case type's own intake now (`portalIntake` on
-			// the Woo case type, CaseTypeIntakeListener), and the answers land
-			// where the case keeps them through `fieldMap` (portaliq
-			// create-action-field-map).
-			'type' => 'create',
-			'register' => PortalContributionProvider::REGISTER,
-			'schema' => 'case',
-			'scopeField' => 'portalSubject',
-			// The party the session files for, written by portaliq (as residentCaseFiling()).
-			'partyField' => self::PARTY_FIELD,
+			...self::WOO_GENERAL_HEAD,
 			// The current version of the Woo case type when the provider found
 			// one, else the seeded first version (woo-request-intake: a request
 			// is filed on the version nothing has superseded).
 			'defaults' => ['caseType' => $this->wooCaseType(), 'intakeChannel' => 'website'],
 			'fieldMap' => DisclosureRequestPortalForm::FIELD_MAP,
-			'minTrust' => 'low',
-			'fields' => DisclosureRequestPortalForm::FIELDS,
-			'requiredFields' => ['onderwerp'],
-			'fieldConfigs' => DisclosureRequestPortalForm::FIELD_CONFIGS,
-			'optionsProviders' => DisclosureRequestPortalForm::OPTIONS,
-			'steps' => DisclosureRequestPortalForm::STEPS,
-			'draft' => DisclosureRequestPortalForm::DRAFT,
-			'confirmation' => DisclosureRequestPortalForm::CONFIRMATION,
-			'submitLabel' => 'Verzoek versturen',
-			'successMessage' => 'Uw Woo-verzoek is ontvangen. U vindt het onder Mijn zaken.',
+			...$this->wooForm(
+				fields: DisclosureRequestPortalForm::FIELDS,
+				fieldConfigs: DisclosureRequestPortalForm::FIELD_CONFIGS,
+				steps: DisclosureRequestPortalForm::STEPS
+			),
 		];
 	}//end startWooVerzoekAlgemeenAction()
 
@@ -839,14 +888,7 @@ class CitizenManifest implements CitizenManifestInterface {
 		}
 
 		return [
-			'id' => 'createBezwaar',
-			'type' => 'create',
-			// The case a resident objects to: portaliq's cta with
-			// `withRecord: true` on the case page presets it to the case on
-			// screen, and `crossRefs` below checks it is theirs.
-			'recordField' => 'contestedCase',
-			'label' => 'Bezwaar maken',
-			'summary' => 'Bent u het niet eens met een besluit? Maak binnen zes weken bezwaar.',
+			...self::OBJECTION_HEAD,
 			// The resident's own cases are scoped by `portalSubject`, so the
 			// new case is under "Mijn zaken" the moment it exists.
 			...$this->residentCaseFiling(),
@@ -857,20 +899,9 @@ class CitizenManifest implements CitizenManifestInterface {
 			// The case is the one on screen, not a box the resident fills in;
 			// the other fields ask in the resident's words.
 			'requiredFields' => ['title', 'description'],
-			'fieldConfigs' => $this->filingFieldConfigs(
-				title: 'Waar gaat uw bezwaar over?',
-				description: 'Waarom bent u het niet eens met het besluit?'
-			),
+			'fieldConfigs' => $this->filingFieldConfigs(title: 'Waar gaat uw bezwaar over?', description: 'Waarom bent u het niet eens met het besluit?'),
 			'crossRefs' => $this->contestedCaseRef(required: true),
-			// On the page of the case it objects to, open from the day after
-			// the decision went out through the six weeks; portaliq computes
-			// the window and fills in the case.
-			'onCase' => [
-				'crossRef' => 'contestedCase',
-				'order' => 10,
-				'window' => ['from' => self::DECISION_SENT_FIELD, 'days' => self::OBJECTION_WINDOW_DAYS],
-				'closedText' => 'De termijn voor bezwaar is voorbij. Neem contact met ons op als u toch bezwaar wilt maken.',
-			],
+			'onCase' => self::OBJECTION_ON_CASE,
 			'successMessage' => 'Uw bezwaar is ontvangen.',
 		];
 	}//end objectionAction()
