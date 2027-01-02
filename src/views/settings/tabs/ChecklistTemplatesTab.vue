@@ -474,6 +474,7 @@ export default {
 		 * The row menu's Edit.
 		 *
 		 * @return {object} The row action.
+		 * @spec openspec/specs/inspection-checklists/spec.md#inspection-checklist-admin-ui
 		 */
 		editAction() {
 			return {
@@ -488,6 +489,7 @@ export default {
 		 * The row menu's Delete.
 		 *
 		 * @return {object} The row action.
+		 * @spec openspec/specs/inspection-checklists/spec.md#inspection-checklist-admin-ui
 		 */
 		deleteAction() {
 			return {
