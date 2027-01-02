@@ -112,7 +112,12 @@ class ZrcUpdate {
 
 		$response = $this->zgwService->resources()->update(
 			new ResourceRoute(request: $this->request, api: self::ZGW_API, resource: $resource, uuid: $uuid),
-			new RuleFlags(action: $isPatch === true ? 'patch' : 'update', parentCaseTypeDraft: null, caseClosed: $caseClosed, hasGeforceerd: $hasGeforceerd)
+			new RuleFlags(
+				action: match ($isPatch) { true => 'patch', default => 'update' },
+				parentCaseTypeDraft: null,
+				caseClosed: $caseClosed,
+				hasGeforceerd: $hasGeforceerd
+			)
 		);
 
 		return $this->enrichUpdated(resource: $resource, uuid: $uuid, response: $response);

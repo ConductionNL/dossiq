@@ -417,7 +417,12 @@ class ZtcController extends ZgwController {
 
 		$response = $this->zgwService->resources()->update(
 			$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
-			new RuleFlags(action: $isPatch === true ? 'patch' : 'update', parentCaseTypeDraft: $parentZtDraft, caseClosed: null, hasGeforceerd: true)
+			new RuleFlags(
+				action: match ($isPatch) { true => 'patch', default => 'update' },
+				parentCaseTypeDraft: $parentZtDraft,
+				caseClosed: null,
+				hasGeforceerd: true
+			)
 		);
 
 		return $this->presented(resource: $resource, response: $response);

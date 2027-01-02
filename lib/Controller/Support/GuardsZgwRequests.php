@@ -157,7 +157,8 @@ trait GuardsZgwRequests {
 	 */
 	private function forcedResourceUpdate(string $resource, string $uuid): JSONResponse {
 		$route = $this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid);
-		return $this->zgwService->resources()->update($route, new RuleFlags(action: 'update', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true));
+		$flags = new RuleFlags(action: 'update', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true);
+		return $this->zgwService->resources()->update($route, $flags);
 	}//end forcedResourceUpdate()
 
 	/**
@@ -172,7 +173,8 @@ trait GuardsZgwRequests {
 	 */
 	private function forcedResourcePatch(string $resource, string $uuid): JSONResponse {
 		$route = $this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid);
-		return $this->zgwService->resources()->update($route, new RuleFlags(action: 'patch', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true));
+		$flags = new RuleFlags(action: 'patch', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true);
+		return $this->zgwService->resources()->update($route, $flags);
 	}//end forcedResourcePatch()
 
 	/**
