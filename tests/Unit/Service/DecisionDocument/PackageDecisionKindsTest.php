@@ -24,6 +24,8 @@ use OCA\Dossiq\Service\DecisionDocument\PackageDecisionKinds;
 use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use OCA\Dossiq\Service\DecisionDocument\DeclaredKindMove;
+use OCA\Dossiq\Service\DecisionDocument\DeclaredKindReference;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -46,14 +48,12 @@ class PackageDecisionKindsTest extends TestCase {
 	 */
 	public function testTheSubsidiePackageDeclaresTheGrantDecisionKind(): void {
 		$moves = (new PackageDecisionKinds(lifecycle: BareDecisionDocumentLifecycle::make()))
-			->movesFor(package: 'subsidie', kind: 'subsidieBeschikking', olderStatuses: ['draft', 'granted', 'withdrawn']);
+			->movesFor(reference: new DeclaredKindReference(package: 'subsidie', kind: 'subsidieBeschikking', olderStatuses: ['draft', 'granted', 'withdrawn']));
 
-		$changes = $moves->move(
-			document: ['kind' => 'subsidieBeschikking', 'currentStatus' => 'draft'],
+		$changes = $moves->move(move: new DeclaredKindMove(document: ['kind' => 'subsidieBeschikking', 'currentStatus' => 'draft'],
 			to: 'approved',
 			actor: 'adejong',
-			now: new DateTimeImmutable('2027-01-02T10:00:00+00:00')
-		);
+			moment: new DateTimeImmutable('2027-01-02T10:00:00+00:00')));
 
 		$this->assertSame(expected: 'approved', actual: $changes['currentStatus']);
 		$this->assertSame(expected: 'granted', actual: $moves->withOlderStatus(patch: ['currentStatus' => 'granted'])['status']);
@@ -67,15 +67,13 @@ class PackageDecisionKindsTest extends TestCase {
 	 */
 	public function testAWithdrawnGrantMovesNowhere(): void {
 		$moves = (new PackageDecisionKinds(lifecycle: BareDecisionDocumentLifecycle::make()))
-			->movesFor(package: 'subsidie', kind: 'subsidieBeschikking');
+			->movesFor(reference: new DeclaredKindReference(package: 'subsidie', kind: 'subsidieBeschikking'));
 
 		$this->expectException(exception: RefusedException::class);
-		$moves->move(
-			document: ['kind' => 'subsidieBeschikking', 'currentStatus' => 'withdrawn'],
+		$moves->move(move: new DeclaredKindMove(document: ['kind' => 'subsidieBeschikking', 'currentStatus' => 'withdrawn'],
 			to: 'approved',
 			actor: 'adejong',
-			now: new DateTimeImmutable('2027-01-02T10:00:00+00:00')
-		);
+			moment: new DateTimeImmutable('2027-01-02T10:00:00+00:00')));
 	}//end testAWithdrawnGrantMovesNowhere()
 
 	/**
@@ -88,7 +86,7 @@ class PackageDecisionKindsTest extends TestCase {
 
 		$this->expectException(exception: RuntimeException::class);
 		$this->expectExceptionMessage(message: 'The subsidie package declares no unknownKind decision kind.');
-		$kinds->movesFor(package: 'subsidie', kind: 'unknownKind');
+		$kinds->movesFor(reference: new DeclaredKindReference(package: 'subsidie', kind: 'unknownKind'));
 	}//end testAKindThePackageDoesNotDeclareIsRefused()
 
 	/**
@@ -101,6 +99,6 @@ class PackageDecisionKindsTest extends TestCase {
 
 		$this->expectException(exception: RuntimeException::class);
 		$this->expectExceptionMessage(message: 'There is no nonexistent package.');
-		$kinds->movesFor(package: 'nonexistent', kind: 'subsidieBeschikking');
+		$kinds->movesFor(reference: new DeclaredKindReference(package: 'nonexistent', kind: 'subsidieBeschikking'));
 	}//end testAPackageThatIsNotShippedIsRefused()
 }//end class

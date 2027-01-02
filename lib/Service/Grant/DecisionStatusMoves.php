@@ -27,6 +27,8 @@ namespace OCA\Dossiq\Service\Grant;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionDocument\DeclaredDecisionStatusMoves;
+use OCA\Dossiq\Service\DecisionDocument\DeclaredKindMove;
+use OCA\Dossiq\Service\DecisionDocument\DeclaredKindReference;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
 use OCA\Dossiq\Service\DecisionDocument\PackageDecisionKinds;
 use OCP\AppFramework\OCS\OCSBadRequestException;
@@ -89,9 +91,7 @@ class DecisionStatusMoves {
 	private function declared(): DeclaredDecisionStatusMoves {
 		if ($this->declared === null) {
 			$this->declared = (new PackageDecisionKinds(lifecycle: $this->lifecycle))->movesFor(
-				package: self::PACKAGE,
-				kind: self::KIND,
-				olderStatuses: self::LEGACY_STATUSES
+				reference: new DeclaredKindReference(package: self::PACKAGE, kind: self::KIND, olderStatuses: self::LEGACY_STATUSES)
 			);
 		}
 
@@ -114,7 +114,7 @@ class DecisionStatusMoves {
 	 */
 	public function move(array $document, string $to, string $actor, DateTimeImmutable $now): array {
 		try {
-			return $this->declared()->move(document: $document, to: $to, actor: $actor, now: $now);
+			return $this->declared()->move(move: new DeclaredKindMove(document: $document, to: $to, actor: $actor, moment: $now));
 		} catch (RefusedException $e) {
 			throw new OCSBadRequestException($e->getSentence());
 		}

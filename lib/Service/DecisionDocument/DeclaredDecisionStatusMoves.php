@@ -24,8 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\DecisionDocument;
 
-use DateTimeImmutable;
-
 /**
  * One decision kind on the decision-document core, with its name, its block
  * (mandate act, remedy clause, signature, stored status names) and the
@@ -55,10 +53,7 @@ final class DeclaredDecisionStatusMoves {
 	/**
 	 * The fields the core writes to move the decision, or the core's refusal.
 	 *
-	 * @param array<string, mixed> $document The decision, `currentStatus` under the kind's stored name.
-	 * @param string               $to       The core status to move to.
-	 * @param string               $actor    The user who moves it.
-	 * @param DateTimeImmutable    $now      The moment.
+	 * @param DeclaredKindMove $move The decision, the status to move to, who moves it and when.
 	 *
 	 * @return array<string, mixed> The changes.
 	 *
@@ -66,13 +61,13 @@ final class DeclaredDecisionStatusMoves {
 	 *
 	 * @spec openspec/changes/subsidie-onto-configuration/design.md
 	 */
-	public function move(array $document, string $to, string $actor, DateTimeImmutable $now): array {
+	public function move(DeclaredKindMove $move): array {
 		return $this->lifecycle->transition(
 			definition: new DecisionDocumentDefinition(kind: $this->kind, block: $this->block),
-			document: $document,
-			to: $to,
-			actor: $actor,
-			moment: $now,
+			document: $move->document,
+			to: $move->to,
+			actor: $move->actor,
+			moment: $move->moment,
 		);
 	}//end move()
 

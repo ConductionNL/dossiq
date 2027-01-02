@@ -28,6 +28,8 @@ use OCA\Dossiq\Service\DecisionDocument\DeclaredDecisionStatusMoves;
 use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use OCA\Dossiq\Service\DecisionDocument\DeclaredKindMove;
+use OCA\Dossiq\Service\DecisionDocument\DeclaredKindReference;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -66,12 +68,10 @@ class DeclaredDecisionStatusMovesTest extends TestCase {
 	 * @return void
 	 */
 	public function testADraftMovesToApproved(): void {
-		$changes = $this->grantMoves()->move(
-			document: ['kind' => 'subsidieBeschikking', 'currentStatus' => 'draft'],
+		$changes = $this->grantMoves()->move(move: new DeclaredKindMove(document: ['kind' => 'subsidieBeschikking', 'currentStatus' => 'draft'],
 			to: 'approved',
 			actor: 'marieke',
-			now: new DateTimeImmutable('2027-01-02T10:00:00+00:00'),
-		);
+			moment: new DateTimeImmutable('2027-01-02T10:00:00+00:00')));
 
 		$this->assertSame(expected: 'approved', actual: $changes['currentStatus']);
 	}//end testADraftMovesToApproved()
@@ -84,12 +84,10 @@ class DeclaredDecisionStatusMovesTest extends TestCase {
 	public function testAWithdrawnDecisionIsRefused(): void {
 		$this->expectException(exception: RefusedException::class);
 
-		$this->grantMoves()->move(
-			document: ['kind' => 'subsidieBeschikking', 'currentStatus' => 'withdrawn'],
+		$this->grantMoves()->move(move: new DeclaredKindMove(document: ['kind' => 'subsidieBeschikking', 'currentStatus' => 'withdrawn'],
 			to: 'approved',
 			actor: 'marieke',
-			now: new DateTimeImmutable('2027-01-02T10:00:00+00:00'),
-		);
+			moment: new DateTimeImmutable('2027-01-02T10:00:00+00:00')));
 	}//end testAWithdrawnDecisionIsRefused()
 
 	/**

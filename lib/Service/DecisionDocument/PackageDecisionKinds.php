@@ -57,9 +57,7 @@ final class PackageDecisionKinds {
 	/**
 	 * The status moves of one kind a package declares.
 	 *
-	 * @param string             $package       The package id (its directory).
-	 * @param string             $kind          The kind's name under `decisionDocuments`.
-	 * @param array<int, string> $olderStatuses The statuses the older `status` field holds.
+	 * @param DeclaredKindReference $reference The package, the kind's name and the older statuses.
 	 *
 	 * @return DeclaredDecisionStatusMoves The moves.
 	 *
@@ -67,12 +65,12 @@ final class PackageDecisionKinds {
 	 *
 	 * @spec openspec/changes/subsidie-onto-configuration/design.md
 	 */
-	public function movesFor(string $package, string $kind, array $olderStatuses=[]): DeclaredDecisionStatusMoves {
+	public function movesFor(DeclaredKindReference $reference): DeclaredDecisionStatusMoves {
 		return new DeclaredDecisionStatusMoves(
 			lifecycle: $this->lifecycle,
-			kind: $kind,
-			block: $this->blockOf(package: $package, kind: $kind),
-			olderStatuses: $olderStatuses,
+			kind: $reference->kind,
+			block: $this->blockOf(package: $reference->package, kind: $reference->kind),
+			olderStatuses: $reference->olderStatuses,
 		);
 	}//end movesFor()
 
