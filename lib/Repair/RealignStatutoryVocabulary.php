@@ -51,13 +51,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Repair;
 
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
+use OCA\Dossiq\Repair\Support\RunsRealignment;
 use OCA\Dossiq\Repair\Support\StoredValueRewriter;
 use OCA\Dossiq\Repair\Support\ValueRewrite;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
-use Throwable;
 use Override;
 
 /**
@@ -66,7 +65,7 @@ use Override;
  * @spec exclude Corrective data migration for the Dutch-to-English vocabulary change.
  */
 class RealignStatutoryVocabulary implements IRepairStep {
-	use RunsUnderSystemIdentity;
+	use RunsRealignment;
 
 	/**
 	 * Schema slug => property => the wrong English value => the declared Dutch one.
@@ -159,36 +158,13 @@ class RealignStatutoryVocabulary implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			$output->info('Dossiq: statutory vocabulary realignment skipped, OpenRegister unavailable.');
-			return;
-		}
-
-		$repaired = 0;
-
-		try {
-			$this->withSystemIdentity(
-				objectService: $objectService,
-				work: function () use ($objectService, &$repaired): void {
-					$repaired = $this->realignAll(objectService: $objectService);
-				}
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: statutory vocabulary realignment failed',
-				['exception' => $e->getMessage()]
-			);
-			$output->warning('Dossiq: statutory vocabulary realignment could not run: ' . $e->getMessage());
-			return;
-		}
-
-		if ($repaired === 0) {
-			$output->info('Dossiq: no rows needed the statutory vocabulary realignment.');
-			return;
-		}
-
-		$output->info(sprintf('Dossiq: realigned the statutory vocabulary on %d row(s).', $repaired));
+		$this->runRealignment(
+			output: $output,
+			subject: 'statutory vocabulary',
+			noneMessage: 'Dossiq: no rows needed the statutory vocabulary realignment.',
+			doneFormat: 'Dossiq: realigned the statutory vocabulary on %d row(s).',
+			rewrite: fn (object $objectService): int => $this->realignAll(objectService: $objectService)
+		);
 	}//end run()
 
 	/**
