@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
+use OCA\Dossiq\Kernel\Contracts\ExternalInspectionAssignment;
 use OCA\Dossiq\Kernel\Contracts\ExternalInspectionRunInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -107,23 +108,39 @@ class ExternalInspectionRunController extends Controller {
 
 		try {
 			$run = $this->runs->assign(
-				caseId: $id,
-				templateId: (string)$params['checklistId'],
-				inspectorRef: (string)$params['inspectorRef'],
-				payload: $params,
+				assignment: new ExternalInspectionAssignment(
+					caseId: $id,
+					templateId: (string)$params['checklistId'],
+					inspectorRef: (string)$params['inspectorRef'],
+					payload: $params
+				),
 				actor: $user->getUID()
 			);
 			return new JSONResponse(data: $run, statusCode: Http::STATUS_CREATED);
-		} catch (RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Failed to assign an external inspection run on case ' . $id . ': ' . $e->getMessage(),
-				['app' => $this->appName]
-			);
-			return new JSONResponse(['message' => 'Assigning the run failed'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->assignFailure(error: $e, caseId: $id);
 		}
 	}//end assign()
+
+	/**
+	 * The response for a run that could not be assigned: 422 for a refusal, 500 for anything else.
+	 *
+	 * @param Throwable $error  What went wrong.
+	 * @param string    $caseId UUID of the case.
+	 *
+	 * @return JSONResponse 422 or 500 `{message}`.
+	 */
+	private function assignFailure(Throwable $error, string $caseId): JSONResponse {
+		if ($error instanceof RuntimeException) {
+			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+
+		$this->logger->error(
+			'Failed to assign an external inspection run on case ' . $caseId . ': ' . $error->getMessage(),
+			['app' => $this->appName]
+		);
+		return new JSONResponse(['message' => 'Assigning the run failed'], Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end assignFailure()
 
 	/**
 	 * Whether the request lacks the checklist or the inspector.

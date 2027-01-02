@@ -103,11 +103,7 @@ final class LinkMarkerRule {
 			throw new InvalidArgumentException('A marker rule must be an object.');
 		}
 
-		foreach (['source', 'field', 'target', 'marker'] as $key) {
-			if (is_string($config[$key] ?? null) === false || trim($config[$key]) === '') {
-				throw new InvalidArgumentException("A marker rule needs `$key`.");
-			}
-		}
+		self::guardRequiredKeys(config: $config);
 
 		$conditions = ($config['when'] ?? []);
 		if (is_array($conditions) === false) {
@@ -224,6 +220,23 @@ final class LinkMarkerRule {
 
 		return trim((string)$value);
 	}//end scalar()
+
+	/**
+	 * Refuse a rule that lacks one of its required text keys.
+	 *
+	 * @param array<mixed> $config The stored rule.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When `source`, `field`, `target` or `marker` is missing or blank.
+	 */
+	private static function guardRequiredKeys(array $config): void {
+		foreach (['source', 'field', 'target', 'marker'] as $key) {
+			if (is_string($config[$key] ?? null) === false || trim($config[$key]) === '') {
+				throw new InvalidArgumentException("A marker rule needs `$key`.");
+			}
+		}
+	}//end guardRequiredKeys()
 
 	/**
 	 * Refuse a condition this class cannot evaluate.

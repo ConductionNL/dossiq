@@ -139,7 +139,7 @@ final class MandaatMatrixControllerCoverageTest extends TestCase {
 		$this->objects->seed('case', ['id' => 'c-1', 'initiatorType' => 'person', 'initiatorSourceId' => '999990019']);
 		$verdict = ['authorized' => true, 'mandaatId' => 'm-1'];
 		$this->check->expects($this->once())->method('isAuthorized')
-			->with('alice', 'grant', 'c-1', ['amount' => 5, 'applicantBsn' => '999990019'])
+			->with(['userId' => 'alice', 'decisionType' => 'grant', 'caseId' => 'c-1', 'caseProperties' => ['amount' => 5, 'applicantBsn' => '999990019']])
 			->willReturn($verdict);
 
 		$response = $this->withBody(

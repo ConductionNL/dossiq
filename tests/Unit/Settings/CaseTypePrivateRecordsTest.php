@@ -61,7 +61,7 @@ class CaseTypePrivateRecordsTest extends TestCase {
 	 * @return array<string, list<string>>
 	 */
 	private function privateRecordSchemas(): array {
-		$slugByKey = array_flip(SchemaSlugMap::SLUG_TO_CONFIG_KEY);
+		$slugByKey = array_flip(SchemaSlugMap::slugToConfigKey());
 		$out = [];
 		foreach (($this->merged['components']['objects'] ?? []) as $object) {
 			if (($object['@self']['schema'] ?? '') !== 'caseType') {

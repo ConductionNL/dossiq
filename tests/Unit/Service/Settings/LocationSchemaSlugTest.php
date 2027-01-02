@@ -41,6 +41,6 @@ class LocationSchemaSlugTest extends TestCase {
 		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../../lib/Settings/dossiq_register.json'), true);
 
 		self::assertArrayHasKey('case-location', $register['components']['schemas']);
-		self::assertSame('location_schema', SchemaSlugMap::SLUG_TO_CONFIG_KEY['case-location'] ?? null);
+		self::assertSame('location_schema', SchemaSlugMap::slugToConfigKey()['case-location'] ?? null);
 	}//end testTheCaseLocationSchemaBacksTheLocationKey()
 }//end class

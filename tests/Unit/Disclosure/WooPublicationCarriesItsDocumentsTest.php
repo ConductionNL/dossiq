@@ -113,7 +113,7 @@ class WooPublicationCarriesItsDocumentsTest extends TestCase {
 		$base = json_decode((string)file_get_contents($dir . '/dossiq_register.json'), true);
 		[$merged] = (new RegisterFragmentMerger())->merge(base: $base, fragmentDir: $dir . '/register.d');
 		$this->config = ['register' => 'dossiq'];
-		foreach (SchemaSlugMap::SLUG_TO_CONFIG_KEY as $slug => $key) {
+		foreach (SchemaSlugMap::slugToConfigKey() as $slug => $key) {
 			if (isset($merged['components']['schemas'][$slug]) === true) {
 				$this->config[$key] = $slug;
 			}

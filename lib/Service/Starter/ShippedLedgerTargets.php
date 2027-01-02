@@ -62,13 +62,13 @@ class ShippedLedgerTargets {
 	 * @spec openspec/specs/case-type-seed-data/spec.md
 	 */
 	public function slugFor(string $targetSchema): string {
-		if ($targetSchema === '' || isset(SchemaSlugMap::SLUG_TO_CONFIG_KEY[$targetSchema]) === true) {
+		if ($targetSchema === '' || isset(SchemaSlugMap::slugToConfigKey()[$targetSchema]) === true) {
 			return $targetSchema;
 		}
 
 		if (isset($this->slugCache[$targetSchema]) === false) {
 			$this->slugCache[$targetSchema] = $targetSchema;
-			foreach (SchemaSlugMap::SLUG_TO_CONFIG_KEY as $slug => $configKey) {
+			foreach (SchemaSlugMap::slugToConfigKey() as $slug => $configKey) {
 				if ($this->store->schemaIdOf(configKey: $configKey) === $targetSchema) {
 					$this->slugCache[$targetSchema] = $slug;
 					break;
@@ -92,7 +92,7 @@ class ShippedLedgerTargets {
 	public function valuesFor(string $targetSchema): array {
 		$targetSchema = $this->slugFor(targetSchema: $targetSchema);
 		$targets = [$targetSchema];
-		$configKey = (SchemaSlugMap::SLUG_TO_CONFIG_KEY[$targetSchema] ?? '');
+		$configKey = (SchemaSlugMap::slugToConfigKey()[$targetSchema] ?? '');
 		if ($configKey !== '') {
 			$schemaId = $this->store->schemaIdOf(configKey: $configKey);
 			if ($schemaId !== '' && $schemaId !== $targetSchema) {

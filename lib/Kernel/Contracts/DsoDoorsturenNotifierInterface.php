@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
+use OCA\Dossiq\Service\Dso\PermitForwarding;
+
 /**
  * Contract of DsoDoorsturenNotifier.
  *
@@ -38,21 +40,12 @@ interface DsoDoorsturenNotifierInterface {
 	/**
 	 * Dispatch the VergunningDoorgestuurd event for a forwarded case.
 	 *
-	 * @param array<string,mixed> $case The zaak being forwarded.
-	 * @param string $caseId The zaak UUID.
-	 * @param string $targetBevoegdGezag The receiving bevoegd gezag.
-	 * @param string $reason The reason for forwarding.
-	 * @param string $userId The acting user id.
+	 * @param array<string,mixed> $case       The zaak being forwarded.
+	 * @param PermitForwarding    $forwarding The case id, the receiving authority, the reason and the acting user.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
 	 */
-	public function dispatchDoorgestuurd(
-		array $case,
-		string $caseId,
-		string $targetBevoegdGezag,
-		string $reason,
-		string $userId,
-	): void;
+	public function dispatchDoorgestuurd(array $case, PermitForwarding $forwarding): void;
 }//end interface

@@ -309,7 +309,7 @@ final class MapsAndStoresDocumentContentTest extends TestCase {
 	private function storeInhoud(array $objectData): array {
 		return $this->host->call(
 			'storeInhoud',
-			['objectData' => $objectData, 'objectUuid' => 'd-1', 'inhoud' => 'aGVsbG8=', 'mappingConfig' => self::MAPPING]
+			['objectData' => $objectData, 'content' => ['objectUuid' => 'd-1', 'inhoud' => 'aGVsbG8=', 'mappingConfig' => self::MAPPING]]
 		);
 	}//end storeInhoud()
 }//end class

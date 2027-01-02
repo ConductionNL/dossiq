@@ -305,7 +305,10 @@ class CaseRecordGrantsBackfill implements CaseRecordGrantsBackfillInterface {
 	private function walk(string $caseTypeId, array $answer): array {
 		$caseSchema = $this->settingsService->getConfigValue('case_schema');
 		for ($page = 0; $page < self::MAX_PAGES; $page++) {
-			$read = $this->lookup->page(schema: $caseSchema, field: 'caseType', value: $caseTypeId, offset: ($page * self::PAGE), limit: self::PAGE);
+			$read = $this->lookup->page(
+				schema: $caseSchema,
+				match: new FieldMatchPage(field: 'caseType', value: $caseTypeId, offset: ($page * self::PAGE), limit: self::PAGE)
+			);
 			foreach ($read['rows'] as $case) {
 				$answer = $this->one(caseId: $this->caseTypes->rowId(row: $case), answer: $answer);
 				if ($answer['status'] === 'unavailable') {

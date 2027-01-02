@@ -230,10 +230,7 @@ class MandaatCheckServiceEdgesTest extends TestCase {
 		);
 
 		$verdict = $this->service($objects, self::fullConfig())->isAuthorized(
-			userId: 'pieter',
-			decisionType: 'besluit',
-			caseId: 'case-1',
-			caseProperties: [],
+			request: ['userId' => 'pieter', 'decisionType' => 'besluit', 'caseId' => 'case-1'],
 			decisionDate: new DateTimeImmutable('2026-12-01')
 		);
 

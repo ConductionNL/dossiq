@@ -109,12 +109,12 @@ class PriorityRaiseRuleController extends Controller {
 	 * @spec openspec/specs/case-priority/spec.md
 	 */
 	private function rowOf(mixed $threshold): ?array {
-		if (is_array($threshold) === false || isset($threshold['daysToTerm']) === false) {
+		if ($this->namesDays(threshold: $threshold) === false) {
 			return null;
 		}
 
 		$days  = (int)$threshold['daysToTerm'];
-		$floor = $this->priorityLabel(priority: (string)($threshold['minimumPriority'] ?? ''));
+		$floor = $this->floorLabel(threshold: $threshold);
 		if ($days < 0 || $floor === '') {
 			return null;
 		}
@@ -125,6 +125,28 @@ class PriorityRaiseRuleController extends Controller {
 			'value'      => $this->floorValue(floor: $floor, priority: (string)$threshold['minimumPriority']),
 		];
 	}//end rowOf()
+
+	/**
+	 * Whether a threshold entry is a list entry that names the days before the term.
+	 *
+	 * @param mixed $threshold One entry of the declaration's thresholds.
+	 *
+	 * @return bool True when it does.
+	 */
+	private function namesDays(mixed $threshold): bool {
+		return is_array($threshold) === true && isset($threshold['daysToTerm']) === true;
+	}//end namesDays()
+
+	/**
+	 * The label of the priority a threshold raises to, or empty when it names none.
+	 *
+	 * @param array<string, mixed> $threshold One entry of the declaration's thresholds.
+	 *
+	 * @return string The label.
+	 */
+	private function floorLabel(array $threshold): string {
+		return $this->priorityLabel(priority: (string)($threshold['minimumPriority'] ?? ''));
+	}//end floorLabel()
 
 	/**
 	 * The label of a threshold: the day of the term, or how many days before it.

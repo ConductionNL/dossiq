@@ -331,8 +331,8 @@ describe('the old integration schema', () => {
 
 	it('is no longer mapped to a config key', () => {
 		expect(
-			read('lib', 'Service', 'Settings', 'SchemaSlugMap.php'),
-		).not.toContain("'dossiq_integration_schema'")
+			read('lib', 'Service', 'Settings', 'schema-slug-map.json'),
+		).not.toContain('"dossiq_integration_schema"')
 	})
 })
 

@@ -104,21 +104,47 @@ class RoutedCaseAcceptanceListener implements IEventListener {
 	#[Override]
 	public function handle(Event $event): void {
 		try {
-			$saved = $this->savedObject(event: $event);
-			if ($saved === null || $this->inSchema(object: $saved, configured: (string) $this->settingsService->getConfigValue('case_schema')) === false) {
-				return;
+			$target = $this->acceptable(event: $event);
+			if ($target !== null) {
+				$this->accept(saved: $target['saved'], routing: $target['routing']);
 			}
-
-			$routing = $saved['routing'] ?? null;
-			if (is_array($routing) === false || $this->accepts(saved: $saved, before: $this->previousObject(event: $event)) === false) {
-				return;
-			}
-
-			$this->accept(saved: $saved, routing: $routing);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq routing: the acceptance of a routed case could not be stamped: '.$e->getMessage());
 		}
 	}//end handle()
+
+	/**
+	 * The saved case and its routing record when this save is the routed person's acceptance, else null.
+	 *
+	 * @param Event $event The object-updated event.
+	 *
+	 * @return array{saved: array<string, mixed>, routing: array<string, mixed>}|null The case and its routing record.
+	 */
+	private function acceptable(Event $event): ?array {
+		$saved = $this->savedObject(event: $event);
+		if ($saved === null || $this->inSchema(object: $saved, configured: (string) $this->settingsService->getConfigValue('case_schema')) === false) {
+			return null;
+		}
+
+		return $this->acceptedRouting(saved: $saved, event: $event);
+	}//end acceptable()
+
+	/**
+	 * The saved case and its routing record when the routed person accepts with this save, else null.
+	 *
+	 * @param array<string, mixed> $saved The saved case.
+	 * @param Event                $event The object-updated event.
+	 *
+	 * @return array{saved: array<string, mixed>, routing: array<string, mixed>}|null The case and its routing record.
+	 */
+	private function acceptedRouting(array $saved, Event $event): ?array {
+		$routing = $saved['routing'] ?? null;
+		if (is_array($routing) === false || $this->accepts(saved: $saved, before: $this->previousObject(event: $event)) === false) {
+			return null;
+		}
+
+		return ['saved' => $saved, 'routing' => $routing];
+	}//end acceptedRouting()
 
 	/**
 	 * Whether this save is the routed person's first status move or edit.

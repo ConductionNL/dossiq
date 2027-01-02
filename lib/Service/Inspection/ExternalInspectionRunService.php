@@ -40,6 +40,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Inspection;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\ExternalInspectionAssignment;
 use OCA\Dossiq\Kernel\Contracts\ExternalInspectionRunInterface;
 use OCA\Dossiq\Kernel\Contracts\InspectionRunServiceInterface;
 use OCA\Dossiq\Portal\ChecklistTaskItems;
@@ -143,11 +144,8 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 	 * open (`active`) with the frozen template, so a later template edit does
 	 * not change what the inspector is asked.
 	 *
-	 * @param string               $caseId       The case uuid.
-	 * @param string               $templateId   The template uuid, or the uuid of the older checklist it was folded from.
-	 * @param string               $inspectorRef The external inspector's portal subject reference.
-	 * @param array<string, mixed> $payload      The request body (`inspection`, `dueAt`).
-	 * @param string               $actor        The uid assigning the run.
+	 * @param ExternalInspectionAssignment $assignment The case, checklist, inspector and request body.
+	 * @param string                       $actor      The uid assigning the run.
 	 *
 	 * @return array<string, mixed> The open run.
 	 *
@@ -156,19 +154,24 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 	 * @spec openspec/changes/inspection-checklists-onto-task/design.md
 	 */
 	#[Override]
-	public function assign(string $caseId, string $templateId, string $inspectorRef, array $payload, string $actor): array {
-		$ref = $this->subjectRef(value: $inspectorRef);
+	public function assign(ExternalInspectionAssignment $assignment, string $actor): array {
+		$ref = $this->subjectRef(value: $assignment->inspectorRef);
 		if ($ref === null) {
 			throw new RuntimeException('inspectorRef is required');
 		}
 
-		$template = $this->runs->templateFor(templateId: $templateId);
+		$template = $this->runs->templateFor(templateId: $assignment->templateId);
 		$tasks = $this->settingsService->getOpenRegisterClass(class: InspectionRunServiceInterface::TASK_SERVICE);
 		if ($tasks === null) {
 			throw new RuntimeException('The OpenRegister task layer is not available');
 		}
 
-		$data = $this->taskData(caseId: $caseId, template: $template, party: self::PARTY_PREFIX . $ref, payload: $payload);
+		$data = $this->taskData(
+			caseId: $assignment->caseId,
+			template: $template,
+			party: self::PARTY_PREFIX . $ref,
+			payload: $assignment->payload
+		);
 		$task = $tasks->create(data: $data, actor: $actor);
 
 		return $this->runs->asRun(task: $task->jsonSerialize());

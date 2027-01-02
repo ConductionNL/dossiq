@@ -388,7 +388,7 @@ class ShippedPrivateRecords {
 	private function parts(string $caseTypeSlug): array {
 		$caseType = $this->caseType(slug: $caseTypeSlug);
 		// Each schema setting answers its own slug, so a row is seeded under the slug the register ships.
-		$config = (['register' => 'dossiq'] + array_flip(SchemaSlugMap::SLUG_TO_CONFIG_KEY));
+		$config = (['register' => 'dossiq'] + array_flip(SchemaSlugMap::slugToConfigKey()));
 
 		$settings = $this->mock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->rows);

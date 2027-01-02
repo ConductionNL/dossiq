@@ -49,26 +49,19 @@ interface CaseTermsServiceInterface {
 	 * failure: `termsForCase()` answers with the clocks that exist, and a case
 	 * showing one clock is a case whose type declares one.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param string $caseTypeId The case type UUID.
-	 * @param DateTimeImmutable|null $start When the clocks start (default now).
-	 * @param string $plannedStart The planned start date, `Y-m-d`, when the case carries one.
-	 * @param array<string, mixed>|null $plannedDefinition The `planned` term definition that
-	 *        resolved for the case, as {@see \OCA\Dossiq\Service\Term\TermResolution} answers
-	 *        it. Used only when the case type declares no `plannedLeadTime` of its own.
+	 * @param array{caseId: string, caseTypeId: string, plannedStart?: string, plannedDefinition?: array<string, mixed>|null} $case  The
+	 *        case UUID, the case type UUID, the planned start date (`Y-m-d`, when the case carries one) and the
+	 *        `planned` term definition that resolved for the case, as {@see \OCA\Dossiq\Service\Term\TermResolution}
+	 *        answers it; that definition is used only when the case type declares no `plannedLeadTime` of its own.
+	 * @param DateTimeImmutable|null                                                                                          $start When
+	 *        the clocks start (default now).
 	 *
 	 * @return array<int, array<string, mixed>> The instances this call created or moved.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
-	public function bindForCase(
-		string $caseId,
-		string $caseTypeId,
-		?DateTimeImmutable $start = null,
-		string $plannedStart = '',
-		?array $plannedDefinition = null,
-	): array;
+	public function bindForCase(array $case, ?DateTimeImmutable $start = null): array;
 
 	/**
 	 * The clocks a citizen-facing surface may render (REQ-TERM-063).

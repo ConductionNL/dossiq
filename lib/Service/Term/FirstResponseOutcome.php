@@ -43,7 +43,6 @@ use OCA\Dossiq\Kernel\Contracts\FirstResponseOutcomeInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReadsConfiguredSource;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -96,7 +95,7 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 	 * @param DateTimeImmutable $due      When the first response was promised.
 	 * @param DateTimeImmutable $sent     When it actually went out.
 	 * @param string            $countingMode Whether the term counts working or calendar days,
-	 *                                        as {@see WorkingDayRoll::MODE_WORKING_DAYS}.
+	 *                                        as {@see CountingMode::WORKING_DAYS}.
 	 *
 	 * @return array{status: string, overrunDays: int} What was recorded.
 	 *
@@ -107,7 +106,7 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 		string $caseId,
 		DateTimeImmutable $due,
 		DateTimeImmutable $sent,
-		string $countingMode = WorkingDayRoll::MODE_WORKING_DAYS,
+		string $countingMode = CountingMode::WORKING_DAYS,
 	): array {
 		$outcome = $this->outcome(moments: ['due' => $due, 'sent' => $sent], countingMode: $countingMode);
 
@@ -306,7 +305,7 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 	 * @return int The overrun.
 	 */
 	private function overrunBetween(DateTimeImmutable $due, DateTimeImmutable $sent, string $countingMode): int {
-		if ($countingMode !== WorkingDayRoll::MODE_WORKING_DAYS) {
+		if ($countingMode !== CountingMode::WORKING_DAYS) {
 			return $this->days->between(from: $due, to: $sent);
 		}
 

@@ -87,14 +87,8 @@ class DeadlineCaseCreatedListenerPlannedTest extends TestCase {
 
 		$caseTerms = $this->createMock(CaseTermsService::class);
 		$caseTerms->method('bindForCase')->willReturnCallback(
-			function (
-				string $caseId,
-				string $caseTypeId,
-				?DateTimeImmutable $start = null,
-				string $plannedStart = '',
-				?array $plannedDefinition = null,
-			): array {
-				$this->plannedDefinitions[] = $plannedDefinition;
+			function (array $case, ?DateTimeImmutable $start = null): array {
+				$this->plannedDefinitions[] = ($case['plannedDefinition'] ?? null);
 				return [];
 			}
 		);

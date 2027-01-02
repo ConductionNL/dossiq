@@ -118,11 +118,8 @@ class CaseMandates {
 	/**
 	 * Open a user task on the case for the people who hold the act the requester could not perform.
 	 *
-	 * @param string   $caseId       The case.
-	 * @param string   $decisionType The kind of decision.
-	 * @param string   $initiatorId  Who escalates.
-	 * @param string   $reason       Why, shown on the task.
-	 * @param int|null $amountCents  The amount in euro cents, or null.
+	 * @param MandateEscalation $escalation  The case, the kind of decision, why, and the amount if any.
+	 * @param string            $initiatorId Who escalates.
 	 *
 	 * @return array{taskId: string, act: string, candidateUsers: array<int, string>, candidateGroups: array<int, string>}
 	 *
@@ -130,11 +127,21 @@ class CaseMandates {
 	 *
 	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
-	public function escalate(string $caseId, string $decisionType, string $initiatorId, string $reason, ?int $amountCents=null): array {
-		$act     = $this->acts->actFor(decision: ['caseId' => $caseId, 'decisionType' => $decisionType]);
-		$holders = $this->holdersFor(act: $act, amountCents: $amountCents);
-		$request = ['act' => $act, 'decisionType' => $decisionType, 'initiatorId' => $initiatorId, 'reason' => $reason, 'amountCents' => $amountCents];
-		$taskId  = $this->openTask(task: $this->mandateTask(request: $request, holders: $holders), caseId: $caseId, actor: $initiatorId);
+	public function escalate(MandateEscalation $escalation, string $initiatorId): array {
+		$act     = $this->acts->actFor(decision: ['caseId' => $escalation->caseId, 'decisionType' => $escalation->decisionType]);
+		$holders = $this->holdersFor(act: $act, amountCents: $escalation->amountCents);
+		$request = [
+			'act'          => $act,
+			'decisionType' => $escalation->decisionType,
+			'initiatorId'  => $initiatorId,
+			'reason'       => $escalation->reason,
+			'amountCents'  => $escalation->amountCents,
+		];
+		$taskId  = $this->openTask(
+			task: $this->mandateTask(request: $request, holders: $holders),
+			caseId: $escalation->caseId,
+			actor: $initiatorId
+		);
 
 		return ['taskId' => $taskId, 'act' => $act, 'candidateUsers' => $holders['users'], 'candidateGroups' => $holders['groups']];
 	}//end escalate()

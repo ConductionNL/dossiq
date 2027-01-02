@@ -731,7 +731,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * The reconcile itself lives in {@see \OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler}: for every
 	 * schema defined in the (fragment-merged) register JSON it reads the
-	 * annotation keys listed in {@see \OCA\Dossiq\Service\Settings\SchemaSlugMap::SCHEMA_ANNOTATION_KEYS} and
+	 * annotation keys listed in {@see \OCA\Dossiq\Service\Settings\SchemaSlugMap::schemaAnnotationKeys()} and
 	 * writes them onto the live schema's configuration via the SchemaMapper,
 	 * MERGING (never replacing) so existing keys such as `objectNameField` are
 	 * preserved. Fully idempotent: a schema whose live configuration already

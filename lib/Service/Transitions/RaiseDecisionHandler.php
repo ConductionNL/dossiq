@@ -116,15 +116,16 @@ class RaiseDecisionHandler implements RaiseDecisionHandlerInterface {
 	 */
 	private function raised(array $request, array $transitionContext): mixed {
 		return $this->decisions->raiseDecision(
-			decisionType: $request['decisionType'],
-			externalReference: $request['caseId'],
-			subject: [
-				'subjectRegister' => 'dossiq',
-				'subjectSchema' => 'case',
-				'subjectId' => $request['caseId'],
-				'subjectLabel' => (string)$request['caseTitle'],
-			],
-			context: ['actorId' => (string)($transitionContext['userId'] ?? ''), 'transition' => (string)($transitionContext['transitionLabel'] ?? '')]
+			refs: ['decisionType' => $request['decisionType'], 'externalReference' => $request['caseId']],
+			decision: [
+				'subject' => [
+					'subjectRegister' => 'dossiq',
+					'subjectSchema' => 'case',
+					'subjectId' => $request['caseId'],
+					'subjectLabel' => (string)$request['caseTitle'],
+				],
+				'context' => ['actorId' => (string)($transitionContext['userId'] ?? ''), 'transition' => (string)($transitionContext['transitionLabel'] ?? '')],
+			]
 		);
 	}//end raised()
 

@@ -108,17 +108,15 @@ class CaseVersionMoves {
 	/**
 	 * Move the case onto the target version, as the caller.
 	 *
-	 * @param string $caseId The case uuid.
-	 * @param string $target The version to move to.
-	 * @param string $reason Why, as the caller put it.
-	 * @param IUser  $actor  Who moves it.
+	 * @param string                                          $caseId The case uuid.
+	 * @param array{target: string, reason: string, actor: IUser} $act  The version to move to, why (as the caller put it) and who moves it.
 	 *
 	 * @return array<string, mixed> What was applied.
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function move(string $caseId, string $target, string $reason, IUser $actor): array {
-		return $this->move->move(caseId: $caseId, targetCaseTypeId: $target, reason: $reason, actorUid: $actor->getUID());
+	public function move(string $caseId, array $act): array {
+		return $this->move->move(caseId: $caseId, targetCaseTypeId: $act['target'], reason: $act['reason'], actorUid: $act['actor']->getUID());
 	}//end move()
 }//end class

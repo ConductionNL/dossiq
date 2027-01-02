@@ -123,22 +123,7 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		[$register, $schema] = $this->requireConsultationSchema();
 
-		// A request without a deadline gets the default term (Adviseringsbeheer).
-		$data['latestResponseDate'] = $this->terms->deadlineFor(given: (string)($data['latestResponseDate'] ?? ''));
-
-		// Validate required fields.
-		$this->assertRequiredConsultationFields(data: $data);
-
-		// Generate unique consultation number.
-		$data['consultationNumber'] = $this->records->repository->nextConsultationNumber(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-		);
-
-		// Set defaults.
-		$data['status'] = 'open';
-		$data['createdAt'] = $this->dates->nowAsMoment();
+		$data = $this->draftedConsultation(data: $data, store: ['objectService' => $objectService, 'register' => $register, 'schema' => $schema]);
 
 		$consultation = $objectService->saveObject(
 			object: $data,
@@ -157,16 +142,54 @@ class ConsultationService implements ConsultationServiceInterface {
 			consultation: ['id' => (string)$consultationId, 'data' => $data],
 		);
 
-		// The advice request is the first obligation, not a special case: a
-		// mandatory consultation places the obligation the transition engine
-		// reads. It follows the raise, so a refused request places none.
-		$this->records->adviceObligations(rules: $this->rules)->place(consultationId: (string)$consultationId, data: $data);
-
-		// Dual-run (advice-onto-task 4.2): the task beside the row, when advice_store says so.
-		$this->records->taskStore?->fileConsultation(consultation: $data, rowId: (string)$consultationId);
+		$this->placeFollowUps(consultationId: (string)$consultationId, data: $data);
 
 		return $this->createdSummary(consultationId: $consultationId, data: $data, decisionRef: $decisionRef);
 	}//end createConsultation()
+
+	/**
+	 * The consultation as it is first saved: default deadline, required fields checked, number and defaults set.
+	 *
+	 * @param array<string, mixed> $data  The request data.
+	 * @param array<string, mixed> $store The `objectService`, `register` and `schema` it is saved in.
+	 *
+	 * @return array<string, mixed> The data to save.
+	 */
+	private function draftedConsultation(array $data, array $store): array {
+		// A request without a deadline gets the default term (Adviseringsbeheer).
+		$data['latestResponseDate'] = $this->terms->deadlineFor(given: (string)($data['latestResponseDate'] ?? ''));
+
+		$this->assertRequiredConsultationFields(data: $data);
+
+		$data['consultationNumber'] = $this->records->repository->nextConsultationNumber(
+			objectService: $store['objectService'],
+			register: $store['register'],
+			schema: $store['schema'],
+		);
+
+		$data['status'] = 'open';
+		$data['createdAt'] = $this->dates->nowAsMoment();
+
+		return $data;
+	}//end draftedConsultation()
+
+	/**
+	 * Place the follow-ups of a saved consultation: the advice obligation and the task beside the row.
+	 *
+	 * @param string               $consultationId The saved consultation's id.
+	 * @param array<string, mixed> $data           The saved data.
+	 *
+	 * @return void
+	 */
+	private function placeFollowUps(string $consultationId, array $data): void {
+		// The advice request is the first obligation, not a special case: a
+		// mandatory consultation places the obligation the transition engine
+		// reads. It follows the raise, so a refused request places none.
+		$this->records->adviceObligations(rules: $this->rules)->place(consultationId: $consultationId, data: $data);
+
+		// Dual-run (advice-onto-task 4.2): the task beside the row, when advice_store says so.
+		$this->records->taskStore?->fileConsultation(consultation: $data, rowId: $consultationId);
+	}//end placeFollowUps()
 
 	/**
 	 * The configured register and consultation schema.

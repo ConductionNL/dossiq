@@ -129,13 +129,13 @@ class WorkingDayRoll {
 	 * an Awb beslistermijn counts them, and shipping the property must move no
 	 * date anybody is already counting on.
 	 */
-	public const MODE_CALENDAR_DAYS = 'calendarDays';
+	public const MODE_CALENDAR_DAYS = CountingMode::CALENDAR_DAYS;
 
 	/**
 	 * A service norm, an internal handling term or a KCC callback counts the
 	 * days the organisation actually works.
 	 */
-	public const MODE_WORKING_DAYS = 'workingDays';
+	public const MODE_WORKING_DAYS = CountingMode::WORKING_DAYS;
 
 	/**
 	 * Whether the engine has been looked for yet.

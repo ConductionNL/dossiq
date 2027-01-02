@@ -43,6 +43,7 @@ use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\PhaseTermServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
+use OCA\Dossiq\Service\Support\ReferenceId;
 use OCA\Dossiq\Service\TermKind;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
@@ -180,11 +181,7 @@ class CasePhaseTermListener implements IEventListener {
 	 * @return string The uuid, empty when there is none.
 	 */
 	private function reference(mixed $value): string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? ($value['@self']['id'] ?? ''));
-		}
-
-		return trim((string)$value);
+		return (new ReferenceId())->storedIdOf(value: $value);
 	}//end reference()
 
 	/**

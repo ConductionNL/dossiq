@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
 use OCA\Dossiq\Service\FilinqRedactionClient;
 use OCA\Dossiq\Service\Redaction\DocumentRedactionService;
 use OCA\Dossiq\Service\Redaction\RedactedCopyRecorder;
+use OCA\Dossiq\Service\Redaction\RedactedUploadAct;
 use OCA\Dossiq\Service\Redaction\RedactionOriginal;
 use OCA\Dossiq\Service\Redaction\RedactionEntities;
 use OCA\Dossiq\Service\SettingsService;
@@ -517,7 +518,7 @@ class DocumentRedactionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUploadedVersionIsRecordedAndReferenced(): void {
-		$result = $this->service()->upload(caseId: 'case-1', documentRef: 'doc-1', fileName: 'mijn-versie.pdf', content: '%PDF-gelakt', userId: 'pjansen');
+		$result = $this->service()->upload(caseId: 'case-1', act: new RedactedUploadAct(documentRef: 'doc-1', fileName: 'mijn-versie.pdf', content: '%PDF-gelakt', userId: 'pjansen'));
 
 		self::assertCount(1, $this->stored);
 		$name = (string)array_key_first($this->stored);
@@ -537,7 +538,7 @@ class DocumentRedactionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyUploadIsRefused(): void {
-		$refusal = $this->refusalOf(fn () => $this->service()->upload(caseId: 'case-1', documentRef: 'doc-1', fileName: 'leeg.pdf', content: '', userId: 'pjansen'));
+		$refusal = $this->refusalOf(fn () => $this->service()->upload(caseId: 'case-1', act: new RedactedUploadAct(documentRef: 'doc-1', fileName: 'leeg.pdf', content: '', userId: 'pjansen')));
 
 		self::assertSame('empty-upload', $refusal->getRule());
 		self::assertSame([], $this->stored);

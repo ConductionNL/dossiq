@@ -51,7 +51,7 @@ final class ShippedRowShape {
 	 */
 	public function asWritten(array $object, string $objectsKey): array {
 		$encoder = new JsonEncodedStringProperties();
-		foreach (array_keys(SchemaSlugMap::SLUG_TO_CONFIG_KEY, $objectsKey, true) as $slug) {
+		foreach (array_keys(SchemaSlugMap::slugToConfigKey(), $objectsKey, true) as $slug) {
 			$object = $encoder->reencode(object: $object, schemaSlug: (string)$slug);
 		}
 

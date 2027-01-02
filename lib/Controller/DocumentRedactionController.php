@@ -32,6 +32,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentRedactionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DossierUploadHandlerInterface;
+use OCA\Dossiq\Service\Redaction\RedactedUploadAct;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -178,7 +179,9 @@ class DocumentRedactionController extends Controller {
 					$content = (string)file_get_contents($tmpName);
 				}
 
-				return $this->redactions->upload(caseId: $id, documentRef: $documentRef, fileName: $name, content: $content, userId: $user->getUID());
+				$act = new RedactedUploadAct(documentRef: $documentRef, fileName: $name, content: $content, userId: $user->getUID());
+
+				return $this->redactions->upload(caseId: $id, act: $act);
 			}
 		);
 	}//end upload()

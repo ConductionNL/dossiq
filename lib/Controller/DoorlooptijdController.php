@@ -95,7 +95,7 @@ class DoorlooptijdController extends Controller {
 		];
 
 		$refusal = (
-			$this->badRequest(query: $query)
+			(new QueryRefusal())->firstFailed(checks: $this->queryChecks(query: $query))
 			?? $this->refuseChoice(format: $query['format'], granularity: $query['granularity'])
 		);
 
@@ -221,19 +221,6 @@ class DoorlooptijdController extends Controller {
 			'text/csv; charset=utf-8'
 		);
 	}//end csv()
-
-	/**
-	 * The refusal a malformed query earns, or null when it reads.
-	 *
-	 * @param array<string, mixed> $query The case type filter, the period and the at-risk window as they arrived.
-	 *
-	 * @return JSONResponse|null The refusal, or null.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-doorlooptijd-dashboard/tasks.md#T02
-	 */
-	private function badRequest(array $query): ?JSONResponse {
-		return (new QueryRefusal())->firstFailed(checks: $this->queryChecks(query: $query));
-	}//end badRequest()
 
 	/**
 	 * The checks a query must pass, each message with whether it passes.

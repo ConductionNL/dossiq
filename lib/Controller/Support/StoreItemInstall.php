@@ -178,11 +178,11 @@ class StoreItemInstall {
 	 */
 	private function writeComponent(string $slug, array $object): array {
 		// No null guard on the lookup, and none is needed: every entry in
-		// INSTALLABLE_SLUGS is a key of SLUG_TO_CONFIG_KEY, and phpstan
+		// INSTALLABLE_SLUGS is a key of SchemaSlugMap::slugToConfigKey(), and phpstan
 		// PROVES it — a slug added to the allowlist with no mapping turns
 		// this back into a nullable read and fails analysis. A defensive
 		// `?? null` here was dead code that hid that guarantee.
-		$configKey = SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug];
+		$configKey = SchemaSlugMap::slugToConfigKey()[$slug];
 
 		try {
 			$this->registry->save(

@@ -299,7 +299,7 @@ class BrkApiAdapter implements BrkAdapterInterface {
 		$baseUrl = $this->mode->setting(integration: 'brk', key: 'baseUrl', default: self::DEFAULT_BASE_URL);
 
 		try {
-			$response = $this->fetchObject(url: rtrim($baseUrl, '/') . '/kadastraalonroerendezaken/' . rawurlencode($id));
+			$response = $this->fetchHalObject(integration: 'brk', url: rtrim($baseUrl, '/') . '/kadastraalonroerendezaken/' . rawurlencode($id));
 
 			return $this->objectResult(response: $response, context: $context);
 		} catch (Throwable $e) {
@@ -311,19 +311,6 @@ class BrkApiAdapter implements BrkAdapterInterface {
 			return new BrkLookupResult(lookupStatus: 'LOOKUP_ERROR', parcel: [], dormant: false, extras: ['reason' => 'transport-error']);
 		}//end try
 	}//end lookupObject()
-
-	/**
-	 * GET one object from the registry.
-	 *
-	 * @param string $url The object's URL.
-	 *
-	 * @return IResponse The answer.
-	 */
-	private function fetchObject(string $url): IResponse {
-		$client = $this->clientService->newClient();
-
-		return $client->get($url, ['timeout' => 10, 'headers' => $this->halHeaders(integration: 'brk')]);
-	}//end fetchObject()
 
 	/**
 	 * The result of an object lookup's answer.

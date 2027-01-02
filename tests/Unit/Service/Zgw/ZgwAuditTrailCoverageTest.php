@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
+use OCA\Dossiq\Service\Zgw\ZgwAuditEntryTarget;
 use OCA\Dossiq\Service\Zgw\ZgwTrailReader;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -98,8 +99,8 @@ class ZgwAuditTrailCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEntryAnswerFindsOrSynthesises(): void {
-		$found = $this->trail()->entryAnswer(request: $this->request(), zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1', auditUuid: 'log-1')->getData();
-		$made  = $this->trail()->entryAnswer(request: $this->request(), zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1', auditUuid: 'log-9')->getData();
+		$found = $this->trail()->entryAnswer(request: $this->request(), target: new ZgwAuditEntryTarget(zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1', auditUuid: 'log-1'))->getData();
+		$made  = $this->trail()->entryAnswer(request: $this->request(), target: new ZgwAuditEntryTarget(zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1', auditUuid: 'log-9'))->getData();
 
 		self::assertSame(expected: ['log-1', 'update', self::URL], actual: [$found['uuid'], $found['action'], $found['hoofdObject']]);
 		self::assertSame(expected: ['log-9', 'create', self::URL], actual: [$made['uuid'], $made['action'], $made['hoofdObject']]);

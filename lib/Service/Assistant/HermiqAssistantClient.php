@@ -37,12 +37,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Assistant;
 
 use OCA\Dossiq\Kernel\Contracts\HermiqAssistantClientInterface;
-use OCP\App\IAppManager;
-use OCP\Http\Client\IClientService;
-use OCP\IAppConfig;
-use OCP\IURLGenerator;
-use Psr\Log\LoggerInterface;
-use Override;
 
 /**
  * Thin HTTP client for Hermiq's local case-assistant-surface API.
@@ -50,44 +44,14 @@ use Override;
  * @spec openspec/specs/case-assistant-via-hermiq/spec.md
  */
 class HermiqAssistantClient implements HermiqAssistantClientInterface {
+	use ReachesHermiq;
+
 	/**
 	 * Hermiq's minimal, tool-free conversational endpoint (case-assistant-surface).
 	 *
 	 * @var string
 	 */
 	private const CONVERSE_PATH = '/index.php/apps/hermiq/api/assistant/converse';
-
-	/**
-	 * Constructor.
-	 *
-	 * @param IClientService $clientService HTTP client factory.
-	 * @param IURLGenerator $urlGenerator Resolves this Nextcloud instance's own base URL.
-	 * @param IAppConfig $appConfig App config (service-account credentials).
-	 * @param IAppManager $appManager Resolves whether Hermiq is installed+enabled.
-	 * @param LoggerInterface $logger Structured logger.
-	 */
-	public function __construct(
-		private readonly IClientService $clientService,
-		private readonly IURLGenerator $urlGenerator,
-		private readonly IAppConfig $appConfig,
-		private readonly IAppManager $appManager,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * Whether Hermiq is installed and enabled for the current user — the
-	 * gate the case-assistant UI panel is hidden behind when false (absent →
-	 * hidden, not a broken/erroring panel).
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/case-assistant-via-hermiq/spec.md
-	 */
-	#[Override]
-	public function isAvailable(): bool {
-		return $this->appManager->isEnabledForUser('hermiq');
-	}//end isAvailable()
 
 	/**
 	 * Run one conversational turn against Hermiq's case-assistant surface.
@@ -107,19 +71,17 @@ class HermiqAssistantClient implements HermiqAssistantClientInterface {
 	 * @spec openspec/specs/case-assistant-via-hermiq/spec.md
 	 */
 	public function converse(?string $sessionId, string $message, array $context): array {
-		$call = new HermiqServiceCall(logger: $this->logger, caller: 'HermiqAssistantClient');
-		$call->requireAvailable(available: $this->isAvailable());
-		$credentials = $call->credentialsFrom(appConfig: $this->appConfig);
-		$call->requireCredentials(credentials: $credentials);
-
-		$url = rtrim($this->urlGenerator->getBaseUrl(), '/') . self::CONVERSE_PATH;
 		$payload = ['message' => $message, 'context' => $context];
 		if ($sessionId !== null && $sessionId !== '') {
 			$payload['sessionId'] = $sessionId;
 		}
-		$post = new HermiqPost(url: $url, options: $call->postOptions(credentials: $credentials, json: $payload));
+		[$call, $response] = $this->postToHermiq(
+			caller: 'HermiqAssistantClient',
+			path: self::CONVERSE_PATH,
+			payload: $payload,
+		);
 
-		return $this->decodeResponse(call: $call, response: $call->send(clients: $this->clientService, post: $post));
+		return $this->decodeResponse(call: $call, response: $response);
 	}//end converse()
 
 	/**

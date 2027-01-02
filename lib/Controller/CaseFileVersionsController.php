@@ -118,7 +118,7 @@ class CaseFileVersionsController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function download(string $caseId, int $fileId, string $revision): DataDownloadResponse|JSONResponse {
-		$found = $this->checkedVersion(caseId: $caseId, fileId: $fileId, revision: $revision, write: false);
+		$found = $this->checkedVersion(version: ['caseId' => $caseId, 'fileId' => $fileId, 'revision' => $revision], write: false);
 		if ($found instanceof JSONResponse) {
 			return $found;
 		}
@@ -145,7 +145,7 @@ class CaseFileVersionsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function restore(string $caseId, int $fileId, string $revision): JSONResponse {
-		$found = $this->checkedVersion(caseId: $caseId, fileId: $fileId, revision: $revision, write: true);
+		$found = $this->checkedVersion(version: ['caseId' => $caseId, 'fileId' => $fileId, 'revision' => $revision], write: true);
 		if ($found instanceof JSONResponse) {
 			return $found;
 		}
@@ -214,26 +214,25 @@ class CaseFileVersionsController extends Controller {
 	/**
 	 * The file and its version with this revision, after the case checks, or the refusal.
 	 *
-	 * @param string $caseId   The case the file is on.
-	 * @param int    $fileId   The Nextcloud file id.
-	 * @param string $revision The version's revision id.
-	 * @param bool   $write    Whether the caller is about to change the file.
+	 * @param array{caseId: string, fileId: int, revision: string} $version The case the file is on, the Nextcloud file id and the
+	 *                                                                      version's revision id.
+	 * @param bool                                                  $write   Whether the caller is about to change the file.
 	 *
 	 * @return array{0: File, 1: object}|JSONResponse
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
-	private function checkedVersion(string $caseId, int $fileId, string $revision, bool $write): array|JSONResponse {
-		$file = $this->checkedFile(caseId: $caseId, fileId: $fileId, write: $write);
+	private function checkedVersion(array $version, bool $write): array|JSONResponse {
+		$file = $this->checkedFile(caseId: $version['caseId'], fileId: $version['fileId'], write: $write);
 		if ($file instanceof JSONResponse) {
 			return $file;
 		}
 
-		$version = $this->versions->version(file: $file, revision: $revision);
-		if ($version === null) {
+		$found = $this->versions->version(file: $file, revision: $version['revision']);
+		if ($found === null) {
 			return new JSONResponse(['error' => 'This file has no such version.'], Http::STATUS_NOT_FOUND);
 		}
 
-		return [$file, $version];
+		return [$file, $found];
 	}//end checkedVersion()
 }//end class

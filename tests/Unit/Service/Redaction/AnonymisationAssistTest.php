@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Redaction;
 
+use OCA\Dossiq\Kernel\Contracts\ProposalDecision;
 use OCA\Dossiq\Service\Ai\AiAuditService;
 use OCA\Dossiq\Service\AiService;
 use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
@@ -377,9 +378,7 @@ class AnonymisationAssistTest extends TestCase {
 		$this->expectException(\InvalidArgumentException::class);
 
 		$this->service()->reviewProposal(
-			caseId: 'case-1',
-			documentRef: 'doc-1',
-			decision: 'maybe',
+			decision: new ProposalDecision(caseId: 'case-1', documentRef: 'doc-1', decision: 'maybe'),
 			reviewerId: 'bob'
 		);
 	}//end testReviewProposalRejectsInvalidDecision()
@@ -398,9 +397,7 @@ class AnonymisationAssistTest extends TestCase {
 		$this->expectException(\RuntimeException::class);
 
 		$this->service()->reviewProposal(
-			caseId: 'case-1',
-			documentRef: 'doc-1',
-			decision: 'approve',
+			decision: new ProposalDecision(caseId: 'case-1', documentRef: 'doc-1', decision: 'approve'),
 			reviewerId: 'bob'
 		);
 	}//end testReviewProposalThrowsWhenNoPendingProposal()
@@ -421,7 +418,10 @@ class AnonymisationAssistTest extends TestCase {
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('No pending redaction proposal found for document doc-1 in case case-1');
 
-		$this->service()->reviewProposal(caseId: 'case-1', documentRef: 'doc-1', decision: 'reject', reviewerId: 'bob');
+		$this->service()->reviewProposal(
+			decision: new ProposalDecision(caseId: 'case-1', documentRef: 'doc-1', decision: 'reject'),
+			reviewerId: 'bob'
+		);
 	}//end testAReviewedProposalIsNotReviewedAgain()
 
 	/**
@@ -448,9 +448,7 @@ class AnonymisationAssistTest extends TestCase {
 		);
 
 		$result = $this->service()->reviewProposal(
-			caseId: 'case-1',
-			documentRef: 'doc-1',
-			decision: 'approve',
+			decision: new ProposalDecision(caseId: 'case-1', documentRef: 'doc-1', decision: 'approve'),
 			reviewerId: 'bob'
 		);
 
@@ -479,9 +477,7 @@ class AnonymisationAssistTest extends TestCase {
 		);
 
 		$result = $this->service()->reviewProposal(
-			caseId: 'case-1',
-			documentRef: 'doc-1',
-			decision: 'reject',
+			decision: new ProposalDecision(caseId: 'case-1', documentRef: 'doc-1', decision: 'reject'),
 			reviewerId: 'bob'
 		);
 
@@ -547,11 +543,8 @@ class AnonymisationAssistTest extends TestCase {
 			);
 
 		$this->service()->reviewProposal(
-			caseId: 'case-1',
-			documentRef: 'doc-1',
-			decision: $decision,
-			reviewerId: 'bob',
-			editedSpans: $edited
+			decision: new ProposalDecision(caseId: 'case-1', documentRef: 'doc-1', decision: $decision, editedSpans: $edited),
+			reviewerId: 'bob'
 		);
 	}//end testReviewReportsTheDecisionToOversight()
 
@@ -622,7 +615,10 @@ class AnonymisationAssistTest extends TestCase {
 				]
 			);
 
-		$this->service()->reviewProposal(caseId: 'case-1', documentRef: 'doc-1', decision: 'approve', reviewerId: 'bob');
+		$this->service()->reviewProposal(
+			decision: new ProposalDecision(caseId: 'case-1', documentRef: 'doc-1', decision: 'approve'),
+			reviewerId: 'bob'
+		);
 	}//end testAReviewReportsTheFullOversightContext()
 
 	/**

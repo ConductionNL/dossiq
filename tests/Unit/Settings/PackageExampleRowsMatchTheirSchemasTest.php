@@ -159,7 +159,7 @@ class PackageExampleRowsMatchTheirSchemasTest extends TestCase {
 	 */
 	private static function slugsOf(mixed $schema): array {
 		if (is_string($schema) === true) {
-			return array_map('strval', array_keys(SchemaSlugMap::SLUG_TO_CONFIG_KEY, $schema, true));
+			return array_map('strval', array_keys(SchemaSlugMap::slugToConfigKey(), $schema, true));
 		}
 
 		if (is_array($schema) === true && ($schema['app'] ?? '') === 'dossiq' && is_string($schema['slug'] ?? null) === true) {

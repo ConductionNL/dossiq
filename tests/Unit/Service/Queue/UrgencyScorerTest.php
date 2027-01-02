@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Service\Queue\ScorableItem;
 use OCA\Dossiq\Service\Queue\UrgencyProfile;
 use OCA\Dossiq\Service\Queue\UrgencyScorer;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
@@ -85,7 +86,11 @@ class UrgencyScorerTest extends TestCase {
 	 */
 	public function testTheTierFollowsTheWorkingDaysLeft(): void {
 		$scorer = $this->scorer();
-		$tier   = fn (string $deadline): array => array_slice($scorer->scoreItem($deadline, 'low', null, $this->monday()), 0, 2);
+		$tier   = fn (string $deadline): array => array_slice(
+			array: $scorer->scoreItem(item: $this->item(deadline: $deadline, priority: 'low'), now: $this->monday()),
+			offset: 0,
+			length: 2
+		);
 
 		$this->assertSame(expected: ['deadlineTier' => 'overdue', 'daysUntilDeadline' => -1], actual: $tier('2026-07-10'));
 		$this->assertSame(expected: ['deadlineTier' => 'critical', 'daysUntilDeadline' => 0], actual: $tier('2026-07-13'));
@@ -97,7 +102,7 @@ class UrgencyScorerTest extends TestCase {
 		$this->assertSame(expected: ['deadlineTier' => 'normal', 'daysUntilDeadline' => 11], actual: $tier('2026-07-28'));
 		$this->assertSame(
 			expected: ['deadlineTier' => 'normal', 'daysUntilDeadline' => null],
-			actual: array_slice($scorer->scoreItem(null, 'low', null, $this->monday()), 0, 2)
+			actual: array_slice($scorer->scoreItem(item: $this->item(deadline: null, priority: 'low'), now: $this->monday()), 0, 2)
 		);
 	}//end testTheTierFollowsTheWorkingDaysLeft()
 
@@ -119,14 +124,26 @@ class UrgencyScorerTest extends TestCase {
 				'score' => 511.0,
 				'scoreBreakdown' => ['deadline' => 496.0, 'priority' => 12.0, 'idle' => 3.0],
 			],
-			actual: $scorer->scoreItem('2026-07-17', 'Urgent', '2026-07-01', $this->monday(), $profile)
+			actual: $scorer->scoreItem(
+				item: $this->item(deadline: '2026-07-17', priority: 'Urgent', referenceDate: '2026-07-01', profile: $profile),
+				now: $this->monday()
+			)
 		);
 		$this->assertSame(
 			expected: ['deadline' => 0.0, 'priority' => 10.0, 'idle' => 30.0],
-			actual: $scorer->scoreItem(null, 'onbekend', '2020-01-01', $this->monday())['scoreBreakdown']
+			actual: $scorer->scoreItem(
+				item: $this->item(deadline: null, priority: 'onbekend', referenceDate: '2020-01-01'),
+				now: $this->monday()
+			)['scoreBreakdown']
 		);
-		$this->assertSame(expected: 0, actual: $scorer->scoreItem(null, 'low', '2026-08-01', $this->monday())['idleDays']);
-		$this->assertSame(expected: 0.0, actual: $scorer->scoreItem(null, 'low', '2026-08-01', $this->monday())['score']);
+		$this->assertSame(
+			expected: 0,
+			actual: $scorer->scoreItem(item: $this->item(deadline: null, priority: 'low', referenceDate: '2026-08-01'), now: $this->monday())['idleDays']
+		);
+		$this->assertSame(
+			expected: 0.0,
+			actual: $scorer->scoreItem(item: $this->item(deadline: null, priority: 'low', referenceDate: '2026-08-01'), now: $this->monday())['score']
+		);
 	}//end testTheScoreAddsItsThreeParts()
 
 	/**
@@ -142,8 +159,8 @@ class UrgencyScorerTest extends TestCase {
 	public function testUrgencyDoesNotFollowTheDeadlineAlone(): void {
 		$scorer = $this->scorer();
 		// Monday 13 July: five working days is Monday 20 July, six is Tuesday 21 July.
-		$urgent = $scorer->scoreItem(deadline: '2026-07-21', priority: 'urgent', referenceDate: null, now: $this->monday());
-		$low    = $scorer->scoreItem(deadline: '2026-07-20', priority: 'low', referenceDate: null, now: $this->monday());
+		$urgent = $scorer->scoreItem(item: $this->item(deadline: '2026-07-21', priority: 'urgent'), now: $this->monday());
+		$low    = $scorer->scoreItem(item: $this->item(deadline: '2026-07-20', priority: 'low'), now: $this->monday());
 
 		$this->assertSame(expected: ['warning', 6], actual: [$urgent['deadlineTier'], $urgent['daysUntilDeadline']]);
 		$this->assertSame(expected: ['warning', 5], actual: [$low['deadlineTier'], $low['daysUntilDeadline']]);
@@ -167,9 +184,18 @@ class UrgencyScorerTest extends TestCase {
 		);
 		$scorer = $this->scorer(calendar: $calendar);
 
-		$this->assertSame(expected: 2, actual: $scorer->scoreItem('2026-07-17', 'low', null, $this->monday())['daysUntilDeadline']);
-		$this->assertSame(expected: -2, actual: $scorer->scoreItem('2026-07-08', 'low', null, $this->monday())['daysUntilDeadline']);
-		$this->assertSame(expected: 0, actual: $scorer->scoreItem('2026-07-13', 'low', null, $this->monday())['daysUntilDeadline']);
+		$this->assertSame(
+			expected: 2,
+			actual: $scorer->scoreItem(item: $this->item(deadline: '2026-07-17', priority: 'low'), now: $this->monday())['daysUntilDeadline']
+		);
+		$this->assertSame(
+			expected: -2,
+			actual: $scorer->scoreItem(item: $this->item(deadline: '2026-07-08', priority: 'low'), now: $this->monday())['daysUntilDeadline']
+		);
+		$this->assertSame(
+			expected: 0,
+			actual: $scorer->scoreItem(item: $this->item(deadline: '2026-07-13', priority: 'low'), now: $this->monday())['daysUntilDeadline']
+		);
 		$this->assertSame(
 			expected: [
 				['2026-07-14 00:00', '2026-07-18 00:00', WorkingDayRoll::MODE_WORKING_DAYS],
@@ -192,9 +218,18 @@ class UrgencyScorerTest extends TestCase {
 		foreach ([$this->scorer(), $this->scorer(calendar: $silent)] as $scorer) {
 			$this->warnings = [];
 
-			$this->assertSame(expected: 10, actual: $scorer->scoreItem('2026-07-27', 'low', null, $this->monday())['daysUntilDeadline']);
-			$this->assertSame(expected: -6, actual: $scorer->scoreItem('2026-07-03', 'low', null, $this->monday())['daysUntilDeadline']);
-			$this->assertSame(expected: 0, actual: $scorer->scoreItem('2026-07-12', 'low', null, $this->monday())['daysUntilDeadline']);
+			$this->assertSame(
+				expected: 10,
+				actual: $scorer->scoreItem(item: $this->item(deadline: '2026-07-27', priority: 'low'), now: $this->monday())['daysUntilDeadline']
+			);
+			$this->assertSame(
+				expected: -6,
+				actual: $scorer->scoreItem(item: $this->item(deadline: '2026-07-03', priority: 'low'), now: $this->monday())['daysUntilDeadline']
+			);
+			$this->assertSame(
+				expected: 0,
+				actual: $scorer->scoreItem(item: $this->item(deadline: '2026-07-12', priority: 'low'), now: $this->monday())['daysUntilDeadline']
+			);
 			$this->assertCount(1, $this->warnings);
 			$this->assertStringContainsString(needle: 'counted Monday to Friday', haystack: $this->warnings[0]);
 		}
@@ -206,7 +241,7 @@ class UrgencyScorerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWalkIsBounded(): void {
-		$days = $this->scorer()->scoreItem('2099-01-01', 'low', null, $this->monday())['daysUntilDeadline'];
+		$days = $this->scorer()->scoreItem(item: $this->item(deadline: '2099-01-01', priority: 'low'), now: $this->monday())['daysUntilDeadline'];
 
 		$this->assertGreaterThan(2600, $days);
 		$this->assertLessThan(2620, $days);
@@ -221,7 +256,10 @@ class UrgencyScorerTest extends TestCase {
 	public function testWaitingOnTheResidentAddsItsWeightWithinTheTierBand(): void {
 		$scorer = $this->scorer();
 		$profile = (new UrgencyProfile(priorityWeight: 50, idleWeight: 1.5))->withQueueExtras(inSightDays: 10, residentWaitWeight: 50);
-		$scored = $scorer->scoreItem('2026-07-28', 'urgent', '2026-01-01', $this->monday(), $profile);
+		$scored = $scorer->scoreItem(
+			item: $this->item(deadline: '2026-07-28', priority: 'urgent', referenceDate: '2026-01-01', profile: $profile),
+			now: $this->monday()
+		);
 
 		$waiting = $scorer->withResidentWait(scoring: $scored, waiting: true, profile: $profile);
 		$this->assertSame(expected: 9.0, actual: $waiting['scoreBreakdown']['residentWait']);
@@ -231,4 +269,27 @@ class UrgencyScorerTest extends TestCase {
 		$this->assertSame(expected: 0.0, actual: $still['scoreBreakdown']['residentWait']);
 		$this->assertSame(expected: $scored['score'], actual: $still['score']);
 	}//end testWaitingOnTheResidentAddsItsWeightWithinTheTierBand()
+	/**
+	 * One item to score.
+	 *
+	 * @param string|null         $deadline      The deadline, or null.
+	 * @param string              $priority      The priority.
+	 * @param string|null         $referenceDate The last activity, or null.
+	 * @param UrgencyProfile|null $profile       The thresholds and weights, or null for the defaults.
+	 *
+	 * @return ScorableItem
+	 */
+	private function item(
+		?string $deadline,
+		string $priority,
+		?string $referenceDate=null,
+		?UrgencyProfile $profile=null
+	): ScorableItem {
+		return new ScorableItem(
+			deadline: $deadline,
+			priority: $priority,
+			referenceDate: $referenceDate,
+			profile: $profile
+		);
+	}//end item()
 }//end class

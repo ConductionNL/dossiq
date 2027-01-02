@@ -44,15 +44,16 @@ class RaiseDecisionHandlerTest extends TestCase {
 
 	public function testTheCaseIsRaisedAsADecisionOfTheConfiguredType(): void {
 		$this->decisions->expects($this->once())->method('raiseDecision')->with(
-			'tender-award',
-			'case-1',
+			['decisionType' => 'tender-award', 'externalReference' => 'case-1'],
 			[
-				'subjectRegister' => 'dossiq',
-				'subjectSchema' => 'case',
-				'subjectId' => 'case-1',
-				'subjectLabel' => 'Aanbesteding jeugdzorg 2026',
-			],
-			['actorId' => 'inkoper-a', 'transition' => 'Definitief gunnen']
+				'subject' => [
+					'subjectRegister' => 'dossiq',
+					'subjectSchema' => 'case',
+					'subjectId' => 'case-1',
+					'subjectLabel' => 'Aanbesteding jeugdzorg 2026',
+				],
+				'context' => ['actorId' => 'inkoper-a', 'transition' => 'Definitief gunnen'],
+			]
 		)->willReturn('decision-9');
 		$this->logger->expects($this->never())->method('error');
 
@@ -69,7 +70,10 @@ class RaiseDecisionHandlerTest extends TestCase {
 
 	public function testTheUuidIsUsedWhenNoIdIsSet(): void {
 		$this->decisions->expects($this->once())->method('raiseDecision')
-			->with('tender-award', 'uuid-2', $this->anything(), ['actorId' => '', 'transition' => ''])
+			->with(
+				['decisionType' => 'tender-award', 'externalReference' => 'uuid-2'],
+				$this->callback(static fn (array $decision): bool => $decision['context'] === ['actorId' => '', 'transition' => ''])
+			)
 			->willReturn('decision-3');
 
 		$result = $this->handler->handle(['decisionType' => 'tender-award'], ['uuid' => 'uuid-2'], []);

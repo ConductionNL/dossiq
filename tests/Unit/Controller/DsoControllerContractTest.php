@@ -53,6 +53,7 @@ use OCA\Dossiq\Service\BeschikkingGenerationService;
 use OCA\Dossiq\Service\Dso\DsoDoorsturenNotifier;
 use OCA\Dossiq\Service\Dso\DsoObjectRepository;
 use OCA\Dossiq\Service\DsoCaseService;
+use OCA\Dossiq\Service\Dso\PermitForwarding;
 use OCA\Dossiq\Service\SamenwerkverzoekService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -808,7 +809,7 @@ class DsoControllerContractTest extends TestCase {
 
 		$this->doorsturenNotifier->expects($this->once())
 			->method('dispatchDoorgestuurd')
-			->with($case, 'zaak-1', 'gm0518', 'niet bevoegd', 'alice');
+			->with($case, new PermitForwarding('zaak-1', 'gm0518', 'niet bevoegd', 'alice'));
 
 		$response = $this->controllerWith(
 			content: '{"targetBevoegdGezag":"gm0518","reason":"niet bevoegd"}'

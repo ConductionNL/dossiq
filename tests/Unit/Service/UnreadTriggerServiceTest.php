@@ -232,7 +232,7 @@ class UnreadTriggerServiceTest extends TestCase {
 	public function testTheAnnotationKeyIsReconciledOntoTheLiveSchema(): void {
 		$this->assertContains(
 			needle: 'x-openregister-read-state',
-			haystack: \OCA\Dossiq\Service\Settings\SchemaSlugMap::SCHEMA_ANNOTATION_KEYS
+			haystack: \OCA\Dossiq\Service\Settings\SchemaSlugMap::schemaAnnotationKeys()
 		);
 	}//end testTheAnnotationKeyIsReconciledOntoTheLiveSchema()
 

@@ -53,11 +53,8 @@ interface AccrualNoticeServiceInterface {
 	/**
 	 * Register an ingebrekestelling against a TermijnInstance.
 	 *
-	 * @param string $termInstanceId TermijnInstance id.
-	 * @param DateTimeImmutable $receiptDate Receipt date.
-	 * @param string $channel Receipt channel.
-	 * @param string $documentLink Document link.
-	 * @param string $sender Who sent the notice; empty when not recorded.
+	 * @param string         $termInstanceId TermijnInstance id.
+	 * @param ReceivedNotice $notice         When and how the notice came in, its document and its sender.
 	 *
 	 * @return array<string, mixed> The ingebrekestelling row (with possibly null/created berekening).
 	 *
@@ -66,13 +63,7 @@ interface AccrualNoticeServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-05-ingebrekestelling/tasks.md
 	 * @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md#requirement-a-handler-registers-a-notice-of-default-on-the-case-req-ing-case-01
 	 */
-	public function registerNotice(
-		string $termInstanceId,
-		DateTimeImmutable $receiptDate,
-		string $channel,
-		string $documentLink = '',
-		string $sender = '',
-	): array;
+	public function registerNotice(string $termInstanceId, ReceivedNotice $notice): array;
 
 	/**
 	 * The statutory decision term of a case, the one a notice of default is given on.

@@ -638,16 +638,16 @@ class AssessedDecisionTest extends TestCase {
 		$delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$delegation->expects($this->once())->method('raiseDecision')
 			->with(
-				'woo-decision',
-				'case-uuid-001',
-				[
-					'subjectRegister' => 'dossiq',
-					'subjectSchema' => 'case',
-					'subjectId' => 'case-uuid-001',
-					'subjectLabel' => 'Besluit op een Woo-verzoek',
-				],
-				$this->callback(static function (array $context): bool {
-					return $context['actorId'] === 'j.dejong'
+				['decisionType' => 'woo-decision', 'externalReference' => 'case-uuid-001'],
+				$this->callback(static function (array $decision): bool {
+					$context = $decision['context'];
+					return $decision['subject'] === [
+						'subjectRegister' => 'dossiq',
+						'subjectSchema' => 'case',
+						'subjectId' => 'case-uuid-001',
+						'subjectLabel' => 'Besluit op een Woo-verzoek',
+					]
+						&& $context['actorId'] === 'j.dejong'
 						&& $context['summary']['openbaar'] === 1
 						&& $context['summary']['niet_openbaar'] === 1
 						&& $context['weigeringsgronden'] === ['5.1.5']

@@ -61,11 +61,11 @@ final class TermDefinitionReadings {
 	public function countingModeOf(array $definitie): string {
 		$declared = trim((string)($definitie['countingMode'] ?? ''));
 
-		if ($declared === WorkingDayRoll::MODE_WORKING_DAYS) {
-			return WorkingDayRoll::MODE_WORKING_DAYS;
+		if ($declared === CountingMode::WORKING_DAYS) {
+			return CountingMode::WORKING_DAYS;
 		}
 
-		return WorkingDayRoll::MODE_CALENDAR_DAYS;
+		return CountingMode::CALENDAR_DAYS;
 	}//end countingModeOf()
 
 	/**
@@ -113,7 +113,7 @@ final class TermDefinitionReadings {
 	 */
 	public function plannedClock(int $declaredDays, ?array $definition): array {
 		if ($declaredDays > 0 || $definition === null) {
-			return ['days' => $declaredDays, 'mode' => WorkingDayRoll::MODE_WORKING_DAYS, 'extra' => []];
+			return ['days' => $declaredDays, 'mode' => CountingMode::WORKING_DAYS, 'extra' => []];
 		}
 
 		$extra = [];

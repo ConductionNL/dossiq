@@ -100,6 +100,19 @@ class CaseTermListenerRegistrar {
 	 * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-012-a-new-case-plans-to-end-on-its-deadline
 	 */
 	public function subscribe(IEventDispatcher $dispatcher, PrioritisedSubscription $via): void {
+		$this->subscribeDeadlines(dispatcher: $dispatcher, via: $via);
+		$this->subscribePlanning(dispatcher: $dispatcher, via: $via);
+	}//end subscribe()
+
+	/**
+	 * Subscribe the listeners that set and move a case's deadline.
+	 *
+	 * @param IEventDispatcher       $dispatcher The dispatcher.
+	 * @param PrioritisedSubscription $via        The subscription helper.
+	 *
+	 * @return void
+	 */
+	private function subscribeDeadlines(IEventDispatcher $dispatcher, PrioritisedSubscription $via): void {
 		// CREATE AND UPDATE: the deadline a case inherits from its case type,
 		// after the calculation has filled in the start date it counts from.
 		$via->addOnSaves(
@@ -124,7 +137,17 @@ class CaseTermListenerRegistrar {
 			listener: CaseDeadlineFollowsTermListener::class,
 			priority: CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY
 		);
+	}//end subscribeDeadlines()
 
+	/**
+	 * Subscribe the listeners that plan a new case's end and note its term dates.
+	 *
+	 * @param IEventDispatcher       $dispatcher The dispatcher.
+	 * @param PrioritisedSubscription $via        The subscription helper.
+	 *
+	 * @return void
+	 */
+	private function subscribePlanning(IEventDispatcher $dispatcher, PrioritisedSubscription $via): void {
 		// CREATE ONLY: a new case without a planned end date plans to end on
 		// its deadline (dossiq#5327); on an update an empty one is a choice.
 		$via->add(
@@ -141,5 +164,5 @@ class CaseTermListenerRegistrar {
 			listener: ApplicantTermNoteListener::class,
 			priority: CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY
 		);
-	}//end subscribe()
+	}//end subscribePlanning()
 }//end class

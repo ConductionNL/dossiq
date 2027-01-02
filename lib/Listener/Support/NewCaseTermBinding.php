@@ -214,11 +214,13 @@ final class NewCaseTermBinding {
 
 		try {
 			$this->caseTerms->bindForCase(
-				caseId: $caseId,
-				caseTypeId: $caseTypeRef,
+				case: [
+					'caseId' => $caseId,
+					'caseTypeId' => $caseTypeRef,
+					'plannedStart' => trim((string)($payload['plannedStartDate'] ?? '')),
+					'plannedDefinition' => $plannedDefinition,
+				],
 				start: $this->intake?->termStartFor(case: $payload),
-				plannedStart: trim((string)($payload['plannedStartDate'] ?? '')),
-				plannedDefinition: $plannedDefinition,
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(

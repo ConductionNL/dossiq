@@ -187,7 +187,7 @@ class DeadlineReportingServiceTest extends TestCase {
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
 	public function testEachDistinctNoticeOnATermCountsOnce(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {

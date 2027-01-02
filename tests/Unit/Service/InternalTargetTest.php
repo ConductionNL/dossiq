@@ -114,8 +114,7 @@ class InternalTargetTest extends TestCase {
 		);
 
 		$this->service->bindForCase(
-			caseId: 'c1',
-			caseTypeId: 'ct1',
+			case: ['caseId' => 'c1', 'caseTypeId' => 'ct1'],
 			start: new DateTimeImmutable('2026-09-01'),
 		);
 
@@ -158,7 +157,7 @@ class InternalTargetTest extends TestCase {
 			$this->declared(['leadTimeDays' => 56, 'internalTargetDays' => 30])
 		);
 
-		$service->bindForCase(caseId: 'c1', caseTypeId: 'ct1', start: new DateTimeImmutable('2026-09-01'));
+		$service->bindForCase(case: ['caseId' => 'c1', 'caseTypeId' => 'ct1'], start: new DateTimeImmutable('2026-09-01'));
 
 		self::assertSame('2026-10-13', $this->written[0]['endDateCurrent']);
 	}//end testTheInternalTargetCountsWorkingDays()

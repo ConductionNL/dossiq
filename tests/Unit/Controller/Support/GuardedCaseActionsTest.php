@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoDoorsturenNotifierInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoObjectRepositoryInterface;
 use OCA\Dossiq\Kernel\Contracts\SamenwerkverzoekServiceInterface;
+use OCA\Dossiq\Service\Dso\PermitForwarding;
 use OCP\IUser;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -181,7 +182,7 @@ final class GuardedCaseActionsTest extends TestCase {
 	 */
 	public function testATransitionHandsAbsentOptionalFieldsOnAsNull(): void {
 		$this->cases->expects($this->once())->method('transitionStatus')
-			->with('case-1', 'granted', null, 'ok', 'anna')
+			->with('case-1', ['newStatus' => 'granted', 'besluitdatum' => null, 'notes' => 'ok', 'userId' => 'anna'])
 			->willReturn(['id' => 'case-1', 'dsoStatus' => 'granted']);
 
 		$updated = $this->writes->transition(caseId: 'case-1', body: ['newStatus' => 'granted', 'notes' => 'ok'], userId: 'anna');
@@ -202,7 +203,7 @@ final class GuardedCaseActionsTest extends TestCase {
 		$this->samenwerk->expects($this->once())->method('respondToSamenwerking')
 			->with('sw-1', true, '')->willReturn(['id' => 'sw-1', 'accepted' => true]);
 		$this->notifier->expects($this->once())->method('dispatchDoorgestuurd')
-			->with(['id' => 'case-1'], 'case-1', 'gemeente-b', '', 'anna');
+			->with(['id' => 'case-1'], $this->callback(static fn (PermitForwarding $forwarding): bool => $forwarding->caseId === 'case-1' && $forwarding->targetAuthority === 'gemeente-b' && $forwarding->reason === '' && $forwarding->userId === 'anna'));
 
 		$this->assertSame(expected: ['id' => 'b-1'], actual: $this->writes->beschikking(caseId: 'case-1', body: ['outcome' => 'refused']));
 		$this->assertSame(
@@ -214,7 +215,7 @@ final class GuardedCaseActionsTest extends TestCase {
 			)
 		);
 		$this->assertTrue(condition: $this->samenwerkingen->answerSamenwerking(samenwerkId: 'sw-1', body: ['accept' => 1])['accepted']);
-		$this->writes->forward(case: ['id' => 'case-1'], caseId: 'case-1', body: ['targetBevoegdGezag' => 'gemeente-b'], userId: 'anna');
+		$this->writes->forward(case: ['id' => 'case-1'], act: ['caseId' => 'case-1', 'body' => ['targetBevoegdGezag' => 'gemeente-b'], 'userId' => 'anna']);
 	}//end testEachWriteHandsTheBodysFieldsToItsService()
 
 	/**
@@ -241,8 +242,8 @@ final class GuardedCaseActionsTest extends TestCase {
 			timeline: $timeline,
 		);
 
-		$writes->forward(case: ['id' => 'case-1'], caseId: 'case-1', body: ['targetBevoegdGezag' => 'gemeente-b', 'reason' => '  niet bevoegd '], userId: 'anna');
-		$writes->forward(case: ['id' => 'case-1'], caseId: 'case-1', body: ['targetBevoegdGezag' => 'gemeente-b', 'reason' => '  '], userId: 'anna');
+		$writes->forward(case: ['id' => 'case-1'], act: ['caseId' => 'case-1', 'body' => ['targetBevoegdGezag' => 'gemeente-b', 'reason' => '  niet bevoegd '], 'userId' => 'anna']);
+		$writes->forward(case: ['id' => 'case-1'], act: ['caseId' => 'case-1', 'body' => ['targetBevoegdGezag' => 'gemeente-b', 'reason' => '  '], 'userId' => 'anna']);
 
 		$this->assertSame(
 			expected: [

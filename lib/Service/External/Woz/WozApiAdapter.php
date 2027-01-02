@@ -288,7 +288,7 @@ class WozApiAdapter implements WozAdapterInterface {
 		$baseUrl = $this->mode->setting(integration: 'woz', key: 'baseUrl', default: self::DEFAULT_BASE_URL);
 
 		try {
-			$response = $this->fetchObject(url: rtrim($baseUrl, '/') . '/wozobjecten/' . rawurlencode($wozobjectnummer));
+			$response = $this->fetchHalObject(integration: 'woz', url: rtrim($baseUrl, '/') . '/wozobjecten/' . rawurlencode($wozobjectnummer));
 
 			return $this->objectResult(response: $response, context: $context);
 		} catch (Throwable $e) {
@@ -300,19 +300,6 @@ class WozApiAdapter implements WozAdapterInterface {
 			return new WozLookupResult(lookupStatus: 'LOOKUP_ERROR', wozObject: [], dormant: false, extras: ['reason' => 'transport-error']);
 		}//end try
 	}//end lookupByWozObjectNummer()
-
-	/**
-	 * GET one object from the registry.
-	 *
-	 * @param string $url The object's URL.
-	 *
-	 * @return IResponse The answer.
-	 */
-	private function fetchObject(string $url): IResponse {
-		$client = $this->clientService->newClient();
-
-		return $client->get($url, ['timeout' => 10, 'headers' => $this->halHeaders(integration: 'woz')]);
-	}//end fetchObject()
 
 	/**
 	 * The result of an object lookup's answer.
