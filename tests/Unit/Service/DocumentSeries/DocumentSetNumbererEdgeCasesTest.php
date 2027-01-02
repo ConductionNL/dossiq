@@ -207,7 +207,7 @@ class DocumentSetNumbererEdgeCasesTest extends TestCase {
 	public function testAFilenameWithoutASourceExtensionTakesTheDefault(): void {
 		self::assertSame(
 			'3-annual-report-2026.odt',
-			$this->numberer->filename(sequence: 3, width: 1, title: '  Annual Report (2026) ', source: 'https://x.test/files/report', defaultExtension: 'odt')
+			$this->numberer->filename(position: ['sequence' => 3, 'width' => 1], document: ['title' => '  Annual Report (2026) ', 'source' => 'https://x.test/files/report', 'defaultExtension' => 'odt'])
 		);
 	}//end testAFilenameWithoutASourceExtensionTakesTheDefault()
 
@@ -217,7 +217,7 @@ class DocumentSetNumbererEdgeCasesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFilenameKeepsAPlainPathsCleanedExtension(): void {
-		self::assertSame('12-x.tar7', $this->numberer->filename(sequence: 12, width: 2, title: 'X', source: '/data/archive.TAR_7'));
-		self::assertSame('01-document.pdf', $this->numberer->filename(sequence: 1, width: 2, title: '!!!', source: '/data/notes.__'));
+		self::assertSame('12-x.tar7', $this->numberer->filename(position: ['sequence' => 12, 'width' => 2], document: ['title' => 'X', 'source' => '/data/archive.TAR_7']));
+		self::assertSame('01-document.pdf', $this->numberer->filename(position: ['sequence' => 1, 'width' => 2], document: ['title' => '!!!', 'source' => '/data/notes.__']));
 	}//end testAFilenameKeepsAPlainPathsCleanedExtension()
 }//end class
