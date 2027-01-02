@@ -59,7 +59,7 @@ use Override;
  *
  * @template-implements IEventListener<Event>
  */
-class CasePhaseTermListener implements IEventListener {
+class CasePhaseTermListener extends UpdatedObjectListener {
 	/**
 	 * Constructor.
 	 *
@@ -77,32 +77,35 @@ class CasePhaseTermListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Handle a case update.
+	 * Start the phase clock of an updated case.
 	 *
-	 * @param Event $event The event.
+	 * @param ObjectUpdatedEvent $event The update.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
 	#[Override]
-	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatedEvent) === false) {
-			return;
-		}
+	protected function updated(ObjectUpdatedEvent $event): void {
+		$this->enterPhaseFor(event: $event);
+	}//end updated()
 
-		try {
-			$this->enterPhaseFor(event: $event);
-		} catch (Throwable $e) {
-			// A phase clock that could not start must never stop the case from
-			// moving. The warning is the operator's signal that the phase
-			// numbers on this case are incomplete.
-			$this->logger->warning(
-				'Dossiq phase term: the phase clock could not be moved with the case',
-				['error' => $e->getMessage()]
-			);
-		}//end try
-	}//end handle()
+	/**
+	 * A phase clock that could not start must never stop the case from moving.
+	 *
+	 * The warning is the operator's signal that the phase numbers on this case are incomplete.
+	 *
+	 * @param Throwable $error What went wrong.
+	 *
+	 * @return void
+	 */
+	#[Override]
+	protected function failed(Throwable $error): void {
+		$this->logger->warning(
+			'Dossiq phase term: the phase clock could not be moved with the case',
+			['error' => $error->getMessage()]
+		);
+	}//end failed()
 
 	/**
 	 * Start the phase clock of the updated object when it is a case.
