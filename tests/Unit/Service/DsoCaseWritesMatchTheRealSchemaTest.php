@@ -293,10 +293,7 @@ class DsoCaseWritesMatchTheRealSchemaTest extends TestCase {
 
 		$this->service()->transitionStatus(
 			caseId: self::CASE_ID,
-			newStatus: 'granted',
-			besluitdatum: '2026-10-08',
-			notes: 'Voldoet aan de regels.',
-			userId: 'alice'
+			change: ['newStatus' => 'granted', 'besluitdatum' => '2026-10-08', 'notes' => 'Voldoet aan de regels.', 'userId' => 'alice'],
 		);
 
 		$this->assertCount(1, $this->writes, 'one write per move');

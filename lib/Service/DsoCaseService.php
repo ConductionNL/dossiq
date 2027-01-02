@@ -219,11 +219,10 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 * not sent back. The linked vergunningaanvraag is synced and a
 	 * VergunningStatusChangedEvent is dispatched for downstream listeners.
 	 *
-	 * @param string $caseId The UUID of the zaak
-	 * @param string $newStatus The target DSO status value
-	 * @param string|null $besluitdatum Optional ISO 8601 decision date
-	 * @param string|null $notes Optional explanation text
-	 * @param string $userId The Nextcloud user UID performing the action
+	 * @param string                                                                                $caseId The UUID of the zaak
+	 * @param array{newStatus: string, besluitdatum?: string|null, notes?: string|null, userId: string} $change The
+	 *        target DSO status value, the optional ISO 8601 decision date, the optional explanation text and the
+	 *        Nextcloud user UID performing the action.
 	 *
 	 * @return array<string,mixed> The updated zaak object
 	 *
@@ -234,20 +233,20 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[Override]
-	public function transitionStatus(
-		string $caseId,
-		string $newStatus,
-		?string $besluitdatum,
-		?string $notes,
-		string $userId,
-	): array {
+	public function transitionStatus(string $caseId, array $change): array {
 		$objectService = $this->objectService;
 
 		$where = ['register' => $this->config(key: 'register'), 'schema' => $this->config(key: 'case_schema')];
 		$case = $this->records->requireCase(caseId: $caseId, where: $where);
 
+		$move = $change;
 		$change = ['requestRef' => (string)($case['permitApplicationRef'] ?? ''), 'oldStatus' => (string)($case['dsoStatus'] ?? '')];
-		$change += ['newStatus' => $newStatus, 'besluitdatum' => $besluitdatum, 'notes' => $notes, 'userId' => $userId];
+		$change += [
+			'newStatus' => $move['newStatus'],
+			'besluitdatum' => $move['besluitdatum'] ?? null,
+			'notes' => $move['notes'] ?? null,
+			'userId' => $move['userId'],
+		];
 
 		$target = ['objectService' => $objectService, 'id' => $caseId] + $where;
 		$updatedCase = $this->patchCase(target: $target, changes: $this->steps->statusChanges(case: $case, change: $change));
