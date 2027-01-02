@@ -245,11 +245,13 @@ class WooSourcesController extends Controller {
 		}
 
 		$results = $this->gatherAdd->addPicks(
-			caseId: $id,
 			picks: array_values($picks),
-			terms: trim((string)$this->request->getParam('terms', '')),
-			user: $user,
-			custodians: $this->plans->custodianNames(plan: $plan),
+			plan: [
+				'user' => $user,
+				'caseId' => $id,
+				'terms' => trim((string)$this->request->getParam('terms', '')),
+				'custodians' => $this->plans->custodianNames(plan: $plan),
+			]
 		);
 
 		return $this->addAnswer(results: $results);

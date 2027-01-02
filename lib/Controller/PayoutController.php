@@ -117,10 +117,12 @@ class PayoutController extends Controller {
 		if ($user !== null) {
 			$caseId = $this->owningCase->resolveVia(
 				objectId: $id,
-				schemaKey: MoneyConfigKeys::ACCRUING_AMOUNT_SCHEMA,
-				linkField: 'deadlineInstance',
-				viaSchemaKey: 'termijn_instance_schema',
-				caseField: 'case'
+				via: [
+					'schemaKey' => MoneyConfigKeys::ACCRUING_AMOUNT_SCHEMA,
+					'linkField' => 'deadlineInstance',
+					'viaSchemaKey' => 'termijn_instance_schema',
+					'caseField' => 'case',
+				]
 			);
 		}
 

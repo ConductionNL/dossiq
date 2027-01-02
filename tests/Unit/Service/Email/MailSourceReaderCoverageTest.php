@@ -149,7 +149,10 @@ class MailSourceReaderCoverageTest extends TestCase {
 	public function testMissingFactoryAnswersEmptySource(): void {
 		$manager = $this->clientManager();
 
-		$result = (new MailSourceReader())->read($manager, static fn () => null, new stdClass(), 'INBOX', 4);
+		$result = (new MailSourceReader())->read(
+			['manager' => $manager, 'clientFactory' => static fn () => null, 'account' => new stdClass()],
+			['mailbox' => 'INBOX', 'uid' => 4]
+		);
 
 		$this->assertSame(expected: '', actual: $result);
 		$this->assertSame(expected: [], actual: $manager->calls);
@@ -163,7 +166,10 @@ class MailSourceReaderCoverageTest extends TestCase {
 	public function testFactoryWithoutGetClientAnswersEmptySource(): void {
 		$manager = $this->clientManager();
 
-		$result = (new MailSourceReader())->read($manager, static fn () => new stdClass(), new stdClass(), 'INBOX', 4);
+		$result = (new MailSourceReader())->read(
+			['manager' => $manager, 'clientFactory' => static fn () => new stdClass(), 'account' => new stdClass()],
+			['mailbox' => 'INBOX', 'uid' => 4]
+		);
 
 		$this->assertSame(expected: '', actual: $result);
 		$this->assertSame(expected: [], actual: $manager->calls);
@@ -180,7 +186,10 @@ class MailSourceReaderCoverageTest extends TestCase {
 		$factory = $this->factory(client: $client);
 		$account = new stdClass();
 
-		$result = (new MailSourceReader())->read($manager, static fn () => $factory, $account, 'Archive', 17);
+		$result = (new MailSourceReader())->read(
+			['manager' => $manager, 'clientFactory' => static fn () => $factory, 'account' => $account],
+			['mailbox' => 'Archive', 'uid' => 17]
+		);
 
 		$this->assertSame(expected: 'raw-source', actual: $result);
 		$this->assertSame(expected: [$client, $account, 'Archive', 17], actual: $manager->calls);
@@ -200,7 +209,10 @@ class MailSourceReaderCoverageTest extends TestCase {
 		$factory       = $this->factory(client: $client);
 
 		try {
-			(new MailSourceReader())->read($manager, static fn () => $factory, new stdClass(), 'INBOX', 1);
+			(new MailSourceReader())->read(
+				['manager' => $manager, 'clientFactory' => static fn () => $factory, 'account' => new stdClass()],
+				['mailbox' => 'INBOX', 'uid' => 1]
+			);
 			$this->fail(message: 'The read failure should propagate.');
 		} catch (RuntimeException $e) {
 			$this->assertSame(expected: 'imap down', actual: $e->getMessage());
@@ -218,7 +230,10 @@ class MailSourceReaderCoverageTest extends TestCase {
 		$manager = $this->clientManager();
 		$client  = new stdClass();
 
-		$result = (new MailSourceReader())->read($manager, fn () => $this->factory(client: $client), new stdClass(), 'INBOX', 2);
+		$result = (new MailSourceReader())->read(
+			['manager' => $manager, 'clientFactory' => fn () => $this->factory(client: $client), 'account' => new stdClass()],
+			['mailbox' => 'INBOX', 'uid' => 2]
+		);
 
 		$this->assertSame(expected: 'raw-source', actual: $result);
 		$this->assertSame(expected: $client, actual: $manager->calls[0]);

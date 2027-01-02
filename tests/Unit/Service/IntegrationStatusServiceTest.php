@@ -375,6 +375,28 @@ class IntegrationStatusServiceTest extends TestCase {
 	}//end testTheTemplatesCardReadsWhatTheSeamBinds()
 
 	/**
+	 * Each state of the templates card says its own words.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-the-card-reads-what-the-seam-bound
+	 */
+	public function testTheTemplatesCardSaysWhichRendererAnswers(): void {
+		$this->assertSame(
+			expected: 'Filinq renders the templates.',
+			actual: $this->serviceForTemplates(filinq: true, named: '')->templatesStatus()['message']
+		);
+		$this->assertSame(
+			expected: 'Filinq is not installed. A mock adapter answers here and no template reaches Filinq.',
+			actual: $this->serviceForTemplates(filinq: false, named: '')->templatesStatus()['message']
+		);
+		$this->assertSame(
+			expected: 'beschikking_template_adapter names the mock. No template reaches Filinq. Clear it to render through Filinq.',
+			actual: $this->serviceForTemplates(filinq: true, named: MockTemplateEngineAdapter::class)->templatesStatus()['message']
+		);
+	}//end testTheTemplatesCardSaysWhichRendererAnswers()
+
+	/**
 	 * Saving the template key also reports what the seam binds, because
 	 * integriq cannot see whether filinq is enabled.
 	 *

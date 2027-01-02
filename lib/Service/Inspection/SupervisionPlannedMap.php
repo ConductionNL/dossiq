@@ -330,13 +330,11 @@ class SupervisionPlannedMap {
 	public function pointOf(array $records): ?array {
 		$best = null;
 		foreach ($records as $record) {
-			$lat = ($record['latitude'] ?? null);
-			$lng = ($record['longitude'] ?? null);
-			if (is_numeric($lat) === false || is_numeric($lng) === false || ((float)$lat === 0.0 && (float)$lng === 0.0)) {
+			$point = $this->coordinatesOf(record: $record);
+			if ($point === null) {
 				continue;
 			}
 
-			$point = ['lat' => (float)$lat, 'lng' => (float)$lng, 'address' => trim((string)($record['formattedAddress'] ?? ''))];
 			if (trim((string)($record['addressDesignationId'] ?? '')) !== '') {
 				return $point;
 			}
@@ -346,6 +344,23 @@ class SupervisionPlannedMap {
 
 		return $best;
 	}//end pointOf()
+
+	/**
+	 * A record's coordinates and address, or null when it has no usable (numeric, not 0/0) position.
+	 *
+	 * @param array<string, mixed> $record The address record.
+	 *
+	 * @return array{lat: float, lng: float, address: string}|null
+	 */
+	private function coordinatesOf(array $record): ?array {
+		$lat = ($record['latitude'] ?? null);
+		$lng = ($record['longitude'] ?? null);
+		if (is_numeric($lat) === false || is_numeric($lng) === false || ((float)$lat === 0.0 && (float)$lng === 0.0)) {
+			return null;
+		}
+
+		return ['lat' => (float)$lat, 'lng' => (float)$lng, 'address' => trim((string)($record['formattedAddress'] ?? ''))];
+	}//end coordinatesOf()
 
 	/**
 	 * The case id a `caseRef` names: the uuid itself, or the last segment of a URI.

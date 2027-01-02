@@ -354,10 +354,12 @@ class PayoutService implements PayoutServiceInterface {
 	private function caseLinkOf(string $calculationId): array {
 		$caseId = $this->owningCase?->resolveVia(
 			objectId: $calculationId,
-			schemaKey: MoneyConfigKeys::ACCRUING_AMOUNT_SCHEMA,
-			linkField: 'deadlineInstance',
-			viaSchemaKey: 'termijn_instance_schema',
-			caseField: 'case'
+			via: [
+				'schemaKey' => MoneyConfigKeys::ACCRUING_AMOUNT_SCHEMA,
+				'linkField' => 'deadlineInstance',
+				'viaSchemaKey' => 'termijn_instance_schema',
+				'caseField' => 'case',
+			]
 		);
 		if ($caseId === null || $caseId === '') {
 			return [];

@@ -116,13 +116,13 @@ class CaseTypeRuleProjector {
 	}//end isEnabledRule()
 
 	/**
-	 * The flow documents one rule's actions project to, and the actions left over.
+	 * Project the actions of one enabled rule into flow documents.
 	 *
-	 * @param array<string, mixed> $rule       The enabled rule.
-	 * @param string               $caseTypeId The case type uuid.
-	 * @param RuleFlowScope        $scope      The case type every flow belongs to.
+	 * @param array<string, mixed> $rule       The rule.
+	 * @param string               $caseTypeId The case type id.
+	 * @param RuleFlowScope        $scope      The scope the flows run in.
 	 *
-	 * @return array{flows: array<int, array<string, mixed>>, unprojected: array<int, string>} The projection.
+	 * @return array{flows: array<int, array<string, mixed>>, unprojected: array<int, string>} The documents built, and the actions that could not be.
 	 */
 	private function projectRule(array $rule, string $caseTypeId, RuleFlowScope $scope): array {
 		$flows = [];
