@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\Queue\CaseQueueSource;
 use OCA\Dossiq\Service\Queue\QueueCaseFacts;
 use OCA\Dossiq\Service\Queue\QueueScoringRun;
 use OCA\Dossiq\Service\Queue\QueueUrgencySettings;
+use OCA\Dossiq\Service\Queue\ScorableItem;
 use OCA\Dossiq\Service\Queue\UrgencyProfile;
 use OCA\Dossiq\Service\Queue\UrgencyScorer;
 use OCA\Dossiq\Service\Status\StatusDeclaration;
@@ -104,11 +105,8 @@ class WorkQueueService implements WorkQueueServiceInterface {
 	/**
 	 * Score a single item deterministically. Pure function, no I/O.
 	 *
-	 * @param string|null $deadline Resolved deadline (Y-m-d or parseable date), or null.
-	 * @param string $priority Priority value (low/normal/high/urgent), any casing.
-	 * @param string|null $referenceDate The last activity on the item, or null for no idle part.
-	 * @param DateTimeImmutable $now The "now" instant the score is computed against.
-	 * @param UrgencyProfile|null $profile Thresholds and weights; null scores with the defaults.
+	 * @param ScorableItem      $item The deadline, priority, last activity and profile (null scores with the defaults).
+	 * @param DateTimeImmutable $now  The "now" instant the score is computed against.
 	 *
 	 * @return array{
 	 *     deadlineTier: string,
@@ -122,14 +120,14 @@ class WorkQueueService implements WorkQueueServiceInterface {
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
-	public function scoreItem(
-		?string $deadline,
-		string $priority,
-		?string $referenceDate,
-		DateTimeImmutable $now,
-		?UrgencyProfile $profile = null,
-	): array {
-		return $this->scorer->scoreItem(deadline: $deadline, priority: $priority, referenceDate: $referenceDate, now: $now, profile: $profile);
+	public function scoreItem(ScorableItem $item, DateTimeImmutable $now): array {
+		return $this->scorer->scoreItem(
+			deadline: $item->deadline,
+			priority: $item->priority,
+			referenceDate: $item->referenceDate,
+			now: $now,
+			profile: $item->profile
+		);
 	}//end scoreItem()
 
 	/**
@@ -634,11 +632,8 @@ class WorkQueueService implements WorkQueueServiceInterface {
 		$referenceDate = $this->caseFacts->lastActivityOf($row);
 		return $this->scorer->withResidentWait(
 			scoring: $this->scoreItem(
-				deadline: $item['deadline'],
-				priority: $item['priority'],
-				referenceDate: $referenceDate,
-				now: $run->now,
-				profile: $run->profile
+				item: new ScorableItem(deadline: $item['deadline'], priority: $item['priority'], referenceDate: $referenceDate, profile: $run->profile),
+				now: $run->now
 			),
 			waiting: (($row['waitingOnApplicant'] ?? false) === true),
 			profile: $run->profile,
@@ -693,7 +688,10 @@ class WorkQueueService implements WorkQueueServiceInterface {
 				$deadline = $dueDate;
 			}
 
-			$scoring = $this->scoreItem(deadline: $deadline, priority: $priority, referenceDate: null, now: $run->now, profile: $run->profile);
+			$scoring = $this->scoreItem(
+				item: new ScorableItem(deadline: $deadline, priority: $priority, referenceDate: null, profile: $run->profile),
+				now: $run->now
+			);
 
 			$items[] = array_merge(
 				[

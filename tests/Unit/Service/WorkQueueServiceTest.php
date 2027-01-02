@@ -32,6 +32,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Lifecycle\CaseJournal;
 use OCA\Dossiq\Service\Queue\QueueCaseFacts;
 use OCA\Dossiq\Service\Queue\QueueUrgencySettings;
+use OCA\Dossiq\Service\Queue\ScorableItem;
 use OCA\Dossiq\Service\Queue\UrgencyProfile;
 use OCA\Dossiq\Service\Queue\UrgencyScorer;
 use OCA\Dossiq\Service\SettingsService;
@@ -189,7 +190,7 @@ class WorkQueueServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoDeadlineScoresNormalTierWithNullDays(): void {
-		$result = $this->service->scoreItem(null, 'normal', null, new DateTimeImmutable('2026-07-13'));
+		$result = $this->service->scoreItem(new ScorableItem(null, 'normal', null), new DateTimeImmutable('2026-07-13'));
 
 		self::assertSame('normal', $result['deadlineTier']);
 		self::assertNull($result['daysUntilDeadline']);
@@ -200,7 +201,7 @@ class WorkQueueServiceTest extends TestCase {
 	 */
 	public function testOverdueDeadlineScoresOverdueTier(): void {
 		// 2026-07-13 is a Monday; 2 business days before is 2026-07-09 (Thu).
-		$result = $this->service->scoreItem('2026-07-09', 'normal', null, new DateTimeImmutable('2026-07-13'));
+		$result = $this->service->scoreItem(new ScorableItem('2026-07-09', 'normal', null), new DateTimeImmutable('2026-07-13'));
 
 		self::assertSame('overdue', $result['deadlineTier']);
 		self::assertLessThan(0, $result['daysUntilDeadline']);
@@ -211,7 +212,7 @@ class WorkQueueServiceTest extends TestCase {
 	 */
 	public function testCriticalTierAtZeroBusinessDays(): void {
 		// Same calendar day → 0 business days.
-		$result = $this->service->scoreItem('2026-07-13', 'normal', null, new DateTimeImmutable('2026-07-13'));
+		$result = $this->service->scoreItem(new ScorableItem('2026-07-13', 'normal', null), new DateTimeImmutable('2026-07-13'));
 
 		self::assertSame(0, $result['daysUntilDeadline']);
 		self::assertSame('critical', $result['deadlineTier']);
@@ -247,7 +248,7 @@ class WorkQueueServiceTest extends TestCase {
 			caseFacts: new QueueCaseFacts(settingsService: $settings, journal: new CaseJournal(userSession: $this->createMock(IUserSession::class)), dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
 		);
 
-		$result = $service->scoreItem('2026-04-27', 'normal', null, new DateTimeImmutable('2026-04-24'));
+		$result = $service->scoreItem(new ScorableItem('2026-04-27', 'normal', null), new DateTimeImmutable('2026-04-24'));
 
 		self::assertSame(0, $result['daysUntilDeadline']);
 	}//end testTheAdministeredCalendarCountsTheBusinessDays()
@@ -257,13 +258,13 @@ class WorkQueueServiceTest extends TestCase {
 	 */
 	public function testCriticalTierAtThreeBusinessDaysBoundary(): void {
 		// 2026-07-13 (Mon) + 3 business days = 2026-07-16 (Thu).
-		$result = $this->service->scoreItem('2026-07-16', 'normal', null, new DateTimeImmutable('2026-07-13'));
+		$result = $this->service->scoreItem(new ScorableItem('2026-07-16', 'normal', null), new DateTimeImmutable('2026-07-13'));
 
 		self::assertSame(3, $result['daysUntilDeadline']);
 		self::assertSame('critical', $result['deadlineTier']);
 
 		// One working day further out is no longer critical.
-		$next = $this->service->scoreItem('2026-07-17', 'normal', null, new DateTimeImmutable('2026-07-13'));
+		$next = $this->service->scoreItem(new ScorableItem('2026-07-17', 'normal', null), new DateTimeImmutable('2026-07-13'));
 		self::assertSame('warning', $next['deadlineTier']);
 	}//end testCriticalTierAtThreeBusinessDaysBoundary()
 
@@ -272,7 +273,7 @@ class WorkQueueServiceTest extends TestCase {
 	 */
 	public function testWarningTierAtFourBusinessDaysBoundary(): void {
 		// 2026-07-13 (Mon) + 4 business days = 2026-07-17 (Fri).
-		$result = $this->service->scoreItem('2026-07-17', 'normal', null, new DateTimeImmutable('2026-07-13'));
+		$result = $this->service->scoreItem(new ScorableItem('2026-07-17', 'normal', null), new DateTimeImmutable('2026-07-13'));
 
 		self::assertSame(4, $result['daysUntilDeadline']);
 		self::assertSame('warning', $result['deadlineTier']);
@@ -283,7 +284,7 @@ class WorkQueueServiceTest extends TestCase {
 	 */
 	public function testWarningTierAtSevenBusinessDaysBoundary(): void {
 		// 2026-07-13 (Mon) + 7 business days = 2026-07-22 (Wed), skipping the weekend.
-		$result = $this->service->scoreItem('2026-07-22', 'normal', null, new DateTimeImmutable('2026-07-13'));
+		$result = $this->service->scoreItem(new ScorableItem('2026-07-22', 'normal', null), new DateTimeImmutable('2026-07-13'));
 
 		self::assertSame(7, $result['daysUntilDeadline']);
 		self::assertSame('warning', $result['deadlineTier']);
@@ -294,7 +295,7 @@ class WorkQueueServiceTest extends TestCase {
 	 */
 	public function testInSightTierAtEightBusinessDaysBoundary(): void {
 		// 2026-07-13 (Mon) + 8 business days = 2026-07-23 (Thu): past Soon, within the default 10 days in sight.
-		$result = $this->service->scoreItem('2026-07-23', 'normal', null, new DateTimeImmutable('2026-07-13'));
+		$result = $this->service->scoreItem(new ScorableItem('2026-07-23', 'normal', null), new DateTimeImmutable('2026-07-13'));
 
 		self::assertSame(8, $result['daysUntilDeadline']);
 		self::assertSame(expected: 'inSight', actual: $result['deadlineTier']);
@@ -309,7 +310,7 @@ class WorkQueueServiceTest extends TestCase {
 	 */
 	public function testNormalTierPastTheDefaultInSightWindow(): void {
 		// 2026-07-13 (Mon) + 11 business days = 2026-07-28 (Tue).
-		$result = $this->service->scoreItem('2026-07-28', 'normal', null, new DateTimeImmutable('2026-07-13'));
+		$result = $this->service->scoreItem(new ScorableItem('2026-07-28', 'normal', null), new DateTimeImmutable('2026-07-13'));
 
 		self::assertSame(11, $result['daysUntilDeadline']);
 		self::assertSame(expected: 'normal', actual: $result['deadlineTier']);
@@ -321,8 +322,8 @@ class WorkQueueServiceTest extends TestCase {
 	public function testHigherPriorityScoresHigherWithinSameTier(): void {
 		$now = new DateTimeImmutable('2026-07-13');
 
-		$urgent = $this->service->scoreItem('2026-07-22', 'urgent', null, $now);
-		$low = $this->service->scoreItem('2026-07-22', 'low', null, $now);
+		$urgent = $this->service->scoreItem(new ScorableItem('2026-07-22', 'urgent', null), $now);
+		$low = $this->service->scoreItem(new ScorableItem('2026-07-22', 'low', null), $now);
 
 		self::assertSame($urgent['deadlineTier'], $low['deadlineTier']);
 		self::assertGreaterThan($low['score'], $urgent['score']);
@@ -334,8 +335,8 @@ class WorkQueueServiceTest extends TestCase {
 	public function testUnknownPriorityFallsBackToNormalWeight(): void {
 		$now = new DateTimeImmutable('2026-07-13');
 
-		$unknown = $this->service->scoreItem(null, 'mystery', null, $now);
-		$normal = $this->service->scoreItem(null, 'normal', null, $now);
+		$unknown = $this->service->scoreItem(new ScorableItem(null, 'mystery', null), $now);
+		$normal = $this->service->scoreItem(new ScorableItem(null, 'normal', null), $now);
 
 		self::assertSame($normal['scoreBreakdown']['priority'], $unknown['scoreBreakdown']['priority']);
 	}//end testUnknownPriorityFallsBackToNormalWeight()
@@ -346,8 +347,8 @@ class WorkQueueServiceTest extends TestCase {
 	public function testOlderLastActivityIncreasesIdleComponent(): void {
 		$now = new DateTimeImmutable('2026-07-13');
 
-		$old = $this->service->scoreItem(null, 'normal', '2026-05-01', $now);
-		$fresh = $this->service->scoreItem(null, 'normal', '2026-07-12', $now);
+		$old = $this->service->scoreItem(new ScorableItem(null, 'normal', '2026-05-01'), $now);
+		$fresh = $this->service->scoreItem(new ScorableItem(null, 'normal', '2026-07-12'), $now);
 
 		self::assertGreaterThan($fresh['scoreBreakdown']['idle'], $old['scoreBreakdown']['idle']);
 		self::assertSame(1, $fresh['idleDays']);
@@ -359,7 +360,7 @@ class WorkQueueServiceTest extends TestCase {
 	public function testFutureLastActivityCountsAsToday(): void {
 		$now = new DateTimeImmutable('2026-07-13');
 
-		$result = $this->service->scoreItem(null, 'normal', '2026-12-01', $now);
+		$result = $this->service->scoreItem(new ScorableItem(null, 'normal', '2026-12-01'), $now);
 
 		self::assertSame(0.0, $result['scoreBreakdown']['idle']);
 		self::assertSame(0, $result['idleDays']);
@@ -374,7 +375,7 @@ class WorkQueueServiceTest extends TestCase {
 		$now = new DateTimeImmutable('2026-07-13');
 		$parts = [];
 		foreach (['urgent', 'high', 'normal', 'low'] as $priority) {
-			$parts[] = $this->service->scoreItem(null, $priority, null, $now)['scoreBreakdown']['priority'];
+			$parts[] = $this->service->scoreItem(new ScorableItem(null, $priority, null), $now)['scoreBreakdown']['priority'];
 		}
 
 		self::assertSame([30.0, 20.0, 10.0, 0.0], $parts);
@@ -393,7 +394,7 @@ class WorkQueueServiceTest extends TestCase {
 
 		$tiers = [];
 		foreach (['2026-07-20', '2026-07-21', '2026-07-27', '2026-07-28'] as $deadline) {
-			$tiers[] = $this->service->scoreItem($deadline, 'normal', null, $now, $profile)['deadlineTier'];
+			$tiers[] = $this->service->scoreItem(new ScorableItem($deadline, 'normal', null, $profile), $now)['deadlineTier'];
 		}
 
 		self::assertSame(['critical', 'warning', 'warning', 'normal'], $tiers);
@@ -408,8 +409,8 @@ class WorkQueueServiceTest extends TestCase {
 		$now = new DateTimeImmutable('2026-07-13');
 		$profile = $this->profile(critical: 5, warning: 2);
 
-		self::assertSame('critical', $this->service->scoreItem('2026-07-20', 'normal', null, $now, $profile)['deadlineTier']);
-		self::assertSame(expected: 'inSight', actual: $this->service->scoreItem('2026-07-21', 'normal', null, $now, $profile)['deadlineTier']);
+		self::assertSame('critical', $this->service->scoreItem(new ScorableItem('2026-07-20', 'normal', null, $profile), $now)['deadlineTier']);
+		self::assertSame(expected: 'inSight', actual: $this->service->scoreItem(new ScorableItem('2026-07-21', 'normal', null, $profile), $now)['deadlineTier']);
 	}//end testWarningBelowCriticalClosesTheSoonBand()
 
 	/**
@@ -421,8 +422,8 @@ class WorkQueueServiceTest extends TestCase {
 		$now = new DateTimeImmutable('2026-07-13');
 		$profile = $this->profile(priority: 0, idle: 0);
 
-		$urgentIdle = $this->service->scoreItem('2026-07-22', 'urgent', '2026-05-01', $now, $profile);
-		$lowFresh = $this->service->scoreItem('2026-07-22', 'low', '2026-07-13', $now, $profile);
+		$urgentIdle = $this->service->scoreItem(new ScorableItem('2026-07-22', 'urgent', '2026-05-01', $profile), $now);
+		$lowFresh = $this->service->scoreItem(new ScorableItem('2026-07-22', 'low', '2026-07-13', $profile), $now);
 
 		self::assertSame($lowFresh['score'], $urgentIdle['score']);
 	}//end testZeroWeightsSwitchTheirPartsOff()
@@ -437,9 +438,9 @@ class WorkQueueServiceTest extends TestCase {
 		$profile = $this->profile(critical: 3, warning: 7, priority: 1000, idle: 1000);
 
 		// Warning tier (4 working days), urgent, idle for 90 days.
-		$warning = $this->service->scoreItem('2026-07-17', 'urgent', '2026-04-14', $now, $profile);
+		$warning = $this->service->scoreItem(new ScorableItem('2026-07-17', 'urgent', '2026-04-14', $profile), $now);
 		// Critical tier (3 working days), low, touched today.
-		$critical = $this->service->scoreItem('2026-07-16', 'low', '2026-07-13', $now, $profile);
+		$critical = $this->service->scoreItem(new ScorableItem('2026-07-16', 'low', '2026-07-13', $profile), $now);
 
 		self::assertSame('warning', $warning['deadlineTier']);
 		self::assertSame('critical', $critical['deadlineTier']);
@@ -919,7 +920,7 @@ class WorkQueueServiceTest extends TestCase {
 	 */
 	public function testAScoreCarriesItsTierItsDaysAndItsParts(): void {
 		// Monday 2026-07-13; Friday 07-17 is 4 working days on; idle since Wednesday 07-01.
-		$result = $this->service->scoreItem(' 2026-07-17', ' HIGH ', '2026-07-01', new DateTimeImmutable('2026-07-13 15:30'));
+		$result = $this->service->scoreItem(new ScorableItem(' 2026-07-17', ' HIGH ', '2026-07-01'), new DateTimeImmutable('2026-07-13 15:30'));
 
 		self::assertSame(
 			[
@@ -942,20 +943,20 @@ class WorkQueueServiceTest extends TestCase {
 	public function testTheWalkSkipsWeekendsBothWaysAndIdleDaysAreCapped(): void {
 		$now = new DateTimeImmutable('2026-07-13');
 
-		self::assertSame(10, $this->service->scoreItem('2026-07-27', 'low', null, $now)['daysUntilDeadline']);
-		self::assertSame(1, $this->service->scoreItem('2026-07-14', 'low', null, $now)['daysUntilDeadline']);
-		self::assertSame(-1, $this->service->scoreItem('2026-07-10', 'low', null, $now)['daysUntilDeadline']);
+		self::assertSame(10, $this->service->scoreItem(new ScorableItem('2026-07-27', 'low', null), $now)['daysUntilDeadline']);
+		self::assertSame(1, $this->service->scoreItem(new ScorableItem('2026-07-14', 'low', null), $now)['daysUntilDeadline']);
+		self::assertSame(-1, $this->service->scoreItem(new ScorableItem('2026-07-10', 'low', null), $now)['daysUntilDeadline']);
 		// A deadline on the weekend just past has no working day between it and Monday: zero, not overdue.
-		self::assertSame(0, $this->service->scoreItem('2026-07-11', 'low', null, $now)['daysUntilDeadline']);
-		self::assertSame('critical', $this->service->scoreItem('2026-07-11', 'low', null, $now)['deadlineTier']);
-		self::assertSame(-6, $this->service->scoreItem('2026-07-03', 'low', null, $now)['daysUntilDeadline']);
-		self::assertSame(1006.0, $this->service->scoreItem('2026-07-03', 'low', null, $now)['score']);
+		self::assertSame(0, $this->service->scoreItem(new ScorableItem('2026-07-11', 'low', null), $now)['daysUntilDeadline']);
+		self::assertSame('critical', $this->service->scoreItem(new ScorableItem('2026-07-11', 'low', null), $now)['deadlineTier']);
+		self::assertSame(-6, $this->service->scoreItem(new ScorableItem('2026-07-03', 'low', null), $now)['daysUntilDeadline']);
+		self::assertSame(1006.0, $this->service->scoreItem(new ScorableItem('2026-07-03', 'low', null), $now)['score']);
 
-		$idle = $this->service->scoreItem(null, 'urgent', '2025-01-01', $now);
+		$idle = $this->service->scoreItem(new ScorableItem(null, 'urgent', '2025-01-01'), $now);
 		self::assertSame(558, $idle['idleDays']);
 		self::assertSame(['deadline' => 0.0, 'priority' => 30.0, 'idle' => 30.0], $idle['scoreBreakdown']);
-		self::assertNull($this->service->scoreItem('geen datum', 'low', 'ook niet', $now)['daysUntilDeadline']);
-		self::assertNull($this->service->scoreItem('geen datum', 'low', 'ook niet', $now)['idleDays']);
+		self::assertNull($this->service->scoreItem(new ScorableItem('geen datum', 'low', 'ook niet'), $now)['daysUntilDeadline']);
+		self::assertNull($this->service->scoreItem(new ScorableItem('geen datum', 'low', 'ook niet'), $now)['idleDays']);
 	}//end testTheWalkSkipsWeekendsBothWaysAndIdleDaysAreCapped()
 
 	/**
@@ -971,9 +972,9 @@ class WorkQueueServiceTest extends TestCase {
 		$service = $this->serviceOver(store: new FailingWorkQueueStore(), warnings: $warnings, calendar: $silent);
 		$now     = new DateTimeImmutable('2026-07-13');
 
-		self::assertSame(4, $service->scoreItem('2026-07-17', 'low', null, $now)['daysUntilDeadline']);
-		self::assertSame(-1, $service->scoreItem('2026-07-10', 'low', null, $now)['daysUntilDeadline']);
-		self::assertSame(0, $service->scoreItem('2026-07-13', 'low', null, $now)['daysUntilDeadline']);
+		self::assertSame(4, $service->scoreItem(new ScorableItem('2026-07-17', 'low', null), $now)['daysUntilDeadline']);
+		self::assertSame(-1, $service->scoreItem(new ScorableItem('2026-07-10', 'low', null), $now)['daysUntilDeadline']);
+		self::assertSame(0, $service->scoreItem(new ScorableItem('2026-07-13', 'low', null), $now)['daysUntilDeadline']);
 		self::assertSame(
 			[
 				'Dossiq work queue: the organisation calendar did not answer, so days until a deadline '
@@ -992,7 +993,7 @@ class WorkQueueServiceTest extends TestCase {
 			->willReturn(2);
 		$warnings = [];
 		$past     = $this->serviceOver(store: new FailingWorkQueueStore(), warnings: $warnings, calendar: $answering)
-			->scoreItem('2026-07-09', 'low', null, new DateTimeImmutable('2026-07-13 09:00'));
+			->scoreItem(new ScorableItem('2026-07-09', 'low', null), new DateTimeImmutable('2026-07-13 09:00'));
 
 		self::assertSame(-2, $past['daysUntilDeadline']);
 		self::assertSame('overdue', $past['deadlineTier']);
