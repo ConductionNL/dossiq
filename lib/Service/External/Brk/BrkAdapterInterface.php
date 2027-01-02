@@ -68,11 +68,7 @@ interface BrkAdapterInterface {
 	 * aanduiding (gemeentecode + sectie + perceelnummer, optionally an
 	 * appartementsrecht volgnummer).
 	 *
-	 * @param string $municipalityCode Kadastrale gemeentecode.
-	 * @param string $section Sectie (1-2 uppercase letters).
-	 * @param string $perceelnummer Perceelnummer (1-5 digits).
-	 * @param string|null $sequenceNumber Optional appartementsrecht
-	 *                                    volgnummer (`A` + 1-4 digits).
+	 * @param CadastralDesignation $designation The parcel's cadastral designation.
 	 * @param array<string,mixed> $context Optional context —
 	 *                                     caseId, lookupReason,
 	 *                                     correlationId.
@@ -82,13 +78,7 @@ interface BrkAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
-	public function lookupByKadastraleAanduiding(
-		string $municipalityCode,
-		string $section,
-		string $perceelnummer,
-		?string $sequenceNumber = null,
-		array $context = [],
-	): BrkLookupResult;
+	public function lookupByCadastralDesignation(CadastralDesignation $designation, array $context = []): BrkLookupResult;
 
 	/**
 	 * Look up a kadastraal onroerende zaak (parcel) by its Kadaster

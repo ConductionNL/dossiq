@@ -36,6 +36,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\SignedIn;
 use OCA\Dossiq\Service\External\Brk\BrkAdapterInterface;
 use OCA\Dossiq\Service\External\Brk\BrkLookupResult;
+use OCA\Dossiq\Service\External\Brk\CadastralDesignation;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -149,11 +150,13 @@ class BrkController extends Controller {
 	 */
 	private function lookUpParcel(array $aanduiding): JSONResponse {
 		try {
-			$result = $this->brkAdapter->lookupByKadastraleAanduiding(
-				municipalityCode: $aanduiding['municipalityCode'],
-				section: $aanduiding['section'],
-				perceelnummer: $aanduiding['perceelnummer'],
-				sequenceNumber: $aanduiding['sequenceNumber'],
+			$result = $this->brkAdapter->lookupByCadastralDesignation(
+				designation: new CadastralDesignation(
+					municipalityCode: $aanduiding['municipalityCode'],
+					section: $aanduiding['section'],
+					parcelNumber: $aanduiding['perceelnummer'],
+					sequenceNumber: $aanduiding['sequenceNumber'],
+				),
 			);
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq BRK parcel lookup failed: ' . $e->getMessage());

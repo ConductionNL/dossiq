@@ -141,7 +141,7 @@ class BrkControllerTest extends TestCase {
 			}
 		);
 
-		$this->brkAdapter->method('lookupByKadastraleAanduiding')->willReturn(
+		$this->brkAdapter->method('lookupByCadastralDesignation')->willReturn(
 			new BrkLookupResult(
 				lookupStatus: 'LOOKUP_DEFERRED',
 				parcel: [],
@@ -175,7 +175,7 @@ class BrkControllerTest extends TestCase {
 			}
 		);
 
-		$this->brkAdapter->method('lookupByKadastraleAanduiding')->willReturn(
+		$this->brkAdapter->method('lookupByCadastralDesignation')->willReturn(
 			new BrkLookupResult(
 				lookupStatus: 'FOUND',
 				parcel: ['sectie' => 'A', 'perceelnummer' => 1234],
@@ -209,7 +209,7 @@ class BrkControllerTest extends TestCase {
 			}
 		);
 
-		$this->brkAdapter->method('lookupByKadastraleAanduiding')->willThrowException(new \RuntimeException('boom'));
+		$this->brkAdapter->method('lookupByCadastralDesignation')->willThrowException(new \RuntimeException('boom'));
 
 		$response = $this->controller->parcel();
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());

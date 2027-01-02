@@ -56,11 +56,7 @@ class LogBrkAdapter implements BrkAdapterInterface {
 	 * not a person), so it is logged as-is, matching the
 	 * `LogBagAdapter` precedent (postcode/huisnummer logged verbatim).
 	 *
-	 * @param string $municipalityCode Kadastrale gemeentecode.
-	 * @param string $section Sectie.
-	 * @param string $perceelnummer Perceelnummer.
-	 * @param string|null $sequenceNumber Optional appartementsrecht
-	 *                                    volgnummer.
+	 * @param CadastralDesignation $designation The parcel's cadastral designation.
 	 * @param array<string,mixed> $context Lookup context.
 	 *
 	 * @return BrkLookupResult The dispatch outcome.
@@ -68,26 +64,20 @@ class LogBrkAdapter implements BrkAdapterInterface {
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
 	#[Override]
-	public function lookupByKadastraleAanduiding(
-		string $municipalityCode,
-		string $section,
-		string $perceelnummer,
-		?string $sequenceNumber = null,
-		array $context = [],
-	): BrkLookupResult {
+	public function lookupByCadastralDesignation(CadastralDesignation $designation, array $context = []): BrkLookupResult {
 		$this->logger->info(
 			'Dossiq BRK lookup deferred (no outbound connector bound)',
 			[
-				'kadastraleGemeenteCode' => $municipalityCode,
-				'sectie' => $section,
-				'perceelnummer' => $perceelnummer,
-				'appartementsrechtVolgnummer' => $sequenceNumber,
+				'kadastraleGemeenteCode' => $designation->municipalityCode,
+				'sectie' => $designation->section,
+				'perceelnummer' => $designation->parcelNumber,
+				'appartementsrechtVolgnummer' => $designation->sequenceNumber,
 				'context' => $context,
 			]
 		);
 
 		return $this->deferred();
-	}//end lookupByKadastraleAanduiding()
+	}//end lookupByCadastralDesignation()
 
 	/**
 	 * Log the intent + synthesise a LOOKUP_DEFERRED result.
