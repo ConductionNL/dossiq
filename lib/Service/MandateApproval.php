@@ -57,6 +57,13 @@ final class MandateApproval {
 	public string $now = '';
 
 	/**
+	 * The day the decision names as its own in-force date (Y-m-d), empty when it names none.
+	 *
+	 * @var string
+	 */
+	public string $namedEffectiveFrom = '';
+
+	/**
 	 * The decision as it now stands.
 	 *
 	 * @var array<string, mixed>
