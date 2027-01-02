@@ -34,6 +34,7 @@ use DateInterval;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\TussenrapportageServiceInterface;
 use OCA\Dossiq\Service\ConfiguredSchemaLookup;
+use OCA\Dossiq\Service\Obligations\CadencePeriods;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -75,6 +76,20 @@ class TussenrapportageService implements TussenrapportageServiceInterface {
 	public const DEFAULT_TERMIJN_WEKEN = 22;
 
 	/**
+	 * The package whose case type declares the interim-report cadences.
+	 *
+	 * @var string
+	 */
+	private const PACKAGE_ID = 'subsidie';
+
+	/**
+	 * The obligation kind an interim report is declared as.
+	 *
+	 * @var string
+	 */
+	private const REPORT_KIND = 'interim-report';
+
+	/**
 	 * Per assessment status, the operation a failed write is logged under and the sentence it refuses with.
 	 *
 	 * @var array<string, array{0: string, 1: string}>
@@ -92,12 +107,15 @@ class TussenrapportageService implements TussenrapportageServiceInterface {
 	 * @param LoggerInterface $logger Logger.
 	 * @param TermTimerService|null $timerService The engine calendar bridge; a
 	 *        statutory term end lands on a day the administered calendar works.
+	 * @param CadencePeriods|null $cadences The reporting cadences the subsidie
+	 *        package declares; read from the shipped package when not given.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 		private readonly ?TermTimerService $timerService = null,
+		private readonly ?CadencePeriods $cadences = null,
 	) {
 	}//end __construct()
 
@@ -121,29 +139,30 @@ class TussenrapportageService implements TussenrapportageServiceInterface {
 
 	/**
 	 * Compute the reporting-period boundaries for a frequentie within a year
-	 * (REQ-SUB-004). Returns one period per cadence step; "on_milestone" and
-	 * "none" yield no automatic periods.
+	 * (REQ-SUB-004). The periods are the cadence the `subsidie` package
+	 * declares on its `interim-report` obligation kind; a cadence it does not
+	 * declare ("on_milestone", "none") yields no automatic periods.
 	 *
-	 * @param string $frequency The cadence (jaarlijks/halfjaarlijks/...).
+	 * @param string $frequency The cadence name, as the package declares it.
 	 * @param int $year The calendar year.
 	 *
 	 * @return array<int, array{start: string, eind: string}> The reporting periods.
 	 *
-	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/specs.md
+	 * @spec openspec/changes/subsidie-onto-configuration/design.md
 	 */
 	public function periodsForFrequentie(string $frequency, int $year): array {
-		if ($frequency === 'annually') {
-			return [['start' => sprintf('%d-01-01', $year), 'eind' => sprintf('%d-12-31', $year)]];
-		}
+		$cadences = ($this->cadences ?? new CadencePeriods());
+		$periods  = $cadences->forPackageKind(
+			packageId: self::PACKAGE_ID,
+			kind: self::REPORT_KIND,
+			cadence: $frequency,
+			year: $year
+		);
 
-		if ($frequency === 'halfjaarlijks') {
-			return [
-				['start' => sprintf('%d-01-01', $year), 'eind' => sprintf('%d-06-30', $year)],
-				['start' => sprintf('%d-07-01', $year), 'eind' => sprintf('%d-12-31', $year)],
-			];
-		}
-
-		return [];
+		return array_map(
+			static fn (array $period): array => ['start' => $period['start'], 'eind' => $period['end']],
+			$periods
+		);
 	}//end periodsForFrequentie()
 
 	/**

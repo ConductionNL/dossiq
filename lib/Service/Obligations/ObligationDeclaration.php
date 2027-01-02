@@ -103,6 +103,13 @@ class ObligationDeclaration {
 	public const WHEN_UNMET_WITHDRAW = 'withdraw';
 
 	/**
+	 * A month and day within a year, as a cadence period declares it.
+	 *
+	 * @var string
+	 */
+	private const MONTH_DAY = '/^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/';
+
+	/**
 	 * The obligation kinds this case type declares, keyed by kind.
 	 *
 	 * @param array<string, mixed> $caseType The effective case type row.
@@ -136,6 +143,7 @@ class ObligationDeclaration {
 				'blocks' => $this->blocksOf(row: $row),
 				'term' => $this->termOf(row: $row),
 				'whenUnmet' => $this->whenUnmetOf(row: $row),
+				'cadences' => self::cadencesOf(row: $row),
 			];
 		}
 
@@ -168,6 +176,65 @@ class ObligationDeclaration {
 
 		return $list;
 	}//end blocksOf()
+
+	/**
+	 * The reporting cadences one declared kind carries, keyed by cadence name.
+	 *
+	 * A cadence is a list of periods within a year, each `{from, to}` as
+	 * `MM-DD`. A kind that recurs (an interim report, a yearly inspection)
+	 * declares when it falls due here, so the calendar is configuration. An
+	 * entry that is not a valid `MM-DD` pair is left out.
+	 *
+	 * @param array<string, mixed> $row The declaration row.
+	 *
+	 * @return array<string, list<array{from: string, to: string}>> The cadences.
+	 *
+	 * @spec openspec/changes/subsidie-onto-configuration/design.md
+	 */
+	private static function cadencesOf(array $row): array {
+		$declared = ($row['cadences'] ?? null);
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		$cadences = [];
+		foreach ($declared as $name => $periods) {
+			$name = trim((string)$name);
+			if ($name === '' || is_array($periods) === false) {
+				continue;
+			}
+
+			$cadences[$name] = self::periodsOf(periods: $periods);
+		}
+
+		return $cadences;
+	}//end cadencesOf()
+
+	/**
+	 * The well-formed `{from, to}` periods of one cadence, in order.
+	 *
+	 * @param array<mixed> $periods The declared periods.
+	 *
+	 * @return list<array{from: string, to: string}> The periods.
+	 */
+	private static function periodsOf(array $periods): array {
+		$list = [];
+		foreach ($periods as $period) {
+			if (is_array($period) === false) {
+				continue;
+			}
+
+			$from = trim((string)($period['from'] ?? ''));
+			$to   = trim((string)($period['to'] ?? ''));
+			if (preg_match(self::MONTH_DAY, $from) !== 1 || preg_match(self::MONTH_DAY, $to) !== 1) {
+				continue;
+			}
+
+			$list[] = ['from' => $from, 'to' => $to];
+		}
+
+		return $list;
+	}//end periodsOf()
 
 	/**
 	 * The trimmed, non-blank entries of a list, in order.

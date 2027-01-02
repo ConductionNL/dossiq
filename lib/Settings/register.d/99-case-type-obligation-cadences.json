@@ -1,0 +1,48 @@
+{
+  "_note": "subsidie-onto-configuration, step 2 (dossiq#11270): a recurring obligation kind declares when it falls due. `obligationKinds[].cadences` lists, per cadence name, the periods of a year as `{from, to}` month-day pairs; the subsidie package declares the interim-report cadences there instead of TussenrapportageService carrying them as code. Declared here because OpenRegister stores only declared keys. caseType moves to 1.77.0 so an existing instance re-imports the schema.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2027 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "caseType": {
+        "version": "1.77.0",
+        "properties": {
+          "obligationKinds": {
+            "items": {
+              "properties": {
+                "cadences": {
+                  "type": "object",
+                  "title": "Cadences",
+                  "description": "When a recurring obligation of this kind falls due, per cadence name: each cadence lists the periods of a calendar year as `{from, to}` in MM-DD form. A case picks a cadence by name; a cadence the kind does not declare has nothing that falls due.",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["from", "to"],
+                      "properties": {
+                        "from": {
+                          "type": "string",
+                          "pattern": "^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+                          "title": "From",
+                          "description": "The first day of the period, as MM-DD."
+                        },
+                        "to": {
+                          "type": "string",
+                          "pattern": "^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+                          "title": "To",
+                          "description": "The last day of the period, as MM-DD. A day past the end of its month counts as the month's last day."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
