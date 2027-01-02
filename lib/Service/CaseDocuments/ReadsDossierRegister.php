@@ -4,7 +4,7 @@
  * Dossiq ReadsDossierRegister trait.
  *
  * The register and schema lookups the zaakdossier document stores share. The
- * using class provides a `$dossierRegister` ({@see \OCA\Dossiq\Service\Custody\DossierRegister})
+ * using class provides a `$dossierRegister` ({@see \OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface})
  * and a `$settingsService`.
  *
  * @category Service
@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseDocuments;
 
+use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
 use RuntimeException;
 
 /**

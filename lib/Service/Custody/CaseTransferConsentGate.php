@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Custody;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
@@ -598,9 +599,9 @@ class CaseTransferConsentGate {
 	/**
 	 * The dossier register and its configured schemas.
 	 *
-	 * @return DossierRegister The register reader.
+	 * @return DossierRegisterInterface The register reader.
 	 */
-	private function dossierRegister(): DossierRegister {
-		return new DossierRegister(settingsService: $this->settingsService);
+	private function dossierRegister(): DossierRegisterInterface {
+		return DossierRegisters::over(settingsService: $this->settingsService);
 	}//end dossierRegister()
 }//end class

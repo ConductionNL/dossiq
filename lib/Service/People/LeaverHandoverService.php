@@ -58,18 +58,19 @@ namespace OCA\Dossiq\Service\People;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
 use OCA\Dossiq\Kernel\Contracts\LeaverHandoverServiceInterface;
 use OCA\Dossiq\Service\CaseReassignmentService;
-use OCA\Dossiq\Service\Custody\DossierRegister;
+use OCA\Dossiq\Service\Custody\DossierRegisters;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\DelegatesToDossierRegister;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use Override;
 
 /**
  * Previews and performs the handover of everything a leaver holds.
@@ -91,9 +92,9 @@ class LeaverHandoverService implements LeaverHandoverServiceInterface {
 	/**
 	 * The register and the configured schemas, read and refused the one shared way.
 	 *
-	 * @var DossierRegister
+	 * @var DossierRegisterInterface
 	 */
-	private readonly DossierRegister $dossierRegister;
+	private readonly DossierRegisterInterface $dossierRegister;
 
 	/**
 	 * Constructor.
@@ -113,7 +114,7 @@ class LeaverHandoverService implements LeaverHandoverServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly TranslatedText $text = new TranslatedText(),
 	) {
-		$this->dossierRegister = new DossierRegister(settingsService: $settings);
+		$this->dossierRegister = DossierRegisters::over(settingsService: $settings);
 	}//end __construct()
 
 	/**

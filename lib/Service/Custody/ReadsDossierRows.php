@@ -5,7 +5,7 @@
  *
  * The row uuid and the register lookups the case custody stores answer the
  * services that use them. The using class provides a `$dossierRegister`
- * ({@see DossierRegister}).
+ * ({@see DossierRegisterInterface}).
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Custody
@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Custody;
 
+use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
 use RuntimeException;
 
 /**

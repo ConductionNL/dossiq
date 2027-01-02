@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Custody;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -41,7 +42,7 @@ use Throwable;
  *
  * @spec openspec/specs/case-management/spec.md
  */
-final class DossierRegister {
+final class DossierRegister implements DossierRegisterInterface {
 	use SearchesObjects;
 
 	/**
