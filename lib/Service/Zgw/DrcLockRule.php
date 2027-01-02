@@ -30,6 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwRuleResultsInterface;
+
 /**
  * Drc-006: the refusal of a change to a locked document without its own lock id.
  *
@@ -41,12 +43,12 @@ final class DrcLockRule {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwRuleResults $results Builds the answers of a rule.
+	 * @param ZgwRuleResultsInterface $results Builds the answers of a rule.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ZgwRuleResults $results,
+		private readonly ZgwRuleResultsInterface $results,
 	) {
 	}//end __construct()
 

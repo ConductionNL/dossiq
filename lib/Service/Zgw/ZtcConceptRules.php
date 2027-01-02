@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwRuleResultsInterface;
+
 /**
  * Concept defaults and the protection of published types.
  *
@@ -38,10 +40,10 @@ class ZtcConceptRules {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwRuleResults $results Builds the answers of a rule.
+	 * @param ZgwRuleResultsInterface $results Builds the answers of a rule.
 	 */
 	public function __construct(
-		private readonly ZgwRuleResults $results,
+		private readonly ZgwRuleResultsInterface $results,
 	) {
 	}//end __construct()
 

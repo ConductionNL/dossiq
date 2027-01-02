@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwRuleResultsInterface;
 use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
 
@@ -84,14 +85,14 @@ class DrcObjectLinkRules {
 	 * Constructor.
 	 *
 	 * @param ZgwRuleLookups $lookups Store lookups in the request context.
-	 * @param ZgwRuleResults $results Builds the answers of a rule.
+	 * @param ZgwRuleResultsInterface $results Builds the answers of a rule.
 	 * @param SettingsService $settingsService The settings service.
 	 * @param FieldValidator $fieldValidator The field validator.
 	 * @param DrcDocumentRelations $relations The stored relations of a document.
 	 */
 	public function __construct(
 		private readonly ZgwRuleLookups $lookups,
-		private readonly ZgwRuleResults $results,
+		private readonly ZgwRuleResultsInterface $results,
 		private readonly SettingsService $settingsService,
 		private readonly FieldValidator $fieldValidator,
 		private readonly DrcDocumentRelations $relations,

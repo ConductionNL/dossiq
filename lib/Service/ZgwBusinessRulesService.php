@@ -34,7 +34,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Service\Zgw\LookupNotCompleted;
 use OCA\Dossiq\Service\Zgw\ZgwRuleCall;
-use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
+use OCA\Dossiq\Kernel\Contracts\ZgwRuleResultsInterface;
 use OCA\Dossiq\Service\Zgw\ZgwRulesDispatcher;
 use Override;
 
@@ -73,7 +73,7 @@ class ZgwBusinessRulesService implements ZgwBusinessRulesServiceInterface {
 	 * @var array<string, int>
 	 */
 	private const DESTROY_REFUSAL_STATUS = [
-		'destroy_check_not_completed' => ZgwRuleResults::NOT_VERIFIED_STATUS,
+		'destroy_check_not_completed' => ZgwRuleResultsInterface::NOT_VERIFIED_STATUS,
 		'destroy_blocked_active_cases' => 409,
 		'destroy_requires_confirmation' => 409,
 	];
@@ -83,14 +83,14 @@ class ZgwBusinessRulesService implements ZgwBusinessRulesServiceInterface {
 	 *
 	 * @param ZgwZtcRulesService $ztcRules ZTC (Catalogi) rules, used by the concept/publish/destroy guards
 	 * @param ZgwRulesDispatcher $dispatcher Routes a validated request to the rules service that owns it
-	 * @param ZgwRuleResults $results Builds the refusal when a rule's read could not run
+	 * @param ZgwRuleResultsInterface $results Builds the refusal when a rule's read could not run
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ZgwZtcRulesService $ztcRules,
 		private readonly ZgwRulesDispatcher $dispatcher,
-		private readonly ZgwRuleResults $results,
+		private readonly ZgwRuleResultsInterface $results,
 	) {
 	}//end __construct()
 

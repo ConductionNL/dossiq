@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwRuleResultsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -134,7 +135,7 @@ class StoreFailureAnswer {
 				'code' => self::NOT_COMPLETED_CODE,
 				'detail' => 'De registratie kon de opdracht niet voltooien. Probeer het later opnieuw.',
 			],
-			statusCode: ZgwRuleResults::NOT_VERIFIED_STATUS
+			statusCode: ZgwRuleResultsInterface::NOT_VERIFIED_STATUS
 		);
 	}//end notCompleted()
 

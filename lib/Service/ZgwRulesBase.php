@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Zgw\CaseConfidentiality;
 use OCA\Dossiq\Service\Zgw\ZgwReferenceResolver;
 use OCA\Dossiq\Service\Zgw\ZgwRuleLookups;
+use OCA\Dossiq\Kernel\Contracts\ZgwRuleResultsInterface;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use Psr\Log\LoggerInterface;
 
@@ -78,9 +79,9 @@ abstract class ZgwRulesBase {
 	/**
 	 * Builds the answers of a rule: valid, refused, and the field a refusal names.
 	 *
-	 * @var ZgwRuleResults
+	 * @var ZgwRuleResultsInterface
 	 */
-	protected readonly ZgwRuleResults $results;
+	protected readonly ZgwRuleResultsInterface $results;
 
 	/**
 	 * Reads the store for the rules, in the request's context.
