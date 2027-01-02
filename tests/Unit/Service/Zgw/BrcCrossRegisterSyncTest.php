@@ -41,7 +41,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
 #[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
-#[UsesClass(\OCA\Dossiq\Service\Zgw\ZaakBesluitWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\CaseDecisionWrite::class)]
 final class BrcCrossRegisterSyncTest extends TestCase {
 
 	use StubsObjectStoreBridge;

@@ -77,7 +77,7 @@ class OneDateWritePathTest extends TestCase {
 		'Service/ProcessMiningService.php' => 'parseDate',
 		'Service/ProcessMining/DwellTimeAnalyzer.php' => 'parseDate',
 		'Service/ProcessMining/ThroughputTrendCalculator.php' => 'parseDate',
-		'Service/BesluitMigrationService.php' => 'asDateTime',
+		'Service/DecisionMigrationService.php' => 'asDateTime',
 	];
 
 	/**

@@ -52,7 +52,7 @@ class ActionHandlerRegistry {
 	 *
 	 * @param CreateTaskHandler $createTask Built-in task handler
 	 * @param CreateSubCaseHandler $createSubCase Built-in sub-case handler
-	 * @param BesluitvormingPublishHandler $decisionPublish DROP/LVBB publication handler
+	 * @param DecisionMakingPublishHandler $decisionPublish DROP/LVBB publication handler
 	 * @param ResumeTermHandler $resumeTerm Lifts a paused term, as a task effect
 	 * @param RaiseDecisionHandler $raiseDecision Hands the case to the decision app as a decision of a configured type
 	 * @param WriteObjectHandler|null $writeObject Writes an object in a register from the case (needs OpenRegister);
@@ -63,7 +63,7 @@ class ActionHandlerRegistry {
 	public function __construct(
 		CreateTaskHandler $createTask,
 		CreateSubCaseHandler $createSubCase,
-		BesluitvormingPublishHandler $decisionPublish,
+		DecisionMakingPublishHandler $decisionPublish,
 		ResumeTermHandler $resumeTerm,
 		RaiseDecisionHandler $raiseDecision,
 		?WriteObjectHandler $writeObject=null,
