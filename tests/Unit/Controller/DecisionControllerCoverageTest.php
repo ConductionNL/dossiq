@@ -1,11 +1,11 @@
 <?php
 
 /**
- * BeschikkingController coverage tests.
+ * DecisionController coverage tests.
  *
  * Covers the branches the lifecycle tests leave out: the 401 guard of every
  * endpoint, the compose field mapping, the generic-500 catch-alls, and the
- * refusal and runtime mappings of akkoord, onderteken and verzend.
+ * refusal and runtime mappings of approve, sign and send.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Controller
@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Tests\Unit\Support\RequestWithBody;
-use OCA\Dossiq\Controller\BeschikkingController;
+use OCA\Dossiq\Controller\DecisionController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\DecisionLifecycleServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
@@ -45,14 +45,14 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Coverage tests for BeschikkingController.
+ * Coverage tests for DecisionController.
  */
-#[CoversClass(\OCA\Dossiq\Controller\BeschikkingController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DecisionController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ComposeRequestBody::class)]
 #[UsesTrait(\OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals::class)]
-class BeschikkingControllerCoverageTest extends TestCase {
+class DecisionControllerCoverageTest extends TestCase {
 	/**
 	 * The beschikking service double.
 	 *
@@ -84,9 +84,9 @@ class BeschikkingControllerCoverageTest extends TestCase {
 	/**
 	 * The controller under test.
 	 *
-	 * @var BeschikkingController
+	 * @var DecisionController
 	 */
-	private BeschikkingController $controller;
+	private DecisionController $controller;
 
 	/**
 	 * Set up fixtures.
@@ -100,7 +100,7 @@ class BeschikkingControllerCoverageTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->controller = new BeschikkingController(
+		$this->controller = new DecisionController(
 			appName: 'dossiq',
 			request: $this->request,
 			decisionService: $this->service,
@@ -151,9 +151,9 @@ class BeschikkingControllerCoverageTest extends TestCase {
 		$responses = [
 			$this->controller->create(),
 			$this->controller->update('besch-1'),
-			$this->controller->akkoord('besch-1'),
-			$this->controller->onderteken('besch-1'),
-			$this->controller->verzend('besch-1'),
+			$this->controller->approve('besch-1'),
+			$this->controller->sign('besch-1'),
+			$this->controller->send('besch-1'),
 		];
 
 		foreach ($responses as $response) {
@@ -201,7 +201,7 @@ class BeschikkingControllerCoverageTest extends TestCase {
 		$this->request->method('getContent')->willReturn('{"caseId":"zaak-1"}');
 		$this->service->method('compose')->willThrowException(new \LogicException('secret detail'));
 		$this->logger->expects($this->once())->method('error')
-			->with('BeschikkingController: compose failed', ['exception' => 'secret detail']);
+			->with('DecisionController: compose failed', ['exception' => 'secret detail']);
 
 		$this->assertGeneric500(response: $this->controller->create());
 	}//end testCreateFailureIsAGeneric500()
@@ -215,7 +215,7 @@ class BeschikkingControllerCoverageTest extends TestCase {
 		$this->authenticate();
 		$this->service->method('find')->willThrowException(new \Error('boom'));
 		$this->logger->expects($this->once())->method('error')
-			->with('BeschikkingController: show failed', ['exception' => 'boom']);
+			->with('DecisionController: show failed', ['exception' => 'boom']);
 
 		$this->assertGeneric500(response: $this->controller->show('besch-1'));
 	}//end testShowFailureIsAGeneric500()
@@ -243,7 +243,7 @@ class BeschikkingControllerCoverageTest extends TestCase {
 		$this->request->method('getContent')->willReturn('{"caseId":""}');
 		$this->service->method('updateFields')->willThrowException(new RuntimeException('zaakId_required'));
 		$this->logger->expects($this->once())->method('info')
-			->with('BeschikkingController: update rejected', ['code' => 'zaakId_required']);
+			->with('DecisionController: update rejected', ['code' => 'zaakId_required']);
 
 		$response = $this->controller->update('besch-1');
 
@@ -262,14 +262,14 @@ class BeschikkingControllerCoverageTest extends TestCase {
 			->with('besch-1', 'mandaathouder')
 			->willReturn(['id' => 'besch-1', 'currentStatus' => 'akkoord']);
 
-		$response = $this->controller->akkoord('besch-1');
+		$response = $this->controller->approve('besch-1');
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(expected: 'akkoord', actual: $response->getData()['currentStatus']);
 	}//end testAkkoordApprovesAsTheSignedInUser()
 
 	/**
-	 * A refused akkoord answers the refusal's own status and rule.
+	 * A refused approve answers the refusal's own status and rule.
 	 *
 	 * @return void
 	 */
@@ -279,14 +279,14 @@ class BeschikkingControllerCoverageTest extends TestCase {
 			new RefusedException(rule: 'four-eyes', sentence: '', status: RefusedException::STATUS_FORBIDDEN)
 		);
 
-		$response = $this->controller->akkoord('besch-1');
+		$response = $this->controller->approve('besch-1');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 		$this->assertSame(expected: ['message' => '', 'error' => 'four-eyes', 'code' => 'four_eyes'], actual: $response->getData());
 	}//end testAkkoordRefusalCarriesItsStatus()
 
 	/**
-	 * A non-runtime akkoord failure is a generic 500.
+	 * A non-runtime approve failure is a generic 500.
 	 *
 	 * @return void
 	 */
@@ -294,11 +294,11 @@ class BeschikkingControllerCoverageTest extends TestCase {
 		$this->authenticate();
 		$this->service->method('akkoord')->willThrowException(new \Error('x'));
 
-		$this->assertGeneric500(response: $this->controller->akkoord('besch-1'));
+		$this->assertGeneric500(response: $this->controller->approve('besch-1'));
 	}//end testAkkoordFailureIsAGeneric500()
 
 	/**
-	 * A refused onderteken answers the refusal's own status, not the runtime 500.
+	 * A refused sign answers the refusal's own status, not the runtime 500.
 	 *
 	 * @return void
 	 */
@@ -309,14 +309,14 @@ class BeschikkingControllerCoverageTest extends TestCase {
 			->with('besch-1', 'tsp-a', 'signer')
 			->willThrowException(new RefusedException(rule: 'coordinator-seat', sentence: '', status: RefusedException::STATUS_FORBIDDEN));
 
-		$response = $this->controller->onderteken('besch-1');
+		$response = $this->controller->sign('besch-1');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 		$this->assertSame(expected: 'coordinator-seat', actual: $response->getData()['error']);
 	}//end testOndertekenRefusalIsNotMappedAsRuntime()
 
 	/**
-	 * A non-runtime onderteken failure is a generic 500.
+	 * A non-runtime sign failure is a generic 500.
 	 *
 	 * @return void
 	 */
@@ -325,7 +325,7 @@ class BeschikkingControllerCoverageTest extends TestCase {
 		$this->request->method('getContent')->willReturn('{"tspProvider":"tsp-a"}');
 		$this->service->method('onderteken')->willThrowException(new \Error('x'));
 
-		$this->assertGeneric500(response: $this->controller->onderteken('besch-1'));
+		$this->assertGeneric500(response: $this->controller->sign('besch-1'));
 	}//end testOndertekenFailureIsAGeneric500()
 
 	/**
@@ -339,14 +339,14 @@ class BeschikkingControllerCoverageTest extends TestCase {
 			->with('besch-1', 'sender')
 			->willReturn(['id' => 'besch-1', 'currentStatus' => 'verzonden']);
 
-		$response = $this->controller->verzend('besch-1');
+		$response = $this->controller->send('besch-1');
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(expected: 'verzonden', actual: $response->getData()['currentStatus']);
 	}//end testVerzendSendsAsTheSignedInUser()
 
 	/**
-	 * An unknown runtime code from verzend falls to the generic 500 message.
+	 * An unknown runtime code from send falls to the generic 500 message.
 	 *
 	 * @return void
 	 */
@@ -354,11 +354,11 @@ class BeschikkingControllerCoverageTest extends TestCase {
 		$this->authenticate();
 		$this->service->method('verzend')->willThrowException(new RuntimeException('something_else'));
 
-		$this->assertGeneric500(response: $this->controller->verzend('besch-1'));
+		$this->assertGeneric500(response: $this->controller->send('besch-1'));
 	}//end testVerzendUnknownRuntimeCodeIsA500()
 
 	/**
-	 * A non-runtime verzend failure is a generic 500, logged as a failure.
+	 * A non-runtime send failure is a generic 500, logged as a failure.
 	 *
 	 * @return void
 	 */
@@ -366,8 +366,8 @@ class BeschikkingControllerCoverageTest extends TestCase {
 		$this->authenticate();
 		$this->service->method('verzend')->willThrowException(new \Error('kaput'));
 		$this->logger->expects($this->once())->method('error')
-			->with('BeschikkingController: verzend failed', ['exception' => 'kaput']);
+			->with('DecisionController: send failed', ['exception' => 'kaput']);
 
-		$this->assertGeneric500(response: $this->controller->verzend('besch-1'));
+		$this->assertGeneric500(response: $this->controller->send('besch-1'));
 	}//end testVerzendFailureIsAGeneric500()
 }//end class

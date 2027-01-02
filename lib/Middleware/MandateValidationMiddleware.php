@@ -30,6 +30,7 @@ use OCA\Dossiq\Kernel\Contracts\TenantAuditLogServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantAuthenticationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantContextInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantServiceInterface;
+use OCA\Dossiq\Service\Tenant\MandateAsk;
 use OCA\Dossiq\Service\Tenant\TenantMandateGate;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Middleware;
@@ -65,7 +66,6 @@ class MandateValidationMiddleware extends Middleware {
 	 * @param TenantAuthenticationServiceInterface $authService Auth service.
 	 * @param TenantServiceInterface $tenantService Platform admin check.
 	 * @param TenantAuditLogServiceInterface $auditTrail Writes each decision to the tenant's audit trail.
-	 * @param TenantMandateGate|null $gate The decision, built from the services above when not given.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -74,24 +74,14 @@ class MandateValidationMiddleware extends Middleware {
 		private readonly TenantAuthenticationServiceInterface $authService,
 		private readonly TenantServiceInterface $tenantService,
 		private readonly TenantAuditLogServiceInterface $auditTrail,
-		?TenantMandateGate $gate = null,
 	) {
-		$this->gate = ($gate ?? $this->defaultGate());
-	}//end __construct()
-
-	/**
-	 * The mandate gate over this middleware's own tenant services, used when none is injected.
-	 *
-	 * @return TenantMandateGate The gate.
-	 */
-	private function defaultGate(): TenantMandateGate {
-		return new TenantMandateGate(
-			context: $this->context,
-			authService: $this->authService,
-			tenantService: $this->tenantService,
-			auditTrail: $this->auditTrail
+		$this->gate = new TenantMandateGate(
+			context: $context,
+			authService: $authService,
+			tenantService: $tenantService,
+			auditTrail: $auditTrail
 		);
-	}//end defaultGate()
+	}//end __construct()
 
 	/**
 	 * Enforce the mandate matrix for the bound tenant before the controller runs.
@@ -114,10 +104,12 @@ class MandateValidationMiddleware extends Middleware {
 		}
 
 		$this->gate->enforce(
-			userId: $user->getUID(),
-			verb: $this->request->getMethod(),
-			path: $this->request->getRequestUri(),
-			controllerClass: get_class($controller)
+			ask: new MandateAsk(
+				userId: $user->getUID(),
+				verb: $this->request->getMethod(),
+				path: $this->request->getRequestUri(),
+				controllerClass: get_class($controller)
+			)
 		);
 	}//end beforeController()
 

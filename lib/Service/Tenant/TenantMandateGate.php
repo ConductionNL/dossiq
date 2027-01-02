@@ -99,10 +99,7 @@ class TenantMandateGate {
 	 * Nothing is checked when no organisation is bound. A path that maps to no
 	 * action (a read) is not gated by the matrix.
 	 *
-	 * @param string      $userId          The signed-in uid.
-	 * @param string      $verb            HTTP verb.
-	 * @param string      $path            Request URI.
-	 * @param string|null $controllerClass The dispatched controller, or null for an entry of a batch.
+	 * @param MandateAsk $ask The user, verb, path and controller asked about.
 	 *
 	 * @return void
 	 *
@@ -110,27 +107,43 @@ class TenantMandateGate {
 	 *
 	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
 	 */
-	public function enforce(string $userId, string $verb, string $path, ?string $controllerClass=null): void {
+	public function enforce(MandateAsk $ask): void {
 		if ($this->context->isBound() === false) {
 			return;
 		}
 
-		$this->refuseAnOrganisationThatIsNotActive(controllerClass: $controllerClass, userId: $userId, path: $path);
+		$this->refuseAnOrganisationThatIsNotActive(ask: $ask);
 
-		$action = $this->resolveAction(verb: strtoupper($verb), path: $path);
+		$action = $this->resolveAction(verb: strtoupper($ask->verb), path: $ask->path);
 		if ($action === null) {
 			return;
 		}
 
-		$asked    = ['tenantId' => $this->context->getTenantId(), 'userId' => $userId, 'action' => $action];
+		$this->decide(ask: $ask, action: $action);
+	}//end enforce()
+
+	/**
+	 * Ask the mandate matrix about one action, audit-log the answer and refuse a denial.
+	 *
+	 * @param MandateAsk $ask    The user and path asked about.
+	 * @param string     $action The matrix action key.
+	 *
+	 * @return void
+	 *
+	 * @throws MandateDeniedException When the matrix denies the action.
+	 *
+	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
+	 */
+	private function decide(MandateAsk $ask, string $action): void {
+		$asked    = ['tenantId' => $this->context->getTenantId(), 'userId' => $ask->userId, 'action' => $action];
 		$decision = $this->authService->validateMandateMatrix(...$asked);
 
-		$this->logDecision(asked: $asked, decision: $decision, path: $path);
+		$this->logDecision(asked: $asked + ['path' => $ask->path], decision: $decision);
 
 		if ($decision['allowed'] === false) {
 			throw new MandateDeniedException(message: (string)$decision['reason'], code: 403);
 		}
-	}//end enforce()
+	}//end decide()
 
 	/**
 	 * Resolve the matrix action key for a verb and path.
@@ -160,20 +173,18 @@ class TenantMandateGate {
 	 * `active`, as OpenRegister's own serialisation reads it and as
 	 * `TenantMiddleware` read it.
 	 *
-	 * @param string|null $controllerClass The dispatched controller, or null.
-	 * @param string      $userId          The signed-in uid.
-	 * @param string      $path            Request URI.
+	 * @param MandateAsk $ask The user, path and dispatched controller (null for an entry of a batch).
 	 *
 	 * @return void
 	 *
 	 * @throws MandateDeniedException When the organisation is not active.
 	 */
-	private function refuseAnOrganisationThatIsNotActive(?string $controllerClass, string $userId, string $path): void {
-		if ($controllerClass !== null && in_array($controllerClass, self::LIFECYCLE_EXEMPT_CONTROLLERS, true) === true) {
+	private function refuseAnOrganisationThatIsNotActive(MandateAsk $ask): void {
+		if (in_array($ask->controllerClass, self::LIFECYCLE_EXEMPT_CONTROLLERS, true) === true) {
 			return;
 		}
 
-		if ($this->tenantService->isPlatformAdmin($userId) === true) {
+		if ($this->tenantService->isPlatformAdmin($ask->userId) === true) {
 			return;
 		}
 
@@ -187,8 +198,8 @@ class TenantMandateGate {
 		$this->auditTrail->emit(
 			[
 				'action' => 'organisation.refused.'.$status,
-				'actor' => $userId,
-				'resource' => $path,
+				'actor' => $ask->userId,
+				'resource' => $ask->path,
 				'tenantId' => $this->context->getTenantId(),
 			]
 		);
@@ -204,15 +215,14 @@ class TenantMandateGate {
 	 * no row and logs an error when the tenant has no anchor, and mirrors
 	 * every entry to the log as a `Dossiq AUDIT` line for the SIEM stream.
 	 *
-	 * @param array{tenantId:string,userId:string,action:string} $asked    Tenant UUID, NC user ID and action.
-	 * @param array{allowed:bool,reason:string}                  $decision Decision.
-	 * @param string                                             $path     Request URI.
+	 * @param array{tenantId:string,userId:string,action:string,path:string} $asked    Tenant UUID, NC user ID, action and request URI.
+	 * @param array{allowed:bool,reason:string}                              $decision Decision.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
 	 */
-	private function logDecision(array $asked, array $decision, string $path): void {
+	private function logDecision(array $asked, array $decision): void {
 		$outcome = 'denied';
 		if ($decision['allowed'] === true) {
 			$outcome = 'allowed';
@@ -222,7 +232,7 @@ class TenantMandateGate {
 			[
 				'action' => 'mandate.'.$asked['action'].'.'.$outcome,
 				'actor' => $asked['userId'],
-				'resource' => $path.' ('.(string)$decision['reason'].')',
+				'resource' => $asked['path'].' ('.(string)$decision['reason'].')',
 				'tenantId' => $asked['tenantId'],
 			]
 		);

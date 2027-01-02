@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\Dossiq\Service\Recycle\CaseRecycleService;
 use OCA\Dossiq\Service\Recycle\DeletionWindowReader;
 use OCA\Dossiq\Service\SettingsService;
@@ -257,19 +258,17 @@ class CaseRecycleServiceTest extends TestCase {
 			/**
 			 * One row by identifier, deleted rows included.
 			 *
-			 * @param string $identifier The UUID.
-			 * @param mixed $register The register, unused here.
-			 * @param mixed $schema The schema, unused here.
-			 * @param bool $includeDeleted Whether the trash is searched too.
+			 * @param MagicIdentifierFind $find The lookup; the trash is searched too.
 			 *
 			 * @return object The entity.
 			 */
-			public function find(
-				string $identifier,
-				mixed $register = null,
-				mixed $schema = null,
-				bool $includeDeleted = false,
+			public function findObject(
+				MagicIdentifierFind $find,
 			): object {
+				if ($find->includeDeleted !== true) {
+					throw new RuntimeException('the trash was not searched');
+				}
+
 				return CaseRecycleServiceTestEntity::aCase();
 			}
 
@@ -503,18 +502,12 @@ class CaseRecycleServiceTest extends TestCase {
 			/**
 			 * A row that was never deleted.
 			 *
-			 * @param string $identifier The UUID.
-			 * @param mixed $register The register, unused here.
-			 * @param mixed $schema The schema, unused here.
-			 * @param bool $includeDeleted Whether the trash is searched too.
+			 * @param MagicIdentifierFind $find The lookup; the trash is searched too.
 			 *
 			 * @return object The entity.
 			 */
-			public function find(
-				string $identifier,
-				mixed $register = null,
-				mixed $schema = null,
-				bool $includeDeleted = false,
+			public function findObject(
+				MagicIdentifierFind $find,
 			): object {
 				return CaseRecycleServiceTestEntity::aLiveCase();
 			}

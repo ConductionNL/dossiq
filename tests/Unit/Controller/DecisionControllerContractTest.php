@@ -1,9 +1,9 @@
 <?php
 
 /**
- * BeschikkingController Wire-Contract Tests
+ * DecisionController Wire-Contract Tests
  *
- * Contract coverage for `GET /api/beschikkingen/{id}/audit-pakket` (gate-25).
+ * Contract coverage for `GET /api/decisions/{id}/audit-package` (gate-25).
  * The endpoint hands back the verifiable audit packet of a formal decision — a
  * ZIP of the decision, its mandaat trail and its signatures — so its refusal
  * branches matter more than its happy path. These tests pin:
@@ -30,7 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
-use OCA\Dossiq\Controller\BeschikkingController;
+use OCA\Dossiq\Controller\DecisionController;
 use OCA\Dossiq\Service\DecisionLifecycleService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -45,13 +45,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * Wire-contract tests for BeschikkingController::auditPakket().
+ * Wire-contract tests for DecisionController::auditPackage().
  */
 #[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ComposeRequestBody::class)]
 #[UsesTrait(\OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals::class)]
-#[CoversClass(\OCA\Dossiq\Controller\BeschikkingController::class)]
-class BeschikkingControllerContractTest extends TestCase {
+#[CoversClass(\OCA\Dossiq\Controller\DecisionController::class)]
+class DecisionControllerContractTest extends TestCase {
 
 	/**
 	 * The IRequest mock.
@@ -84,9 +84,9 @@ class BeschikkingControllerContractTest extends TestCase {
 	/**
 	 * The controller under test.
 	 *
-	 * @var BeschikkingController
+	 * @var DecisionController
 	 */
-	private BeschikkingController $controller;
+	private DecisionController $controller;
 
 	/**
 	 * Build the controller with mocked collaborators.
@@ -101,7 +101,7 @@ class BeschikkingControllerContractTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->controller = new BeschikkingController(
+		$this->controller = new DecisionController(
 			appName: 'dossiq',
 			request: $this->request,
 			decisionService: $this->decisionService,
@@ -127,16 +127,16 @@ class BeschikkingControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testAuditPakketRefusesAnUnauthenticatedCallerBeforeBuildingThePacket(): void {
+	public function testAuditPackageRefusesAnUnauthenticatedCallerBeforeBuildingThePacket(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->decisionService->expects($this->never())->method('exportAuditPacket');
 
-		$response = $this->controller->auditPakket(id: 'besluit-1');
+		$response = $this->controller->auditPackage(id: 'besluit-1');
 
 		$this->assertInstanceOf(JSONResponse::class, $response);
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Not authenticated'], $response->getData());
-	}//end testAuditPakketRefusesAnUnauthenticatedCallerBeforeBuildingThePacket()
+	}//end testAuditPackageRefusesAnUnauthenticatedCallerBeforeBuildingThePacket()
 
 	/**
 	 * An authenticated caller reaches the exporter, and the id exported is the
@@ -161,7 +161,7 @@ class BeschikkingControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testAuditPakketExportsThePacketForTheIdInThePath(): void {
+	public function testAuditPackageExportsThePacketForTheIdInThePath(): void {
 		$this->signIn();
 
 		$this->decisionService->expects($this->once())
@@ -169,44 +169,44 @@ class BeschikkingControllerContractTest extends TestCase {
 			->with('besluit-42')
 			->willReturn('PK-zip-bytes');
 
-		$this->controller->auditPakket(id: 'besluit-42');
-	}//end testAuditPakketExportsThePacketForTheIdInThePath()
+		$this->controller->auditPackage(id: 'besluit-42');
+	}//end testAuditPackageExportsThePacketForTheIdInThePath()
 
 	/**
 	 * The `not_found` domain code is a 404, not a generic 500.
 	 *
 	 * @return void
 	 */
-	public function testAuditPakketMapsTheNotFoundDomainCodeToA404(): void {
+	public function testAuditPackageMapsTheNotFoundDomainCodeToA404(): void {
 		$this->signIn();
 
 		$this->decisionService->method('exportAuditPacket')
 			->willThrowException(new \RuntimeException('not_found'));
 
-		$response = $this->controller->auditPakket(id: 'missing');
+		$response = $this->controller->auditPackage(id: 'missing');
 
 		$this->assertInstanceOf(JSONResponse::class, $response);
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		$this->assertSame(['error' => 'Beschikking not found'], $response->getData());
-	}//end testAuditPakketMapsTheNotFoundDomainCodeToA404()
+		$this->assertSame(['error' => 'Decision not found'], $response->getData());
+	}//end testAuditPackageMapsTheNotFoundDomainCodeToA404()
 
 	/**
 	 * An insufficient mandaat is a 403, a DIFFERENT status from `not_found`.
 	 *
 	 * @return void
 	 */
-	public function testAuditPakketMapsAnInsufficientMandaatToA403DistinctFromNotFound(): void {
+	public function testAuditPackageMapsAnInsufficientMandaatToA403DistinctFromNotFound(): void {
 		$this->signIn();
 
 		$this->decisionService->method('exportAuditPacket')
 			->willThrowException(new \RuntimeException('mandaat_insufficient'));
 
-		$response = $this->controller->auditPakket(id: 'besluit-42');
+		$response = $this->controller->auditPackage(id: 'besluit-42');
 
 		$this->assertInstanceOf(JSONResponse::class, $response);
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertSame(['error' => 'Insufficient mandaat for this decision'], $response->getData());
-	}//end testAuditPakketMapsAnInsufficientMandaatToA403DistinctFromNotFound()
+	}//end testAuditPackageMapsAnInsufficientMandaatToA403DistinctFromNotFound()
 
 	/**
 	 * An unexpected failure is a generic 500 that does not leak the internal
@@ -214,16 +214,16 @@ class BeschikkingControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testAuditPakketReturnsAGeneric500WithoutLeakingTheInternalMessage(): void {
+	public function testAuditPackageReturnsAGeneric500WithoutLeakingTheInternalMessage(): void {
 		$this->signIn();
 
 		$this->decisionService->method('exportAuditPacket')
 			->willThrowException(new \LogicException('ZipArchive::open(/srv/secret/path) failed'));
 
-		$response = $this->controller->auditPakket(id: 'besluit-42');
+		$response = $this->controller->auditPackage(id: 'besluit-42');
 
 		$this->assertInstanceOf(JSONResponse::class, $response);
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 		$this->assertStringNotContainsString('/srv/secret/path', json_encode($response->getData()));
-	}//end testAuditPakketReturnsAGeneric500WithoutLeakingTheInternalMessage()
+	}//end testAuditPackageReturnsAGeneric500WithoutLeakingTheInternalMessage()
 }//end class

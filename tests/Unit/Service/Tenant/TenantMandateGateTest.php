@@ -25,6 +25,7 @@ use OCA\Dossiq\Kernel\Contracts\TenantAuthenticationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantContextInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantServiceInterface;
 use OCA\Dossiq\Middleware\MandateDeniedException;
+use OCA\Dossiq\Service\Tenant\MandateAsk;
 use OCA\Dossiq\Service\Tenant\TenantMandateGate;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -100,7 +101,7 @@ class TenantMandateGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAllowedWritePassesAndIsAudited(): void {
-		$this->gate()->enforce(userId: 'alice', verb: 'post', path: '/api/cases');
+		$this->gate()->enforce(ask: new MandateAsk(userId: 'alice', verb: 'post', path: '/api/cases'));
 
 		$this->assertSame(['tenant-1/alice/create'], $this->asked);
 		$this->assertSame('mandate.create.allowed', $this->audited[0]['action']);
@@ -115,7 +116,7 @@ class TenantMandateGateTest extends TestCase {
 	 */
 	public function testADeniedWriteThrowsTheReasonAndIsAudited(): void {
 		try {
-			$this->gate(allowed: false)->enforce(userId: 'alice', verb: 'DELETE', path: '/api/cases/abc');
+			$this->gate(allowed: false)->enforce(ask: new MandateAsk(userId: 'alice', verb: 'DELETE', path: '/api/cases/abc'));
 			$this->fail('The denied delete was allowed.');
 		} catch (MandateDeniedException $denied) {
 			$this->assertSame('No mandate for delete', $denied->getMessage());
@@ -132,7 +133,7 @@ class TenantMandateGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReadAsksNothing(): void {
-		$this->gate(allowed: false)->enforce(userId: 'alice', verb: 'GET', path: '/api/cases/abc');
+		$this->gate(allowed: false)->enforce(ask: new MandateAsk(userId: 'alice', verb: 'GET', path: '/api/cases/abc'));
 
 		$this->assertSame([], $this->asked);
 		$this->assertSame([], $this->audited);
@@ -144,7 +145,7 @@ class TenantMandateGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testATransitionPathAsksForAStatusUpdate(): void {
-		$this->gate()->enforce(userId: 'alice', verb: 'POST', path: '/api/cases/abc/transition');
+		$this->gate()->enforce(ask: new MandateAsk(userId: 'alice', verb: 'POST', path: '/api/cases/abc/transition'));
 
 		$this->assertSame(['tenant-1/alice/status_update'], $this->asked);
 	}
@@ -155,7 +156,7 @@ class TenantMandateGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsCheckedWithoutABoundOrganisation(): void {
-		$this->gate(bound: false, allowed: false, status: 'suspended')->enforce(userId: 'alice', verb: 'POST', path: '/api/cases');
+		$this->gate(bound: false, allowed: false, status: 'suspended')->enforce(ask: new MandateAsk(userId: 'alice', verb: 'POST', path: '/api/cases'));
 
 		$this->assertSame([], $this->asked);
 		$this->assertSame([], $this->audited);
@@ -168,7 +169,7 @@ class TenantMandateGateTest extends TestCase {
 	 */
 	public function testAnOrganisationThatIsNotActiveIsRefusedWithItsStatus(): void {
 		try {
-			$this->gate(status: 'suspended')->enforce(userId: 'alice', verb: 'GET', path: '/api/cases', controllerClass: 'OCA\Dossiq\Controller\CaseController');
+			$this->gate(status: 'suspended')->enforce(ask: new MandateAsk(userId: 'alice', verb: 'GET', path: '/api/cases', controllerClass: 'OCA\Dossiq\Controller\CaseController'));
 			$this->fail('The suspended organisation was allowed.');
 		} catch (MandateDeniedException $denied) {
 			$this->assertSame('Organisation is suspended', $denied->getMessage());
@@ -190,7 +191,7 @@ class TenantMandateGateTest extends TestCase {
 		$this->expectException(MandateDeniedException::class);
 		$this->expectExceptionMessage('Organisation is suspended');
 
-		$this->gate(status: 'suspended')->enforce(userId: 'alice', verb: 'POST', path: '/api/cases');
+		$this->gate(status: 'suspended')->enforce(ask: new MandateAsk(userId: 'alice', verb: 'POST', path: '/api/cases'));
 	}
 
 	/**
@@ -199,8 +200,8 @@ class TenantMandateGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPlatformAdminAndAnExemptControllerPassAnInactiveOrganisation(): void {
-		$this->gate(status: 'suspended', platformAdmin: true)->enforce(userId: 'root', verb: 'GET', path: '/api/cases');
-		$this->gate(status: 'suspended')->enforce(userId: 'alice', verb: 'GET', path: '/api/settings', controllerClass: 'OCA\Dossiq\Controller\SettingsController');
+		$this->gate(status: 'suspended', platformAdmin: true)->enforce(ask: new MandateAsk(userId: 'root', verb: 'GET', path: '/api/cases'));
+		$this->gate(status: 'suspended')->enforce(ask: new MandateAsk(userId: 'alice', verb: 'GET', path: '/api/settings', controllerClass: 'OCA\Dossiq\Controller\SettingsController'));
 
 		$this->assertSame([], $this->audited);
 	}
@@ -214,6 +215,6 @@ class TenantMandateGateTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('store unavailable');
 
-		$this->gate(failure: 'store unavailable')->enforce(userId: 'alice', verb: 'PUT', path: '/api/cases/abc');
+		$this->gate(failure: 'store unavailable')->enforce(ask: new MandateAsk(userId: 'alice', verb: 'PUT', path: '/api/cases/abc'));
 	}
 }

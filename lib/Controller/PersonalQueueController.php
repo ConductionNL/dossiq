@@ -47,7 +47,7 @@ use OCP\IUserSession;
 use Throwable;
 
 /**
- * The caller's own queue, planned items and private stages; the end of day is EndOfDayController's.
+ * The caller's own queue, planned items and private stages; it holds no end-of-day list (that lives in Humaniq).
  *
  * @spec openspec/specs/my-work/spec.md
  */

@@ -487,7 +487,7 @@ test.describe('decision outcomes on the case', () => {
 		token: string,
 		caseId: string,
 	) {
-		const res = await request.post(`${DOSSIQ_API}/beschikkingen`, {
+		const res = await request.post(`${DOSSIQ_API}/decisions`, {
 			headers: headers(token),
 			data: {
 				caseId,
@@ -561,7 +561,7 @@ test.describe('decision outcomes on the case', () => {
 			currentStatus: 'signed',
 		})
 		const sent = await request.patch(
-			`${DOSSIQ_API}/beschikkingen/${id}/verzend`,
+			`${DOSSIQ_API}/decisions/${id}/send`,
 			{
 				headers: headers(token),
 			},

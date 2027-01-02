@@ -251,7 +251,7 @@ test.describe('An objection against a Woo decision', () => {
 		// the menu entry and the lodge route both wait for it). Straight to sent
 		// through the stored state, as decision-outcomes-on-the-case.spec.ts does:
 		// draft -> approved -> signed, then verzend.
-		const composed = await api.post('/index.php/apps/dossiq/api/beschikkingen', {
+		const composed = await api.post('/index.php/apps/dossiq/api/decisions', {
 			headers: writeHeaders(token),
 			data: {
 				caseId: decidedCase,
@@ -269,7 +269,7 @@ test.describe('An objection against a Woo decision', () => {
 			currentStatus: 'signed',
 		})
 		const sent = await api.patch(
-			`/index.php/apps/dossiq/api/beschikkingen/${beschikking}/verzend`,
+			`/index.php/apps/dossiq/api/decisions/${beschikking}/send`,
 			{
 				headers: writeHeaders(token),
 			},
