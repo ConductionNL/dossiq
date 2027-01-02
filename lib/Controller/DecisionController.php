@@ -214,21 +214,13 @@ class DecisionController extends Controller {
 	public function approve(string $id): JSONResponse {
 		$uid = $this->requireUser();
 		if ($uid === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthenticated();
 		}
 
-		$approvedBy = $uid;
-
-		try {
-			$result = $this->decisionService->akkoord($id, $approvedBy);
-			return new JSONResponse($result);
-		} catch (RefusedException $e) {
-			return $this->refused(op: 'approved', e: $e);
-		} catch (RuntimeException $e) {
-			return $this->mapRuntime(op: 'approved', e: $e);
-		} catch (\Throwable $e) {
-			return $this->fail(op: 'approved', e: $e);
-		}
+		return $this->guarded(
+			op: 'approved',
+			action: fn (): JSONResponse => new JSONResponse($this->decisionService->akkoord($id, $uid)),
+		);
 	}//end approve()
 
 	/**
@@ -245,30 +237,16 @@ class DecisionController extends Controller {
 	public function sign(string $id): JSONResponse {
 		$uid = $this->requireUser();
 		if ($uid === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthenticated();
 		}
 
-		$body = (new JsonRequestBody())->read(request: $this->request);
-		$tspProvider = (string)($body['tspProvider'] ?? '');
+		$tspProvider = $this->tspProvider();
 		if ($tspProvider === '') {
 			return new JSONResponse(['error' => 'tspProvider is required'], Http::STATUS_BAD_REQUEST);
 		}
 
-		try {
-			// 202: filinq took the request; the decision is signed when filinq concludes it.
-			$result = $this->decisionService->onderteken($id, $tspProvider, $uid);
-			return new JSONResponse($result, Http::STATUS_ACCEPTED);
-		} catch (RefusedException $e) {
-			// The coordinator seat, and anything else that refuses with a rule
-			// rather than a sentinel. Caught BEFORE RuntimeException, which
-			// RefusedException extends: the other order would answer every
-			// refusal with mapRuntime()'s default 500.
-			return $this->refused(op: 'sign', e: $e);
-		} catch (RuntimeException $e) {
-			return $this->mapRuntime(op: 'sign', e: $e);
-		} catch (\Throwable $e) {
-			return $this->fail(op: 'sign', e: $e);
-		}
+		$signer = ['tspProvider' => $tspProvider, 'uid' => $uid];
+		return $this->guarded(op: 'sign', action: fn (): JSONResponse => $this->signatureRequest(id: $id, signer: $signer));
 	}//end sign()
 
 	/**
@@ -285,22 +263,14 @@ class DecisionController extends Controller {
 	public function send(string $id): JSONResponse {
 		$uid = $this->requireUser();
 		if ($uid === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthenticated();
 		}
 
-		try {
-			$result = $this->decisionService->verzend($id, $uid);
-			return new JSONResponse($result);
-		} catch (RefusedException $e) {
-			// No transport took the decision: the refusal carries why, and
-			// the decision is still signed. Caught before RuntimeException,
-			// which RefusedException extends.
-			return $this->refused(op: 'send', e: $e);
-		} catch (RuntimeException $e) {
-			return $this->mapRuntime(op: 'send', e: $e);
-		} catch (\Throwable $e) {
-			return $this->fail(op: 'send', e: $e);
-		}
+		// A refusal means no transport took the decision: it carries why, and the decision stays signed.
+		return $this->guarded(
+			op: 'send',
+			action: fn (): JSONResponse => new JSONResponse($this->decisionService->verzend($id, $uid)),
+		);
 	}//end send()
 
 	/**
@@ -317,20 +287,11 @@ class DecisionController extends Controller {
 	public function auditPackage(string $id): DataDownloadResponse|JSONResponse {
 		$uid = $this->requireUser();
 		if ($uid === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthenticated();
 		}
 
 		try {
-			$zip = $this->decisionService->exportAuditPacket($id);
-			$this->logger->info(
-				'DecisionController: audit package export',
-				['decisionId' => $id, 'door' => $uid],
-			);
-			return new DataDownloadResponse(
-				$zip,
-				'audit-package-' . $id . '.zip',
-				'application/zip',
-			);
+			return $this->packageDownload(id: $id, uid: $uid);
 		} catch (RuntimeException $e) {
 			return $this->mapRuntime(op: 'auditPackage', e: $e);
 		} catch (\Throwable $e) {
@@ -341,6 +302,78 @@ class DecisionController extends Controller {
 	// ------------------------------------------------------------------
 	// Internal helpers
 	// ------------------------------------------------------------------
+
+	/**
+	 * The 401 answer of an action that needs a signed-in user.
+	 *
+	 * @return JSONResponse
+	 */
+	private function unauthenticated(): JSONResponse {
+		return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+	}//end unauthenticated()
+
+	/**
+	 * Ask the service to sign the decision; 202 because filinq took the request and the
+	 * decision is signed when filinq concludes it.
+	 *
+	 * @param string                                  $id     The decision UUID.
+	 * @param array{tspProvider: string, uid: string} $signer The signing provider and the signatory.
+	 *
+	 * @return JSONResponse
+	 */
+	private function signatureRequest(string $id, array $signer): JSONResponse {
+		return new JSONResponse(
+			$this->decisionService->onderteken($id, $signer['tspProvider'], $signer['uid']),
+			Http::STATUS_ACCEPTED,
+		);
+	}//end signatureRequest()
+
+	/**
+	 * The signing provider named in the request body, or '' when none is.
+	 *
+	 * @return string
+	 */
+	private function tspProvider(): string {
+		$body = (new JsonRequestBody())->read(request: $this->request);
+		return (string)($body['tspProvider'] ?? '');
+	}//end tspProvider()
+
+	/**
+	 * Run one lifecycle action and answer its result, or the refusal or failure.
+	 *
+	 * RefusedException is caught before RuntimeException, which it extends: the
+	 * other order would answer every refusal with mapRuntime()'s default 500.
+	 *
+	 * @param string   $op     The action's name, for the log.
+	 * @param callable $action Answers the action's JSONResponse.
+	 *
+	 * @return JSONResponse
+	 */
+	private function guarded(string $op, callable $action): JSONResponse {
+		try {
+			return $action();
+		} catch (RefusedException $e) {
+			return $this->refused(op: $op, e: $e);
+		} catch (RuntimeException $e) {
+			return $this->mapRuntime(op: $op, e: $e);
+		} catch (\Throwable $e) {
+			return $this->fail(op: $op, e: $e);
+		}
+	}//end guarded()
+
+	/**
+	 * The audit package of a decision as a ZIP download.
+	 *
+	 * @param string $id  The decision UUID.
+	 * @param string $uid The exporting user.
+	 *
+	 * @return DataDownloadResponse
+	 */
+	private function packageDownload(string $id, string $uid): DataDownloadResponse {
+		$zip = $this->decisionService->exportAuditPacket($id);
+		$this->logger->info('DecisionController: audit package export', ['decisionId' => $id, 'door' => $uid]);
+		return new DataDownloadResponse($zip, 'audit-package-' . $id . '.zip', 'application/zip');
+	}//end packageDownload()
 
 	/**
 	 * Issue a successor to the decision `{id}`.
