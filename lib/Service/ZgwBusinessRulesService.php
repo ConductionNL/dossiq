@@ -274,13 +274,7 @@ class ZgwBusinessRulesService implements ZgwBusinessRulesServiceInterface {
 		}
 
 		// Ztc-009/ztc-010: Protect published types from modification.
-		return $this->ztcRules->checkConceptProtection(
-			$write->resource,
-			$write->action,
-			$write->body,
-			$write->existingObject,
-			$write->parentCaseTypeDraft
-		);
+		return $this->ztcRules->checkConceptProtection(write: $write);
 	}//end applyCatalogiDraftRules()
 
 	/**

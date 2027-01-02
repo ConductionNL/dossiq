@@ -144,11 +144,8 @@ class ZgwZtcRulesService extends ZgwRulesBase {
 	/**
 	 * Check concept/published protection for ZTC resources (ztc-009, ztc-010).
 	 *
-	 * @param string $resource The ZGW resource name
-	 * @param string $action The action (create/update/patch/destroy)
-	 * @param array $body The request body
-	 * @param array|null $existingObject The existing object data
-	 * @param bool|null $parentCaseTypeDraft Whether the parent zaaktype isDraft
+	 * @param ZgwWriteCheck $write The write: the ZGW resource, the action, the request body, the existing object
+	 *                             and whether the parent zaaktype isDraft.
 	 *
 	 * @return array|null Validation error result, or null if check passes
 	 *
@@ -156,19 +153,13 @@ class ZgwZtcRulesService extends ZgwRulesBase {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	public function checkConceptProtection(
-		string $resource,
-		string $action,
-		array $body,
-		?array $existingObject,
-		?bool $parentCaseTypeDraft,
-	): ?array {
+	public function checkConceptProtection(ZgwWriteCheck $write): ?array {
 		return $this->concept->checkConceptProtection(
-			resource: $resource,
-			action: $action,
-			body: $body,
-			existingObject: $existingObject,
-			parentCaseTypeDraft: $parentCaseTypeDraft
+			resource: $write->resource,
+			action: $write->action,
+			body: $write->body,
+			existingObject: $write->existingObject,
+			parentCaseTypeDraft: $write->parentCaseTypeDraft
 		);
 	}//end checkConceptProtection()
 
