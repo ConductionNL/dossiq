@@ -88,22 +88,19 @@ class AiController extends Controller {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function classify(): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
+		return $this->forSignedInUser(answer: function (IUser $user): JSONResponse {
+			$caseId = $this->request->getParam('caseId', '');
+			$documentId = $this->request->getParam('documentId', '');
 
-		$caseId = $this->request->getParam('caseId', '');
-		$documentId = $this->request->getParam('documentId', '');
+			if (empty($caseId) === true || empty($documentId) === true) {
+				return $this->badRequest(error: 'caseId and documentId are required');
+			}
 
-		if (empty($caseId) === true || empty($documentId) === true) {
-			return $this->badRequest(error: 'caseId and documentId are required');
-		}
+			$userId = $user->getUID();
+			$result = $this->aiService->classifyDocument($caseId, $documentId, $userId);
 
-		$userId = $user->getUID();
-		$result = $this->aiService->classifyDocument($caseId, $documentId, $userId);
-
-		return new JSONResponse($result);
+			return new JSONResponse($result);
+		});
 	}//end classify()
 
 	/**
@@ -116,22 +113,19 @@ class AiController extends Controller {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function extract(): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
+		return $this->forSignedInUser(answer: function (IUser $user): JSONResponse {
+			$caseId = $this->request->getParam('caseId', '');
+			$documentId = $this->request->getParam('documentId');
 
-		$caseId = $this->request->getParam('caseId', '');
-		$documentId = $this->request->getParam('documentId');
+			if (empty($caseId) === true) {
+				return $this->badRequest(error: 'caseId is required');
+			}
 
-		if (empty($caseId) === true) {
-			return $this->badRequest(error: 'caseId is required');
-		}
+			$userId = $user->getUID();
+			$result = $this->aiService->extractData($caseId, $documentId, $userId);
 
-		$userId = $user->getUID();
-		$result = $this->aiService->extractData($caseId, $documentId, $userId);
-
-		return new JSONResponse($result);
+			return new JSONResponse($result);
+		});
 	}//end extract()
 
 	/**
@@ -144,22 +138,19 @@ class AiController extends Controller {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function ask(): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
+		return $this->forSignedInUser(answer: function (IUser $user): JSONResponse {
+			$caseId = $this->request->getParam('caseId', '');
+			$question = $this->request->getParam('question', '');
 
-		$caseId = $this->request->getParam('caseId', '');
-		$question = $this->request->getParam('question', '');
+			if (empty($caseId) === true || empty($question) === true) {
+				return $this->badRequest(error: 'caseId and question are required');
+			}
 
-		if (empty($caseId) === true || empty($question) === true) {
-			return $this->badRequest(error: 'caseId and question are required');
-		}
+			$userId = $user->getUID();
+			$result = $this->aiService->askQuestion($caseId, $question, $userId);
 
-		$userId = $user->getUID();
-		$result = $this->aiService->askQuestion($caseId, $question, $userId);
-
-		return new JSONResponse($result);
+			return new JSONResponse($result);
+		});
 	}//end ask()
 
 	/**
@@ -172,28 +163,25 @@ class AiController extends Controller {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function summarize(): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
+		return $this->forSignedInUser(answer: function (IUser $user): JSONResponse {
+			$caseId = $this->request->getParam('caseId', '');
+			$type = $this->request->getParam('type', 'case');
+			$documentId = $this->request->getParam('documentId');
 
-		$caseId = $this->request->getParam('caseId', '');
-		$type = $this->request->getParam('type', 'case');
-		$documentId = $this->request->getParam('documentId');
+			if (empty($caseId) === true) {
+				return $this->badRequest(error: 'caseId is required');
+			}
 
-		if (empty($caseId) === true) {
-			return $this->badRequest(error: 'caseId is required');
-		}
+			$validTypes = ['case', 'document', 'timeline'];
+			if (in_array($type, $validTypes, true) === false) {
+				return $this->badRequest(error: 'type must be one of: ' . implode(', ', $validTypes));
+			}
 
-		$validTypes = ['case', 'document', 'timeline'];
-		if (in_array($type, $validTypes, true) === false) {
-			return $this->badRequest(error: 'type must be one of: ' . implode(', ', $validTypes));
-		}
+			$userId = $user->getUID();
+			$result = $this->aiService->summarize($caseId, $type, $documentId, $userId);
 
-		$userId = $user->getUID();
-		$result = $this->aiService->summarize($caseId, $type, $documentId, $userId);
-
-		return new JSONResponse($result);
+			return new JSONResponse($result);
+		});
 	}//end summarize()
 
 	/**
@@ -238,23 +226,20 @@ class AiController extends Controller {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function recordAction(): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
+		return $this->forSignedInUser(answer: function (IUser $user): JSONResponse {
+			$report = new SuggestionActionReport(request: $this->request);
+			$error = $report->refusal();
+			if ($error !== null) {
+				return $this->badRequest(error: $error);
+			}
 
-		$report = new SuggestionActionReport(request: $this->request);
-		$error = $report->refusal();
-		if ($error !== null) {
-			return $this->badRequest(error: $error);
-		}
+			$caseId = (string)$this->request->getParam('caseId', '');
+			if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
+				return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
+			}
 
-		$caseId = (string)$this->request->getParam('caseId', '');
-		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
-			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
-		}
-
-		return new JSONResponse($this->recordedAction(report: $report, caseId: $caseId, user: $user));
+			return new JSONResponse($this->recordedAction(report: $report, caseId: $caseId, user: $user));
+		});
 	}//end recordAction()
 
 	/**
@@ -298,22 +283,19 @@ class AiController extends Controller {
 	 * @spec openspec/changes/archive/2026-07-12-ai-oversight-log/tasks.md#1.2
 	 */
 	public function auditIndex(): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
+		return $this->forSignedInUser(answer: function (IUser $user): JSONResponse {
+			$caseId = (string)$this->request->getParam('caseId', '');
+			$refusal = $this->auditRefusal(caseId: $caseId, user: $user);
+			if ($refusal !== null) {
+				return $refusal;
+			}
 
-		$caseId = (string)$this->request->getParam('caseId', '');
-		$refusal = $this->auditRefusal(caseId: $caseId, user: $user);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		try {
-			return $this->auditPage(caseId: $caseId);
-		} catch (\Exception $e) {
-			return $this->auditFailed(exception: $e);
-		}
+			try {
+				return $this->auditPage(caseId: $caseId);
+			} catch (\Exception $e) {
+				return $this->auditFailed(exception: $e);
+			}
+		});
 	}//end auditIndex()
 
 	/**
@@ -407,17 +389,30 @@ class AiController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function caseSuggestion(callable $suggest): JSONResponse {
+		return $this->forSignedInUser(answer: function (IUser $user) use ($suggest): JSONResponse {
+			$caseId = $this->request->getParam('caseId', '');
+
+			if (empty($caseId) === true) {
+				return $this->badRequest(error: 'caseId is required');
+			}
+
+			return new JSONResponse($suggest($caseId, $user->getUID()));
+		});
+	}//end caseSuggestion()
+
+	/**
+	 * Run the answer for the signed-in caller, or answer 401 when there is none.
+	 *
+	 * @param callable(IUser): JSONResponse $answer The answer, given the caller.
+	 *
+	 * @return JSONResponse
+	 */
+	private function forSignedInUser(callable $answer): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$caseId = $this->request->getParam('caseId', '');
-
-		if (empty($caseId) === true) {
-			return $this->badRequest(error: 'caseId is required');
-		}
-
-		return new JSONResponse($suggest($caseId, $user->getUID()));
-	}//end caseSuggestion()
+		return $answer($user);
+	}//end forSignedInUser()
 }//end class
