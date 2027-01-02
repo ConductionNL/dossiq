@@ -4,8 +4,8 @@
  * SubsidieController Wire-Contract Tests
  *
  * Contract coverage for the five subsidy-lifecycle endpoints that had no
- * automated proof of their wire behaviour (gate-25): `createBeschikking`,
- * `publishBeschikking`, `signBeschikking`, `approveTussenrapportage` and
+ * automated proof of their wire behaviour (gate-25): `createDecision`,
+ * `publishDecision`, `signDecision`, `approveTussenrapportage` and
  * `finalizeVaststelling`.
  *
  * Each one carries legal effect under AWB titel 4.2 — publishing a beschikking
@@ -14,7 +14,7 @@
  *
  *  - every endpoint answers 401 with the app's own `Authenticatie vereist`
  *    body for a caller without a session, and its service is never reached;
- *  - `createBeschikking` strips the ROUTING parameters out of the payload it
+ *  - `createDecision` strips the ROUTING parameters out of the payload it
  *    persists. `bodyParams()` unsets `id`/`decisionId`/`reportId`/
  *    `uitvoeringId`/`vaststellingId`/`_route`; if that ever regressed, the
  *    router's own `_route` string would be written into the beschikking;
@@ -207,8 +207,8 @@ class SubsidieControllerContractTest extends TestCase {
 			}
 
 			$responses = [
-				$this->controller->publishBeschikking(decisionId: 'besch-1'),
-				$this->controller->signBeschikking(decisionId: 'besch-1'),
+				$this->controller->publishDecision(decisionId: 'besch-1'),
+				$this->controller->signDecision(decisionId: 'besch-1'),
 				$this->controller->approveTussenrapportage(reportId: 'rap-1'),
 				$this->controller->finalizeVaststelling(determinationId: 'vast-1'),
 			];
@@ -244,7 +244,7 @@ class SubsidieControllerContractTest extends TestCase {
 			userSession: $this->userSession,
 		);
 
-		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $controller->signBeschikking(decisionId: 'besch-1')->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $controller->signDecision(decisionId: 'besch-1')->getStatus());
 	}//end testTheDecisionWritesFailClosedWithoutTheQuestion()
 
 	/**
@@ -309,9 +309,9 @@ class SubsidieControllerContractTest extends TestCase {
 		$this->determinationService->expects($this->never())->method('finalize');
 
 		$responses = [
-			'createBeschikking' => $this->controller->createBeschikking(id: 'aanvraag-1'),
-			'publishBeschikking' => $this->controller->publishBeschikking(decisionId: 'besch-1'),
-			'signBeschikking' => $this->controller->signBeschikking(decisionId: 'besch-1'),
+			'createDecision' => $this->controller->createDecision(id: 'aanvraag-1'),
+			'publishDecision' => $this->controller->publishDecision(decisionId: 'besch-1'),
+			'signDecision' => $this->controller->signDecision(decisionId: 'besch-1'),
 			'approveTussenrapportage' => $this->controller->approveTussenrapportage(reportId: 'rap-1'),
 			'finalizeVaststelling' => $this->controller->finalizeVaststelling(determinationId: 'vast-1'),
 		];
@@ -331,7 +331,7 @@ class SubsidieControllerContractTest extends TestCase {
 	}//end testAllFiveLifecycleEndpointsRefuseAnAnonymousCaller()
 
 	/**
-	 * createBeschikking drafts against the aanvraag named in the route, with
+	 * createDecision drafts against the aanvraag named in the route, with
 	 * the routing parameters stripped out of the persisted payload and the
 	 * sequence lifted out of the body into its own argument.
 	 *
@@ -342,7 +342,7 @@ class SubsidieControllerContractTest extends TestCase {
 		$this->withParamBag(
 			[
 				'id' => 'aanvraag-1',
-				'_route' => 'dossiq.subsidie.createBeschikking',
+				'_route' => 'dossiq.subsidie.createDecision',
 				'decisionId' => 'leaked-decision',
 				'reportId' => 'leaked-report',
 				'uitvoeringId' => 'leaked-uitvoering',
@@ -364,7 +364,7 @@ class SubsidieControllerContractTest extends TestCase {
 			)
 			->willReturn($draft);
 
-		$response = $this->controller->createBeschikking(id: 'aanvraag-1');
+		$response = $this->controller->createDecision(id: 'aanvraag-1');
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
 		$this->assertSame($draft, $response->getData());
@@ -385,13 +385,13 @@ class SubsidieControllerContractTest extends TestCase {
 			->with('aanvraag-1', ['motivation' => 'Akkoord.'], 1)
 			->willReturn(['id' => 'besch-1']);
 
-		$response = $this->controller->createBeschikking(id: 'aanvraag-1');
+		$response = $this->controller->createDecision(id: 'aanvraag-1');
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
 	}//end testCreateBeschikkingDefaultsTheSequenceToOne()
 
 	/**
-	 * A service-level validation refusal on createBeschikking is a 400 carrying
+	 * A service-level validation refusal on createDecision is a 400 carrying
 	 * the reason, not a 201 with nothing behind it.
 	 *
 	 * @return void
@@ -403,14 +403,14 @@ class SubsidieControllerContractTest extends TestCase {
 		$this->decisionService->method('createDraft')
 			->willThrowException(new OCSBadRequestException('Aanvraag not found'));
 
-		$response = $this->controller->createBeschikking(id: 'aanvraag-1');
+		$response = $this->controller->createDecision(id: 'aanvraag-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['error' => 'Aanvraag not found'], $response->getData());
 	}//end testCreateBeschikkingMapsAValidationRefusalTo400()
 
 	/**
-	 * publishBeschikking publishes the beschikking named in the route and
+	 * publishDecision publishes the beschikking named in the route and
 	 * answers 200 with the published record — publication is what starts the
 	 * bezwaartermijn, so it must be the route id that is published and nothing
 	 * else.
@@ -428,7 +428,7 @@ class SubsidieControllerContractTest extends TestCase {
 			->with('besch-1')
 			->willReturn($published);
 
-		$response = $this->controller->publishBeschikking(decisionId: 'besch-1');
+		$response = $this->controller->publishDecision(decisionId: 'besch-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame($published, $response->getData());
@@ -447,7 +447,7 @@ class SubsidieControllerContractTest extends TestCase {
 		$this->decisionService->method('publish')
 			->willThrowException(new OCSBadRequestException('Beschikking must be signed before publication'));
 
-		$response = $this->controller->publishBeschikking(decisionId: 'besch-1');
+		$response = $this->controller->publishDecision(decisionId: 'besch-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(
@@ -457,7 +457,7 @@ class SubsidieControllerContractTest extends TestCase {
 	}//end testPublishBeschikkingMapsARefusalTo400()
 
 	/**
-	 * signBeschikking passes ONLY the routed decision id — the signer is
+	 * signDecision passes ONLY the routed decision id — the signer is
 	 * derived inside the service from the session and is deliberately not a
 	 * controller argument, so no caller-supplied signer can reach it.
 	 *
@@ -474,7 +474,7 @@ class SubsidieControllerContractTest extends TestCase {
 			->with('besch-1')
 			->willReturn($signed);
 
-		$response = $this->controller->signBeschikking(decisionId: 'besch-1');
+		$response = $this->controller->signDecision(decisionId: 'besch-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame($signed, $response->getData());
@@ -492,7 +492,7 @@ class SubsidieControllerContractTest extends TestCase {
 		$this->decisionService->method('sign')
 			->willThrowException(new OCSBadRequestException('Beschikking already signed'));
 
-		$response = $this->controller->signBeschikking(decisionId: 'besch-1');
+		$response = $this->controller->signDecision(decisionId: 'besch-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['error' => 'Beschikking already signed'], $response->getData());

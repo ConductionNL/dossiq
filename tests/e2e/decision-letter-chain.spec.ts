@@ -98,7 +98,7 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	numbers.push(String(first.reference))
 	for (let index = 0; index < 2; index++) {
 		const res = await api.post(
-			`/index.php/apps/${REGISTER}/api/beschikkingen/${previous}/successor?decisionType=amendment`,
+			`/index.php/apps/${REGISTER}/api/decisions/${previous}/successor?decisionType=amendment`,
 			{
 				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
 			},
