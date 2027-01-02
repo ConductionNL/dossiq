@@ -133,13 +133,8 @@ class FormSubmittedListener implements IEventListener {
 	 * @return array<string, mixed> The answers.
 	 */
 	private function answers(Event $event): array {
-		$payload = $this->call(subject: $event, method: 'getWebhookSerializable');
-		$id      = null;
-		if (is_array($payload) === true && is_array($payload['submission'] ?? null) === true) {
-			$id = ($payload['submission']['id'] ?? null);
-		}
-
-		if (is_int($id) === false && (is_string($id) === false || ctype_digit($id) === false)) {
+		$id = $this->submissionId(event: $event);
+		if ($this->isSubmissionId(id: $id) === false) {
 			$this->logger->warning('FormSubmittedListener: the Forms event names no submission, so no answers were read');
 			return [];
 		}
@@ -163,6 +158,56 @@ class FormSubmittedListener implements IEventListener {
 	}//end answers()
 
 	/**
+	 * The submission id the Forms webhook payload names, or null.
+	 *
+	 * @param Event $event The Forms submission event.
+	 *
+	 * @return mixed The id as Forms sent it.
+	 */
+	private function submissionId(Event $event): mixed {
+		$payload = $this->call(subject: $event, method: 'getWebhookSerializable');
+		if (is_array($payload) === false || is_array($payload['submission'] ?? null) === false) {
+			return null;
+		}
+
+		return ($payload['submission']['id'] ?? null);
+	}//end submissionId()
+
+	/**
+	 * Whether a value is a usable submission id: an int, or a string of digits.
+	 *
+	 * @param mixed $id The value.
+	 *
+	 * @return bool
+	 */
+	private function isSubmissionId(mixed $id): bool {
+		return is_int($id) === true || (is_string($id) === true && ctype_digit($id) === true);
+	}//end isSubmissionId()
+
+	/**
+	 * The text of a question, or its id when the question is gone or has no text.
+	 *
+	 * @param object $questions  The Forms question mapper.
+	 * @param mixed  $questionId The question id.
+	 *
+	 * @return string
+	 */
+	private function questionText(object $questions, mixed $questionId): string {
+		try {
+			$question = trim((string)$this->read(subject: $questions->findById($questionId), key: 'text'));
+		} catch (Throwable $e) {
+			// A deleted question still has its id.
+			$question = '';
+		}
+
+		if ($question === '') {
+			return trim((string)$questionId);
+		}
+
+		return $question;
+	}//end questionText()
+
+	/**
 	 * Key the answers by question text, falling back to the question id.
 	 *
 	 * A question answered more than once (multiple choice) gives a list.
@@ -184,18 +229,8 @@ class FormSubmittedListener implements IEventListener {
 				continue;
 			}
 
-			try {
-				$question = trim((string)$this->read(subject: $questions->findById($questionId), key: 'text'));
-			} catch (Throwable $e) {
-				// A deleted question still has its id.
-				$question = '';
-			}
-
-			if ($question === '') {
-				$question = trim((string)$questionId);
-			}
-
-			$value = $this->read(subject: $answer, key: 'text');
+			$question = $this->questionText(questions: $questions, questionId: $questionId);
+			$value    = $this->read(subject: $answer, key: 'text');
 			if (array_key_exists($question, $rows) === false) {
 				$rows[$question] = $value;
 				continue;

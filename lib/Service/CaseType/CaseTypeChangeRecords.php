@@ -95,18 +95,23 @@ final class CaseTypeChangeRecords {
 	/**
 	 * Write the case, moving its status off the edges when it changes.
 	 *
-	 * @param string               $caseId     The case uuid.
-	 * @param array<string, mixed> $case       The case, carrying its new status.
-	 * @param string               $fromStatus The status the case has now.
-	 * @param string               $done       What the change does to the case.
-	 * @param string               $rule       The refusal rule when the write fails.
+	 * @param string                                                                              $caseId The case uuid.
+	 * @param array{case: array<string, mixed>, fromStatus: string, done: string, rule: string} $change `case` the case, carrying its new
+	 *                                                                                              status; `fromStatus` the status the case has now;
+	 *                                                                                              `done` what the change does to the case; `rule` the
+	 *                                                                                              refusal rule when the write fails.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
-	public function write(string $caseId, array $case, string $fromStatus, string $done, string $rule): void {
-		$this->access(done: $done)->writeMovingStatus(caseId: $caseId, case: $case, rule: $rule, fromStatus: $fromStatus);
+	public function write(string $caseId, array $change): void {
+		$this->access(done: $change['done'])->writeMovingStatus(
+			caseId: $caseId,
+			case: $change['case'],
+			rule: $change['rule'],
+			fromStatus: $change['fromStatus']
+		);
 	}//end write()
 
 	/**

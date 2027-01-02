@@ -22,6 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
@@ -220,7 +221,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	private function update(ZgwService $service, string $uuid, array $params, bool $partial = false): JSONResponse {
 		$request = $this->request(uuid: $uuid, params: $params);
 
-		return $service->resources()->update(new ResourceRoute(request: $request, api: 'besluiten', resource: 'besluiten', uuid: $uuid), $partial, null, null, true);
+		return $service->resources()->update(new ResourceRoute(request: $request, api: 'besluiten', resource: 'besluiten', uuid: $uuid), new RuleFlags(action: $partial === true ? 'patch' : 'update', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true));
 	}//end update()
 
 	/**

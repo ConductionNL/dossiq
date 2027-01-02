@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use OCA\Dossiq\Service\CitizenLookupGuard;
+use OCA\Dossiq\Service\Kcc\CitizenLookup;
 use OCA\Dossiq\Service\Kcc\CitizenLookupRecorder;
 use OCA\Dossiq\Service\Kcc\GuardedCitizenLookup;
 use OCP\IUser;
@@ -102,7 +103,8 @@ class GuardedCitizenLookupTest extends TestCase {
 	 */
 	public function testARefusalIsRecordedWithoutFields(): void {
 		$this->guard->expects($this->never())->method('revealedFieldsFor');
-		$this->recorder->expects($this->once())->method('record')->with('alice', '999993653', false, [], 'geen kcc-rol')->willReturn(true);
+		$expected = new CitizenLookup('alice', '999993653', false, [], 'geen kcc-rol');
+		$this->recorder->expects($this->once())->method('record')->with($this->equalTo($expected))->willReturn(true);
 
 		$this->lookup->recordRefusal(uid: 'alice', burgerId: '999993653');
 	}//end testARefusalIsRecordedWithoutFields()
@@ -115,7 +117,8 @@ class GuardedCitizenLookupTest extends TestCase {
 	public function testAnAnswerIsRecordedWithTheRevealedFields(): void {
 		$alice = $this->user(uid: 'alice');
 		$this->guard->expects($this->once())->method('revealedFieldsFor')->with($alice)->willReturn(['naam', 'adres']);
-		$this->recorder->expects($this->once())->method('record')->with('alice', '999993653', true, ['naam', 'adres'], 'kcc-rol')->willReturn(true);
+		$expected = new CitizenLookup('alice', '999993653', true, ['naam', 'adres'], 'kcc-rol');
+		$this->recorder->expects($this->once())->method('record')->with($this->equalTo($expected))->willReturn(true);
 
 		$this->lookup->recordAnswer(user: $alice, burgerId: '999993653');
 	}//end testAnAnswerIsRecordedWithTheRevealedFields()

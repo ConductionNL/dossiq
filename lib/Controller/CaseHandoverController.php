@@ -154,11 +154,13 @@ class CaseHandoverController extends Controller {
 	private function handToTeam(string $caseId, IUser $user, string $team, string $reason): JSONResponse {
 		return new JSONResponse(
 			$this->transfers->handToTeam(
-				caseId: $caseId,
-				targetTeam: $team,
-				reason: $reason,
-				initiatedBy: $user->getUID(),
-				doorzending: ($this->request->getParam('doorzending', false) === true),
+				handover: [
+					'caseId'      => $caseId,
+					'targetTeam'  => $team,
+					'reason'      => $reason,
+					'initiatedBy' => $user->getUID(),
+					'doorzending' => ($this->request->getParam('doorzending', false) === true),
+				]
 			)
 		);
 	}//end handToTeam()

@@ -494,9 +494,7 @@ class DemoCaseloadSeedDataService implements DemoCaseloadSeedDataServiceInterfac
 
 		$caseTypes = $this->gateway->findMany(
 			objectService: $objectService,
-			registerId: $ids['register'],
-			schemaId: $ids['caseType'],
-			filters: []
+			lookup: ['registerId' => $ids['register'], 'schemaId' => $ids['caseType'], 'filters' => []]
 		);
 
 		foreach ($caseTypes as $caseType) {
@@ -532,9 +530,7 @@ class DemoCaseloadSeedDataService implements DemoCaseloadSeedDataServiceInterfac
 
 		$statusTypes = $this->gateway->findMany(
 			objectService: $objectService,
-			registerId: $ids['register'],
-			schemaId: $ids['statusType'],
-			filters: []
+			lookup: ['registerId' => $ids['register'], 'schemaId' => $ids['statusType'], 'filters' => []]
 		);
 
 		foreach ($statusTypes as $statusType) {

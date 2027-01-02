@@ -341,16 +341,42 @@ class EvidenceMetadataService implements EvidenceMetadataServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
 	 */
 	private function refuseCaptureOverItsLimit(string $type, array $extra): void {
-		if ($type === 'photo' && isset($extra['byteSize']) === true
-			&& $this->isPhotoWithinTarget(byteSize: (int)$extra['byteSize']) === false
-		) {
+		if ($this->isPhotoOverTarget(type: $type, extra: $extra) === true) {
 			throw new InvalidArgumentException('Photo size exceeds 2 MB compression target');
 		}
 
-		if ($type === 'voice_memo' && isset($extra['durationSeconds']) === true
-			&& $this->isVoiceMemoWithinLimit(durationSeconds: (int)$extra['durationSeconds']) === false
-		) {
+		if ($this->isVoiceMemoOverLimit(type: $type, extra: $extra) === true) {
 			throw new InvalidArgumentException('Voice memo duration exceeds 5-minute limit');
 		}
 	}//end refuseCaptureOverItsLimit()
+
+	/**
+	 * Whether the capture is a photo that reports a size over the compression target.
+	 *
+	 * @param string               $type  The kind of capture.
+	 * @param array<string, mixed> $extra What the device sent with it.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
+	 */
+	private function isPhotoOverTarget(string $type, array $extra): bool {
+		return $type === 'photo' && isset($extra['byteSize']) === true
+			&& $this->isPhotoWithinTarget(byteSize: (int)$extra['byteSize']) === false;
+	}//end isPhotoOverTarget()
+
+	/**
+	 * Whether the capture is a voice memo that reports a duration over the limit.
+	 *
+	 * @param string               $type  The kind of capture.
+	 * @param array<string, mixed> $extra What the device sent with it.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
+	 */
+	private function isVoiceMemoOverLimit(string $type, array $extra): bool {
+		return $type === 'voice_memo' && isset($extra['durationSeconds']) === true
+			&& $this->isVoiceMemoWithinLimit(durationSeconds: (int)$extra['durationSeconds']) === false;
+	}//end isVoiceMemoOverLimit()
 }//end class

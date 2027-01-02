@@ -377,10 +377,12 @@ class SentimentAnalysisJob extends TimedJob {
 		foreach ((array)($contact['relatedCases'] ?? []) as $caseId) {
 			$this->contactMomentService->recordActivity(
 				(string)$caseId,
-				$this->contactIdOf(contact: $contact),
-				'sentiment_detected',
-				'systeem',
-				'Sentiment ' . $analysis['label'] . ' (escalatie: ' . $analysis['escalationLevel'] . ')',
+				[
+					'type' => 'sentiment_detected',
+					'interactionId' => $this->contactIdOf(contact: $contact),
+					'employee' => 'systeem',
+					'summary' => 'Sentiment ' . $analysis['label'] . ' (escalatie: ' . $analysis['escalationLevel'] . ')',
+				],
 			);
 		}
 	}//end escalate()

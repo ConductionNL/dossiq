@@ -204,18 +204,42 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 		}
 
 		foreach ($roles as $candidate) {
-			$group = trim((string)($candidate['ncGroupId'] ?? ''));
-			if ($group === '' || $group === 'admin' || in_array($group, $groups, true) === true) {
-				continue;
-			}
-
-			if (in_array($teamId, $tree->ancestorIds(role: $candidate, byId: $byId), true) === true) {
+			$group = self::subTeamGroup(candidate: $candidate, teamId: $teamId, groups: $groups, tree: $tree, byId: $byId);
+			if ($group !== null) {
 				$groups[] = $group;
 			}
 		}
 
 		return $groups;
 	}//end queueGroupIds()
+
+	/**
+	 * The group of a role below the team, to add to the team's queue. Null
+	 * for an unbound role, the admin group, a group already listed, or a role
+	 * that is not below the team.
+	 *
+	 * @param array<string, mixed>                $candidate A role.
+	 * @param string                              $teamId    The team's role id.
+	 * @param array<int, string>                  $groups    The groups listed so far.
+	 * @param RoleTree                            $tree      The role tree.
+	 * @param array<string, array<string, mixed>> $byId      The roles keyed by id.
+	 *
+	 * @return string|null The group id, or null.
+	 *
+	 * @spec openspec/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 */
+	private static function subTeamGroup(array $candidate, string $teamId, array $groups, RoleTree $tree, array $byId): ?string {
+		$group = trim((string)($candidate['ncGroupId'] ?? ''));
+		if ($group === '' || $group === 'admin' || in_array($group, $groups, true) === true) {
+			return null;
+		}
+
+		if (in_array($teamId, $tree->ancestorIds(role: $candidate, byId: $byId), true) === false) {
+			return null;
+		}
+
+		return $group;
+	}//end subTeamGroup()
 
 	/**
 	 * Every group the user's team queue holds: each team's `groupIds`, without

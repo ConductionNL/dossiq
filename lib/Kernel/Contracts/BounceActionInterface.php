@@ -40,21 +40,16 @@ interface BounceActionInterface {
 	/**
 	 * Send one message on to another address.
 	 *
-	 * @param InboundMessage        $message   The message.
-	 * @param string                $toAddress The body it goes to.
-	 * @param string                $reason    Why, as the handler wrote it.
-	 * @param string                $actorId   The user id of whoever bounced it, or '' for the pipeline.
-	 * @param array<string, string> $results   The four authentication results.
+	 * @param InboundMessage                                                                                      $message The message.
+	 * @param array{toAddress: string, reason: string, actorId?: string, results?: array<string, string>} $forward `toAddress` the body it goes to;
+	 *                                                                                                            `reason` why, as the handler wrote it;
+	 *                                                                                                            `actorId` the user id of whoever bounced it,
+	 *                                                                                                            or '' for the pipeline; `results` the four
+	 *                                                                                                            authentication results.
 	 *
 	 * @return array{sent: bool, entryId: string} What happened, and the log entry.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	public function bounce(
-		InboundMessage $message,
-		string $toAddress,
-		string $reason,
-		string $actorId = '',
-		array $results = [],
-	): array;
+	public function bounce(InboundMessage $message, array $forward): array;
 }//end interface

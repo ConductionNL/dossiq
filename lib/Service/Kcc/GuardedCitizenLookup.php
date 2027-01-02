@@ -81,11 +81,7 @@ class GuardedCitizenLookup implements GuardedCitizenLookupInterface {
 	#[Override]
 	public function recordRefusal(string $uid, string $burgerId): void {
 		$this->recorder->record(
-			employeeId: $uid,
-			subjectId: $burgerId,
-			allowed: false,
-			fields: [],
-			ground: 'geen kcc-rol',
+			lookup: new CitizenLookup(employeeId: $uid, subjectId: $burgerId, allowed: false, fields: [], ground: 'geen kcc-rol')
 		);
 	}//end recordRefusal()
 
@@ -102,11 +98,13 @@ class GuardedCitizenLookup implements GuardedCitizenLookupInterface {
 	#[Override]
 	public function recordAnswer(IUser $user, string $burgerId): void {
 		$this->recorder->record(
-			employeeId: $user->getUID(),
-			subjectId: $burgerId,
-			allowed: true,
-			fields: $this->guard->revealedFieldsFor(user: $user),
-			ground: 'kcc-rol',
+			lookup: new CitizenLookup(
+				employeeId: $user->getUID(),
+				subjectId: $burgerId,
+				allowed: true,
+				fields: $this->guard->revealedFieldsFor(user: $user),
+				ground: 'kcc-rol'
+			)
 		);
 	}//end recordAnswer()
 

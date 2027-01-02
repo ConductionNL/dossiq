@@ -129,14 +129,13 @@ class RoutedCaseAcceptanceListener implements IEventListener {
 	 * @return bool
 	 */
 	private function accepts(array $saved, ?array $before): bool {
-		$routing = $saved['routing'];
+		$routing  = $saved['routing'];
 		$routedTo = (string) ($routing['routedTo'] ?? '');
-		if ($routedTo === '' || trim((string) ($routing['acceptedAt'] ?? '')) !== '' || $before === null) {
+		if ($before === null || $this->awaitsAcceptance(routing: $routing) === false) {
 			return false;
 		}
 
-		$user = $this->userSession->getUser();
-		if ($user === null || $user->getUID() !== $routedTo || (string) ($saved['assignee'] ?? '') !== $routedTo) {
+		if ($this->isSavedBy(routedTo: $routedTo, saved: $saved) === false) {
 			return false;
 		}
 
@@ -144,6 +143,38 @@ class RoutedCaseAcceptanceListener implements IEventListener {
 
 		return $this->unchanged(before: $before, after: $saved, fields: array_values($fields)) === false;
 	}//end accepts()
+
+	/**
+	 * Whether the case is routed to someone and not yet accepted.
+	 *
+	 * @param array<string, mixed> $routing The routing record.
+	 *
+	 * @return bool
+	 */
+	private function awaitsAcceptance(array $routing): bool {
+		if ((string) ($routing['routedTo'] ?? '') === '') {
+			return false;
+		}
+
+		return trim((string) ($routing['acceptedAt'] ?? '')) === '';
+	}//end awaitsAcceptance()
+
+	/**
+	 * Whether the signed-in user is the routed person and the case is assigned to them.
+	 *
+	 * @param string               $routedTo The routed person.
+	 * @param array<string, mixed> $saved    The saved case.
+	 *
+	 * @return bool
+	 */
+	private function isSavedBy(string $routedTo, array $saved): bool {
+		$user = $this->userSession->getUser();
+		if ($user === null || $user->getUID() !== $routedTo) {
+			return false;
+		}
+
+		return (string) ($saved['assignee'] ?? '') === $routedTo;
+	}//end isSavedBy()
 
 	/**
 	 * Stamp the acceptance and cancel the window.
