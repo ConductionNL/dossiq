@@ -152,12 +152,8 @@ class TussenrapportageService implements TussenrapportageServiceInterface {
 	 */
 	public function periodsForFrequentie(string $frequency, int $year): array {
 		$cadences = ($this->cadences ?? new CadencePeriods());
-		$periods  = $cadences->forPackageKind(
-			packageId: self::PACKAGE_ID,
-			kind: self::REPORT_KIND,
-			cadence: $frequency,
-			year: $year
-		);
+		$declared = ($cadences->declaredFor(packageId: self::PACKAGE_ID, kind: self::REPORT_KIND)[$frequency] ?? []);
+		$periods  = $cadences->periodsIn(declared: $declared, year: $year);
 
 		return array_map(
 			static fn (array $period): array => ['start' => $period['start'], 'eind' => $period['end']],

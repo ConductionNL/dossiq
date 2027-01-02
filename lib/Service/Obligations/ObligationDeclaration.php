@@ -135,20 +135,34 @@ class ObligationDeclaration {
 				continue;
 			}
 
-			$kinds[$kind] = [
-				'kind' => $kind,
-				'title' => (string)($row['title'] ?? $kind),
-				'placedOnRole' => (string)($row['placedOnRole'] ?? ''),
-				'settledBy' => (string)($row['settledBy'] ?? ''),
-				'blocks' => $this->blocksOf(row: $row),
-				'term' => $this->termOf(row: $row),
-				'whenUnmet' => $this->whenUnmetOf(row: $row),
-				'cadences' => self::cadencesOf(row: $row),
-			];
+			$kinds[$kind] = $this->kindOf(kind: $kind, row: $row);
 		}
 
 		return $kinds;
 	}//end kindsFor()
+
+	/**
+	 * One declared kind, completed with its defaults.
+	 *
+	 * @param string               $kind The trimmed kind.
+	 * @param array<string, mixed> $row  The declaration row.
+	 *
+	 * @return array<string, mixed> The declaration.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 */
+	private function kindOf(string $kind, array $row): array {
+		return [
+			'kind' => $kind,
+			'title' => (string)($row['title'] ?? $kind),
+			'placedOnRole' => (string)($row['placedOnRole'] ?? ''),
+			'settledBy' => (string)($row['settledBy'] ?? ''),
+			'blocks' => $this->blocksOf(row: $row),
+			'term' => $this->termOf(row: $row),
+			'whenUnmet' => $this->whenUnmetOf(row: $row),
+			'cadences' => self::cadencesOf(row: $row),
+		];
+	}//end kindOf()
 
 	/**
 	 * What one declared kind blocks while it is open.

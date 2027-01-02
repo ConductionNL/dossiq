@@ -10,6 +10,8 @@
         "version": "1.77.0",
         "properties": {
           "obligationKinds": {
+            "title": "Obligation kinds",
+            "description": "The things a case of this type can be made to wait on. An obligation is placed on somebody, it blocks what it declares it blocks, and meeting it releases the case: declaring a second kind here is what makes a fee, an inspection or an external approval cost a line of configuration rather than a service of its own. A transition names a kind in its requiresSettled to be withheld while one is open.",
             "items": {
               "properties": {
                 "cadences": {

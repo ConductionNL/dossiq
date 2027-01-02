@@ -115,21 +115,21 @@ class CadencePeriodsTest extends TestCase {
 				['start' => '2027-07-01', 'end' => '2027-09-30'],
 				['start' => '2027-10-01', 'end' => '2027-12-31'],
 			],
-			actual: $this->periods()->forPackageKind(packageId: 'grants', kind: 'report', cadence: 'quarterly', year: 2027)
+			actual: $this->periods()->periodsIn(declared: $this->periods()->declaredFor(packageId: 'grants', kind: 'report')['quarterly'], year: 2027)
 		);
 	}//end testADeclaredCadenceIsDatedInTheYear()
 
 	/**
-	 * An undeclared cadence, kind or package has nothing that falls due.
+	 * A kind lists the cadences it declares, and an undeclared kind or package lists none.
 	 *
 	 * @return void
 	 */
 	public function testAnythingUndeclaredYieldsNoPeriods(): void {
 		$periods = $this->periods();
 
-		self::assertSame(expected: [], actual: $periods->forPackageKind(packageId: 'grants', kind: 'report', cadence: 'on_milestone', year: 2027));
-		self::assertSame(expected: [], actual: $periods->forPackageKind(packageId: 'grants', kind: 'inspection', cadence: 'quarterly', year: 2027));
-		self::assertSame(expected: [], actual: $periods->forPackageKind(packageId: 'missing', kind: 'report', cadence: 'quarterly', year: 2027));
+		self::assertSame(expected: ['quarterly'], actual: array_keys($periods->declaredFor(packageId: 'grants', kind: 'report')));
+		self::assertSame(expected: [], actual: $periods->declaredFor(packageId: 'grants', kind: 'inspection'));
+		self::assertSame(expected: [], actual: $periods->declaredFor(packageId: 'missing', kind: 'report'));
 	}//end testAnythingUndeclaredYieldsNoPeriods()
 
 	/**
@@ -140,7 +140,7 @@ class CadencePeriodsTest extends TestCase {
 	public function testAMalformedCaseTypeFileDeclaresNothing(): void {
 		file_put_contents($this->root . '/grants/case-type.json', 'not json');
 
-		self::assertSame(expected: [], actual: $this->periods()->forPackageKind(packageId: 'grants', kind: 'report', cadence: 'quarterly', year: 2027));
+		self::assertSame(expected: [], actual: $this->periods()->declaredFor(packageId: 'grants', kind: 'report'));
 	}//end testAMalformedCaseTypeFileDeclaresNothing()
 
 	/**

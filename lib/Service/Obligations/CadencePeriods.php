@@ -47,6 +47,13 @@ class CadencePeriods {
 	public const CASE_TYPE_FILE = 'case-type.json';
 
 	/**
+	 * A month and day within a year, as a cadence period declares it.
+	 *
+	 * @var string
+	 */
+	private const MONTH_DAY = '/^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PackageDirectory      $packages    The shipped packages.
@@ -59,26 +66,23 @@ class CadencePeriods {
 	}//end __construct()
 
 	/**
-	 * The periods of one cadence of one kind, as a shipped package declares it.
+	 * The cadences one kind declares in a shipped package, keyed by cadence name.
 	 *
-	 * An unknown package, kind or cadence yields no periods: a cadence nobody
-	 * declared has nothing that falls due.
+	 * An unknown package or kind declares none: a cadence nobody declared has
+	 * nothing that falls due.
 	 *
 	 * @param string $packageId The package whose case type declares the kind.
 	 * @param string $kind      The obligation kind.
-	 * @param string $cadence   The cadence name.
-	 * @param int    $year      The calendar year.
 	 *
-	 * @return list<array{start: string, end: string}> The dated periods.
+	 * @return array<string, list<array{from: string, to: string}>> The cadences.
 	 *
 	 * @spec openspec/changes/subsidie-onto-configuration/design.md
 	 */
-	public function forPackageKind(string $packageId, string $kind, string $cadence, int $year): array {
+	public function declaredFor(string $packageId, string $kind): array {
 		$caseType = $this->packageCaseType(packageId: $packageId);
-		$declared = ($this->declaration->kindsFor(caseType: $caseType)[$kind]['cadences'][$cadence] ?? []);
 
-		return $this->periodsIn(declared: $declared, year: $year);
-	}//end forPackageKind()
+		return ($this->declaration->kindsFor(caseType: $caseType)[$kind]['cadences'] ?? []);
+	}//end declaredFor()
 
 	/**
 	 * Dates declared `{from, to}` month-day periods within one year.
@@ -97,21 +101,36 @@ class CadencePeriods {
 	public function periodsIn(array $declared, int $year): array {
 		$periods = [];
 		foreach ($declared as $period) {
-			if (is_array($period) === false) {
-				continue;
+			$dated = self::periodOf(period: $period, year: $year);
+			if ($dated !== null) {
+				$periods[] = $dated;
 			}
-
-			$start = self::dateIn(monthDay: (string)($period['from'] ?? ''), year: $year);
-			$end   = self::dateIn(monthDay: (string)($period['to'] ?? ''), year: $year);
-			if ($start === null || $end === null || $end < $start) {
-				continue;
-			}
-
-			$periods[] = ['start' => $start, 'end' => $end];
 		}
 
 		return $periods;
 	}//end periodsIn()
+
+	/**
+	 * One declared period as dates in a year, or null when it cannot be dated.
+	 *
+	 * @param mixed $period The declared period.
+	 * @param int   $year   The calendar year.
+	 *
+	 * @return array{start: string, end: string}|null The dated period.
+	 */
+	private static function periodOf(mixed $period, int $year): ?array {
+		if (is_array($period) === false) {
+			return null;
+		}
+
+		$start = self::dateIn(monthDay: (string)($period['from'] ?? ''), year: $year);
+		$end   = self::dateIn(monthDay: (string)($period['to'] ?? ''), year: $year);
+		if ($start === null || $end === null || $end < $start) {
+			return null;
+		}
+
+		return ['start' => $start, 'end' => $end];
+	}//end periodOf()
 
 	/**
 	 * The case type a shipped package declares, or an empty row.
@@ -144,18 +163,13 @@ class CadencePeriods {
 	 * @return string|null The date as `YYYY-MM-DD`, or null when malformed.
 	 */
 	private static function dateIn(string $monthDay, int $year): ?string {
-		if (preg_match('/^(\d{2})-(\d{2})$/', trim($monthDay), $parts) !== 1) {
+		if (preg_match(self::MONTH_DAY, trim($monthDay), $parts) !== 1) {
 			return null;
 		}
 
-		$month = (int)$parts[1];
-		$day   = (int)$parts[2];
-		if ($month < 1 || $month > 12 || $day < 1 || $day > 31) {
-			return null;
-		}
-
+		$month   = (int)$parts[1];
 		$lastDay = (int)date('t', (int)mktime(0, 0, 0, $month, 1, $year));
 
-		return sprintf('%04d-%02d-%02d', $year, $month, min($day, $lastDay));
+		return sprintf('%04d-%02d-%02d', $year, $month, min((int)$parts[2], $lastDay));
 	}//end dateIn()
 }//end class
