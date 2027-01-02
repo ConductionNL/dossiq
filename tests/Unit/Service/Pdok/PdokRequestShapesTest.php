@@ -26,25 +26,22 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Pdok;
 
 use OCA\Dossiq\Service\Pdok\PdokLocatieserverService;
-use OCP\Http\Client\IClient;
-use OCP\Http\Client\IClientService;
-use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Pdok\PdokLocatieserverService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Pdok\LocatieserverCall::class)]
 #[UsesClass(\OCA\Dossiq\Service\Pdok\OutageBreaker::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 final class PdokRequestShapesTest extends TestCase {
 
-	private const ENDPOINT = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1';
+	private const SOURCE = 'pdok-locatieserver';
 
 	/**
 	 * Cached values by key.
@@ -65,7 +62,7 @@ final class PdokRequestShapesTest extends TestCase {
 	 *
 	 * @var array<int, string>
 	 */
-	private array $fetched = [];
+	public array $fetched = [];
 
 	/**
 	 * Admin settings this test answers.
@@ -110,32 +107,34 @@ final class PdokRequestShapesTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->settings[$key] ?? $default)
 		);
 
-		$client = $this->createMock(IClient::class);
-		$client->method('get')->willReturnCallback(
-			function (string $url): IResponse {
-				$this->fetched[] = $url;
-				$response = $this->createMock(IResponse::class);
-				$response->method('getStatusCode')->willReturn(200);
-				$response->method('getBody')->willReturn('{"response":{"docs":[{"id":"a"}]}}');
-				return $response;
+		$gateway = new class($this) {
+			/**
+			 * Constructor.
+			 *
+			 * @param PdokRequestShapesTest $test The test recording the reads.
+			 */
+			public function __construct(private PdokRequestShapesTest $test) {
 			}
-		);
-		$clients = $this->createMock(IClientService::class);
-		$clients->method('newClient')->willReturn($client);
+
+			/**
+			 * Record the read and answer one document.
+			 *
+			 * @return array
+			 */
+			public function call(string $source, string $path, string $method, array $config): array {
+				$this->test->fetched[] = $source . ' ' . $path . '?' . http_build_query($config['query']);
+				return ['response' => ['body' => '{"response":{"docs":[{"id":"a"}]}}']];
+			}
+		};
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturnCallback(
-			static function (string $id): object {
-				throw new RuntimeException('not registered: ' . $id);
-			}
-		);
+		$container->method('get')->willReturn($gateway);
 
 		return new PdokLocatieserverService(
 			cacheFactory: $factory,
 			appConfig: $config,
 			container: $container,
 			logger: $this->createMock(LoggerInterface::class),
-			clientService: $clients,
 		);
 	}
 
@@ -145,8 +144,8 @@ final class PdokRequestShapesTest extends TestCase {
 		$service->suggest('Dorpsstr');
 		$service->suggest('Dorpsstr', [], 25);
 
-		$this->assertSame(self::ENDPOINT . '/suggest?q=Dorpsstr&rows=10', $this->fetched[0]);
-		$this->assertSame(self::ENDPOINT . '/suggest?q=Dorpsstr&rows=25', $this->fetched[1]);
+		$this->assertSame(self::SOURCE . ' suggest?q=Dorpsstr&rows=10', $this->fetched[0]);
+		$this->assertSame(self::SOURCE . ' suggest?q=Dorpsstr&rows=25', $this->fetched[1]);
 	}
 
 	public function testEveryFilterQueryIsSentAsItsOwnFq(): void {
@@ -155,7 +154,7 @@ final class PdokRequestShapesTest extends TestCase {
 		$service->suggest('Dorpsstr', ['type:adres', 'provincienaam:Utrecht'], 5);
 
 		$this->assertSame(
-			self::ENDPOINT . '/suggest?q=Dorpsstr&rows=5&fq%5B0%5D=type%3Aadres&fq%5B1%5D=provincienaam%3AUtrecht',
+			self::SOURCE . ' suggest?q=Dorpsstr&rows=5&fq%5B0%5D=type%3Aadres&fq%5B1%5D=provincienaam%3AUtrecht',
 			$this->fetched[0]
 		);
 	}
@@ -166,8 +165,8 @@ final class PdokRequestShapesTest extends TestCase {
 		$service->lookup('adr-1234');
 		$service->reverse(52.0907, 5.1214);
 
-		$this->assertSame(self::ENDPOINT . '/lookup?id=adr-1234', $this->fetched[0]);
-		$this->assertSame(self::ENDPOINT . '/reverse?lat=52.0907&lon=5.1214', $this->fetched[1]);
+		$this->assertSame(self::SOURCE . ' lookup?id=adr-1234', $this->fetched[0]);
+		$this->assertSame(self::SOURCE . ' reverse?lat=52.0907&lon=5.1214', $this->fetched[1]);
 	}
 
 	/**
@@ -204,12 +203,17 @@ final class PdokRequestShapesTest extends TestCase {
 		$this->assertSame([60, 3600], array_values($this->ttls));
 	}
 
-	public function testAnAdminMayPointTheReadsAtAnotherEndpoint(): void {
-		$this->settings = ['pdok_locatieserver_endpoint' => 'https://pdok.gemeente.example/locatieserver/v3_1/'];
+	/**
+	 * An admin may name another integriq source for the reads.
+	 *
+	 * @return void
+	 */
+	public function testAnAdminMayPointTheReadsAtAnotherSource(): void {
+		$this->settings = ['pdok_locatieserver_source' => 'pdok-gemeente'];
 
 		$this->service()->lookup('adr-1');
 
-		$this->assertSame('https://pdok.gemeente.example/locatieserver/v3_1/lookup?id=adr-1', $this->fetched[0]);
+		$this->assertSame('pdok-gemeente lookup?id=adr-1', $this->fetched[0]);
 	}
 
 	/**
