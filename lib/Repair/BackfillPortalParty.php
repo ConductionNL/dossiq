@@ -14,14 +14,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Repair;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Repair\Support\ConfiguredRepairStep;
 use OCA\Dossiq\Repair\Support\RepairSchema;
 use OCA\Dossiq\Repair\Support\RunsOnce;
 use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
-use OCP\IAppConfig;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Log\LoggerInterface;
 use Throwable;
 use Override;
 
@@ -37,7 +34,7 @@ use Override;
  *
  * @spec openspec/specs/portal-contribution/spec.md
  */
-class BackfillPortalParty implements IRepairStep {
+class BackfillPortalParty extends ConfiguredRepairStep {
 	use RunsUnderSystemIdentity;
 	use RunsOnce;
 
@@ -69,18 +66,6 @@ class BackfillPortalParty implements IRepairStep {
 	 * How many cases one page holds.
 	 */
 	private const PAGE_SIZE = 200;
-
-	/**
-	 * @param SettingsServiceInterface $settingsService OpenRegister access and the configured register.
-	 * @param IAppConfig      $appConfig       The version gate.
-	 * @param LoggerInterface $logger          Where a case that could not be written is named.
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly IAppConfig $appConfig,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
 
 	/**
 	 * The name the upgrade log prints.
