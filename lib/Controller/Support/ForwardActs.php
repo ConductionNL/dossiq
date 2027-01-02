@@ -70,10 +70,12 @@ class ForwardActs {
 	public function bounceEntry(array $entry, array $forward): JSONResponse {
 		$result = $this->bounce->bounce(
 			message: $this->entries->messageOf(entry: $entry),
-			toAddress: $forward['address'],
-			reason: $forward['reason'],
-			actorId: $this->entries->callerId(),
-			results: $this->entries->resultsOf(entry: $entry)
+			forward: [
+				'toAddress' => $forward['address'],
+				'reason'    => $forward['reason'],
+				'actorId'   => $this->entries->callerId(),
+				'results'   => $this->entries->resultsOf(entry: $entry),
+			]
 		);
 		return $this->bounced(result: $result, forward: $forward);
 	}//end bounceEntry()

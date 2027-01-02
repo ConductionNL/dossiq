@@ -66,8 +66,10 @@ class BounceActionFailuresTest extends TestCase {
 
 		$result = $this->bounce(mailer: $mailer, fromAddress: '  ', logger: $logger)->bounce(
 			message: $this->message(source: 'raw'),
-			toAddress: 'info@anderegemeente.nl',
-			reason: 'Hoort hiernaast.',
+			forward: [
+				'toAddress' => 'info@anderegemeente.nl',
+				'reason' => 'Hoort hiernaast.',
+			]
 		);
 
 		$this->assertFalse($result['sent']);
@@ -91,9 +93,11 @@ class BounceActionFailuresTest extends TestCase {
 
 		$result = $this->bounce(mailer: $mailer, fromAddress: 'zaken@gemeente.nl', logger: $logger)->bounce(
 			message: $this->message(source: 'raw'),
-			toAddress: 'info@anderegemeente.nl',
-			reason: 'Hoort hiernaast.',
-			actorId: 'jan',
+			forward: [
+				'toAddress' => 'info@anderegemeente.nl',
+				'reason' => 'Hoort hiernaast.',
+				'actorId' => 'jan',
+			]
 		);
 
 		$this->assertFalse($result['sent']);
@@ -110,8 +114,10 @@ class BounceActionFailuresTest extends TestCase {
 
 		$result = $this->bounce(mailer: $mailer, fromAddress: 'zaken@gemeente.nl', logger: $this->createMock(LoggerInterface::class))->bounce(
 			message: $this->message(source: '', sentAt: '2026-11-12T09:30:00+01:00'),
-			toAddress: 'info@anderegemeente.nl',
-			reason: 'Hoort hiernaast.',
+			forward: [
+				'toAddress' => 'info@anderegemeente.nl',
+				'reason' => 'Hoort hiernaast.',
+			]
 		);
 
 		$this->assertTrue($result['sent']);

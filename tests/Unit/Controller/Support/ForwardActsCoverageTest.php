@@ -94,10 +94,12 @@ final class ForwardActsCoverageTest extends TestCase {
 		$bounce = $this->createMock(BounceActionInterface::class);
 		$bounce->expects($this->once())->method('bounce')->with(
 			$this->isInstanceOf(InboundMessage::class),
-			'Clerk <Clerk@Example.org>',
-			'elsewhere',
-			'intaker',
-			self::RESULTS
+			[
+				'toAddress' => 'Clerk <Clerk@Example.org>',
+				'reason'    => 'elsewhere',
+				'actorId'   => 'intaker',
+				'results'   => self::RESULTS,
+			]
 		)->willReturn(['sent' => true, 'entryId' => 'e-2']);
 		$acts = new ForwardActs(
 			entries: $this->entries(log: $log),
