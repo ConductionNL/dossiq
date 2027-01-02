@@ -45,7 +45,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\BesluitMigrationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionMigrationServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCP\App\IAppManager;
@@ -60,7 +60,7 @@ use Override;
  *
  * @spec openspec/specs/zgw-brc/spec.md#requirement-besluiten-move-onto-decidiq-only-when-asked-req-brc-021
  */
-class BesluitMigrationService implements BesluitMigrationServiceInterface {
+class DecisionMigrationService implements DecisionMigrationServiceInterface {
 	use SearchesObjects;
 
 	/**
@@ -201,7 +201,7 @@ class BesluitMigrationService implements BesluitMigrationServiceInterface {
 			return $this->blockedSummary(message: 'OpenRegister is unavailable, or one of the two decision schemas could not be resolved.');
 		}
 
-		$run = new BesluitMigrationRun(objectService: $objectService, targetSchema: $targetSchema);
+		$run = new DecisionMigrationRun(objectService: $objectService, targetSchema: $targetSchema);
 		$run->commit = $commit;
 
 		return $this->migrateFrom(run: $run, sourceSchema: $sourceSchema);
@@ -230,12 +230,12 @@ class BesluitMigrationService implements BesluitMigrationServiceInterface {
 	 * Read the local rows and the ones already moved, migrate the rest, detach
 	 * the local schema after a clean commit, and log the summary.
 	 *
-	 * @param BesluitMigrationRun $run          The run.
+	 * @param DecisionMigrationRun $run          The run.
 	 * @param string              $sourceSchema The local decision schema id.
 	 *
 	 * @return array{status: string, total: int, migrated: int, skipped: int, failed: int, detached: bool, message: string}
 	 */
-	private function migrateFrom(BesluitMigrationRun $run, string $sourceSchema): array {
+	private function migrateFrom(DecisionMigrationRun $run, string $sourceSchema): array {
 		try {
 			$sources = $this->rows(objectService: $run->objectService, where: ['register' => self::SOURCE_REGISTER, 'schema' => $sourceSchema]);
 			$run->alreadyThere = $this->migratedSourceIds(objectService: $run->objectService, schema: $run->targetSchema);
@@ -260,12 +260,12 @@ class BesluitMigrationService implements BesluitMigrationServiceInterface {
 	/**
 	 * Walk the source rows, counting and (when committing) writing each.
 	 *
-	 * @param BesluitMigrationRun              $run     The run.
+	 * @param DecisionMigrationRun              $run     The run.
 	 * @param array<int, array<string, mixed>> $sources The source rows.
 	 *
 	 * @return array{migrated:int, skipped:int, failed:int} The counts.
 	 */
-	private function migrateRows(BesluitMigrationRun $run, array $sources): array {
+	private function migrateRows(DecisionMigrationRun $run, array $sources): array {
 		$counts = [
 			'migrated' => 0,
 			'skipped' => 0,
@@ -284,12 +284,12 @@ class BesluitMigrationService implements BesluitMigrationServiceInterface {
 	 * `skipped` when it is already there, `migrated` otherwise (a dry run
 	 * counts what it would have written).
 	 *
-	 * @param BesluitMigrationRun  $run The run.
+	 * @param DecisionMigrationRun  $run The run.
 	 * @param array<string, mixed> $row A local decision row.
 	 *
 	 * @return string `migrated`, `skipped` or `failed`.
 	 */
-	private function migrateRow(BesluitMigrationRun $run, array $row): string {
+	private function migrateRow(DecisionMigrationRun $run, array $row): string {
 		$sourceId = self::sourceIdOf(row: $row);
 		if ($sourceId === '') {
 			// No stable identity means no idempotency key, so a re-run would
@@ -466,12 +466,12 @@ class BesluitMigrationService implements BesluitMigrationServiceInterface {
 	/**
 	 * Write one besluit into decidiq's schema.
 	 *
-	 * @param BesluitMigrationRun  $run The run: the OpenRegister object service and the target schema id.
+	 * @param DecisionMigrationRun  $run The run: the OpenRegister object service and the target schema id.
 	 * @param array<string, mixed> $row The source besluit, with its source uuid.
 	 *
 	 * @return bool True when written.
 	 */
-	private function write(BesluitMigrationRun $run, array $row): bool {
+	private function write(DecisionMigrationRun $run, array $row): bool {
 		$objectService = $run->objectService;
 		$schema = $run->targetSchema;
 		$sourceId = self::sourceIdOf(row: $row);

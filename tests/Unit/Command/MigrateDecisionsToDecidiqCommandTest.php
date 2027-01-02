@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Command;
 
 use OCA\Dossiq\Command\MigrateDecisionsToDecidiqCommand;
-use OCA\Dossiq\Service\BesluitMigrationService;
+use OCA\Dossiq\Service\DecisionMigrationService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -51,7 +51,7 @@ class MigrateDecisionsToDecidiqCommandTest extends TestCase {
 	 * @return CommandTester The tester after the run.
 	 */
 	private function runCommand(array|RuntimeException $summary, bool $commit): CommandTester {
-		$service = $this->createMock(BesluitMigrationService::class);
+		$service = $this->createMock(DecisionMigrationService::class);
 		$call    = $service->expects($this->once())->method('migrate')->with($commit);
 		if ($summary instanceof RuntimeException) {
 			$call->willThrowException($summary);

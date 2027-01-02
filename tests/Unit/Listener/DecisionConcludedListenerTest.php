@@ -5,7 +5,7 @@
  *
  * Verifies that dossiq materialises the ZGW Besluit from decidesk's
  * DecisionConcludedEvent: events for this source app with a terminal status are
- * projected onto the matching case via BesluitMaterialisationService; events
+ * projected onto the matching case via DecisionMaterialisationService; events
  * from another source app, or with a non-terminal status, are ignored
  * (REQ-PDCD-003).
  *
@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 // builds. CrossAppEventNamesTest guards the ordering these follow.
 use OCA\Decidiq\Event\DecisionConcludedEvent;
 use OCA\Dossiq\Listener\DecisionConcludedListener;
-use OCA\Dossiq\Service\BesluitMaterialisationService;
+use OCA\Dossiq\Service\DecisionMaterialisationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
 use OCA\Dossiq\Service\Product\CaseOutcomeProductIssuer;
 use OCA\Dossiq\Service\SettingsService;
@@ -94,7 +94,7 @@ class DecisionConcludedListenerTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 
-		$materialiser = $this->createMock(BesluitMaterialisationService::class);
+		$materialiser = $this->createMock(DecisionMaterialisationService::class);
 		$materialiser->expects($this->once())
 			->method('materialiseFromConcludedEvent')
 			->willReturnCallback(
@@ -125,7 +125,7 @@ class DecisionConcludedListenerTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->never())->method('getObjectService');
 
-		$materialiser = $this->createMock(BesluitMaterialisationService::class);
+		$materialiser = $this->createMock(DecisionMaterialisationService::class);
 		$materialiser->expects($this->never())->method('materialiseFromConcludedEvent');
 
 		$listener = new DecisionConcludedListener(
@@ -147,7 +147,7 @@ class DecisionConcludedListenerTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->never())->method('getObjectService');
 
-		$materialiser = $this->createMock(BesluitMaterialisationService::class);
+		$materialiser = $this->createMock(DecisionMaterialisationService::class);
 		$materialiser->expects($this->never())->method('materialiseFromConcludedEvent');
 
 		$listener = new DecisionConcludedListener(
@@ -396,7 +396,7 @@ class DecisionConcludedListenerTest extends TestCase {
 
 		return new DecisionConcludedListener(
 			$settings,
-			$this->createMock(BesluitMaterialisationService::class),
+			$this->createMock(DecisionMaterialisationService::class),
 			$this->createMock(AdvisoryCommitteeService::class),
 			$this->createMock(LoggerInterface::class),
 			$mapper,
@@ -421,7 +421,7 @@ class DecisionConcludedListenerTest extends TestCase {
 
 		return new DecisionConcludedListener(
 			$settings,
-			$this->createMock(BesluitMaterialisationService::class),
+			$this->createMock(DecisionMaterialisationService::class),
 			$bac,
 			$this->createMock(LoggerInterface::class)
 		);
@@ -442,7 +442,7 @@ class DecisionConcludedListenerTest extends TestCase {
 				->willReturn([['decisionRef' => 'dec-1', 'case' => 'case-9', 'besluitRef' => 'bes-2']]);
 			$settings = $this->createMock(SettingsService::class);
 			$settings->method('getObjectService')->willReturn($objectService);
-			$materialiser = $this->createMock(BesluitMaterialisationService::class);
+			$materialiser = $this->createMock(DecisionMaterialisationService::class);
 			$materialiser->method('materialiseFromConcludedEvent')->willReturn(['ok' => true]);
 
 			$products = $this->createMock(CaseOutcomeProductIssuer::class);
@@ -472,7 +472,7 @@ class DecisionConcludedListenerTest extends TestCase {
 		$objectService->method('searchObjectsBySlug')->willReturn([]);
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
-		$materialiser = $this->createMock(BesluitMaterialisationService::class);
+		$materialiser = $this->createMock(DecisionMaterialisationService::class);
 		$materialiser->expects($this->never())->method('materialiseFromConcludedEvent');
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
@@ -502,7 +502,7 @@ class DecisionConcludedListenerTest extends TestCase {
 	public function testWithoutAnObjectServiceNothingIsMaterialised(): void {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->once())->method('getObjectService')->willReturn(null);
-		$materialiser = $this->createMock(BesluitMaterialisationService::class);
+		$materialiser = $this->createMock(DecisionMaterialisationService::class);
 		$materialiser->expects($this->never())->method('materialiseFromConcludedEvent');
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
@@ -527,7 +527,7 @@ class DecisionConcludedListenerTest extends TestCase {
 			->willReturn([['decisionRef' => 'dec-1', 'case' => 'case-9', 'besluitRef' => 'bes-2']]);
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
-		$materialiser = $this->createMock(BesluitMaterialisationService::class);
+		$materialiser = $this->createMock(DecisionMaterialisationService::class);
 		$materialiser->method('materialiseFromConcludedEvent')->willThrowException(new \RuntimeException('store down'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('info');
@@ -558,7 +558,7 @@ class DecisionConcludedListenerTest extends TestCase {
 			->willReturn([['decisionRef' => 'dec-1', 'case' => 'case-9', 'besluitRef' => 'bes-2']]);
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
-		$materialiser = $this->createMock(BesluitMaterialisationService::class);
+		$materialiser = $this->createMock(DecisionMaterialisationService::class);
 		$materialiser->expects($this->once())->method('materialiseFromConcludedEvent')->with(
 			'case-9',
 			'bes-2',
@@ -688,7 +688,7 @@ class DecisionConcludedListenerTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 
-		$materialiser = $this->createMock(BesluitMaterialisationService::class);
+		$materialiser = $this->createMock(DecisionMaterialisationService::class);
 		$materialiser->expects($this->once())
 			->method('materialiseFromConcludedEvent')
 			->with('case-5', '', $this->anything())
@@ -718,7 +718,7 @@ class DecisionConcludedListenerTest extends TestCase {
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
 	public function testAFlowDecisionOnAnotherAppsObjectIsIgnored(): void {
-		$materialiser = $this->createMock(BesluitMaterialisationService::class);
+		$materialiser = $this->createMock(DecisionMaterialisationService::class);
 		$materialiser->expects($this->never())->method('materialiseFromConcludedEvent');
 
 		$listener = new DecisionConcludedListener(
@@ -806,7 +806,7 @@ class DecisionConcludedListenerTest extends TestCase {
 
 		return new DecisionConcludedListener(
 			$settings,
-			$this->createMock(BesluitMaterialisationService::class),
+			$this->createMock(DecisionMaterialisationService::class),
 			$this->realAdvisoryService(trail: $this->bezwaarAuditTrail(uid: null)),
 			$logger
 		);

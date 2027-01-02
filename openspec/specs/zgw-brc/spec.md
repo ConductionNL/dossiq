@@ -100,35 +100,35 @@ never arrived, and it would answer 404 with nothing saying why. The source schem
 and its rows SHALL be left in place, so restoring the key reverses the move.
 
 #### Scenario: A dry run writes nothing
-@e2e exclude covered by tests/Unit/Service/BesluitMigrationServiceTest.php::testADryRunWritesNothing (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionMigrationServiceTest.php::testADryRunWritesNothing (phpunit)
 
 - **GIVEN** an instance with besluiten and a local `decision_schema`
 - **WHEN** `occ dossiq:migrate-besluiten` runs without `--commit`
 - **THEN** it reports the count, writes no Decision and keeps the key.
 
 #### Scenario: A commit moves the besluiten and detaches
-@e2e exclude covered by tests/Unit/Service/BesluitMigrationServiceTest.php::testACommitWritesAndDetaches (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionMigrationServiceTest.php::testACommitWritesAndDetaches (phpunit)
 
 - **WHEN** the same command runs with `--commit`
 - **THEN** each besluit is written to decidiq's schema with its provenance stamp
 - **AND** `decision_schema` is removed.
 
 #### Scenario: A second run does not duplicate
-@e2e exclude covered by tests/Unit/Service/BesluitMigrationServiceTest.php::testASecondRunSkipsWhatIsAlreadyThere (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionMigrationServiceTest.php::testASecondRunSkipsWhatIsAlreadyThere (phpunit)
 
 - **GIVEN** besluiten already migrated
 - **WHEN** the command runs again with `--commit`
 - **THEN** every already-stamped source is skipped and no Decision is written twice.
 
 #### Scenario: A besluit left behind keeps the key
-@e2e exclude covered by tests/Unit/Service/BesluitMigrationServiceTest.php::testAFailureHoldsBackTheDetach (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionMigrationServiceTest.php::testAFailureHoldsBackTheDetach (phpunit)
 
 - **GIVEN** one besluit that cannot be written
 - **WHEN** the command runs with `--commit`
 - **THEN** it is reported as failed and `decision_schema` is kept.
 
 #### Scenario: Without decidiq there is nothing to migrate onto
-@e2e exclude covered by tests/Unit/Service/BesluitMigrationServiceTest.php::testWithoutDecidiqItIsBlocked (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionMigrationServiceTest.php::testWithoutDecidiqItIsBlocked (phpunit)
 
 - **GIVEN** decidiq is not installed
 - **WHEN** the command runs
@@ -176,7 +176,7 @@ SHALL list both stores, decidiq first, and SHALL list a besluit migrated with
 - **THEN** it is returned from the local schema
 
 #### Scenario: A migrated besluit is listed once
-@e2e exclude covered by tests/Unit/Service/Zgw/DecidiqBesluitRecordsTest.php::testAMigratedBesluitIsLeftOutOfTheLocalHalf (phpunit)
+@e2e exclude covered by tests/Unit/Service/Zgw/DecidiqDecisionRecordsTest.php::testAMigratedBesluitIsLeftOutOfTheLocalHalf (phpunit)
 
 - **GIVEN** a besluit in the local schema and its migrated copy in decidiq carrying `externalReference` `dossiq:<that uuid>`
 - **WHEN** a ZGW client lists besluiten
