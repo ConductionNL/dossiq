@@ -407,6 +407,28 @@ class CaseEmailService implements CaseEmailServiceInterface {
 		$subjectPattern = (string)($template['subject'] ?? ($template['subjectPattern'] ?? ''));
 		$bodyPattern = (string)($template['body'] ?? '');
 
+		$this->refuseUnresolved(subjectPattern: $subjectPattern, bodyPattern: $bodyPattern, caseData: $caseData);
+
+		$subject = $this->resolveVariables(template: $subjectPattern, data: $caseData);
+		$body = $this->resolveVariables(template: $bodyPattern, data: $caseData);
+
+		$category = $this->templateCategory(template: $template);
+
+		return $this->sendEmail(caseId: $caseId, to: $to, subject: $subject, body: $body, category: $category);
+	}//end sendFromTemplate()
+
+	/**
+	 * Refuse to send a template that names a placeholder the case cannot fill.
+	 *
+	 * @param string              $subjectPattern The subject template.
+	 * @param string              $bodyPattern    The body template.
+	 * @param array<string,mixed> $caseData       The case variables.
+	 *
+	 * @return void
+	 *
+	 * @throws \RuntimeException When a placeholder has no answer.
+	 */
+	private function refuseUnresolved(string $subjectPattern, string $bodyPattern, array $caseData): void {
 		// 🔴 REFUSED RATHER THAN SENT WITH A HOLE IN IT. `substituteVariables()`
 		// leaves a placeholder nothing answers exactly as it found it, which is
 		// the right call for a preview and the wrong one for a mail: the
@@ -427,14 +449,7 @@ class CaseEmailService implements CaseEmailServiceInterface {
 			// and the fix is to name a placeholder the case can answer.
 			throw new RuntimeException('Email not sent: the template names ' . $this->placeholderList(names: $unresolved) . ', which this case cannot fill.');
 		}
-
-		$subject = $this->resolveVariables(template: $subjectPattern, data: $caseData);
-		$body = $this->resolveVariables(template: $bodyPattern, data: $caseData);
-
-		$category = $this->templateCategory(template: $template);
-
-		return $this->sendEmail(caseId: $caseId, to: $to, subject: $subject, body: $body, category: $category);
-	}//end sendFromTemplate()
+	}//end refuseUnresolved()
 
 	/**
 	 * Load an email template.

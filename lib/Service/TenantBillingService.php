@@ -343,31 +343,17 @@ class TenantBillingService implements TenantBillingServiceInterface {
 		$totalAmount = 0.0;
 		$unpriced = 0;
 		foreach ($events as $event) {
-			$type = (string)($event['eventType'] ?? 'unknown');
-
-			// 🔴 AN EVENT NOBODY CAN PRICE IS COUNTED, NOT BILLED AT ZERO. The
-			// casts below used to turn a missing or malformed quantity or unit
-			// price into 0, and the line was invoiced for nothing: the tenant
-			// underpays and the invoice looks complete. The comment on
-			// runInvoicing() already records that every tenant invoice was once
-			// EUR0; this is the quiet version of the same failure, one line at
-			// a time.
-			$quantity = ($event['quantity'] ?? null);
-			$unit = ($event['unitPrice'] ?? null);
-			if (is_numeric($quantity) === false || is_numeric($unit) === false) {
+			$priced = $this->priceEvent(event: $event);
+			if ($priced === null) {
 				++$unpriced;
 				continue;
 			}
 
-			$amount = ((float)$quantity * (float)$unit);
-
-			if (isset($byType[$type]) === false) {
-				$byType[$type] = ['count' => 0.0, 'amount' => 0.0];
-			}
-
-			$byType[$type]['count'] += (float)$quantity;
-			$byType[$type]['amount'] += $amount;
-			$totalAmount += $amount;
+			$type = (string)($event['eventType'] ?? 'unknown');
+			$byType[$type] ??= ['count' => 0.0, 'amount' => 0.0];
+			$byType[$type]['count'] += $priced['quantity'];
+			$byType[$type]['amount'] += $priced['amount'];
+			$totalAmount += $priced['amount'];
 		}
 
 		return [
@@ -378,6 +364,28 @@ class TenantBillingService implements TenantBillingServiceInterface {
 			'unpricedCount' => $unpriced,
 		];
 	}//end aggregate()
+
+	/**
+	 * Price one event, or null when its quantity or unit price is not a number.
+	 *
+	 * An event nobody can price is counted by the caller, not billed at zero:
+	 * a missing or malformed quantity or unit price used to be cast to 0 and
+	 * the line was invoiced for nothing, so the tenant underpaid while the
+	 * invoice looked complete (see the note on runInvoicing()).
+	 *
+	 * @param array<string,mixed> $event One event row.
+	 *
+	 * @return array{quantity: float, amount: float}|null
+	 */
+	private function priceEvent(array $event): ?array {
+		$quantity = ($event['quantity'] ?? null);
+		$unit = ($event['unitPrice'] ?? null);
+		if (is_numeric($quantity) === false || is_numeric($unit) === false) {
+			return null;
+		}
+
+		return ['quantity' => (float)$quantity, 'amount' => ((float)$quantity * (float)$unit)];
+	}//end priceEvent()
 
 	/**
 	 * Mark a batch of events as exported under a single invoice reference.

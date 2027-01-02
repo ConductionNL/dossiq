@@ -78,31 +78,42 @@ class FileRequestController extends Controller {
 
 		$parties = [];
 		foreach ($this->people->peopleOn(caseId: $caseId) as $person) {
-			$email = $this->people->emailOf(link: $person);
-			// A party carrying a refuse-send indicator is listed and cannot
-			// be asked, the same way a party with no address is: a recipient
-			// list that is quietly shorter than the party list is a bug
-			// nobody can see.
-			$refusal = $this->indicators->sendRefusalFor(
-				partyUuid: $this->indicators->partyUuidOf(link: $person)
-			);
-
-			$parties[] = [
-				'id' => (string)($person['contactUid'] ?? ''),
-				'name' => $this->people->nameOf(link: $person),
-				'email' => $email,
-				'role' => (string)($person['role'] ?? ''),
-				'kind' => (string)($person['kind'] ?? 'contact'),
-				'canBeAsked' => ($email !== '' && $refusal === null),
-				// The indicator's own label, not a sentence: the dialog writes
-				// the sentence, so it is translated in the reader's language
-				// rather than in whichever one the request carried.
-				'sendRefusal' => $refusal,
-			];
+			$parties[] = $this->partyEntry(person: $person);
 		}
 
 		return new JSONResponse(['parties' => $parties]);
 	}//end parties()
+
+	/**
+	 * One party of a case as the ask dialog lists it.
+	 *
+	 * A party carrying a refuse-send indicator is listed and cannot be asked,
+	 * the same way a party with no address is: a recipient list that is quietly
+	 * shorter than the party list is a bug nobody can see.
+	 *
+	 * @param array<string,mixed> $person The party's link to the case.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function partyEntry(array $person): array {
+		$email = $this->people->emailOf(link: $person);
+		$refusal = $this->indicators->sendRefusalFor(
+			partyUuid: $this->indicators->partyUuidOf(link: $person)
+		);
+
+		return [
+			'id' => (string)($person['contactUid'] ?? ''),
+			'name' => $this->people->nameOf(link: $person),
+			'email' => $email,
+			'role' => (string)($person['role'] ?? ''),
+			'kind' => (string)($person['kind'] ?? 'contact'),
+			'canBeAsked' => ($email !== '' && $refusal === null),
+			// The indicator's own label, not a sentence: the dialog writes
+			// the sentence, so it is translated in the reader's language
+			// rather than in whichever one the request carried.
+			'sendRefusal' => $refusal,
+		];
+	}//end partyEntry()
 
 	/**
 	 * Ask one party for a file.

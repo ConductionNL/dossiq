@@ -350,42 +350,62 @@ class CaseTermsService implements CaseTermsServiceInterface {
 
 		$terms = [];
 		foreach ($this->sources->termService->instancesForCase(caseId: $caseId) as $row) {
-			$kind = (new TermKind())->ofInstance($row);
-			$end = (string)($row['endDateCurrent'] ?? ($row['endDateCalculated'] ?? ''));
-			$daysLeft = $this->daysLeft(end: $end, today: $today);
-
-			$terms[] = [
-				'id' => (string)($row['id'] ?? ($row['uuid'] ?? '')),
-				'kind' => $kind,
-				'startDate' => (string)($row['startDate'] ?? ''),
-				'endDate' => $end,
-				'status' => (string)($row['status'] ?? ''),
-				'statusType' => (string)($row['statusType'] ?? ''),
-				'plannedStartDate' => (string)($row['plannedStartDate'] ?? ''),
-				'daysLeft' => $daysLeft,
-				'overdue' => ($end !== '' && $daysLeft < 0 && $this->isRunning(row: $row) === true),
-				'citizenVisible' => (new TermKind())->isCitizenVisible($kind),
-				// A suspended clock reads differently from a stopped one: the
-				// panel has to say WHY it stopped and what has been tried since,
-				// or a handler looking at a case that has sat still for nine
-				// days cannot tell a reminder is already overdue.
-				'pauseReason' => (string)($row['pauseReason'] ?? ''),
-				'pauseWaitingOn' => (string)($row['pauseWaitingOn'] ?? ''),
-				'chasesSent' => max(0, (int)($row['chasesSent'] ?? 0)),
-				// WHY THIS DATE IS NOT THE DATE IT WAS. A deadline that
-				// quietly became another deadline is the thing a handler
-				// cannot see and an applicant will argue about, so every move
-				// the engine recorded travels with the term rather than
-				// waiting for somebody to go and look for it.
-				'moves' => ($this->moves?->movesFor(instance: $row) ?? []),
-				// The case condition that chose this term's definition, so the
-				// term card can say why this case runs this term.
-				'chosenBy' => (new TermCaseCondition())->recordedOn(instance: $row),
-			];
-		}//end foreach
+			$terms[] = $this->termEntry(row: $row, today: $today);
+		}
 
 		return $terms;
 	}//end termsForCase()
+
+	/**
+	 * One term instance as the panel reads it.
+	 *
+	 * @param array<string,mixed> $row   The stored term instance.
+	 * @param DateTimeImmutable   $today Midnight of the day the days left are counted from.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function termEntry(array $row, DateTimeImmutable $today): array {
+		$kind = (new TermKind())->ofInstance($row);
+		$end = (string)($row['endDateCurrent'] ?? ($row['endDateCalculated'] ?? ''));
+		$daysLeft = $this->daysLeft(end: $end, today: $today);
+
+		return [
+			'id' => (string)($row['id'] ?? ($row['uuid'] ?? '')),
+			'kind' => $kind,
+			'startDate' => (string)($row['startDate'] ?? ''),
+			'endDate' => $end,
+			'status' => (string)($row['status'] ?? ''),
+			'statusType' => (string)($row['statusType'] ?? ''),
+			'plannedStartDate' => (string)($row['plannedStartDate'] ?? ''),
+			'daysLeft' => $daysLeft,
+			'overdue' => ($end !== '' && $daysLeft < 0 && $this->isRunning(row: $row) === true),
+			'citizenVisible' => (new TermKind())->isCitizenVisible($kind),
+		] + $this->termHistory(row: $row);
+	}//end termEntry()
+
+	/**
+	 * What the panel shows about why a term stopped and how its date moved.
+	 *
+	 * A suspended clock reads differently from a stopped one: the panel has to
+	 * say WHY it stopped and what has been tried since, and every move the
+	 * engine recorded travels with the term so a handler can see why a
+	 * deadline became another deadline.
+	 *
+	 * @param array<string,mixed> $row The stored term instance.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function termHistory(array $row): array {
+		return [
+			'pauseReason' => (string)($row['pauseReason'] ?? ''),
+			'pauseWaitingOn' => (string)($row['pauseWaitingOn'] ?? ''),
+			'chasesSent' => max(0, (int)($row['chasesSent'] ?? 0)),
+			'moves' => ($this->moves?->movesFor(instance: $row) ?? []),
+			// The case condition that chose this term's definition, so the
+			// term card can say why this case runs this term.
+			'chosenBy' => (new TermCaseCondition())->recordedOn(instance: $row),
+		];
+	}//end termHistory()
 
 	/**
 	 * How far the case has got, and how long it has left (REQ-TERM-068).
