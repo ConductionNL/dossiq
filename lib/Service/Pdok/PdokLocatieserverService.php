@@ -214,10 +214,7 @@ class PdokLocatieserverService {
 		}
 
 		$read->started = microtime(as_float: true);
-		$read->source = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pdok_locatieserver_source', self::DEFAULT_SOURCE);
-		if ($read->source === '') {
-			$read->source = self::DEFAULT_SOURCE;
-		}
+		$read->source = $this->sourceSlug();
 
 		try {
 			$body = $this->fetchBody(read: $read);
@@ -227,6 +224,20 @@ class PdokLocatieserverService {
 
 		return $this->decodedAndCached(read: $read, body: $body);
 	}//end call()
+
+	/**
+	 * The integriq source slug to read through: the configured one, or the default when unset or empty.
+	 *
+	 * @return string
+	 */
+	private function sourceSlug(): string {
+		$source = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pdok_locatieserver_source', self::DEFAULT_SOURCE);
+		if ($source === '') {
+			return self::DEFAULT_SOURCE;
+		}
+
+		return $source;
+	}//end sourceSlug()
 
 	/**
 	 * Describe one Locatieserver read with its query string and cache key.
@@ -367,14 +378,7 @@ class PdokLocatieserverService {
 	 * @throws \RuntimeException On upstream failure (code carries HTTP status).
 	 */
 	private function callViaIntegriq(LocatieserverCall $read): string {
-		$callService = FleetAppId::getService($this->container, 'integriq', 'Service\CallService');
-		if ($callService === null) {
-			$this->logger->warning(
-				'Dossiq PDOK Locatieserver: integriq is not available',
-				['sourceSlug' => $read->source]
-			);
-			throw new RuntimeException('Integriq CallService is not available under any known namespace.', 503);
-		}
+		$callService = $this->integriqCallService(read: $read);
 
 		// We intentionally call CallService dynamically; the signature has
 		// varied across OpenConnector versions and we keep this loose to
@@ -390,16 +394,49 @@ class PdokLocatieserverService {
 				['query' => $read->params, 'headers' => ['Accept' => 'application/json']]
 			);
 		} catch (Throwable $e) {
-			$status = $e->getCode();
-			if (is_int($status) === false || $status < 100 || $status >= 600) {
-				$status = 500;
-			}
-
-			throw new RuntimeException('Integriq dispatch failed: ' . $e->getMessage(), $status);
+			throw new RuntimeException('Integriq dispatch failed: ' . $e->getMessage(), $this->httpStatusOf(exception: $e));
 		}
 
 		return $this->gatewayBody(result: $result);
 	}//end callViaIntegriq()
+
+	/**
+	 * Integriq's CallService; its absence is refused as an upstream outage.
+	 *
+	 * @param LocatieserverCall $read The read, for its source slug in the log line.
+	 *
+	 * @return object
+	 *
+	 * @throws RuntimeException When integriq is not available (503).
+	 */
+	private function integriqCallService(LocatieserverCall $read): object {
+		$callService = FleetAppId::getService($this->container, 'integriq', 'Service\CallService');
+		if ($callService === null) {
+			$this->logger->warning(
+				'Dossiq PDOK Locatieserver: integriq is not available',
+				['sourceSlug' => $read->source]
+			);
+			throw new RuntimeException('Integriq CallService is not available under any known namespace.', 503);
+		}
+
+		return $callService;
+	}//end integriqCallService()
+
+	/**
+	 * The HTTP status an exception carries, or 500 when its code is not one.
+	 *
+	 * @param Throwable $exception The failure the gateway raised.
+	 *
+	 * @return int
+	 */
+	private function httpStatusOf(Throwable $exception): int {
+		$status = $exception->getCode();
+		if (is_int($status) === false || $status < 100 || $status >= 600) {
+			return 500;
+		}
+
+		return $status;
+	}//end httpStatusOf()
 
 	/**
 	 * The body the gateway answered, as a string; an unknown shape is a refusal.
