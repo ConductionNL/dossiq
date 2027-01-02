@@ -164,9 +164,9 @@ class DsoCaseMutationsGoldenTest extends TestCase {
 			}
 		);
 		$cases->method('transitionStatus')->willReturnCallback(
-			function (string $caseId, string $newStatus, ?string $besluitdatum, ?string $notes, string $userId): array {
-				$this->log[] = ['transitionStatus' => [$caseId, $newStatus, $besluitdatum, $notes, $userId]];
-				return ['id' => $caseId, 'dsoStatus' => $newStatus];
+			function (string $caseId, array $change): array {
+				$this->log[] = ['transitionStatus' => [$caseId, $change['newStatus'], $change['besluitdatum'], $change['notes'], $change['userId']]];
+				return ['id' => $caseId, 'dsoStatus' => $change['newStatus']];
 			}
 		);
 

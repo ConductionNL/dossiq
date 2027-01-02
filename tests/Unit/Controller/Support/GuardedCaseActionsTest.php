@@ -182,7 +182,7 @@ final class GuardedCaseActionsTest extends TestCase {
 	 */
 	public function testATransitionHandsAbsentOptionalFieldsOnAsNull(): void {
 		$this->cases->expects($this->once())->method('transitionStatus')
-			->with('case-1', 'granted', null, 'ok', 'anna')
+			->with('case-1', ['newStatus' => 'granted', 'besluitdatum' => null, 'notes' => 'ok', 'userId' => 'anna'])
 			->willReturn(['id' => 'case-1', 'dsoStatus' => 'granted']);
 
 		$updated = $this->writes->transition(caseId: 'case-1', body: ['newStatus' => 'granted', 'notes' => 'ok'], userId: 'anna');

@@ -233,10 +233,7 @@ class DsoCaseServiceGoldenTest extends TestCase {
 	public function testGoldenDsoCaseService(): void {
 		$move = static fn (?string $date = '2026-02-03', ?string $notes = 'Besloten', string $to = 'verleend'): \Closure => static fn (DsoCaseService $s): array => $s->transitionStatus(
 			caseId: 'case-1',
-			newStatus: $to,
-			besluitdatum: $date,
-			notes: $notes,
-			userId: 'anna',
+			change: ['newStatus' => $to, 'besluitdatum' => $date, 'notes' => $notes, 'userId' => 'anna'],
 		);
 		$intake = static fn (?array $given = null): \Closure => static fn (DsoCaseService $s): array => $s->createZaakFromVergunningaanvraag(
 			permitApplicationId: 'va-1',
