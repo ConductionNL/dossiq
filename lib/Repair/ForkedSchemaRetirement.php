@@ -24,6 +24,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Repair;
 
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
+use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Throwable;
 
 /**
@@ -136,14 +139,7 @@ final class ForkedSchemaRetirement {
 			return 'a register still links it, so it is reachable';
 		}
 
-		$twins = $this->schemaMapper->findAll(
-			filters: [
-				'application' => AppIdentity::APP_ID,
-				'slug' => $slug,
-			],
-			_rbac: false,
-			_multitenancy: false
-		);
+		$twins = $this->twinsOf(slug: $slug);
 
 		if (count($twins) === 0) {
 			return 'no schema of that slug exists under `dossiq`, so this may be the only copy';
@@ -155,4 +151,24 @@ final class ForkedSchemaRetirement {
 
 		return '';
 	}//end reasonToSpare()
+
+	/**
+	 * The schemas of this slug under this app, across organisations.
+	 *
+	 * @param string $slug The slug.
+	 *
+	 * @return array<int, mixed> The twins.
+	 */
+	private function twinsOf(string $slug): array {
+		$filters = [
+			'application' => AppIdentity::APP_ID,
+			'slug' => $slug,
+		];
+		$query   = new ListQuery(limit: ListQuery::UNBOUNDED, filters: $filters);
+
+		return $this->schemaMapper->listSchemas(
+			search: new SchemaSearchConditions(),
+			page: new SchemaPage(query: $query, multitenancy: false)
+		);
+	}//end twinsOf()
 }//end class
