@@ -35,6 +35,7 @@ namespace OCA\Dossiq\Service\Custody;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\RecordsOrRefuses;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -47,6 +48,7 @@ use Throwable;
 class TakeoverStore {
 
 	use ReadsDossierRows;
+	use RecordsOrRefuses;
 	use SearchesObjects;
 
 	/**
@@ -178,17 +180,10 @@ class TakeoverStore {
 	public function write(array $record, ?string $uuid): array {
 		unset($record['@self'], $record['id'], $record['uuid']);
 
-		try {
-			$saved = $this->store(record: $record, uuid: $uuid);
-		} catch (Throwable $e) {
-			throw $this->unrecorded(previous: $e);
-		}
-
-		if ($saved === null) {
-			throw $this->unrecorded(previous: null);
-		}
-
-		return $saved;
+		return $this->recorded(
+			write: fn() => $this->store(record: $record, uuid: $uuid),
+			refusal: fn(?Throwable $previous) => $this->unrecorded(previous: $previous),
+		);
 	}//end write()
 
 	/**
@@ -211,24 +206,20 @@ class TakeoverStore {
 		$uuid = $this->uuidOf(row: $record);
 		unset($record['@self'], $record['id'], $record['uuid']);
 
-		try {
-			[$objectService, $register] = $this->context();
-			$saved = $this->saveObjectAsArrayUnscoped(
-				objectService: $objectService,
-				register: $register,
-				schema: $this->schema(key: 'case_takeover_schema'),
-				object: $record,
-				uuid: $uuid,
-			);
-		} catch (Throwable $e) {
-			throw $this->unrecorded(previous: $e);
-		}
+		return $this->recorded(
+			write: function () use ($record, $uuid): ?array {
+				[$objectService, $register] = $this->context();
 
-		if ($saved === null) {
-			throw $this->unrecorded(previous: null);
-		}
-
-		return $saved;
+				return $this->saveObjectAsArrayUnscoped(
+					objectService: $objectService,
+					register: $register,
+					schema: $this->schema(key: 'case_takeover_schema'),
+					object: $record,
+					uuid: $uuid,
+				);
+			},
+			refusal: fn(?Throwable $previous) => $this->unrecorded(previous: $previous),
+		);
 	}//end writeAnswer()
 
 	/**
