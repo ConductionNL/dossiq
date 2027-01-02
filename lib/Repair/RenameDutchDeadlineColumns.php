@@ -253,13 +253,7 @@ class RenameDutchDeadlineColumns implements IRepairStep {
 	 * @return bool True when the rename is ambiguous and must be skipped.
 	 */
 	private function hasCollision(string $table, array $columns, string $target): bool {
-		$sources = [];
-		foreach (self::COLUMN_MAP as $old => $new) {
-			if ($new === $target && in_array($old, $columns, true) === true) {
-				$sources[] = $old;
-			}
-		}
-
+		$sources = $this->sourcesTargeting(columns: $columns, target: $target);
 		if (count($sources) < 2) {
 			return false;
 		}

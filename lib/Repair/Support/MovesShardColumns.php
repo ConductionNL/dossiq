@@ -131,4 +131,25 @@ trait MovesShardColumns {
 		return '';
 	}//end outcome()
 
+	/**
+	 * The mapped source columns present in a table that all move to one destination.
+	 *
+	 * Two or more means the move is ambiguous: the using repair refuses it.
+	 *
+	 * @param array<int, string> $columns Column names present in the table.
+	 * @param string             $target  The destination column name.
+	 *
+	 * @return array<int, string> The source column names, in map order.
+	 */
+	private function sourcesTargeting(array $columns, string $target): array {
+		$sources = [];
+		foreach (self::COLUMN_MAP as $old => $new) {
+			if ($new === $target && in_array($old, $columns, true) === true) {
+				$sources[] = $old;
+			}
+		}
+
+		return $sources;
+	}//end sourcesTargeting()
+
 }//end trait
