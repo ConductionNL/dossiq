@@ -220,6 +220,17 @@ class FindingRecorder implements FindingRecorderInterface {
 			return $fallback;
 		}
 
+		return ($this->textInReaderLanguage(label: $label) ?? $this->firstText(label: $label, fallback: $fallback));
+	}//end labelOf()
+
+	/**
+	 * The text of a translated label in the reader's language, else its base language, else Dutch.
+	 *
+	 * @param array<array-key, mixed> $label The label, by language.
+	 *
+	 * @return string|null The text, or null when none of those languages has one.
+	 */
+	private function textInReaderLanguage(array $label): ?string {
 		$language = $this->l10nFactory->findLanguage(AppIdentity::APP_ID);
 		$base     = explode('_', str_replace('-', '_', $language))[0];
 		foreach ([$language, $base, 'nl'] as $key) {
@@ -228,8 +239,8 @@ class FindingRecorder implements FindingRecorderInterface {
 			}
 		}
 
-		return $this->firstText(label: $label, fallback: $fallback);
-	}//end labelOf()
+		return null;
+	}//end textInReaderLanguage()
 
 	/**
 	 * The first non-empty text of a translated label, or the fallback when it holds none.
