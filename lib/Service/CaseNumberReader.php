@@ -104,26 +104,53 @@ class CaseNumberReader {
 	 */
 	private function caseRow(string $caseId): ?array {
 		$objectService = $this->settings->getObjectService();
-		$register = $this->settings->getConfigValue('register');
-		$schema = $this->settings->getConfigValue('case_schema');
-		if ($objectService === null || $register === '' || $schema === '' || $caseId === '') {
+		if ($objectService === null || $caseId === '') {
 			return null;
 		}
 
-		try {
-			$row = $this->runAsSystemIfAvailable(
-				objectService: $objectService,
-				operation: fn (): ?array => $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Dossiq: the case number for a letter could not be read', ['case' => $caseId, 'error' => $e->getMessage()]);
-			return null;
-		}
-
+		$row = $this->readAsSystem(objectService: $objectService, caseId: $caseId);
 		if (is_array($row) === false) {
 			return null;
 		}
 
 		return $row;
 	}//end caseRow()
+
+	/**
+	 * The stored case read as the system, or null when the read failed.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $caseId        The trimmed case id.
+	 *
+	 * @return mixed The case, or null.
+	 */
+	private function readAsSystem(object $objectService, string $caseId): mixed {
+		try {
+			return $this->runAsSystemIfAvailable(
+				objectService: $objectService,
+				operation: fn (): ?array => $this->readCase(objectService: $objectService, caseId: $caseId)
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('Dossiq: the case number for a letter could not be read', ['case' => $caseId, 'error' => $e->getMessage()]);
+			return null;
+		}
+	}//end readAsSystem()
+
+	/**
+	 * The stored case from the configured register and case schema, or null when either is not configured.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $caseId        The trimmed case id.
+	 *
+	 * @return array<string, mixed>|null The case, or null.
+	 */
+	private function readCase(object $objectService, string $caseId): ?array {
+		$register = $this->settings->getConfigValue('register');
+		$schema = $this->settings->getConfigValue('case_schema');
+		if ($register === '' || $schema === '') {
+			return null;
+		}
+
+		return $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId);
+	}//end readCase()
 }//end class

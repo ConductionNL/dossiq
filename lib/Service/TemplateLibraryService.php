@@ -131,13 +131,8 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	private function templateMetadata(string $file): ?array {
-		$content = file_get_contents($file);
-		if ($content === false) {
-			return null;
-		}
-
-		$data = json_decode($content, true);
-		if (json_last_error() !== JSON_ERROR_NONE || is_array($data) === false) {
+		$data = $this->readTemplateFile(file: $file);
+		if ($data === null) {
 			$this->logger->warning(
 				'Invalid template file: ' . basename($file),
 				['app' => AppIdentity::APP_ID]

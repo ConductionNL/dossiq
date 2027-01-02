@@ -142,7 +142,7 @@ class CaseRelatedFacts {
 		}
 
 		if (is_string($fact['countSameField'] ?? null) === true) {
-			return $this->countRow(fact: $fact, case: $case, peers: $peers);
+			return $this->countRow(fact: $fact, count: self::countSame(case: $case, field: $fact['countSameField'], peers: $peers(), year: (int)date('Y')));
 		}
 
 		return null;
@@ -169,13 +169,11 @@ class CaseRelatedFacts {
 	 * The row of a fact that counts the cases sharing a field, or null when none do or the wording is empty.
 	 *
 	 * @param array<string, mixed> $fact  The declared fact.
-	 * @param array<string, mixed> $case  The case.
-	 * @param callable             $peers Gives the other cases.
+	 * @param int                  $count How many other cases share the field.
 	 *
 	 * @return array<string, string>|null The row, or null.
 	 */
-	private function countRow(array $fact, array $case, callable $peers): ?array {
-		$count = self::countSame(case: $case, field: $fact['countSameField'], peers: $peers(), year: (int)date('Y'));
+	private function countRow(array $fact, int $count): ?array {
 		if ($count === 0) {
 			return null;
 		}
