@@ -352,10 +352,12 @@ class TermRoleNotice {
 	 */
 	private function record(array $case, array $users, string $roleName): void {
 		$this->writer->write(
-			objectService: $this->settingsService->getObjectService(),
-			register: (string)$this->settingsService->getConfigValue('register'),
-			schema: (string)$this->settingsService->getConfigValue('case_schema'),
-			case: $case,
+			target: [
+				'objectService' => $this->settingsService->getObjectService(),
+				'register'      => (string)$this->settingsService->getConfigValue('register'),
+				'schema'        => (string)$this->settingsService->getConfigValue('case_schema'),
+				'case'          => $case,
+			],
 			changes: [
 				'overdueEscalatedAt' => (new DateTimeImmutable())->format('c'),
 				'overdueEscalatedTo' => $users,

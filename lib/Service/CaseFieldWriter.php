@@ -73,11 +73,9 @@ class CaseFieldWriter {
 	 * (openregister#3332), and on the interactive path the ambient session
 	 * user answers the permission checks.
 	 *
-	 * @param object               $objectService The resolved OpenRegister ObjectService.
-	 * @param string               $register      The register holding the case.
-	 * @param string               $schema        The case schema.
-	 * @param array<string, mixed> $case          The handler's case snapshot; only its identity is used.
-	 * @param array<string, mixed> $changes       The fields this handler owns, and nothing else.
+	 * @param array $target The case's location: `objectService` (the resolved OpenRegister ObjectService),
+	 *        `register` and `schema` (holding the case) and `case` (the handler's snapshot; only its identity is used).
+	 * @param array<string, mixed> $changes The fields this handler owns, and nothing else.
 	 *
 	 * @return void
 	 *
@@ -87,8 +85,7 @@ class CaseFieldWriter {
 	 *
 	 * @spec openspec/specs/case-flow-human-steps/spec.md
 	 */
-	public function write(object $objectService, string $register, string $schema, array $case, array $changes): void {
-
+	public function write(array $target, array $changes): void {
 		if ($changes === []) {
 			return;
 		}
@@ -97,10 +94,10 @@ class CaseFieldWriter {
 		// `patchObject()` where OpenRegister has it, otherwise a fresh read
 		// with only these fields applied. See SearchesObjects.
 		$this->patchObjectAsArray(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			id: $this->requiredCaseId(case: $case),
+			objectService: $target['objectService'],
+			register: $target['register'],
+			schema: $target['schema'],
+			id: $this->requiredCaseId(case: $target['case']),
 			changes: $changes,
 		);
 	}//end write()

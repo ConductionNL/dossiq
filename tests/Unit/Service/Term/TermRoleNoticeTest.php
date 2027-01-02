@@ -121,7 +121,7 @@ class TermRoleNoticeTest extends TestCase {
 
 		$writer = $this->createMock(CaseFieldWriter::class);
 		$writer->method('write')->willReturnCallback(
-			function (object $objectService, string $register, string $schema, array $case, array $changes): void {
+			function (array $target, array $changes): void {
 				$this->written[] = $changes;
 			}
 		);
