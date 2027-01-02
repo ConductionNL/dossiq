@@ -13,7 +13,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);

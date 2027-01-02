@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * depends on the interface so its own logic can be exercised against a fake;
  * only this binding knows the database.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class RepairPortRegistrar {
 	/**
@@ -48,7 +48,7 @@ class RepairPortRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		$context->registerServiceAlias(ValueMigrationPort::class, DbValueMigrationPort::class);

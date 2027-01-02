@@ -11,7 +11,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -115,7 +115,7 @@ class DecisionLifecycleDeclarationTest extends TestCase {
 	/**
 	 * Every frozen state refuses delete for everyone and names the successor decision as the way out.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 *
 	 * @return void
 	 */
@@ -142,7 +142,7 @@ class DecisionLifecycleDeclarationTest extends TestCase {
 	 * The freeze is a per-state guard, never a readOnly property flag: a flag
 	 * would freeze the content from creation and make a draft unwritable.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 *
 	 * @return void
 	 */
@@ -158,7 +158,7 @@ class DecisionLifecycleDeclarationTest extends TestCase {
 	/**
 	 * A draft and an approved beschikking freeze nothing, so `rationale` can still be written in either.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#a-draft-is-still-editable
+	 * @spec openspec/specs/decision-generation/spec.md#a-draft-is-still-editable
 	 *
 	 * @return void
 	 */
@@ -176,7 +176,7 @@ class DecisionLifecycleDeclarationTest extends TestCase {
 	/**
 	 * The dispatch record is a process event: no frozen state refuses it and no property flag freezes it.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#a-process-event-is-still-written
+	 * @spec openspec/specs/decision-generation/spec.md#a-process-event-is-still-written
 	 *
 	 * @return void
 	 */
@@ -201,7 +201,7 @@ class DecisionLifecycleDeclarationTest extends TestCase {
 	 * the receipt confirmation, sent to received-confirmation) sit outside every freeze rule, and
 	 * the one move that records a receipt is a declared edge.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#a-process-event-is-still-written
+	 * @spec openspec/specs/decision-generation/spec.md#a-process-event-is-still-written
 	 *
 	 * @return void
 	 */

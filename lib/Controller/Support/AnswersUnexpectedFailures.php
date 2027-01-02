@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ trait AnswersUnexpectedFailures {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function unexpectedFailure(string $context, Throwable $failure, LoggerInterface $logger): JSONResponse {
 		$refusal = $this->openRegisterRefusal(failure: $failure);

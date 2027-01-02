@@ -25,7 +25,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  * @spec openspec/specs/template-library/spec.md
  */
 
@@ -44,7 +44,7 @@ use OCP\IUserSession;
 /**
  * Controller for the Generate document action on a case.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class CaseDocumentGenerationController extends Controller {
 	/**
@@ -78,7 +78,7 @@ class CaseDocumentGenerationController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/specs/template-library/spec.md
 	 */
 	public function generateDocument(string $caseId): JSONResponse {
