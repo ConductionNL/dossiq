@@ -323,10 +323,7 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 	public function testATermEventWithoutARationaleReadsTheDefaultSentence(): void {
 		(new TermEventEntry(timeline: $this->timeline))->recordEvent(
 			instance: ['case' => ' case-1 ', 'endDateCalculated' => '2026-12-01', 'id' => 'term-1'],
-			type: 'pause-expired',
-			basis: 'Awb 4:15',
-			rationale: '   ',
-			moment: new DateTimeImmutable('2026-11-01T10:00:00+00:00'),
+			event: ['type' => 'pause-expired', 'basis' => 'Awb 4:15', 'rationale' => '   ', 'moment' => new DateTimeImmutable('2026-11-01T10:00:00+00:00')],
 		);
 
 		self::assertCount(1, $this->calls);
@@ -358,10 +355,7 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 	public function testAFixedSentenceCarriesItsTranslatableSource(): void {
 		(new TermEventEntry(timeline: $this->timeline))->recordEvent(
 			instance: ['case' => 'case-1'],
-			type: 'start',
-			basis: 'Awb 4:13',
-			rationale: 'Termijn gestart bij zaak-aanmaak',
-			moment: null,
+			event: ['type' => 'start', 'basis' => 'Awb 4:13', 'rationale' => 'Termijn gestart bij zaak-aanmaak', 'moment' => null],
 		);
 
 		self::assertSame('Termijn gestart bij zaak-aanmaak', $this->calls[0]['message']);
@@ -376,7 +370,10 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 	public function testAStartNamesItsDueDateAndAFreeSentenceHasNoKey(): void {
 		$entry = new TermEventEntry(timeline: $this->timeline);
 		$entry->recordStart(instance: ['case' => 'case-1', 'kind' => 'statutory', 'endDateCurrent' => '2027-01-04']);
-		$entry->recordEvent(instance: ['case' => 'case-1'], type: 'closed', basis: '', rationale: 'Termijn voltooid: zaak samengevoegd met c-2', moment: null);
+		$entry->recordEvent(
+			instance: ['case' => 'case-1'],
+			event: ['type' => 'closed', 'basis' => '', 'rationale' => 'Termijn voltooid: zaak samengevoegd met c-2', 'moment' => null],
+		);
 
 		self::assertSame('Wettelijke termijn gestart, uiterlijk 2027-01-04', $this->calls[0]['message']);
 		self::assertSame('Statutory deadline started, due {date}', $this->calls[0]['fields']['messageKey']);
@@ -393,10 +390,7 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 		$entry = new TermEventEntry(timeline: $this->timeline);
 		$entry->recordEvent(
 			instance: ['case' => 'case-1', 'endDateCurrent' => '2027-01-04'],
-			type: 'verlengd',
-			basis: '',
-			rationale: 'Verlengd op verzoek van de aanvrager, uiterlijk 2027-01-04',
-			moment: null
+			event: ['type' => 'verlengd', 'basis' => '', 'rationale' => 'Verlengd op verzoek van de aanvrager, uiterlijk 2027-01-04', 'moment' => null],
 		);
 
 		self::assertSame('Verlengd op verzoek van de aanvrager, uiterlijk 2027-01-04', $this->calls[0]['message']);
@@ -410,8 +404,14 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 	 */
 	public function testAResumeKeysItsDaysAndReason(): void {
 		$entry = new TermEventEntry(timeline: $this->timeline);
-		$entry->recordEvent(instance: ['case' => 'case-1'], type: 'hervat', basis: 'AWB 4:15', rationale: 'Termijn hervat na 10 dagen opschorting: Stukken binnen', moment: null);
-		$entry->recordEvent(instance: ['case' => 'case-1'], type: 'hervat', basis: 'AWB 4:15', rationale: 'Termijn hervat na 1 dag opschorting: Stukken binnen', moment: null);
+		$entry->recordEvent(
+			instance: ['case' => 'case-1'],
+			event: ['type' => 'hervat', 'basis' => 'AWB 4:15', 'rationale' => 'Termijn hervat na 10 dagen opschorting: Stukken binnen', 'moment' => null],
+		);
+		$entry->recordEvent(
+			instance: ['case' => 'case-1'],
+			event: ['type' => 'hervat', 'basis' => 'AWB 4:15', 'rationale' => 'Termijn hervat na 1 dag opschorting: Stukken binnen', 'moment' => null],
+		);
 
 		self::assertSame('The deadline runs again after {days} days suspended: {reason}', $this->calls[0]['fields']['messageKey']);
 		self::assertSame(['days' => '10', 'reason' => 'Stukken binnen'], $this->calls[0]['fields']['messageVars']);
@@ -426,10 +426,7 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 	public function testATermEventWithoutACaseWritesNothing(): void {
 		(new TermEventEntry(timeline: $this->timeline))->recordEvent(
 			instance: ['case' => '  '],
-			type: 'pause-expired',
-			basis: '',
-			rationale: 'Gepauzeerd',
-			moment: null,
+			event: ['type' => 'pause-expired', 'basis' => '', 'rationale' => 'Gepauzeerd', 'moment' => null],
 		);
 
 		self::assertSame([], $this->calls);

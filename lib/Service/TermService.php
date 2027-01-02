@@ -686,10 +686,12 @@ class TermService implements TermServiceInterface {
 	private function mirrorEvent(array $event, DateTimeImmutable $moment): void {
 		$this->termEntry?->recordEvent(
 			instance: (array)$this->getTermijnInstance(termInstanceId: $event['deadlineInstance']),
-			type: $event['type'],
-			basis: $event['basis'],
-			rationale: $event['rationale'],
-			moment: $moment,
+			event: [
+				'type' => $event['type'],
+				'basis' => $event['basis'],
+				'rationale' => $event['rationale'],
+				'moment' => $moment,
+			],
 		);
 	}//end mirrorEvent()
 

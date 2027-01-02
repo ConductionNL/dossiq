@@ -108,23 +108,15 @@ class TermEventEntry {
 	 * identifier (`pause-expired`, `information-requested`) that has no
 	 * business being read by a handler.
 	 *
-	 * @param array<string, mixed>   $instance  The term instance, empty when it could not be read.
-	 * @param string                 $type      The event type, as stored.
-	 * @param string                 $basis     The legal basis.
-	 * @param string                 $rationale The sentence a handler reads.
-	 * @param DateTimeImmutable|null $moment    When it happened.
+	 * @param array<string, mixed> $instance The term instance, empty when it could not be read.
+	 * @param array<string, mixed> $event    The `type` as stored, the legal `basis`, the `rationale` sentence a handler reads,
+	 *                                       and the `moment` it happened (a DateTimeImmutable or null).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
 	 */
-	public function recordEvent(
-		array $instance,
-		string $type,
-		string $basis,
-		string $rationale,
-		?DateTimeImmutable $moment,
-	): void {
+	public function recordEvent(array $instance, array $event): void {
 		$caseId = trim((string)($instance['case'] ?? ''));
 		if ($caseId === '') {
 			return;
@@ -133,11 +125,11 @@ class TermEventEntry {
 		$this->write(
 			line: new TermEventLine(
 				caseId: $caseId,
-				message: self::eventSentence(rationale: $rationale),
+				message: self::eventSentence(rationale: $event['rationale']),
 				instance: $instance,
-				event: $type,
-				basis: $basis,
-				occurredAt: ($moment ?? new DateTimeImmutable())->format('Y-m-d\TH:i:sP'),
+				event: $event['type'],
+				basis: $event['basis'],
+				occurredAt: ($event['moment'] ?? new DateTimeImmutable())->format('Y-m-d\TH:i:sP'),
 			)
 		);
 	}//end recordEvent()
