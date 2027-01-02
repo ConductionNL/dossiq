@@ -46,106 +46,8 @@ use Override;
  *
  * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md
  */
-class Notifier implements INotifier, NotifierInterface {
+class Notifier implements INotifier, NotifierInterface, CaseNotificationSubjects, DeadlineNotificationSubjects {
 
-	/**
-	 * The subject key for an @mention in a note.
-	 */
-	public const SUBJECT_NOTE_MENTION = 'note_mention';
-
-	/**
-	 * The subject key a `notify` transition action dispatches.
-	 */
-	public const SUBJECT_CASE_STATUS_CHANGED = 'case_status_changed';
-
-	/**
-	 * The subject key a `notifyRole` automatic action dispatches.
-	 */
-	public const SUBJECT_CASE_ROLE_NOTIFIED = 'case_role_notified';
-
-	/**
-	 * The subject key MilestoneStallActs dispatches for a stalled milestone.
-	 */
-	public const SUBJECT_MILESTONE_BOTTLENECK = 'milestone_bottleneck';
-
-	/**
-	 * The subject key AdviceBottleneckSignal dispatches to a coordinator when
-	 * advice requests pile up at one advisory body (dossiq#5293).
-	 */
-	public const SUBJECT_ADVICE_BOTTLENECK = 'advice_bottleneck';
-
-	/**
-	 * The subject key EmployeeComplaintAlert dispatches to the hr coordinator
-	 * and the department head when an employee reaches the complaint threshold.
-	 */
-	public const SUBJECT_EMPLOYEE_COMPLAINT_THRESHOLD = 'employee_complaint_threshold';
-
-	/**
-	 * Advice was asked of the recipient. Two keys, one event: AdviceNotifier
-	 * raises `advies_aangevraagd` on the status transition and
-	 * `advice_requested` when the request object is created. Both are live
-	 * senders, so both are rendered, and they read the same because they mean
-	 * the same. Collapsing them into one key is a sender change, not a
-	 * renderer change, and it belongs with whoever retires the duplicate.
-	 */
-	public const SUBJECT_ADVICE_REQUESTED_NL = 'advies_aangevraagd';
-
-	/**
-	 * Advice was asked of the recipient, raised at object creation.
-	 *
-	 * {@see self::SUBJECT_ADVICE_REQUESTED_NL} for why there are two.
-	 */
-	public const SUBJECT_ADVICE_REQUESTED = 'advice_requested';
-
-	/**
-	 * The advice the recipient asked for has come back.
-	 */
-	public const SUBJECT_ADVICE_RECEIVED = 'advies_ontvangen';
-
-	/**
-	 * An advice request the recipient owes an answer on is still open.
-	 */
-	public const SUBJECT_ADVICE_REMINDER = 'advies_herinnering';
-
-	/**
-	 * A Woo request is approaching its decision term.
-	 */
-	public const SUBJECT_WOO_DEADLINE_WARNING = 'woo_deadline_warning';
-
-	/**
-	 * A Woo request has run past its decision term.
-	 */
-	public const SUBJECT_WOO_DEADLINE_OVERDUE = 'woo_deadline_overdue';
-
-	/**
-	 * A permit case is approaching its decision term.
-	 */
-	public const SUBJECT_DSO_DEADLINE_WARNING = 'dso_deadline_warning';
-
-	/**
-	 * A permit case has little time left to decide.
-	 */
-	public const SUBJECT_DSO_DEADLINE_CRITICAL = 'dso_deadline_critical';
-
-	/**
-	 * A permit case has run past its decision term.
-	 */
-	public const SUBJECT_DSO_DEADLINE_OVERDUE = 'dso_deadline_overdue';
-
-	/**
-	 * A DSO verzoek carries an activity no case type answers to (REQ-DSO-013).
-	 */
-	public const SUBJECT_DSO_TRIAGE = 'dso_triage';
-
-	/**
-	 * Every subject key this notifier can render.
-	 *
-	 * A subject that is not on this list is refused in `prepare()`, and
-	 * Nextcloud then drops the notification before the recipient sees it. A
-	 * sender adding a subject key adds it here in the same change.
-	 *
-	 * @var array<int, string>
-	 */
 	/**
 	 * The appconfig key prefix of an administrator's own notification text
 	 * (REQ-CRS-13; the keys are ConfigKeys::NOTIFICATION_TEXT_KEYS).
@@ -164,34 +66,28 @@ class Notifier implements INotifier, NotifierInterface {
 		self::SUBJECT_ADVICE_REQUESTED_NL => self::SUBJECT_ADVICE_REQUESTED,
 	];
 
-	private const KNOWN_SUBJECTS = [
-		self::SUBJECT_NOTE_MENTION,
-		self::SUBJECT_CASE_STATUS_CHANGED,
-		self::SUBJECT_CASE_ROLE_NOTIFIED,
-		self::SUBJECT_MILESTONE_BOTTLENECK,
-		self::SUBJECT_ADVICE_BOTTLENECK,
-		self::SUBJECT_CASES_REASSIGNED,
-		self::SUBJECT_ADVICE_REQUESTED_NL,
-		self::SUBJECT_ADVICE_REQUESTED,
-		self::SUBJECT_ADVICE_RECEIVED,
-		self::SUBJECT_ADVICE_REMINDER,
-		self::SUBJECT_WOO_DEADLINE_WARNING,
-		self::SUBJECT_WOO_DEADLINE_OVERDUE,
-		self::SUBJECT_DSO_DEADLINE_WARNING,
-		self::SUBJECT_DSO_DEADLINE_CRITICAL,
-		self::SUBJECT_DSO_DEADLINE_OVERDUE,
-		self::SUBJECT_DSO_TRIAGE,
-		self::SUBJECT_TERM_NEARING,
-		self::SUBJECT_TERM_EXCEEDED,
-		self::SUBJECT_STUF_CIRCUIT_OPEN,
-		self::SUBJECT_STUF_TIMEOUT,
-		self::SUBJECT_STUF_PERMANENT_ERROR,
-		self::SUBJECT_APPLICANT_RESPONDED,
-		self::SUBJECT_APPLICANT_WITHDREW,
-		self::SUBJECT_BACKGROUND_ACCOUNT_MISSING,
-		self::SUBJECT_QUOTA_SOFT_LIMIT,
-		self::SUBJECT_EMPLOYEE_COMPLAINT_THRESHOLD,
-	];
+	/**
+	 * Every subject key this notifier can render: the value of each SUBJECT_*
+	 * constant it declares or inherits from its subject interfaces.
+	 *
+	 * A subject that is not on this list is refused in `prepare()`, and
+	 * Nextcloud then drops the notification before the recipient sees it. A
+	 * sender adding a subject key declares its SUBJECT_* constant on one of
+	 * those interfaces in the same change.
+	 *
+	 * @return array<int, string> The subject keys.
+	 *
+	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md
+	 */
+	public static function knownSubjects(): array {
+		static $subjects = null;
+		if ($subjects === null) {
+			$constants = (new \ReflectionClass(self::class))->getConstants();
+			$subjects  = array_values(array_filter($constants, static fn (string $name): bool => str_starts_with($name, 'SUBJECT_'), ARRAY_FILTER_USE_KEY));
+		}
+
+		return $subjects;
+	}//end knownSubjects()
 
 	/**
 	 * Constructor.
@@ -289,7 +185,7 @@ class Notifier implements INotifier, NotifierInterface {
 		}
 
 		$subjectKey = $notification->getSubject();
-		if (in_array($subjectKey, self::KNOWN_SUBJECTS, true) === false) {
+		if (in_array($subjectKey, self::knownSubjects(), true) === false) {
 			throw new UnknownNotificationException('Unknown Dossiq notification subject');
 		}
 

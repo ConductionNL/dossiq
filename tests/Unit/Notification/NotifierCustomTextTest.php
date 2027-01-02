@@ -218,7 +218,7 @@ final class NotifierCustomTextTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryTextKeyIsASettingForAKnownSubject(): void {
-		$subjects = (new \ReflectionClassConstant(class: Notifier::class, constant: 'KNOWN_SUBJECTS'))->getValue();
+		$subjects = Notifier::knownSubjects();
 		foreach (ConfigKeys::NOTIFICATION_TEXT_KEYS as $key) {
 			$this->assertContains(needle: $key, haystack: ConfigKeys::ALL, message: $key);
 			$this->assertStringStartsWith(prefix: Notifier::TEXT_KEY_PREFIX, string: $key);
