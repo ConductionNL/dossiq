@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\Security\CSP\AddContentSecurityPolicyEvent;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class MapCspRegistrar {
 	/**
@@ -72,7 +72,7 @@ class MapCspRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function register(IEventDispatcher $dispatcher, $server): void {
 		$dispatcher->addListener(
@@ -100,7 +100,7 @@ class MapCspRegistrar {
 	 *
 	 * @return ContentSecurityPolicy
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function policy($server): ContentSecurityPolicy {
 		$policy = new ContentSecurityPolicy();

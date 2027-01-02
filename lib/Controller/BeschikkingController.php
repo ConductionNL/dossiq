@@ -354,7 +354,7 @@ class BeschikkingController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function successor(string $id): JSONResponse {

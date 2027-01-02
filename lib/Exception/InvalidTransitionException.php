@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use RuntimeException;
  * Its message stays `invalid_transition`, so every caller that answers that
  * code keeps answering it.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class InvalidTransitionException extends RuntimeException {
 
@@ -45,7 +45,7 @@ class InvalidTransitionException extends RuntimeException {
 	 *
 	 * @param array<int, string> $allowedNext The states the object may move to now.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function __construct(private readonly array $allowedNext=[]) {
 		parent::__construct(message: 'invalid_transition');
@@ -56,7 +56,7 @@ class InvalidTransitionException extends RuntimeException {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function allowedNext(): array {
 		return $this->allowedNext;
@@ -67,7 +67,7 @@ class InvalidTransitionException extends RuntimeException {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-invalid-state-transition-is-rejected
+	 * @spec openspec/specs/decision-generation/spec.md#scenario-invalid-state-transition-is-rejected
 	 */
 	public function allowedNextSentence(): string {
 		if ($this->allowedNext === []) {
