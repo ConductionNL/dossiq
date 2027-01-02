@@ -311,10 +311,7 @@ class ConsultationService implements ConsultationServiceInterface {
 		$this->records->writeRow(consultationId: (string)$consultationId, changes: $updateData);
 
 		// Advice-onto-task 4.3: an answer or a withdrawal follows onto the consultation's task.
-		$followed = $this->records->taskStore?->consultationFollower()->follow(rowId: (string)$consultationId, update: $updateData);
-		if ($newStatus === 'closed') {
-			$this->assertCloseRecorded(consultationId: (string)$consultationId, followed: $followed);
-		}
+		$this->followOntoTask(consultationId: (string)$consultationId, update: $updateData);
 
 		// Meeting the obligation is what RELEASES the case, and it happens on
 		// the same act that answers the advice request rather than on a sweep
@@ -332,12 +329,13 @@ class ConsultationService implements ConsultationServiceInterface {
 	}//end updateStatus()
 
 	/**
-	 * Refuse a close of a task-only consultation whose processed mark the task did not record.
+	 * Follow a status change onto the consultation's task, refusing a close that nothing records.
 	 *
-	 * A task-only consultation has no row, so such a close would answer `closed` and store nothing.
+	 * A task-only consultation has no row, so a close whose processed mark the task did not record would
+	 * answer `closed` and store nothing.
 	 *
-	 * @param string    $consultationId The consultation UUID
-	 * @param bool|null $followed       Whether the task followed; null without a task store
+	 * @param string               $consultationId The consultation UUID
+	 * @param array<string, mixed> $update         The patch the transition wrote
 	 *
 	 * @return void
 	 *
@@ -345,12 +343,13 @@ class ConsultationService implements ConsultationServiceInterface {
 	 *
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
-	private function assertCloseRecorded(string $consultationId, ?bool $followed): void {
+	private function followOntoTask(string $consultationId, array $update): void {
+		$followed = $this->records->taskStore?->consultationFollower()->follow(rowId: $consultationId, update: $update);
 		$rowless = $this->records->keepsRow(consultationId: $consultationId) === false;
-		if ($this->records->taskStore !== null && $rowless === true && $followed !== true) {
+		if (($update['status'] ?? '') === 'closed' && $this->records->taskStore !== null && $rowless === true && $followed !== true) {
 			throw new RuntimeException('The consultation could not be closed: its task did not record that the advice was processed');
 		}
-	}//end assertCloseRecorded()
+	}//end followOntoTask()
 
 	/**
 	 * Refuse an unknown status, or a move the declared status graph does not allow.
