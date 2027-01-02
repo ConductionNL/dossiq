@@ -119,8 +119,7 @@ class RecordImportReferences {
 	/**
 	 * The case a record's number already became, or ''.
 	 *
-	 * @param array{objectService: object, caseType: array<string, mixed>, import: array<string, mixed>, source: array<string, mixed>} $run
-	 *        The run: the OpenRegister ObjectService, the case type, the declaration (with `dedupeBy`) and the source record.
+	 * @param array<string, mixed>       $run   The run: `objectService`, `caseType`, the declaration `import` (with `dedupeBy`) and the `source` record.
 	 * @param array<string, string>|null $cache Number => case id, read on first need.
 	 *
 	 * @return string The case id, or '' when the number is new or none is declared.
