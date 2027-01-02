@@ -1,0 +1,53 @@
+[
+  {
+    "trigger": "preBreach",
+    "offset": 14,
+    "notifyRole": [
+      "handler"
+    ],
+    "escalateToRole": [],
+    "priority": "low",
+    "message": "termijn-14d"
+  },
+  {
+    "trigger": "preBreach",
+    "offset": 7,
+    "notifyRole": [
+      "handler",
+      "teamleader"
+    ],
+    "escalateToRole": [
+      "teamleader"
+    ],
+    "priority": "medium",
+    "message": "termijn-7d"
+  },
+  {
+    "trigger": "preBreach",
+    "offset": 2,
+    "notifyRole": [
+      "handler",
+      "teamleader",
+      "manager"
+    ],
+    "escalateToRole": [
+      "manager"
+    ],
+    "priority": "high",
+    "message": "termijn-2d"
+  },
+  {
+    "trigger": "slaBreached",
+    "offset": 0,
+    "notifyRole": [
+      "handler",
+      "teamleader",
+      "manager"
+    ],
+    "escalateToRole": [
+      "manager"
+    ],
+    "priority": "critical",
+    "message": "termijn-overschreden"
+  }
+]
