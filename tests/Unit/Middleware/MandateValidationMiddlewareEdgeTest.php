@@ -47,6 +47,8 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\TenantSessionService::class)]
 #[UsesClass(\OCA\Dossiq\Service\TenantOrganisationResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\TenantMandateGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\MandateAsk::class)]
 class MandateValidationMiddlewareEdgeTest extends TestCase {
 	use MakesActiveOrganisationContext;
 
