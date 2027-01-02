@@ -476,6 +476,7 @@ use OCA\Dossiq\Kernel\Contracts\DisclosurePublicationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowDefinitionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowLifecycleGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowTemplateFlowMigratorInterface;
+use OCA\Dossiq\Kernel\Contracts\WorkingDaysInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkQueueServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseDocumentsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
@@ -802,6 +803,7 @@ use OCA\Dossiq\Service\Enforcement\LhsMatrixDecisionTableMigrator;
 use OCA\Dossiq\Service\Enforcement\LhsRecommendationService;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator;
+use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
 use OCA\Dossiq\Service\CaseDocuments\CaseFileCollector;
 use OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions;
@@ -1329,6 +1331,7 @@ final class ContractBindings {
 		WorkflowDefinitionServiceInterface::class => WorkflowDefinitionService::class,
 		WorkflowLifecycleGuardInterface::class => WorkflowLifecycleGuard::class,
 		WorkflowTemplateFlowMigratorInterface::class => WorkflowTemplateFlowMigrator::class,
+		WorkingDaysInterface::class => WorkingDayCalculator::class,
 		CaseDocumentsServiceInterface::class => CaseDocumentsService::class,
 		ZgwBusinessRulesServiceInterface::class => ZgwBusinessRulesService::class,
 		ZgwDocumentServiceInterface::class => ZgwDocumentService::class,

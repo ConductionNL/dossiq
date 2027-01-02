@@ -5,7 +5,7 @@
  *
  * A planned item starts at the next working day at 10:00 (DqYourQueue), the
  * working day read from the calendar the organisation administers through
- * {@see WorkingDayCalculator}. The reader can change it before planning.
+ * {@see WorkingDaysInterface}. The reader can change it before planning.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Queue
@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Service\Queue;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\PlannedItemDefaultsInterface;
-use OCA\Dossiq\Service\WorkingDayCalculator;
+use OCA\Dossiq\Kernel\Contracts\WorkingDaysInterface;
 use Override;
 
 /**
@@ -47,10 +47,10 @@ class PlannedItemDefaults implements PlannedItemDefaultsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param WorkingDayCalculator $workingDays The organisation's working days.
+	 * @param WorkingDaysInterface $workingDays The organisation's working days.
 	 */
 	public function __construct(
-		private readonly WorkingDayCalculator $workingDays,
+		private readonly WorkingDaysInterface $workingDays,
 	) {
 	}//end __construct()
 

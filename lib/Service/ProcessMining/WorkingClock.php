@@ -50,7 +50,7 @@ namespace OCA\Dossiq\Service\ProcessMining;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\Dossiq\Service\WorkingDayCalculator;
+use OCA\Dossiq\Kernel\Contracts\WorkingDaysInterface;
 use OCA\OpenRegister\Service\Flow\Timer\CalendarSpan;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -139,12 +139,12 @@ class WorkingClock {
 	 * Constructor.
 	 *
 	 * @param ContainerInterface   $container The app container, for the by-name lookup.
-	 * @param WorkingDayCalculator $days      The degraded clock's day counter.
+	 * @param WorkingDaysInterface $days      The degraded clock's day counter.
 	 * @param LoggerInterface|null $logger    Where an unavailable engine is noted.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly WorkingDayCalculator $days,
+		private readonly WorkingDaysInterface $days,
 		private readonly ?LoggerInterface $logger = null,
 	) {
 

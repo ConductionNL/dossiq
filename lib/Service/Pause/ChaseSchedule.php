@@ -49,7 +49,7 @@ namespace OCA\Dossiq\Service\Pause;
 use DateInterval;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseDateNormaliser;
-use OCA\Dossiq\Service\WorkingDayCalculator;
+use OCA\Dossiq\Kernel\Contracts\WorkingDaysInterface;
 
 /**
  * The reminder schedule a pause reason declares (REQ-TERM-011).
@@ -60,7 +60,7 @@ class ChaseSchedule {
 	/**
 	 * Constructor.
 	 *
-	 * @param WorkingDayCalculator $calendar The working-day walk. The engine's calendar
+	 * @param WorkingDaysInterface $calendar The working-day walk. The engine's calendar
 	 *        answers a term END date through TermTimerService; a reminder is not a
 	 *        term end and no citizen is held to it, so the app calendar is enough and
 	 *        the schedule stays pure.
@@ -69,7 +69,7 @@ class ChaseSchedule {
 	 *        are the ones a reminder is counted from.
 	 */
 	public function __construct(
-		private readonly WorkingDayCalculator $calendar,
+		private readonly WorkingDaysInterface $calendar,
 		private readonly CaseDateNormaliser $dates,
 	) {
 	}//end __construct()

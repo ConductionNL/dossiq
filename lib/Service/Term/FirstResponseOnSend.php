@@ -35,7 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\FirstResponseOutcomeInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\TermKind;
-use OCA\Dossiq\Service\WorkingDayCalculator;
+use OCA\Dossiq\Kernel\Contracts\WorkingDaysInterface;
 
 /**
  * Records the first response when a worker's case mail to the requester leaves.
@@ -56,13 +56,13 @@ class FirstResponseOnSend {
 	 *
 	 * @param FirstResponseOutcomeInterface      $outcomes    Writes the outcome on the case.
 	 * @param TermResolutionInterface            $terms       Resolves the case type's first-response term.
-	 * @param WorkingDayCalculator               $workingDays Counts the term's working days.
+	 * @param WorkingDaysInterface               $workingDays Counts the term's working days.
 	 * @param CaseTypeSlugResolverInterface|null $slugs       Reads a case type uuid as the slug terms are keyed by.
 	 */
 	public function __construct(
 		private readonly FirstResponseOutcomeInterface $outcomes,
 		private readonly TermResolutionInterface $terms,
-		private readonly WorkingDayCalculator $workingDays,
+		private readonly WorkingDaysInterface $workingDays,
 		private readonly ?CaseTypeSlugResolverInterface $slugs = null,
 	) {
 		$this->contacts = new CaseContactDirectory();
