@@ -42,6 +42,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Service\Support\LanguageMapText;
+use OCA\Dossiq\Service\Support\ReferenceId;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\SystemOperation;
 use OCP\IUserSession;
@@ -233,11 +234,7 @@ class TermDeclarationReader {
 	 * @return string The uuid, empty when there is none.
 	 */
 	private function reference(mixed $value): string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? ($value['@self']['id'] ?? ''));
-		}
-
-		return trim((string)$value);
+		return (new ReferenceId())->storedIdOf(value: $value);
 	}//end reference()
 
 	/**
