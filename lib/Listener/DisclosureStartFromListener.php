@@ -82,13 +82,45 @@ class DisclosureStartFromListener implements IEventListener {
 			return;
 		}
 
+		$request = $this->startRequest(object: $object);
+		if ($request === null) {
+			return;
+		}
+
+		$this->copyConfiguration(caseId: $request['caseId'], from: $request['from']);
+	}//end handle()
+
+	/**
+	 * The case and the earlier request a new case starts from, or null when it names none.
+	 *
+	 * @param array<string, mixed> $object The created object.
+	 *
+	 * @return array{caseId: string, from: string}|null
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
+	 */
+	private function startRequest(array $object): array|null {
 		$from = trim((string)($object['wooStartFrom'] ?? ''));
 		$self = (array)($object['@self'] ?? []);
 		$caseId = trim((string)($object['id'] ?? ($object['uuid'] ?? ($self['id'] ?? ''))));
 		if ($from === '' || $caseId === '' || $this->slugResolver->resolveFromPayload(payload: $object) !== 'case') {
-			return;
+			return null;
 		}
 
+		return ['caseId' => $caseId, 'from' => $from];
+	}//end startRequest()
+
+	/**
+	 * Copy the earlier request's configuration onto the new case; a failure is logged, never thrown.
+	 *
+	 * @param string $caseId The new case.
+	 * @param string $from   The earlier request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
+	 */
+	private function copyConfiguration(string $caseId, string $from): void {
 		try {
 			if ($this->plans->startFrom(caseId: $caseId, from: $from) === null) {
 				$this->logger->warning('Dossiq Woo: the earlier request has no configuration to start from', ['case' => $caseId, 'from' => $from]);
@@ -96,7 +128,7 @@ class DisclosureStartFromListener implements IEventListener {
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq Woo: the earlier request could not be copied', ['case' => $caseId, 'from' => $from, 'error' => $e->getMessage()]);
 		}
-	}//end handle()
+	}//end copyConfiguration()
 
 	/**
 	 * The created object as an array, or null.
