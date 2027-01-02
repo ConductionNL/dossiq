@@ -77,9 +77,7 @@ class PublicationActs {
 	 */
 	public function requireHandlerToPublish(string $caseId, IUser $user, string $decisionId): JSONResponse {
 		return $this->requireHandlerAndRun(
-			caseId: $caseId,
-			user: $user,
-			decisionId: $decisionId,
+			target: ['caseId' => $caseId, 'user' => $user, 'decisionId' => $decisionId],
 			act: [
 				'stepIn' => ['ready', 'published'],
 				'operation' => fn (string $decisionId): array => $this->publicationService->publish(caseId: $caseId, decisionId: $decisionId),
@@ -101,9 +99,7 @@ class PublicationActs {
 	 */
 	public function requireHandlerToWithdraw(string $caseId, IUser $user, string $decisionId): JSONResponse {
 		return $this->requireHandlerAndRun(
-			caseId: $caseId,
-			user: $user,
-			decisionId: $decisionId,
+			target: ['caseId' => $caseId, 'user' => $user, 'decisionId' => $decisionId],
 			act: [
 				'stepIn' => ['published'],
 				'operation' => fn (string $decisionId): array => $this->publicationService->withdraw(decisionId: $decisionId, caseId: $caseId),
@@ -116,23 +112,21 @@ class PublicationActs {
 	 *
 	 * The caller must be the case's handler: anyone else is refused with the handler rule.
 	 *
-	 * @param string                                          $caseId     The case.
-	 * @param IUser                                           $user       The caller.
-	 * @param string                                          $decisionId The decision, or '' for the case's one decision.
-	 * @param array{stepIn: list<string>, operation: Closure} $act        The steps it may run in, and the operation.
+	 * @param array{caseId: string, user: IUser, decisionId: string} $target The case, the caller and the decision ('' for the case's one decision).
+	 * @param array{stepIn: list<string>, operation: Closure}        $act    The steps it may run in, and the operation.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
-	private function requireHandlerAndRun(string $caseId, IUser $user, string $decisionId, array $act): JSONResponse {
+	private function requireHandlerAndRun(array $target, array $act): JSONResponse {
 		try {
 			// The handler decides; dossiq writes the publication, which the
 			// handler holds no create on in OpenCatalogi.
 			$result = $this->handlerActs->run(
-				act: new HandlerAct(caseId: $caseId, user: $user, stepField: 'wooPublicationStatus', stepIn: $act['stepIn']),
-				operation: fn (): array => $act['operation']($decisionId),
+				act: new HandlerAct(caseId: $target['caseId'], user: $target['user'], stepField: 'wooPublicationStatus', stepIn: $act['stepIn']),
+				operation: fn (): array => $act['operation']($target['decisionId']),
 			);
 			return $this->publicationResponse(result: $result);
 		} catch (RefusedException $e) {

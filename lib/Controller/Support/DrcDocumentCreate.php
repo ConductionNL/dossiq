@@ -157,7 +157,10 @@ final class DrcDocumentCreate {
 
 		// Store file content (only when inhoud is provided).
 		if (empty($inhoud) === false && $objectUuid !== '') {
-			$objectData = $this->storeInhoud(objectData: $objectData, objectUuid: $objectUuid, inhoud: $inhoud, mappingConfig: $mappingConfig);
+			$objectData = $this->storeInhoud(
+				objectData: $objectData,
+				content: ['objectUuid' => $objectUuid, 'inhoud' => $inhoud, 'mappingConfig' => $mappingConfig]
+			);
 		}
 
 		return [$objectData, $objectUuid];

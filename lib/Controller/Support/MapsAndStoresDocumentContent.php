@@ -78,13 +78,12 @@ trait MapsAndStoresDocumentContent {
 	 * Store a document's base64 inhoud and stamp its size and file id on the object.
 	 *
 	 * @param array $objectData The saved document.
-	 * @param string $objectUuid The document uuid.
-	 * @param mixed $inhoud The base64 content.
-	 * @param array $mappingConfig The EIO mapping.
+	 * @param array{objectUuid: string, inhoud: mixed, mappingConfig: array} $content The document uuid, the base64 content and the EIO mapping.
 	 *
 	 * @return array The document, with fileSize and fileId when they were stamped.
 	 */
-	private function storeInhoud(array $objectData, string $objectUuid, mixed $inhoud, array $mappingConfig): array {
+	private function storeInhoud(array $objectData, array $content): array {
+		['objectUuid' => $objectUuid, 'inhoud' => $inhoud, 'mappingConfig' => $mappingConfig] = $content;
 		$fileName = $this->documentFileName(objectData: $objectData);
 
 		$fileSize = $this->documents->storeBase64(uuid: $objectUuid, fileName: $fileName, content: $inhoud);
