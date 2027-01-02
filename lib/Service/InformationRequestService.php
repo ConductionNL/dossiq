@@ -217,7 +217,10 @@ class InformationRequestService {
 			// The case row, so the sender also offers the portal inbox,
 			// digital post and paper; without it only an e-mail address
 			// given as the recipient could ever be reached.
-			$this->notifications->sendTermijnNotification(self::TEMPLATE, $run->instanceId, $run->recipient, $data, $run->case);
+			$this->notifications->sendTermijnNotification(
+				['type' => self::TEMPLATE, 'termijnInstanceId' => $run->instanceId, 'recipientUserId' => $run->recipient, 'context' => $data],
+				$run->case
+			);
 		} catch (\Throwable $e) {
 			// Nothing went out, so nothing is suspended (Awb 4:15 lid 1 sub a,
 			// REQ-WRN-004). The sender's not-sent result travels to the handler.

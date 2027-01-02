@@ -218,8 +218,8 @@ class InformationRequestAskFlowTest extends TestCase {
 
 		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willReturnCallback(
-			function (string $template, string $instanceId, string $recipient, array $variables, array $requester = []): array {
-				$this->calls[] = ['send', $template, $instanceId, $recipient, $variables];
+			function (array $job, array $requester = []): array {
+				$this->calls[] = ['send', $job['type'], $job['termijnInstanceId'], $job['recipientUserId'], ($job['context'] ?? [])];
 				$this->requesters[] = $requester;
 				if ($this->sendFails === true) {
 					throw new RuntimeException('transport down');

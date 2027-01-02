@@ -146,7 +146,15 @@ class DoorzendingNotifier {
 		try {
 			// The case row, so a portal requester gets it in the portal
 			// inbox and the case records the result (REQ-WRN-002).
-			$payload = $this->notifications->sendTermijnNotification(self::TEMPLATE, '', $variables['addressee']['address'], $variables, $caseRow);
+			$payload = $this->notifications->sendTermijnNotification(
+				[
+					'type' => self::TEMPLATE,
+					'termijnInstanceId' => '',
+					'recipientUserId' => $variables['addressee']['address'],
+					'context' => $variables,
+				],
+				$caseRow
+			);
 		} catch (Throwable $e) {
 			$context = ['exception' => $e->getMessage(), 'caseId' => trim((string)($caseRow['id'] ?? ''))];
 			$this->logger->error('Dossiq doorzending: the applicant could not be told the case moved', $context);

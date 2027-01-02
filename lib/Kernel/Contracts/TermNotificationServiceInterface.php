@@ -40,10 +40,9 @@ interface TermNotificationServiceInterface {
 	/**
 	 * Send a templated termijnbewaking notification.
 	 *
-	 * @param string $type Template type.
-	 * @param string $termInstanceId Instance id.
-	 * @param string $recipientUserId The address the caller holds for the requester, or ''.
-	 * @param array<string, mixed> $context Extra context (zaak ref, dates, amounts).
+	 * @param array{type: string, termijnInstanceId: string, recipientUserId: string, context?: array<string, mixed>} $job The
+	 *        notice: template type, instance id, the address the caller holds for the requester (or '') and the extra
+	 *        context (zaak ref, dates, amounts; default none). The same shape queueTermijnNotification() takes.
 	 * @param array<string, mixed> $requester The case row, when the caller has it: the sender
 	 *        then also offers the portal inbox and digital post. [] keeps to the address.
 	 * @return array<string, mixed> Dispatched payload (with rendered subject +
@@ -57,11 +56,5 @@ interface TermNotificationServiceInterface {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-case-type-may-send-its-acknowledgement-by-e-mail-as-well-req-ack-copy-001
 	 */
-	public function sendTermijnNotification(
-		string $type,
-		string $termInstanceId,
-		string $recipientUserId,
-		array $context = [],
-		array $requester = [],
-	): array;
+	public function sendTermijnNotification(array $job, array $requester = []): array;
 }//end interface

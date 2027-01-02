@@ -65,13 +65,10 @@ class ExtensionNoticeTest extends TestCase {
 	public function testASentNoticeHandsTheCaseTheReasonAndTheNewEnd(): void {
 		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
-			->with(
-				'extension',
-				'ti-woo',
-				'',
-				self::callback(static fn (array $context): bool => $context['reason'] === 'Zienswijzen' && $context['newEinddatum'] === '2026-11-16'),
-				self::callback(static fn (array $case): bool => ($case['portalSubject'] ?? '') === 'ps-abc')
-			)
+			->with(self::callback(fn (array $job): bool => self::equalTo('extension')->evaluate($job['type'], '', true)
+				&& self::equalTo('ti-woo')->evaluate($job['termijnInstanceId'], '', true)
+				&& self::equalTo('')->evaluate($job['recipientUserId'], '', true)
+				&& (self::callback(static fn (array $context): bool => $context['reason'] === 'Zienswijzen' && $context['newEinddatum'] === '2026-11-16'))->evaluate(($job['context'] ?? []), '', true)), self::callback(static fn (array $case): bool => ($case['portalSubject'] ?? '') === 'ps-abc'))
 			->willReturn(['dispatch' => ['status' => 'sent', 'channel' => 'portal-inbox']]);
 
 		$answer = $this->notice(notifications: $notifications)->tell('case-woo', 'ti-woo', 'Zienswijzen', '2026-11-16');
@@ -103,7 +100,10 @@ class ExtensionNoticeTest extends TestCase {
 	public function testAFailureOrAnUnreadableCaseNeverThrows(): void {
 		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')
-			->with('extension', 'ti-woo', '', self::anything(), ['id' => 'case-woo'])
+			->with(self::callback(fn (array $job): bool => self::equalTo('extension')->evaluate($job['type'], '', true)
+				&& self::equalTo('ti-woo')->evaluate($job['termijnInstanceId'], '', true)
+				&& self::equalTo('')->evaluate($job['recipientUserId'], '', true)
+				&& (self::anything())->evaluate(($job['context'] ?? []), '', true)), ['id' => 'case-woo'])
 			->willThrowException(new RuntimeException('boom'));
 
 		$answer = $this->notice(notifications: $notifications, configured: false)->tell('case-woo', 'ti-woo', 'Zienswijzen', '2026-11-16');

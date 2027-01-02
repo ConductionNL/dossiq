@@ -31,8 +31,9 @@ class DoorzendingNotifierGoldenTest extends TestCase {
 		$notifications = $this->createMock(TermNotificationService::class);
 		$sent          = &$this->sent;
 		$notifications->method('sendTermijnNotification')->willReturnCallback(
-			static function (...$args) use (&$sent, $fail): array {
-				$sent[] = $args;
+			static function (array $job, array $requester = []) use (&$sent, $fail): array {
+				// The golden file keeps the flat argument list the send took before it took one job array.
+				$sent[] = [$job['type'], $job['termijnInstanceId'], $job['recipientUserId'], ($job['context'] ?? []), $requester];
 				if ($fail === true) {
 					throw new RuntimeException('mail down');
 				}

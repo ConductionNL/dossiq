@@ -485,27 +485,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "a@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "a@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "a@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "a@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -1106,27 +1108,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "a@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "a@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "a@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "a@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -1424,27 +1428,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "decl@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "decl@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "decl@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "decl@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -1741,27 +1747,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -2062,27 +2070,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "burger@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "burger@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "burger@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "burger@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -2388,27 +2398,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "subj-1",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "subj-1",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "subj-1",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "subj-1",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -2707,27 +2719,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -3024,27 +3038,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "t-1",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-15",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "t-1",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-15",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -3341,27 +3357,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "t-u",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "t-u",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -3582,27 +3600,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "",
-                        "subject": "",
-                        "endDate": "",
-                        "receivedAt": "",
-                        "termStartsAt": "",
-                        "receivedOutsideWorkingHours": false,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "",
+                            "subject": "",
+                            "endDate": "",
+                            "receivedAt": "",
+                            "termStartsAt": "",
+                            "receivedOutsideWorkingHours": false,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -3864,27 +3884,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -4179,27 +4201,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": true,
-                        "notificationChannel": "digital-post",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": true
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": true,
+                            "notificationChannel": "digital-post",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": true
+                            }
                         }
                     },
                     "requester": {
@@ -4496,27 +4520,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -4813,27 +4839,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -4905,31 +4933,33 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
-                        },
-                        "channels": [
-                            "email"
-                        ]
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            },
+                            "channels": [
+                                "email"
+                            ]
+                        }
                     },
                     "requester": {
                         "id": "case-1",
@@ -5170,27 +5200,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -5472,27 +5504,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -5564,31 +5598,33 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
-                        },
-                        "channels": [
-                            "email"
-                        ]
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            },
+                            "channels": [
+                                "email"
+                            ]
+                        }
                     },
                     "requester": {
                         "id": "case-1",
@@ -5834,27 +5870,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -5926,31 +5964,33 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
-                        },
-                        "channels": [
-                            "email"
-                        ]
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            },
+                            "channels": [
+                                "email"
+                            ]
+                        }
                     },
                     "requester": {
                         "id": "case-1",
@@ -6188,27 +6228,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -6505,27 +6547,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -6830,27 +6874,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -7115,27 +7161,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -7357,27 +7405,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {
@@ -7599,27 +7649,29 @@
             [
                 "TermNotificationService::sendTermijnNotification",
                 {
-                    "type": "ontvangstbevestiging",
-                    "termInstanceId": "",
-                    "recipientUserId": "c@example.nl",
-                    "context": {
-                        "locale": "nl",
-                        "case": "Z-2026-1",
-                        "subject": "Dakkapel",
-                        "endDate": "2026-12-01",
-                        "receivedAt": "2026-11-01T09:00:00+00:00",
-                        "termStartsAt": "2026-11-02",
-                        "receivedOutsideWorkingHours": true,
-                        "contentWithheld": false,
-                        "notificationChannel": "portal",
-                        "contact": "Team Vergunningen",
-                        "addressee": {
-                            "type": "burger"
-                        },
-                        "recordExtras": {
-                            "recipient": "c@example.nl",
-                            "templateVersion": "2.0.0",
-                            "contentWithheld": false
+                    "job": {
+                        "type": "ontvangstbevestiging",
+                        "termijnInstanceId": "",
+                        "recipientUserId": "c@example.nl",
+                        "context": {
+                            "locale": "nl",
+                            "case": "Z-2026-1",
+                            "subject": "Dakkapel",
+                            "endDate": "2026-12-01",
+                            "receivedAt": "2026-11-01T09:00:00+00:00",
+                            "termStartsAt": "2026-11-02",
+                            "receivedOutsideWorkingHours": true,
+                            "contentWithheld": false,
+                            "notificationChannel": "portal",
+                            "contact": "Team Vergunningen",
+                            "addressee": {
+                                "type": "burger"
+                            },
+                            "recordExtras": {
+                                "recipient": "c@example.nl",
+                                "templateVersion": "2.0.0",
+                                "contentWithheld": false
+                            }
                         }
                     },
                     "requester": {

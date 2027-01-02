@@ -95,18 +95,15 @@ class ExtensionNoticeCaseReadTest extends TestCase {
 
 		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
-			->with(
-				'extension',
-				'ti-9',
-				'',
-				[
+			->with(self::callback(fn (array $job): bool => self::equalTo('extension')->evaluate($job['type'], '', true)
+				&& self::equalTo('ti-9')->evaluate($job['termijnInstanceId'], '', true)
+				&& self::equalTo('')->evaluate($job['recipientUserId'], '', true)
+				&& self::equalTo([
 					'case' => 'case-9',
 					'reason' => 'Advies',
 					'newEinddatum' => '2026-12-01',
 					'dedupeKey' => 'extension|ti-9|2026-12-01',
-				],
-				['id' => 'case-9']
-			)
+				])->evaluate(($job['context'] ?? []), '', true)), ['id' => 'case-9'])
 			->willReturn(['dispatch' => ['channel' => 'email']]);
 
 		$answer = $this->notice(notifications: $notifications, logger: $logger)->tell('case-9', 'ti-9', 'Advies', '2026-12-01');
@@ -162,13 +159,10 @@ class ExtensionNoticeCaseReadTest extends TestCase {
 
 		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
-			->with(
-				'extension',
-				'ti-9',
-				'',
-				self::callback(static fn (array $data): bool => $data['case'] === 'Z-2026-9'),
-				['identifier' => 'Z-2026-9', 'id' => 'case-9']
-			)
+			->with(self::callback(fn (array $job): bool => self::equalTo('extension')->evaluate($job['type'], '', true)
+				&& self::equalTo('ti-9')->evaluate($job['termijnInstanceId'], '', true)
+				&& self::equalTo('')->evaluate($job['recipientUserId'], '', true)
+				&& (self::callback(static fn (array $data): bool => $data['case'] === 'Z-2026-9'))->evaluate(($job['context'] ?? []), '', true)), ['identifier' => 'Z-2026-9', 'id' => 'case-9'])
 			->willReturn([]);
 
 		$notice = new ExtensionNotice(settings: $settings, notifications: $notifications, logger: $this->createMock(LoggerInterface::class));

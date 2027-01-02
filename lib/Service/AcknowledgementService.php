@@ -276,10 +276,12 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 */
 	private function sendNotice(array $ack, array $context): array {
 		return $this->terms->notifications->sendTermijnNotification(
-			CaseTypeAcknowledgement::TEMPLATE,
-			(string)($ack['term']['id'] ?? ($ack['term']['uuid'] ?? '')),
-			$ack['recipient'],
-			$context,
+			[
+				'type' => CaseTypeAcknowledgement::TEMPLATE,
+				'termijnInstanceId' => (string)($ack['term']['id'] ?? ($ack['term']['uuid'] ?? '')),
+				'recipientUserId' => $ack['recipient'],
+				'context' => $context,
+			],
 			$ack['case'],
 		);
 	}//end sendNotice()

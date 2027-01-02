@@ -120,10 +120,12 @@ class ExtensionNotice implements ExtensionNoticeInterface {
 	 */
 	private function send(array $case, array $extension): array {
 		return $this->notifications->sendTermijnNotification(
-			'extension',
-			$extension['instanceId'],
-			'',
-			self::noticeData(case: $case, extension: $extension),
+			[
+				'type' => 'extension',
+				'termijnInstanceId' => $extension['instanceId'],
+				'recipientUserId' => '',
+				'context' => self::noticeData(case: $case, extension: $extension),
+			],
 			$case,
 		);
 	}//end send()
