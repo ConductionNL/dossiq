@@ -162,22 +162,13 @@ class CaseSessionController extends Controller {
 			return new JSONResponse(['message' => 'You may not change this case.'], Http::STATUS_FORBIDDEN);
 		}
 
-		try {
-			if ($this->isSessionOf(caseId: $caseId, sessionId: $sessionId) === false) {
-				return new JSONResponse(['message' => 'This case holds no such session.'], Http::STATUS_NOT_FOUND);
-			}
+		$payload = ['minutesSummary' => trim((string)$this->request->getParam('minutesSummary', ''))];
 
-			$session = $this->sessions->addMinutes(
-				sessionId: $sessionId,
-				payload: ['minutesSummary' => trim((string)$this->request->getParam('minutesSummary', ''))]
-			);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		} catch (Throwable) {
-			return new JSONResponse(['message' => 'The minutes could not be recorded. Try again later.'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		return new JSONResponse($session);
+		return $this->changeSession(
+			target: ['caseId' => $caseId, 'sessionId' => $sessionId],
+			write: fn (): array => $this->sessions->addMinutes(sessionId: $sessionId, payload: $payload),
+			failure: 'The minutes could not be recorded. Try again later.'
+		);
 	}//end minutes()
 
 	/**
@@ -209,19 +200,11 @@ class CaseSessionController extends Controller {
 			return new JSONResponse(['message' => 'Send the attendance entries as a list.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		try {
-			if ($this->isSessionOf(caseId: $caseId, sessionId: $sessionId) === false) {
-				return new JSONResponse(['message' => 'This case holds no such session.'], Http::STATUS_NOT_FOUND);
-			}
-
-			$session = $this->sessions->recordAttendance(sessionId: $sessionId, entries: array_values($entries));
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		} catch (Throwable) {
-			return new JSONResponse(['message' => 'The attendance could not be recorded. Try again later.'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		return new JSONResponse($session);
+		return $this->changeSession(
+			target: ['caseId' => $caseId, 'sessionId' => $sessionId],
+			write: fn (): array => $this->sessions->recordAttendance(sessionId: $sessionId, entries: array_values($entries)),
+			failure: 'The attendance could not be recorded. Try again later.'
+		);
 	}//end attendance()
 
 	/**
@@ -266,6 +249,34 @@ class CaseSessionController extends Controller {
 
 		return new JSONResponse($session, Http::STATUS_CREATED);
 	}//end waive()
+
+	/**
+	 * Run a write on one of the case's sessions and answer with the updated session.
+	 *
+	 * A session that is not this case's answers 404 before anything is written, a rule the
+	 * write refuses answers 400 with the rule's sentence, and any other failure answers 503.
+	 *
+	 * @param array{caseId: string, sessionId: string} $target  The case and the session to write to.
+	 * @param callable                                 $write   Performs the write and returns the updated session.
+	 * @param string                                   $failure The sentence for an unexpected failure.
+	 *
+	 * @return JSONResponse The updated session, or the refusal.
+	 */
+	private function changeSession(array $target, callable $write, string $failure): JSONResponse {
+		try {
+			if ($this->isSessionOf(caseId: $target['caseId'], sessionId: $target['sessionId']) === false) {
+				return new JSONResponse(['message' => 'This case holds no such session.'], Http::STATUS_NOT_FOUND);
+			}
+
+			$session = $write();
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (Throwable) {
+			return new JSONResponse(['message' => $failure], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		return new JSONResponse($session);
+	}//end changeSession()
 
 	/**
 	 * Whether the case holds the session.
