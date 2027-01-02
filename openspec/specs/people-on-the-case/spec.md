@@ -18,6 +18,7 @@ When OpenRegister announces a person link on a case object, dossiq SHALL keep on
 - **AND** the Parties section of the People tab MUST show the person
 
 #### Scenario: REQ-POC-001b Unlinking removes the record it wrote
+@e2e exclude covered by tests/Unit/Service/People/CaseRoleProjectionTest.php::testUnlinkingRemovesTheRecordAndClearsTheInitiator and ::testUnlinkingSomebodyElseLeavesTheInitiatorAlone (phpunit)
 - **GIVEN** the link above
 - **WHEN** the link is removed
 - **THEN** the `role` record MUST be gone
@@ -34,12 +35,14 @@ When OpenRegister announces a person link on a case object, dossiq SHALL keep on
 `configuration.linkRoles` on the case schema SHALL carry one entry per published role type, keyed by the role type's uuid and labelled by its name. It SHALL be written by a repair step and again after a role type is saved, so the picker offers the role types this instance has. Role types of every case type SHALL be in the one vocabulary, because one case schema serves them all.
 
 #### Scenario: REQ-POC-002a The vocabulary follows the role types
+@e2e exclude covered by tests/Unit/Service/People/CaseRoleVocabularyTest.php::testTheRoleTypesBecomeTheVocabulary and tests/Unit/Listener/RoleTypeVocabularyListenerTest.php::testARoleTypeChangeResyncsTheVocabulary (phpunit)
 - **GIVEN** three published role types across two case types
 - **WHEN** the sync runs
 - **THEN** the case schema's `linkRoles` MUST hold three entries, keyed by uuid and labelled by name
 - **AND** a role type added later MUST appear after the next save
 
 #### Scenario: REQ-POC-002b A role outside the vocabulary is refused at the source
+@e2e exclude The 400 is OpenRegister's answer to a link role outside the schema's linkRoles, so it belongs in OpenRegister's own tests and the Newman collection; dossiq's part, the vocabulary the refusal checks against, is covered by tests/Unit/Service/People/CaseRoleVocabularyTest.php::testTheRoleTypesBecomeTheVocabulary (phpunit)
 - **GIVEN** the vocabulary above
 - **WHEN** a link is posted with a role that is not one of those keys
 - **THEN** OpenRegister MUST refuse it with 400 and no `role` record MUST appear
@@ -57,6 +60,7 @@ A link whose role type carries the generic role `initiator` SHALL fill `initiato
 - **AND** `requester` MUST still be empty
 
 #### Scenario: REQ-POC-003b Removing the initiator link clears the name
+@e2e exclude covered by tests/Unit/Service/People/CaseRoleProjectionTest.php::testUnlinkingRemovesTheRecordAndClearsTheInitiator and ::testUnlinkingSomebodyElseLeavesTheInitiatorAlone (phpunit)
 - **WHEN** the initiator link is removed
 - **THEN** `initiatorDisplayName` and `initiatorSourceId` MUST be empty
 - **AND** a case whose requester was picked the old way MUST keep it
@@ -85,6 +89,7 @@ The Files tab's New menu SHALL offer "Request a file from a party". The dialog S
 - **AND** the dialog MUST report the recipient it sent to
 
 #### Scenario: REQ-POC-005b A person with no address is shown and disabled
+@e2e exclude covered by tests/vitest/fileRequestDialog.spec.js "lists every party and disables the one with no address, with the reason" (vitest)
 - **GIVEN** a case with a linked person who has no email address
 - **WHEN** the dialog lists the people
 - **THEN** that person MUST be listed, not selectable, with the reason beside them
@@ -234,12 +239,14 @@ Answering SHALL move nothing.
 When the case schema is updated by anything (a register import, an upgrade, an admin), the system SHALL write the instance's role types back into its `linkRoles` when they are missing, so a person linked in a role type is shown under the role type's name.
 
 #### Scenario: A window refresh re-imports the register
+@e2e exclude covered by tests/Unit/Listener/CaseSchemaVocabularyListenerTest.php::testAnUpdateOfTheCaseSchemaWritesTheRoleTypesBack (phpunit); a register re-import is an occ or repair run, which no browser drives
 - GIVEN the case schema's link roles hold the role type "Gemachtigde" (3c0f5a00-0000-4000-a000-0000000c0002)
 - WHEN the register is imported again and the case schema's link roles are reset to the generic party roles
 - THEN the role types are written back
 - AND J. van Wijk's row in Rollen reads "Gemachtigde", not the uuid
 
 #### Scenario: The import saves its own copy of the case schema after the sync ran
+@e2e exclude covered by tests/Unit/Service/People/CaseRoleVocabularyTest.php::testASaveBehindTheMappersCacheIsUndone (phpunit); the stale copy lives in OpenRegister's per-request mapper cache, which no browser can reach
 - GIVEN a register import updates the case schema, and that update has already written the role types back
 - WHEN the import then saves its own copy of the case schema, holding only the generic party roles
 - THEN the role types are written back again, read against the stored schema rather than the copy cached earlier in the request
