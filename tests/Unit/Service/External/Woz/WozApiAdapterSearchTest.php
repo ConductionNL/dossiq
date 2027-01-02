@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\External\Woz;
 
 use OCA\Dossiq\Service\External\IntegrationMode;
+use OCA\Dossiq\Service\External\Woz\WozAddress;
 use OCA\Dossiq\Service\External\Woz\WozApiAdapter;
 use OCA\Dossiq\Service\External\Woz\WozResponseMapper;
 use OCP\Http\Client\IClient;
@@ -98,7 +99,7 @@ class WozApiAdapterSearchTest extends TestCase {
 			['status' => 429, 'context' => ['caseId' => 'case-1']]
 		);
 
-		$result = $this->adapter(429, '')->lookupAddress('1234 AB', '10', context: ['caseId' => 'case-1']);
+		$result = $this->adapter(429, '')->lookupAddress(address: new WozAddress(postcode: '1234 AB', houseNumber: '10'), context: ['caseId' => 'case-1']);
 
 		$this->assertSame('LOOKUP_ERROR', $result->lookupStatus);
 		$this->assertSame(['reason' => 'http-429'], $result->extras);

@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\External\Woz;
 
 use OCA\Dossiq\Service\External\IntegrationMode;
+use OCA\Dossiq\Service\External\Woz\WozAddress;
 use OCA\Dossiq\Service\External\Woz\WozApiAdapter;
 use OCA\Dossiq\Service\External\Woz\WozResponseMapper;
 use OCP\Http\Client\IClient;
@@ -110,7 +111,7 @@ class WozContractTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$result = $adapter->lookupAddress(postcode: '1234AB', houseNumber: '10');
+		$result = $adapter->lookupAddress(address: new WozAddress(postcode: '1234AB', houseNumber: '10'));
 		$this->assertSame('FOUND', $result->lookupStatus);
 		$this->assertSame('05180000001234', $result->wozObject['wozobjectnummer']);
 		$this->assertSame('0518010000123456', $result->wozObject['addressDesignationId']);

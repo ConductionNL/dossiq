@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\WozController;
+use OCA\Dossiq\Service\External\Woz\WozAddress;
 use OCA\Dossiq\Service\External\Woz\WozAdapterInterface;
 use OCA\Dossiq\Service\External\Woz\WozLookupResult;
 use OCP\AppFramework\Http;
@@ -133,7 +134,7 @@ class WozControllerCoverageTest extends TestCase {
 		$this->params(params: ['postcode' => '2511AA', 'houseNumber' => '12', 'huisletter' => 'b', 'huisnummertoevoeging' => '']);
 		$this->wozAdapter->expects($this->once())
 			->method('lookupAddress')
-			->with('2511AA', '12', 'b', null)
+			->with($this->equalTo(value: new WozAddress(postcode: '2511AA', houseNumber: '12', houseLetter: 'b', addition: null)))
 			->willReturn(new WozLookupResult(lookupStatus: 'FOUND', wozObject: ['nummer' => '1'], dormant: false));
 
 		$response = $this->controller->value();

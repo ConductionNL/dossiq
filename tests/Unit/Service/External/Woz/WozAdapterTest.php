@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\External\Woz;
 
 use OCA\Dossiq\Service\External\IntegrationMode;
 use OCA\Dossiq\Service\External\Woz\LogWozAdapter;
+use OCA\Dossiq\Service\External\Woz\WozAddress;
 use OCA\Dossiq\Service\External\Woz\WozApiAdapter;
 use OCA\Dossiq\Service\External\Woz\WozResponseMapper;
 use OCP\Http\Client\IClient;
@@ -126,7 +127,7 @@ class WozAdapterTest extends TestCase {
 	public function testLogAdapterDefersAndIsDormant(): void {
 		$adapter = new LogWozAdapter(logger: $this->createMock(LoggerInterface::class));
 
-		$addressResult = $adapter->lookupAddress(postcode: '1234AB', houseNumber: '10');
+		$addressResult = $adapter->lookupAddress(address: new WozAddress(postcode: '1234AB', houseNumber: '10'));
 		$this->assertSame('LOOKUP_DEFERRED', $addressResult->lookupStatus);
 		$this->assertTrue($addressResult->dormant);
 
@@ -157,7 +158,7 @@ class WozAdapterTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$result = $adapter->lookupAddress(postcode: '1234ab', houseNumber: '10');
+		$result = $adapter->lookupAddress(address: new WozAddress(postcode: '1234ab', houseNumber: '10'));
 
 		$this->assertStringEndsWith('/wozobjecten', $captured['url']);
 		$this->assertSame('1234AB', $captured['options']['query']['postcode'], 'postcode must be normalized to uppercase, no spaces');
@@ -183,7 +184,7 @@ class WozAdapterTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$adapter->lookupAddress(postcode: '1234AB', houseNumber: '10', huisletter: 'A', toevoeging: 'II');
+		$adapter->lookupAddress(address: new WozAddress(postcode: '1234AB', houseNumber: '10', houseLetter: 'A', addition: 'II'));
 
 		$this->assertSame('A', $captured['options']['query']['huisletter']);
 		$this->assertSame('II', $captured['options']['query']['huisnummertoevoeging']);
@@ -209,7 +210,7 @@ class WozAdapterTest extends TestCase {
 		);
 
 		foreach (['0001AB', '1234A', '1234ABC', '12345A', 'ABCD12', ''] as $badPostcode) {
-			$result = $adapter->lookupAddress(postcode: $badPostcode, houseNumber: '10');
+			$result = $adapter->lookupAddress(address: new WozAddress(postcode: $badPostcode, houseNumber: '10'));
 			$this->assertSame('INVALID_INPUT', $result->lookupStatus, "postcode '{$badPostcode}' must be rejected");
 		}
 	}//end testInvalidPostcodeIsRejectedWithoutNetworkCall()
@@ -232,7 +233,7 @@ class WozAdapterTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$result = $adapter->lookupAddress(postcode: '1234AB', houseNumber: 'abc');
+		$result = $adapter->lookupAddress(address: new WozAddress(postcode: '1234AB', houseNumber: 'abc'));
 		$this->assertSame('INVALID_INPUT', $result->lookupStatus);
 	}//end testInvalidHuisnummerIsRejected()
 
@@ -292,7 +293,7 @@ class WozAdapterTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$result = $adapter->lookupAddress(postcode: '9999ZZ', houseNumber: '1');
+		$result = $adapter->lookupAddress(address: new WozAddress(postcode: '9999ZZ', houseNumber: '1'));
 		$this->assertSame('NOT_FOUND', $result->lookupStatus);
 	}//end testSearchEmptyResultIsNotFound()
 
@@ -390,7 +391,7 @@ class WozAdapterTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$addressResult = $adapter->lookupAddress(postcode: '1234AB', houseNumber: '10');
+		$addressResult = $adapter->lookupAddress(address: new WozAddress(postcode: '1234AB', houseNumber: '10'));
 		$this->assertSame('LOOKUP_ERROR', $addressResult->lookupStatus);
 		$this->assertSame('transport-error', $addressResult->extras['reason']);
 
@@ -492,7 +493,7 @@ class WozAdapterTest extends TestCase {
 		}
 
 		foreach ($adapters as $adapter) {
-			$adapter->lookupAddress(postcode: '1234AB', houseNumber: '10');
+			$adapter->lookupAddress(address: new WozAddress(postcode: '1234AB', houseNumber: '10'));
 			$adapter->lookupByNummeraanduiding(addressDesignationId: '0518010000123456');
 			$adapter->lookupByWozObjectNummer(wozobjectnummer: '05180000001234');
 		}

@@ -78,11 +78,7 @@ interface WozAdapterInterface {
 	/**
 	 * Look up WOZ object(s) by postcode + huisnummer.
 	 *
-	 * @param string $postcode Dutch postcode.
-	 * @param string $houseNumber House number.
-	 * @param string|null $huisletter Optional house letter.
-	 * @param string|null $toevoeging Optional house number
-	 *                                addition.
+	 * @param WozAddress $address The postcode, house number, and optional house letter and addition.
 	 * @param array<string,mixed> $context Optional context — caseId,
 	 *                                     lookupReason, correlationId.
 	 *
@@ -91,13 +87,7 @@ interface WozAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
-	public function lookupAddress(
-		string $postcode,
-		string $houseNumber,
-		?string $huisletter = null,
-		?string $toevoeging = null,
-		array $context = [],
-	): WozLookupResult;
+	public function lookupAddress(WozAddress $address, array $context = []): WozLookupResult;
 
 	/**
 	 * Look up WOZ object(s) by BAG nummeraanduiding identificatie — the
