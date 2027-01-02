@@ -101,7 +101,8 @@ class LinkableObjectTypes implements LinkableObjectTypesInterface {
 
 		$own   = $this->ownSchemaIds();
 		$names = [];
-		foreach ($schemas->listSchemas(search: new SchemaSearchConditions(), page: new SchemaPage(query: new ListQuery(limit: ListQuery::UNBOUNDED), multitenancy: true)) as $schema) {
+		$page = new SchemaPage(query: new ListQuery(limit: ListQuery::UNBOUNDED), multitenancy: true);
+		foreach ($schemas->listSchemas(search: new SchemaSearchConditions(), page: $page) as $schema) {
 			if (isset($own[(string)$schema->getId()]) === true || self::isShipped(schema: $schema) === true) {
 				continue;
 			}

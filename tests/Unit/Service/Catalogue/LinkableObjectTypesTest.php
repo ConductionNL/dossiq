@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Catalogue;
 
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
+use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
 use OCA\Dossiq\Service\Catalogue\LinkableObjectTypes;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
@@ -121,12 +123,12 @@ final class LinkableObjectTypesTest extends TestCase {
 			}
 
 			/**
-			 * @param \OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions $search The search conditions.
-			 * @param \OCA\OpenRegister\Db\SchemaListing\SchemaPage             $page   The page.
+			 * @param SchemaSearchConditions $search The search conditions.
+			 * @param SchemaPage             $page   The page.
 			 *
 			 * @return array<int, object> Every schema.
 			 */
-			public function listSchemas(\OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions $search, \OCA\OpenRegister\Db\SchemaListing\SchemaPage $page): array {
+			public function listSchemas(SchemaSearchConditions $search, SchemaPage $page): array {
 				return $this->schemas;
 			}
 		};

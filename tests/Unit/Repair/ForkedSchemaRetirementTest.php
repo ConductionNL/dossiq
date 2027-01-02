@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
+use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
 use OCA\Dossiq\Repair\ForkedSchemaRetirement;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -112,12 +114,12 @@ final class ForkedSchemaRetirementTest extends TestCase {
 			/**
 			 * Record the lookup and answer the twins.
 			 *
-			 * @param \OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions $search The search conditions.
-			 * @param \OCA\OpenRegister\Db\SchemaListing\SchemaPage             $page   The page.
+			 * @param SchemaSearchConditions $search The search conditions.
+			 * @param SchemaPage             $page   The page.
 			 *
 			 * @return array<int, string>
 			 */
-			public function listSchemas(\OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions $search, \OCA\OpenRegister\Db\SchemaListing\SchemaPage $page): array {
+			public function listSchemas(SchemaSearchConditions $search, SchemaPage $page): array {
 				$this->test->lookups[] = ['filters' => $page->query->filters, 'multitenancy' => $page->multitenancy];
 				return array_fill(0, $this->twins, 'twin');
 			}
