@@ -38,16 +38,11 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 interface GrantServiceInterface {
 
 	/**
-	 * Default AWB 4:13 decision term in weeks when the regeling is silent.
-	 */
-	public const DEFAULT_AANVRAAG_TERMIJN_WEKEN = 13;
-
-	/**
 	 * Create a subsidieaanvraag in status "received", binding the AWB
 	 * decision term (REQ-SUB-002).
 	 *
 	 * @param array<string, mixed> $payload The aanvraag properties.
-	 * @param int $termWeken The regeling decision term.
+	 * @param int|string|null $termWeken The regeling decision term; the package's term when null.
 	 *
 	 * @return array<string, mixed> The created aanvraag record.
 	 *
@@ -55,7 +50,7 @@ interface GrantServiceInterface {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-002-awb-termijn-binding-for-each-phase
 	 */
-	public function createAanvraag(array $payload, int $termWeken = self::DEFAULT_AANVRAAG_TERMIJN_WEKEN): array;
+	public function createAanvraag(array $payload, int|string|null $termWeken = null): array;
 
 	/**
 	 * List subsidieaanvragen, optionally filtered.

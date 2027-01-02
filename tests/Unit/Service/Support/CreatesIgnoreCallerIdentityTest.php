@@ -169,9 +169,13 @@ class ObjectNamingStore {
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Objection\DecisionStatusMoves::class)]
-#[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PackageKindMoves::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\StoredDecisionStatus::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Numbering\DeclaredNumberFormat::class)]
+#[UsesClass(\OCA\Dossiq\Service\Package\DeclaredCaseTypeValue::class)]
+#[UsesClass(\OCA\Dossiq\Service\Package\PackageDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\DeclaredTransitionTable::class)]
 class CreatesIgnoreCallerIdentityTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -279,7 +283,7 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 				subsidyService: new GrantService(settingsService: $this->settings, logger: $logger),
 				userSession: $users,
 				logger: $logger,
-				moves: new \OCA\Dossiq\Service\Grant\DecisionStatusMoves(lifecycle: \OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle::make())
+				moves: \OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle::grantMoves()
 			))->createDraft(requestId: 'request-1', payload: self::FORGED + ['grantedAmount' => 1000], sequence: 1),
 			'aanvraag' => (new GrantService(settingsService: $this->settings, logger: $logger))
 				->createAanvraag(payload: self::FORGED + ['subsidyScheme' => 'regeling-1']),

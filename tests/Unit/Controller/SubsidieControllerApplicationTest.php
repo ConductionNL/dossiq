@@ -175,7 +175,7 @@ class SubsidieControllerApplicationTest extends TestCase {
 		$this->signIn();
 		$this->request->method('getParams')->willReturn(['title' => 'Buurtfeest', 'id' => 'x', '_route' => 'r']);
 		$this->subsidies->expects($this->once())->method('createAanvraag')
-			->with(['title' => 'Buurtfeest', 'handler' => 'sofie'], GrantServiceInterface::DEFAULT_AANVRAAG_TERMIJN_WEKEN)
+			->with(['title' => 'Buurtfeest', 'handler' => 'sofie'], null)
 			->willReturn(['id' => 'a-1']);
 
 		$response = $this->controller()->create();

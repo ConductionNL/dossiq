@@ -27,7 +27,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Grant;
 
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Grant\DecisionStatusMoves;
 use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
 use OCA\Dossiq\Service\Grant\GrantDecisionService;
 use OCA\Dossiq\Service\Grant\GrantService;
@@ -143,7 +142,7 @@ class DecisionPublishTest extends TestCase {
 			subsidyService: new GrantService(settingsService: $settings, logger: $logger),
 			userSession: $this->createMock(IUserSession::class),
 			logger: $logger,
-			moves: new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make())
+			moves: BareDecisionDocumentLifecycle::grantMoves()
 		);
 	}//end service()
 

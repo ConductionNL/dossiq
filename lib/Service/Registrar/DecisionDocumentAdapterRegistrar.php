@@ -34,8 +34,18 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Registrar;
 
 use OCA\Dossiq\Service\DecisionDocument\ArchivalAdapterInterface;
+use OCA\Dossiq\Service\DecisionDocument\DeclaredKindReference;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
 use OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter;
+use OCA\Dossiq\Service\DecisionDocument\PackageKindMoves;
+use OCA\Dossiq\Service\Grant\GrantDecisionService;
+use OCA\Dossiq\Service\Grant\GrantService;
+use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\IUserSession;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Registers the beschikking archival adapter.
@@ -66,5 +76,28 @@ class DecisionDocumentAdapterRegistrar {
 		// schema; this adapter records the archival marker + Archiefwet
 		// vernietigingsdatum. The former app-local MockArchivalAdapter is retired.
 		$context->registerServiceAlias(ArchivalAdapterInterface::class, OpenRegisterArchivalAdapter::class);
+
+		// The grant decision is the decision kind the subsidie package declares; the service is
+		// handed its moves rather than built around a class of its own for the kind.
+		$context->registerService(
+			GrantDecisionService::class,
+			static function (ContainerInterface $container): GrantDecisionService {
+				return new GrantDecisionService(
+					settingsService: $container->get(SettingsService::class),
+					subsidyService: $container->get(GrantService::class),
+					userSession: $container->get(IUserSession::class),
+					logger: $container->get(LoggerInterface::class),
+					moves: new PackageKindMoves(
+						lifecycle: $container->get(DecisionDocumentLifecycle::class),
+						reference: new DeclaredKindReference(
+							package: GrantDecisionService::PACKAGE,
+							kind: GrantDecisionService::KIND,
+							olderStatuses: GrantDecisionService::OLDER_STATUSES
+						)
+					),
+					timerService: $container->get(TermTimerService::class),
+				);
+			}
+		);
 	}//end register()
 }//end class

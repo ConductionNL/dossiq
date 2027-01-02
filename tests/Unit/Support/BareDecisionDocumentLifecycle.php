@@ -12,7 +12,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Support;
 
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
+use OCA\Dossiq\Service\DecisionDocument\DeclaredKindReference;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator;
+use OCA\Dossiq\Service\DecisionDocument\PackageKindMoves;
+use OCA\Dossiq\Service\Grant\GrantDecisionService;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
 use Psr\Container\ContainerInterface;
 use ReflectionClass;
@@ -59,4 +62,20 @@ final class BareDecisionDocumentLifecycle {
 			container: $container,
 		);
 	}//end make()
+
+	/**
+	 * The grant decision's moves on the bare core, as the subsidie package declares the kind.
+	 *
+	 * @return PackageKindMoves The moves.
+	 */
+	public static function grantMoves(): PackageKindMoves {
+		return new PackageKindMoves(
+			lifecycle: self::make(),
+			reference: new DeclaredKindReference(
+				package: GrantDecisionService::PACKAGE,
+				kind: GrantDecisionService::KIND,
+				olderStatuses: GrantDecisionService::OLDER_STATUSES
+			)
+		);
+	}//end grantMoves()
 }//end class

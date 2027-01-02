@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Service\Grant;
 use DateInterval;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\ConfiguredSchemaLookup;
+use OCA\Dossiq\Service\DecisionDocument\PackageKindMoves;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\TermTimerService;
@@ -57,13 +58,27 @@ class GrantDecisionService {
 	public const BEZWAARTERMIJN_WEKEN = 6;
 
 	/**
+	 * The package that declares the grant decision as a kind, and the kind's name in it.
+	 */
+	public const PACKAGE = 'subsidie';
+
+	public const KIND = 'subsidieBeschikking';
+
+	/**
+	 * The statuses the older `status` field holds; any other current status shows there as `draft`.
+	 *
+	 * @var array<int, string>
+	 */
+	public const OLDER_STATUSES = ['draft', 'granted', 'withdrawn'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Schema/register bridge.
 	 * @param GrantService $subsidyService Core service (voorschot validation, nummers).
 	 * @param IUserSession $userSession Acting identity source.
 	 * @param LoggerInterface $logger Logger.
-	 * @param DecisionStatusMoves $moves The grant on the decision-document core: which status it may move to.
+	 * @param PackageKindMoves $moves The grant decision on the decision-document core, as the subsidie package declares it.
 	 * @param TermTimerService|null $timerService The engine calendar bridge; a
 	 *        statutory term end lands on a day the administered calendar works.
 	 * @param StaatssteunClassifier $stateAid Which state-aid ground a grant sits
@@ -75,7 +90,7 @@ class GrantDecisionService {
 		private readonly GrantService $subsidyService,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly DecisionStatusMoves $moves,
+		private readonly PackageKindMoves $moves,
 		private readonly ?TermTimerService $timerService = null,
 		private readonly StaatssteunClassifier $stateAid = new StaatssteunClassifier(),
 	) {

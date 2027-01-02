@@ -33,10 +33,10 @@ namespace OCA\Dossiq\Service\Grant;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\GrantServiceInterface;
 use OCA\Dossiq\Service\ConfiguredSchemaLookup;
+use OCA\Dossiq\Service\Package\PackageDeclarations;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\RowList;
-use OCA\Dossiq\Service\Status\DeclaredTransitionTable;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\TermTimerService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
@@ -56,11 +56,11 @@ class GrantService implements GrantServiceInterface {
 	use SearchesObjects;
 
 	/**
-	 * The declared aanvraag moves, read once.
+	 * The declarations read from the subsidie package, by case type key.
 	 *
-	 * @var DeclaredTransitionTable|null
+	 * @var array<string, mixed>
 	 */
-	private ?DeclaredTransitionTable $moves = null;
+	private array $declared = [];
 
 	/**
 	 * Constructor.
@@ -84,19 +84,33 @@ class GrantService implements GrantServiceInterface {
 	}//end __construct()
 
 	/**
-	 * The aanvraag status moves the subsidie package declares.
+	 * The subsidie package's declarations, read once per key.
 	 *
-	 * @return DeclaredTransitionTable The declared moves.
+	 * @param string $key The case type key.
+	 *
+	 * @return mixed The declared status table or number format.
 	 *
 	 * @spec openspec/changes/subsidie-onto-configuration/design.md
 	 */
-	private function applicationMoves(): DeclaredTransitionTable {
-		if ($this->moves === null) {
-			$this->moves = new DeclaredTransitionTable(package: 'subsidie', key: 'applicationStatusMoves');
-		}
+	private function declaration(string $key) {
+		$this->declared[$key] ??= match ($key) {
+			'decisionNumberFormat' => (new PackageDeclarations(package: 'subsidie'))->numberFormat(key: $key),
+			default => (new PackageDeclarations(package: 'subsidie'))->transitions(key: $key),
+		};
 
-		return $this->moves;
-	}//end applicationMoves()
+		return $this->declared[$key];
+	}//end declaration()
+
+	/**
+	 * The decision term in weeks the subsidie package declares.
+	 *
+	 * @return int The weeks.
+	 *
+	 * @spec openspec/changes/subsidie-onto-configuration/design.md
+	 */
+	private function decisionTermWeeks(): int {
+		return (new PackageDeclarations(package: 'subsidie'))->wholeNumber(key: 'decisionTermWeeks');
+	}//end decisionTermWeeks()
 
 	/**
 	 * Whether a status transition is permitted by the aanvraag state machine.
@@ -109,7 +123,7 @@ class GrantService implements GrantServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/specs.md
 	 */
 	public function isTransitionAllowed(string $from, string $to): bool {
-		return $this->applicationMoves()->allows(from: $from, to: $to);
+		return $this->declaration(key: 'applicationStatusMoves')->allows(from: $from, to: $to);
 	}//end isTransitionAllowed()
 
 	/**
@@ -123,10 +137,7 @@ class GrantService implements GrantServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/specs.md
 	 */
 	public function generateBeschikkingnummer(int $sequence, ?DateTimeImmutable $now = null): string {
-		$now = ($now ?? new DateTimeImmutable());
-		$year = $now->format('Y');
-
-		return sprintf('SUB-%s-%06d', $year, max(1, $sequence));
+		return $this->declaration(key: 'decisionNumberFormat')->number(sequence: $sequence, now: $now);
 	}//end generateBeschikkingnummer()
 
 	/**
@@ -194,7 +205,7 @@ class GrantService implements GrantServiceInterface {
 	 * decision term (REQ-SUB-002).
 	 *
 	 * @param array<string, mixed> $payload The aanvraag properties.
-	 * @param int $termWeken The regeling decision term.
+	 * @param int|string|null $termWeken The regeling decision term; the package's term when null.
 	 *
 	 * @return array<string, mixed> The created aanvraag record.
 	 *
@@ -203,7 +214,7 @@ class GrantService implements GrantServiceInterface {
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-002-awb-termijn-binding-for-each-phase
 	 */
 	#[Override]
-	public function createAanvraag(array $payload, int $termWeken = self::DEFAULT_AANVRAAG_TERMIJN_WEKEN): array {
+	public function createAanvraag(array $payload, int|string|null $termWeken = null): array {
 		$payload = array_diff_key($payload, CallerIdentity::KEYS);
 		[$objectService, $register, $schema] = $this->resolve(schemaConfigKey: 'subsidie_aanvraag_schema');
 
@@ -218,7 +229,7 @@ class GrantService implements GrantServiceInterface {
 			$payload,
 			[
 				'status' => 'received',
-				'beslistermijn' => $this->computeBeslistermijn(registration: $now, weken: $termWeken)->format('Y-m-d'),
+				'beslistermijn' => $this->computeBeslistermijn(registration: $now, weken: (int)($termWeken ?? $this->decisionTermWeeks()))->format('Y-m-d'),
 			]
 		);
 		// The aanvrager BSN is special-category data and is never persisted raw.
@@ -325,7 +336,7 @@ class GrantService implements GrantServiceInterface {
 	public function transitionAanvraag(string $id, string $toStatus): array {
 		[$objectService, $register, $schema] = $this->resolve(schemaConfigKey: 'subsidie_aanvraag_schema');
 
-		if ($this->applicationMoves()->knows(status: $toStatus) === false) {
+		if ($this->declaration(key: 'applicationStatusMoves')->knows(status: $toStatus) === false) {
 			throw new OCSBadRequestException('Onbekende status: ' . $toStatus);
 		}
 
