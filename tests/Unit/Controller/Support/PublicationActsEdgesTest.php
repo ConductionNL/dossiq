@@ -27,6 +27,7 @@ use OCA\Dossiq\Controller\Support\PublicationActs;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\DisclosurePublicationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\HandlerActsAsSystemInterface;
+use OCA\Dossiq\Service\Cases\HandlerAct;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IUser;
@@ -149,8 +150,8 @@ final class PublicationActsEdgesTest extends TestCase {
 	 */
 	public function testAWithdrawRunsAtThePublishedStepAndAnswers200(): void {
 		$this->handlerActs->expects($this->once())->method('run')
-			->with('c-2', $this->identicalTo($this->user), 'wooPublicationStatus', ['published'], $this->isInstanceOf(\Closure::class))
-			->willReturnCallback(static fn (string $caseId, IUser $user, string $field, array $stepIn, callable $operation): mixed => $operation());
+			->with($this->callback(fn (HandlerAct $act): bool => $act->caseId === 'c-2' && $act->user === $this->user && $act->stepField === 'wooPublicationStatus' && $act->stepIn === ['published']), $this->isInstanceOf(\Closure::class))
+			->willReturnCallback(static fn (HandlerAct $act, callable $operation): mixed => $operation());
 		$this->publications->expects($this->never())->method('publish');
 		$this->publications->expects($this->once())->method('withdraw')->with('d-2', 'c-2')
 			->willReturn(['available' => true, 'publicationId' => 'p-9']);
@@ -250,7 +251,7 @@ final class PublicationActsEdgesTest extends TestCase {
 	 */
 	private function runsTheOperation(): void {
 		$this->handlerActs->method('run')->willReturnCallback(
-			static fn (string $caseId, IUser $user, string $field, array $stepIn, callable $operation): mixed => $operation()
+			static fn (HandlerAct $act, callable $operation): mixed => $operation()
 		);
 	}//end runsTheOperation()
 }//end class

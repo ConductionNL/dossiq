@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
+use OCA\Dossiq\Service\Cases\HandlerAct;
 use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -104,7 +105,7 @@ class HandlerActsAsSystemTest extends TestCase {
 		$ran = false;
 
 		try {
-			$this->subject()->run('case-1', $this->user, 'phase', ['assess'], function () use (&$ran): string {
+			$this->subject()->run(new HandlerAct('case-1', $this->user, 'phase', ['assess']), function () use (&$ran): string {
 				$ran = true;
 				return 'done';
 			});
@@ -150,7 +151,7 @@ class HandlerActsAsSystemTest extends TestCase {
 		$ran = false;
 
 		try {
-			$this->subject()->run('case-1', $this->user, 'phase', ['assess', 'decide'], function () use (&$ran): string {
+			$this->subject()->run(new HandlerAct('case-1', $this->user, 'phase', ['assess', 'decide']), function () use (&$ran): string {
 				$ran = true;
 				return 'done';
 			});
@@ -173,7 +174,7 @@ class HandlerActsAsSystemTest extends TestCase {
 		$this->store->method('loadCase')->willReturn(['phase' => 'decide', 'isFinalStatus' => false]);
 		$this->settings->expects($this->once())->method('getObjectService')->willReturn(null);
 
-		$result = $this->subject()->run('case-1', $this->user, 'phase', ['assess', 'decide'], static fn (): array => ['ok' => true]);
+		$result = $this->subject()->run(new HandlerAct('case-1', $this->user, 'phase', ['assess', 'decide']), static fn (): array => ['ok' => true]);
 
 		self::assertSame(['ok' => true], $result);
 	}//end testWithoutAnObjectServiceTheActRunsDirectly()
@@ -208,7 +209,7 @@ class HandlerActsAsSystemTest extends TestCase {
 		$this->store->method('loadCase')->willReturn(['phase' => 'assess', 'isFinalStatus' => '0']);
 		$this->settings->method('getObjectService')->willReturn($objectService);
 
-		$result = $this->subject()->run('case-1', $this->user, 'phase', ['assess'], static fn (): string => 'done');
+		$result = $this->subject()->run(new HandlerAct('case-1', $this->user, 'phase', ['assess']), static fn (): string => 'done');
 
 		self::assertSame(['system' => 'done'], $result);
 		self::assertSame(1, $objectService->calls);
@@ -224,6 +225,6 @@ class HandlerActsAsSystemTest extends TestCase {
 		$this->store->method('loadCase')->willReturn(['phase' => 'assess']);
 		$this->settings->method('getObjectService')->willReturn(new \stdClass());
 
-		self::assertSame('done', $this->subject()->run('case-1', $this->user, 'phase', ['assess'], static fn (): string => 'done'));
+		self::assertSame('done', $this->subject()->run(new HandlerAct('case-1', $this->user, 'phase', ['assess']), static fn (): string => 'done'));
 	}//end testAnObjectServiceWithoutRunAsSystemRunsTheActDirectly()
 }//end class

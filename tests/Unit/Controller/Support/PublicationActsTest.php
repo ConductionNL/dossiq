@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\PublicationActs;
 use OCA\Dossiq\Kernel\Contracts\HandlerActsAsSystemInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosurePublicationServiceInterface;
+use OCA\Dossiq\Service\Cases\HandlerAct;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IUser;
@@ -43,8 +44,8 @@ final class PublicationActsTest extends TestCase {
 	public function testAPublishRunsAtItsStepsAndARefusalIs409(): void {
 		$handlerActs = $this->createMock(HandlerActsAsSystemInterface::class);
 		$handlerActs->expects($this->once())->method('run')
-			->with('c-1', $this->anything(), 'wooPublicationStatus', ['ready', 'published'], $this->anything())
-			->willReturnCallback(static fn (string $caseId, IUser $user, string $field, array $stepIn, callable $operation): mixed => $operation());
+			->with($this->callback(static fn (HandlerAct $act): bool => $act->caseId === 'c-1' && $act->stepField === 'wooPublicationStatus' && $act->stepIn === ['ready', 'published']), $this->anything())
+			->willReturnCallback(static fn (HandlerAct $act, callable $operation): mixed => $operation());
 		$publications = $this->createMock(DisclosurePublicationServiceInterface::class);
 		$publications->method('publish')->with('c-1', 'd-1')->willReturn(['available' => false, 'reason' => 'no_woo_decision']);
 		$l10n = $this->createMock(IL10N::class);
