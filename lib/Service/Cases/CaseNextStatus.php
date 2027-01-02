@@ -80,6 +80,19 @@ class CaseNextStatus implements CaseNextStatusInterface {
 		}
 
 		$ordered = $this->ordered(statuses: $this->rows(schema: 'statusType', filters: ['caseType' => $caseType, '_limit' => 100]));
+
+		return $this->statusAfter(ordered: $ordered, current: $current);
+	}//end forCase()
+
+	/**
+	 * The status after the current one, `{name, number}`, `[]` when the current one is last or unknown.
+	 *
+	 * @param array<int, array<string, mixed>> $ordered The statuses in order.
+	 * @param string                           $current The current status id.
+	 *
+	 * @return array{name?: string, number?: int}
+	 */
+	private function statusAfter(array $ordered, string $current): array {
 		foreach ($ordered as $index => $status) {
 			if ($this->idOf(value: $status['id'] ?? null) === $current && isset($ordered[$index + 1]) === true) {
 				return ['name' => $this->nameOf(name: $ordered[$index + 1]['name'] ?? ''), 'number' => $index + 2];
@@ -87,7 +100,7 @@ class CaseNextStatus implements CaseNextStatusInterface {
 		}
 
 		return [];
-	}//end forCase()
+	}//end statusAfter()
 
 	/**
 	 * The statuses in their case type's order (`order`, then as stored).
