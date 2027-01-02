@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
+use OCA\Dossiq\Service\Kcc\CitizenLookup;
 use OCA\Dossiq\Service\Kcc\CitizenLookupRecorder;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IRequest;
@@ -149,11 +150,7 @@ class CitizenLookupRecorderTest extends TestCase {
 	 */
 	public function testAPermittedLookupIsRecorded(): void {
 		$written = $this->recorder()->record(
-			employeeId: 'sanne',
-			subjectId: '999990032',
-			allowed: true,
-			fields: ['summary', 'transcript'],
-			ground: 'kcc-rol',
+			lookup: new CitizenLookup(employeeId: 'sanne', subjectId: '999990032', allowed: true, fields: ['summary', 'transcript'], ground: 'kcc-rol')
 		);
 
 		$this->assertTrue($written);
@@ -182,11 +179,7 @@ class CitizenLookupRecorderTest extends TestCase {
 	 */
 	public function testARefusedLookupIsRecordedAsRefused(): void {
 		$this->recorder()->record(
-			employeeId: 'mallory',
-			subjectId: '999990032',
-			allowed: false,
-			fields: [],
-			ground: 'geen kcc-rol',
+			lookup: new CitizenLookup(employeeId: 'mallory', subjectId: '999990032', allowed: false, fields: [], ground: 'geen kcc-rol')
 		);
 
 		$row = $this->objects->rows[0]['object'];
@@ -204,7 +197,7 @@ class CitizenLookupRecorderTest extends TestCase {
 	 * @spec openspec/specs/security-hardening/spec.md#requirement-every-citizen-lookup-is-recorded-refusals-included-req-sec-cl-3
 	 */
 	public function testTheRowIsWrittenAsTheSystem(): void {
-		$this->recorder()->record(employeeId: 'mallory', subjectId: '999990032', allowed: false);
+		$this->recorder()->record(lookup: new CitizenLookup(employeeId: 'mallory', subjectId: '999990032', allowed: false, fields: [], ground: ''));
 
 		$this->assertCount(expectedCount: 1, haystack: $this->objects->rows);
 		$this->assertTrue(condition: $this->objects->rows[0]['asSystem'], message: 'the audit row must not be written with the caller\'s own rights');
@@ -224,7 +217,7 @@ class CitizenLookupRecorderTest extends TestCase {
 	public function testAFailedWriteDoesNotReachTheCaller(): void {
 		$this->objects->refuses = true;
 
-		$written = $this->recorder()->record(employeeId: 'sanne', subjectId: '999990032', allowed: true);
+		$written = $this->recorder()->record(lookup: new CitizenLookup(employeeId: 'sanne', subjectId: '999990032', allowed: true, fields: [], ground: ''));
 
 		$this->assertFalse($written, 'the recorder must report the failure rather than throw it');
 		$this->assertSame([], $this->objects->rows);
@@ -253,7 +246,8 @@ class CitizenLookupRecorderTest extends TestCase {
 		);
 		$recorder = new CitizenLookupRecorder(settingsService: $settings, request: $this->createMock(IRequest::class), logger: $logger);
 
-		$this->assertFalse($recorder->record(employeeId: 'sanne', subjectId: '999990032', allowed: true));
+		$lookup = new CitizenLookup(employeeId: 'sanne', subjectId: '999990032', allowed: true, fields: [], ground: '');
+		$this->assertFalse($recorder->record(lookup: $lookup));
 		$this->assertSame([], $this->objects->rows);
 	}//end testAnAuditOutageIsLoggedAndDoesNotStopTheLookup()
 
@@ -267,9 +261,7 @@ class CitizenLookupRecorderTest extends TestCase {
 	public function testAnAbsentOpenRegisterIsReported(): void {
 		$this->assertFalse(
 			$this->recorder(available: false)->record(
-				employeeId: 'sanne',
-				subjectId: '999990032',
-				allowed: true
+				lookup: new CitizenLookup(employeeId: 'sanne', subjectId: '999990032', allowed: true, fields: [], ground: '')
 			)
 		);
 	}//end testAnAbsentOpenRegisterIsReported()
@@ -285,7 +277,7 @@ class CitizenLookupRecorderTest extends TestCase {
 	 * @spec openspec/specs/security-hardening/spec.md#requirement-every-citizen-lookup-is-recorded-refusals-included-req-sec-cl-3
 	 */
 	public function testTheMomentIsAnIsoInstant(): void {
-		$this->recorder()->record(employeeId: 'sanne', subjectId: '999990032', allowed: true);
+		$this->recorder()->record(lookup: new CitizenLookup(employeeId: 'sanne', subjectId: '999990032', allowed: true, fields: [], ground: ''));
 
 		$moment = $this->objects->rows[0]['object']['moment'];
 		$this->assertInstanceOf(
