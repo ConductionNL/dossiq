@@ -1,7 +1,7 @@
 <?php
 
 /**
- * BeschikkingGenerationService Unit Tests
+ * DecisionGenerationService Unit Tests
  *
  * Tests for the beschikking document generation service covering template
  * selection, filinq availability fallback, and stub bijlage creation.
@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\BeschikkingGenerationService;
+use OCA\Dossiq\Service\DecisionGenerationService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -36,7 +36,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * Unit tests for BeschikkingGenerationService.
+ * Unit tests for DecisionGenerationService.
  *
  * The second annotation below is LOAD-BEARING, not decoration, and its name must
  * never be written with an at-sign anywhere in this prose: PHPUnit parses
@@ -52,9 +52,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * locally and the local green means nothing about it.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\BeschikkingGenerationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionGenerationService::class)]
 #[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
-class BeschikkingGenerationServiceTest extends TestCase {
+class DecisionGenerationServiceTest extends TestCase {
 
 	/**
 	 * The IAppConfig mock.
@@ -87,9 +87,9 @@ class BeschikkingGenerationServiceTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @var BeschikkingGenerationService
+	 * @var DecisionGenerationService
 	 */
-	private BeschikkingGenerationService $service;
+	private DecisionGenerationService $service;
 
 	/**
 	 * Set up test fixtures.
@@ -108,7 +108,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->userSession->method('getUser')->willReturn($user);
 
-		$this->service = new BeschikkingGenerationService(
+		$this->service = new DecisionGenerationService(
 			appConfig: $this->appConfig,
 			container: $this->container,
 			userSession: $this->userSession,
@@ -126,14 +126,14 @@ class BeschikkingGenerationServiceTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
 	 */
 	public function testConstructorSetsProperties(): void {
-		$service = new BeschikkingGenerationService(
+		$service = new DecisionGenerationService(
 			appConfig: $this->appConfig,
 			container: $this->container,
 			userSession: $this->userSession,
 			logger: $this->logger,
 		);
 
-		$this->assertInstanceOf(BeschikkingGenerationService::class, $service);
+		$this->assertInstanceOf(DecisionGenerationService::class, $service);
 	}//end testConstructorSetsProperties()
 
 	/**
@@ -157,7 +157,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 
 		$this->logger->expects($this->atLeastOnce())->method('warning');
 
-		$result = $this->service->generateBeschikking(
+		$result = $this->service->generateDecision(
 			caseId: 'zaak-123',
 			outcome: 'granted',
 			motivation: 'Voldoet aan alle eisen.'
@@ -274,7 +274,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 				}
 			);
 
-		$result = $this->service->generateBeschikking(
+		$result = $this->service->generateDecision(
 			caseId: 'zaak-123',
 			outcome: 'granted',
 			motivation: 'Voldoet aan alle eisen.'
@@ -297,7 +297,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 	}//end testGenerateBeschikkingCallsFilinqUnderItsCurrentNameAndContract()
 
 	/**
-	 * Test that generateBeschikking selects the correct template key based on outcome.
+	 * Test that generateDecision selects the correct template key based on outcome.
 	 *
 	 * outcome 'granted' must use dso_beschikking_template_verleend;
 	 * outcome 'refused' must use dso_beschikking_template_geweigerd.
@@ -325,7 +325,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 		$this->logger->method('warning');
 
 		// For 'refused' outcome.
-		$this->service->generateBeschikking(
+		$this->service->generateDecision(
 			caseId: 'zaak-456',
 			outcome: 'refused',
 			motivation: 'Voldoet niet.'
@@ -337,7 +337,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 		$capturedKeys = [];
 
 		// For 'granted' outcome.
-		$this->service->generateBeschikking(
+		$this->service->generateDecision(
 			caseId: 'zaak-789',
 			outcome: 'granted',
 			motivation: 'Alles in orde.'
@@ -470,7 +470,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('tpl-1');
 		$this->serve(documents: $this->documents(fails: false), objects: $this->objects(saved: $this->entity(uuid: 'bijlage-7')));
 
-		$result = $this->service->generateBeschikking(caseId: 'zaak-1', outcome: 'granted', motivation: 'Past.');
+		$result = $this->service->generateDecision(caseId: 'zaak-1', outcome: 'granted', motivation: 'Past.');
 
 		$this->assertSame(expected: ['success' => true, 'bijlageId' => 'bijlage-7', 'message' => 'Beschikking generated and attached.'], actual: $result);
 	}//end testGeneratedDocumentIsAttachedUnderTheSavedEntitysId()
@@ -488,7 +488,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 		$this->logger->expects($this->once())->method('error')
 			->with($this->stringContains(string: 'could not attach bijlage: save refused'));
 
-		$result = $this->service->generateBeschikking(caseId: 'zaak-1', outcome: 'granted', motivation: 'Past.');
+		$result = $this->service->generateDecision(caseId: 'zaak-1', outcome: 'granted', motivation: 'Past.');
 
 		$expected = ['success' => false, 'bijlageId' => '', 'message' => 'Beschikking generated, but the bijlage could not be saved.'];
 		$this->assertSame(expected: $expected, actual: $result);
@@ -505,7 +505,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('tpl-1');
 		$this->serve(documents: $this->documents(fails: true), objects: $this->objects(saved: null));
 
-		$result = $this->service->generateBeschikking(caseId: 'zaak-1', outcome: 'granted', motivation: 'Past.');
+		$result = $this->service->generateDecision(caseId: 'zaak-1', outcome: 'granted', motivation: 'Past.');
 
 		$expected = ['success' => false, 'bijlageId' => '', 'message' => 'Beschikking generation failed, and the stub bijlage could not be saved.'];
 		$this->assertSame(expected: $expected, actual: $result);
@@ -522,7 +522,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('tpl-1');
 		$this->serve(documents: $this->documents(fails: true), objects: $this->objects(saved: $this->entity(uuid: 'stub-7')));
 
-		$result = $this->service->generateBeschikking(caseId: 'zaak-1', outcome: 'granted', motivation: 'Past.');
+		$result = $this->service->generateDecision(caseId: 'zaak-1', outcome: 'granted', motivation: 'Past.');
 
 		$expected = ['success' => true, 'bijlageId' => 'stub-7', 'message' => 'Stub beschikking bijlage created (document generation failed).'];
 		$this->assertSame(expected: $expected, actual: $result);

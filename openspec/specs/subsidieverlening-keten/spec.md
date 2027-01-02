@@ -157,7 +157,7 @@ The system SHALL finalize the grant with an actual-cost review and automatically
 The system SHALL expose all awarded and settled grants in a structured, machine-readable feed per Dutch open-data requirements.
 
 #### Scenario: Beschikking publication
-@e2e exclude covered by tests/Unit/Service/Grant/BeschikkingPublishTest.php::testASignedBeschikkingIsPublished (phpunit)
+@e2e exclude covered by tests/Unit/Service/Grant/DecisionPublishTest.php::testASignedBeschikkingIsPublished (phpunit)
 - GIVEN a beschikking is onherroepelijk (bezwaartermijn expired without bezwaar, or bezwaar rejected)
 - WHEN the daily register-publication job runs
 - THEN the system MUST include the subsidie with regeling, anonymized ontvanger per AVG, bedrag, looptijd (ISO 8601), doel, dates, and status "verleend"

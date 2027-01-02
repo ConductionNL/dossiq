@@ -619,6 +619,62 @@ class DocumentProjectionServiceTest extends TestCase {
 	}//end testARecordNamesItsFileBeforeTheFileMoves()
 
 	/**
+	 * An example set document joined to its case: after the join moves its file and the move's file event is
+	 * projected, the file has exactly one record, the one the set wrote, carrying the file's size, format and checksum.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-projection/spec.md#requirement-a-document-names-its-file-before-the-file-moves-into-the-case
+	 */
+	public function testAnExampleSetDocumentJoinedToItsCaseKeepsOneRecord(): void {
+		$records = [self::RECORD_ID => ['id' => self::RECORD_ID, 'title' => 'Offerte herplant essen', 'fileName' => 'offerte.pdf', 'status' => 'draft']];
+		$this->store->method('findRecord')->willReturnCallback(
+			static function (string $recordId = '', int $fileId = 0) use (&$records): ?array {
+				if ($recordId !== '') {
+					return ($records[$recordId] ?? null);
+				}
+
+				foreach ($records as $record) {
+					if ((int)($record['fileId'] ?? 0) === $fileId) {
+						return $record;
+					}
+				}
+
+				return null;
+			}
+		);
+		$this->store->method('saveRecord')->willReturnCallback(
+			static function (array $record) use (&$records): string {
+				$id = (string)($record['id'] ?? ('new-' . count($records)));
+				$records[$id] = (['id' => $id] + $record);
+				return $id;
+			}
+		);
+
+		$moved = $this->file(path: self::CASE_DIR . '/offerte.pdf', fileId: 900, content: 'offerte body');
+		$node = $this->createMock(File::class);
+		$node->method('getId')->willReturn(900);
+		$node->expects($this->once())->method('move')->with(self::CASE_DIR . '/offerte.pdf')->willReturn($moved);
+		$own = $this->createMock(Folder::class);
+		$own->method('nodeExists')->with('offerte.pdf')->willReturn(true);
+		$own->method('get')->with('offerte.pdf')->willReturn($node);
+		$caseFolder = $this->createMock(Folder::class);
+		$caseFolder->method('getPath')->willReturn(self::CASE_DIR);
+		$this->folders = [self::RECORD_ID => $own, self::CASE_ID => $caseFolder];
+
+		$this->assertTrue(condition: $this->service->homeDocument(recordId: self::RECORD_ID, caseId: self::CASE_ID));
+		$this->service->projectNode(node: $moved);
+
+		$this->assertSame(expected: [self::RECORD_ID], actual: array_keys($records), message: 'the file has exactly one record');
+		$record = $records[self::RECORD_ID];
+		$this->assertSame(expected: 'Offerte herplant essen', actual: $record['title']);
+		$this->assertSame(expected: 900, actual: $record['fileId']);
+		$this->assertSame(expected: strlen('offerte body'), actual: $record['bestandsomvang']);
+		$this->assertSame(expected: 'application/pdf', actual: $record['format']);
+		$this->assertSame(expected: hash('sha256', 'offerte body'), actual: $record['integrity']['value']);
+	}//end testAnExampleSetDocumentJoinedToItsCaseKeepsOneRecord()
+
+	/**
 	 * @return void
 	 */
 	public function testASecondJoinLeavesTheFileWhereItIs(): void {

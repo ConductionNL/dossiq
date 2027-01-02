@@ -8,7 +8,7 @@
  * writing one back, and the "load or fail" variant every lifecycle
  * transition starts with.
  *
- * Split out of BeschikkingService so that service keeps only the lifecycle
+ * Split out of DecisionLifecycleService so that service keeps only the lifecycle
  * orchestration. Reads are tolerant — an unavailable or unconfigured
  * OpenRegister yields null so a caller can answer 404 — while writes are
  * strict, because silently dropping a beschikking would break the state
@@ -105,7 +105,7 @@ class DecisionDocumentRepository {
 			return $decision;
 		} catch (\Throwable $e) {
 			$this->logger->error(
-				'BeschikkingService: find failed',
+				'DecisionLifecycleService: find failed',
 				['exception' => $e->getMessage(), 'decisionId' => $decisionId],
 			);
 			return null;
@@ -152,7 +152,7 @@ class DecisionDocumentRepository {
 	 *
 	 * @spec openspec/specs/decision-generation/spec.md
 	 */
-	public function requireBeschikking(string $decisionId): array {
+	public function requireDecision(string $decisionId): array {
 		$decision = $this->find(decisionId: $decisionId);
 		if ($decision === null) {
 			throw new RuntimeException('not_found');
@@ -164,7 +164,7 @@ class DecisionDocumentRepository {
 		}
 
 		return $decision;
-	}//end requireBeschikking()
+	}//end requireDecision()
 
 	/**
 	 * Persist a beschikking via ObjectService.

@@ -73,6 +73,7 @@ the next requirement.
 The change SHALL bump both the register `info.version` and the app version in `appinfo/info.xml`, because the OR register repair step only re-imports schema definitions when the version advances.
 
 #### Scenario: Upgrade re-imports searchable flags
+@e2e exclude covered in part by tests/Unit/Settings/CaseSearchDeclarationsTest.php::testTheReImportSourceCarriesAVersionAndKeepsTheCaseSchemasSearchable (phpunit): the register that the repair step re-imports carries a dotted version and keeps `case`, `objectionProceeding`, `appeal` and `aanvullingsverzoek` searchable. Spec drift: four schemas are flagged, not five (see the opt-in requirement above). The upgrade, the version gate of the repair step and the import into OpenRegister are not driven here
 
 - **GIVEN** an instance running the previous dossiq version with the register already imported
 - **WHEN** the app upgrades and the repair step runs

@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Mcp;
 
-use OCA\Dossiq\Service\BeschikkingService;
+use OCA\Dossiq\Service\DecisionLifecycleService;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Mcp\DecisionDocumentTools;
 use OCP\IUser;
@@ -41,7 +41,7 @@ class DecisionDocumentToolsTest extends TestCase {
 
 	private CaseAccessQuestion&MockObject $guard;
 
-	private BeschikkingService&MockObject $decisions;
+	private DecisionLifecycleService&MockObject $decisions;
 
 	/**
 	 * The tools under test.
@@ -53,7 +53,7 @@ class DecisionDocumentToolsTest extends TestCase {
 	protected function setUp(): void {
 		$this->session = $this->createMock(IUserSession::class);
 		$this->guard = $this->createMock(CaseAccessQuestion::class);
-		$this->decisions = $this->createMock(BeschikkingService::class);
+		$this->decisions = $this->createMock(DecisionLifecycleService::class);
 		$this->tools = new DecisionDocumentTools(
 			userSession: $this->session,
 			caseAccess: $this->guard,

@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of BeschikkingGenerationService
+ * Contract of DecisionGenerationService
  *
- * The public surface of BeschikkingGenerationService that other components call, so they depend
+ * The public surface of DecisionGenerationService that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Kernel\Contracts;
 
 /**
- * Contract of BeschikkingGenerationService.
+ * Contract of DecisionGenerationService.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface BeschikkingGenerationServiceInterface {
+interface DecisionGenerationServiceInterface {
 
 	/**
 	 * Generate a beschikking document for the given zaak.
@@ -52,5 +52,5 @@ interface BeschikkingGenerationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T04
 	 */
-	public function generateBeschikking(string $caseId, string $outcome, string $motivation): array;
+	public function generateDecision(string $caseId, string $outcome, string $motivation): array;
 }//end interface
