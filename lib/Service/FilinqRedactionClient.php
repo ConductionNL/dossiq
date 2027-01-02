@@ -6,7 +6,7 @@
  * The one place this app hands a document to filinq's anonymisation
  * pipeline. Filinq owns detection and redaction for the fleet, so this class
  * carries no detection or redaction logic of its own. It resolves filinq's
- * services through {@see FleetAppId}, because both the app id and the PHP
+ * services through {@see FleetNamespaces}, because both the app id and the PHP
  * namespace moved when docudesk became filinq.
  *
  * The hand-off is three calls, in the order filinq's own gate requires:
@@ -48,7 +48,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Support\FleetAppId;
+use OCA\Dossiq\Support\FleetNamespaces;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -82,7 +82,7 @@ class FilinqRedactionClient {
 	 * OpenRegister's anonymisation backend state service, fully qualified.
 	 *
 	 * OpenRegister is not renamed and is a hard dependency of this app, so this
-	 * one is pinned rather than resolved through {@see FleetAppId}. The
+	 * one is pinned rather than resolved through {@see FleetNamespaces}. The
 	 * `Anonymisation` segment is load-bearing: filinq's own client omits it and
 	 * has been silently falling back to a hardcoded answer ever since.
 	 *
@@ -325,7 +325,7 @@ class FilinqRedactionClient {
 	 * @throws RuntimeException When filinq is not installed.
 	 */
 	private function service(string $relative): object {
-		$service = FleetAppId::getService($this->container, 'filinq', $relative);
+		$service = FleetNamespaces::getService($this->container, 'filinq', $relative);
 		if ($service === null) {
 			throw new RuntimeException('filinq_unavailable: ' . $relative . ' did not resolve');
 		}

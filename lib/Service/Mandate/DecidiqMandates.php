@@ -42,7 +42,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Mandate;
 
-use OCA\Dossiq\Support\FleetAppId;
+use OCA\Dossiq\Support\FleetNamespaces;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -226,7 +226,7 @@ class DecidiqMandates {
 	 * @return object|null
 	 */
 	private function authorityUse(array $use): ?object {
-		foreach (FleetAppId::classCandidates(canonical: 'decidiq', relative: 'Service\\AuthorityUse') as $class) {
+		foreach (FleetNamespaces::classCandidates(canonical: 'decidiq', relative: 'Service\\AuthorityUse') as $class) {
 			if (class_exists($class) === true) {
 				$amount = $this->euro(cents: $use['amountCents']);
 				return new $class(actor: $use['actor'], act: $use['act'], subject: $use['caseId'], amount: $amount, subjectApp: 'dossiq');
@@ -352,7 +352,7 @@ class DecidiqMandates {
 	 * @return object|null
 	 */
 	private function service(string $relative): ?object {
-		return FleetAppId::getService(container: $this->container, canonical: 'decidiq', relative: $relative);
+		return FleetNamespaces::getService(container: $this->container, canonical: 'decidiq', relative: $relative);
 	}//end service()
 
 	/**
