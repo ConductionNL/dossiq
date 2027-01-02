@@ -195,7 +195,7 @@ class ReassignCasesAction implements StepBulkActionInterface {
 	/**
 	 * Write the reassignment of one case.
 	 *
-	 * @param BulkStep                                                              $step   The step: the member, the parameters, commit or not, the starter.
+	 * @param BulkStep                                                              $step   The step being applied.
 	 * @param array{caseId: string, caseData: array<string, mixed>, toUser: string} $target The case, its data and who receives it.
 	 *
 	 * @return BulkActionResult What happened.
