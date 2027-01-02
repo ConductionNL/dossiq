@@ -387,16 +387,7 @@ class AdviceTaskStore {
 			return 'present';
 		}
 
-		$built = $this->consultationTask(consultation: $row, rowId: $rowId);
-		if ($slug === 'adviesAanvraag') {
-			$built = $this->adviceRequestTask(request: $row, rowId: $rowId);
-		}
-
-		$built = $this->inRowState(slug: $slug, built: $built, row: $row);
-		if (($row['status'] ?? '') === 'closed') {
-			$built['metadata']['processedAt'] = (string)($row['closedAt'] ?? '');
-		}
-
+		$built = $this->builtFor(slug: $slug, row: $row, rowId: $rowId);
 		if (trim($built['caseId']) === '') {
 			return 'skipped';
 		}
@@ -407,6 +398,29 @@ class AdviceTaskStore {
 
 		return 'moved';
 	}//end move()
+
+	/**
+	 * The task a row moves into, in the state its row is in.
+	 *
+	 * @param string               $slug  The schema slug the row came from.
+	 * @param array<string, mixed> $row   The row.
+	 * @param string               $rowId The row id.
+	 *
+	 * @return array{task: array<string, mixed>, metadata: array<string, mixed>, caseId: string, rowId: string}
+	 */
+	private function builtFor(string $slug, array $row, string $rowId): array {
+		$built = $this->consultationTask(consultation: $row, rowId: $rowId);
+		if ($slug === 'adviesAanvraag') {
+			$built = $this->adviceRequestTask(request: $row, rowId: $rowId);
+		}
+
+		$built = $this->inRowState(slug: $slug, built: $built, row: $row);
+		if (($row['status'] ?? '') === 'closed') {
+			$built['metadata']['processedAt'] = (string)($row['closedAt'] ?? '');
+		}
+
+		return $built;
+	}//end builtFor()
 
 	/**
 	 * A built task set to the state and outcome its row's status maps to (design D2, D4).
