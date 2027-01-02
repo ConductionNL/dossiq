@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoDoorsturenNotifierInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoObjectRepositoryInterface;
 use OCA\Dossiq\Kernel\Contracts\SamenwerkverzoekServiceInterface;
+use OCA\Dossiq\Service\Dso\PermitForwarding;
 use OCP\IUser;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -202,7 +203,7 @@ final class GuardedCaseActionsTest extends TestCase {
 		$this->samenwerk->expects($this->once())->method('respondToSamenwerking')
 			->with('sw-1', true, '')->willReturn(['id' => 'sw-1', 'accepted' => true]);
 		$this->notifier->expects($this->once())->method('dispatchDoorgestuurd')
-			->with(['id' => 'case-1'], 'case-1', 'gemeente-b', '', 'anna');
+			->with(['id' => 'case-1'], $this->callback(static fn (PermitForwarding $forwarding): bool => $forwarding->caseId === 'case-1' && $forwarding->targetAuthority === 'gemeente-b' && $forwarding->reason === '' && $forwarding->userId === 'anna'));
 
 		$this->assertSame(expected: ['id' => 'b-1'], actual: $this->writes->beschikking(caseId: 'case-1', body: ['outcome' => 'refused']));
 		$this->assertSame(
