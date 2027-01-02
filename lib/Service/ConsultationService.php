@@ -398,39 +398,18 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function submitResponse(string $consultationId, array $response): array {
-		$advies = $this->rules->adviceOf(response: $response);
-
+		$advies        = $this->rules->adviceOf(response: $response);
 		$objectService = $this->requireObjectService();
+		$target        = [
+			$this->settingsService->getConfigValue('register'),
+			$this->settingsService->getConfigValue('consultation_schema'),
+		];
+		$updateData    = $this->adviceChanges(advies: $advies, response: $response);
 
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('consultation_schema');
-
-		$updateData = $this->adviceChanges(advies: $advies, response: $response);
-
-		// The lifecycle takes an answer from in_handling only: a request still
-		// open or received first walks the declared steps, one write each, so
-		// OpenRegister's lifecycle check passes and the trail shows them.
-		$stored = $this->getConsultation(consultationId: $consultationId);
-		foreach ($this->rules->stepsBeforeAnswer(current: (string)($stored['status'] ?? '')) as $step) {
-			$this->patchObjectAsArrayUnscoped(
-				objectService: $objectService,
-				target: [$register, $schema],
-				id: (string)$consultationId,
-				changes: ['status' => $step]
-			);
-		}
-
-		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
-		// The answer is what the obligation waits on, as for a status move: an
-		// answered mandatory advice that left its obligation open withheld the
-		// step to the decision for ever (case-type-advice-types 4.1, live).
-		$this->settleAdviceObligation(consultationId: (string)$consultationId, newStatus: (string)$updateData['status']);
-		// Advice-onto-task 4.3: the answer completes the consultation's task while both stores are written;
-		// 4.5: an answer collected from the case link is completed by dossiq.
-		$this->records->taskStore?->consultationFollower()->follow(
-			rowId: (string)$consultationId,
-			update: $updateData,
-			response: $response
+		$this->writeAnswer(
+			store: ['objectService' => $objectService, 'target' => $target],
+			consultationId: $consultationId,
+			answer: ['update' => $updateData, 'response' => $response]
 		);
 
 		$this->logger->info(
@@ -440,6 +419,43 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		return ['id' => $consultationId, 'advice' => $advies, 'status' => 'advice_uitgebracht'];
 	}//end submitResponse()
+
+	/**
+	 * Write an answer onto a consultation and settle what waits on it.
+	 *
+	 * The lifecycle takes an answer from in_handling only: a request still open or
+	 * received first walks the declared steps, one write each, so OpenRegister's
+	 * lifecycle check passes and the trail shows them. The answer is what the
+	 * obligation waits on, as for a status move: an answered mandatory advice that
+	 * left its obligation open withheld the step to the decision for ever
+	 * (case-type-advice-types 4.1). Advice-onto-task 4.3: the answer completes the
+	 * consultation's task while both stores are written; 4.5: an answer collected
+	 * from the case link is completed by dossiq.
+	 *
+	 * @param array<string, mixed> $store          `objectService`: the OpenRegister object service; `target`: the register and the consultation schema.
+	 * @param string               $consultationId The consultation UUID.
+	 * @param array<string, mixed> $answer         `update`: the changes to write; `response`: the response data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function writeAnswer(array $store, string $consultationId, array $answer): void {
+		['objectService' => $objectService, 'target' => $target] = $store;
+		$stored = $this->getConsultation(consultationId: $consultationId);
+		foreach ($this->rules->stepsBeforeAnswer(current: (string)($stored['status'] ?? '')) as $step) {
+			$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: $target, id: $consultationId, changes: ['status' => $step]);
+		}
+
+		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: $target, id: $consultationId, changes: $answer['update']);
+		$this->settleAdviceObligation(consultationId: $consultationId, newStatus: (string)$answer['update']['status']);
+		$this->records->taskStore?->consultationFollower()->follow(
+			rowId: $consultationId,
+			update: $answer['update'],
+			response: $answer['response']
+		);
+	}//end writeAnswer()
 
 	/**
 	 * The fields an advice response writes onto the consultation.
