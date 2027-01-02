@@ -206,19 +206,28 @@ class DisclosureDeliveredSetGuard implements IEventListener {
 			return null;
 		}
 
-		if ($new !== null && $this->isOnlyTheWithdrawStamp(old: $old, new: $new) === true) {
-			return null;
-		}
-
-		// OpenRegister's freeze marker lives in `@self`, beside the data. Setting
-		// or lifting it on a frozen set changes no data, so it is not a change
-		// this guard refuses (REQ-WDS-002 with OpenRegister REQ-OAS-007).
-		if ($new !== null && $this->changesNoData(old: $old, new: $new) === true) {
+		if ($new !== null && $this->isMetadataOrWithdrawOnly(old: $old, new: $new) === true) {
 			return null;
 		}
 
 		return (string)($old['deliveredAt'] ?? 'an earlier date');
 	}//end frozenSetRefusal()
+
+	/**
+	 * Whether a write to a frozen set changes no data, or only adds the withdraw stamp.
+	 *
+	 * OpenRegister's freeze marker lives in `@self`, beside the data. Setting or
+	 * lifting it on a frozen set changes no data, so it is not a change this guard
+	 * refuses (REQ-WDS-002 with OpenRegister REQ-OAS-007).
+	 *
+	 * @param array<string, mixed> $old The stored set.
+	 * @param array<string, mixed> $new The set as it would be written.
+	 *
+	 * @return bool
+	 */
+	private function isMetadataOrWithdrawOnly(array $old, array $new): bool {
+		return $this->isOnlyTheWithdrawStamp(old: $old, new: $new) === true || $this->changesNoData(old: $old, new: $new) === true;
+	}//end isMetadataOrWithdrawOnly()
 
 	/**
 	 * Whether an update leaves every data key as it was: a metadata-only write, such as OpenRegister's freeze marker.
@@ -300,22 +309,45 @@ class DisclosureDeliveredSetGuard implements IEventListener {
 	 */
 	private function isSchema(array $object, array $schema): bool {
 		[$configKey, $slug] = $schema;
-		$self = ($object['@self'] ?? []);
-		$candidate = '';
-		if (is_array($self) === true && is_scalar(($self['schema'] ?? null)) === true) {
-			$candidate = (string)$self['schema'];
-		}
-
+		$candidate = $this->schemaOf(object: $object);
 		if ($candidate === '') {
 			return false;
 		}
 
 		foreach ([$slug, (string)$this->settings->getConfigValue($configKey)] as $name) {
-			if ($name !== '' && ($candidate === $name || str_ends_with($candidate, '/' . $name) === true)) {
+			if ($this->namesSchema(candidate: $candidate, name: $name) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end isSchema()
+
+	/**
+	 * The schema an object names in `@self`, or an empty string when it names none.
+	 *
+	 * @param array<string, mixed> $object The object.
+	 *
+	 * @return string
+	 */
+	private function schemaOf(array $object): string {
+		$self = ($object['@self'] ?? []);
+		if (is_array($self) === false || is_scalar(($self['schema'] ?? null)) === false) {
+			return '';
+		}
+
+		return (string)$self['schema'];
+	}//end schemaOf()
+
+	/**
+	 * Whether a schema reference is this slug or ends in it after a slash.
+	 *
+	 * @param string $candidate The reference the object carries.
+	 * @param string $name      The slug or configured name; empty names nothing.
+	 *
+	 * @return bool
+	 */
+	private function namesSchema(string $candidate, string $name): bool {
+		return $name !== '' && ($candidate === $name || str_ends_with($candidate, '/' . $name) === true);
+	}//end namesSchema()
 }//end class
