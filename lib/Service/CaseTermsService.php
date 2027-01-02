@@ -584,16 +584,12 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 * @return int 0 to 100, and 0 when there is no term to read.
 	 */
 	private function consumedPercent(?array $term, DateTimeImmutable $today): int {
-		if ($term === null) {
+		$bounds = $this->boundsOf(term: $term);
+		if ($bounds === null) {
 			return 0;
 		}
 
-		$start = $this->dayOf(value: (string)($term['startDate'] ?? ''));
-		$end = $this->dayOf(value: (string)($term['endDate'] ?? ''));
-		if ($start === null || $end === null) {
-			return 0;
-		}
-
+		[$start, $end] = $bounds;
 		$span = $this->days->between(from: $start, to: $end);
 		if ($span <= 0) {
 			return 100;
@@ -606,6 +602,27 @@ class CaseTermsService implements CaseTermsServiceInterface {
 
 		return max(0, min(100, (int)round(((((float)$gone / (float)$span)) * 100.0))));
 	}//end consumedPercent()
+
+	/**
+	 * The first and last day of a term, or null when there is no term or a day is missing.
+	 *
+	 * @param array<string, mixed>|null $term One shaped term from `termsForCase()`.
+	 *
+	 * @return array{0: DateTimeImmutable, 1: DateTimeImmutable}|null
+	 */
+	private function boundsOf(?array $term): ?array {
+		if ($term === null) {
+			return null;
+		}
+
+		$start = $this->dayOf(value: (string)($term['startDate'] ?? ''));
+		$end = $this->dayOf(value: (string)($term['endDate'] ?? ''));
+		if ($start === null || $end === null) {
+			return null;
+		}
+
+		return [$start, $end];
+	}//end boundsOf()
 
 	/**
 	 * How many declared phases the case has left behind.

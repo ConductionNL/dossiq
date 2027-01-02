@@ -87,11 +87,27 @@ class CaseNumberReader {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-every-requester-letter-names-the-case-by-its-number
 	 */
 	public function numberOf(string $caseId): string {
+		$row = $this->caseRow(caseId: $caseId);
+		if ($row === null) {
+			return '';
+		}
+
+		return trim((string)($row['identifier'] ?? ''));
+	}//end numberOf()
+
+	/**
+	 * The case row as the system reads it, or null when it is not configured, not found or unreadable.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function caseRow(string $caseId): ?array {
 		$objectService = $this->settings->getObjectService();
 		$register = $this->settings->getConfigValue('register');
 		$schema = $this->settings->getConfigValue('case_schema');
 		if ($objectService === null || $register === '' || $schema === '' || trim($caseId) === '') {
-			return '';
+			return null;
 		}
 
 		try {
@@ -101,13 +117,13 @@ class CaseNumberReader {
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: the case number for a letter could not be read', ['case' => $caseId, 'error' => $e->getMessage()]);
-			return '';
+			return null;
 		}
 
 		if (is_array($row) === false) {
-			return '';
+			return null;
 		}
 
-		return trim((string)($row['identifier'] ?? ''));
-	}//end numberOf()
+		return $row;
+	}//end caseRow()
 }//end class

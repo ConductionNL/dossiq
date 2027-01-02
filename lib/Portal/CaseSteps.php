@@ -246,17 +246,8 @@ class CaseSteps {
 	 * @return array<string, string> The date per status id.
 	 */
 	private function enteredAt(array $case): array {
-		$history = ($case['statusHistory'] ?? '');
-		if (is_string($history) === true) {
-			$history = json_decode($history, true);
-		}
-
-		if (is_array($history) === false) {
-			return [];
-		}
-
 		$dates = [];
-		foreach ($history as $entry) {
+		foreach ($this->historyOf(case: $case) as $entry) {
 			if (is_array($entry) === false) {
 				continue;
 			}
@@ -272,6 +263,26 @@ class CaseSteps {
 
 		return $dates;
 	}//end enteredAt()
+
+	/**
+	 * The case's status history as a list, decoded when it is stored as JSON, or empty when it is neither.
+	 *
+	 * @param array<string, mixed> $case The case row.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function historyOf(array $case): array {
+		$history = ($case['statusHistory'] ?? '');
+		if (is_string($history) === true) {
+			$history = json_decode($history, true);
+		}
+
+		if (is_array($history) === false) {
+			return [];
+		}
+
+		return $history;
+	}//end historyOf()
 
 	/**
 	 * The date a step was reached: when the case entered the FIRST of the
