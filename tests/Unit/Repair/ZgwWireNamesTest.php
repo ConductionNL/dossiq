@@ -53,7 +53,7 @@ class ZgwWireNamesTest extends TestCase {
 	 */
 	public function testNoDefaultMappingCarriesATranslatedZgwName(): void {
 		foreach ($this->defaults() as $name => $mapping) {
-			$renames = (ZgwWireNames::RENAMES[$mapping['zgwResource']] ?? []);
+			$renames = (ZgwWireNames::renames()[$mapping['zgwResource']] ?? []);
 			foreach (array_keys($renames['property'] ?? []) as $old) {
 				$this->assertArrayNotHasKey(key: $old, array: $mapping['propertyMapping'], message: "$name answers '$old'");
 				$this->assertNotContains(needle: $old, haystack: ($mapping['nullableFields'] ?? []), message: "$name lists '$old' as nullable");
@@ -74,7 +74,7 @@ class ZgwWireNamesTest extends TestCase {
 		$outputOnly = ['zaaktype', 'registratiedatum'];
 		foreach ($this->defaults() as $name => $mapping) {
 			$read = implode(' ', array_map('strval', ($mapping['reverseMapping'] ?? [])));
-			foreach (array_values((ZgwWireNames::RENAMES[$mapping['zgwResource']]['property'] ?? [])) as $new) {
+			foreach (array_values((ZgwWireNames::renames()[$mapping['zgwResource']]['property'] ?? [])) as $new) {
 				$this->assertTrue(
 					condition: str_contains($read, '{{ '.$new) || in_array($new, $outputOnly, true),
 					message: "$name answers '$new', which its reverse mapping does not read"

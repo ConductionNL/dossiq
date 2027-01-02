@@ -1,0 +1,139 @@
+{
+	"zaak": {
+		"property": {
+			"notes": "toelichting",
+			"caseType": "zaaktype",
+			"registrationDate": "registratiedatum",
+			"endDate": "einddatum"
+		},
+		"query": {
+			"caseType": "zaaktype",
+			"endDate": "einddatum"
+		}
+	},
+	"result": {
+		"property": {
+			"notes": "toelichting"
+		}
+	},
+	"zaakeigenschap": {
+		"property": {
+			"value": "waarde"
+		}
+	},
+	"zaakinformatieobject": {
+		"property": {
+			"registrationDate": "registratiedatum"
+		}
+	},
+	"klantcontact": {
+		"property": {
+			"subject": "onderwerp"
+		}
+	},
+	"caseType": {
+		"property": {
+			"subject": "onderwerp",
+			"startValidity": "beginGeldigheid",
+			"endValidity": "eindeGeldigheid",
+			"extensionPossible": "verlengingMogelijk",
+			"responsible": "verantwoordelijke"
+		}
+	},
+	"statustype": {
+		"property": {
+			"sequenceNumber": "volgnummer",
+			"caseType": "zaaktype"
+		},
+		"query": {
+			"caseType": "zaaktype"
+		}
+	},
+	"resultaattype": {
+		"property": {
+			"notes": "toelichting",
+			"caseType": "zaaktype"
+		},
+		"query": {
+			"caseType": "zaaktype"
+		}
+	},
+	"roltype": {
+		"property": {
+			"caseType": "zaaktype"
+		},
+		"query": {
+			"caseType": "zaaktype"
+		}
+	},
+	"eigenschap": {
+		"property": {
+			"name": "naam",
+			"notes": "toelichting",
+			"caseType": "zaaktype"
+		},
+		"query": {
+			"caseType": "zaaktype"
+		}
+	},
+	"besluittype": {
+		"property": {
+			"notes": "toelichting",
+			"startValidity": "beginGeldigheid",
+			"endValidity": "eindeGeldigheid"
+		}
+	},
+	"informatieobjecttype": {
+		"property": {
+			"notes": "toelichting",
+			"startValidity": "beginGeldigheid",
+			"endValidity": "eindeGeldigheid"
+		}
+	},
+	"zaaktypeinformatieobjecttype": {
+		"property": {
+			"caseType": "zaaktype"
+		},
+		"query": {
+			"caseType": "zaaktype"
+		}
+	},
+	"decision": {
+		"property": {
+			"notes": "toelichting",
+			"date": "datum",
+			"effectiveDate": "ingangsdatum",
+			"publicationDate": "publicatiedatum"
+		}
+	},
+	"enkelvoudiginformatieobject": {
+		"property": {
+			"format": "formaat",
+			"fileName": "bestandsnaam"
+		}
+	},
+	"gebruiksrechten": {
+		"property": {
+			"endDate": "einddatum"
+		}
+	},
+	"verzending": {
+		"property": {
+			"notes": "toelichting",
+			"receiptDate": "ontvangstdatum"
+		}
+	},
+	"besluitinformatieobject": {
+		"property": {
+			"decision": "besluit"
+		},
+		"query": {
+			"decision": "besluit"
+		}
+	},
+	"kanaal": {
+		"query": {
+			"name": "naam"
+		}
+	}
+}
