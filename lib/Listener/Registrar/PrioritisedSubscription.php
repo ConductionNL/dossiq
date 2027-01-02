@@ -100,32 +100,26 @@ class PrioritisedSubscription {
 	 * compile-time dependency on it.
 	 *
 	 * @param IEventDispatcher $dispatcher The live event dispatcher.
-	 * @param string           $event      OpenRegister event class name.
-	 * @param string           $listener   Listener class name.
-	 * @param int              $priority   Dispatcher priority, as the listener had before.
-	 * @param array<string,string>|null $schemas Setting key => slug of each schema the listener's own guard
-	 *                                           accepts (default: the case schema); null subscribes it
-	 *                                           unfiltered, in the same slot, so a listener that cannot be
-	 *                                           narrowed keeps its place among the ones that are.
+	 * @param ListenerSlot     $slot       The event, listener, priority and narrowing schemas.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-priority/spec.md
 	 */
-	public function add(IEventDispatcher $dispatcher, string $event, string $listener, int $priority, ?array $schemas = self::CASE): void {
+	public function add(IEventDispatcher $dispatcher, ListenerSlot $slot): void {
 		if ($this->prioritySupported() === false) {
-			$dispatcher->addServiceListener($event, $listener, $priority);
+			$dispatcher->addServiceListener($slot->event, $slot->listener, $slot->priority);
 			return;
 		}
 
 		$subscription = self::SUBSCRIPTION;
 		$subscription::subscribe(
 			dispatcher: $dispatcher,
-			event: $event,
-			listener: $listener,
+			event: $slot->event,
+			listener: $slot->listener,
 			registers: null,
-			schemas: $this->schemaTokens(schemas: $schemas),
-			priority: $priority
+			schemas: $this->schemaTokens(schemas: $slot->schemas),
+			priority: $slot->priority
 		);
 	}//end add()
 
@@ -144,7 +138,7 @@ class PrioritisedSubscription {
 	 */
 	public function addOnSaves(IEventDispatcher $dispatcher, string $listener, int $priority, ?array $schemas = self::CASE): void {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$this->add(dispatcher: $dispatcher, event: $event, listener: $listener, priority: $priority, schemas: $schemas);
+			$this->add(dispatcher: $dispatcher, slot: new ListenerSlot(event: $event, listener: $listener, priority: $priority, schemas: $schemas));
 		}
 	}//end addOnSaves()
 

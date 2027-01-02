@@ -110,9 +110,11 @@ class DerivedStatusListenerRegistrar {
 	public function subscribe(IEventDispatcher $dispatcher, PrioritisedSubscription $via): void {
 		$via->add(
 			dispatcher: $dispatcher,
-			event: ObjectUpdatingEvent::class,
-			listener: DerivedStatusListener::class,
-			priority: self::DERIVATION_PRIORITY
+			slot: new ListenerSlot(
+				event: ObjectUpdatingEvent::class,
+				listener: DerivedStatusListener::class,
+				priority: self::DERIVATION_PRIORITY
+			)
 		);
 	}//end subscribe()
 }//end class

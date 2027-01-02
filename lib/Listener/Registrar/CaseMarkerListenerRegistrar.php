@@ -73,9 +73,11 @@ class CaseMarkerListenerRegistrar {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
 			$via->add(
 				dispatcher: $dispatcher,
-				event: $event,
-				listener: CaseMarkerDerivationListener::class,
-				priority: self::DERIVATION_PRIORITY
+				slot: new ListenerSlot(
+					event: $event,
+					listener: CaseMarkerDerivationListener::class,
+					priority: self::DERIVATION_PRIORITY
+				)
 			);
 		}
 	}//end subscribe()

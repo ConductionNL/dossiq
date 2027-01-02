@@ -133,9 +133,11 @@ class CaseTermListenerRegistrar {
 		// follows the create writes the date back through the mirror.
 		$via->add(
 			dispatcher: $dispatcher,
-			event: ObjectUpdatingEvent::class,
-			listener: CaseDeadlineFollowsTermListener::class,
-			priority: CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY
+			slot: new ListenerSlot(
+				event: ObjectUpdatingEvent::class,
+				listener: CaseDeadlineFollowsTermListener::class,
+				priority: CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY
+			)
 		);
 	}//end subscribeDeadlines()
 
@@ -152,9 +154,11 @@ class CaseTermListenerRegistrar {
 		// its deadline (dossiq#5327); on an update an empty one is a choice.
 		$via->add(
 			dispatcher: $dispatcher,
-			event: ObjectCreatingEvent::class,
-			listener: CasePlannedEndListener::class,
-			priority: CaseTypeListenerRegistrar::PLANNED_END_PRIORITY
+			slot: new ListenerSlot(
+				event: ObjectCreatingEvent::class,
+				listener: CasePlannedEndListener::class,
+				priority: CaseTypeListenerRegistrar::PLANNED_END_PRIORITY
+			)
 		);
 
 		// Create and update: a case created with its dates (an example set,
