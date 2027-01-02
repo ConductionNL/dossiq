@@ -39,7 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseDocuments;
 
-use OCA\Dossiq\Service\CaseDocumentsService;
+use OCA\Dossiq\Kernel\Contracts\CaseDocumentsServiceInterface;
 use Throwable;
 
 /**
@@ -53,11 +53,11 @@ class BulkDocumentActions {
 	 * Constructor.
 	 *
 	 * @param InformatieobjectReader $reader      The per-object clearance gate.
-	 * @param CaseDocumentsService     $fileService The writer of an informatieobject.
+	 * @param CaseDocumentsServiceInterface     $fileService The writer of an informatieobject.
 	 */
 	public function __construct(
 		private readonly InformatieobjectReader $reader,
-		private readonly CaseDocumentsService $fileService,
+		private readonly CaseDocumentsServiceInterface $fileService,
 	) {
 	}//end __construct()
 

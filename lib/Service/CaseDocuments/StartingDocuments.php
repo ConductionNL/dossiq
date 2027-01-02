@@ -37,7 +37,7 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Access\CaseRecordLookup;
-use OCA\Dossiq\Service\CaseDocumentsService;
+use OCA\Dossiq\Kernel\Contracts\CaseDocumentsServiceInterface;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Support\LanguageMapText;
@@ -78,7 +78,7 @@ class StartingDocuments {
 	 * @param CaseRecordLookup     $cases           Reads the case.
 	 * @param CaseTypeStore        $caseTypes       Reads case type references and their document types.
 	 * @param CaseTypeResolver     $resolver        The case type and its ancestors.
-	 * @param CaseDocumentsService $documents       Files a document on a case.
+	 * @param CaseDocumentsServiceInterface $documents       Files a document on a case.
 	 * @param IFactory             $l10nFactory     The reader's language, for the type's name.
 	 * @param CaseFolderNames      $folderNames     The names already in the case's folder.
 	 * @param HouseStyleSource     $houseStyle      The house style a copy follows, when switched on.
@@ -89,7 +89,7 @@ class StartingDocuments {
 		private readonly CaseRecordLookup $cases,
 		private readonly CaseTypeStore $caseTypes,
 		private readonly CaseTypeResolver $resolver,
-		private readonly CaseDocumentsService $documents,
+		private readonly CaseDocumentsServiceInterface $documents,
 		private readonly IFactory $l10nFactory,
 		private readonly CaseFolderNames $folderNames,
 		private readonly HouseStyleSource $houseStyle,

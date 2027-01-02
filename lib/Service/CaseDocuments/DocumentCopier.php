@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\DocumentCopierInterface;
-use OCA\Dossiq\Service\CaseDocumentsService;
+use OCA\Dossiq\Kernel\Contracts\CaseDocumentsServiceInterface;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
@@ -48,7 +48,7 @@ class DocumentCopier implements DocumentCopierInterface {
 	 * Constructor.
 	 *
 	 * @param InformatieobjectReader $reader      The per-document read check.
-	 * @param CaseDocumentsService     $fileService The document records.
+	 * @param CaseDocumentsServiceInterface     $fileService The document records.
 	 * @param IRootFolder            $rootFolder  The files, read as the caller.
 	 * @param CaseFileCollector      $collector   Writes bytes as a document on a case, with provenance.
 	 *
@@ -56,7 +56,7 @@ class DocumentCopier implements DocumentCopierInterface {
 	 */
 	public function __construct(
 		private readonly InformatieobjectReader $reader,
-		private readonly CaseDocumentsService $fileService,
+		private readonly CaseDocumentsServiceInterface $fileService,
 		private readonly IRootFolder $rootFolder,
 		private readonly CaseFileCollector $collector,
 	) {

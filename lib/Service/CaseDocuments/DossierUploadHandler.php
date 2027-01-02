@@ -38,7 +38,7 @@ use OCA\Dossiq\Kernel\Contracts\DossierUploadHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\OrganisationQuotaLimits;
 use OCA\Dossiq\Service\QuotaGate;
-use OCA\Dossiq\Service\CaseDocumentsService;
+use OCA\Dossiq\Kernel\Contracts\CaseDocumentsServiceInterface;
 use OCP\IUser;
 use RuntimeException;
 use Override;
@@ -64,14 +64,14 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseDocumentsService $fileService The dossier orchestrator.
+	 * @param CaseDocumentsServiceInterface $fileService The dossier orchestrator.
 	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 * @param QuotaGate $quotaGate Refuses an upload past the tenant's storage quota and counts the stored ones.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly CaseDocumentsService $fileService,
+		private readonly CaseDocumentsServiceInterface $fileService,
 		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly QuotaGate $quotaGate,
 	) {

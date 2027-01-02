@@ -7,7 +7,7 @@
  * single informatieobject: which transitions are legal, what a legal
  * transition writes back (including the `vergrendeldOp` lock stamp that
  * `definitief` sets), and how a bulk run reports per-id success and failure.
- * Split out of CaseDocumentsService so that service keeps the dossier as a whole
+ * Split out of the case documents service so that service keeps the dossier as a whole
  * — upload, join, grouping, metadata — while the state machine that governs a
  * single document lives in one place.
  *

@@ -35,7 +35,7 @@ namespace OCA\Dossiq\Service\Email;
 
 use OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter;
 use OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver;
-use OCA\Dossiq\Service\CaseDocumentsService;
+use OCA\Dossiq\Kernel\Contracts\CaseDocumentsServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -64,14 +64,14 @@ class ConnectedMailFiling {
 	 * Constructor.
 	 *
 	 * @param MailGatewayInterface $mail           Reads the message as the person who connected it.
-	 * @param CaseDocumentsService $documents      Writes a document onto a case, as an upload does.
+	 * @param CaseDocumentsServiceInterface $documents      Writes a document onto a case, as an upload does.
 	 * @param CorrespondentWriter  $correspondents The party of the case that holds the sender's address.
 	 * @param DocumentTypeResolver $types          The catalogue row of a document type name.
 	 * @param LoggerInterface      $logger         Logger.
 	 */
 	public function __construct(
 		private readonly MailGatewayInterface $mail,
-		private readonly CaseDocumentsService $documents,
+		private readonly CaseDocumentsServiceInterface $documents,
 		private readonly CorrespondentWriter $correspondents,
 		private readonly DocumentTypeResolver $types,
 		private readonly LoggerInterface $logger,
