@@ -1,0 +1,6 @@
+{
+  "change": "retention-report-template",
+  "tracking_issue": 10431,
+  "tracking_repo": "ConductionNL/dossiq",
+  "feature_branch": "feature/10431/retention-report-template"
+}

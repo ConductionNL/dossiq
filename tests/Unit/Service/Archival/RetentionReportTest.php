@@ -26,9 +26,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Controller\RetentionReportController;
 use OCA\Dossiq\Kernel\Contracts\ReportingAudienceInterface;
 use OCA\Dossiq\Kernel\Contracts\RetentionReportInterface;
-use OCA\Dossiq\Service\Archival\RetentionFigures;
-use OCA\Dossiq\Service\Archival\RetentionReport;
-use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Archival\RetentionTemplateFigures;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -43,101 +41,79 @@ use PHPUnit\Framework\TestCase;
 class RetentionReportTest extends TestCase {
 
 	/**
-	 * Counts the chosen year's actions, the cases per year and the overdue ones.
+	 * The figures the former retention code produced for the fixture, read from the engine's json of the same fixture.
 	 *
 	 * @return void
 	 */
-	public function testTheYearsDestroyedAndTransferredCases(): void {
-		$figures = (new RetentionFigures())->compute(
-			cases: [
-				$this->closed(id: 'sep', nomination: 'blijvend_bewaren', date: '2026-09-01', status: 'nog_te_archiveren'),
-				$this->closed(id: 'mar', nomination: 'vernietigen', date: '2026-03-01', status: 'archived'),
-				$this->closed(id: 'jun', nomination: 'vernietigen', date: '2026-06-01T00:00:00+00:00', status: 'archived'),
-				$this->closed(id: 'old', nomination: 'vernietigen', date: '2025-01-01', status: 'nog_te_archiveren'),
-				$this->closed(id: 'next', nomination: 'vernietigen', date: '2031-05-01', status: 'nog_te_archiveren'),
-				$this->closed(id: 'none', nomination: '', date: '2026-02-01', status: 'nog_te_archiveren'),
-				$this->closed(id: 'undated', nomination: 'vernietigen', date: '', status: 'nog_te_archiveren'),
+	public function testTheTemplateRenderGivesTheFiguresOfTheFormerCode(): void {
+		$renders = [
+			'retention' => [
+				'sections' => [
+					['key' => 'toDestroy', 'groups' => [['key' => 'Total', 'value' => 2.0]]],
+					['key' => 'toTransfer', 'groups' => [['key' => 'Total', 'value' => 1.0]]],
+					['key' => 'cases', 'table' => [
+						'columns' => ['id', 'identifier', 'title', 'archiveNomination', 'archiveActionDate', 'archiveStatus'],
+						'rows' => [
+							['mar', 'Z-mar', 'Zaak mar', 'vernietigen', '2026-03-01', 'archived'],
+							['jun', 'Z-jun', 'Zaak jun', 'vernietigen', '2026-06-01T00:00:00+00:00', 'archived'],
+							['sep', 'Z-sep', 'Zaak sep', 'blijvend_bewaren', '2026-09-01', 'nog_te_archiveren'],
+						],
+					]],
+				],
 			],
-			year: 2026,
-			today: '2026-12-08'
-		);
+			'retention-overdue' => ['sections' => [['key' => 'overdue', 'groups' => [['key' => 'Total', 'value' => 2.0]]]]],
+			'retention-by-year' => ['sections' => [
+				['key' => 'toDestroy', 'groups' => [
+					['label' => '2025', 'value' => 1.0],
+					['label' => '2026', 'value' => 2.0],
+					['label' => '2027', 'value' => 0.0],
+					['label' => '2031', 'value' => 1.0],
+				]],
+				['key' => 'toTransfer', 'groups' => [
+					['label' => '2025', 'value' => 0.0],
+					['label' => '2026', 'value' => 1.0],
+					['label' => '2027', 'value' => 0.0],
+					['label' => '2031', 'value' => 0.0],
+				]],
+				['key' => 'total', 'groups' => [
+					['label' => '2025', 'value' => 1.0],
+					['label' => '2026', 'value' => 3.0],
+					['label' => '2027', 'value' => 0.0],
+					['label' => '2031', 'value' => 1.0],
+				]],
+			]],
+		];
+		$figures = new RetentionTemplateFigures();
 
-		$this->assertSame(expected: [2026, 2, 1], actual: [$figures['year'], $figures['toDestroy'], $figures['toTransfer']]);
-		$this->assertSame(expected: ['mar', 'jun', 'sep'], actual: array_column($figures['cases'], 'id'));
-		$this->assertSame(expected: '2026-06-01', actual: $figures['cases'][1]['archiveActionDate']);
-		// Past its date and still waiting: 'sep' (1 September) and 'old'; 'mar' and 'jun' are archived.
-		$this->assertSame(expected: 2, actual: $figures['overdue']);
+		$report = $figures->year(render: $renders['retention'], year: 2026);
+		$report['overdue'] = $figures->overdue(render: $renders['retention-overdue']);
+		$report['byYear'] = $figures->byYear(render: $renders['retention-by-year']);
+
+		$this->assertSame(expected: [2026, 2, 1, 2], actual: [$report['year'], $report['toDestroy'], $report['toTransfer'], $report['overdue']]);
+		$this->assertSame(expected: ['mar', 'jun', 'sep'], actual: array_column($report['cases'], 'id'));
+		$this->assertSame(expected: '2026-06-01', actual: $report['cases'][1]['archiveActionDate']);
+		$this->assertSame(expected: ['CaseDetail', 'mar'], actual: [$report['cases'][0]['routeName'], $report['cases'][0]['routeId']]);
 		$this->assertSame(
 			expected: [
 				['year' => 2025, 'toDestroy' => 1, 'toTransfer' => 0, 'total' => 1],
 				['year' => 2026, 'toDestroy' => 2, 'toTransfer' => 1, 'total' => 3],
 				['year' => 2031, 'toDestroy' => 1, 'toTransfer' => 0, 'total' => 1],
 			],
-			actual: $figures['byYear']
+			actual: $report['byYear']
 		);
-		$this->assertSame(expected: ['CaseDetail', 'mar'], actual: [$figures['cases'][0]['routeName'], $figures['cases'][0]['routeId']]);
-	}//end testTheYearsDestroyedAndTransferredCases()
+	}//end testTheTemplateRenderGivesTheFiguresOfTheFormerCode()
 
 	/**
-	 * A waiting case whose action date is today is not overdue yet; one a day past it is.
+	 * A render without sections gives an empty report.
 	 *
 	 * @return void
 	 */
-	public function testACaseDueTodayIsNotOverdue(): void {
-		$figures = (new RetentionFigures())->compute(
-			cases: [
-				$this->closed(id: 'today', nomination: 'vernietigen', date: '2026-12-08', status: 'nog_te_archiveren'),
-				$this->closed(id: 'yesterday', nomination: 'vernietigen', date: '2026-12-07', status: 'nog_te_archiveren'),
-			],
-			year: 2026,
-			today: '2026-12-08'
-		);
+	public function testAnEmptyRenderGivesAnEmptyReport(): void {
+		$figures = new RetentionTemplateFigures();
 
-		$this->assertSame(expected: 1, actual: $figures['overdue']);
-	}//end testACaseDueTodayIsNotOverdue()
-
-	/**
-	 * The service reads the closed cases; without OpenRegister the report is empty.
-	 *
-	 * @return void
-	 */
-	public function testTheServiceReadsTheClosedCases(): void {
-		$store = new class() {
-			/**
-			 * The queries asked.
-			 *
-			 * @var list<array<string, mixed>>
-			 */
-			public array $queries = [];
-
-			/**
-			 * Answers one closed case.
-			 *
-			 * @param array<string, mixed> $query The query.
-			 *
-			 * @return list<array<string, mixed>> The cases.
-			 */
-			public function searchObjects(array $query): array {
-				$this->queries[] = $query;
-
-				return [['id' => 'c', 'archiveNomination' => 'vernietigen', 'archiveActionDate' => '2026-04-01']];
-			}
-		};
-		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getObjectService')->willReturn($store);
-		$settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key, string $default = ''): string => ['register' => '1', 'case_schema' => '2'][$key] ?? $default
-		);
-
-		$report = (new RetentionReport(settingsService: $settings))->forYear(year: 2026, today: new DateTimeImmutable('2026-12-08'));
-		$this->assertSame(expected: 1, actual: $report['toDestroy']);
-		$this->assertTrue(condition: $store->queries[0]['isFinalStatus']);
-
-		$absent = $this->createMock(SettingsService::class);
-		$absent->method('getObjectService')->willReturn(null);
-		$empty = (new RetentionReport(settingsService: $absent))->forYear(year: 2026, today: new DateTimeImmutable('2026-12-08'));
-		$this->assertSame(expected: [0, 0, [], []], actual: [$empty['toDestroy'], $empty['overdue'], $empty['byYear'], $empty['cases']]);
-	}//end testTheServiceReadsTheClosedCases()
+		$this->assertSame(expected: [], actual: $figures->byYear(render: ['sections' => []]));
+		$this->assertSame(expected: 0, actual: $figures->overdue(render: []));
+	}//end testAnEmptyRenderGivesAnEmptyReport()
 
 	/**
 	 * The controller answers the audience for the given year and refuses everyone else.
@@ -203,23 +179,17 @@ class RetentionReportTest extends TestCase {
 	}//end controller()
 
 	/**
-	 * A closed case.
+	 * A missing report engine or template answers 503 with the message instead of a bare 500.
 	 *
-	 * @param string $id         The id.
-	 * @param string $nomination The archive nomination.
-	 * @param string $date       The archive action date.
-	 * @param string $status     The archive status.
-	 *
-	 * @return array<string, mixed> The case.
+	 * @return void
 	 */
-	private function closed(string $id, string $nomination, string $date, string $status): array {
-		return [
-			'id' => $id,
-			'identifier' => 'Z-'.$id,
-			'title' => 'Zaak '.$id,
-			'archiveNomination' => $nomination,
-			'archiveActionDate' => $date,
-			'archiveStatus' => $status,
-		];
-	}//end closed()
+	public function testAnUnavailableEngineAnswers503(): void {
+		$report = $this->createMock(RetentionReportInterface::class);
+		$report->method('forYear')->willThrowException(new \RuntimeException('reimport the dossiq register'));
+
+		$answer = $this->controller(report: $report, inAudience: true)->index(year: '2026');
+
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $answer->getStatus());
+		$this->assertSame(expected: 'reimport the dossiq register', actual: $answer->getData()['message']);
+	}//end testAnUnavailableEngineAnswers503()
 }//end class

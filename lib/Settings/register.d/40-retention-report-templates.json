@@ -1,0 +1,159 @@
+{
+    "x-dossiq-fragment": "retention-report-templates",
+    "x-notes": "Report templates dossiq ships as seed objects in OpenRegister's report-templates register, so the report engine computes, exports and schedules the retention report with the reader's rights (openspec/changes/retention-report-template). retention: closed cases whose archive action date falls in the rendered year, counted per nomination, with that year's cases listed. retention-overdue: closed cases still waiting to be archived whose action date has passed. A template has one data source and one period, so the overdue count (all years) is its own template. retention-by-year: the same cases counted per year of the action date, as three yearly series; it ignores the year the screen shows, so it renders over a window of 10 years before to 30 years after the shown year (the engine fills every year of a period).",
+    "components": {
+        "objects": [
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "retention"
+                },
+                "name": "Retention report",
+                "slug": "retention",
+                "app": "dossiq",
+                "description": "The closed cases whose archive action date falls in the year: how many are nominated for destruction, how many for transfer, and which cases they are.",
+                "parameters": [],
+                "dataSource": {
+                    "register": "dossiq",
+                    "schema": "case",
+                    "filters": {
+                        "isFinalStatus": true
+                    }
+                },
+                "dateField": "archiveActionDate",
+                "sections": [
+                    {
+                        "key": "toDestroy",
+                        "title": "Cases to destroy",
+                        "type": "total",
+                        "metric": "count",
+                        "condition": "archiveNomination = 'vernietigen'"
+                    },
+                    {
+                        "key": "toTransfer",
+                        "title": "Cases to transfer",
+                        "type": "total",
+                        "metric": "count",
+                        "condition": "archiveNomination = 'blijvend_bewaren'"
+                    },
+                    {
+                        "key": "cases",
+                        "title": "Cases with an action date in the year",
+                        "type": "rows",
+                        "condition": "archiveNomination = 'vernietigen' OR archiveNomination = 'blijvend_bewaren'",
+                        "columns": [
+                            "id",
+                            "identifier",
+                            "title",
+                            "archiveNomination",
+                            "archiveActionDate",
+                            "archiveStatus"
+                        ],
+                        "sort": {
+                            "field": "archiveActionDate",
+                            "direction": "asc"
+                        },
+                        "limit": 10000
+                    }
+                ],
+                "formats": [
+                    "pdf",
+                    "xlsx",
+                    "ods",
+                    "csv",
+                    "html"
+                ]
+            },
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "retention-overdue"
+                },
+                "name": "Overdue retention actions",
+                "slug": "retention-overdue",
+                "app": "dossiq",
+                "description": "The closed cases still waiting to be archived whose archive action date has passed, in every year.",
+                "parameters": [],
+                "dateField": "none",
+                "dataSource": {
+                    "register": "dossiq",
+                    "schema": "case",
+                    "filters": {
+                        "isFinalStatus": true
+                    }
+                },
+                "sections": [
+                    {
+                        "key": "overdue",
+                        "title": "Cases overdue for their archive action",
+                        "type": "total",
+                        "metric": "count",
+                        "condition": "archiveStatus = 'nog_te_archiveren' AND archiveActionDate < TODAY AND (archiveNomination = 'vernietigen' OR archiveNomination = 'blijvend_bewaren')"
+                    }
+                ],
+                "formats": [
+                    "pdf",
+                    "xlsx",
+                    "ods",
+                    "csv",
+                    "html"
+                ]
+            },
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "retention-by-year"
+                },
+                "name": "Retention actions per year",
+                "slug": "retention-by-year",
+                "app": "dossiq",
+                "description": "The closed cases with an archive action date, counted per year of that date: how many are nominated for destruction, how many for transfer, and the total.",
+                "parameters": [],
+                "dataSource": {
+                    "register": "dossiq",
+                    "schema": "case",
+                    "filters": {
+                        "isFinalStatus": true
+                    }
+                },
+                "dateField": "archiveActionDate",
+                "sections": [
+                    {
+                        "key": "toDestroy",
+                        "title": "Cases to destroy per year",
+                        "type": "series",
+                        "interval": "year",
+                        "metric": "count",
+                        "condition": "archiveNomination = 'vernietigen'"
+                    },
+                    {
+                        "key": "toTransfer",
+                        "title": "Cases to transfer per year",
+                        "type": "series",
+                        "interval": "year",
+                        "metric": "count",
+                        "condition": "archiveNomination = 'blijvend_bewaren'"
+                    },
+                    {
+                        "key": "total",
+                        "title": "Cases with an action date per year",
+                        "type": "series",
+                        "interval": "year",
+                        "metric": "count",
+                        "condition": "archiveNomination = 'vernietigen' OR archiveNomination = 'blijvend_bewaren'"
+                    }
+                ],
+                "formats": [
+                    "pdf",
+                    "xlsx",
+                    "ods",
+                    "csv",
+                    "html"
+                ]
+            }
+        ]
+    }
+}

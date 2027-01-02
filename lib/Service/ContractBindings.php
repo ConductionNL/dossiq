@@ -544,7 +544,7 @@ use OCA\Dossiq\Service\Complaint\ComplaintPatterns;
 use OCA\Dossiq\Service\Complaint\MyComplaints;
 use OCA\Dossiq\Service\Consultation\AdviceRequestBoard;
 use OCA\Dossiq\Service\Milestone\MilestoneBoard;
-use OCA\Dossiq\Service\Archival\RetentionReport;
+use OCA\Dossiq\Service\Archival\RetentionTemplateRender;
 use OCA\Dossiq\Service\Complaint\ComplaintPatternsPdf;
 use OCA\Dossiq\Service\Complaint\EmployeeAlertAudience;
 use OCA\Dossiq\Service\Consultation\ConsultationAccessGuard;
@@ -1033,7 +1033,7 @@ final class ContractBindings {
 		MyComplaintsInterface::class => MyComplaints::class,
 		AdviceRequestBoardInterface::class => AdviceRequestBoard::class,
 		MilestoneBoardInterface::class => MilestoneBoard::class,
-		RetentionReportInterface::class => RetentionReport::class,
+		RetentionReportInterface::class => RetentionTemplateRender::class,
 		ComplaintPatternsPdfInterface::class => ComplaintPatternsPdf::class,
 		ConfiguredRegistryServiceInterface::class => ConfiguredRegistryService::class,
 		ConflictResolutionServiceInterface::class => ConflictResolutionService::class,

@@ -33,10 +33,12 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ReportingAudienceInterface;
 use OCA\Dossiq\Kernel\Contracts\RetentionReportInterface;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use RuntimeException;
 
 /**
  * The retention report, behind the reporting audience gate.
@@ -80,13 +82,30 @@ class RetentionReportController extends Controller {
 		}
 
 		$today = new DateTimeImmutable('today');
-		$chosen = (int)$today->format('Y');
+		$chosen = $this->chosenYear(year: $year, today: $today);
+
+		try {
+			return new JSONResponse($this->report->forYear(year: $chosen, today: $today));
+		} catch (RuntimeException $exception) {
+			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+	}//end index()
+
+	/**
+	 * The year asked for, or the current year when it is not four digits.
+	 *
+	 * @param string            $year  The requested year.
+	 * @param DateTimeImmutable $today Today.
+	 *
+	 * @return int The year.
+	 */
+	private function chosenYear(string $year, DateTimeImmutable $today): int {
 		if (preg_match('/^\d{4}$/', $year) === 1) {
-			$chosen = (int)$year;
+			return (int)$year;
 		}
 
-		return new JSONResponse($this->report->forYear(year: $chosen, today: $today));
-	}//end index()
+		return (int)$today->format('Y');
+	}//end chosenYear()
 
 	/**
 	 * Refuse a caller outside the reporting audience.

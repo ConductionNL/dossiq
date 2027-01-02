@@ -1,0 +1,5 @@
+- [x] Write the OpenSpec change for this report (proposal, spec delta with these scenarios, tasks)
+- [x] Define the templates `retention`, `retention-overdue` and `retention-by-year` in `lib/Settings/register.d/`
+- [x] Parity test: the former retention figures against the templates on a fixture
+- [x] Point the screen, route, exports and schedules at the engine
+- [x] Remove `RetentionFigures` and `RetentionReport`; the render class implements the contract
