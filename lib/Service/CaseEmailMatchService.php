@@ -60,6 +60,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseEmailMatchServiceInterface;
 use OCA\Dossiq\Service\Email\CaseEmailMatchPreferences;
 use OCA\Dossiq\Service\Email\CaseMailLeaf;
+use OCA\Dossiq\Service\Email\CaseSearchScope;
 use OCA\Dossiq\Service\Email\MailMatchSources;
 use OCA\Dossiq\Service\Email\MatchRunReadiness;
 use OCP\IUserManager;
@@ -381,10 +382,7 @@ class CaseEmailMatchService implements CaseEmailMatchServiceInterface {
 	private function casesIn(CaseEmailMatchRun $run, string $text): array {
 		$cases = $this->matching->recognizer->resolveCases(
 			candidates: $this->matching->recognizer->extractCaseNumberCandidates(text: $text, pattern: $run->pattern),
-			objectService: $run->objectService,
-			register: $run->register,
-			schema: $run->schema,
-			owner: $run->owner
+			scope: new CaseSearchScope(objectService: $run->objectService, register: $run->register, schema: $run->schema, owner: $run->owner)
 		);
 
 		return $this->onSurvivors(cases: $cases);

@@ -54,7 +54,6 @@ use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Support\SuppressesWarnings;
-use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use Override;
@@ -247,32 +246,14 @@ class CaseNumberRecognizer implements CaseNumberRecognizerInterface {
 	 * MUST be called inside `ObjectService::runAs($owner)`: the search takes its
 	 * subject from the session, and runAs() is what puts the owner there.
 	 *
-	 * @param array<int, string> $candidates    The identifiers found in the text.
-	 * @param object             $objectService OpenRegister's object service.
-	 * @param string             $register      The configured register.
-	 * @param string             $schema        The configured case schema.
-	 * @param IUser              $owner         The mailbox owner.
+	 * @param array<int, string> $candidates The identifiers found in the text.
+	 * @param CaseSearchScope    $scope      Where to look, and whose read it is.
 	 *
 	 * @return array<int, array{uuid: string, identifier: string, registerId: int, schemaId: int}> The cases.
 	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
-	public function resolveCases(array $candidates, object $objectService, string $register, string $schema, IUser $owner): array {
-		return $this->resolvedCases(
-			candidates: $candidates,
-			scope: new CaseSearchScope(objectService: $objectService, register: $register, schema: $schema, owner: $owner)
-		);
-	}//end resolveCases()
-
-	/**
-	 * The cases the candidate identifiers name within the scope, each case once.
-	 *
-	 * @param array<int, string> $candidates The candidate identifiers.
-	 * @param CaseSearchScope    $scope      Where to look, and whose read it is.
-	 *
-	 * @return array<int, array{uuid: string, identifier: string, registerId: int, schemaId: int}> The cases.
-	 */
-	private function resolvedCases(array $candidates, CaseSearchScope $scope): array {
+	public function resolveCases(array $candidates, CaseSearchScope $scope): array {
 		$cases = [];
 		foreach ($candidates as $identifier) {
 			$case = $this->resolveCase(identifier: $identifier, scope: $scope);
@@ -282,7 +263,7 @@ class CaseNumberRecognizer implements CaseNumberRecognizerInterface {
 		}
 
 		return array_values($cases);
-	}//end resolvedCases()
+	}//end resolveCases()
 
 	/**
 	 * Resolve one identifier to exactly one case the owner may read, or nothing.
