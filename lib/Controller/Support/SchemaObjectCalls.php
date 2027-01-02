@@ -97,8 +97,7 @@ final class SchemaObjectCalls {
 	/**
 	 * Write only the given fields onto a stored object and answer it.
 	 *
-	 * @param array{store: array{0: object, 1: string, 2: string}, id: string, changes: array<string, mixed>} $patch
-	 *        The `store` (object service, register, schema), the object's uuid as `id`, and the `changes` to write.
+	 * @param array{store: array{object, string, string}, id: string, changes: array<string, mixed>} $patch Store, object id and fields to write.
 	 * @param Closure $answer Turns the patched object into the response.
 	 *
 	 * @return JSONResponse
