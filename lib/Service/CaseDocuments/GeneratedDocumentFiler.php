@@ -96,11 +96,8 @@ class GeneratedDocumentFiler implements GeneratedDocumentFilerInterface {
 	/**
 	 * File one generated file on a case.
 	 *
-	 * @param string               $caseId   The case.
-	 * @param int                  $fileId   The file Filinq stored.
-	 * @param string               $title    The document's title.
-	 * @param string               $mime     The file's type.
-	 * @param array<string, mixed> $metadata What the request passed through.
+	 * @param string        $caseId    The case.
+	 * @param GeneratedFile $generated The file Filinq stored, its title, its type and what the request passed through.
 	 *
 	 * @return array<string, mixed> The informatieobject summary.
 	 *
@@ -109,14 +106,16 @@ class GeneratedDocumentFiler implements GeneratedDocumentFilerInterface {
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
 	#[Override]
-	public function file(string $caseId, int $fileId, string $title, string $mime, array $metadata): array {
+	public function file(string $caseId, GeneratedFile $generated): array {
+		$metadata = $generated->metadata;
 		$type = trim((string)($metadata[self::TYPE] ?? ''));
 		if ($type === '') {
 			throw new RuntimeException('The generated document names no document type, so the case dossier cannot file it.');
 		}
 
-		$file = $this->readFile(fileId: $fileId);
-		$record = $this->recordOf(document: ['caseId' => $caseId, 'title' => $title, 'mime' => $mime, 'type' => $type], metadata: $metadata);
+		$file = $this->readFile(fileId: $generated->fileId);
+		$document = ['caseId' => $caseId, 'title' => $generated->title, 'mime' => $generated->mime, 'type' => $type];
+		$record = $this->recordOf(document: $document, metadata: $metadata);
 
 		return $this->dossier->uploadDocument($caseId, $file->getName(), $file->getContent(), $record);
 	}//end file()
