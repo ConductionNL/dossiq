@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Service\Grant;
 
 use DateInterval;
 use DateTimeImmutable;
+use OCA\Dossiq\Service\ConfiguredSchemaLookup;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\DayCount;
 use OCA\Dossiq\Service\TermTimerService;
@@ -309,7 +310,7 @@ class TerugvorderingService {
 	 * @throws OCSBadRequestException When OpenRegister is unavailable or unconfigured.
 	 */
 	private function resolve(): array {
-		$lookup = new GrantSchemaLookup(settingsService: $this->settingsService);
+		$lookup = new ConfiguredSchemaLookup(settingsService: $this->settingsService);
 		return $lookup->resolve(schemaConfigKey: 'terugvordering_schema', unconfiguredMessage: 'Terugvordering-schema is niet geconfigureerd');
 	}//end resolve()
 }//end class

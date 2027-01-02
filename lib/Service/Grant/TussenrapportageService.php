@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Service\Grant;
 use DateInterval;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\TussenrapportageServiceInterface;
+use OCA\Dossiq\Service\ConfiguredSchemaLookup;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -333,7 +334,7 @@ class TussenrapportageService implements TussenrapportageServiceInterface {
 	 * @throws OCSBadRequestException When OpenRegister is unavailable or unconfigured.
 	 */
 	private function resolve(): array {
-		$lookup = new GrantSchemaLookup(settingsService: $this->settingsService);
+		$lookup = new ConfiguredSchemaLookup(settingsService: $this->settingsService);
 		return $lookup->resolve(schemaConfigKey: 'tussenrapportage_schema', unconfiguredMessage: 'Tussenrapportage-schema is niet geconfigureerd');
 	}//end resolve()
 }//end class
