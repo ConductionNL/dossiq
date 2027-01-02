@@ -167,18 +167,31 @@ class QuotaGate implements QuotaGateInterface {
 			return;
 		}
 
-		$limit     = (int)$before['limit'];
-		$softLimit = (int)floor((float)$limit * ((float)(int)($before['softLimitWarningPercent'] ?? 80) / 100.0));
-		$previous  = (int)($before['currentUsage'] ?? 0);
-		if ($previous >= $softLimit || $result['currentUsage'] < $softLimit) {
+		if ($this->crossedSoftLimit(before: $before, usage: $result['currentUsage']) === false) {
 			return;
 		}
 
 		$this->notifyAdmins(
 			tenantId: $tenantId,
-			parameters: ['quotaType' => $quotaType, 'used' => $result['currentUsage'], 'limit' => $limit]
+			parameters: ['quotaType' => $quotaType, 'used' => $result['currentUsage'], 'limit' => (int)$before['limit']]
 		);
 	}//end record()
+
+	/**
+	 * Whether a write moved usage from below the soft limit to at or above it.
+	 *
+	 * @param array<string, mixed> $before The quota before the write; carries a limit.
+	 * @param int                  $usage  The usage after the write.
+	 *
+	 * @return bool True when this write crossed the soft limit.
+	 */
+	private function crossedSoftLimit(array $before, int $usage): bool {
+		$limit     = (int)$before['limit'];
+		$softLimit = (int)floor((float)$limit * ((float)(int)($before['softLimitWarningPercent'] ?? 80) / 100.0));
+		$previous  = (int)($before['currentUsage'] ?? 0);
+
+		return ($previous < $softLimit && $usage >= $softLimit);
+	}//end crossedSoftLimit()
 
 	/**
 	 * Send the soft limit notice to every administrator of the tenant.
