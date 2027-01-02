@@ -138,7 +138,10 @@ class CaseTypeChangeRecordsCoverageTest extends TestCase {
 	public function testWriteSavesTheCase(): void {
 		$records = $this->records();
 
-		$records->write(caseId: 'case-1', case: ['caseType' => 'ct-new', 'status' => 'st-2'], fromStatus: 'st-1', done: 'moved', rule: 'case-type-change');
+		$records->write(
+			caseId: 'case-1',
+			change: ['case' => ['caseType' => 'ct-new', 'status' => 'st-2'], 'fromStatus' => 'st-1', 'done' => 'moved', 'rule' => 'case-type-change']
+		);
 
 		self::assertSame(expected: [['case-1', ['caseType' => 'ct-new', 'status' => 'st-2']]], actual: $this->objects->writes);
 	}//end testWriteSavesTheCase()
