@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use RuntimeException;
 /**
  * The HTTP status and message a decision document's refusal code answers with.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 trait AnswersDecisionRefusals {
 
@@ -43,7 +43,7 @@ trait AnswersDecisionRefusals {
 	 *
 	 * @return string The message.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-invalid-state-transition-is-rejected
+	 * @spec openspec/specs/decision-generation/spec.md#scenario-invalid-state-transition-is-rejected
 	 */
 	private function refusalMessage(RuntimeException $refusal): string {
 		$message = $this->runtimeMessage(code: $refusal->getMessage());

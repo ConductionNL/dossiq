@@ -116,7 +116,7 @@ class DecisionMoves implements DecisionMovesInterface {
 	 *
 	 * @return bool True when the declared lifecycle permits the move.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function allowsMove(string $decisionId, string $nextStatus): bool {
 		return $this->moves->allows(objectId: $decisionId, to: $nextStatus);
@@ -132,7 +132,7 @@ class DecisionMoves implements DecisionMovesInterface {
 	 *
 	 * @throws InvalidTransitionException When the declared lifecycle does not permit the move.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function requireMove(string $decisionId, string $nextStatus): void {
 		if ($this->allowsMove(decisionId: $decisionId, nextStatus: $nextStatus) === false) {
@@ -149,7 +149,7 @@ class DecisionMoves implements DecisionMovesInterface {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function allowedNext(string $decisionId): array {
 		return $this->moves->allowedTargets(objectId: $decisionId);

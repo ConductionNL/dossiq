@@ -81,6 +81,14 @@ class ExecutableDropRefusalTest extends TestCase {
 		$this->assertTrue(condition: $this->refusal()->refuses(node: $node, caseId: self::CASE_ID));
 	}//end testARenamedBinaryIsRefusedByItsBytes()
 
+	public function testATextFileThatStartsWithMzIsKept(): void {
+		$node = $this->node(name: 'notes.txt', content: 'MZ-2024 meeting notes', mimeType: 'text/plain');
+		$node->expects($this->never())->method('delete');
+		$this->notifications->expects($this->never())->method('notify');
+
+		$this->assertFalse(condition: $this->refusal()->refuses(node: $node, caseId: self::CASE_ID));
+	}//end testATextFileThatStartsWithMzIsKept()
+
 	public function testAnOrdinaryDocumentIsLeftAlone(): void {
 		$node = $this->node(name: 'report.pdf', content: '%PDF-1.7');
 		$node->expects($this->never())->method('delete');
@@ -142,12 +150,14 @@ class ExecutableDropRefusalTest extends TestCase {
 	 *
 	 * @param string $name The file name.
 	 * @param string $content The content.
+	 * @param string $mimeType The stored mime type.
 	 *
 	 * @return File&MockObject The node.
 	 */
-	private function node(string $name, string $content): File&MockObject {
+	private function node(string $name, string $content, string $mimeType = 'application/octet-stream'): File&MockObject {
 		$node = $this->createMock(File::class);
 		$node->method('getName')->willReturn($name);
+		$node->method('getMimeType')->willReturn($mimeType);
 		$node->method('fopen')->willReturnCallback(
 			static function () use ($content) {
 				$stream = fopen('php://memory', 'r+');

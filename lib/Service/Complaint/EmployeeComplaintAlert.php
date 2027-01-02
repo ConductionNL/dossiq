@@ -116,14 +116,49 @@ class EmployeeComplaintAlert {
 			return [];
 		}
 
-		$filters = [
-			'caseTypeIdentifier' => ComplaintCaseRows::CASE_TYPE,
-			'startDate' => ['gte' => $this->counts->windowStart(today: $today), 'lte' => $today],
-			'_limit' => 10000,
-		];
+		$start = $this->counts->windowStart(today: $today);
+		$base  = ['caseTypeIdentifier' => ComplaintCaseRows::CASE_TYPE, '_limit' => 10000];
+		$scope = ['objectService' => $objectService, 'register' => $register, 'schema' => $schema];
 
-		return $this->searchObjectsAsArraysPastReadRules(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
+		// A case without a start date counts on its received day, so it is fetched by that day too.
+		$byReceived = $this->searchCases(scope: $scope, filters: ($base + ['receivedAt' => ['gte' => $start, 'lte' => $today]]));
+		$byStart    = $this->searchCases(scope: $scope, filters: ($base + ['startDate' => ['gte' => $start, 'lte' => $today]]));
+
+		return self::eachOnce(cases: [...$byStart, ...$byReceived]);
 	}//end complaintCases()
+
+	/**
+	 * One search of the complaint cases, past the read rules.
+	 *
+	 * @param array{objectService: object, register: string, schema: string} $scope   Where to search.
+	 * @param array<string, mixed>                                           $filters The filters.
+	 *
+	 * @return list<array<string, mixed>> The cases.
+	 */
+	private function searchCases(array $scope, array $filters): array {
+		return $this->searchObjectsAsArraysPastReadRules(
+			objectService: $scope['objectService'],
+			register: $scope['register'],
+			schema: $scope['schema'],
+			filters: $filters
+		);
+	}//end searchCases()
+
+	/**
+	 * The cases with a case that two searches both returned kept once, by id, else uuid.
+	 *
+	 * @param list<array<string, mixed>> $cases The cases of both searches.
+	 *
+	 * @return list<array<string, mixed>> The cases, each once.
+	 */
+	private static function eachOnce(array $cases): array {
+		$once = [];
+		foreach ($cases as $case) {
+			$once[(string)($case['id'] ?? $case['uuid'] ?? md5((string)json_encode($case)))] = $case;
+		}
+
+		return array_values($once);
+	}//end eachOnce()
 
 	/**
 	 * The signals whose count is above the count the employee was last alerted at.

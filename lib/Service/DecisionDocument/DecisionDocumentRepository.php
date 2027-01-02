@@ -28,7 +28,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Throwable;
 /**
  * Reads and writes beschikking objects via OpenRegister.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class DecisionDocumentRepository {
 
@@ -82,7 +82,7 @@ class DecisionDocumentRepository {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function find(string $decisionId): ?array {
 		$objectService = $this->settingsService->getObjectService();
@@ -124,7 +124,7 @@ class DecisionDocumentRepository {
 	 *
 	 * @throws \Throwable When the read itself fails; the caller answers it, so a failure is never read as a case without beschikkingen.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function findByCase(string $caseId): array {
 		$store = $this->settingsService->getObjectService();
@@ -150,7 +150,7 @@ class DecisionDocumentRepository {
 	 *
 	 * @throws RuntimeException 'not_found' when absent.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function requireBeschikking(string $decisionId): array {
 		$decision = $this->find(decisionId: $decisionId);
@@ -177,7 +177,7 @@ class DecisionDocumentRepository {
 	 *                          register refuses a content edit on a signed beschikking or a second
 	 *                          successor pointer (REQ-BES-008, REQ-BES-012).
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function save(array $decision): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -213,7 +213,7 @@ class DecisionDocumentRepository {
 	 *
 	 * @return array{0: string, 1: string}
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function resolveRegisterSchema(): array {
 		return [
@@ -229,7 +229,7 @@ class DecisionDocumentRepository {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
