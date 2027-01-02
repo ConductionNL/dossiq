@@ -28,17 +28,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener;
 
-use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
-use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Listener\Support\CaseTypeReadingListener;
 use OCA\Dossiq\Listener\Support\PreSaveCheck;
 use OCA\Dossiq\Listener\Support\StatusActionKeys;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
 use Override;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -47,30 +44,14 @@ use Throwable;
  * A case type created in the same import as its statuses has none stored when
  * its own create fires; that save is left as it is and the next save keys it.
  *
- * @implements IEventListener<Event>
- *
  * @spec openspec/specs/portal-contribution/spec.md
  */
-class CaseTypeStatusActionKeysListener implements IEventListener {
+class CaseTypeStatusActionKeysListener extends CaseTypeReadingListener {
 
 	/**
 	 * The case type field this listener keys.
 	 */
 	public const FIELD = 'portalStatusActions';
-
-	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface  $settingsService The case type schema.
-	 * @param CaseTypeResolverInterface $resolver        The type's statuses, inherited ones included.
-	 * @param LoggerInterface           $logger          Says why the statuses could not be read.
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly CaseTypeResolverInterface $resolver,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
 
 	/**
 	 * Key the status actions of the case type a create or an update is about to save.
