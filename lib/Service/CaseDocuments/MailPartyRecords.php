@@ -41,6 +41,16 @@ class MailPartyRecords {
 	public const SCHEMA_KEY = 'mail_party_schema';
 
 	/**
+	 * Stored parties read per page when checking which of a mail's parties exist.
+	 */
+	private const PAGE_SIZE = 200;
+
+	/**
+	 * Most pages read for one mail, so a store that ignores the offset cannot loop for ever.
+	 */
+	private const MAX_PAGES = 50;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface $settingsService OpenRegister access and the configured register and schema.
@@ -146,8 +156,7 @@ class MailPartyRecords {
 	 * @return int How many rows were saved.
 	 */
 	private function saveMissing(array $store, array $rows): int {
-		$filters = ['case' => $rows[0]['case'], 'document' => $rows[0]['document'], '_limit' => 200];
-		$stored = array_map(self::keyOf(...), $this->searchStoreAsArrays(store: $store, filters: $filters));
+		$stored = $this->storedKeys(store: $store, case: $rows[0]['case'], document: $rows[0]['document']);
 		$target = new ObjectFindTarget(register: $store['register'], schema: $store['schema']);
 		$saved = 0;
 		foreach ($rows as $row) {
@@ -159,6 +168,29 @@ class MailPartyRecords {
 
 		return $saved;
 	}//end saveMissing()
+
+	/**
+	 * The role and address keys of the parties already stored for one mail, read page by page.
+	 *
+	 * @param array{objectService: object, register: string, schema: string} $store    Where the parties live.
+	 * @param string                                                          $case     The case uuid.
+	 * @param string                                                          $document The document record uuid.
+	 *
+	 * @return list<string> The keys.
+	 */
+	private function storedKeys(array $store, string $case, string $document): array {
+		$keys = [];
+		for ($page = 0; $page < self::MAX_PAGES; $page++) {
+			$filters = ['case' => $case, 'document' => $document, '_limit' => self::PAGE_SIZE, '_offset' => ($page * self::PAGE_SIZE)];
+			$found = $this->searchStoreAsArrays(store: $store, filters: $filters);
+			$keys = array_merge($keys, array_map(self::keyOf(...), $found));
+			if (count($found) < self::PAGE_SIZE) {
+				break;
+			}
+		}
+
+		return $keys;
+	}//end storedKeys()
 
 	/**
 	 * What makes a party unique within one mail: its role and address.
