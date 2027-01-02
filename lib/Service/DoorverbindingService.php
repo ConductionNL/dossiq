@@ -168,18 +168,11 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 	 */
 	#[Override]
 	public function acceptTransfer(string $doorverbindingId, string $callerUid = ''): array {
-		[$asAddressee, $current] = $this->assertAnswerable(doorverbindingId: $doorverbindingId, callerUid: $callerUid);
-		$answer = [
-			'geaccepteerd' => true,
-			'acceptanceTime' => date('c'),
-			'contextSnapshot' => self::snapshotOf(record: $current),
-		];
-
-		if ($asAddressee === true) {
-			return $this->updateAsAddressee(doorverbindingId: $doorverbindingId, patch: $answer);
-		}
-
-		return $this->update(doorverbindingId: $doorverbindingId, patch: $answer);
+		return $this->answer(
+			doorverbindingId: $doorverbindingId,
+			callerUid: $callerUid,
+			answer: ['geaccepteerd' => true, 'acceptanceTime' => date('c')]
+		);
 	}//end acceptTransfer()
 
 	/**
@@ -202,19 +195,34 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 			throw new RuntimeException('Rejection reason is required');
 		}
 
+		return $this->answer(
+			doorverbindingId: $doorverbindingId,
+			callerUid: $callerUid,
+			answer: ['geaccepteerd' => false, 'rejectedReason' => $reason]
+		);
+	}//end rejectTransfer()
+
+	/**
+	 * Save an answer to a transfer the caller may answer, with the snapshot it carried.
+	 *
+	 * @param string               $doorverbindingId The doorverbinding UUID.
+	 * @param string               $callerUid        The UID of the medewerker answering, or ''.
+	 * @param array<string, mixed> $answer           The answer fields, without the snapshot.
+	 *
+	 * @return array<string, mixed> The updated record.
+	 *
+	 * @throws RuntimeException When not found, already answered, the caller is not the recipient, or the update fails.
+	 */
+	private function answer(string $doorverbindingId, string $callerUid, array $answer): array {
 		[$asAddressee, $current] = $this->assertAnswerable(doorverbindingId: $doorverbindingId, callerUid: $callerUid);
-		$answer = [
-			'geaccepteerd' => false,
-			'rejectedReason' => $reason,
-			'contextSnapshot' => self::snapshotOf(record: $current),
-		];
+		$answer['contextSnapshot'] = self::snapshotOf(record: $current);
 
 		if ($asAddressee === true) {
 			return $this->updateAsAddressee(doorverbindingId: $doorverbindingId, patch: $answer);
 		}
 
 		return $this->update(doorverbindingId: $doorverbindingId, patch: $answer);
-	}//end rejectTransfer()
+	}//end answer()
 
 	/**
 	 * Refuse when the doorverbinding is already answered or the caller is not its recipient.
