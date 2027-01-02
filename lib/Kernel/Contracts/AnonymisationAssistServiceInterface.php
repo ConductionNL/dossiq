@@ -72,13 +72,8 @@ interface AnonymisationAssistServiceInterface {
 	 * that is the redaction panel's, after an officer checked the entities
 	 * filinq will act on.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param string $documentRef The document UUID.
-	 * @param string $decision `'approve'` or `'reject'`.
-	 * @param string $reviewerId The reviewing user id.
-	 * @param array|null $editedSpans Optional reviewer-edited span list (approve only) —
-	 *                                when omitted, the full merged proposal is approved
-	 *                                as-is.
+	 * @param ProposalDecision $decision   The case, document, decision and any edited spans.
+	 * @param string           $reviewerId The reviewing user id.
 	 *
 	 * @return array<string, mixed> The updated proposal record.
 	 *
@@ -87,11 +82,5 @@ interface AnonymisationAssistServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-2
 	 */
-	public function reviewProposal(
-		string $caseId,
-		string $documentRef,
-		string $decision,
-		string $reviewerId,
-		?array $editedSpans = null,
-	): array;
+	public function reviewProposal(ProposalDecision $decision, string $reviewerId): array;
 }//end interface
