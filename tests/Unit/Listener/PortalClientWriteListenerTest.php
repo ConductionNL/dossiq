@@ -119,7 +119,7 @@ class PortalClientWriteListenerTest extends TestCase {
 	public function testEveryActReachesTheRecorder(string $act): void {
 		$this->acts->expects($this->once())
 			->method('recordWrite')
-			->with('case-1', $act, ['phone', 'email'], '2026-09-27T10:00:00+02:00')
+			->with('case-1', ['act' => $act, 'fields' => ['phone', 'email'], 'occurredAt' => '2026-09-27T10:00:00+02:00', 'mandate' => ['action' => 'amend']])
 			->willReturn(true);
 		$this->acts->expects($this->never())->method('recordWithdrawal');
 
@@ -172,7 +172,7 @@ class PortalClientWriteListenerTest extends TestCase {
 	public function testTheMandateAndOnlyStringFieldsReachTheRecorder(): void {
 		$this->acts->expects($this->once())
 			->method('recordWrite')
-			->with('case-1', PortalClientWriteEvent::ACT_AMENDMENT, ['phone', 'email'], '2026-09-27T10:00:00+02:00', ['action' => 'amend', 'for' => 'bsn:other'])
+			->with('case-1', ['act' => PortalClientWriteEvent::ACT_AMENDMENT, 'fields' => ['phone', 'email'], 'occurredAt' => '2026-09-27T10:00:00+02:00', 'mandate' => ['action' => 'amend', 'for' => 'bsn:other']])
 			->willReturn(true);
 
 		$this->listener()->handle(

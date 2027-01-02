@@ -97,11 +97,13 @@ class PortalClientWriteListener implements IEventListener {
 
 		try {
 			$this->acts->recordWrite(
-				(string)$event->getCaseId(),
-				(string)$event->getAct(),
-				$this->fieldsOf(event: $event),
-				$this->occurredAtOf(event: $event),
-				$this->mandateOf(event: $event),
+				caseId: (string)$event->getCaseId(),
+				write: [
+					'act'        => (string)$event->getAct(),
+					'fields'     => $this->fieldsOf(event: $event),
+					'occurredAt' => $this->occurredAtOf(event: $event),
+					'mandate'    => $this->mandateOf(event: $event),
+				]
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
