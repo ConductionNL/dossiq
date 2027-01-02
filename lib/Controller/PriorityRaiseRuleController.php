@@ -119,23 +119,44 @@ class PriorityRaiseRuleController extends Controller {
 			return null;
 		}
 
-		$label = $this->l10n->t('On the day of the term');
-		if ($days > 0) {
-			$label = $this->l10n->n('Within %n day before the statutory term', 'Within %n days before the statutory term', $days);
-		}
-
-		// The highest priority has nothing above it, so "at least" would read oddly.
-		$value = $this->l10n->t('at least %s', [$floor]);
-		if ((string)$threshold['minimumPriority'] === 'urgent') {
-			$value = $floor;
-		}
-
 		return [
 			'daysToTerm' => $days,
-			'label'      => $label,
-			'value'      => $value,
+			'label'      => $this->termLabel(days: $days),
+			'value'      => $this->floorValue(floor: $floor, priority: (string)$threshold['minimumPriority']),
 		];
 	}//end rowOf()
+
+	/**
+	 * The label of a threshold: the day of the term, or how many days before it.
+	 *
+	 * @param int $days The days before the statutory term.
+	 *
+	 * @return string The label.
+	 */
+	private function termLabel(int $days): string {
+		if ($days > 0) {
+			return $this->l10n->n('Within %n day before the statutory term', 'Within %n days before the statutory term', $days);
+		}
+
+		return $this->l10n->t('On the day of the term');
+	}//end termLabel()
+
+	/**
+	 * The value of a threshold: the priority it raises to, as "at least" unless nothing is above it.
+	 *
+	 * @param string $floor    The priority's label.
+	 * @param string $priority The priority's key.
+	 *
+	 * @return string The value.
+	 */
+	private function floorValue(string $floor, string $priority): string {
+		// The highest priority has nothing above it, so "at least" would read oddly.
+		if ($priority === 'urgent') {
+			return $floor;
+		}
+
+		return $this->l10n->t('at least %s', [$floor]);
+	}//end floorValue()
 
 	/**
 	 * The priorities in queue order, highest first, each with where it sorts and its colour.
