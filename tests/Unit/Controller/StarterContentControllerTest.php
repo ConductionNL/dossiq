@@ -31,6 +31,7 @@ use OCA\Dossiq\Controller\StarterContentController;
 use OCA\Dossiq\Service\Starter\CaseTypeRetirementService;
 use OCA\Dossiq\Service\Starter\DomainCopyService;
 use OCA\Dossiq\Service\Starter\ReusableProcessStepService;
+use OCA\Dossiq\Service\Starter\ShippedAdoptionTarget;
 use OCA\Dossiq\Service\Starter\ShippedConfigurationService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -322,8 +323,8 @@ class StarterContentControllerTest extends TestCase {
 			->getMock();
 		foreach (['adopt', 'adoptOverLocalChange'] as $act) {
 			$shipped->method($act)->willReturnCallback(
-				static function (string $targetSchema, string $objectsKey, string $targetObject, string $set, array $newShipped) use (&$calls, $answers, $act): array {
-					$calls[] = [$act, $targetSchema, $objectsKey, $targetObject, $set, $newShipped];
+				static function (ShippedAdoptionTarget $target) use (&$calls, $answers, $act): array {
+					$calls[] = [$act, $target->targetSchema, $target->objectsKey, $target->targetObject, $target->set, $target->newShipped];
 					return $answers[$act];
 				}
 			);

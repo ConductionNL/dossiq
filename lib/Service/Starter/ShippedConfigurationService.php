@@ -475,13 +475,9 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * reported as waiting; the administrator accepts it explicitly, having been
 	 * told their change goes.
 	 *
-	 * @param string               $targetSchema The object's schema slug.
-	 * @param string               $objectsKey   The app config key naming that schema.
-	 * @param string               $targetObject The object's id.
-	 * @param string               $set          The set the newer version comes from.
-	 * @param array<string, mixed> $newShipped   The object as the newer set ships it.
-	 * @param string|null          $version      The newer version, when the caller read it
-	 *                                           from the package; null to look it up in ShippedSets.
+	 * @param ShippedAdoptionTarget $target  The object, its set and the version the set now ships.
+	 * @param string|null           $version The newer version, when the caller read it
+	 *                                       from the package; null to look it up in ShippedSets.
 	 *
 	 * @return array{adopted: bool, reason: string} What happened, and why not when it did not.
 	 *
@@ -489,16 +485,9 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[Override]
-	public function adopt(
-		string $targetSchema,
-		string $objectsKey,
-		string $targetObject,
-		string $set,
-		array $newShipped,
-		?string $version = null,
-	): array {
+	public function adopt(ShippedAdoptionTarget $target, ?string $version = null): array {
 		return $this->adopter()->take(
-			row: ['targetSchema' => $targetSchema, 'objectsKey' => $objectsKey, 'targetObject' => $targetObject, 'set' => $set, 'newShipped' => $newShipped],
+			row: $target->toRow(),
 			how: ['overLocalChange' => false, 'version' => $version, 'rows' => $this->store],
 		);
 	}//end adopt()
@@ -582,26 +571,16 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * it does differs by whether an administrator's work survives. The two
 	 * gestures are genuinely different and the caller has to pick one by name.
 	 *
-	 * @param string               $targetSchema The object's schema slug.
-	 * @param string               $objectsKey   The app config key naming that schema.
-	 * @param string               $targetObject The object's id.
-	 * @param string               $set          The set the newer version comes from.
-	 * @param array<string, mixed> $newShipped   The object as the newer set ships it.
+	 * @param ShippedAdoptionTarget $target The object, its set and the version the set now ships.
 	 *
 	 * @return array{adopted: bool, reason: string} What happened.
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
 	#[Override]
-	public function adoptOverLocalChange(
-		string $targetSchema,
-		string $objectsKey,
-		string $targetObject,
-		string $set,
-		array $newShipped,
-	): array {
+	public function adoptOverLocalChange(ShippedAdoptionTarget $target): array {
 		return $this->adopter()->take(
-			row: ['targetSchema' => $targetSchema, 'objectsKey' => $objectsKey, 'targetObject' => $targetObject, 'set' => $set, 'newShipped' => $newShipped],
+			row: $target->toRow(),
 			how: ['overLocalChange' => true, 'version' => null, 'rows' => $this->store],
 		);
 	}//end adoptOverLocalChange()
