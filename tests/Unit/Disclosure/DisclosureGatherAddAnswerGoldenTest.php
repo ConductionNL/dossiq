@@ -138,7 +138,7 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function add(array $picks): array {
-		return $this->service()->addPicks('case-1', $picks, 'budget', $this->user, ['piet']);
+		return $this->service()->addPicks(picks: $picks, plan: ['caseId' => 'case-1', 'terms' => 'budget', 'user' => $this->user, 'custodians' => ['piet']]);
 	}//end add()
 
 	/**
