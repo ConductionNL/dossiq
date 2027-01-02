@@ -58,48 +58,18 @@ class ThresholdShares {
 	private const UNIT = 'calendarDays';
 
 	/**
-	 * The rungs of OpenRegister's seeded `nl-termijn-default` ladder (14/7/2/0).
+	 * The file with the rungs of OpenRegister's seeded `nl-termijn-default` ladder (14/7/2/0), next to this class.
 	 *
-	 * A term shorter than the longest rung gets the rungs that fit it as
-	 * explicit rules: a rung before the anchor makes the engine refuse the
-	 * whole timer.
-	 *
-	 * @var array<int, array<string, mixed>>
+	 * @var string
 	 */
-	private const DEFAULT_RUNGS = [
-		[
-			'trigger' => 'preBreach',
-			'offset' => 14,
-			'notifyRole' => ['handler'],
-			'escalateToRole' => [],
-			'priority' => 'low',
-			'message' => 'termijn-14d',
-		],
-		[
-			'trigger' => 'preBreach',
-			'offset' => 7,
-			'notifyRole' => ['handler', 'teamleader'],
-			'escalateToRole' => ['teamleader'],
-			'priority' => 'medium',
-			'message' => 'termijn-7d',
-		],
-		[
-			'trigger' => 'preBreach',
-			'offset' => 2,
-			'notifyRole' => ['handler', 'teamleader', 'manager'],
-			'escalateToRole' => ['manager'],
-			'priority' => 'high',
-			'message' => 'termijn-2d',
-		],
-		[
-			'trigger' => 'slaBreached',
-			'offset' => 0,
-			'notifyRole' => ['handler', 'teamleader', 'manager'],
-			'escalateToRole' => ['manager'],
-			'priority' => 'critical',
-			'message' => 'termijn-overschreden',
-		],
-	];
+	private const RUNGS_FILE = __DIR__.'/default-rungs.json';
+
+	/**
+	 * The decoded rungs, read once per request.
+	 *
+	 * @var array<int, array<string, mixed>>|null
+	 */
+	private static ?array $defaultRungs = null;
 
 	/**
 	 * Constructor.
@@ -227,12 +197,28 @@ class ThresholdShares {
 		}
 
 		$span = $this->days->between(from: $startDay, to: $end);
-		if ($span >= self::DEFAULT_RUNGS[0]['offset']) {
+		if ($span >= self::defaultRungs()[0]['offset']) {
 			return [];
 		}
 
 		return self::rungsWithin(span: $span);
 	}//end defaultRulesFor()
+
+	/**
+	 * The rungs of the seeded default ladder, longest offset first.
+	 *
+	 * A term shorter than the longest rung gets the rungs that fit it as explicit
+	 * rules: a rung before the anchor makes the engine refuse the whole timer.
+	 *
+	 * @return array<int, array<string, mixed>> The rungs.
+	 */
+	private static function defaultRungs(): array {
+		if (self::$defaultRungs === null) {
+			self::$defaultRungs = json_decode((string)file_get_contents(self::RUNGS_FILE), true, 512, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$defaultRungs;
+	}//end defaultRungs()
 
 	/**
 	 * The default rungs that fit inside a span of days, as explicit rules.
@@ -243,7 +229,7 @@ class ThresholdShares {
 	 */
 	private static function rungsWithin(int $span): array {
 		$rules = [];
-		foreach (self::DEFAULT_RUNGS as $rung) {
+		foreach (self::defaultRungs() as $rung) {
 			if ($rung['offset'] <= $span) {
 				$rules[] = array_merge($rung, ['offsetUnit' => self::UNIT, 'openIncident' => false]);
 			}
