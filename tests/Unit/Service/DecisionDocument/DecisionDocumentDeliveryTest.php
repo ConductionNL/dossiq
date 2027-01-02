@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDelivery;
+use OCA\Dossiq\Service\Notification\RequesterNotice;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use PHPUnit\Framework\TestCase;
@@ -55,8 +56,14 @@ class DecisionDocumentDeliveryTest extends TestCase {
 		$this->calls = [];
 		$sender = $this->createMock(RequesterNoticeSender::class);
 		$sender->method('send')->willReturnCallback(
-			function (array $case, string $template, array $rendered, string $moment, array $options = []): array {
-				$this->calls[] = compact('case', 'template', 'rendered', 'moment', 'options');
+			function (array $case, RequesterNotice $notice): array {
+				$this->calls[] = [
+					'case' => $case,
+					'template' => $notice->template,
+					'rendered' => $notice->rendered,
+					'moment' => $notice->moment,
+					'options' => $notice->options,
+				];
 
 				return ['status' => RequesterNoticeSender::STATUS_SENT, 'channel' => 'email', 'messageId' => 'm-1'];
 			}

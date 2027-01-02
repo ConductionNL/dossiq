@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Service\Notification\PaperPostChannel;
+use OCA\Dossiq\Service\Notification\RequesterNotice;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -68,9 +69,7 @@ final class RequesterNoticeSenderPaperPostTest extends TestCase {
 
 		$result = $this->sender(paper: $paper, mails: 0)->send(
 			case: self::CASE,
-			template: 'ontvangstbevestiging',
-			rendered: ['subject' => 'S', 'body' => 'B'],
-			moment: 'acknowledgement'
+			notice: new RequesterNotice(template: 'ontvangstbevestiging', rendered: ['subject' => 'S', 'body' => 'B'], moment: 'acknowledgement')
 		);
 
 		self::assertSame(expected: 'sent', actual: $result['status']);
@@ -92,9 +91,7 @@ final class RequesterNoticeSenderPaperPostTest extends TestCase {
 
 		$result = $this->sender(paper: $paper, mails: 1)->send(
 			case: self::CASE,
-			template: 'ontvangstbevestiging',
-			rendered: ['subject' => 'S', 'body' => 'B'],
-			moment: 'acknowledgement'
+			notice: new RequesterNotice(template: 'ontvangstbevestiging', rendered: ['subject' => 'S', 'body' => 'B'], moment: 'acknowledgement')
 		);
 
 		self::assertSame(expected: 'sent', actual: $result['status']);
@@ -114,10 +111,12 @@ final class RequesterNoticeSenderPaperPostTest extends TestCase {
 
 		$result = $this->sender(paper: $paper, mails: 1)->send(
 			case: self::CASE,
-			template: 'ontvangstbevestiging',
-			rendered: ['subject' => 'S', 'body' => 'B'],
-			moment: 'acknowledgement',
-			options: ['channels' => [RequesterNoticeSender::CHANNEL_EMAIL]]
+			notice: new RequesterNotice(
+				template: 'ontvangstbevestiging',
+				rendered: ['subject' => 'S', 'body' => 'B'],
+				moment: 'acknowledgement',
+				options: ['channels' => [RequesterNoticeSender::CHANNEL_EMAIL]]
+			)
 		);
 
 		self::assertSame(expected: 'email', actual: $result['channel']);

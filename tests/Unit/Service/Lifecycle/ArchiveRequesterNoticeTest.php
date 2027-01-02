@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Lifecycle;
 
 use OCA\Dossiq\Service\Lifecycle\ArchiveRequesterNotice;
+use OCA\Dossiq\Service\Notification\RequesterNotice;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -80,15 +81,15 @@ class ArchiveRequesterNoticeTest extends TestCase {
 			->method('send')
 			->with(
 				self::CASE,
-				ArchiveRequesterNotice::TEMPLATE,
 				$this->callback(
-					callback: static fn (array $rendered): bool => $rendered['subject'] === 'Uw zaak 2026-0082 is afgehandeld'
-						&& str_contains($rendered['body'], 'Verlichting fietspad Lindelaan')
-						&& str_contains($rendered['body'], 'Deels openbaar gemaakt')
-						&& str_contains($rendered['body'], 'De adviezen en het raadsvoorstel zijn openbaar.')
+					callback: static fn (RequesterNotice $notice): bool => $notice->template === ArchiveRequesterNotice::TEMPLATE
+						&& $notice->moment === ArchiveRequesterNotice::MOMENT
+						&& $notice->options['dedupeKey'] === 'archived:case-1'
+						&& $notice->rendered['subject'] === 'Uw zaak 2026-0082 is afgehandeld'
+						&& str_contains($notice->rendered['body'], 'Verlichting fietspad Lindelaan')
+						&& str_contains($notice->rendered['body'], 'Deels openbaar gemaakt')
+						&& str_contains($notice->rendered['body'], 'De adviezen en het raadsvoorstel zijn openbaar.')
 				),
-				ArchiveRequesterNotice::MOMENT,
-				$this->callback(callback: static fn (array $options): bool => $options['dedupeKey'] === 'archived:case-1'),
 			)
 			->willReturn(['status' => 'sent', 'channel' => 'portal-inbox', 'messageId' => 'm-1']);
 
@@ -162,10 +163,12 @@ class ArchiveRequesterNoticeTest extends TestCase {
 			->method('send')
 			->with(
 				$this->anything(),
-				$this->anything(),
-				['subject' => 'Uw zaak is afgehandeld', 'body' => 'Wij hebben uw zaak Klacht afgehandeld.'],
-				$this->anything(),
-				$this->anything(),
+				$this->callback(
+					callback: static fn (RequesterNotice $notice): bool => $notice->rendered === [
+						'subject' => 'Uw zaak is afgehandeld',
+						'body' => 'Wij hebben uw zaak Klacht afgehandeld.',
+					]
+				),
 			)
 			->willReturn(['status' => 'sent', 'channel' => 'email']);
 
@@ -185,10 +188,12 @@ class ArchiveRequesterNoticeTest extends TestCase {
 			->method('send')
 			->with(
 				$this->anything(),
-				$this->anything(),
-				['subject' => 'Uw zaak is afgehandeld', 'body' => "Wij hebben uw zaak over uw verzoek afgehandeld.\n\nUw verzoek is toegewezen."],
-				$this->anything(),
-				$this->anything(),
+				$this->callback(
+					callback: static fn (RequesterNotice $notice): bool => $notice->rendered === [
+						'subject' => 'Uw zaak is afgehandeld',
+						'body' => "Wij hebben uw zaak over uw verzoek afgehandeld.\n\nUw verzoek is toegewezen.",
+					]
+				),
 			)
 			->willReturn(['status' => 'sent', 'channel' => 'email']);
 

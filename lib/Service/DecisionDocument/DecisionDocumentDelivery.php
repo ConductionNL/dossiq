@@ -40,6 +40,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\DecisionDocument;
 
+use OCA\Dossiq\Service\Notification\RequesterNotice;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 
@@ -89,14 +90,16 @@ class DecisionDocumentDelivery {
 
 		return $this->sender->send(
 			case: $this->requesterOf(decision: $decision),
-			template: self::TEMPLATE,
-			rendered: $this->render(decision: $decision, reference: $reference),
-			moment: self::MOMENT,
-			options: [
-				'instanceId' => $decisionId,
-				'dedupeKey' => 'beschikking:' . $decisionId,
-				'recordExtras' => ['beschikkingId' => $decisionId, 'reference' => $reference],
-			],
+			notice: new RequesterNotice(
+				template: self::TEMPLATE,
+				rendered: $this->render(decision: $decision, reference: $reference),
+				moment: self::MOMENT,
+				options: [
+					'instanceId' => $decisionId,
+					'dedupeKey' => 'beschikking:' . $decisionId,
+					'recordExtras' => ['beschikkingId' => $decisionId, 'reference' => $reference],
+				],
+			),
 		);
 	}//end deliver()
 

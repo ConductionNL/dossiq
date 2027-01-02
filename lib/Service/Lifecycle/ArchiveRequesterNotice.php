@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Lifecycle;
 
 use OCA\Dossiq\Kernel\Contracts\ArchiveRequesterNoticeInterface;
+use OCA\Dossiq\Service\Notification\RequesterNotice;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use Override;
@@ -93,10 +94,12 @@ class ArchiveRequesterNotice implements ArchiveRequesterNoticeInterface {
 
 		$result = $this->sender->send(
 			case: $case,
-			template: self::TEMPLATE,
-			rendered: $this->render(case: $case),
-			moment: self::MOMENT,
-			options: ['instanceId' => $caseId, 'dedupeKey' => 'archived:' . $caseId],
+			notice: new RequesterNotice(
+				template: self::TEMPLATE,
+				rendered: $this->render(case: $case),
+				moment: self::MOMENT,
+				options: ['instanceId' => $caseId, 'dedupeKey' => 'archived:' . $caseId],
+			),
 		);
 
 		return [

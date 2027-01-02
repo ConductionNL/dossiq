@@ -39,6 +39,7 @@ use OCA\Dossiq\BackgroundJob\DeadlineNotificationDispatchJob;
 use OCA\Dossiq\Exception\NoticeNotSentException;
 use OCA\Dossiq\Kernel\Contracts\TermNotificationServiceInterface;
 use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
+use OCA\Dossiq\Service\Notification\RequesterNotice;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Term\TermNoticeSources;
 use OCP\BackgroundJob\IJobList;
@@ -306,16 +307,18 @@ class TermNotificationService implements TermNotificationServiceInterface {
 
 		return $sender->send(
 			case: $notice->case,
-			template: $notice->type,
-			rendered: ['subject' => (string)$payload['subject'], 'body' => (string)$payload['body']],
-			moment: (string)($context['moment'] ?? $sender->momentFor(template: $notice->type)),
-			options: [
-				'recipient' => $notice->recipientUserId,
-				'instanceId' => $notice->termInstanceId,
-				'dedupeKey' => (string)($context['dedupeKey'] ?? ''),
-				'recordExtras' => (array)($context['recordExtras'] ?? []),
-				'channels' => ($context['channels'] ?? null),
-			],
+			notice: new RequesterNotice(
+				template: $notice->type,
+				rendered: ['subject' => (string)$payload['subject'], 'body' => (string)$payload['body']],
+				moment: (string)($context['moment'] ?? $sender->momentFor(template: $notice->type)),
+				options: [
+					'recipient' => $notice->recipientUserId,
+					'instanceId' => $notice->termInstanceId,
+					'dedupeKey' => (string)($context['dedupeKey'] ?? ''),
+					'recordExtras' => (array)($context['recordExtras'] ?? []),
+					'channels' => ($context['channels'] ?? null),
+				],
+			),
 		);
 	}//end dispatchNotice()
 

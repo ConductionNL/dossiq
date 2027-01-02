@@ -174,29 +174,27 @@ class RequesterNoticeSender {
 	/**
 	 * Send one notice to the requester of a case, and record it on the case.
 	 *
-	 * @param array<string, mixed> $case     The case row; `id` is enough for a caller that knows
-	 *                                       only the address (`options.recipient`).
-	 * @param string               $template The template the notice was rendered from.
-	 * @param array<string, mixed> $rendered `subject` and `body`.
-	 * @param string               $moment   The moment (REQ-WRN-006).
-	 * @param array<string, mixed> $options  `recipient` (an address the caller holds), `instanceId`,
-	 *                                       `dedupeKey`, `recordExtras` (more keys for the record),
-	 *                                       `channels` (the channels to try, in the declared order;
-	 *                                       all of them when absent).
+	 * @param array<string, mixed> $case   The case row; `id` is enough for a caller that knows
+	 *                                     only the address (`options.recipient`).
+	 * @param RequesterNotice      $notice The template, the rendered `subject` and `body`, the moment
+	 *                                     (REQ-WRN-006) and the options: `recipient` (an address the
+	 *                                     caller holds), `instanceId`, `dedupeKey`, `recordExtras` (more
+	 *                                     keys for the record), `channels` (the channels to try, in the
+	 *                                     declared order; all of them when absent).
 	 *
 	 * @return array<string, mixed> The delivery result, with the `record` it appended.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-the-channel-follows-the-requester-in-a-declared-order-req-wrn-002
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-case-type-may-send-its-acknowledgement-by-e-mail-as-well-req-ack-copy-001
 	 */
-	public function send(array $case, string $template, array $rendered, string $moment, array $options = []): array {
+	public function send(array $case, RequesterNotice $notice): array {
 		$delivery = new NoticeDelivery();
 		$delivery->case = $case;
-		$delivery->template = $template;
-		$delivery->moment = $moment;
-		$delivery->options = $options;
+		$delivery->template = $notice->template;
+		$delivery->moment = $notice->moment;
+		$delivery->options = $notice->options;
 		$delivery->attemptedAt = (new DateTimeImmutable())->format('c');
-		$delivery->notice = $this->noticeOf(delivery: $delivery, rendered: $rendered);
+		$delivery->notice = $this->noticeOf(delivery: $delivery, rendered: $notice->rendered);
 
 		return $this->deliver(delivery: $delivery);
 	}//end send()

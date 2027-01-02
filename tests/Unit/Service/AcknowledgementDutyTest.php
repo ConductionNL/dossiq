@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\Term\TermNoticeSources;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Service\AcknowledgementService;
+use OCA\Dossiq\Service\Notification\RequesterNotice;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
 use OCA\Dossiq\Service\CaseFieldWriter;
@@ -377,10 +378,10 @@ class AcknowledgementDutyTest extends TestCase {
 		$requester = $this->createMock(RequesterNoticeSender::class);
 		$requester->method('momentFor')->willReturn('acknowledgement');
 		$requester->method('send')->willReturnCallback(
-			static function (array $case, string $template, array $rendered, string $moment, array $options) use (&$asked): array {
-				$asked[] = [(string)$case['id'], $options['channels']];
+			static function (array $case, RequesterNotice $notice) use (&$asked): array {
+				$asked[] = [(string)$case['id'], $notice->options['channels']];
 				$channel = 'portal-inbox';
-				if ($options['channels'] !== null) {
+				if ($notice->options['channels'] !== null) {
 					$channel = 'email';
 				}
 
@@ -409,8 +410,8 @@ class AcknowledgementDutyTest extends TestCase {
 		$requester = $this->createMock(RequesterNoticeSender::class);
 		$requester->method('momentFor')->willReturn('acknowledgement');
 		$requester->method('send')->willReturnCallback(
-			static function (array $case, string $template, array $rendered, string $moment, array $options): array {
-				if ($options['channels'] !== null) {
+			static function (array $case, RequesterNotice $notice): array {
+				if ($notice->options['channels'] !== null) {
 					return ['status' => 'not-sent', 'channel' => '', 'reasonCode' => 'no-channel', 'reason' => 'No address.', 'record' => []];
 				}
 

@@ -19,6 +19,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 use OCA\Dossiq\Exception\NoticeNotSentException;
 use OCA\Dossiq\Service\BerichtenboxService;
 use OCA\Dossiq\Service\CaseFieldWriter;
+use OCA\Dossiq\Service\Notification\RequesterNotice;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermNotice;
@@ -187,7 +188,10 @@ final class RequesterNoticeSenderChannelsTest extends TestCase {
 	 */
 	public function testAnUnconfiguredPortalInboxRefuses(): void {
 		$result = $this->sender(null, null, ['portaal_bericht_schema' => ''])
-			->send(['id' => 'case-1', 'portalSubject' => 'ps-1'], 'extension', self::rendered(), 'extension');
+			->send(
+				['id' => 'case-1', 'portalSubject' => 'ps-1'],
+				new RequesterNotice(template: 'extension', rendered: self::rendered(), moment: 'extension')
+			);
 
 		$this->assertSame('not-sent', $result['status']);
 		$this->assertSame('portal-inbox-unavailable', $result['reasonCode']);
@@ -201,12 +205,18 @@ final class RequesterNoticeSenderChannelsTest extends TestCase {
 	 */
 	public function testAPortalInboxThatFailsRefuses(): void {
 		$this->portalAnswer = new RuntimeException('down');
-		$thrown = $this->sender()->send(['id' => 'case-1', 'portalSubject' => 'ps-1'], 'extension', self::rendered(), 'extension');
+		$thrown = $this->sender()->send(
+			['id' => 'case-1', 'portalSubject' => 'ps-1'],
+			new RequesterNotice(template: 'extension', rendered: self::rendered(), moment: 'extension')
+		);
 		$this->assertSame('portal-inbox-failed', $thrown['reasonCode']);
 		$this->assertContains(['error', 'Dossiq requester notice: the portal inbox refused it'], $this->logged);
 
 		$this->portalAnswer = ['title' => 'no id'];
-		$noId = $this->sender()->send(['id' => 'case-1', 'portalSubject' => 'ps-1'], 'extension', self::rendered(), 'extension');
+		$noId = $this->sender()->send(
+			['id' => 'case-1', 'portalSubject' => 'ps-1'],
+			new RequesterNotice(template: 'extension', rendered: self::rendered(), moment: 'extension')
+		);
 		$this->assertSame('portal-inbox-failed', $noId['reasonCode']);
 	}//end testAPortalInboxThatFailsRefuses()
 
@@ -218,7 +228,10 @@ final class RequesterNoticeSenderChannelsTest extends TestCase {
 	public function testAPortalIdMayComeFromSelf(): void {
 		$this->portalAnswer = ['@self' => ['id' => 'self-7']];
 
-		$result = $this->sender()->send(['id' => 'case-1', 'identifier' => 'Z-1', 'portalSubject' => ' ps-1 '], 'extension', self::rendered(), 'extension');
+		$result = $this->sender()->send(
+			['id' => 'case-1', 'identifier' => 'Z-1', 'portalSubject' => ' ps-1 '],
+			new RequesterNotice(template: 'extension', rendered: self::rendered(), moment: 'extension')
+		);
 
 		$this->assertSame(['sent', 'portal-inbox', 'self-7'], [$result['status'], $result['channel'], $result['messageId']]);
 		$saved = $this->calls[0][1];
@@ -250,9 +263,9 @@ final class RequesterNoticeSenderChannelsTest extends TestCase {
 		$case = ['id' => 'case-1', 'initiatorType' => 'person', 'initiatorSourceId' => ' 123456789 '];
 		$sender = $this->sender(null, $post);
 
-		$sent = $sender->send($case, 'niet-ontvankelijk', self::rendered(), 'decision');
-		$sender->send($case, 'ontvangstbevestiging', self::rendered(), 'acknowledgement');
-		$sender->send($case, 'extension', self::rendered(), 'extension');
+		$sent = $sender->send($case, new RequesterNotice(template: 'niet-ontvankelijk', rendered: self::rendered(), moment: 'decision'));
+		$sender->send($case, new RequesterNotice(template: 'ontvangstbevestiging', rendered: self::rendered(), moment: 'acknowledgement'));
+		$sender->send($case, new RequesterNotice(template: 'extension', rendered: self::rendered(), moment: 'extension'));
 
 		$this->assertSame(['digital-post', 'ext-1', '2026-09-01T10:00:00+00:00'], [$sent['channel'], $sent['messageId'], $sent['sentAt']]);
 		$this->assertSame(
@@ -271,8 +284,8 @@ final class RequesterNoticeSenderChannelsTest extends TestCase {
 		$post->expects($this->never())->method('sendMessage');
 		$sender = $this->sender(null, $post);
 
-		$this->assertSame('no-channel', $sender->send(['id' => 'c', 'initiatorType' => 'organisation', 'initiatorSourceId' => '123456789'], 'extension', self::rendered(), 'extension')['reasonCode']);
-		$this->assertSame('no-channel', $sender->send(['id' => 'c', 'initiatorType' => 'person', 'initiatorSourceId' => '12345678'], 'extension', self::rendered(), 'extension')['reasonCode']);
+		$this->assertSame('no-channel', $sender->send(['id' => 'c', 'initiatorType' => 'organisation', 'initiatorSourceId' => '123456789'], new RequesterNotice('extension', self::rendered(), 'extension'))['reasonCode']);
+		$this->assertSame('no-channel', $sender->send(['id' => 'c', 'initiatorType' => 'person', 'initiatorSourceId' => '12345678'], new RequesterNotice('extension', self::rendered(), 'extension'))['reasonCode']);
 	}//end testDigitalPostNeedsAPersonWithABsn()
 
 	/**
@@ -285,18 +298,21 @@ final class RequesterNoticeSenderChannelsTest extends TestCase {
 
 		$throwing = $this->createMock(BerichtenboxService::class);
 		$throwing->method('sendMessage')->willThrowException(new RuntimeException('down'));
-		$thrown = $this->sender(null, $throwing)->send($case, 'extension', self::rendered(), 'extension');
+		$thrown = $this->sender(null, $throwing)->send(
+			$case,
+			new RequesterNotice(template: 'extension', rendered: self::rendered(), moment: 'extension')
+		);
 		$this->assertSame(['digital-post-failed', 'Digital post did not accept the notice.'], [$thrown['reasonCode'], $thrown['reason']]);
 
 		$empty = $this->createMock(BerichtenboxService::class);
 		$empty->method('sendMessage')->willReturn(['externalMessageId' => '  ']);
-		$noId = $this->sender(null, $empty)->send($case, 'extension', self::rendered(), 'extension');
+		$noId = $this->sender(null, $empty)->send($case, new RequesterNotice(template: 'extension', rendered: self::rendered(), moment: 'extension'));
 		$this->assertSame(['digital-post-failed', 'Digital post gave no tracked message id, so the notice counts as not sent.'], [$noId['reasonCode'], $noId['reason']]);
 
 		$refused = $this->createMock(BerichtenboxService::class);
 		$refused->method('sendMessage')->willReturn(['refused' => true]);
 		$this->assertSame(['refused', 'Integriq refused the notice.'], array_values(array_intersect_key(
-			$this->sender(null, $refused)->send($case, 'extension', self::rendered(), 'extension'),
+			$this->sender(null, $refused)->send($case, new RequesterNotice('extension', self::rendered(), 'extension')),
 			['reasonCode' => 1, 'reason' => 1]
 		)));
 	}//end testDigitalPostWithoutATrackedIdIsNotSent()
@@ -315,10 +331,12 @@ final class RequesterNoticeSenderChannelsTest extends TestCase {
 
 		$result = $this->sender($email, null, [], false)->send(
 			['id' => 'case-1', 'verzoekerEmail' => 'not-an-address', 'wooRequest' => ['verzoekerEmail' => ' Verzoeker@Example.NL '], 'email' => 'other@example.nl'],
-			'extension',
-			self::rendered(),
-			'extension',
-			['recipient' => '', 'instanceId' => 'inst-1', 'dedupeKey' => 'dedupe-1']
+			new RequesterNotice(
+				template: 'extension',
+				rendered: self::rendered(),
+				moment: 'extension',
+				options: ['recipient' => '', 'instanceId' => 'inst-1', 'dedupeKey' => 'dedupe-1']
+			)
 		);
 
 		$this->assertSame(['sent', 'email', 'm-1', '2026-09-01', true], [$result['status'], $result['channel'], $result['messageId'], $result['sentAt'], $result['duplicate']]);
@@ -333,7 +351,10 @@ final class RequesterNoticeSenderChannelsTest extends TestCase {
 		$email = $this->createMock(TermNoticeSender::class);
 		$email->method('send')->willThrowException(new NoticeNotSentException('opted-out', 'The requester opted out.'));
 
-		$result = $this->sender($email, null, [], false)->send(['id' => 'case-1', 'email' => 'a@example.nl'], 'extension', self::rendered(), 'extension');
+		$result = $this->sender($email, null, [], false)->send(
+			['id' => 'case-1', 'email' => 'a@example.nl'],
+			new RequesterNotice(template: 'extension', rendered: self::rendered(), moment: 'extension')
+		);
 
 		$this->assertSame(['not-sent', 'opted-out', 'The requester opted out.'], [$result['status'], $result['reasonCode'], $result['reason']]);
 	}//end testARefusedEmailCarriesItsReason()
@@ -353,7 +374,15 @@ final class RequesterNoticeSenderChannelsTest extends TestCase {
 			}
 		);
 
-		$result = $this->sender(null, null, [], false, $writer)->send(['id' => 'case-1'], 'extension', self::rendered(), 'extension', ['recordExtras' => ['status' => 'overridden', 'note' => 'x']]);
+		$result = $this->sender(null, null, [], false, $writer)->send(
+			['id' => 'case-1'],
+			new RequesterNotice(
+				template: 'extension',
+				rendered: self::rendered(),
+				moment: 'extension',
+				options: ['recordExtras' => ['status' => 'overridden', 'note' => 'x']]
+			)
+		);
 
 		$this->assertSame('overridden', $result['record']['status']);
 		$this->assertSame('x', $result['record']['note']);
@@ -371,7 +400,10 @@ final class RequesterNoticeSenderChannelsTest extends TestCase {
 		$writer = $this->createMock(CaseFieldWriter::class);
 		$writer->method('write')->willThrowException(new RuntimeException('conflict'));
 
-		$result = $this->sender(null, null, [], false, $writer)->send(['id' => 'case-1'], 'extension', self::rendered(), 'extension');
+		$result = $this->sender(null, null, [], false, $writer)->send(
+			['id' => 'case-1'],
+			new RequesterNotice(template: 'extension', rendered: self::rendered(), moment: 'extension')
+		);
 
 		$this->assertSame('not-sent', $result['status']);
 		$this->assertContains(['error', 'Dossiq requester notice: case {case} could not record the notice'], $this->logged);
