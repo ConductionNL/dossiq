@@ -91,11 +91,10 @@ class MandaatCheckService implements MandaatCheckServiceInterface {
 	/**
 	 * Decide whether the user is authorized for the (decisionType, case) pair.
 	 *
-	 * @param string $userId Nextcloud user id.
-	 * @param string $decisionType Decision type slug.
-	 * @param string $caseId Case id.
-	 * @param array<string, mixed> $caseProperties Case properties for condition matching.
-	 * @param DateTimeImmutable|null $decisionDate Optional override (defaults to now).
+	 * @param array{userId: string, decisionType: string, caseId: string, caseProperties?: array<string, mixed>} $request      The
+	 *        Nextcloud user id, the decision type slug, the case id and the case properties for condition matching.
+	 * @param DateTimeImmutable|null                                                                         $decisionDate Optional
+	 *        override (defaults to now).
 	 *
 	 * @return array{authorized:bool, mandaatId?:string, reden?:string|null, conflictReason?:string, failedConditions?:array<int,string>,
 	 *               relationCheck?:string, relationCheckReason?:string}
@@ -107,18 +106,12 @@ class MandaatCheckService implements MandaatCheckServiceInterface {
 	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
 	 */
 	#[Override]
-	public function isAuthorized(
-		string $userId,
-		string $decisionType,
-		string $caseId,
-		array $caseProperties = [],
-		?DateTimeImmutable $decisionDate = null,
-	): array {
+	public function isAuthorized(array $request, ?DateTimeImmutable $decisionDate = null): array {
 		$check = new MandateCheck();
-		$check->userId = $userId;
-		$check->decisionType = $decisionType;
-		$check->caseId = $caseId;
-		$check->caseProperties = $caseProperties;
+		$check->userId = $request['userId'];
+		$check->decisionType = $request['decisionType'];
+		$check->caseId = $request['caseId'];
+		$check->caseProperties = ($request['caseProperties'] ?? []);
 		$check->decisionDate = ($decisionDate ?? new DateTimeImmutable());
 
 		$conflictRefusal = $this->conflictRefusal(check: $check);

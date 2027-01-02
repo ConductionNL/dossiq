@@ -153,7 +153,9 @@ class MandaatMatrixController extends Controller {
 
 		$userId = $this->currentUserId();
 		try {
-			$r = $this->check->isAuthorized($userId, $decisionType, $caseId, $caseProps);
+			$r = $this->check->isAuthorized(
+				request: ['userId' => $userId, 'decisionType' => $decisionType, 'caseId' => $caseId, 'caseProperties' => $caseProps]
+			);
 		} catch (RefusedException $e) {
 			return $this->refused(op: 'probe', e: $e);
 		}
