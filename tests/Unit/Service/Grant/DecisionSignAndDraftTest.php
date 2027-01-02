@@ -46,6 +46,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * Signing derives the signer from the session; a draft keeps a declared state-aid category.
  *
  */
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DeclaredDecisionStatusMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PackageDecisionKinds::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DeclaredKindMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DeclaredKindReference::class)]
 #[CoversClass(\OCA\Dossiq\Service\Grant\GrantDecisionService::class)]
 #[UsesClass(\OCA\Dossiq\Service\ConfiguredSchemaLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
