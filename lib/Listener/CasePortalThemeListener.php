@@ -28,46 +28,27 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener;
 
-use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
-use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\Support\CaseOnSave;
+use OCA\Dossiq\Listener\Support\CaseTypeReadingListener;
 use OCA\Dossiq\Listener\Support\PreSaveCheck;
 use OCA\Dossiq\Portal\CaseTypeTheme;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
 use Override;
-use Psr\Log\LoggerInterface;
 
 /**
  * Stamps a case with its case type's portal theme.
  *
- * @implements IEventListener<Event>
- *
  * @spec openspec/specs/portal-contribution/spec.md
  */
-class CasePortalThemeListener implements IEventListener {
+class CasePortalThemeListener extends CaseTypeReadingListener {
 
 	/**
 	 * The field stamped on the case, and read from the case type.
 	 */
 	public const FIELD = 'portalTheme';
-
-	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface  $settingsService The case schema.
-	 * @param CaseTypeResolverInterface $resolver        The effective case type.
-	 * @param LoggerInterface           $logger          Says why a case type could not be read.
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly CaseTypeResolverInterface $resolver,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
 
 	/**
 	 * Stamp the case a create or an update is about to save.
