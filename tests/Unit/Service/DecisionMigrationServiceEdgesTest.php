@@ -1,7 +1,7 @@
 <?php
 
 /**
- * BesluitMigrationService edge-case unit tests
+ * DecisionMigrationService edge-case unit tests
  *
  * The paths the happy-path suite does not walk: an unavailable OpenRegister or
  * an unresolvable decidiq schema, a register mapper or a search that throws, a
@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\BesluitMigrationService;
+use OCA\Dossiq\Service\DecisionMigrationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -45,15 +45,15 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * Edge cases of BesluitMigrationService.
+ * Edge cases of DecisionMigrationService.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\BesluitMigrationService::class)]
-#[UsesClass(\OCA\Dossiq\Service\BesluitMigrationRun::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionMigrationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionMigrationRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
-class BesluitMigrationServiceEdgesTest extends TestCase {
+class DecisionMigrationServiceEdgesTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
 	/**
@@ -84,9 +84,9 @@ class BesluitMigrationServiceEdgesTest extends TestCase {
 	 * @param callable    $schemaFinder  Answers findByApplicationAndSlug(slug, app).
 	 * @param callable    $registerFind  Answers find(slug) with a register id, or throws.
 	 *
-	 * @return BesluitMigrationService The service under test.
+	 * @return DecisionMigrationService The service under test.
 	 */
-	private function service(?object $objectService, callable $schemaFinder, callable $registerFind): BesluitMigrationService {
+	private function service(?object $objectService, callable $schemaFinder, callable $registerFind): DecisionMigrationService {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'decision_schema' ? '166' : $default)
@@ -165,9 +165,9 @@ class BesluitMigrationServiceEdgesTest extends TestCase {
 		$test = $this;
 		$logger = new class($test) extends AbstractLogger {
 			/**
-			 * @param BesluitMigrationServiceEdgesTest $test The collector.
+			 * @param DecisionMigrationServiceEdgesTest $test The collector.
 			 */
-			public function __construct(private BesluitMigrationServiceEdgesTest $test) {
+			public function __construct(private DecisionMigrationServiceEdgesTest $test) {
 			}
 
 			/**
@@ -182,7 +182,7 @@ class BesluitMigrationServiceEdgesTest extends TestCase {
 			}
 		};
 
-		return new BesluitMigrationService($appConfig, $appManager, $container, $settings, $logger, $this->caseDates());
+		return new DecisionMigrationService($appConfig, $appManager, $container, $settings, $logger, $this->caseDates());
 	}//end service()
 
 	/**
@@ -263,13 +263,13 @@ class BesluitMigrationServiceEdgesTest extends TestCase {
 			public array $targets = [];
 
 			/**
-			 * @param BesluitMigrationServiceEdgesTest $test    The collector.
+			 * @param DecisionMigrationServiceEdgesTest $test    The collector.
 			 * @param list<array<string, mixed>>       $sources The source rows.
 			 * @param callable|null                    $onSave  Save hook.
 			 * @param callable|null                    $onRead  Read hook.
 			 */
 			public function __construct(
-				private BesluitMigrationServiceEdgesTest $test,
+				private DecisionMigrationServiceEdgesTest $test,
 				private array $sources,
 				private $onSave,
 				private $onRead,

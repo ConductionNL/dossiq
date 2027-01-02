@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\AppFramework\Http;
@@ -151,7 +151,7 @@ final class ZrcCaseDecisionsTest extends TestCase {
 			}//end searchObjectsPaginated()
 		};
 
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->method('pageOverBothStores')->willReturnCallback(
 			static function (array $filters, int $offset, int $limit, callable $localSearch): array {
 				$local = $localSearch(['case' => $filters['case'], '_limit' => $limit - 1, '_offset' => 0]);

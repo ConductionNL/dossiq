@@ -78,7 +78,7 @@ class DossiqFlowNodeListener implements IEventListener {
         DossiqTxCreateSubCaseNode::class,
         DossiqTxSetStatusNode::class,
         DossiqEnsureCommitteeNode::class,
-        DossiqTxBesluitvormingPublishNode::class,
+        DossiqTxDecisionMakingPublishNode::class,
         DossiqTxSuspendTermNode::class,
         DossiqTxRaiseDecisionNode::class,
         DossiqTxSendMessageNode::class,
