@@ -129,13 +129,25 @@ class PublicStatusAnswer {
 			return $answer;
 		}
 
+		return $this->mergedTokenAnswer(answer: $answer, merge: $merge);
+	}//end fromCaseToken()
+
+	/**
+	 * The answer of a merged case's token: the survivor read under the public group.
+	 *
+	 * @param array<string, mixed>                           $answer The answer for the case the token names.
+	 * @param array{readId: string, mergedFrom: string|null} $merge  The survivor and the merged case.
+	 *
+	 * @return array<string, mixed>|null The answer, or null when the public may not read the survivor.
+	 */
+	private function mergedTokenAnswer(array $answer, array $merge): array|null {
 		$survivor = $this->view->survivorSeenPublicly(caseId: $merge['readId']);
 		if ($survivor === null) {
 			return null;
 		}
 
 		return $this->withMerge(answer: (['object' => $survivor] + $answer), mergedFrom: $merge['mergedFrom']);
-	}//end fromCaseToken()
+	}//end mergedTokenAnswer()
 
 	/**
 	 * A resolved case token as the answer the page reads.

@@ -68,6 +68,18 @@ class PublicCaseTokenReader {
 			return [];
 		}
 
+		return $this->read(tokens: $tokens, token: $token);
+	}//end resolve()
+
+	/**
+	 * Ask the token service, answering nothing when it throws or answers something else than a payload.
+	 *
+	 * @param object $tokens OpenRegister's token service.
+	 * @param string $token  The token.
+	 *
+	 * @return array<string, mixed> The payload, empty when it did not resolve.
+	 */
+	private function read(object $tokens, string $token): array {
 		try {
 			$resolved = $tokens->resolve($token);
 		} catch (Throwable $e) {
@@ -80,5 +92,5 @@ class PublicCaseTokenReader {
 		}
 
 		return $resolved;
-	}//end resolve()
+	}//end read()
 }//end class
