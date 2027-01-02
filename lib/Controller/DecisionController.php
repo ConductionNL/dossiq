@@ -1,17 +1,17 @@
 <?php
 
 /**
- * Dossiq Beschikking Controller.
+ * Dossiq Decision Controller.
  *
- * REST surface for the beschikking lifecycle:
+ * REST surface for the decision lifecycle:
  *
- *  - POST  /api/beschikkingen                     (compose, status -> ontwerp)
- *  - GET   /api/beschikkingen/{id}                (read)
- *  - PATCH /api/beschikkingen/{id}                (field edit; immutable once ondertekend)
- *  - PATCH /api/beschikkingen/{id}/akkoord        (mandaat approval)
- *  - PATCH /api/beschikkingen/{id}/onderteken     (TSP signing)
- *  - PATCH /api/beschikkingen/{id}/verzend        (Berichtenbox delivery)
- *  - GET   /api/beschikkingen/{id}/audit-pakket   (verifiable ZIP export)
+ *  - POST  /api/decisions                     (compose, status -> draft)
+ *  - GET   /api/decisions/{id}                (read)
+ *  - PATCH /api/decisions/{id}                (field edit; immutable once signed)
+ *  - PATCH /api/decisions/{id}/approve        (mandate approval)
+ *  - PATCH /api/decisions/{id}/sign           (TSP signing)
+ *  - PATCH /api/decisions/{id}/send           (Berichtenbox delivery)
+ *  - GET   /api/decisions/{id}/audit-package  (verifiable ZIP export)
  *
  * All endpoints require an authenticated user (#[NoAdminRequired]). Internal
  * exception messages are never returned to the client; static messages and
@@ -58,11 +58,11 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Controller for beschikking lifecycle endpoints.
+ * Controller for decision lifecycle endpoints.
  *
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
  */
-class BeschikkingController extends Controller {
+class DecisionController extends Controller {
 	use AnswersDecisionRefusals;
 	use AnswersUnexpectedFailures;
 	use RequiresSignedInUid;
@@ -73,7 +73,7 @@ class BeschikkingController extends Controller {
 	 *
 	 * @param string $appName The app name.
 	 * @param IRequest $request The HTTP request.
-	 * @param DecisionLifecycleServiceInterface $decisionService The beschikking service.
+	 * @param DecisionLifecycleServiceInterface $decisionService The decision service.
 	 * @param IUserSession $userSession The current session.
 	 * @param LoggerInterface $logger The logger.
 	 * @param CaseAccessQuestionInterface $accessGuard Per-case mutation access, for issuing a successor.
@@ -90,7 +90,7 @@ class BeschikkingController extends Controller {
 	}//end __construct()
 
 	/**
-	 * Compose a new beschikking from zaakdata. [T05]
+	 * Compose a new decision from zaakdata. [T05]
 	 *
 	 * @return JSONResponse
 	 *
@@ -120,11 +120,11 @@ class BeschikkingController extends Controller {
 	}//end create()
 
 	/**
-	 * Compose a beschikking for a case and answer it, or the refusal or failure.
+	 * Compose a decision for a case and answer it, or the refusal or failure.
 	 *
 	 * @param string $caseId The case.
 	 * @param array{templateId: string|null, merged: array} $compose The template, or null, and the fields to set on
-	 *                                                              the beschikking.
+	 *                                                              the decision.
 	 *
 	 * @return JSONResponse
 	 */
@@ -142,9 +142,9 @@ class BeschikkingController extends Controller {
 	}//end composeDecision()
 
 	/**
-	 * Read a beschikking. [T06]
+	 * Read a decision. [T06]
 	 *
-	 * @param string $id The beschikking UUID.
+	 * @param string $id The decision UUID.
 	 *
 	 * @return JSONResponse
 	 *
@@ -160,7 +160,7 @@ class BeschikkingController extends Controller {
 		try {
 			$decision = $this->decisionService->find($id);
 			if ($decision === null) {
-				return new JSONResponse(['error' => 'Beschikking not found'], Http::STATUS_NOT_FOUND);
+				return new JSONResponse(['error' => 'Decision not found'], Http::STATUS_NOT_FOUND);
 			}
 
 			return new JSONResponse($decision);
@@ -170,9 +170,9 @@ class BeschikkingController extends Controller {
 	}//end show()
 
 	/**
-	 * Field-edit a beschikking (ontwerp only for content fields). [T11]
+	 * Field-edit a decision (draft only for content fields). [T11]
 	 *
-	 * @param string $id The beschikking UUID.
+	 * @param string $id The decision UUID.
 	 *
 	 * @return JSONResponse
 	 *
@@ -203,7 +203,7 @@ class BeschikkingController extends Controller {
 	/**
 	 * Grant mandaat-approval. [T07]
 	 *
-	 * @param string $id The beschikking UUID.
+	 * @param string $id The decision UUID.
 	 *
 	 * @return JSONResponse
 	 *
@@ -211,7 +211,7 @@ class BeschikkingController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T07
 	 */
-	public function akkoord(string $id): JSONResponse {
+	public function approve(string $id): JSONResponse {
 		$uid = $this->requireUser();
 		if ($uid === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
@@ -229,12 +229,12 @@ class BeschikkingController extends Controller {
 		} catch (\Throwable $e) {
 			return $this->fail(op: 'approved', e: $e);
 		}
-	}//end akkoord()
+	}//end approve()
 
 	/**
-	 * Ask filinq to sign the beschikking. [T08]
+	 * Ask filinq to sign the decision. [T08]
 	 *
-	 * @param string $id The beschikking UUID.
+	 * @param string $id The decision UUID.
 	 *
 	 * @return JSONResponse
 	 *
@@ -242,7 +242,7 @@ class BeschikkingController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T08
 	 */
-	public function onderteken(string $id): JSONResponse {
+	public function sign(string $id): JSONResponse {
 		$uid = $this->requireUser();
 		if ($uid === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
@@ -263,18 +263,18 @@ class BeschikkingController extends Controller {
 			// rather than a sentinel. Caught BEFORE RuntimeException, which
 			// RefusedException extends: the other order would answer every
 			// refusal with mapRuntime()'s default 500.
-			return $this->refused(op: 'onderteken', e: $e);
+			return $this->refused(op: 'sign', e: $e);
 		} catch (RuntimeException $e) {
-			return $this->mapRuntime(op: 'onderteken', e: $e);
+			return $this->mapRuntime(op: 'sign', e: $e);
 		} catch (\Throwable $e) {
-			return $this->fail(op: 'onderteken', e: $e);
+			return $this->fail(op: 'sign', e: $e);
 		}
-	}//end onderteken()
+	}//end sign()
 
 	/**
-	 * Send the beschikking to the requester; refused when no transport took it. [T09]
+	 * Send the decision to the requester; refused when no transport took it. [T09]
 	 *
-	 * @param string $id The beschikking UUID.
+	 * @param string $id The decision UUID.
 	 *
 	 * @return JSONResponse
 	 *
@@ -282,7 +282,7 @@ class BeschikkingController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T09
 	 */
-	public function verzend(string $id): JSONResponse {
+	public function send(string $id): JSONResponse {
 		$uid = $this->requireUser();
 		if ($uid === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
@@ -292,21 +292,21 @@ class BeschikkingController extends Controller {
 			$result = $this->decisionService->verzend($id, $uid);
 			return new JSONResponse($result);
 		} catch (RefusedException $e) {
-			// No transport took the beschikking: the refusal carries why, and
+			// No transport took the decision: the refusal carries why, and
 			// the decision is still signed. Caught before RuntimeException,
 			// which RefusedException extends.
-			return $this->refused(op: 'verzend', e: $e);
+			return $this->refused(op: 'send', e: $e);
 		} catch (RuntimeException $e) {
-			return $this->mapRuntime(op: 'verzend', e: $e);
+			return $this->mapRuntime(op: 'send', e: $e);
 		} catch (\Throwable $e) {
-			return $this->fail(op: 'verzend', e: $e);
+			return $this->fail(op: 'send', e: $e);
 		}
-	}//end verzend()
+	}//end send()
 
 	/**
-	 * Export the verifiable audit-pakket ZIP. [T10]
+	 * Export the verifiable audit-package ZIP. [T10]
 	 *
-	 * @param string $id The beschikking UUID.
+	 * @param string $id The decision UUID.
 	 *
 	 * @return DataDownloadResponse|JSONResponse
 	 *
@@ -314,7 +314,7 @@ class BeschikkingController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T10
 	 */
-	public function auditPakket(string $id): DataDownloadResponse|JSONResponse {
+	public function auditPackage(string $id): DataDownloadResponse|JSONResponse {
 		$uid = $this->requireUser();
 		if ($uid === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
@@ -323,32 +323,32 @@ class BeschikkingController extends Controller {
 		try {
 			$zip = $this->decisionService->exportAuditPacket($id);
 			$this->logger->info(
-				'BeschikkingController: audit-pakket export',
+				'DecisionController: audit package export',
 				['decisionId' => $id, 'door' => $uid],
 			);
 			return new DataDownloadResponse(
 				$zip,
-				'audit-pakket-' . $id . '.zip',
+				'audit-package-' . $id . '.zip',
 				'application/zip',
 			);
 		} catch (RuntimeException $e) {
-			return $this->mapRuntime(op: 'auditPakket', e: $e);
+			return $this->mapRuntime(op: 'auditPackage', e: $e);
 		} catch (\Throwable $e) {
-			return $this->fail(op: 'auditPakket', e: $e);
+			return $this->fail(op: 'auditPackage', e: $e);
 		}
-	}//end auditPakket()
+	}//end auditPackage()
 
 	// ------------------------------------------------------------------
 	// Internal helpers
 	// ------------------------------------------------------------------
 
 	/**
-	 * Issue a successor to the beschikking `{id}`.
+	 * Issue a successor to the decision `{id}`.
 	 *
 	 * Body: `decisionType` (`amendment` or `withdrawal`), and optionally
 	 * `rationale`, `decision`, `addressee` and `templateId`.
 	 *
-	 * @param string $id The beschikking being corrected or withdrawn.
+	 * @param string $id The decision being corrected or withdrawn.
 	 *
 	 * @return JSONResponse 201 with the successor; 401, 403, 404, 409 or 422 otherwise.
 	 *
@@ -378,23 +378,23 @@ class BeschikkingController extends Controller {
 	 * Log a failed successor and answer 500.
 	 *
 	 * @param Throwable $failure The failure.
-	 * @param string $id The original beschikking id.
+	 * @param string $id The original decision id.
 	 *
 	 * @return JSONResponse
 	 */
 	private function successorFailure(Throwable $failure, string $id): JSONResponse {
 		$this->logger->error(
-			'BeschikkingController: successor failed',
-			['exception' => $failure->getMessage(), 'beschikkingId' => $id],
+			'DecisionController: successor failed',
+			['exception' => $failure->getMessage(), 'decisionId' => $id],
 		);
 
 		return new JSONResponse(['error' => 'Could not complete the request'], Http::STATUS_INTERNAL_SERVER_ERROR);
 	}//end successorFailure()
 
 	/**
-	 * Refuse a successor to an anonymous caller, for a beschikking that does not exist, or whose case the user may not change.
+	 * Refuse a successor to an anonymous caller, for a decision that does not exist, or whose case the user may not change.
 	 *
-	 * @param string $id The original beschikking id.
+	 * @param string $id The original decision id.
 	 *
 	 * @return JSONResponse|null The refusal, or null when the successor may be issued.
 	 *
@@ -410,7 +410,7 @@ class BeschikkingController extends Controller {
 
 		$original = $this->decisionService->find($id);
 		if ($original === null) {
-			return new JSONResponse(['error' => 'Beschikking not found'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['error' => 'Decision not found'], Http::STATUS_NOT_FOUND);
 		}
 
 		$caseId = (string)($original['caseId'] ?? '');
@@ -422,9 +422,9 @@ class BeschikkingController extends Controller {
 	}//end successorRefusal()
 
 	/**
-	 * Issue the successor of a beschikking from the request body.
+	 * Issue the successor of a decision from the request body.
 	 *
-	 * @param string $id The original beschikking id.
+	 * @param string $id The original decision id.
 	 * @param array $body The request parameters.
 	 *
 	 * @return JSONResponse The created successor.
@@ -461,7 +461,7 @@ class BeschikkingController extends Controller {
 
 		$message = $this->refusalMessage(refusal: $e);
 
-		$this->logger->info('BeschikkingController: ' . $op . ' rejected', ['code' => $code]);
+		$this->logger->info('DecisionController: ' . $op . ' rejected', ['code' => $code]);
 		return new JSONResponse(['error' => $message], $status);
 	}//end mapRuntime()
 
@@ -475,6 +475,6 @@ class BeschikkingController extends Controller {
 	 */
 	private function fail(string $op, \Throwable $e): JSONResponse {
 		// OpenRegister refusing the caller (403) or the record (400) is an answer, not a failure.
-		return $this->unexpectedFailure(context: 'BeschikkingController: ' . $op, failure: $e, logger: $this->logger);
+		return $this->unexpectedFailure(context: 'DecisionController: ' . $op, failure: $e, logger: $this->logger);
 	}//end fail()
 }//end class

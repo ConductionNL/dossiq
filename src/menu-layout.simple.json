@@ -8388,7 +8388,7 @@
 							"rowAction": {
 								"label": "Start a correction",
 								"variant": "outlined",
-								"endpoint": "/apps/dossiq/api/beschikkingen/{id}/successor?decisionType=amendment",
+								"endpoint": "/apps/dossiq/api/decisions/{id}/successor?decisionType=amendment",
 								"method": "POST",
 								"labels": {
 									"field": "state",

@@ -549,7 +549,7 @@ describe('the tabs', () => {
 		})
 		expect(chain.content.rowAction).toMatchObject({
 			endpoint:
-				'/apps/dossiq/api/beschikkingen/{id}/successor?decisionType=amendment',
+				'/apps/dossiq/api/decisions/{id}/successor?decisionType=amendment',
 			method: 'POST',
 			labels: { field: 'state', map: { replaced: '', draft: '' } },
 		})
