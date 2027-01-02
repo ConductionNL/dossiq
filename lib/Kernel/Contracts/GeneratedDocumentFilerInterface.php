@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
+use OCA\Dossiq\Service\CaseDocuments\GeneratedFile;
 use RuntimeException;
 
 /**
@@ -51,11 +52,8 @@ interface GeneratedDocumentFilerInterface {
 	/**
 	 * File one generated file on a case.
 	 *
-	 * @param string               $caseId   The case.
-	 * @param int                  $fileId   The file Filinq stored.
-	 * @param string               $title    The document's title.
-	 * @param string               $mime     The file's type.
-	 * @param array<string, mixed> $metadata What the request passed through.
+	 * @param string        $caseId    The case.
+	 * @param GeneratedFile $generated The file Filinq stored, its title, its type and what the request passed through.
 	 *
 	 * @return array<string, mixed> The informatieobject summary.
 	 *
@@ -63,7 +61,7 @@ interface GeneratedDocumentFilerInterface {
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
-	public function file(string $caseId, int $fileId, string $title, string $mime, array $metadata): array;
+	public function file(string $caseId, GeneratedFile $generated): array;
 
 	/**
 	 * Whether metadata asks for the document to be filed on the case at all.

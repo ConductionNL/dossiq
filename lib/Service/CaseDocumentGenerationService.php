@@ -44,6 +44,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseDocumentGenerationServiceInterface;
 use OCA\Dossiq\Service\Actions\ActionResult;
+use OCA\Dossiq\Service\CaseDocuments\GeneratedFile;
 use OCA\Dossiq\Service\Flow\UnmappableStep;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler;
@@ -438,10 +439,12 @@ class CaseDocumentGenerationService implements CaseDocumentGenerationServiceInte
 		try {
 			$created = $this->templating->filer->file(
 				caseId: $run->caseId,
-				fileId: (int)($result['fileId'] ?? 0),
-				title: self::titleOf(run: $run, result: $result),
-				mime: (string)($result['mime'] ?? 'application/pdf'),
-				metadata: $run->metadata
+				generated: new GeneratedFile(
+					fileId: (int)($result['fileId'] ?? 0),
+					title: self::titleOf(run: $run, result: $result),
+					mime: (string)($result['mime'] ?? 'application/pdf'),
+					metadata: $run->metadata
+				),
 			);
 		} catch (Throwable $e) {
 			return new ActionResult(succeeded: false, error: 'document_not_filed: ' . $e->getMessage());
