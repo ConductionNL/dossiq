@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\Onboarding\LegacyStepRows;
 use OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads;
 use OCA\Dossiq\Service\Support\ResolvesInstalledObjectService;
 use OCA\Dossiq\Service\Task\OnboardingSteps;
+use OCA\Dossiq\Service\Task\OnboardingStepStart;
 use OCP\App\IAppManager;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -153,7 +154,7 @@ class TenantOnboardingService implements TenantOnboardingServiceInterface {
 				continue;
 			}
 
-			$uuid = $this->steps->open(tenantId: $tenantId, step: $step, status: 'pending', actor: $actor);
+			$uuid = $this->steps->open(start: new OnboardingStepStart(tenantId: $tenantId, step: $step, status: 'pending'), actor: $actor);
 			if ($uuid !== '') {
 				$created[] = ['id' => $uuid, 'tenantRef' => $tenantId, 'step' => $step, 'status' => 'pending'];
 			}
