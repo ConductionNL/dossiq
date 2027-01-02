@@ -39,7 +39,6 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
-use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -53,6 +52,7 @@ use Throwable;
  */
 class SpecialistBeschikbaarheidRefreshJob extends TimedJob {
 	use SearchesObjects;
+	use RunsAsServiceAccount;
 
 	/**
 	 * Multiplier applied to the poll interval before a record is deemed stale.
@@ -79,23 +79,6 @@ class SpecialistBeschikbaarheidRefreshJob extends TimedJob {
 		// Every 30 seconds (matches specialist_availability_polling_interval default).
 		$this->setInterval(seconds: 30);
 	}//end __construct()
-
-	/**
-	 * Run the availability refresh pass.
-	 *
-	 * @param mixed $argument The job argument.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-specialist-beschikbaarheid-cache-stays-fresh
-	 */
-	#[Override]
-	protected function run($argument): void {
-		// Without a usable account this runs nothing: that is already logged as an
-		// error and told to the admins. Nothing was read, sent or
-		// written; the next run tries again.
-		$this->serviceAccount->runAsWhenAvailable(operation: fn () => $this->work());
-	}//end run()
 
 	/**
 	 * The availability refresh pass itself, run as the service account.

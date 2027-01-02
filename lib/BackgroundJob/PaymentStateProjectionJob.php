@@ -49,7 +49,6 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
-use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -62,7 +61,7 @@ use Throwable;
  * @spec openspec/specs/financial-integration/spec.md
  */
 class PaymentStateProjectionJob extends TimedJob {
-
+	use RunsAsServiceAccount;
 
 	/**
 	 * How many open cases one sweep looks at.
@@ -97,23 +96,6 @@ class PaymentStateProjectionJob extends TimedJob {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: 3600);
 	}//end __construct()
-
-	/**
-	 * Run once as the background service account.
-	 *
-	 * @param mixed $argument The job argument.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/financial-integration/spec.md
-	 */
-	#[Override]
-	protected function run($argument): void {
-		// Without a usable account this runs nothing: that is already logged as an
-		// error and told to the admins. Nothing was read, sent or
-		// written; the next run tries again.
-		$this->serviceAccount->runAsWhenAvailable(operation: fn () => $this->work());
-	}//end run()
 
 	/**
 	 * Refresh the payment state of every open case.

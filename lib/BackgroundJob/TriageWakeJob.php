@@ -42,7 +42,6 @@ use OCA\Dossiq\Kernel\Contracts\TriageSleepInterface;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
-use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -57,6 +56,7 @@ use Throwable;
  * @spec openspec/specs/kcc-routing/spec.md
  */
 class TriageWakeJob extends TimedJob {
+	use RunsAsServiceAccount;
 
 	/**
 	 * How often the sweep runs, in seconds.
@@ -80,23 +80,6 @@ class TriageWakeJob extends TimedJob {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
 	}//end __construct()
-
-	/**
-	 * Wake every item whose date has come.
-	 *
-	 * @param mixed $argument The job argument; this job takes none.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/kcc-routing/spec.md
-	 */
-	#[Override]
-	protected function run($argument): void {
-		// Without a usable account this runs nothing: that is already logged as an
-		// error and told to the admins. Nothing was read, sent or
-		// written; the next run tries again.
-		$this->serviceAccount->runAsWhenAvailable(operation: fn () => $this->work());
-	}//end run()
 
 	/**
 	 * The wake sweep itself, run as the service account.

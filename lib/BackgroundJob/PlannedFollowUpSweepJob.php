@@ -52,7 +52,6 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
-use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -70,6 +69,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/workflow-definition-engine/spec.md
  */
 class PlannedFollowUpSweepJob extends TimedJob {
+	use RunsAsServiceAccount;
 
 	/**
 	 * Constructor.
@@ -91,23 +91,6 @@ class PlannedFollowUpSweepJob extends TimedJob {
 		// Hourly.
 		$this->setInterval(seconds: 3600);
 	}//end __construct()
-
-	/**
-	 * Run once as the background service account.
-	 *
-	 * @param mixed $argument The job argument.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/workflow-definition-engine/spec.md
-	 */
-	#[Override]
-	protected function run($argument): void {
-		// Without a usable account this runs nothing: that is already logged as an
-		// error and told to the admins. Nothing was read, sent or
-		// written; the next run tries again.
-		$this->serviceAccount->runAsWhenAvailable(operation: fn () => $this->work());
-	}//end run()
 
 	/**
 	 * Retire the planned follow-ups that are spent.
