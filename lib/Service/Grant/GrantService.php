@@ -30,13 +30,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Grant;
 
-use DateInterval;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\GrantServiceInterface;
 use OCA\Dossiq\Service\ConfiguredSchemaLookup;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\RowList;
+use OCA\Dossiq\Service\Status\DeclaredTransitionTable;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\TermTimerService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
@@ -56,34 +56,11 @@ class GrantService implements GrantServiceInterface {
 	use SearchesObjects;
 
 	/**
-	 * Canonical aanvraag status values.
+	 * The declared aanvraag moves, read once.
 	 *
-	 * @var array<int, string>
+	 * @var DeclaredTransitionTable|null
 	 */
-	public const STATUSES = [
-		'received',
-		'in_assessment',
-		'assessed',
-		'decision_prepared',
-		'granted',
-		'rejected',
-		'withdrawn',
-	];
-
-	/**
-	 * Allowed aanvraag status transitions (from => [to, ...]).
-	 *
-	 * @var array<string, array<int, string>>
-	 */
-	public const TRANSITIONS = [
-		'received' => ['in_assessment', 'withdrawn'],
-		'in_assessment' => ['assessed', 'rejected', 'withdrawn'],
-		'assessed' => ['decision_prepared', 'rejected', 'withdrawn'],
-		'decision_prepared' => ['granted', 'rejected', 'withdrawn'],
-		'granted' => ['withdrawn'],
-		'rejected' => [],
-		'withdrawn' => [],
-	];
+	private ?DeclaredTransitionTable $moves = null;
 
 	/**
 	 * Constructor.
@@ -107,6 +84,21 @@ class GrantService implements GrantServiceInterface {
 	}//end __construct()
 
 	/**
+	 * The aanvraag status moves the subsidie package declares.
+	 *
+	 * @return DeclaredTransitionTable The declared moves.
+	 *
+	 * @spec openspec/changes/subsidie-onto-configuration/design.md
+	 */
+	private function applicationMoves(): DeclaredTransitionTable {
+		if ($this->moves === null) {
+			$this->moves = new DeclaredTransitionTable(package: 'subsidie', key: 'applicationStatusMoves');
+		}
+
+		return $this->moves;
+	}//end applicationMoves()
+
+	/**
 	 * Whether a status transition is permitted by the aanvraag state machine.
 	 *
 	 * @param string $from Current status.
@@ -117,12 +109,7 @@ class GrantService implements GrantServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/specs.md
 	 */
 	public function isTransitionAllowed(string $from, string $to): bool {
-		$allowed = self::TRANSITIONS[$from] ?? null;
-		if ($allowed === null) {
-			return false;
-		}
-
-		return in_array($to, $allowed, true);
+		return $this->applicationMoves()->allows(from: $from, to: $to);
 	}//end isTransitionAllowed()
 
 	/**
@@ -155,7 +142,7 @@ class GrantService implements GrantServiceInterface {
 	 */
 	public function computeBeslistermijn(DateTimeImmutable $registration, int $weken, array $definitie = []): DateTimeImmutable {
 		$weken = max(1, $weken);
-		$deadline = $registration->add(new DateInterval('P' . ($weken * 7) . 'D'));
+		$deadline = $registration->modify('+' . ($weken * 7) . ' days');
 
 		return ($this->timerService?->rollTermEndFor(date: $deadline, definitie: $definitie) ?? $deadline);
 	}//end computeBeslistermijn()
@@ -338,7 +325,7 @@ class GrantService implements GrantServiceInterface {
 	public function transitionAanvraag(string $id, string $toStatus): array {
 		[$objectService, $register, $schema] = $this->resolve(schemaConfigKey: 'subsidie_aanvraag_schema');
 
-		if (in_array($toStatus, self::STATUSES, true) === false) {
+		if ($this->applicationMoves()->knows(status: $toStatus) === false) {
 			throw new OCSBadRequestException('Onbekende status: ' . $toStatus);
 		}
 
