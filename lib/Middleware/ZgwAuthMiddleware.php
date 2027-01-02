@@ -295,21 +295,13 @@ class ZgwAuthMiddleware extends Middleware {
 	 */
 	private function enforceScopes(array $authConfig): void {
 		$scopes = $authConfig['scopes'] ?? [];
-		$method = $this->request->getMethod();
 		$component = $this->deriveComponentFromUrl();
 
 		if ($component === null) {
 			throw $this->forbidden(message: 'Unknown API component');
 		}
 
-		$requiredSuffix = self::METHOD_TO_SCOPE[$method] ?? null;
-		if ($requiredSuffix === null) {
-			throw $this->forbidden(message: 'Unsupported HTTP method');
-		}
-
-		if ($component === 'ztc' && $method === 'POST' && $this->isPublishRoute() === true) {
-			$requiredSuffix = self::PUBLISH_SCOPE_SUFFIX;
-		}
+		$requiredSuffix = $this->requiredSuffix(component: $component);
 
 		// Check if any scope grants cover this request.
 		$required = ['component' => $component, 'suffix' => $requiredSuffix];
@@ -321,6 +313,27 @@ class ZgwAuthMiddleware extends Middleware {
 
 		throw $this->forbidden(message: "Scope '{$component}.{$requiredSuffix}' is required for this operation");
 	}//end enforceScopes()
+
+	/**
+	 * The scope suffix the request's method needs; publishing a catalogue type needs the publish suffix.
+	 *
+	 * @param string $component The API component of the request.
+	 *
+	 * @return string The scope suffix.
+	 */
+	private function requiredSuffix(string $component): string {
+		$method = $this->request->getMethod();
+		$requiredSuffix = self::METHOD_TO_SCOPE[$method] ?? null;
+		if ($requiredSuffix === null) {
+			throw $this->forbidden(message: 'Unsupported HTTP method');
+		}
+
+		if ($component === 'ztc' && $method === 'POST' && $this->isPublishRoute() === true) {
+			return self::PUBLISH_SCOPE_SUFFIX;
+		}
+
+		return $requiredSuffix;
+	}//end requiredSuffix()
 
 	/**
 	 * Whether the request is one of the three catalogi publish routes
