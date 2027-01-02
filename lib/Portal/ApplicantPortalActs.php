@@ -346,19 +346,7 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 			return null;
 		}
 
-		$objectService = $this->settings->getObjectService();
-		$register = $this->settings->getConfigValue('register');
-		$schema = $this->settings->getConfigValue('case_schema');
-		if ($objectService === null || $register === '' || $schema === '') {
-			return null;
-		}
-
-		// The portal raised this act after OpenRegister admitted the resident's
-		// write; the listener runs with no Nextcloud user and no active
-		// organisation, so a read under RBAC and multitenancy finds nothing
-		// ("not found in any magic table", found live 29 Nov 2026). The case
-		// is read as the app, only to record the act and tell its handler.
-		$object = $objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $schema), _rbac: false, _multitenancy: false);
+		$object = $this->caseObject(caseId: $caseId);
 		if (is_object($object) === false || method_exists($object, 'jsonSerialize') === false) {
 			return null;
 		}
@@ -370,6 +358,30 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 
 		return $data;
 	}//end case()
+
+	/**
+	 * Read the case object as the app, or null when the case register or schema is not configured.
+	 *
+	 * The portal raised this act after OpenRegister admitted the resident's
+	 * write; the listener runs with no Nextcloud user and no active
+	 * organisation, so a read under RBAC and multitenancy finds nothing
+	 * ("not found in any magic table", found live 29 Nov 2026). The case
+	 * is read as the app, only to record the act and tell its handler.
+	 *
+	 * @param string $caseId The case id portaliq named.
+	 *
+	 * @return mixed The found object, or null.
+	 */
+	private function caseObject(string $caseId): mixed {
+		$objectService = $this->settings->getObjectService();
+		$register = $this->settings->getConfigValue('register');
+		$schema = $this->settings->getConfigValue('case_schema');
+		if ($objectService === null || $register === '' || $schema === '') {
+			return null;
+		}
+
+		return $objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $schema), _rbac: false, _multitenancy: false);
+	}//end caseObject()
 
 	/**
 	 * Put a bell notification in front of the case's assignee.
