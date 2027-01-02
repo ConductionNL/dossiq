@@ -228,7 +228,19 @@ class FindingRecorder implements FindingRecorderInterface {
 			}
 		}
 
+		return $this->firstText(label: $label, fallback: $fallback);
+	}//end labelOf()
+
+	/**
+	 * The first non-empty text of a translated label, or the fallback when it holds none.
+	 *
+	 * @param array<array-key, mixed> $label    The label per language.
+	 * @param string                  $fallback What to answer when no language has text.
+	 *
+	 * @return string
+	 */
+	private function firstText(array $label, string $fallback): string {
 		$first = array_values(array_filter($label, static fn (mixed $value): bool => is_string($value) && $value !== ''));
 		return (string)($first[0] ?? $fallback);
-	}//end labelOf()
+	}//end firstText()
 }//end class
