@@ -25,15 +25,15 @@ use OCA\Dossiq\Portal\PortalAssertionVerifier;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A rejected assertion is counted; a failing count is logged and still answers 401.
- *
- * @covers \OCA\Dossiq\Controller\Support\PortalAssertionGate
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\PortalAssertionGate::class)]
 class PortalAssertionGateTest extends TestCase {
 
 	/**

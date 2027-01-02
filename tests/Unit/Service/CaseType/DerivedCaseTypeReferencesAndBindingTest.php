@@ -23,13 +23,13 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseType\DerivedCaseTypeReferences
- * @covers \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\DerivedCaseTypeReferences::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class DerivedCaseTypeReferencesAndBindingTest extends TestCase {
 
 	/**

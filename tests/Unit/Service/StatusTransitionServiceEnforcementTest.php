@@ -72,41 +72,41 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The role check and the side effects, asked of one execute() call.
- *
- * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
- * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
- * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
- * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
- * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
- * @uses \OCA\Dossiq\Service\Transitions\CaseMoveLedger
- * @covers \OCA\Dossiq\Service\Transitions\TransitionAuthorizer
  *
  * `TransitionSpecReader` is a real collaborator here rather than a mock, so
  * `beStrictAboutCoverageMetadata` counts its execution and the test reports
  * RISKY without this line. `@uses`, not `@covers`: it is not the subject.
  *
- * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Transitions\OfferedTransitions
- *
  * @spec openspec/specs/status-transition-engine/spec.md#requirement-transition-execution
- * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
- * @uses \OCA\Dossiq\Lifecycle\EdgeJudgement
- * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Transitions\ActingUser
- * @uses \OCA\Dossiq\Service\Transitions\CaseStatusPanel
- * @uses \OCA\Dossiq\Service\Transitions\FreeFormMove
- * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
- * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
- * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
- * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
- * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\MoveOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionAsk::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionStep::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseMoveLedger::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionAuthorizer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\OfferedTransitions::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseEdgeGuard::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\EdgeJudgement::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActingUser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusPanel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\FreeFormMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionLabel::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveAftermath::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveNotes::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveStamp::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
 class StatusTransitionServiceEnforcementTest extends TestCase {
 
 	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
@@ -347,6 +347,33 @@ class StatusTransitionServiceEnforcementTest extends TestCase {
 		$this->assertSame('ok', $result['status']);
 		$this->assertCount(2, $result['dispatchedActions']);
 	}//end testMemberMovesTheCaseAndItsActionsAreDispatched()
+
+	/**
+	 * A listed edge moves the case, and one status record names the handler and the edge.
+	 *
+	 * @spec openspec/specs/case-status-machinery/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAListedEdgeWritesOneRecordNamingTheHandlerAndTheEdge(): void {
+		$moves = [];
+		$this->store->expects($this->once())
+			->method('writeStatusRecord')
+			->willReturnCallback(
+				function (array $move) use (&$moves): array {
+					$moves[] = $move;
+					return ['id' => 'rec-1'];
+				}
+			);
+
+		$result = $this->service->execute(caseId: 'case-1', transitionId: 't1', comment: null, userId: self::MEMBER);
+
+		$this->assertSame('ok', $result['status']);
+		$this->assertCount(1, $moves);
+		$this->assertSame(self::MEMBER, $moves[0]['actor'], 'the record names the handler');
+		$this->assertSame('st-received', $moves[0]['fromStatus'], 'the record names where the edge starts');
+		$this->assertSame('st-progress', $moves[0]['toStatus'], 'the record names where the edge ends');
+	}//end testAListedEdgeWritesOneRecordNamingTheHandlerAndTheEdge()
 
 	/**
 	 * A required checklist item still open refuses the move on the server too.

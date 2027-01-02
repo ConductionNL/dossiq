@@ -9,8 +9,6 @@ import {
 	CnPageRenderer,
 	createLeanWebHistory,
 	defaultPageTypes,
-	fieldInspectionIntegration,
-	getSharedRegistry,
 	registerBuiltinDashboardWidgets,
 	registerIcons,
 	registerIntegration,
@@ -60,13 +58,14 @@ import { useObjectStore } from './store/modules/object.js'
 import { storesReady } from './store/store.js'
 import { withConfigLabels } from './utils/configLabels.js'
 import { withConfiguredLenses } from './utils/configLenses.js'
-import { DOSSIQ_FIELD_INSPECTION_CONFIG } from './utils/fieldInspectionConfig.js'
+import { endOfDayRedirectRoute } from './utils/endOfDayRedirect.js'
 import {
 	followManifestPages,
 	manifestRouteOptions,
 	permissionGuard,
 	routesFromManifest,
 } from './utils/manifestRoutes.js'
+import { findCaseTypesByIdentifier, installNewCaseDeepLink } from './utils/newCaseDeepLink.js'
 import { installPageTitles } from './utils/pageTitle.js'
 import { currentPermissions } from './utils/permissions.js'
 import { routerBase } from './utils/routerBase.js'
@@ -142,7 +141,7 @@ try {
  */
 function tryLoadTranslations() {
 	try {
-		const result = loadTranslations('dossiq', () => {})
+		const result = loadTranslations('dossiq')
 		if (result && typeof result.then === 'function') {
 			result.then(
 				() => {},
@@ -153,39 +152,6 @@ function tryLoadTranslations() {
 		// no-op
 	}
 }
-
-// Surface the generic `field-inspection` OpenRegister integration leaf with
-// dossiq's own offline schema mapping. The leaf (a nc-vue builtin, registered
-// live by OpenRegister's `integration-global` bundle) owns the offline planning
-// list, checklist completion, mutation queue and reconnect-replay; dossiq only
-// supplies its `offlineConfig` so the generic core points at dossiq's schemas.
-//
-// OpenRegister's global init script runs on every page BEFORE this bundle, so
-// its `registerBuiltinIntegrations()` (which checks `has()` and skips rather
-// than throwing) has already registered `field-inspection` with its generic
-// defaults by the time this line runs. Registering the AD-13 way — a plain
-// `registerIntegration()` call — would collide with that existing entry and
-// `register()` throws synchronously in dev, aborting this whole script before
-// the app ever mounts. Unregister the generic entry first so dossiq's mapping
-// always wins regardless of bootstrap order. The mapping mirrors
-// `DailySyncService` for the planning (fieldInspection, filtered by
-// inspectorRef + scheduledAt). Templates and results follow
-// inspection-checklists-onto-task 4.2b: the leaf reads the one template schema
-// (`inspectionChecklistTemplate`, items inside ordered sections) and replays a
-// finished checklist as ONE POST to dossiq's own result endpoint, which stores
-// it as a completed inspection task after the photo and required gates. It no
-// longer writes `checklistResult` objects.
-//
-// @spec openspec/specs/mobiel-inspectie-offline/spec.md#requirement-offline-daily-planning-synchronization
-// @spec openspec/changes/inspection-checklists-onto-task/tasks.md
-const sharedIntegrationRegistry = getSharedRegistry()
-if (sharedIntegrationRegistry.has('field-inspection')) {
-	sharedIntegrationRegistry.unregister('field-inspection')
-}
-registerIntegration({
-	...fieldInspectionIntegration,
-	offlineConfig: DOSSIQ_FIELD_INSPECTION_CONFIG,
-})
 
 // The case page's "Open in Jira / GitHub" rows, read from integriq's contracts.
 // @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-page-links-to-where-the-case-lives-outside
@@ -379,6 +345,9 @@ const router = createRouter({
 	routes: routesFromManifest(builtManifest, RoutePageRenderer),
 })
 
+// The retired end-of-day page: its address now leaves for Humaniq's close-day page.
+router.addRoute(endOfDayRedirectRoute({ generate: generateUrl }))
+
 // Pages added in buildiq get their routes once the saved edits land, and a
 // hard load of one waits for that instead of falling to the catch-all.
 const addPageRoutes = followManifestPages(
@@ -402,6 +371,10 @@ if (addPageRoutes) {
 // `utils/manifestRoutes.js#permissionGuard` for what it enforces, why it
 // redirects rather than errors, and what it deliberately does NOT close.
 router.beforeEach(permissionGuard)
+
+// `/cases?new=1` opens the New case dialog (REQ-FCF-013). The client holds no create
+// right to read: OpenRegister refuses a create the reader may not make, at save.
+installNewCaseDeepLink(router, { mayCreate: () => true, findCaseTypes: findCaseTypesByIdentifier })
 
 // The browser tab names the page ("Cases - Dossiq - Nextcloud"), the way
 // Nextcloud's own apps do, instead of the same server-rendered title on every

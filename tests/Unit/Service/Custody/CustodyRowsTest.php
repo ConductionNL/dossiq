@@ -22,13 +22,14 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Custody\CustodyRows
- * @covers \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CustodyRows::class)]
+#[CoversClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CustodyRowsTest extends TestCase {
 
 	/**

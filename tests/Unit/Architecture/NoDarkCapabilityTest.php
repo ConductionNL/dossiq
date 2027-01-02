@@ -49,19 +49,19 @@
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * @coversNothing
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every deciding class is asked by something.
  */
+#[CoversNothing]
 class NoDarkCapabilityTest extends TestCase {
 
 	/**

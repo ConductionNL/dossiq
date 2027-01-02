@@ -64,10 +64,13 @@ Every PHP controller class in lib/Controller/ SHALL have a corresponding PHPUnit
 - **THEN** it SHALL verify page() returns a TemplateResponse with the correct template name
 
 #### Scenario: HealthController tests
+@e2e exclude covered in part by tests/Unit/Controller/HealthControllerCoverageTest.php::testTheProbeIsPinnedToDossiq (phpunit): the endpoint answers a JSONResponse for the dossiq app id; the 200 and error status codes are decided by the AppHost engine in OpenRegister and are tested there
 - **WHEN** HealthControllerTest is executed
 - **THEN** it SHALL verify the health check endpoint returns JSONResponse with status 200 on success and appropriate error status on failure
 
 #### Scenario: MetricsController tests
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerTest.php::testAnAllowedRequestGetsTheMetrics (phpunit): index() answers a text/plain TextPlainResponse whose body is the Prometheus exposition
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerTest.php::testAnAllowedRequestGetsTheMetrics (index() answers a TextPlainResponse with the Prometheus text) (phpunit); the Prometheus Content-Type header is set by OpenRegister's GenericMetricsController and asserted there, in ConductionNL/openregister tests/Unit/AppHost/Controller/GenericMetricsControllerTest.php::testRendersCallingAppManifestAsPrometheusText (phpunit)
 - **WHEN** MetricsControllerTest is executed
 - **THEN** it SHALL verify index() returns TextPlainResponse with Prometheus content type header
 
@@ -82,6 +85,7 @@ Every PHP controller class in lib/Controller/ SHALL have a corresponding PHPUnit
 - **THEN** it SHALL verify index() returns mapping list, show() returns single mapping, and update() persists changes
 
 #### Scenario: ZGW register controller tests (ZrcController, ZtcController, DrcController, BrcController, NrcController, AcController)
+@e2e exclude covered in part by tests/Unit/Controller/ZrcControllerWriteGateTest.php, ZtcControllerShowUpdateTest.php, DrcControllerIndexTest.php, NrcControllerWriteTest.php (phpunit, new: the JWT and scope gates of each controller's writes and reads that had no test, and the delegation of Nrc create, update and destroy and of Ztc update) and by the existing ZrcController*, ZtcControllerCoverageTest, DrcController*, BrcControllerTest, NrcController* and AcController* tests, which cover the rest of index, create, show, update and destroy for each of the six controllers. Spec drift: the controllers delegate to the ZGW service's resource operations, the object store and the Zrc and Drc support classes, not to a single ZgwService call, and the Ac controller answers from the application mapper. Each new test was seen failing with its scope name or flag changed.
 - **WHEN** each ZGW register controller test is executed
 - **THEN** it SHALL verify index/create/show/update/destroy methods delegate to ZgwService and return JSONResponse
 

@@ -25,6 +25,7 @@ deadline rather than a second clock.
 - **AND** every protected item SHALL be named on the case with the ground, the basis and the action a handler can take
 
 #### Scenario: Nothing is erased by dossiq itself
+@e2e exclude a statement about dossiq's code, not a page; covered by tests/Unit/Architecture/NoDataSubjectEngineInDossiqTest.php (no erasure, pseudonymisation or subject export class, the data subject code writes no object, and the acts are OpenRegister's ErasureRunner and SubjectExportService) and tests/Unit/Service/Gdpr/PlatformDataSubjectRightsTest.php::testThePlatformsRuleAndStatusAreCarriedAcross (a refusal keeps the platform's rule name) (phpunit)
 
 - **WHEN** dossiq's services are inspected
 - **THEN** no erasure, pseudonymisation or export engine SHALL exist in dossiq
@@ -47,7 +48,7 @@ naming what was destroyed, what was pseudonymised, what was withheld and
 what failed.
 
 #### Scenario: The preparer cannot approve their own erasure
-@e2e tests/e2e/data-subject-requests-drive-the-platform.spec.ts
+@e2e exclude covered in part by DataSubjectRequestCaseTest::testThePreparerCannotBeTheApprover (phpunit): a run whose records show the same person preparing and approving is refused with the rule `erasure-four-eyes-broken` and the platform is never asked, and the refusal sentence names the earlier act and who to ask; the engine withholding the approving transition from the preparer is OpenRegister's and is not proven here, and the named e2e spec never exercised this scenario.
 
 - **GIVEN** a handler who prepared the erasure preview
 - **WHEN** they try to take the approving transition
@@ -132,6 +133,7 @@ move.
 - **THEN** the catalogue review status, the unclassified-processing counter and the inzageverzoek export are all available there
 
 #### Scenario: Authorization stays fail-closed
+@e2e exclude an HTTP status for a caller without access; the /avg endpoints are OpenRegister's (ADR-047) and tested there, and dossiq's own data subject endpoints refuse a caller who may not handle the case with 403 before the case side is asked, covered by tests/Unit/Controller/DataSubjectRequestControllerCoverageTest.php::testACallerWithoutAccessIsRefused (phpunit)
 
 - **GIVEN** a user who is neither FG nor administrator
 - **WHEN** they call the AVG endpoints

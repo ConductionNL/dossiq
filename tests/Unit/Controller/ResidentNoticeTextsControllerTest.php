@@ -26,15 +26,15 @@ use OCA\Dossiq\Controller\ResidentNoticeTextsController;
 use OCA\Dossiq\Service\Notification\ResidentNoticeTexts;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
 
 /**
  * The controller's answers and posture.
- *
- * @covers \OCA\Dossiq\Controller\ResidentNoticeTextsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\ResidentNoticeTextsController::class)]
 class ResidentNoticeTextsControllerTest extends TestCase {
 
 	/**

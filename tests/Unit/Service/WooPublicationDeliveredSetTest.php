@@ -35,26 +35,28 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-WDS-001 and REQ-WDS-002 through OutcomePublisher::publish() and withdraw(), over a real store.
  *
- * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
- * @covers \OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter
- * @covers \OCA\Dossiq\Service\Publication\CasePublicationState
- *
- * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
- * @uses \OCA\Dossiq\Service\Publication\PublicationCategory
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\Publication\PublicationSources
- * @uses \OCA\Dossiq\Service\Publication\CatalogTransport
- * @uses \OCA\Dossiq\Service\Publication\PublishPreconditions
- * @uses \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
- * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
- * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
+#[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\CatalogTransport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublishPreconditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\DecisionPublicationRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class WooPublicationDeliveredSetTest extends TestCase {
 
 	/**

@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\InformatieobjectStore;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
  *
- * @covers \OCA\Dossiq\Service\InformatieobjectStore
  */
+#[CoversClass(\OCA\Dossiq\Service\InformatieobjectStore::class)]
 class InformatieobjectStoreTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

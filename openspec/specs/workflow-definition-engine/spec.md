@@ -21,6 +21,8 @@ All workflow definitions SHALL be stored as OpenRegister objects with schema val
 
 #### Scenario: Workflow template defines status lifecycle with steps and transitions
 
+@e2e exclude covered in part by tests/Unit/Service/Workflow/WorkflowDefinitionStepsStoredTest.php::testStepsAndTransitionsAreStoredInOrderAndReadBackIntact (a definition's ordered steps and transitions are stored and read back intact) (phpunit); the API route that serves it is not asserted here
+
 - GIVEN a workflow definition for zaaktype "Omgevingsvergunning"
 - WHEN the definition specifies three statuses: "Ontvangen", "In Behandeling", "Afgehandeld"
 - AND each status contains ordered process steps (e.g. Step 1: Check completeness, Step 2: Technical review)
@@ -29,6 +31,8 @@ All workflow definitions SHALL be stored as OpenRegister objects with schema val
 - AND the workflow SHALL be retrievable via API with all steps and transitions intact
 
 #### Scenario: Process step configuration includes checklist items and assignee role
+
+@e2e exclude covered in part by tests/Unit/Service/Workflow/WorkflowStepConfigurationStoredTest.php::testAStepKeepsItsAssigneeRoleChecklistAndAutomaticActions (phpunit): a step is stored and read back with its assignee role, checklist and automatic actions; triggering the actions on a completed checklist and restricting execution to the role are not asserted here
 
 - GIVEN a step "Determine Dispute Admissibility" in a bezwaar workflow
 - WHEN the step is configured with:
@@ -69,7 +73,10 @@ Workflow templates MUST support versioning. Each zaaktype MAY have multiple work
 - AND "BT-2026-001" SHALL continue to use version 1
 - AND status transitions in "BT-2026-001" SHALL enforce version 1's guards and actions
 
+@e2e exclude covered by tests/Unit/Listener/CaseFlowPinListenerTest.php::testANewCaseIsPinnedToTheDefinitionItResolvesTo (a new case stores the workflowTemplate and workflowVersion of the definition that is active when it is created), tests/Unit/Listener/CaseFlowPinListenerTest.php::testAPinTheWriterGaveIsKept (a case that already carries a version is not re-pinned), tests/Unit/Service/WorkflowTemplateLoaderRegressionTest.php::testGetActiveTemplateUsesSearchObjectsWithSelfBlock (an unpinned case resolves to the case type's active template) and tests/Unit/Service/WorkflowTemplateLoaderVariantTest.php::testAPinnedCaseRunsItsOwnRouteAndNotTheDefault (a pinned case's transitions come from its own version, not the active one) (phpunit); a listener and a loader with no screen of their own
+
 #### Scenario: Draft and active versions coexist; only active version used for new cases
+@e2e exclude covered in part by tests/Unit/Service/CaseType/CaseTypeVersionChainTest.php::testTheCurrentVersionIsPublishedAndNotSuperseded and ::testTargetsAreThePublishedVersionsButItsOwn (phpunit): a draft beside a published version is never the current one and is never a version a case can move to, and the published version stays current until another one supersedes it; transitions on a running case and the publish step are not asserted here
 
 - GIVEN a workflow with version 1 (active, created 2026-02-01) and version 2 (draft, created 2026-03-15)
 - WHEN the admin views available workflows for a case type
@@ -81,6 +88,7 @@ Workflow templates MUST support versioning. Each zaaktype MAY have multiple work
 - AND "BT-2026-001" SHALL continue using version 1 (no impact on running case)
 
 #### Scenario: Workflow with validFrom/validUntil dates respects temporal validity
+@e2e exclude covered in part by tests/Unit/Service/CaseTypeLifecycleStateTest.php::testAVersionTakesNewCasesOnlyInsideItsWindow (phpunit): a version takes new cases from its validFrom to its validUntil day and not before or after, and the version before it takes them until the next one starts; that version 1 reverts to active after version 2 expires is not built, a closed version keeps its validUntil
 
 - GIVEN a workflow version 2 with validFrom: 2026-04-01, validUntil: 2026-06-30
 - WHEN the current date is 2026-03-15 (before validFrom)
@@ -193,6 +201,7 @@ A status transition MAY trigger automatic actions. The system MUST execute confi
   2. Link it as a deelzaak to the parent case through `hoofdzaak`
 
 #### Scenario: Webhook action posts transition event to external system
+@e2e exclude covered in part by tests/Unit/Service/Transitions/SideEffectDispatcherTest.php::testARetiredWebhookRunsAsASourceCall (the declared webhook POSTs the case and the transition to the URL's endpoint with the declared headers, as integriq's source call) and ::testAFailedActionDoesNotAbortTheRest (a failing action does not stop the others) (phpunit); the payloadTemplate, the Bearer authentication and the call log have no test, and the declaration the scenario names is a retired one (see webhook-steps-through-integriq)
 
 - GIVEN a transition "Final Decision → Notify Registry" with automaticAction: webhook
 - WHEN the action specifies:
@@ -293,6 +302,7 @@ When a case transitions between statuses, the system MUST:
 Workflow definitions SHALL be exportable to a portable JSON format and importable to the same or different environment. Export/import MUST preserve all workflow semantics (steps, transitions, guards, actions, versioning metadata).
 
 #### Scenario: Workflow exports to JSON; imports with full fidelity
+@e2e exclude covered in part by tests/vitest/workflowStoreTransitionsAndEditing.spec.js::'exports the template with type ids replaced by names' and ::'imports as a new draft with fresh ids and type names mapped back to ids' (the export carries title, version, steps, transitions with roles and positions and a manifest of the types it names; the import creates a new draft with fresh ids and the names mapped back to the target's ids) (vitest); the guards, automatic actions, validFrom/validUntil and parentWorkflow are not asserted in the export
 
 - GIVEN a workflow "Omgevingsvergunning - Versie 2" with 4 statuses, 12 steps, 8 transitions
 - WHEN an admin exports the workflow as JSON
@@ -308,6 +318,7 @@ Workflow definitions SHALL be exportable to a portable JSON format and importabl
 - AND the imported workflow SHALL be functional immediately (no additional setup required)
 
 #### Scenario: Workflow import handles missing references gracefully
+@e2e exclude covered in part by tests/vitest/workflowStoreTransitionsAndEditing.spec.js::'refuses an import that names types this case type does not have', ::'reports a missing document type too (dossiq#5835)' and ::'creates the missing types on the case type, statuses after the existing ones (dossiq#5835)' (a missing type is reported by name and nothing is saved until the missing types are created; it is never ignored silently) (vitest); suggesting similar role types and the pending-review marker are not built
 
 - GIVEN an export file referencing roleType UUID "abc-123" (which does not exist in target environment)
 - WHEN the import is attempted
@@ -322,52 +333,46 @@ Workflow definitions SHALL be exportable to a portable JSON format and importabl
 
 ### Requirement: API Contract
 
-The workflow engine SHALL provide REST endpoints for workflow CRUD, version management, and transition execution.
+The workflow engine SHALL provide REST endpoints for the workflow lifecycle (clone to a draft, publish, deprecate, read the active definition) and for executing a case transition. CRUD on `workflowTemplate` objects is served by OpenRegister (`/api/objects/<register>/<schema>`), not by these routes.
 
-#### Scenario: GET /api/workflows/{caseType} returns active workflow for case type
+#### Scenario: GET /api/workflow-definitions/active/{caseTypeId} returns the active definition of a case type
+@e2e exclude covered by WorkflowDefinitionControllerLifecycleTest::testActiveAnswersTheDefinitionOrNotFound (phpunit)
 
-- GIVEN a case type "Omgevingsvergunning"
-- WHEN an admin calls `GET /api/workflows/omgevingsvergunning`
-- THEN the response SHALL include:
-  - workflowTemplate object with all steps, transitions, guards, actions
-  - HTTP 200 if a workflow exists
-  - HTTP 404 if no workflow has been configured
-- AND the response SHALL contain the currently active version (where isActive=true)
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowDefinitionServiceReadsTest.php::testTheActiveDefinitionIsThePublishedActiveVersion (the active definition is the published, active version of the case type, never a draft or a retired one) and tests/Unit/Controller/WorkflowDefinitionControllerLifecycleTest.php::testActiveAnswersTheDefinitionOrNotFound (200 with the definition, 404 when none) (phpunit); the route is served as GET /api/workflow-definitions/active/{caseTypeId}
 
-#### Scenario: POST /api/workflows/{caseType}/versions creates new draft version
+- GIVEN a case type with an active workflow definition
+- WHEN an admin calls `GET /api/workflow-definitions/active/{caseTypeId}` (`workflowDefinition#active`)
+- THEN HTTP 200 returns `{ success: true, definition }` with the definition that is published and active
+- AND HTTP 404 returns `{ success: false, error: "No active workflow definition" }` when the case type has none
 
-- GIVEN a request to `POST /api/workflows/omgevingsvergunning/versions`
-- WITH body: { title, description, steps: [...], transitions: [...] }
-- WHEN the request is authenticated and authorized (admin)
-- THEN a new workflowTemplate SHALL be created with:
-  - version = max(existing versions) + 1
-  - isDraft = true
-  - isActive = false
-  - createdAt = now
-- AND HTTP 201 returned with the new template object
+#### Scenario: POST /api/workflow-definitions/{id}/clone creates a new draft version
+@e2e exclude covered by WorkflowDefinitionControllerLifecycleTest::testCloneReturnsTheNewDefinition and testCloneThatFailedIsABadRequest (phpunit)
 
-#### Scenario: POST /api/workflows/{caseType}/versions/{version}/activate publishes version
+@e2e exclude covered in part by tests/Unit/Service/Workflow/WorkflowDefinitionServiceReadsTest.php::testANewDraftTakesTheNextVersionAndIsNeitherActiveNorPublished (a new draft takes the next version of its case type and is neither active nor published) (phpunit); the route and its HTTP status are not asserted here
 
-- GIVEN a draft workflowTemplate version 3
-- WHEN an admin calls `POST /api/workflows/omgevingsvergunning/versions/3/activate`
-- THEN version 3 SHALL be marked as:
-  - isActive = true
-  - isDraft = false
-  - validFrom = today
-- AND all previous active versions SHALL be marked isActive = false
-- AND HTTP 200 returned with the activated template
+- GIVEN an existing workflow definition
+- WHEN an admin calls `POST /api/workflow-definitions/{id}/clone` (`workflowDefinition#cloneDefinition`)
+- THEN a new draft is created from it, on the same case type and route, with the next version number, `isDraft = true` and `isActive = false`
+- AND HTTP 200 returns `{ success: true, definition }` with the new draft
+- AND HTTP 400 returns `{ success: false, error: "Could not clone workflow definition" }` when the draft cannot be made
 
-#### Scenario: POST /api/cases/{caseId}/transitions/{transitionId} executes workflow transition
+#### Scenario: POST /api/workflow-definitions/{id}/publish publishes a draft
+@e2e exclude covered by WorkflowDefinitionPublishTest::testEveryPublishOutcome (phpunit)
+
+- GIVEN a draft workflow definition
+- WHEN an admin calls `POST /api/workflow-definitions/{id}/publish` (`workflowDefinition#publish`)
+- THEN the draft becomes published and active (`isActive = true`, `isDraft = false`) and the previously active definition of its route is deprecated
+- AND HTTP 200 returns `{ success: true, definition }`
+- AND a refusal answers `{ success: false, error }`: 422 when a task declaration or a step configuration is not valid, 400 (`Could not publish workflow definition`) otherwise
+
+#### Scenario: POST /api/case/{caseId}/transition executes a workflow transition
+@e2e exclude covered by StatusTransitionControllerExecuteTest::testTheEngineGetsTheTransitionCommentAndResult and testAFailedGuardIsAConflict (phpunit)
 
 - GIVEN a case with available transitions
-- WHEN a case handler calls `POST /api/cases/om-2026-0042/transitions/trans-123`
-- WITH optional body: { comment: "Checked and approved" }
-- THEN the system SHALL:
-  1. Load case's bound workflow + version
-  2. Evaluate transition guards
-  3. If unmet: return HTTP 409 with { error, unmetGuards: [...] }
-  4. If met: perform transition, execute actions, return HTTP 200
-- AND the response SHALL include updated case.status and activity log entry
+- WHEN a signed-in user calls `POST /api/case/{caseId}/transition` (`statusTransition#execute`) with body `{ transitionId, comment?, resultTypeId? }`
+- THEN the engine executes the guarded transition and HTTP 200 returns its result
+- AND HTTP 400 is returned when `transitionId` is missing, HTTP 401 when nobody is signed in
+- AND HTTP 409 returns `{ error: "transition-guard-failed", code, failedGuards, message }` when a guard is not met, and the case does not move
 
 ---
 

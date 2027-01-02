@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
 
@@ -47,9 +48,8 @@ use SimpleXMLElement;
  * {@see self::INSTALL_EXEMPT} with the reason it operates on data a fresh
  * install does not have. A new step cannot ship without one of the two, which
  * is the property the single assertion would not have had.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RepairStepRegistrationTest extends TestCase {
 
 	/**
@@ -67,6 +67,7 @@ class RepairStepRegistrationTest extends TestCase {
 		'RetireUnscheduledBackgroundJobs' => 'removes jobs an earlier version scheduled; a fresh install never schedules them',
 		'PinCaseTypesAsViews' => 'carries pins from the retired My case types menu over; a fresh install has none',
 		'CarryRenamedSettingKeys' => 'carries settings stored under their earlier keys; a fresh install has none',
+		'RemoveRetiredIntegrationKeys' => 'deletes settings an earlier version stored; a fresh install has none',
 		'RewriteRenamedLayoutIds' => 'rewrites renamed ids in stored buildiq arrangements; a fresh install has none',
 		'MigratePayoutRowsToFinance' => 'hands the payout rows dossiq kept to the finance app; a fresh install has none',
 		'MoveTenantQuotaLimitsOntoOrganisation' => 'rewrites existing tenant quota rows; a fresh install has none',
@@ -79,11 +80,13 @@ class RepairStepRegistrationTest extends TestCase {
 		'RenameDutchValues' => 'rewrites values in existing rows',
 		'RealignLhsActorTypeVocabulary' => 'repairs rows an earlier rename touched',
 		'RealignStatutoryVocabulary' => 'repairs rows an earlier rename touched; a fresh install never acquires them',
+		'RenameAnsweredConsultationStatus' => 'moves the stored answered status of existing advice requests to its English name; a fresh install never stores the old one',
 		'MigrateArchivalToOpenRegister' => 'one-way migration of existing archival rows',
 		'MoveDocumentsIntoCaseFolders' => 'moves existing document files into their case folders; a fresh install has none',
 		'RemoveDocumentRecordTwins' => 'removes second records of a file an earlier projection made; a fresh install has none',
 		'RemoveRetiredIntegrationRows' => 'deletes connection-status rows an older version wrote; a fresh install has none',
 		'BackfillPortalParty' => 'fills portalParty on existing portal cases; a fresh install has none',
+		'CarryMailPartiesIntoRegister' => 'writes the parties of collected mail; a fresh install has none',
 		'BackfillRoleHolderUid' => 'fills holderUid on existing role rows; a fresh install has none',
 		'NormaliseCommunicationChannelValues' => 'turns existing case channels into slugs; a fresh install has none',
 		'MapLegacyArchivalActions' => 'rewrites archival actions the retired admin editor stored; a fresh install has none',
@@ -121,9 +124,6 @@ class RepairStepRegistrationTest extends TestCase {
 		'BackfillCaseStatusStage' => 'fills statusStage on existing cases; a fresh install has none',
 		'BackfillCaseTypeIdentifier' => 'fills caseTypeIdentifier on existing cases; a fresh install has none',
 		'BackfillCaseLastActivity' => 'dates the last activity of existing cases; a fresh install has none',
-		'CarryInspectionRunsOntoTasks' => 'carries existing inspection reports, runs and results onto tasks; a fresh install has none',
-		'FoldInspectionChecklistTemplates' => 'folds existing inspectieChecklist and inspectionChecklist rows into the one template schema; a fresh install has none',
-		'RepointFieldInspectionTemplates' => 'points existing planned field inspections at their folded template; a fresh install has none',
 		// INHERITED from the family-plan lane, which shipped this step with no
 		// entry on either side. Named here rather than left red: it rewrites
 		// the goal and trajectory text of EXISTING gezinsplan rows, and a

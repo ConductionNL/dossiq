@@ -29,15 +29,16 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A new besluit is raised in decidiq as a taken `zgw-besluit` and read back as a besluit.
  *
- * @covers \OCA\Dossiq\Service\Zgw\DecidiqDecisionStore
- *
  * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
- * @uses \OCA\Dossiq\Service\DelegatedDecisionRequest
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DecidiqDecisionStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\DelegatedDecisionRequest::class)]
 final class DecidiqDecisionStoreTest extends TestCase {
 
 	/**

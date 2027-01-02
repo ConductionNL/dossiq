@@ -32,11 +32,11 @@ use OCP\IUserSession;
 use JsonSerializable;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\DecidiqDecisionStore
- * @uses \OCA\Dossiq\Service\DelegatedDecisionRequest
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DecidiqDecisionStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\DelegatedDecisionRequest::class)]
 class DecidiqDecisionStoreCoverageTest extends TestCase {
 
 	/**

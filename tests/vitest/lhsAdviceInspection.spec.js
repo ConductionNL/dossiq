@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,12 +18,14 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
 const page = manifest.pages.find((p) => p.id === 'LhsRecommendationDetail')
 
 const RETIRING = [
-	'inspectieChecklist',
-	'inspectieRapport',
+	'inspectionChecklistForm',
+	'inspectionReport',
 	'inspectionChecklistRun',
 	'inspectionChecklist',
 	'inspectionResult',
@@ -62,8 +64,12 @@ describe('LhsRecommendationDetail and the retiring inspection schemas', () => {
 
 	it('still shows the inspection in the violation card', () => {
 		const card = page.config.widgets.find((w) => w.id === 'lhs-violation')
-		expect(card.content.source.url).toBe('/apps/dossiq/api/lhs/recommendations/@objectId/violation')
-		const paths = card.content.fields.flatMap((f) => [f.path, ...(f.parts || [])].filter(Boolean))
+		expect(card.content.source.url).toBe(
+			'/apps/dossiq/api/lhs/recommendations/@objectId/violation',
+		)
+		const paths = card.content.fields.flatMap((f) =>
+			[f.path, ...(f.parts || [])].filter(Boolean),
+		)
 		expect(paths).toEqual(expect.arrayContaining(['location', 'inspector']))
 		expect(paths.some((p) => p && p.path === 'inspectionDate')).toBe(true)
 	})

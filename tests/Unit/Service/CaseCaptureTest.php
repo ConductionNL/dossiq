@@ -121,8 +121,8 @@ class CaseCaptureTest extends TestCase {
 		);
 
 		$result = (new CaseCaptureService(settingsService: $settings))->attachCapture(CaptureFiling::create(
-			caseId: 'case-2',
 			file: ['name' => 'foto.png', 'mimeType' => 'image/png', 'content' => 'Ynl0ZXM='],
+			origin: ['caseId' => 'case-2'],
 		));
 
 		$this->assertSame('https://nc.example/index.php/apps/openregister/api/objects/1/2/generated-1', $result['document']['document']);
@@ -137,9 +137,8 @@ class CaseCaptureTest extends TestCase {
 	 */
 	public function testAVoiceNoteBecomesACaseDocument(): void {
 		$result = $this->service->attachCapture(CaptureFiling::create(
-			caseId: 'case-1',
 			file: ['name' => 'constatering.ogg', 'mimeType' => 'audio/ogg', 'content' => base64_encode('bytes')],
-			origin: ['taskId' => null, 'author' => 'inspecteur'],
+			origin: ['caseId' => 'case-1', 'taskId' => null, 'author' => 'inspecteur'],
 		));
 
 		$this->assertTrue($result['ok']);
@@ -158,9 +157,8 @@ class CaseCaptureTest extends TestCase {
 	 */
 	public function testBothRecordsCarryEveryFieldAndTheLink(): void {
 		$result = $this->service->attachCapture(CaptureFiling::create(
-			caseId: 'case-9',
 			file: ['name' => 'foto.jpg', 'mimeType' => 'image/jpeg', 'content' => 'Ynl0ZXM='],
-			origin: ['taskId' => 'task-1'],
+			origin: ['caseId' => 'case-9', 'taskId' => 'task-1'],
 		));
 
 		$documents = $this->register->all(schema: 'document');
@@ -188,7 +186,7 @@ class CaseCaptureTest extends TestCase {
 		$service = new CaseCaptureService(settingsService: $settings);
 
 		try {
-			$service->attachCapture(CaptureFiling::create(caseId: 'case-1', file: ['name' => 'a.ogg', 'mimeType' => 'audio/ogg', 'content' => 'eA==']));
+			$service->attachCapture(CaptureFiling::create(file: ['name' => 'a.ogg', 'mimeType' => 'audio/ogg', 'content' => 'eA=='], origin: ['caseId' => 'case-1']));
 			$this->fail('An unconfigured store must refuse.');
 		} catch (\RuntimeException $e) {
 			$this->assertSame('Document schema not configured', $e->getMessage());
@@ -206,9 +204,8 @@ class CaseCaptureTest extends TestCase {
 	 */
 	public function testACaptureOnATaskFollowsTheTaskOntoTheCase(): void {
 		$result = $this->service->attachCapture(CaptureFiling::create(
-			caseId: 'case-1',
 			file: ['name' => 'scherm.webm', 'mimeType' => 'video/webm', 'content' => base64_encode('bytes')],
-			origin: ['taskId' => 'task-3', 'author' => 'anna'],
+			origin: ['caseId' => 'case-1', 'taskId' => 'task-3', 'author' => 'anna'],
 		));
 
 		$this->assertTrue($result['ok']);
@@ -225,8 +222,8 @@ class CaseCaptureTest extends TestCase {
 	 */
 	public function testAPdfIsNotACapture(): void {
 		$result = $this->service->attachCapture(CaptureFiling::create(
-			caseId: 'case-1',
 			file: ['name' => 'brief.pdf', 'mimeType' => 'application/pdf', 'content' => base64_encode('bytes')],
+			origin: ['caseId' => 'case-1'],
 		));
 
 		$this->assertFalse($result['ok']);
@@ -243,8 +240,8 @@ class CaseCaptureTest extends TestCase {
 	 */
 	public function testAnEmptyCaptureIsRefused(): void {
 		$result = $this->service->attachCapture(CaptureFiling::create(
-			caseId: 'case-1',
 			file: ['name' => 'leeg.ogg', 'mimeType' => 'audio/ogg', 'content' => ''],
+			origin: ['caseId' => 'case-1'],
 		));
 
 		$this->assertFalse($result['ok']);

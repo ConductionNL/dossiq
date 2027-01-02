@@ -85,6 +85,7 @@ acting identity is therefore the session user under OpenRegister's default
 `_rbac` / `_multitenancy` scoping, not a stored service account.
 
 #### Scenario: Successful publish creates the publication and records the result
+@e2e exclude a service flow with nothing to click; covered by tests/Unit/Service/WooPublicationServiceTest.php::testPublishSucceedsWithSingleSaveWriteBack (phpunit: the publication id, status and document attachment are written to the decision and the case, and returned)
 
 - **GIVEN** an assembled WOO decision with at least one disclosable document,
   and OpenCatalogi installed and enabled
@@ -99,6 +100,7 @@ acting identity is therefore the session user under OpenRegister's default
 - **AND** return the publication id and url in the response
 
 #### Scenario: Publish is idempotent per decision
+@e2e exclude a service flow with nothing to click; covered by tests/Unit/Service/Publication/CatalogTransportTest.php::testARepublishUpdatesTheExistingPublication (phpunit: a known publication id updates it and never creates a second) and tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testUpdatePublicationMergesOverTheStoredObject (phpunit: the update keeps every stored field the payload does not name)
 
 - **GIVEN** a WOO decision that was already published (has
   `wooPublication.publicationId` set)
@@ -109,6 +111,7 @@ acting identity is therefore the session user under OpenRegister's default
   payload does not name
 
 #### Scenario: No disclosable documents blocks publish with a clear reason
+@e2e exclude a service refusal with nothing to click; covered by tests/Unit/Service/WooPublicationServiceTest.php::testPublishReportsNoPublishableDocuments (phpunit: available false with no_publishable_documents, and no publication is created)
 
 - **GIVEN** a WOO decision where every document is `niet_openbaar` or
   `deels_openbaar`-pending-redaction
@@ -151,6 +154,7 @@ MUST be performed as a read-merge-write; a bare save of the partial payload
 would null every other property of the publication while reporting success.
 
 #### Scenario: Withdraw a published decision
+@e2e exclude a service flow with nothing to click; covered by tests/Unit/Service/WooPublicationServiceTest.php::testWithdrawSucceedsWithSingleSaveWriteBack (phpunit: the publication is depublished and the decision is saved once as withdrawn, with withdrawnAt set and the publication id kept)
 
 - **GIVEN** a WOO decision with `wooPublication.status` "published" and a
   known `publicationId`
@@ -189,6 +193,7 @@ MUST play no part in the authorization decision.
 - **THEN** the system MUST return 401 Unauthorized
 
 #### Scenario: Authenticated non-authorized user is rejected
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testANonHandlerIsRefusedPublicationWithA403 and tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint (phpunit: a user who does not handle the case gets 403 with no group configured; the publication step is never reached)
 
 
 - **GIVEN** an authenticated user who is not an admin and is not the case
@@ -396,6 +401,7 @@ The `decision` schema MUST declare `wooPublication`, `wooSummary`,
 keeps its publication id, url and status.
 
 #### Scenario: A publication id survives a read
+@e2e exclude covered by tests/Unit/Service/Publication/DecisionSchemaWooFieldsTest.php::testAPublicationIdSurvivesARead (phpunit: the shipped decision schema keeps wooPublication.publicationId and status when a row is read back)
 - **GIVEN** a Woo decision that was just published
 - **WHEN** any client reads the decision through OpenRegister's objects API
 - **THEN** the response MUST carry `wooPublication.publicationId` and
@@ -412,12 +418,14 @@ MUST set the schema's `depublicationDate`. Implements hydra `openspec/changes/wo
 paths MUST create a public, searchable publication".
 
 #### Scenario: A published decision has its category, period and documents
+@e2e exclude partly covered by tests/Unit/Service/Publication/OutcomePublisherTest.php::testThePayloadOfACaseWithAPeriod (phpunit: the payload carries publicationKind woo-besluit, wooCategory infocat014, the case reference and the requested period) and tests/Unit/Service/Publication/CatalogTransportTest.php::testBothPublicDocumentsAreFilesOnThePublication (both public documents are attached as files to the one publication). Not covered: the coordinator's publish action end to end.
 - **GIVEN** a decided Woo request case for the period 2025 with two public documents
 - **WHEN** the Woo coordinator publishes it
 - **THEN** the publication MUST carry `publicationKind` woo-besluit, `wooCategory` infocat014, the case uuid and the period
 - **AND** both documents MUST be files on the publication
 
 #### Scenario: A withdrawn decision stops being public
+@e2e exclude covered by tests/Unit/Service/Publication/CatalogTransportTest.php::testAWithdrawnDecisionIsDepublishedAtTheMomentOfWithdrawal (phpunit: the withdraw writes the publication's depublicationDate as the moment of withdrawal and nothing else)
 - **GIVEN** a published decision
 - **WHEN** the Woo coordinator withdraws it
 - **THEN** the publication's `depublicationDate` MUST be set
@@ -495,6 +503,7 @@ their own check.
 - **AND** the header MUST offer "Withdraw publication" and "Published: view the publication", and MUST NOT offer "Publish (Woo)"
 
 #### Scenario: A refusal reads in the user's language
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerTest.php::testARefusalIsTranslatedForTheHeaderAction (phpunit: the no_publishable_documents refusal answers 409 with the translated sentence)
 - **GIVEN** a Woo case whose decision is ready and no document assessed as public
 - **WHEN** a Dutch-speaking handler presses "Publish (Woo)" and confirms
 - **THEN** the system MUST answer 409 with the message "Er kan nog niets gepubliceerd worden: geen enkel document is als openbaar beoordeeld."
@@ -533,6 +542,7 @@ When no document can be disclosed, publishing SHALL still publish the decision i
 - **AND** the case reads `wooPublicationStatus: published`
 
 #### Scenario: A redaction is still missing
+@e2e exclude covered by tests/Unit/Service/WooPublicationServiceTest.php::testAPartlyPublicDocumentWithoutItsRedactionIsRefused (phpunit: a partly public document without its redacted copy refuses the publish with no_publishable_documents and creates nothing)
 
 - **GIVEN** one document `niet_openbaar` and one `deels_openbaar` without its redacted version
 - **WHEN** the coordinator publishes
@@ -648,6 +658,7 @@ dialog's confirm (board opencatalogi/OcPublish).
 - **AND** that link opens opencatalogi's publication page with the published decision
 
 #### Scenario: The link names opencatalogi's page route
+@e2e exclude covered by tests/Unit/Service/Intake/CollectionCaseLinksTest.php::testThePublicationPath and tests/Unit/Service/WooPublicationJourneyTest.php::testPublishingUpdatesTheCaseAndReturnsToTheDossier (phpunit: the path is /index.php/apps/opencatalogi/publications/<slug>/<id> and the case's wooPublicationUrl carries it)
 
 - **GIVEN** the publication catalogue slug `publication` and a publication `pub-1`
 - **WHEN** dossiq writes the publication link on the case
@@ -659,6 +670,7 @@ The publication dossiq writes for a Woo decision SHALL carry `organization`, the
 the case, so opencatalogi accepts it as published and derives its DiWoo publisher from it.
 
 #### Scenario: A Zuiddrecht case publishes as Gemeente Zuiddrecht
+@e2e exclude the payload half is covered by tests/Unit/Service/Publication/OutcomePublisherTest.php::testThePayloadNamesTheCasesOrganisation (phpunit: the publication payload carries the case's organisation as `organization`); opencatalogi accepting it is a live check on an instance with opencatalogi
 
 - **GIVEN** a Woo request owned by the organisation Gemeente Zuiddrecht
 - **WHEN** its decision is published from the case

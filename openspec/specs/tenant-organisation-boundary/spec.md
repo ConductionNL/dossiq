@@ -27,6 +27,7 @@ organisation as `OrganisationService::getActiveOrganisation()` answers it, and o
 SHALL route no tenant switch; switching is OpenRegister's `set-active`.
 
 #### Scenario: The mandate check follows the organisation set active in OpenRegister
+
 - **GIVEN** a user who belongs to organisations A and B, with a `tenantUser` row in each, and B set active through OpenRegister
 - **WHEN** the user makes a dossiq write that the mandate matrix checks
 - **THEN** `MandateValidationMiddleware` SHALL check it against B's matrix
@@ -45,6 +46,7 @@ whose bound organisation's status is not `active` SHALL be refused with HTTP 403
 organisation SHALL be let through, as on a single-tenant install.
 
 #### Scenario: A suspended organisation cannot work in dossiq
+
 - **GIVEN** a member of organisation A, and A suspended in OpenRegister
 - **WHEN** the member calls a dossiq case route
 - **THEN** the answer SHALL be HTTP 403
@@ -82,6 +84,7 @@ file under `src/` SHALL call `/apps/dossiq/api/tenants`.
 - **THEN** none SHALL name the `tenant` controller
 
 #### Scenario: Provisioning goes through OpenRegister
+@e2e exclude covered by tests/Unit/Architecture/OrganisationProvisioningOutsideDossiqTest.php::testTheActivateActionCallsOpenRegisterDirectly (phpunit), with ::testNoDossiqRouteActivatesOrProvisionsAnOrganisation and ::testNoClassUnderLibCallsTheOrganisationLifecycleEndpoints for "dossiq takes no part"; that the Organisation then becomes `active` is OpenRegister's own behaviour and is tested in OpenRegister
 - **GIVEN** an Organisation in `provisioning` and a platform admin
 - **WHEN** the admin calls OpenRegister's `PUT /api/organisations/{uuid}/activate`
 - **THEN** the Organisation SHALL be provisioned and become `active`
@@ -166,6 +169,7 @@ Organisation's, governed by OpenRegister's lifecycle. Onboarding SHALL NOT write
 - **THEN** no class SHALL name `TenantSaasService` and no route SHALL name `tenantSaas`
 
 #### Scenario: Activating onboarding writes no status
+@e2e exclude covered by tests/Unit/Controller/TenantOnboardingControllerTest.php::testActivatingAfterGoLiveAnswersOkWithoutAStatusWrite (phpunit: a tenant whose steps are complete answers OK and nothing is written to the register, the stored status stays onboarding)
 - **GIVEN** a tenant whose onboarding steps are all complete
 - **WHEN** an admin calls the onboarding `activate` route
 - **THEN** the answer SHALL be OK
@@ -191,6 +195,7 @@ slug and name, before any onboarding step. `TenantAuditTrailService::emit()` SHA
 entries against that anchor, and SHALL write no row and answer `persisted: false` when none exists.
 
 #### Scenario: A new tenant gets its anchor when onboarding starts
+@e2e exclude covered by tests/Unit/Controller/TenantOnboardingControllerTest.php::testInitialisingOnboardingForANewOrganisationCreatesItsAnchor and tests/Unit/Controller/TenantOnboardingControllerTest.php::testASecondInitialiseCreatesNoSecondAnchor (phpunit: one anchor with the Organisation uuid, slug and name, written before the steps, and a second initialise writes no second anchor and opens no step twice)
 - **GIVEN** an Organisation created in OpenRegister after the migration, with no tenant object
 - **WHEN** an admin calls the onboarding `initialise` route for it, twice
 - **THEN** exactly one tenant object SHALL exist with that Organisation's uuid, slug and name

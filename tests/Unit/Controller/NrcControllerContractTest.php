@@ -50,6 +50,9 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
@@ -58,17 +61,16 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * Wire-contract tests for NrcController.
  *
- * @covers \OCA\Dossiq\Controller\NrcController
  *
  * NrcController extends ZgwController, which composes NormalisesObjectRows, so
  * exercising it necessarily runs code declared on both. CI runs phpunit.xml
  * with beStrictAboutCoverageMetadata="true" and failOnRisky="true", which marks
  * executed-but-unlisted code risky and fails the run.
- *
- * @uses \OCA\Dossiq\Controller\ZgwController
- * @uses \OCA\Dossiq\Support\NormalisesObjectRows
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
+#[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[CoversClass(\OCA\Dossiq\Controller\NrcController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 class NrcControllerContractTest extends TestCase {
 
 	use StubsZgwServiceParts;

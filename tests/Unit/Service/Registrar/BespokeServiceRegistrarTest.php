@@ -46,27 +46,29 @@ use OCP\ServerVersion;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The bespoke registrar binds its six hand-wired services, and the settings ones build.
  *
- * @covers \OCA\Dossiq\Service\Registrar\BespokeServiceRegistrar
- * @uses \OCA\Dossiq\Controller\DashboardController
- * @uses \OCA\Dossiq\Controller\SettingsController
- * @uses \OCA\Dossiq\Controller\Support\AdminCaller
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
- * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
- * @uses \OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaKeyReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
- * @uses \OCA\Dossiq\Repair\InitializeSettings
- * @uses \OCA\Dossiq\Sections\SettingsSection
- * @uses \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
- * @uses \OCA\Dossiq\Settings\AdminSettings
- * @uses \OCA\Dossiq\Settings\AdminSettingsReads
- * @uses \OCA\Dossiq\Settings\AdminTabState
  */
+#[CoversClass(\OCA\Dossiq\Service\Registrar\BespokeServiceRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Controller\DashboardController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\SettingsController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\ConfigurationImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaKeyReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Repair\InitializeSettings::class)]
+#[UsesClass(\OCA\Dossiq\Sections\SettingsSection::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SurfaceLoadEvents::class)]
+#[UsesClass(\OCA\Dossiq\Settings\AdminSettings::class)]
+#[UsesClass(\OCA\Dossiq\Settings\AdminSettingsReads::class)]
+#[UsesClass(\OCA\Dossiq\Settings\AdminTabState::class)]
 class BespokeServiceRegistrarTest extends TestCase {
 
 	/**

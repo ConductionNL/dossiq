@@ -18,6 +18,8 @@ a day or more the caption SHALL be left out.
 - **THEN** the tile reads 4 with "langste: 9 dagen" under it
 
 #### Scenario: Nobody waits
+@e2e exclude covered in part by tests/vitest/waitingLongestCaption.spec.js 'captions the longest wait in days since the status was entered' (vitest: the tile declares no `zeroText`, so a zero count has no caption text to show) and nextcloud-vue tests/components/CnStatWidgetCaptionDaysSince.spec.js 'reads zeroText when nothing waits or the oldest entered today' (jest: at zero the caption reads `zeroText`, and 'leaves the caption out when the list cannot be read'). No test mounts the tile with no waiting case and no `zeroText` and asserts that the caption is absent and the count reads 0
+@e2e exclude a tile declaration read; covered by tests/vitest/waitingLongestCaption.spec.js ('reads 0 without a caption when nobody waits') (vitest)
 - **GIVEN** Pieter has no case waiting on the applicant
 - **WHEN** he opens Mijn werk
 - **THEN** the tile reads 0 and shows no caption

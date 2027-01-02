@@ -27,13 +27,13 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypePhaseCardsInterface;
 use OCA\Dossiq\Kernel\Contracts\ReadableObjectsInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for CaseTypePhaseCardsController.
- *
- * @covers \OCA\Dossiq\Controller\CaseTypePhaseCardsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseTypePhaseCardsController::class)]
 class CaseTypePhaseCardsControllerTest extends TestCase {
 
 	/**

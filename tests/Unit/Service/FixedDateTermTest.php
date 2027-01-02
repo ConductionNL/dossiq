@@ -29,22 +29,23 @@ use OCA\Dossiq\Service\TermKind;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TERM-064: a case type's term is a lead time or a fixed date.
- *
- * @covers \OCA\Dossiq\Service\CaseTermsService
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermsByKind
- * @covers \OCA\Dossiq\Service\TermDeclarationReader
- * @covers \OCA\Dossiq\Service\Term\CaseTermSources
- * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\Term\TermDefinitions
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\CaseTermBinding
- * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
- * @uses \OCA\Dossiq\Service\LeadTimeClock
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTermsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermsByKind::class)]
+#[CoversClass(\OCA\Dossiq\Service\TermDeclarationReader::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseTermSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTermBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCaseCondition::class)]
+#[UsesClass(\OCA\Dossiq\Service\LeadTimeClock::class)]
 class FixedDateTermTest extends TestCase {
 	use BindsTermFixtures;
 

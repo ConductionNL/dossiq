@@ -31,14 +31,14 @@ use OCA\Dossiq\Controller\Support\FederatedTokenCalls;
 use OCA\Dossiq\Kernel\Contracts\CaseTransferServiceInterface;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for FederatedTokenCalls.
- *
- * @covers \OCA\Dossiq\Controller\Support\FederatedTokenCalls
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\FederatedTokenCalls::class)]
 final class FederatedTokenCallsTest extends TestCase {
 
 	/**

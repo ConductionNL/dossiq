@@ -36,6 +36,7 @@ The system SHALL provide an admin tab to configure DSO integration settings, per
 **Spec ref**: REQ-VTH-008
 
 #### Scenario: Save DSO settings
+@e2e exclude spec drift, no test can hold here: the app has no DSO enable flag, no OpenConnector endpoint, no deadline warning thresholds and no beschikking-template selection among its settings keys (`SettingsService::CONFIG_KEYS`), the DSO warning weeks were moved onto the terms by the repair step `MoveOwnDeadlineClocksOntoTerms`, and the DSO intake runs as a shipped package; saving settings is validated by `SettingValueRules` and covered with the rest of the settings saves
 
 - **WHEN** an administrator sets the enable flag, OpenConnector endpoint, deadline warning thresholds, and beschikking-template selections and saves
 - **THEN** the settings SHALL be validated (numbers ≥ 0, endpoint a valid URL) and persisted via SettingsService
@@ -46,6 +47,7 @@ The system SHALL provide an admin tab to configure DSO integration settings, per
 The VTH tab SHALL lay Inspection checklists, Advice and advisers, Public notices and Enforcement strategy out three abreast. Advice and advisers SHALL show the standard term and the reminder from the consultation settings and the active advisory bodies with how each is reached. Public notices SHALL show the template, the publication date rule and the objection period of six weeks after the publication date (Awb 6:7) unless the case type sets its own; a template or rule that is not set SHALL read Not set.
 
 #### Scenario: The advisers
+@e2e exclude covered by tests/vitest/settingsBoardBlocks.spec.js ('names the advisers with how they are reached') (vitest)
 
 - **GIVEN** the advisory bodies Welstandscommissie (internal) and Brandweer (external, with an email address)
 - **THEN** Advisers reads "Welstandscommissie (internal), Brandweer (external, by email)"
@@ -62,7 +64,6 @@ An installed package that declares an admin tab SHALL get a tab in dossiq's Next
 - @e2e tests/e2e/package-admin-tab.spec.ts
 
 #### Scenario: An uninstalled package has no tab
-@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageAdminTabsTest.php::testAnUninstalledPackageHasNoTab (phpunit)
 
 - **GIVEN** the subsidie package is not installed
 - **WHEN** an administrator opens dossiq's admin settings

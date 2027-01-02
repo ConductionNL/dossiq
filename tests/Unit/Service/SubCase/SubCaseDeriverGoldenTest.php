@@ -40,16 +40,18 @@ use Psr\Log\AbstractLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for SubCaseDeriver::derive().
  *
- * @covers \OCA\Dossiq\Service\SubCase\SubCaseDeriver
- * @covers \OCA\Dossiq\Service\SubCase\SubCaseStore
- * @covers \OCA\Dossiq\Service\SubCase\SubCaseLink
- * @uses \OCA\Dossiq\Service\Cases\CaseMergeStore
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\SubCase\SubCaseDeriver::class)]
+#[CoversClass(\OCA\Dossiq\Service\SubCase\SubCaseStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\SubCase\SubCaseLink::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class SubCaseDeriverGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

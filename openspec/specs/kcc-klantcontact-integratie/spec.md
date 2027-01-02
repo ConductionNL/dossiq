@@ -13,6 +13,7 @@ Provides a customer-contact-centre (KCC) integration that surfaces caller contex
 Inbound phone calls MUST trigger immediate agent display of caller identity, open cases, and contact history without blocking the call.
 
 #### Scenario: Caller matches in BRP
+@e2e exclude spec drift, no test can hold: there is no `CtiIntegrationBridge`, CTI webhook route or caller popup in lib/, src/ or appinfo/routes.php, so nothing receives a call, looks the caller up or shows a popup. The pieces around it exist and are tested: `ContactMomentService` creates the contact moment (tests/Unit/Service/Kcc/ContactMomentWritePathTest.php) and `CitizenLookup` is recorded behind the guard (GuardedCitizenLookupTest). The spec needs a decision: build the call-in bridge and popup, or reword the scenario
 - **GIVEN** a phone call arrives from +31612345678
 - **WHEN** the CTI webhook triggers at OpenConnector bridge
 - **THEN** ContactMomentService creates a draft ContactMoment (`channel=phone, direction=inbound, status=new`)
@@ -25,6 +26,7 @@ Inbound phone calls MUST trigger immediate agent display of caller identity, ope
 - **AND** if no BRP match, popup shows "Unknown caller" + manual lookup button
 
 #### Scenario: Caller not in BRP (anonymous or unknown number)
+@e2e exclude spec drift, no test can hold: there is no `CtiIntegrationBridge`, CTI webhook route or caller popup in lib/, src/ or appinfo/routes.php, so nothing receives a call, looks the caller up or shows a popup. The spec needs a decision: build the call-in bridge and popup, or reword the scenario
 - **GIVEN** a phone call from +31699999999 not matching BRP
 - **WHEN** CTI triggers
 - **THEN** popup shows "Unknown" with empty case/contact lists
@@ -32,6 +34,7 @@ Inbound phone calls MUST trigger immediate agent display of caller identity, ope
 - **AND** ContactMoment is created with `customerRef=null`
 
 #### Scenario: Multiple open cases on same caller
+@e2e exclude spec drift, no test can hold: there is no `CtiIntegrationBridge`, CTI webhook route or caller popup in lib/, src/ or appinfo/routes.php, so nothing receives a call, looks the caller up or shows a popup. The limit of five cases and the "View all cases" link are not implemented either. The spec needs a decision: build the call-in bridge and popup, or reword the scenario
 - **GIVEN** caller has 7 open cases in Dossiq
 - **WHEN** CTI popup displays
 - **THEN** only 5 most-recent cases are shown
@@ -83,6 +86,7 @@ Amended 22 Dec 2026 to the shipped behaviour (RoutingEngine::firstMatch): the fi
 Once team is assigned, the system MUST propose the best available agent.
 
 #### Scenario: Select agent by lowest workload + skill match
+@e2e exclude covered in part by tests/Unit/Service/Kcc/RoutingEngineTest.php::testAgentRankingByWorkloadAndSkill and tests/Unit/Service/Kcc/RoutingEngineContinuityTest.php::testEarlierContactOutranksALighterWorkload (phpunit): available agents of the team are ranked with a skill match first and an earlier contact with the caller ahead of a lighter workload, offline agents and other teams are left out, and each suggestion carries a motivation such as 'bram: 30 open zaken - eerder contact gehad'; the popup with the top three and the assign click are screens and are not tested here
 - **GIVEN** ContactMoment routed to "Burgerzaken" team
 - **AND** three agents in team are available:
   - Agent A: 8 open contacts, WMO-expert, English, last-contact with caller 2 months ago
@@ -113,6 +117,7 @@ Once team is assigned, the system MUST propose the best available agent.
 Each contact MUST be permanently and structurally recorded.
 
 #### Scenario: ContactMoment CRUD on phone intake
+@e2e exclude covered in part by tests/Unit/Service/Kcc/ContactMomentPayloadDurationTest.php::testACreateWithAnEndMeasuresTheDuration, tests/Unit/Service/Kcc/ContactMomentWritePathTest.php::testCreateStoresTheWholePayload and ::testUpdateRefusesAnUnknownOutcome (phpunit): a contact moment is stored with its channel, start, agent and team, an end time measures the duration in seconds (an end 7 minutes 30 seconds after the start gives 450), and an outcome outside the list is refused. Not tested: the stored status `open`, or that the moment is created automatically when the agent answers, which depends on the missing call-in bridge
 - **GIVEN** agent answers call from +31612345678 about "Paspoort verlenging"
 - **WHEN** ContactMoment is auto-created with:
   ```
@@ -150,6 +155,7 @@ Each contact MUST be permanently and structurally recorded.
 - **AND** assigned to email-queue for Burgerzaken team
 
 #### Scenario: Transcript and sentiment storage
+@e2e exclude covered in part by tests/Unit/Service/ContactMomentActivityTest.php::testATranscriptIsStoredWithTheContactMoment and tests/Unit/BackgroundJob/SentimentAnalysisJobWorkTest.php::testUnscoredContactsAreScoredAndEscalationsReachTheCases (phpunit): a transcript on a call is stored with the contact moment, and the sentiment job scores stored transcripts into sentiment records; the speech-to-text step that creates the transcript, a 0.0 to 1.0 `sentimentScore` field on the contact moment and editing the transcript are not in the code and are not tested here
 - **GIVEN** ContactMoment is linked to a call recording
 - **WHEN** post-call, transcript is auto-generated (speech-to-text)
 - **AND** sentiment score is calculated (0.0–1.0, positive bias)
@@ -184,6 +190,7 @@ Multiple input channels MUST feed the same ContactMoment workflow.
 Agents MUST be able to schedule callbacks and the system MUST monitor and attempt them.
 
 #### Scenario: Agent schedules callback
+@e2e exclude covered in part by tests/Unit/Service/Kcc/CallbackServiceTest.php::testBuildPayloadDefaultsPreferredAgentToCaller, ::testBuildPayloadRequiresPhone and ::testBuildPayloadRejectsInvalidScheduledFor (phpunit): a new callback request carries status scheduled, attemptCount 0 and the caller as preferred agent when none is chosen, and it is refused without a phone number or with an unreadable time; the modal, the calendar invitation and the callbackRequestRef link on the contact moment are not tested here
 - **GIVEN** agent is handling ContactMoment about "Paspoort"
 - **WHEN** agent clicks "Schedule Callback" button
 - **THEN** modal opens with:
@@ -340,6 +347,7 @@ document, one party and one role, carrying the case, so a single equality
 filter is the whole question and the role is the direction.
 
 #### Scenario: A citizen who received a decision sees it on their contact page
+@e2e exclude covered in part by tests/vitest/contactDocuments.spec.js (vitest): the contact and organisation pages declare a documents list scoped to the contact alone through the dispatch join, every row carries its direction (sent by or sent to this contact) and a row opens the case it is on; the dispatch rows themselves being written for a letter's recipient and an objection's sender is data behaviour and is not run here
 
 - **GIVEN** a contact who is the recipient of one outgoing decision letter
 - **AND** the sender of one incoming objection
@@ -348,6 +356,7 @@ filter is the whole question and the role is the direction.
 - **AND** each row SHALL name its direction and open the case it belongs to
 
 #### Scenario: A document on nobody's behalf does not appear
+@e2e exclude covered in part by tests/vitest/contactDocuments.spec.js ('scopes the list to this contact alone') (vitest): the list reads dispatch rows filtered on the contact, so a document with no sender or recipient has no row to list; that no such row is ever written, and the case still showing in the cases panel, are not run here
 
 - **GIVEN** a document on a case with neither a sender nor a recipient set
 - **WHEN** a handler opens the requester of that case
@@ -382,6 +391,7 @@ failed SHALL draw an error with a retry, and SHALL NOT render as empty,
 because nothing to show and nothing reachable look identical otherwise.
 
 #### Scenario: A failed listing is not an empty one
+@e2e exclude covered in part by tests/vitest/contactDocuments.spec.js ('says something in words when there is nothing') (vitest): the widget declares its own error sentence beside its empty sentence; that the library draws the error and a retry and never the empty state on a failed read is the library's behaviour and is not run here
 
 - **GIVEN** the objects endpoint answers with an error
 - **WHEN** the documents panel renders

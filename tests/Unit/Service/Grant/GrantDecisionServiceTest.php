@@ -36,17 +36,19 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Grant\GrantDecisionService
- *
- * @uses \OCA\Dossiq\Service\Grant\GrantService
  *
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-09
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
- * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\GrantDecisionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\StoredDecisionStatus::class)]
 class GrantDecisionServiceTest extends TestCase {
 
 	/**

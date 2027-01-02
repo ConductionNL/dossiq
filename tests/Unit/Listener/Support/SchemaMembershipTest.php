@@ -29,11 +29,11 @@ use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CaseMarkerDerivationListener;
 use OCA\Dossiq\Listener\CasePriorityDerivationListener;
 use OCA\Dossiq\Listener\CaseRequesterProjectionListener;
-use OCA\Dossiq\Listener\ChecklistRunImmutabilityListener;
 use OCA\Dossiq\Listener\DerivedStatusListener;
 use OCA\Dossiq\Listener\IntakeFormBindingListener;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -49,7 +49,6 @@ use ReflectionMethod;
 #[UsesClass(\OCA\Dossiq\Listener\BewijsstukImmutabilityListener::class)]
 #[UsesClass(\OCA\Dossiq\Listener\CaseMarkerDerivationListener::class)]
 #[UsesClass(\OCA\Dossiq\Listener\CaseRequesterProjectionListener::class)]
-#[UsesClass(\OCA\Dossiq\Listener\ChecklistRunImmutabilityListener::class)]
 #[UsesClass(\OCA\Dossiq\Listener\IntakeFormBindingListener::class)]
 #[UsesClass(\OCA\Dossiq\Listener\ApplicantTermNoteListener::class)]
 #[UsesClass(\OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener::class)]
@@ -87,7 +86,6 @@ class SchemaMembershipTest extends TestCase {
 		return [
 			'intake form binding' => [IntakeFormBindingListener::class, 'isCaseTypeSchema', 'case_type_schema'],
 			'case priority' => [CasePriorityDerivationListener::class, 'isCaseSchema', 'case_schema'],
-			'checklist run' => [ChecklistRunImmutabilityListener::class, 'isChecklistRunSchema', 'inspection_checklist_run_schema'],
 			'deadline follows term' => [CaseDeadlineFollowsTermListener::class, 'isCaseSchema', 'case_schema'],
 			'inherited deadline' => [CaseInheritedDeadlineListener::class, 'isCaseSchema', 'case_schema'],
 			'bewijsstuk' => [BewijsstukImmutabilityListener::class, 'isBewijsstukSchema', 'bewijsstuk_schema'],
@@ -105,10 +103,9 @@ class SchemaMembershipTest extends TestCase {
 	 * @param string       $method Its private schema check.
 	 * @param string       $key    The setting that names its schema.
 	 *
-	 * @dataProvider listeners
-	 *
 	 * @return void
 	 */
+	#[DataProvider('listeners')]
 	public function testTheListenerAnswersTheTable(string $class, string $method, string $key): void {
 		foreach (self::payloads() as $name => [$payload, $expected]) {
 			$this->assertSame($expected, $this->ask(class: $class, method: $method, settings: [$key => 'target'], payload: $payload), $name);

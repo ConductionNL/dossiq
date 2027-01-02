@@ -13,6 +13,7 @@ namespace OCA\Dossiq\Tests\Unit\Support;
 
 use OCA\Dossiq\Service\Queue\QueueSource;
 use OCA\Dossiq\Support\FleetAppId;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -21,9 +22,8 @@ use stdClass;
 /**
  * The namespace half of FleetAppId: candidate class names, the first one that
  * exists, the first one the container can build, and instanceof across both.
- *
- * @covers \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Support\FleetAppId::class)]
 final class FleetAppIdServiceLookupTest extends TestCase {
 
 	/**

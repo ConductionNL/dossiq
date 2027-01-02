@@ -28,14 +28,14 @@ use OCA\Dossiq\Controller\CompanyLookupController;
 use OCA\Dossiq\Kernel\Contracts\CompanyNumberLookupInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A chamber-of-commerce lookup answers its results with a total, or 503 when it fails.
- *
- * @covers \OCA\Dossiq\Controller\CompanyLookupController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CompanyLookupController::class)]
 class CompanyLookupControllerCoverageTest extends TestCase {
 
 	/**

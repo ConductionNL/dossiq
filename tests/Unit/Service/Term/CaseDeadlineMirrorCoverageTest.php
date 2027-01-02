@@ -32,15 +32,18 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Covers the followIncoming() branches the other mirror tests leave out.
  *
- * @covers \OCA\Dossiq\Service\Term\CaseDeadlineMirror
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
- * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\SettledTermMarks::class)]
 class CaseDeadlineMirrorCoverageTest extends TestCase {
 
 	/**

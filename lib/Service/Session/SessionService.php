@@ -130,22 +130,39 @@ class SessionService implements SessionServiceInterface {
 			throw new InvalidArgumentException('Name the case and who chairs the session.');
 		}
 
-		$invitees = $plan['invitees'] ?? [];
-		unset($plan['invitees']);
-
-		$write = $this->sessionWrite(caseId: $caseId, sessionKey: $sessionKey);
-		$write->chairpersonId = $chairpersonId;
-		$write->payload = $plan;
-		$write->invitees = [];
-		if (is_array($invitees) === true) {
-			$write->invitees = $invitees;
-		}
-
+		$write   = $this->plannedWrite(session: ['caseId' => $caseId, 'sessionKey' => $sessionKey, 'chairpersonId' => $chairpersonId], plan: $plan);
 		$session = $this->plan(write: $write, scheduledDate: $scheduledDate);
 		$this->followUps?->recordPlanned(write: $write, session: $session);
 
 		return $session;
 	}//end schedule()
+
+	/**
+	 * The write of a session to plan: who chairs it, its invitees and the rest of the plan as payload.
+	 *
+	 * @param array{caseId: string, sessionKey: string, chairpersonId: string} $session The case, the `sessions[]` entry and the chair.
+	 * @param array<string, mixed>                                             $plan    The `invitees` and extra fields.
+	 *
+	 * @return SessionWrite
+	 *
+	 * @throws RuntimeException When the case or its case type cannot be read.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
+	 */
+	private function plannedWrite(array $session, array $plan): SessionWrite {
+		$invitees = $plan['invitees'] ?? [];
+		unset($plan['invitees']);
+
+		$write = $this->sessionWrite(caseId: $session['caseId'], sessionKey: $session['sessionKey']);
+		$write->chairpersonId = $session['chairpersonId'];
+		$write->payload       = $plan;
+		$write->invitees      = [];
+		if (is_array($invitees) === true) {
+			$write->invitees = $invitees;
+		}
+
+		return $write;
+	}//end plannedWrite()
 
 	/**
 	 * Plan the session at its start, when the plan keeps the inspection floor and the invitee roles.
@@ -233,8 +250,26 @@ class SessionService implements SessionServiceInterface {
 		$write->payload = $payload;
 		$write->now = $this->timeFactory->now();
 
-		return $this->save(write: $write, record: $this->records->waivedRecord(write: $write, reason: $reason));
+		return $this->saveWaived(write: $write, reason: $reason);
 	}//end waive()
+
+	/**
+	 * Save the waived session, then carry the waiver onto the case's proceedings.
+	 *
+	 * @param SessionWrite $write  The session being waived.
+	 * @param string       $reason Why it is waived.
+	 *
+	 * @return array<string, mixed> The stored session.
+	 *
+	 * @throws RuntimeException When the register refuses the write.
+	 */
+	private function saveWaived(SessionWrite $write, string $reason): array {
+		$record = $this->records->waivedRecord(write: $write, reason: $reason);
+		$saved  = $this->save(write: $write, record: $record);
+		$this->followUps?->recordWaived(write: $write, record: $record);
+
+		return $saved;
+	}//end saveWaived()
 
 	/**
 	 * Where a waivable session of the case is stored, and which declared session it is.

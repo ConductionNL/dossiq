@@ -321,4 +321,49 @@ class DeadlineEscalationServiceTest extends TestCase {
 		self::assertFalse($service->notifyThreshold(['id' => 'ti-1', 'case' => 'case-1'], 5));
 		self::assertSame(expected: [], actual: $logger->records);
 	}//end testAThresholdOutsideTheMatrixSendsNothing()
+
+	/**
+	 * Each rung widens the audience: the handler at 14 days, the teamleader joins at 7, the manager at 2 and at overdue.
+	 *
+	 * @return void
+	 */
+	public function testEachRungWidensTheAudienceAndRaisesTheUrgency(): void {
+		$logger = $this->recordingLogger();
+		$service = $this->service(logger: $logger);
+
+		foreach ([14, 7, 2, 0] as $threshold) {
+			self::assertTrue($service->notifyThreshold(['id' => 'ti-' . $threshold, 'case' => 'case-1', 'endDateCurrent' => '2026-10-01'], $threshold));
+		}
+
+		self::assertSame(
+			expected: [
+				[14, ['handler'], 'low'],
+				[7, ['handler', 'teamleader'], 'medium'],
+				[2, ['handler', 'teamleader', 'manager'], 'high'],
+				[0, ['handler', 'teamleader', 'manager'], 'critical'],
+			],
+			actual: array_map(
+				static fn (array $record): array => [$record['threshold'], $record['recipients'], $record['notificationUrgency']],
+				$logger->records
+			)
+		);
+		self::assertSame(expected: '2026-10-01', actual: $logger->records[0]['deadline']);
+		self::assertSame(expected: 'case-1', actual: $logger->records[0]['caseId']);
+	}//end testEachRungWidensTheAudienceAndRaisesTheUrgency()
+
+	/**
+	 * A rung already sent does not notify again, while the next rung still does.
+	 *
+	 * @return void
+	 */
+	public function testARungAlreadySentIsNotSentAgainButTheNextOneIs(): void {
+		$logger = $this->recordingLogger();
+		$service = $this->service(logger: $logger);
+		$instance = ['id' => 'ti-1', 'case' => 'case-1', 'notificatiesVerstuurd' => [14]];
+
+		self::assertFalse($service->notifyThreshold($instance, 14));
+		self::assertTrue($service->notifyThreshold($instance, 7));
+		self::assertCount(1, $logger->records);
+		self::assertSame(expected: 7, actual: $logger->records[0]['threshold']);
+	}//end testARungAlreadySentIsNotSentAgainButTheNextOneIs()
 }//end class

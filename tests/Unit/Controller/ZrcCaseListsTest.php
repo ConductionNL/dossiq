@@ -31,6 +31,8 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -86,17 +88,15 @@ class ZrcCaseListsStore {
 	}//end searchObjectsPaginated()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Controller\ZrcController
- * @covers \OCA\Dossiq\Controller\ZrcNestedController
- * @uses \OCA\Dossiq\Service\BeschikkingGenerationService
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
- * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
- * @uses \OCA\Dossiq\Service\Zgw\CaseConfidentiality
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseDecisions
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
- */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ZrcNestedController::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionGenerationService::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseReadAccess::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcWriteParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\CaseConfidentiality::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseDecisions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
 class ZrcCaseListsTest extends TestCase {
 
 	use StubsObjectStoreBridge;

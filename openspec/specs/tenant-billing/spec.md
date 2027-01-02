@@ -14,12 +14,14 @@ Emits immutable billing events across the case lifecycle, including refunds that
 The system SHALL emit immutable billing events on the case lifecycle.
 
 #### Scenario: Case-created event emitted
+@e2e exclude covered in part by tests/Unit/Service/TenantBillingServiceStoreTest.php::testACaseCreatedEventIsOneEuroUnitWithNoInvoice (phpunit): the event written is case_created, quantity 1, currency EUR, invoiceRef null, occurredAt now, with the caller's unit price; the hook that emits it when a case is created is not driven here
 
 - **GIVEN** a tenant on a pay-per-case model
 - **WHEN** a case is created successfully
 - **THEN** a `TenantBillingEvent` SHALL be inserted (eventType="case_created", quantity=1, unitPrice, currency=EUR, occurredAt=now, invoiceRef=NULL)
 
 #### Scenario: Refund nets prior charge
+@e2e exclude covered in part by tests/Unit/Service/TenantBillingServiceTest.php::testAggregateNetsRefundsAgainstCharges and testAllowedEventTypesIncludesRefund (a `case_refund` event of quantity -1 nets against two `case_created` charges in the month total, and `case_refund` is an allowed event type) (phpunit); the service has no `refund()` method, a refund is an emitted event, so the withdraw or delete path that emits it is not tested here
 
 - **GIVEN** a case is withdrawn/deleted before closure
 - **WHEN** `refund()` is called
@@ -80,6 +82,7 @@ The system SHALL present a tenant billing dashboard with current-month, YTD, for
 The billing event types SHALL include `subscription_fee`, the monthly fee of a tenant's package, in the service's allowed types and in the `tenantBillingEvent` schema alike.
 
 #### Scenario: Recording the fee
+@e2e exclude covered in part by tests/Unit/Service/TenantBillingServiceTest.php::testTheMonthlyPackageFeeIsAnEventType (`subscription_fee` is an allowed event type, and the same list is the enum of the tenant billing event schema) (phpunit); the billing card listing it beside the case charges is not rendered in a test
 - **GIVEN** a tenant on the Standaard package
 - **WHEN** its monthly fee is recorded as a `subscription_fee` event of € 450
 - **THEN** the tenant page's billing card SHALL list it beside the case charges

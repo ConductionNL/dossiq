@@ -31,31 +31,32 @@ use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Notification\RequesterNoticeSender
- * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
- * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
- * @uses \OCA\Dossiq\Service\Term\TermNoticeSender
- * @uses \OCA\Dossiq\Service\Email\OutboundCaseMail
- * @uses \OCA\Dossiq\Service\Email\OutboundMailPolicy
- * @uses \OCA\Dossiq\Service\Email\MailTransportPolicy
- * @uses \OCA\Dossiq\Service\Email\SenderIdentity
- * @uses \OCA\Dossiq\Service\Email\IntakeAccount
- * @uses \OCA\Dossiq\Exception\NoticeNotSentException
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
- * @uses \OCA\Dossiq\Service\Email\CaseMailOptOut
- * @uses \OCA\Dossiq\Service\OptOutGate
- * @uses \OCA\Dossiq\Service\CaseFieldWriter
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses \OCA\Dossiq\Service\Term\TermNotice
- * @uses \OCA\Dossiq\Service\Term\TermNoticeRun
- * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
- * @uses \OCA\Dossiq\Service\OptOutQuestion
- */
+#[CoversClass(\OCA\Dossiq\Service\Notification\RequesterNoticeSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\CaseNoticeLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\PortalInboxChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNoticeSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\OutboundCaseMail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\OutboundMailPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailTransportPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SenderIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeAccount::class)]
+#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseMailOptOut::class)]
+#[UsesClass(\OCA\Dossiq\Service\OptOutGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseFieldWriter::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNotice::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNoticeRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\EmailNoticeChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\OptOutQuestion::class)]
 class RequesterNoticeSenderTest extends TestCase {
 	use MakesRealTermNoticeSender;
 

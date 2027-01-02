@@ -34,29 +34,30 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TERM-060: every clock on a case is a term instance with a kind.
- *
- * @covers \OCA\Dossiq\Service\TermKind
- * @covers \OCA\Dossiq\Service\CaseTermsService
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermsByKind
- * @covers \OCA\Dossiq\Service\Term\CaseTermSources
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\TermCalendarGuard
- * @uses \OCA\Dossiq\Service\TermTimerService
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\Term\TermEndRoll
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Term\ThresholdShares
- * @uses \OCA\Dossiq\Service\Term\TermEndAsk
- * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
- * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
- * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
- * @uses \OCA\Dossiq\Service\LeadTimeClock
  */
+#[CoversClass(\OCA\Dossiq\Service\TermKind::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseTermsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermsByKind::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseTermSources::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermCalendarGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermTimerService::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermEndRoll::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\ThresholdShares::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermEndAsk::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\EngineTimerCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCaseCondition::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
+#[UsesClass(\OCA\Dossiq\Service\LeadTimeClock::class)]
 class TermijnKindTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -29,13 +29,13 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for PackageController.
- *
- * @covers \OCA\Dossiq\Controller\PackageController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PackageController::class)]
 class PackageControllerTest extends TestCase {
 
 	/**

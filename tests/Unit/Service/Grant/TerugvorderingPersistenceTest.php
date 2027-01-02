@@ -28,15 +28,18 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Opening a clawback case.
  *
- * @covers \OCA\Dossiq\Service\Grant\TerugvorderingService
- * @uses   \OCA\Dossiq\Service\Grant\GrantSchemaLookup
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Term\DayCount
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\TerugvorderingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\ConfiguredSchemaLookup::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class TerugvorderingPersistenceTest extends TestCase {
 
 	private InMemoryRegister $store;

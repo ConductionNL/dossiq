@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -31,8 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Registrar;
 
 use OCA\Dossiq\Service\External\Brk\BrkAdapterInterface;
-use OCA\Dossiq\Service\External\Brk\BrkApiAdapter;
-use OCA\Dossiq\Service\External\Brk\BrkResponseMapper;
+use OCA\Dossiq\Service\External\Brk\IntegriqBrkAdapter;
 use OCA\Dossiq\Service\External\Brk\LogBrkAdapter;
 use OCA\Dossiq\Service\External\IntegrationMode;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -43,7 +42,7 @@ use Psr\Container\ContainerInterface;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class BrkRegistrar {
 	/**
@@ -52,14 +51,15 @@ class BrkRegistrar {
 	 * Authoritative parcel/ownership-reference lookup (brk-woz-register-adapters).
 	 * Selected by `integration.brk.mode` (external-integrations-test-environments
 	 * config-tier model). DEFAULT `log` = dormant (no external call).
-	 * `test`/`live` binds the BrkApiAdapter (Kadaster Haal Centraal BRK Bevragen
-	 * API v2) — see openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md.
+	 * `test`/`live` binds the IntegriqBrkAdapter: integriq's BRK property source
+	 * talks to the Kadaster, so dossiq holds no BRK HTTP client
+	 * (openspec/changes/outside-clients-to-integriq).
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		$context->registerService(
@@ -74,12 +74,7 @@ class BrkRegistrar {
 					]
 				);
 				if ($mode !== IntegrationMode::LOG) {
-					return new BrkApiAdapter(
-						clientService: $c->get('OCP\\Http\\Client\\IClientService'),
-						mode: $modeService,
-						mapper: $c->get(BrkResponseMapper::class),
-						logger: $c->get('Psr\\Log\\LoggerInterface'),
-					);
+					return $c->get(IntegriqBrkAdapter::class);
 				}
 
 				return $c->get(LogBrkAdapter::class);

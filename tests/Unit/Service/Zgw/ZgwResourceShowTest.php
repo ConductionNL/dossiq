@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\ZgwService;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwResourceShow;
 use OCP\AppFramework\Http\JSONResponse;
@@ -31,17 +31,18 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * decidiq first, the mapped schema second, and the ZGW service's answers when nothing is found.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwResourceShow
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceShow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
 final class ZgwResourceShowTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -109,10 +110,10 @@ final class ZgwResourceShowTest extends TestCase {
 	/**
 	 * decidiq's records holding 'decidiq' only.
 	 *
-	 * @return DecidiqBesluitRecords
+	 * @return DecidiqDecisionRecords
 	 */
-	private function records(): DecidiqBesluitRecords {
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+	private function records(): DecidiqDecisionRecords {
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->method('find')->willReturnCallback(
 			static fn (string $uuid): ?array => match ($uuid) {
 				'decidiq' => ['id' => 'decidiq'],

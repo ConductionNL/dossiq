@@ -36,7 +36,7 @@ use OCA\Dossiq\Service\Timeline\TimelineKinds;
 /**
  * Records the outcome of one send on the case timeline.
  *
- * A plain helper: BeschikkingService builds it from its own timeline.
+ * A plain helper: DecisionLifecycleService builds it from its own timeline.
  *
  * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
  */

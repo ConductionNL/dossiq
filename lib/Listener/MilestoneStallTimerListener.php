@@ -86,25 +86,38 @@ class MilestoneStallTimerListener implements IEventListener {
 	#[Override]
 	public function handle(Event $event): void {
 		try {
-			$saved = $this->savedObject(event: $event);
-			if ($saved === null) {
-				return;
-			}
-
-			$case = $this->caseToSync(event: $event, saved: $saved);
-			if ($case === null) {
-				return;
-			}
-
-			// The timer follows a resynced case too; only the stall notice stays silent.
-			$due = $this->timer->sync(case: $case) === MilestoneStallTimerInterface::DUE;
-			if ($due === true && (new QuietWrite())->silences(event: $event) === false) {
-				$this->acts->notifyIfStalled(case: $case);
-			}
+			$this->syncTimer(event: $event);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq milestone: the stall timer could not be synced: '.$e->getMessage());
 		}
 	}//end handle()
+
+	/**
+	 * Sync the stall timer of the case this save moves, and tell when it stalled.
+	 *
+	 * @param Event $event An ObjectCreatedEvent or ObjectUpdatedEvent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
+	 */
+	private function syncTimer(Event $event): void {
+		$saved = $this->savedObject(event: $event);
+		if ($saved === null) {
+			return;
+		}
+
+		$case = $this->caseToSync(event: $event, saved: $saved);
+		if ($case === null) {
+			return;
+		}
+
+		// The timer follows a resynced case too; only the stall notice stays silent.
+		$due = $this->timer->sync(case: $case) === MilestoneStallTimerInterface::DUE;
+		if ($due === true && (new QuietWrite())->silences(event: $event) === false) {
+			$this->acts->notifyIfStalled(case: $case);
+		}
+	}//end syncTimer()
 
 	/**
 	 * The case this save re-syncs, or null when it moves nothing.

@@ -43,7 +43,16 @@ class ConsultationTaskReader {
 	 *
 	 * @var list<string>
 	 */
-	private const METADATA_FIELDS = ['consultationNumber', 'adviceAuthority', 'advisoryBodyId'];
+	private const METADATA_FIELDS = [
+		'consultationNumber',
+		'adviceAuthority',
+		'advisoryBodyId',
+		'decisionRef',
+		'extensionRequestedAt',
+		'extensionJustification',
+		'advice',
+		'adviesDatum',
+	];
 
 	/**
 	 * Constructor.
@@ -103,6 +112,48 @@ class ConsultationTaskReader {
 	}//end consultationsIn()
 
 	/**
+	 * One consultation, read from its task by the id it was filed under.
+	 *
+	 * Null when advice is not written as tasks, when no task carries the id,
+	 * or when the task is not a consultation's.
+	 *
+	 * @param string $consultationId The consultation's id (the uuid in its task's `legacyRef`).
+	 *
+	 * @return array<string, mixed>|null The consultation, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
+	 */
+	public function consultationById(string $consultationId): ?array {
+		$id = trim($consultationId);
+		if ($id === '' || $this->store->writesTasks() === false) {
+			return null;
+		}
+
+		$task = $this->taskOf(consultationId: $id);
+		if ($task === null) {
+			return null;
+		}
+
+		return $this->fromTask(task: $task, caseId: (string)($task['objectUuid'] ?? ''));
+	}//end consultationById()
+
+	/**
+	 * The consultation's task row, or null when there is none or it is not an advice task of a consultation.
+	 *
+	 * @param string $consultationId The consultation's id.
+	 *
+	 * @return array<string, mixed>|null The task row.
+	 */
+	private function taskOf(string $consultationId): ?array {
+		$task = $this->tasks->keyedTaskRow(key: 'dossiq:' . self::LEGACY_PREFIX . $consultationId);
+		if (($task['kind'] ?? null) !== AdviceTaskStore::KIND || $this->standsForConsultation(task: $task) === false) {
+			return null;
+		}
+
+		return $task;
+	}//end taskOf()
+
+	/**
 	 * One consultation task as the consultation row it stands for.
 	 *
 	 * The id is the row's uuid (from `legacyRef`), so a transition or response
@@ -124,6 +175,7 @@ class ConsultationTaskReader {
 			$row[$field] = $this->orNull(value: $metadata[$field] ?? null);
 		}
 
+		$row['extensionApproved'] = (($metadata['extensionApproved'] ?? false) === true);
 		if ($status === 'closed') {
 			$row['closedAt'] = $this->orNull(value: $metadata['processedAt'] ?? null);
 		}
@@ -145,7 +197,7 @@ class ConsultationTaskReader {
 			'id'                 => substr((string)($metadata['legacyRef'] ?? ''), strlen(self::LEGACY_PREFIX)),
 			'task'               => (string)$task['uuid'],
 			'parentCase'         => $of['caseId'],
-			'subject'            => (string)($task['title'] ?? ''),
+			...$this->texts(task: $task),
 			'mandatory'          => (($metadata['mandatory'] ?? false) === true),
 			'assignee'           => (string)($task['assignee'] ?? ''),
 			'latestResponseDate' => $this->orNull(value: $task['dueAt'] ?? null),
@@ -156,12 +208,26 @@ class ConsultationTaskReader {
 	}//end taskRow()
 
 	/**
+	 * The consultation's subject and its question, which a task keeps as its title and description.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return array{subject: string, questionFormulation: string}
+	 */
+	private function texts(array $task): array {
+		return [
+			'subject'             => (string)($task['title'] ?? ''),
+			'questionFormulation' => (string)($task['description'] ?? ''),
+		];
+	}//end texts()
+
+	/**
 	 * The consultation status a task stands for.
 	 *
 	 * Open: `in_handling` once someone took it (`active`), else `open`; the
 	 * task cannot tell `received` from `in_handling` (design D4). Finished:
 	 * `withdrawn` for a cancelled task, `closed` once the case worker
-	 * processed the advice (`metadata.processedAt`), else `advice_uitgebracht`.
+	 * processed the advice (`metadata.processedAt`), else `advice_given`.
 	 *
 	 * @param array<string, mixed> $task The task row.
 	 *
@@ -184,7 +250,7 @@ class ConsultationTaskReader {
 			return 'closed';
 		}
 
-		return 'advice_uitgebracht';
+		return 'advice_given';
 	}//end status()
 
 	/**

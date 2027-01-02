@@ -196,7 +196,7 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `submitResponse` hand the patch to `ConsultationTaskFollower::follow`
       (from `AdviceTaskStore::consultationFollower`, reached through
       `ConsultationRecords` as the create is; its own class keeps
-      `AdviceTaskStore` under PHPMD's class complexity): `advice_uitgebracht`
+      `AdviceTaskStore` under PHPMD's class complexity): `advice_given`
       completes the task (key `dossiq:consultation/<uuid>`) with outcome
       `received` and the notes as `resultText`, by the acting user;
       `withdrawn` cancels it. DECISION (b-dossiq): `received` and
@@ -217,7 +217,7 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `legacyRef` names a `consultation` row, each as that row
       (the row's id, task uuid, case, subject, number,
       authority, advisory body, mandatory, assignee, latest response date;
-      status `open`, `in_handling` once taken, `advice_uitgebracht`, `closed`
+      status `open`, `in_handling` once taken, `advice_given`, `closed`
       with `metadata.processedAt`, `withdrawn` when cancelled). The engine away
       or `schema` answers the rows (REQ-ADV-TASK-05). DECISION (b-dossiq):
       `getBlockingConsultations` keeps reading the rows, as the advice closing
@@ -245,7 +245,7 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       6 Dec (b-dossiq): live with 4.7 (below): under `task` the case advice
       read answered the three requests from their tasks (each carrying its
       task uuid), the case's consultations answered from the consultation's
-      task (`open`, then `advice_uitgebracht`), and the bottleneck report
+      task (`open`, then `advice_given`), and the bottleneck report
       counted the three task-backed Brandweer consultations, not the six
       rows; under `schema` all three read the rows.
 - [x] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
@@ -332,7 +332,7 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       open; one for welstand@example.org with conclusion `positive` and a PDF
       got 200, the task completed with outcome `positive`, the PDF as
       evidence and `party:welstand@example.org` as who completed it, and the
-      case's consultation reads `advice_uitgebracht`. The PDF needed
+      case's consultation reads `advice_given`. The PDF needed
       files_antivirus with a scanner (OpenRegister refuses uploads without
       one); a stand-in scanner was used.
 - [x] 4.6 A repair step moves every `adviesAanvraag` and `consultation` row to
@@ -343,7 +343,7 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       follow the row). `AdviceTaskStore::move` writes the task in the row's
       state through the trusted import, keyed `dossiq:<slug>/<uuid>` (the
       lookup is the idempotence; `metadata.legacyRef` carries the same
-      reference): requested/open available, received/advice_uitgebracht/closed
+      reference): requested/open available, received/advice_given/closed
       completed with outcome `received` (closed adds `metadata.processedAt`),
       expired completed with outcome `expired` (as 4.2b leaves one),
       received/in_handling active, withdrawn cancelled. Live on NC 34.0.6 +
@@ -386,6 +386,21 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       the obligation and the task, and a refusal deletes the saved row again
       (when the delete fails, the obligation is placed so the case stays held).
       dossiq#10472.
+
+- [x] 4.10a Create and answer write the task only (Ruben, 28 Dec, dossiq#10467 option a):
+      under `advice_store: task`, `AdviceRequestFiling::file` raises the decidesk Decision on a
+      fresh id and then writes the advice task keyed on it, with no `adviesAanvraag` row; a
+      refused decision or task fails the request and stores nothing. `AdviceRepository::find`
+      reads the request from its task and `save` (the `received` transition) only follows onto the
+      task, failing the transition when the engine refuses. A request filed before the flip, which
+      has only a row, keeps the row path. The task keeps its case in `metadata.caseId`.
+
+- [x] 4.10d Consultation writes and reports on the task: opening, answering, closing and
+      withdrawing a consultation under `advice_store: task` write only the advice task (no
+      `consultation` row), the answer carries the advice value and its date on the task,
+      `ConsultationReports` count the tasks and `ExternalConsultationLinkService` names the task.
+      The `advice_store` default is `task` again; an explicit `schema` keeps the rows.
+      dossiq#10899.
 
 ## 5. Remove
 

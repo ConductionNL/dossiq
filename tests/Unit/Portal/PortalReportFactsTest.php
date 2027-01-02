@@ -33,30 +33,30 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Dossiq\Portal\PortalReportFacts
- * @uses   \OCA\Dossiq\Portal\CaseSteps
- * @uses   \OCA\Dossiq\Portal\PortalContributionProvider
- * @uses   \OCA\Dossiq\Service\Transitions\StatusPublicLabels
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
- * @uses \OCA\Dossiq\Portal\CitizenManifest
- * @uses \OCA\Dossiq\Portal\DeclaredRows
- * @uses \OCA\Dossiq\Portal\OverviewWords
- * @uses \OCA\Dossiq\Portal\PortalCaseReaders
- * @uses \OCA\Dossiq\Portal\PortalConversation
- * @uses \OCA\Dossiq\Portal\PortalPages
- * @uses \OCA\Dossiq\Portal\PortalStarts
- * @uses \OCA\Dossiq\Portal\PortalThemes
- * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
- * @uses \OCA\Dossiq\Portal\ResidentPortal
- * @uses \OCA\Dossiq\Portal\SharedCaseCollection
- * @uses \OCA\Dossiq\Portal\PageStartAction
- */
+#[CoversClass(\OCA\Dossiq\Portal\PortalReportFacts::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CaseSteps::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusPublicLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
+#[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
+#[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalCaseReaders::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalStarts::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalThemes::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ResidentDocumentsPage::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ResidentPortal::class)]
+#[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PageStartAction::class)]
 class PortalReportFactsTest extends TestCase {
 	private const REPORT = 'report-1';
 

@@ -26,7 +26,7 @@ use OCA\Dossiq\Controller\DsoController;
 use OCA\Dossiq\Controller\Support\SignedInCaller;
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
 use OCA\Dossiq\Controller\Support\CooperationRequestActions;
-use OCA\Dossiq\Service\BeschikkingGenerationService;
+use OCA\Dossiq\Service\DecisionGenerationService;
 use OCA\Dossiq\Service\Dso\DsoDoorsturenNotifier;
 use OCA\Dossiq\Service\Dso\DsoObjectRepository;
 use OCA\Dossiq\Service\DsoCaseService;
@@ -37,6 +37,9 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -342,19 +345,17 @@ class DsoControllerRequestStub implements IRequest {
 
 /**
  * Unit tests for DsoController.
- *
- * @covers \OCA\Dossiq\Controller\DsoController
- * @uses \OCA\Dossiq\Controller\Support\SignedInCaller
- * @uses \OCA\Dossiq\Controller\Support\KeepsReadableCaseRows
- *
- * @uses \OCA\Dossiq\Service\Dso\DsoDoorsturenNotifier
- * @uses \OCA\Dossiq\Service\Dso\DsoObjectRepository
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
- * @uses \OCA\Dossiq\Controller\Support\RequestBodyFields
- * @uses \OCA\Dossiq\Controller\Support\CooperationRequestActions
- * @uses \OCA\Dossiq\Controller\Support\GuardedCaseActions
  */
+#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SignedInCaller::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Dso\DsoDoorsturenNotifier::class)]
+#[UsesClass(\OCA\Dossiq\Service\Dso\DsoObjectRepository::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CooperationRequestActions::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\GuardedCaseActions::class)]
 class DsoControllerTest extends TestCase {
 
 	/**
@@ -372,11 +373,11 @@ class DsoControllerTest extends TestCase {
 	private DsoCaseService $dsoCaseService;
 
 	/**
-	 * The BeschikkingGenerationService mock.
+	 * The DecisionGenerationService mock.
 	 *
-	 * @var BeschikkingGenerationService|MockObject
+	 * @var DecisionGenerationService|MockObject
 	 */
-	private BeschikkingGenerationService $decisionService;
+	private DecisionGenerationService $decisionService;
 
 	/**
 	 * The SamenwerkverzoekService mock.
@@ -430,7 +431,7 @@ class DsoControllerTest extends TestCase {
 
 		$this->request = new DsoControllerRequestStub();
 		$this->dsoCaseService = $this->createMock(DsoCaseService::class);
-		$this->decisionService = $this->createMock(BeschikkingGenerationService::class);
+		$this->decisionService = $this->createMock(DecisionGenerationService::class);
 		$this->samenwerkService = $this->createMock(SamenwerkverzoekService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->settingsService = $this->createMock(SettingsService::class);

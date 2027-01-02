@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\SociaalDomein\CasePlanReview;
 use OCA\Dossiq\Service\Transitions\StatusChecklist;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Service\Enforcement\LhsRecommendationService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -50,6 +51,15 @@ class StoredArrayCopiesTest extends TestCase {
 			'case plan texts'           => ['texts', ['een', ' twee ', '', 3]],
 		];
 	}//end readers()
+
+	/**
+	 * Every reader's name alone, for the tests that bring their own stored values.
+	 *
+	 * @return array<string, array{0: string}> Per reader: its name.
+	 */
+	public static function readerNames(): array {
+		return array_map(static fn (array $reader): array => [$reader[0]], self::readers());
+	}//end readerNames()
 
 	/**
 	 * What a reader answers for a stored value.
@@ -125,9 +135,8 @@ class StoredArrayCopiesTest extends TestCase {
 	 * @param array<mixed> $stored The stored array.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider readers
 	 */
+	#[DataProvider('readers')]
 	public function testJsonAnswersAsTheArrayDoes(string $reader, array $stored): void {
 		$answer = $this->read(reader: $reader, stored: $stored);
 
@@ -141,9 +150,8 @@ class StoredArrayCopiesTest extends TestCase {
 	 * @param string $reader The reader.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider readers
 	 */
+	#[DataProvider('readerNames')]
 	public function testANonArrayAnswersAsAnEmptyArrayDoes(string $reader): void {
 		$empty = $this->read(reader: $reader, stored: []);
 		foreach (['"text"', '42', 'true', 'null', '{not json', '', '   ', null, 7, 1.5, false, new stdClass()] as $stored) {

@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\NotificatieService;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
@@ -35,42 +35,43 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Show, update, patch, destroy and index with a besluit in only one of the two stores.
  *
- * @covers \OCA\Dossiq\Service\ZgwService
- *
  * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
- * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @uses \OCA\Dossiq\Service\Zgw\ResourceWrite
- * @uses \OCA\Dossiq\Service\Zgw\RuleFlags
- * @uses \OCA\Dossiq\Service\Zgw\StoreFailureAnswer
- * @uses \OCA\Dossiq\Service\Zgw\ZgwErrorAnswers
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwNotifications
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwPatchMerger
- * @uses \OCA\Dossiq\Service\Zgw\ZgwQueryFilters
- * @uses \OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceDestroy
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceList
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperations
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceParts
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceShow
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceWrite
- * @uses \OCA\Dossiq\Service\Zgw\ZgwStoredObject
- * @uses \OCA\Dossiq\Service\Zgw\ZgwStoredStringFields
- * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
- * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteStore
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\RuleFlags::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\StoreFailureAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwErrorAnswers::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwNotifications::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwPatchMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwQueryFilters::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceDestroy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceShow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwStoredObject::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwStoredStringFields::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 final class ZgwServiceBesluitBothStoresTest extends TestCase {
 
 	/**
@@ -97,12 +98,12 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	/**
 	 * The service over a local store holding LOCAL and decidiq records holding IN_DECIDIQ.
 	 *
-	 * @param DecidiqBesluitRecords $records  The decidiq records double.
+	 * @param DecidiqDecisionRecords $records  The decidiq records double.
 	 * @param string                $resource The BRC resource.
 	 *
 	 * @return ZgwService
 	 */
-	private function service(DecidiqBesluitRecords $records, string $resource = 'besluiten'): ZgwService {
+	private function service(DecidiqDecisionRecords $records, string $resource = 'besluiten'): ZgwService {
 		$this->local = new LocalBesluitObjects();
 		$this->local->rows[self::LOCAL] = ['id' => self::LOCAL, 'title' => 'Lokaal besluit'];
 
@@ -162,10 +163,10 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 *
 	 * @param bool $available Whether decidiq carries its decision schema.
 	 *
-	 * @return DecidiqBesluitRecords&MockObject
+	 * @return DecidiqDecisionRecords&MockObject
 	 */
-	private function records(bool $available = true): DecidiqBesluitRecords {
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+	private function records(bool $available = true): DecidiqDecisionRecords {
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->method('readsBeside')->willReturn($available);
 		$records->method('find')->willReturnCallback(
 			static fn (string $uuid): ?array => match ($uuid) {
@@ -396,9 +397,9 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 * @return void
 	 */
 	public function testDecidiqBesluitenAreOfferedForALocalMappingOnly(): void {
-		$beside = $this->createMock(DecidiqBesluitRecords::class);
+		$beside = $this->createMock(DecidiqDecisionRecords::class);
 		$beside->method('readsBeside')->willReturn(true);
-		$own = $this->createMock(DecidiqBesluitRecords::class);
+		$own = $this->createMock(DecidiqDecisionRecords::class);
 		$own->method('readsBeside')->willReturn(false);
 
 		self::assertSame(expected: $beside, actual: $this->service(records: $beside)->resources()->decidiqBesluiten(mappingConfig: ['sourceSchema' => '50']));

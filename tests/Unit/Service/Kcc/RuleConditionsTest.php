@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use OCA\Dossiq\Service\Kcc\RuleConditions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A rule's gathered conditions: its equalities and its time window.
  *
- * @covers \OCA\Dossiq\Service\Kcc\RuleConditions
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\RuleConditions::class)]
 class RuleConditionsTest extends TestCase {
 
 	/**

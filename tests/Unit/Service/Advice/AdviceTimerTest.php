@@ -39,13 +39,14 @@ use DateTimeInterface;
 use RuntimeException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Arming, re-arming and cancelling the advice timer.
  *
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Term\DayCount
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class AdviceTimerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

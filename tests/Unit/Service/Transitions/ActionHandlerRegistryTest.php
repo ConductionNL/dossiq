@@ -15,23 +15,22 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Service\Transitions\ActionHandlerInterface;
 use OCA\Dossiq\Service\Transitions\ActionHandlerRegistry;
-use OCA\Dossiq\Service\Transitions\BesluitvormingPublishHandler;
+use OCA\Dossiq\Service\Transitions\DecisionMakingPublishHandler;
 use OCA\Dossiq\Service\Transitions\CreateSubCaseHandler;
 use OCA\Dossiq\Service\Transitions\CreateTaskHandler;
 use OCA\Dossiq\Service\Transitions\RaiseDecisionHandler;
 use OCA\Dossiq\Service\Transitions\ResumeTermHandler;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\ActionHandlerRegistry
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\ActionHandlerRegistry::class)]
 class ActionHandlerRegistryTest extends TestCase {
 
 	private CreateTaskHandler $createTask;
 
 	private CreateSubCaseHandler $createSubCase;
 
-	private BesluitvormingPublishHandler $publish;
+	private DecisionMakingPublishHandler $publish;
 
 	private ResumeTermHandler $resume;
 
@@ -43,7 +42,7 @@ class ActionHandlerRegistryTest extends TestCase {
 		parent::setUp();
 		$this->createTask = $this->createMock(CreateTaskHandler::class);
 		$this->createSubCase = $this->createMock(CreateSubCaseHandler::class);
-		$this->publish = $this->createMock(BesluitvormingPublishHandler::class);
+		$this->publish = $this->createMock(DecisionMakingPublishHandler::class);
 		$this->resume = $this->createMock(ResumeTermHandler::class);
 		$this->raise = $this->createMock(RaiseDecisionHandler::class);
 		$this->registry = new ActionHandlerRegistry($this->createTask, $this->createSubCase, $this->publish, $this->resume, $this->raise);

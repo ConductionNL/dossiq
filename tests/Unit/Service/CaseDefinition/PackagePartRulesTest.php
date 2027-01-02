@@ -14,13 +14,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
 use OCA\Dossiq\Service\CaseDefinition\PackagePartRules;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackagePartRules
- *
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageSeedRules
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageSettingRules
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackagePartRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageSeedRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageSettingRules::class)]
 class PackagePartRulesTest extends TestCase {
 
 	private const ID_A = '0b1e8f5a-3c2d-4e6f-8a9b-1c2d3e4f5a6b';

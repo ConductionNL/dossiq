@@ -114,7 +114,7 @@ class AdviceTaskStore {
 	 * @var array<string, array<string, array{0: string, 1: string|null}>>
 	 */
 	private const MOVED_STATES = [
-		'adviesAanvraag' => [
+		'adviceRequestRecord' => [
 			'requested' => ['available', null],
 			'received' => ['done', 'received'],
 			'expired' => ['done', 'expired'],
@@ -123,7 +123,7 @@ class AdviceTaskStore {
 			'open' => ['available', null],
 			'received' => ['active', null],
 			'in_handling' => ['active', null],
-			'advice_uitgebracht' => ['done', 'received'],
+			'advice_given' => ['done', 'received'],
 			'closed' => ['done', 'received'],
 			'withdrawn' => ['cancelled', null],
 		],
@@ -180,7 +180,7 @@ class AdviceTaskStore {
 	/**
 	 * The advice requests on a case, read from its advice tasks (advice-onto-task 4.3).
 	 *
-	 * Rows in the shape a reader of `adviesAanvraag` knows: `id`, `subject`,
+	 * Rows in the shape a reader of `adviceRequestRecord` knows: `id`, `subject`,
 	 * `deadline` and `status` (`requested` while open; once finished
 	 * `expired`, `withdrawn` for a cancelled task, else `received`). Null
 	 * when the schemas are the store or the engine cannot be asked: the
@@ -227,9 +227,9 @@ class AdviceTaskStore {
 	}//end adviceRequestsIn()
 
 	/**
-	 * Write the task for an advice request on the case (`adviesAanvraag`, design D2 stack A).
+	 * Write the task for an advice request on the case (`adviceRequestRecord`, design D2 stack A).
 	 *
-	 * @param array<string, mixed> $request The saved adviesAanvraag payload.
+	 * @param array<string, mixed> $request The saved adviceRequestRecord payload.
 	 * @param string               $rowId   The saved row's uuid.
 	 *
 	 * @return string The task uuid, or '' when none was written.
@@ -242,7 +242,8 @@ class AdviceTaskStore {
 		}
 
 		// In the row's state: a request whose deadline had already passed was expired on its first save.
-		return $this->write(...$this->inRowState(slug: 'adviesAanvraag', built: $this->adviceRequestTask(request: $request, rowId: $rowId), row: $request));
+		$built = $this->adviceRequestTask(request: $request, rowId: $rowId);
+		return $this->write(...$this->inRowState(slug: 'adviceRequestRecord', built: $built, row: $request));
 	}//end fileAdviceRequest()
 
 	/**
@@ -258,7 +259,7 @@ class AdviceTaskStore {
 	 * the schema store, or a row written before `advice_store` was `task`
 	 * (no keyed task) leaves the engine alone.
 	 *
-	 * @param string               $rowId  The adviesAanvraag uuid.
+	 * @param string               $rowId  The adviceRequestRecord uuid.
 	 * @param array<string, mixed> $update The patch the transition wrote on the row.
 	 * @param array<string, mixed> $row    The row as saved; `type: extern` asks an external advisor.
 	 *
@@ -272,6 +273,27 @@ class AdviceTaskStore {
 
 		return $follower->follow(rowId: $rowId, transition: ['update' => $update, 'row' => $row]);
 	}//end followAdviceRequest()
+
+	/**
+	 * The advice request with this id, read from its task, or null when the schemas answer.
+	 *
+	 * Null under `schema`, and when no task carries the request's key or the
+	 * engine cannot be asked, so the caller reads the row instead
+	 * (advice-onto-task 4.10a).
+	 *
+	 * @param string $adviceId The advice request id.
+	 *
+	 * @return array<string, mixed>|null The request row, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function adviceRequest(string $adviceId): ?array {
+		if ($this->writesTasks() === false) {
+			return null;
+		}
+
+		return (new AdviceTaskLookup(tasks: $this->tasks))->find(adviceId: $adviceId);
+	}//end adviceRequest()
 
 	/**
 	 * The follower that ends a consultation's task as its row ends (advice-onto-task 4.3).
@@ -370,7 +392,7 @@ class AdviceTaskStore {
 	 * task is written in the state the row is in, through the engine's
 	 * trusted import, which accepts a task born completed.
 	 *
-	 * @param string               $slug `adviesAanvraag` or `consultation`.
+	 * @param string               $slug `adviceRequestRecord` or `consultation`.
 	 * @param array<string, mixed> $row  The stored row.
 	 *
 	 * @return string `moved`, `present`, `failed`, or `skipped` (unknown slug, no id or no case).
@@ -378,16 +400,16 @@ class AdviceTaskStore {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function move(string $slug, array $row): string {
-		$rowId = trim((string)($row['id'] ?? ($row['uuid'] ?? '')));
+		$rowId = self::rowIdOf(row: $row);
 		if (isset(self::MOVED_STATES[$slug]) === false || $rowId === '') {
 			return 'skipped';
 		}
 
-		if ($this->tasks->keyedTaskId(key: 'dossiq:' . $slug . '/' . $rowId) !== '') {
+		if ($this->tasks->keyedTaskId(key: 'dossiq:' . self::keyedName(slug: $slug) . '/' . $rowId) !== '') {
 			return 'present';
 		}
 
-		$built = $this->builtFor(slug: $slug, row: $row, rowId: $rowId);
+		$built = $this->builtFromRow(slug: $slug, row: $row);
 		if (trim($built['caseId']) === '') {
 			return 'skipped';
 		}
@@ -400,17 +422,43 @@ class AdviceTaskStore {
 	}//end move()
 
 	/**
-	 * The task a row moves into, in the state its row is in.
+	 * A stored row's uuid.
 	 *
-	 * @param string               $slug  The schema slug the row came from.
-	 * @param array<string, mixed> $row   The row.
-	 * @param string               $rowId The row id.
+	 * @param array<string, mixed> $row The stored row.
+	 *
+	 * @return string The uuid, or an empty string.
+	 */
+	private static function rowIdOf(array $row): string {
+		return trim((string)($row['id'] ?? ($row['uuid'] ?? '')));
+	}//end rowIdOf()
+
+	/**
+	 * The name a moved row's task is keyed by: the schema's old Dutch name, which is stored data.
+	 *
+	 * @param string $slug `adviceRequestRecord` or `consultation`.
+	 *
+	 * @return string The key name.
+	 */
+	private static function keyedName(string $slug): string {
+		if ($slug === 'adviceRequestRecord') {
+			return 'adviesAanvraag';
+		}
+
+		return $slug;
+	}//end keyedName()
+
+	/**
+	 * The task a stored row becomes, in the state the row is in.
+	 *
+	 * @param string               $slug `adviceRequestRecord` or `consultation`.
+	 * @param array<string, mixed> $row  The stored row.
 	 *
 	 * @return array{task: array<string, mixed>, metadata: array<string, mixed>, caseId: string, rowId: string}
 	 */
-	private function builtFor(string $slug, array $row, string $rowId): array {
+	private function builtFromRow(string $slug, array $row): array {
+		$rowId = self::rowIdOf(row: $row);
 		$built = $this->consultationTask(consultation: $row, rowId: $rowId);
-		if ($slug === 'adviesAanvraag') {
+		if ($slug === 'adviceRequestRecord') {
 			$built = $this->adviceRequestTask(request: $row, rowId: $rowId);
 		}
 
@@ -420,12 +468,12 @@ class AdviceTaskStore {
 		}
 
 		return $built;
-	}//end builtFor()
+	}//end builtFromRow()
 
 	/**
 	 * A built task set to the state and outcome its row's status maps to (design D2, D4).
 	 *
-	 * @param string                                                                                         $slug  `adviesAanvraag` or `consultation`.
+	 * @param string $slug  `adviceRequestRecord` or `consultation`.
 	 * @param array{task: array<string, mixed>, metadata: array<string, mixed>, caseId: string, rowId: string} $built The built task.
 	 * @param array<string, mixed>                                                                           $row   The row, with its status.
 	 *
@@ -442,9 +490,9 @@ class AdviceTaskStore {
 	}//end inRowState()
 
 	/**
-	 * The task an adviesAanvraag row becomes (design D2 stack A), its metadata and its case.
+	 * The task an adviceRequestRecord row becomes (design D2 stack A), its metadata and its case.
 	 *
-	 * @param array<string, mixed> $request The adviesAanvraag row or payload.
+	 * @param array<string, mixed> $request The adviceRequestRecord row or payload.
 	 * @param string               $rowId   The row's uuid.
 	 *
 	 * @return array{task: array<string, mixed>, metadata: array<string, mixed>, caseId: string, rowId: string}
@@ -494,7 +542,7 @@ class AdviceTaskStore {
 	 */
 	private function consultationTask(array $consultation, string $rowId): array {
 		$metadata = $this->metadata(route: self::ROUTE_CONSULTATION, legacyRef: 'consultation/' . $rowId);
-		foreach (['consultationNumber', 'adviceAuthority', 'advisoryBodyId'] as $field) {
+		foreach (['consultationNumber', 'adviceAuthority', 'advisoryBodyId', 'decisionRef'] as $field) {
 			$value = trim((string)($consultation[$field] ?? ''));
 			if ($value !== '') {
 				$metadata[$field] = $value;

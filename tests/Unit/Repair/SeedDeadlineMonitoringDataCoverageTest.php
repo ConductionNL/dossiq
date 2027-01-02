@@ -28,14 +28,14 @@ use OCA\Dossiq\Kernel\Contracts\DeadlineMonitoringSeedDataInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\SeedDeadlineMonitoringData;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\SeedDeadlineMonitoringData
- * @uses   \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
- */
+#[CoversClass(\OCA\Dossiq\Repair\SeedDeadlineMonitoringData::class)]
+#[UsesTrait(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
 class SeedDeadlineMonitoringDataCoverageTest extends TestCase {
 
 	/**

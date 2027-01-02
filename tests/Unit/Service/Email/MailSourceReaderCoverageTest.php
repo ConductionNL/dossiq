@@ -28,12 +28,13 @@ use OCA\Dossiq\Service\Email\MailSourceReader;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Reading a message source through Mail 4's and Mail 5's getSource() forms.
  *
- * @covers \OCA\Dossiq\Service\Email\MailSourceReader
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\MailSourceReader::class)]
 class MailSourceReaderCoverageTest extends TestCase {
 
 	/**

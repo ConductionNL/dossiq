@@ -2294,7 +2294,7 @@
 					]
 				},
 				{
-					"name": "POST /api/subsidies/beschikkingen/{decisionId}/sign (missing id)",
+					"name": "POST /api/subsidies/decisions/{decisionId}/sign (missing id)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -2315,7 +2315,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/subsidies/beschikkingen/{{missing_id}}/sign",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/subsidies/decisions/{{missing_id}}/sign",
 							"host": [
 								"{{base_url}}"
 							],
@@ -2325,7 +2325,7 @@
 								"dossiq",
 								"api",
 								"subsidies",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}",
 								"sign"
 							]
@@ -2356,7 +2356,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('POST /api/subsidies/beschikkingen/{decisionId}/sign as admin answers 403', function () {",
+									"pm.test('POST /api/subsidies/decisions/{decisionId}/sign as admin answers 403', function () {",
 									"    pm.response.to.have.status(403);",
 									"});",
 									"pm.test(\"the body has the recorded shape\", function () {",
@@ -2376,7 +2376,7 @@
 					]
 				},
 				{
-					"name": "POST /api/subsidies/beschikkingen/{decisionId}/sign (anonymous refused)",
+					"name": "POST /api/subsidies/decisions/{decisionId}/sign (anonymous refused)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -2397,7 +2397,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/subsidies/beschikkingen/{{missing_id}}/sign",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/subsidies/decisions/{{missing_id}}/sign",
 							"host": [
 								"{{base_url}}"
 							],
@@ -2407,7 +2407,7 @@
 								"dossiq",
 								"api",
 								"subsidies",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}",
 								"sign"
 							]
@@ -2426,7 +2426,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('POST /api/subsidies/beschikkingen/{decisionId}/sign refuses an anonymous caller', function () {",
+									"pm.test('POST /api/subsidies/decisions/{decisionId}/sign refuses an anonymous caller', function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
 									"});",
 									"pm.test('the refusal leaks no data', function () {",
@@ -2438,7 +2438,7 @@
 					]
 				},
 				{
-					"name": "POST /api/subsidies/beschikkingen/{decisionId}/publish (missing id)",
+					"name": "POST /api/subsidies/decisions/{decisionId}/publish (missing id)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -2459,7 +2459,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/subsidies/beschikkingen/{{missing_id}}/publish",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/subsidies/decisions/{{missing_id}}/publish",
 							"host": [
 								"{{base_url}}"
 							],
@@ -2469,7 +2469,7 @@
 								"dossiq",
 								"api",
 								"subsidies",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}",
 								"publish"
 							]
@@ -2500,7 +2500,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('POST /api/subsidies/beschikkingen/{decisionId}/publish as admin answers 403', function () {",
+									"pm.test('POST /api/subsidies/decisions/{decisionId}/publish as admin answers 403', function () {",
 									"    pm.response.to.have.status(403);",
 									"});",
 									"pm.test(\"the body has the recorded shape\", function () {",
@@ -2520,7 +2520,7 @@
 					]
 				},
 				{
-					"name": "POST /api/subsidies/beschikkingen/{decisionId}/publish (anonymous refused)",
+					"name": "POST /api/subsidies/decisions/{decisionId}/publish (anonymous refused)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -2541,7 +2541,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/subsidies/beschikkingen/{{missing_id}}/publish",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/subsidies/decisions/{{missing_id}}/publish",
 							"host": [
 								"{{base_url}}"
 							],
@@ -2551,7 +2551,7 @@
 								"dossiq",
 								"api",
 								"subsidies",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}",
 								"publish"
 							]
@@ -2570,7 +2570,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('POST /api/subsidies/beschikkingen/{decisionId}/publish refuses an anonymous caller', function () {",
+									"pm.test('POST /api/subsidies/decisions/{decisionId}/publish refuses an anonymous caller', function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
 									"});",
 									"pm.test('the refusal leaks no data', function () {",
@@ -2723,7 +2723,7 @@
 					]
 				},
 				{
-					"name": "POST /api/subsidies/{id}/beschikking (missing id)",
+					"name": "POST /api/subsidies/{id}/decision (missing id)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -2744,7 +2744,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/subsidies/{{missing_id}}/beschikking",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/subsidies/{{missing_id}}/decision",
 							"host": [
 								"{{base_url}}"
 							],
@@ -2755,7 +2755,7 @@
 								"api",
 								"subsidies",
 								"{{missing_id}}",
-								"beschikking"
+								"decision"
 							]
 						},
 						"auth": {
@@ -2784,7 +2784,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('POST /api/subsidies/{id}/beschikking as admin answers 400', function () {",
+									"pm.test('POST /api/subsidies/{id}/decision as admin answers 400', function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
 									"pm.test('body is a JSON object', function () {",
@@ -2803,7 +2803,7 @@
 					]
 				},
 				{
-					"name": "POST /api/subsidies/{id}/beschikking (anonymous refused)",
+					"name": "POST /api/subsidies/{id}/decision (anonymous refused)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -2824,7 +2824,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/subsidies/{{missing_id}}/beschikking",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/subsidies/{{missing_id}}/decision",
 							"host": [
 								"{{base_url}}"
 							],
@@ -2835,7 +2835,7 @@
 								"api",
 								"subsidies",
 								"{{missing_id}}",
-								"beschikking"
+								"decision"
 							]
 						},
 						"auth": {
@@ -2852,7 +2852,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('POST /api/subsidies/{id}/beschikking refuses an anonymous caller', function () {",
+									"pm.test('POST /api/subsidies/{id}/decision refuses an anonymous caller', function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
 									"});",
 									"pm.test('the refusal leaks no data', function () {",
@@ -21634,7 +21634,7 @@
 			"name": "beschikking",
 			"item": [
 				{
-					"name": "POST /api/beschikkingen (anonymous refused)",
+					"name": "POST /api/decisions (anonymous refused)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -21655,7 +21655,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions",
 							"host": [
 								"{{base_url}}"
 							],
@@ -21664,7 +21664,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen"
+								"decisions"
 							]
 						},
 						"auth": {
@@ -21681,7 +21681,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('POST /api/beschikkingen refuses an anonymous caller', function () {",
+									"pm.test('POST /api/decisions refuses an anonymous caller', function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
 									"});",
 									"pm.test('the refusal leaks no data', function () {",
@@ -21693,7 +21693,7 @@
 					]
 				},
 				{
-					"name": "PATCH /api/beschikkingen/{id}/akkoord (missing id)",
+					"name": "PATCH /api/decisions/{id}/approve (missing id)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -21714,7 +21714,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{missing_id}}/akkoord",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{missing_id}}/approve",
 							"host": [
 								"{{base_url}}"
 							],
@@ -21723,9 +21723,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}",
-								"akkoord"
+								"approve"
 							]
 						},
 						"auth": {
@@ -21754,7 +21754,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('PATCH /api/beschikkingen/{id}/akkoord as admin answers 404', function () {",
+									"pm.test('PATCH /api/decisions/{id}/approve as admin answers 404', function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
 									"pm.test('body is a JSON object', function () {",
@@ -21773,7 +21773,7 @@
 					]
 				},
 				{
-					"name": "PATCH /api/beschikkingen/{id}/akkoord (anonymous refused)",
+					"name": "PATCH /api/decisions/{id}/approve (anonymous refused)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -21794,7 +21794,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{missing_id}}/akkoord",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{missing_id}}/approve",
 							"host": [
 								"{{base_url}}"
 							],
@@ -21803,9 +21803,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}",
-								"akkoord"
+								"approve"
 							]
 						},
 						"auth": {
@@ -21822,7 +21822,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('PATCH /api/beschikkingen/{id}/akkoord refuses an anonymous caller', function () {",
+									"pm.test('PATCH /api/decisions/{id}/approve refuses an anonymous caller', function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
 									"});",
 									"pm.test('the refusal leaks no data', function () {",
@@ -21834,7 +21834,7 @@
 					]
 				},
 				{
-					"name": "PATCH /api/beschikkingen/{id}/onderteken (missing id)",
+					"name": "PATCH /api/decisions/{id}/sign (missing id)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -21855,7 +21855,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{missing_id}}/onderteken",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{missing_id}}/sign",
 							"host": [
 								"{{base_url}}"
 							],
@@ -21864,9 +21864,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}",
-								"onderteken"
+								"sign"
 							]
 						},
 						"auth": {
@@ -21895,7 +21895,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('PATCH /api/beschikkingen/{id}/onderteken as admin answers 400', function () {",
+									"pm.test('PATCH /api/decisions/{id}/sign as admin answers 400', function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
 									"pm.test('body is a JSON object', function () {",
@@ -21914,7 +21914,7 @@
 					]
 				},
 				{
-					"name": "PATCH /api/beschikkingen/{id}/onderteken (anonymous refused)",
+					"name": "PATCH /api/decisions/{id}/sign (anonymous refused)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -21935,7 +21935,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{missing_id}}/onderteken",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{missing_id}}/sign",
 							"host": [
 								"{{base_url}}"
 							],
@@ -21944,9 +21944,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}",
-								"onderteken"
+								"sign"
 							]
 						},
 						"auth": {
@@ -21963,7 +21963,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('PATCH /api/beschikkingen/{id}/onderteken refuses an anonymous caller', function () {",
+									"pm.test('PATCH /api/decisions/{id}/sign refuses an anonymous caller', function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
 									"});",
 									"pm.test('the refusal leaks no data', function () {",
@@ -21975,7 +21975,7 @@
 					]
 				},
 				{
-					"name": "PATCH /api/beschikkingen/{id}/verzend (missing id)",
+					"name": "PATCH /api/decisions/{id}/send (missing id)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -21996,7 +21996,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{missing_id}}/verzend",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{missing_id}}/send",
 							"host": [
 								"{{base_url}}"
 							],
@@ -22005,9 +22005,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}",
-								"verzend"
+								"send"
 							]
 						},
 						"auth": {
@@ -22036,7 +22036,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('PATCH /api/beschikkingen/{id}/verzend as admin answers 404', function () {",
+									"pm.test('PATCH /api/decisions/{id}/send as admin answers 404', function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
 									"pm.test('body is a JSON object', function () {",
@@ -22055,7 +22055,7 @@
 					]
 				},
 				{
-					"name": "PATCH /api/beschikkingen/{id}/verzend (anonymous refused)",
+					"name": "PATCH /api/decisions/{id}/send (anonymous refused)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -22076,7 +22076,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{missing_id}}/verzend",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{missing_id}}/send",
 							"host": [
 								"{{base_url}}"
 							],
@@ -22085,9 +22085,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}",
-								"verzend"
+								"send"
 							]
 						},
 						"auth": {
@@ -22104,7 +22104,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('PATCH /api/beschikkingen/{id}/verzend refuses an anonymous caller', function () {",
+									"pm.test('PATCH /api/decisions/{id}/send refuses an anonymous caller', function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
 									"});",
 									"pm.test('the refusal leaks no data', function () {",
@@ -22116,7 +22116,7 @@
 					]
 				},
 				{
-					"name": "POST /api/beschikkingen/{id}/successor (missing id)",
+					"name": "POST /api/decisions/{id}/successor (missing id)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -22137,7 +22137,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{missing_id}}/successor",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{missing_id}}/successor",
 							"host": [
 								"{{base_url}}"
 							],
@@ -22146,7 +22146,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}",
 								"successor"
 							]
@@ -22177,7 +22177,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('POST /api/beschikkingen/{id}/successor as admin answers 404', function () {",
+									"pm.test('POST /api/decisions/{id}/successor as admin answers 404', function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
 									"pm.test('body is a JSON object', function () {",
@@ -22196,7 +22196,7 @@
 					]
 				},
 				{
-					"name": "POST /api/beschikkingen/{id}/successor (anonymous refused)",
+					"name": "POST /api/decisions/{id}/successor (anonymous refused)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -22217,7 +22217,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{missing_id}}/successor",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{missing_id}}/successor",
 							"host": [
 								"{{base_url}}"
 							],
@@ -22226,7 +22226,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}",
 								"successor"
 							]
@@ -22245,7 +22245,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('POST /api/beschikkingen/{id}/successor refuses an anonymous caller', function () {",
+									"pm.test('POST /api/decisions/{id}/successor refuses an anonymous caller', function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
 									"});",
 									"pm.test('the refusal leaks no data', function () {",
@@ -22257,7 +22257,7 @@
 					]
 				},
 				{
-					"name": "PATCH /api/beschikkingen/{id} (anonymous refused)",
+					"name": "PATCH /api/decisions/{id} (anonymous refused)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -22278,7 +22278,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{missing_id}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{missing_id}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -22287,7 +22287,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{missing_id}}"
 							]
 						},
@@ -22305,7 +22305,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('PATCH /api/beschikkingen/{id} refuses an anonymous caller', function () {",
+									"pm.test('PATCH /api/decisions/{id} refuses an anonymous caller', function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
 									"});",
 									"pm.test('the refusal leaks no data', function () {",
@@ -36704,7 +36704,7 @@
 			]
 		},
 		{
-			"name": "bezwaarDecision",
+			"name": "objectionDecision",
 			"item": [
 				{
 					"name": "POST /api/bezwaar/{objectionId}/decision (missing id)",
@@ -45877,11 +45877,11 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('POST /api/cases/{caseId}/dossier/zip refuses a non-admin user', function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test('POST /api/cases/{caseId}/dossier/zip refuses a non-admin user without saying the case exists', function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
 									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 403) { return; }",
+									"    if (pm.response.code !== 404) { return; }",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",

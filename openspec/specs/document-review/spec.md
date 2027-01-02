@@ -65,11 +65,13 @@ saved, not silently ignored. Creating a rule SHALL reconcile the case's reviewer
 request (`case-reviewer-access`, REQ-CRA-002).
 
 #### Scenario: A rule sets aside newsletters
+
 - **GIVEN** a rule "Nieuwsbrieven" with `senderDomain` "nieuwsbrief.example.nl" and effect `out-of-scope`, and 5 unmarked mails from that domain
 - **WHEN** the handler applies the rules
 - **THEN** the 5 mails SHALL be `out-of-scope` with `rule` naming "Nieuwsbrieven", and none was opened
 
 #### Scenario: A reviewer overturns a rule
+
 - **GIVEN** a mail marked out of scope by "Nieuwsbrieven"
 - **WHEN** a reviewer marks it in scope
 - **THEN** it SHALL be `in-scope` with `relevanceSource` `reviewer` and `overturnedRule` "Nieuwsbrieven"
@@ -104,11 +106,13 @@ and for a recall sample no sample.
 - **THEN** the create SHALL be refused with `review-batch-assignee-no-access`, and no batch and no task SHALL exist
 
 #### Scenario: Two batches for two reviewers
+
 - **GIVEN** 40 in-scope documents
 - **WHEN** the handler creates batch "Mail 2025" with 25 documents for reviewer A and batch "Notities" with 15 for reviewer B
 - **THEN** A and B SHALL each have a task naming their batch, and the case SHALL show both batches at 0 of 25 and 0 of 15
 
 #### Scenario: A document cannot be in two open batches
+
 - **GIVEN** a document in batch "Mail 2025"
 - **WHEN** the handler adds it to another batch
 - **THEN** the add SHALL be refused, naming the batch it is in

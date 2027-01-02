@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -34,9 +35,8 @@ use RecursiveIteratorIterator;
 /**
  * Supplier aggregation services, the unguarded advice shortcuts and the
  * bespoke per-case map tab are absent.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RemovedSurfacesStayRemovedTest extends TestCase {
 	/**
 	 * The repository root.
@@ -66,6 +66,34 @@ class RemovedSurfacesStayRemovedTest extends TestCase {
 
 		self::assertSame(expected: [], actual: $found, message: 'A supplier aggregation service is back in dossiq.');
 	}//end testNoSupplierAggregationServiceIsDeclared()
+
+	/**
+	 * A supplier is saved through OpenRegister's generic API: dossiq declares no
+	 * supplier controller, no supplier service or lifecycle class, and no route.
+	 *
+	 * @spec openspec/specs/dossiq-procurement-supplier-management/spec.md#scenario-a-supplier-is-created-via-ors-generic-api
+	 *
+	 * @return void
+	 */
+	public function testNoDossiqSideSupplierWritePathExists(): void {
+		$files = $this->filesUnder(dir: 'lib', extension: 'php');
+		self::assertGreaterThan(100, actual: count($files), message: 'lib/ was not searched.');
+
+		$found = [];
+		foreach ($files as $path) {
+			$source = (string) file_get_contents($path);
+			if (preg_match('/\bclass\s+Supplier(\w*Controller|Service|LifecycleService|Mapper)\b/', $source) === 1
+				|| preg_match('/function\s+transition\w*Supplier|function\s+Supplier\w*transition/i', $source) === 1
+			) {
+				$found[] = $path;
+			}
+		}
+
+		self::assertSame(expected: [], actual: $found, message: 'A dossiq-side supplier write path is back.');
+
+		$routes = (string) file_get_contents(self::ROOT.'/appinfo/routes.php');
+		self::assertDoesNotMatchRegularExpression('/supplier/i', $routes, 'A supplier route is declared in dossiq.');
+	}//end testNoDossiqSideSupplierWritePathExists()
 
 	/**
 	 * AdviceService has no submitAdvice()/cancelAdvice(), and transitionStatus()

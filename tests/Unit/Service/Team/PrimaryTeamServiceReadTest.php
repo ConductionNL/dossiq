@@ -30,14 +30,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * teamOf() / teamsOf() read the roles through the configured register and schema.
  *
- * @covers \OCA\Dossiq\Service\Team\PrimaryTeamService
- * @uses \OCA\Dossiq\Service\Team\RoleTree
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Team\PrimaryTeamService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Team\RoleTree::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PrimaryTeamServiceReadTest extends TestCase {
 
 	/**
@@ -195,6 +197,35 @@ class PrimaryTeamServiceReadTest extends TestCase {
 			actual: $service->teamsOf(user: $this->createMock(IUser::class))
 		);
 	}//end testTeamsOfDropsTheDomainAboveTheTeam()
+
+	/**
+	 * Pieter's four groups give him two teams: the municipality role above them and the admin group are no team.
+	 *
+	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md#scenario-dqteamqueue-my-teams-and-one-number
+	 *
+	 * @return void
+	 */
+	public function testPietersGroupsGiveTheTwoTeamsBelowTheMunicipality(): void {
+		$roles = [
+			['id' => 'zuiddrecht', 'roleName' => 'Zuiddrecht', 'ncGroupId' => 'zuiddrecht-medewerkers'],
+			['id' => 'woo', 'roleName' => 'Woo en informatie', 'ncGroupId' => 'zuiddrecht-woo-en-informatie', 'parentRoleId' => 'zuiddrecht'],
+			['id' => 'verg', 'roleName' => 'Vergunningen', 'ncGroupId' => 'zuiddrecht-vergunningen', 'parentRoleId' => 'zuiddrecht'],
+			['id' => 'beheer', 'roleName' => 'Beheer', 'ncGroupId' => 'admin'],
+		];
+		$service = new PrimaryTeamService(
+			settingsService: $this->settings(objectService: self::objectService(answer: $roles)),
+			groupManager: $this->groupManager(groupIds: ['admin', 'zuiddrecht-medewerkers', 'zuiddrecht-woo-en-informatie', 'zuiddrecht-vergunningen']),
+			logger: new NullLogger()
+		);
+
+		$this->assertSame(
+			expected: [
+				['groupId' => 'zuiddrecht-vergunningen', 'name' => 'Vergunningen'],
+				['groupId' => 'zuiddrecht-woo-en-informatie', 'name' => 'Woo en informatie'],
+			],
+			actual: $service->teamsOf(user: $this->createMock(IUser::class))
+		);
+	}//end testPietersGroupsGiveTheTwoTeamsBelowTheMunicipality()
 
 	/**
 	 * teamsOf() of a user in no group reads nothing and answers an empty list.

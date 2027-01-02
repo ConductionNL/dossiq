@@ -26,14 +26,16 @@ use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TQ-ENF-01 edges.
  *
- * @covers \OCA\Dossiq\Service\QuotaGate
- * @uses   \OCA\Dossiq\Service\QuotaLimitLabel
- * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Service\QuotaGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\QuotaLimitLabel::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class QuotaGateCoverageTest extends TestCase {
 
 	private const TENANT = 'tenant-1';

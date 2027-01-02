@@ -5,8 +5,8 @@
  *
  * Contains zero I/O — takes an already-decoded JSON fragment (one
  * `wozObjecten[]` entry, or a single `wozobject` resource) and returns the
- * stable Dossiq-internal DTO shape. All HTTP concerns (request building,
- * headers, retries, error mapping) live exclusively in `WozApiAdapter`,
+ * stable Dossiq-internal DTO shape. Dossiq sends no WOZ request: integriq's
+ * WOZ property source does, and `IntegriqWozAdapter` hands its records here,
  * mirroring `BagResponseMapper` / `BrkResponseMapper` in spirit but scoped
  * to the WOZ payload shape.
  *

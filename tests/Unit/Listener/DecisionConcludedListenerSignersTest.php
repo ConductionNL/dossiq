@@ -25,10 +25,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\DecisionConcludedListener;
-use OCA\Dossiq\Service\BesluitMaterialisationService;
+use OCA\Dossiq\Service\DecisionMaterialisationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -54,7 +55,7 @@ interface SignersObjectServiceStub {
 #[CoversClass(\OCA\Dossiq\Listener\DecisionConcludedListener::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\WaitingRunResumer::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DecisionConcludedListenerSignersTest extends TestCase {
 
@@ -176,7 +177,7 @@ class DecisionConcludedListenerSignersTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($objectService);
 
 		$projected = null;
-		$materialiser = $this->createMock(BesluitMaterialisationService::class);
+		$materialiser = $this->createMock(DecisionMaterialisationService::class);
 		$materialiser->expects($this->once())
 			->method('materialiseFromConcludedEvent')
 			->willReturnCallback(

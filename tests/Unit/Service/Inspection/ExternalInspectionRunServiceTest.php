@@ -34,20 +34,22 @@ use OCA\OpenRegister\Service\Portal\PortalSubject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * Tests for {@see ExternalInspectionRunService}.
  *
- * @covers \OCA\Dossiq\Service\Inspection\ExternalInspectionRunService
- * @uses   \OCA\Dossiq\Service\Inspection\InspectionAnswers
- * @uses   \OCA\Dossiq\Service\ChecklistService
- * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Portal\ChecklistTaskItems
- * @uses \OCA\Dossiq\Portal\PortalTaskSeam
  */
+#[CoversClass(\OCA\Dossiq\Service\Inspection\ExternalInspectionRunService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionAnswers::class)]
+#[UsesClass(\OCA\Dossiq\Service\ChecklistService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ChecklistPayloadReader::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ChecklistTaskItems::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalTaskSeam::class)]
 final class ExternalInspectionRunServiceTest extends TestCase {
 
 	/**

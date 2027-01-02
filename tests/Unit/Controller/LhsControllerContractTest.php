@@ -51,15 +51,15 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Wire-contract tests for LhsController.
- *
- * @covers \OCA\Dossiq\Controller\LhsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\LhsController::class)]
 class LhsControllerContractTest extends TestCase {
 
 	/**

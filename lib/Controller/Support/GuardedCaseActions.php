@@ -31,7 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use OCA\Dossiq\Kernel\Contracts\BeschikkingGenerationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionGenerationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoDoorsturenNotifierInterface;
@@ -59,7 +59,7 @@ class GuardedCaseActions {
 	 *
 	 * @param DsoObjectRepositoryInterface          $repository         The OpenRegister read collaborator.
 	 * @param DsoCaseServiceInterface               $dsoCaseService     The DSO case service.
-	 * @param BeschikkingGenerationServiceInterface $decisionService    The beschikking generation service.
+	 * @param DecisionGenerationServiceInterface $decisionService    The beschikking generation service.
 	 * @param DsoDoorsturenNotifierInterface        $doorsturenNotifier The doorsturen event dispatcher.
 	 * @param CaseTimelineInterface|null            $timeline           The case history a forward is recorded on.
 	 *
@@ -68,7 +68,7 @@ class GuardedCaseActions {
 	public function __construct(
 		private readonly DsoObjectRepositoryInterface $repository,
 		private readonly DsoCaseServiceInterface $dsoCaseService,
-		private readonly BeschikkingGenerationServiceInterface $decisionService,
+		private readonly DecisionGenerationServiceInterface $decisionService,
 		private readonly DsoDoorsturenNotifierInterface $doorsturenNotifier,
 		private readonly ?CaseTimelineInterface $timeline = null,
 	) {
@@ -153,7 +153,7 @@ class GuardedCaseActions {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function beschikking(string $caseId, array $body): array {
-		return $this->decisionService->generateBeschikking(
+		return $this->decisionService->generateDecision(
 			caseId: $caseId,
 			outcome: (string)($body['outcome'] ?? ''),
 			motivation: (string)($body['motivation'] ?? '')
@@ -185,18 +185,48 @@ class GuardedCaseActions {
 			userId: $userId
 		);
 
-		$message = 'Forwarded through the DSO to ' . $target;
-		if (trim($reason) !== '') {
-			$message .= ': ' . trim($reason);
-		}
+		$this->recordForwarded(caseId: $caseId, body: $body);
+	}//end forward()
+
+	/**
+	 * Record on the case history that the case was forwarded through the DSO, with the reason when one was given.
+	 *
+	 * @param string               $caseId The case id.
+	 * @param array<string, mixed> $body   The request body: targetBevoegdGezag and reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
+	 */
+	private function recordForwarded(string $caseId, array $body): void {
+		$target = (string)($body['targetBevoegdGezag'] ?? '');
 
 		$this->timeline?->record(
 			caseId: $caseId,
 			kind: TimelineKindsInterface::MESSAGE,
-			message: $message,
+			message: $this->forwardMessage(target: $target, reason: trim((string)($body['reason'] ?? ''))),
 			options: [
 				'fields' => ['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Forwarded to another competent authority', 'counterpart' => $target],
 			],
 		);
-	}//end forward()
+	}//end recordForwarded()
+
+	/**
+	 * The history line of a forward: the target, and the reason when one was given.
+	 *
+	 * @param string $target The bevoegd gezag the case went to.
+	 * @param string $reason The trimmed reason, possibly empty.
+	 *
+	 * @return string The line.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
+	 */
+	private function forwardMessage(string $target, string $reason): string {
+		$message = 'Forwarded through the DSO to ' . $target;
+		if ($reason !== '') {
+			$message .= ': ' . $reason;
+		}
+
+		return $message;
+	}//end forwardMessage()
 }//end class

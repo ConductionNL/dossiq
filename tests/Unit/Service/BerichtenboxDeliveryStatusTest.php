@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,11 +38,10 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 /**
  * A status from integriq lands on the stored letter and, when it names a case, on its timeline.
  *
- * @covers \OCA\Dossiq\Service\BerichtenboxService
- * @covers \OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal
- *
  * @spec openspec/specs/berichtenbox-integration/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\BerichtenboxService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal::class)]
 class BerichtenboxDeliveryStatusTest extends TestCase {
 
 	/**
@@ -132,6 +132,22 @@ class BerichtenboxDeliveryStatusTest extends TestCase {
 		);
 		$this->assertCount(expectedCount: 3, haystack: $this->saved);
 	}//end testAFailedLetterNamesItsReason()
+
+	/**
+	 * A failed status is stored as failed on the letter, not dropped or turned into another status.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/berichtenbox-integration/spec.md
+	 */
+	public function testAFailedStatusIsStoredAsFailed(): void {
+		$this->service(stored: [['caseId' => 'case-4', 'subject' => 'Brief']])
+			->recordDeliveryStatus(externalMessageId: 'm-4', status: 'failed', lastError: 'mailbox closed', simulated: false);
+
+		$this->assertCount(expectedCount: 1, haystack: $this->saved);
+		$this->assertSame(expected: 'failed', actual: $this->saved[0]['status']);
+		$this->assertSame(expected: 'mailbox closed', actual: $this->saved[0]['lastError']);
+	}//end testAFailedStatusIsStoredAsFailed()
 
 	/**
 	 * Nothing is written for an empty id or status, a missing store, an unknown letter or an unreadable one.

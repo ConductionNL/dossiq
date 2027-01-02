@@ -20,7 +20,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,10 +32,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Settings;
 
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Settings\SchemaSlugMap
- */
+#[CoversClass(\OCA\Dossiq\Service\Settings\SchemaSlugMap::class)]
 class SchemaKeyCoverageTest extends TestCase {
 	/**
 	 * Matches an appconfig key read through the settings resolver, named or
@@ -53,7 +52,7 @@ class SchemaKeyCoverageTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const KNOWN_UNRECONCILED = [
-		'besluit_schema' => 'The ZGW Besluit projection. BesluitMaterialisationService falls back to the slug `decision`, so it resolves by accident rather than by configuration.',
+		'besluit_schema' => 'The ZGW Besluit projection. DecisionMaterialisationService falls back to the slug `decision`, so it resolves by accident rather than by configuration.',
 		'case_decision_schema' => 'Case-level decision link. Unmapped.',
 		'dso_samenwerkverzoek_schema' => 'DSO samenwerkingsverzoek. Unmapped since the dso-omgevingsloket register landed.',
 	];

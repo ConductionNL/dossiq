@@ -26,11 +26,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Doorlooptijd;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Doorlooptijd\NormAverage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Doorlooptijd\NormAverage
- */
+#[CoversClass(\OCA\Dossiq\Service\Doorlooptijd\NormAverage::class)]
 class NormAverageTest extends TestCase {
 	/**
 	 * One enriched case.

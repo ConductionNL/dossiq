@@ -34,18 +34,19 @@ use OCA\Dossiq\Service\Mandaat\MandaatRegistryService;
 use OCA\Dossiq\Service\Support\ConfiguredRegistryService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unit tests for the three procest#794 admin controllers.
- *
- * @covers \OCA\Dossiq\Controller\MandaatRegistryController
- * @covers \OCA\Dossiq\Controller\OrganisatieRolController
- * @covers \OCA\Dossiq\Controller\TermijnDefinitieController
- * @uses \OCA\Dossiq\Controller\Support\RegistryObjectWrite
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\RegistryObjectWrite::class)]
+#[CoversClass(\OCA\Dossiq\Controller\MandaatRegistryController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\OrganisatieRolController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\TermijnDefinitieController::class)]
 class MandateRegistryControllersTest extends TestCase {
 
 	/**

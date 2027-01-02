@@ -137,6 +137,8 @@ an approval route became a flow.
 - **THEN** Flows is present and Workflow definitions is absent
 
 #### Scenario: The definitions page survives its menu entry
+@e2e exclude covered by tests/vitest/flowsMenuEntry.spec.js::keeps the definitions page on its route, so a direct visit renders it (vitest)
+@e2e exclude covered by tests/vitest/workflowDefinitionsMenu.spec.js::keeps a definitions page on /settings/workflow-definitions that is not a dashboard (vitest)
 
 - **WHEN** `/settings/workflow-definitions` is opened directly
 - **THEN** the definitions page renders rather than the dashboard

@@ -44,46 +44,47 @@ use OCA\Dossiq\Repair\SeedGemachtigdeRoleType;
 use OCA\Dossiq\Repair\SeedIntakeSources;
 use OCA\Dossiq\Repair\SeedKccWerkplekData;
 use OCP\Migration\IRepairStep;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * The step names are read off an instance built without its constructor:
  * getName() needs none of the services the step runs on.
- *
- * @covers \OCA\Dossiq\Repair\ArmTermijnEngineTimers
- * @covers \OCA\Dossiq\Repair\AssignOpenCasesTheirCaseTypeTeam
- * @covers \OCA\Dossiq\Repair\BackfillCaseCustody
- * @covers \OCA\Dossiq\Repair\BackfillCaseLastActivity
- * @covers \OCA\Dossiq\Repair\BackfillCaseStatusStage
- * @covers \OCA\Dossiq\Repair\BackfillCaseTypeIdentifier
- * @covers \OCA\Dossiq\Repair\BackfillInformatieobjectMetadata
- * @covers \OCA\Dossiq\Repair\BackfillPortalParty
- * @covers \OCA\Dossiq\Repair\BackfillRoleHolderUid
- * @covers \OCA\Dossiq\Repair\CarryBagCheckSetting
- * @covers \OCA\Dossiq\Repair\InitializeSettings
- * @covers \OCA\Dossiq\Repair\LinkInFlightContractDecisionsRepair
- * @covers \OCA\Dossiq\Repair\LinkInFlightRemainingDecisionsRepair
- * @covers \OCA\Dossiq\Repair\MapLegacyArchivalActions
- * @covers \OCA\Dossiq\Repair\MigrateArchivalToOpenRegister
- * @covers \OCA\Dossiq\Repair\MigrateCasePlanStrings
- * @covers \OCA\Dossiq\Repair\MigrateWorkflowDefinitions
- * @covers \OCA\Dossiq\Repair\RealignStatutoryVocabulary
- * @covers \OCA\Dossiq\Repair\RearmBeslistermijnTimers
- * @covers \OCA\Dossiq\Repair\RecolourShippedStatusTypes
- * @covers \OCA\Dossiq\Repair\ReconcileCaseRecordGrants
- * @covers \OCA\Dossiq\Repair\RemoveRetiredIntegrationRows
- * @covers \OCA\Dossiq\Repair\RenameCollidingSchemaSlugs
- * @covers \OCA\Dossiq\Repair\RenameDutchValues
- * @covers \OCA\Dossiq\Repair\ReportShippedFlowAdoption
- * @covers \OCA\Dossiq\Repair\RestoreDeclaredBackgroundJobs
- * @covers \OCA\Dossiq\Repair\RetireUnscheduledBackgroundJobs
- * @covers \OCA\Dossiq\Repair\RunUpgradeRecordImports
- * @covers \OCA\Dossiq\Repair\SeedContributedCaseTypes
- * @covers \OCA\Dossiq\Repair\SeedGemachtigdeRoleType
- * @covers \OCA\Dossiq\Repair\SeedIntakeSources
- * @covers \OCA\Dossiq\Repair\SeedKccWerkplekData
  */
+#[CoversClass(\OCA\Dossiq\Repair\ArmTermijnEngineTimers::class)]
+#[CoversClass(\OCA\Dossiq\Repair\AssignOpenCasesTheirCaseTypeTeam::class)]
+#[CoversClass(\OCA\Dossiq\Repair\BackfillCaseCustody::class)]
+#[CoversClass(\OCA\Dossiq\Repair\BackfillCaseLastActivity::class)]
+#[CoversClass(\OCA\Dossiq\Repair\BackfillCaseStatusStage::class)]
+#[CoversClass(\OCA\Dossiq\Repair\BackfillCaseTypeIdentifier::class)]
+#[CoversClass(\OCA\Dossiq\Repair\BackfillInformatieobjectMetadata::class)]
+#[CoversClass(\OCA\Dossiq\Repair\BackfillPortalParty::class)]
+#[CoversClass(\OCA\Dossiq\Repair\BackfillRoleHolderUid::class)]
+#[CoversClass(\OCA\Dossiq\Repair\CarryBagCheckSetting::class)]
+#[CoversClass(\OCA\Dossiq\Repair\InitializeSettings::class)]
+#[CoversClass(\OCA\Dossiq\Repair\LinkInFlightContractDecisionsRepair::class)]
+#[CoversClass(\OCA\Dossiq\Repair\LinkInFlightRemainingDecisionsRepair::class)]
+#[CoversClass(\OCA\Dossiq\Repair\MapLegacyArchivalActions::class)]
+#[CoversClass(\OCA\Dossiq\Repair\MigrateArchivalToOpenRegister::class)]
+#[CoversClass(\OCA\Dossiq\Repair\MigrateCasePlanStrings::class)]
+#[CoversClass(\OCA\Dossiq\Repair\MigrateWorkflowDefinitions::class)]
+#[CoversClass(\OCA\Dossiq\Repair\RealignStatutoryVocabulary::class)]
+#[CoversClass(\OCA\Dossiq\Repair\RearmBeslistermijnTimers::class)]
+#[CoversClass(\OCA\Dossiq\Repair\RecolourShippedStatusTypes::class)]
+#[CoversClass(\OCA\Dossiq\Repair\ReconcileCaseRecordGrants::class)]
+#[CoversClass(\OCA\Dossiq\Repair\RemoveRetiredIntegrationRows::class)]
+#[CoversClass(\OCA\Dossiq\Repair\RenameCollidingSchemaSlugs::class)]
+#[CoversClass(\OCA\Dossiq\Repair\RenameDutchValues::class)]
+#[CoversClass(\OCA\Dossiq\Repair\ReportShippedFlowAdoption::class)]
+#[CoversClass(\OCA\Dossiq\Repair\RestoreDeclaredBackgroundJobs::class)]
+#[CoversClass(\OCA\Dossiq\Repair\RetireUnscheduledBackgroundJobs::class)]
+#[CoversClass(\OCA\Dossiq\Repair\RunUpgradeRecordImports::class)]
+#[CoversClass(\OCA\Dossiq\Repair\SeedContributedCaseTypes::class)]
+#[CoversClass(\OCA\Dossiq\Repair\SeedGemachtigdeRoleType::class)]
+#[CoversClass(\OCA\Dossiq\Repair\SeedIntakeSources::class)]
+#[CoversClass(\OCA\Dossiq\Repair\SeedKccWerkplekData::class)]
 class RepairStepNamesTest extends TestCase {
 
 	/**
@@ -135,9 +136,8 @@ class RepairStepNamesTest extends TestCase {
 	 * @param string                    $name  The name it reports.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider steps
 	 */
+	#[DataProvider('steps')]
 	public function testTheStepNamesWhatItDoes(string $class, string $name): void {
 		$step = (new ReflectionClass($class))->newInstanceWithoutConstructor();
 

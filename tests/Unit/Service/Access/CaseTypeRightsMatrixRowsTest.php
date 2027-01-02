@@ -15,12 +15,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\CaseTypeRightsMatrixRows;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pins the translation of each rights row key.
  *
- * @covers \OCA\Dossiq\Service\Access\CaseTypeRightsMatrixRows
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseTypeRightsMatrixRows::class)]
 class CaseTypeRightsMatrixRowsTest extends TestCase {
 
 	/**

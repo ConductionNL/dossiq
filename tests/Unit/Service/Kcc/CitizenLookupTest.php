@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use OCA\Dossiq\Service\Kcc\CitizenLookup;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
  *
- * @covers \OCA\Dossiq\Service\Kcc\CitizenLookup
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\CitizenLookup::class)]
 class CitizenLookupTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

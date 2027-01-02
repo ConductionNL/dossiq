@@ -105,7 +105,7 @@ class NrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function create(string $resource): JSONResponse {
 		return $this->requireWriteScope() ?? $this->zgwService->resources()->create(
-			$this->zgwRoute(api: self::ZGW_API, resource: $resource),
+			$this->zgwRoute(resource: $resource),
 			null,
 			true
 		);

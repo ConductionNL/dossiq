@@ -22,13 +22,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use ZipArchive;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class AuditPacketBuilderTest extends TestCase {
 
 	private SettingsService&MockObject $settings;
@@ -194,7 +194,7 @@ class AuditPacketBuilderTest extends TestCase {
 	public function testAFailingSearchIsLoggedAndGivesAnEmptyLogTrail(): void {
 		$this->settings->method('getObjectService')->willReturn($this->objectService([], new RuntimeException('db down')));
 		$this->logger->expects($this->once())->method('error')
-			->with('BeschikkingService: findStateMachineLogs failed', ['exception' => 'db down']);
+			->with('DecisionLifecycleService: findStateMachineLogs failed', ['exception' => 'db down']);
 
 		$entries = $this->entries($this->builder()->build('b-8', []));
 
@@ -220,7 +220,7 @@ class AuditPacketBuilderTest extends TestCase {
 	public function testTheExportIsLoggedWithItsReference(): void {
 		$this->settings->method('getObjectService')->willReturn(null);
 		$this->logger->expects($this->once())->method('info')
-			->with('BeschikkingService: audit-pakket geexporteerd', ['decisionId' => 'b-10', 'reference' => 'BES-10']);
+			->with('DecisionLifecycleService: audit-pakket geexporteerd', ['decisionId' => 'b-10', 'reference' => 'BES-10']);
 
 		$this->builder()->build('b-10', ['reference' => 'BES-10']);
 	}//end testTheExportIsLoggedWithItsReference()

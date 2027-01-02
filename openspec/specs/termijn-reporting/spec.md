@@ -22,13 +22,14 @@ The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annu
 - **AND** the report SHALL be exportable as CSV/JSON with report metadata
 
 #### Scenario: Annual dwangsom audit report
-
+@e2e exclude covered in part by tests/Unit/Service/DeadlineReportingServiceTest.php::testTheAnnualStatementKeepsItsWholeShape and ::testDwangsomAuditReportFiltersByYear (phpunit): the statement for a year lists the payouts paid in it with their reference, amount, payment date, payment reference and status, and sums the count and total amount. Spec drift: the rows carry no case reference, case type, notice-of-default date or order date, and the summary has no count by status
 - **GIVEN** an accountant requests the jaaroverzicht for a year
 - **WHEN** the report is generated
 - **THEN** a CSV/JSON SHALL list all dwangsommen with zaak-referentie, zaaktype, ingebrekestelling-datum, beschikking-datum, dwangsom-bedrag, betaal-datum, betalings-referentie, and status
 - **AND** the report SHALL include summary statistics (total records, total amount, count by status)
 
 #### Scenario: Dashboard KPI endpoint returns aggregates
+@e2e exclude covered in part by tests/Unit/Service/DeadlineReportingServiceTest.php::testKpiSummary, ::testKpiCarriesTheRunningFiguresOfTheDay and ::testKpiPenaltyTotalCountsTheAccruingAmounts (phpunit): the service answers the term count, the share within term, the average duration, the overrun count, the running figures with the moment they were read, and a penalty total that adds the amounts of the counted terms (164900 for 144200 and 20700); that a definitive amount wins over the accrued one is not pinned, because the seeded rows carry equal values; the route, the hourly cache and the exact key names on the wire are not asserted here
 
 - **GIVEN** the dashboard requests the termijn KPI widget
 - **WHEN** `GET /api/dossiq/dashboard/termijn-kpi` is called
@@ -59,7 +60,7 @@ offers one.
 - **THEN** it SHALL show a progress figure and a days-left count
 
 #### Scenario: an extension moves the figure without a write
-@e2e tests/e2e/phase-terms-and-the-internal-target.spec.ts
+@e2e exclude covered by tests/Unit/Service/ExtensionMovesTheFigureTest.php::testAnExtensionMovesTheDaysLeftOnTheNextReadAndWritesNothing (phpunit)
 
 - **GIVEN** a case showing 4 days left
 - **WHEN** its term is extended by 14 days

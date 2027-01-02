@@ -121,7 +121,7 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 			return;
 		}
 
-		$this->saveCaseDecision(write: new ZaakBesluitWrite($objectService, $register, $zbSchema, $zaakUuid, $decisionUrl));
+		$this->saveCaseDecision(write: new CaseDecisionWrite($objectService, $register, $zbSchema, $zaakUuid, $decisionUrl));
 	}//end syncWithSchema()
 
 	/**
@@ -146,13 +146,13 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 	/**
 	 * Write the zaakbesluit record; a failure is logged, not thrown (brc-006).
 	 *
-	 * @param ZaakBesluitWrite $write The object service, register, schema, zaak and besluit
+	 * @param CaseDecisionWrite $write The object service, register, schema, zaak and besluit
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
-	private function saveCaseDecision(ZaakBesluitWrite $write): void {
+	private function saveCaseDecision(CaseDecisionWrite $write): void {
 		try {
 			$write->objectService->saveObject(
 				object: ['case' => $write->zaakUuid, 'decision' => $write->decisionUrl],
@@ -169,11 +169,11 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 	 * Log that the besluit was stored but its zaakbesluit was not.
 	 *
 	 * @param \Throwable      $error The failure.
-	 * @param ZaakBesluitWrite $write The zaakbesluit that was to be saved.
+	 * @param CaseDecisionWrite $write The zaakbesluit that was to be saved.
 	 *
 	 * @return void
 	 */
-	private function logZaakbesluitFailure(\Throwable $error, ZaakBesluitWrite $write): void {
+	private function logZaakbesluitFailure(\Throwable $error, CaseDecisionWrite $write): void {
 		$this->logger->error(
 			'brc-006: the besluit was stored, but its zaakbesluit was not: ' . $error->getMessage(),
 			[

@@ -46,12 +46,11 @@ use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCA\Dossiq\Service\Transitions\ChecklistGuard;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\ChecklistGuard
- *
- * @uses \OCA\Dossiq\Service\Transitions\GuardResult
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\ChecklistGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 class ChecklistGuardTest extends TestCase {
 
 	/**

@@ -193,7 +193,7 @@ class CaseAttentionConditionService {
 	}//end adviceStore()
 
 	/**
-	 * The case's advice requests, from `adviesAanvraag`, the schema every advice writer files into.
+	 * The case's advice requests, from `adviceRequestRecord`, the schema every advice writer files into.
 	 *
 	 * @param array{0: object, 1: string} $store  The object service and the register.
 	 * @param string                      $caseId The case UUID.
@@ -211,7 +211,7 @@ class CaseAttentionConditionService {
 		return $this->searchObjectsAsArrays(
 			objectService: $objectService,
 			register: $register,
-			schema: 'adviesAanvraag',
+			schema: 'adviceRequestRecord',
 			filters: ['case' => $caseId, '_limit' => 100]
 		);
 	}//end adviceRequestsOf()

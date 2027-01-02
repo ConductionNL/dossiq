@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -101,7 +101,8 @@ describe('CaseDetail — the case number under the title (task 1.1)', () => {
 		// 56 -> 55: `cases-are-archival-no-delete` retires CasesDeleted; a case is never deleted.
 		// 55 -> 53: BezwaarCommittees and BezwaarCommitteeDetail retire; committees are decidiq governance bodies.
 		// 53 -> 54: the department advice inbox (AdviceInbox, #5290).
-		expect(manifest.pages).toHaveLength(54)
+		// 54 -> 53: EndOfDay retires; closing the day moved to Humaniq and the old address redirects there.
+		expect(manifest.pages).toHaveLength(53)
 		// Two entries open Cases as a place: the list, and the Werkbord, which is the
 		// same list in its board view (`query: { _view: 'board' }`). The
 		// team queue opens a view of it (`savedView`), which is not a page.

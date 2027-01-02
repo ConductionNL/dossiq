@@ -32,13 +32,13 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for ReviewCaseCaller.
- *
- * @covers \OCA\Dossiq\Controller\Support\ReviewCaseCaller
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ReviewCaseCaller::class)]
 final class ReviewCaseCallerTest extends TestCase {
 
 	/**

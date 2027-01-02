@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/specs/beschikking-generatie/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
+ * @spec openspec/specs/decision-generation/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
  */
 
 declare(strict_types=1);
@@ -27,12 +27,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 use OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration
- * @uses   \OCA\Dossiq\Service\Support\StoredArray
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class RemedyClauseDeclarationCoverageTest extends TestCase {
 
 	/**

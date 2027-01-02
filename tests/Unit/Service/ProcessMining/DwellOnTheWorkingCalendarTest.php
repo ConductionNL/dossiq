@@ -34,20 +34,22 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Two numbers per interval, and the same intervals keyed by actor.
  *
- * @covers \OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer
- * @uses \OCA\Dossiq\Service\ProcessMining\DwellWindow
- * @uses \OCA\Dossiq\Service\ProcessMining\CaseDwell
- * @uses \OCA\Dossiq\Service\ProcessMining\StatusVisit
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\ProcessMining\WorkingClock
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\ProcessMining\StatusLabels
  */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\DwellWindow::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\CaseDwell::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\StatusVisit::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\WorkingClock::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\StatusLabels::class)]
 class DwellOnTheWorkingCalendarTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

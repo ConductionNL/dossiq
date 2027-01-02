@@ -45,21 +45,22 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Session\SessionService
- * @covers \OCA\Dossiq\Service\Support\OpensInTheInitialState
- * @uses   \OCA\Dossiq\Service\Session\SessionDefinition
- * @uses   \OCA\Dossiq\Service\Session\SessionFollowUps
- * @uses   \OCA\Dossiq\Service\Session\SessionMeeting
- * @uses   \OCA\Dossiq\Service\Session\StoredSession
- * @uses   \OCA\Dossiq\Service\Session\SessionDefinitionReader
- * @uses   \OCA\Dossiq\Service\Session\SessionRecordBuilder
- * @uses   \OCA\Dossiq\Service\Session\SessionRules
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Support\CaseRegisterReads
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionService::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\OpensInTheInitialState::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionFollowUps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionMeeting::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\StoredSession::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionDefinitionReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionRecordBuilder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseRegisterReads::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SessionServiceTest extends TestCase {
 
 	use MakesCaseDateNormaliser;
@@ -451,6 +452,29 @@ class SessionServiceTest extends TestCase {
 		$this->expectExceptionMessage('Site visit cannot be waived.');
 		$this->service->waive(caseId: self::CASE_ID, sessionKey: 'site-visit', chairpersonId: self::CHAIR, reason: 'No');
 	}//end testOnlyAWaivableSessionIsWaived()
+
+	/**
+	 * Waiving the hearing is carried onto the case's objection proceedings, with its reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bezwaar-beroep-workflow/spec.md
+	 */
+	public function testAWaiverIsCarriedOntoTheCasesProceedings(): void {
+		$this->store->judgesMoves = true;
+		$marks = $this->createMock(CaseSessionMarks::class);
+		$marks->expects($this->once())->method('hearingWaived')
+			->with(self::CASE_ID, 'Applicant does not want to be heard')
+			->willReturn(true);
+		$service = new SessionService(
+			settingsService: $this->settings,
+			timeFactory: $this->clock,
+			caseDates: $this->caseDates(zone: 'UTC', clock: $this->clock),
+			followUps: new SessionFollowUps(marks: $marks)
+		);
+
+		$service->waive(caseId: self::CASE_ID, sessionKey: 'hearing', chairpersonId: self::CHAIR, reason: 'Applicant does not want to be heard');
+	}//end testAWaiverIsCarriedOntoTheCasesProceedings()
 
 	/**
 	 * A hearing that was already held cannot be waived afterwards.

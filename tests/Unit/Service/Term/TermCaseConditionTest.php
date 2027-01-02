@@ -24,10 +24,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\Term\TermCaseCondition;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Term\TermCaseCondition
- */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermCaseCondition::class)]
 class TermCaseConditionTest extends TestCase {
 
 	/**

@@ -127,6 +127,7 @@ throw a "decision service unavailable" error and SHALL NOT auto-approve or fall 
 approval.
 
 #### Scenario: decidesk not installed blocks the decision
+@e2e exclude covered by tests/Unit/Service/ContractDecisionDelegationServiceCoverageTest.php::testARaiseWithoutTheDecisionAppFailsClosedAndDispatchesNothing (phpunit): with no DecisionRequestedEvent class under any known namespace the raise throws "Decision service unavailable: the decision app is not installed", dispatches nothing and logs what it tried
 
 - **GIVEN** decidesk is not installed (the `DecisionRequestedEvent` class does not exist)
 - **WHEN** dossiq attempts to raise a decision
@@ -150,7 +151,7 @@ dossiq SHALL register a listener for `OCA\Decidesk\Event\DecisionConcludedEvent`
 normalised outcome from the event getters (`getStatus()` / `getOutcome()` → Besluit result,
 `getDecidedAt()` → `Besluit.datum`, the decision motivering/advice → `Besluit.toelichting`, signers /
 signing reference → recorded audit fields) and materialise the ZGW `Besluit` on the case via
-`BesluitMaterialisationService`. The Besluiten-API shape SHALL be preserved; ZGW compliance SHALL NOT
+`DecisionMaterialisationService`. The Besluiten-API shape SHALL be preserved; ZGW compliance SHALL NOT
 regress. The old `consumeOutcome()` / `getDecisionOutcome()` poll path SHALL be removed.
 
 #### Scenario: Concluded decision materialises a ZGW Besluit
@@ -158,7 +159,7 @@ regress. The old `consumeOutcome()` / `getDecisionOutcome()` poll path SHALL be 
 
 - **GIVEN** decidesk dispatches a `DecisionConcludedEvent` with `getSourceApp()` `dossiq`, `getStatus()` `approved`, an outcome and a decidedAt
 - **WHEN** the `DecisionConcludedListener` handles the event
-- **THEN** dossiq SHALL write a ZGW `Besluit` on the matching case via `BesluitMaterialisationService`
+- **THEN** dossiq SHALL write a ZGW `Besluit` on the matching case via `DecisionMaterialisationService`
 - **AND** the `Besluit` SHALL preserve the prior Besluiten-API schema shape
 
 #### Scenario: Event from another source app is ignored

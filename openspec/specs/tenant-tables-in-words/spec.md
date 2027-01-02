@@ -14,6 +14,7 @@ The organisation page's Mandaten and Facturatie tables MUST show each stored cod
 - THEN its row reads "Ja" under Bezwaar beslissen and "Waarschuwing" under Handhaving
 
 #### Scenario: Gemeente Waterland billing
+@e2e exclude covered by tests/vitest/organisationBillingEventNames.spec.js ('names every event type in Dutch, as text', which reads the `case_refund` label as "Terugboeking" through a label widget, not a pill) (vitest)
 - GIVEN a billing event `case_refund`
 - THEN its row reads "Terugboeking" as text
 

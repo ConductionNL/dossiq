@@ -21,15 +21,16 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Review;
 
 use OCA\Dossiq\Review\ReviewDepth;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Depth per document type, and the seeded sample of pages.
  *
- * @covers \OCA\Dossiq\Review\ReviewDepth
  *
  * @spec openspec/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
  */
+#[CoversClass(\OCA\Dossiq\Review\ReviewDepth::class)]
 class ReviewDepthTest extends TestCase {
 
 	/**

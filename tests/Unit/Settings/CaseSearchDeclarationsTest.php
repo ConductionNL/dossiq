@@ -29,11 +29,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- */
+#[CoversClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class CaseSearchDeclarationsTest extends TestCase {
 
 	/**
@@ -173,11 +172,33 @@ class CaseSearchDeclarationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testABezwaarDecisionOpensItsOwnPage(): void {
-		$link = $this->deepLink('bezwaarDecision');
+		$link = $this->deepLink('objectionDecision');
 		$this->assertNotNull($link);
 		$this->assertSame('/apps/dossiq/bezwaar-decisions/{uuid}', $link['urlTemplate']);
-		$this->assertNotFalse($this->schemas['bezwaarDecision']['searchable'] ?? true);
+		$this->assertNotFalse($this->schemas['objectionDecision']['searchable'] ?? true);
 	}//end testABezwaarDecisionOpensItsOwnPage()
+
+	/**
+	 * What a re-import hands OpenRegister keeps the case schemas searchable and carries a version to gate on.
+	 *
+	 * The repair step only re-imports when the register version advances, so the
+	 * source of the re-import has to carry a dotted version, and the schemas
+	 * that opted in explicitly must not be flagged out of search.
+	 *
+	 * @spec openspec/specs/case-search-via-or-unified-search/spec.md#version-gated-re-import
+	 *
+	 * @return void
+	 */
+	public function testTheReImportSourceCarriesAVersionAndKeepsTheCaseSchemasSearchable(): void {
+		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/dossiq_register.json'), true);
+		$this->assertIsArray($register);
+		$this->assertMatchesRegularExpression('/^\d+\.\d+\.\d+$/', (string)($register['info']['version'] ?? ''));
+
+		foreach (['case', 'objectionProceeding', 'appeal', 'aanvullingsverzoek'] as $slug) {
+			$this->assertArrayHasKey($slug, $this->schemas);
+			$this->assertTrue(($this->schemas[$slug]['searchable'] ?? true), $slug . ' is flagged out of search');
+		}
+	}//end testTheReImportSourceCarriesAVersionAndKeepsTheCaseSchemasSearchable()
 
 	/**
 	 * Assert a schema's hit links to `/apps/dossiq/cases/{case}` and the field holds the case.

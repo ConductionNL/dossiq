@@ -22,19 +22,20 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
-use OCA\Dossiq\Service\BeschikkingService;
+use OCA\Dossiq\Service\DecisionLifecycleService;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
 use OCA\Dossiq\Service\Signing\DocumentSigningRequester;
 use OCA\Dossiq\Service\DecisionMoves;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pins the refusals before filinq is asked, the seat check before the request, and the waiting record.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest::class)]
 class DecisionSignatureRequestTest extends TestCase {
 
 	/**
@@ -101,7 +102,7 @@ class DecisionSignatureRequestTest extends TestCase {
 	 * @return void
 	 */
 	private function stored(array $decision, bool $mayBeSigned=true): void {
-		$this->repository->method('requireBeschikking')->willReturn($decision);
+		$this->repository->method('requireDecision')->willReturn($decision);
 		$this->stateMachine->method('allowsMove')->willReturn($mayBeSigned);
 	}//end stored()
 
@@ -111,7 +112,7 @@ class DecisionSignatureRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheServiceKeepsTheConstantAsAnAlias(): void {
-		$this->assertSame(expected: DecisionSignatureRequest::REQUESTED, actual: BeschikkingService::SIGNING_REQUESTED);
+		$this->assertSame(expected: DecisionSignatureRequest::REQUESTED, actual: DecisionLifecycleService::SIGNING_REQUESTED);
 		$this->assertSame(expected: 'requested', actual: DecisionSignatureRequest::REQUESTED);
 	}//end testTheServiceKeepsTheConstantAsAnAlias()
 

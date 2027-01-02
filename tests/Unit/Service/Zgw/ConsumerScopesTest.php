@@ -31,10 +31,9 @@ use OCA\Dossiq\Tests\Support\ConnectionRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\ConsumerScopes
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ConsumerScopes::class)]
 class ConsumerScopesTest extends TestCase {
 
 	/**

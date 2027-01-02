@@ -51,8 +51,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Every display flag a dossiq schema declares is read, or allowlisted.
- *
- * @covers \OCA\Dossiq\Tests\Unit\Architecture\DisplayFlagReaderScanner
  */
 class DeclaredDisplayFlagHasReaderTest extends TestCase {
 

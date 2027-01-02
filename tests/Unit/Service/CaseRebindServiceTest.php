@@ -46,40 +46,41 @@ use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for CaseRebindService.
  *
- * @covers \OCA\Dossiq\Service\CaseRebindService
- *
- * @uses \OCA\Dossiq\Service\Cases\CaseRebindGate
- * @uses \OCA\Dossiq\Service\Cases\CaseRebindImpact
- * @uses \OCA\Dossiq\Service\Cases\RebindMove
- * @uses \OCA\Dossiq\Service\Cases\RebindValueConverter
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Cases\CaseAnswerReader
- * @uses \OCA\Dossiq\Service\CaseTypeResolver
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\CaseTypeSlugResolver
- * @uses \OCA\Dossiq\Service\CaseType\EngineRunMigration
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Term\TermRearm
- * @uses \OCA\Dossiq\Service\Cases\CaseRebindTerms
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Transitions\StatusPublicLabels
- * @uses \OCA\Dossiq\Service\CaseType\RowOrigins
- * @uses \OCA\Dossiq\Service\Cases\RebindAnswer
- * @uses \OCA\Dossiq\Service\Cases\RebindChoice
- * @uses \OCA\Dossiq\Service\Cases\RebindImpactRows
- * @uses \OCA\Dossiq\Service\Cases\RebindImpactRun
- * @uses \OCA\Dossiq\Service\Cases\RebindLanding
- * @uses \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords
- * @uses \OCA\Dossiq\Service\Support\CaseRecordAccess
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseRebindService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseRebindGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseRebindImpact::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindValueConverter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseAnswerReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\EngineRunMigration::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermRearm::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseRebindTerms::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusPublicLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\RowOrigins::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindChoice::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindImpactRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindImpactRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindLanding::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseRecordAccess::class)]
 class CaseRebindServiceTest extends TestCase {
 
 	use BuildsRebindConverter;

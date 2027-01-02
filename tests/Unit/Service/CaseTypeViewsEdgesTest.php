@@ -31,12 +31,13 @@ use OCA\Dossiq\Service\CaseTypeViews;
 use OCA\Dossiq\Service\MenuCaseTypesService;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Edge cases of CaseTypeViews.
  *
- * @covers \OCA\Dossiq\Service\CaseTypeViews
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypeViews::class)]
 class CaseTypeViewsEdgesTest extends TestCase {
 
 	/**
@@ -68,6 +69,8 @@ class CaseTypeViewsEdgesTest extends TestCase {
 	/**
 	 * The Woo case type is skipped; the rest get a filtered secondary view with
 	 * a trimmed description (title when blank) and an icon only when named.
+	 *
+	 * @spec openspec/specs/case-type-views-under-more/spec.md
 	 *
 	 * @return void
 	 */
@@ -144,6 +147,8 @@ class CaseTypeViewsEdgesTest extends TestCase {
 
 	/**
 	 * A declared view is added only for a case type the instance has, filtering on its id.
+	 *
+	 * @spec openspec/specs/case-type-views-under-more/spec.md
 	 *
 	 * @return void
 	 */

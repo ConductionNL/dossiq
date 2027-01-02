@@ -41,5 +41,6 @@ The retention report SHALL count the closed cases that carry an archive nominati
 The Archiving card on the reports page SHALL open the retention report page. The page SHALL have no menu entry of its own.
 
 #### Scenario: Opening the card
+
 - **WHEN** a reader opens the Archiving card on the reports page
 - **THEN** the retention report page SHALL open for the current year

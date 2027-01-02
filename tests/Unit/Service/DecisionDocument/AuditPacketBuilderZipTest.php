@@ -33,13 +33,13 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use ZipArchive;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../../Support/function-shadows.php';
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class AuditPacketBuilderZipTest extends TestCase {
 
 	/**
@@ -154,7 +154,7 @@ class AuditPacketBuilderZipTest extends TestCase {
 	public function testAnUnreadableLogIsAnEmptyLog(): void {
 		$this->register->missingSchemas = ['stateMachineLog'];
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('error')->with('BeschikkingService: findStateMachineLogs failed');
+		$logger->expects($this->once())->method('error')->with('DecisionLifecycleService: findStateMachineLogs failed');
 
 		$entries = $this->entries($this->builder('stateMachineLog', $logger)->build('dec-1', []));
 		$this->assertSame([], json_decode($entries['state-machine-log.json'], true));

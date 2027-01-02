@@ -25,12 +25,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseType\CaseTypeLifecycleState;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for CaseTypeLifecycleState.
  *
- * @covers \OCA\Dossiq\Service\CaseType\CaseTypeLifecycleState
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeLifecycleState::class)]
 class CaseTypeLifecycleStateTest extends TestCase {
 
 	/**
@@ -163,4 +164,28 @@ class CaseTypeLifecycleStateTest extends TestCase {
 			actual: $this->state->stateOf(caseType: $caseType, onDay: $this->today)
 		);
 	}//end testAnEmptyDateDoesNotRetireTheType()
+
+	/**
+	 * A version with a validity window takes new cases from its first day to its last, and the one before it takes them until then.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/workflow-definition-engine/spec.md#scenario-workflow-with-validfromvaliduntil-dates-respects-temporal-validity
+	 */
+	public function testAVersionTakesNewCasesOnlyInsideItsWindow(): void {
+		$first = ['isDraft' => false, 'validFrom' => '2026-01-01', 'validUntil' => '2026-04-01'];
+		$second = ['isDraft' => false, 'validFrom' => '2026-04-01', 'validUntil' => '2026-06-30'];
+		$days = [
+			'2026-03-15' => [true, false],
+			'2026-04-01' => [true, true],
+			'2026-06-30' => [false, true],
+			'2026-07-01' => [false, false],
+		];
+
+		foreach ($days as $day => [$firstTakes, $secondTakes]) {
+			$onDay = new DateTimeImmutable($day);
+			$this->assertSame($firstTakes, $this->state->acceptsNewCases(caseType: $first, onDay: $onDay), 'first version on ' . $day);
+			$this->assertSame($secondTakes, $this->state->acceptsNewCases(caseType: $second, onDay: $onDay), 'second version on ' . $day);
+		}
+	}//end testAVersionTakesNewCasesOnlyInsideItsWindow()
 }//end class

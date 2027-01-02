@@ -2246,7 +2246,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/index.php/apps/dossiq/api/beschikkingen",
+							"raw": "{{baseUrl}}/index.php/apps/dossiq/api/decisions",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -2255,7 +2255,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen"
+								"decisions"
 							]
 						},
 						"body": {
@@ -2319,7 +2319,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/index.php/apps/dossiq/api/beschikkingen/{{vendorDecisionId}}",
+							"raw": "{{baseUrl}}/index.php/apps/dossiq/api/decisions/{{vendorDecisionId}}",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -2328,7 +2328,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{vendorDecisionId}}"
 							]
 						}

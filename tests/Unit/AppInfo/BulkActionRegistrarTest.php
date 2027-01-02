@@ -12,6 +12,7 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 use OCA\Dossiq\Listener\BulkActionRegistrationListener;
 use OCA\Dossiq\Listener\Registrar\BulkActionRegistrar;
 use OCA\OpenRegister\Event\BulkActionRegistrationEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 
@@ -21,9 +22,8 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
- *
- * @covers \OCA\Dossiq\Listener\Registrar\BulkActionRegistrar
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\BulkActionRegistrar::class)]
 class BulkActionRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

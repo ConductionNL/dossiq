@@ -38,6 +38,25 @@ use PHPUnit\Framework\TestCase;
 class ComplaintPatternsTest extends TestCase {
 
 	/**
+	 * A category rose 200 percent, so a flag at 250 percent leaves it out and
+	 * a flag at 100 percent keeps it.
+	 *
+	 * @return void
+	 */
+	public function testTheRiseFlagIsTheShareTheCallerNames(): void {
+		$rows = (new ComplaintCaseRows())->complaints(cases: $this->complaints());
+		$period = new QuarterPeriod(year: 2026, quarter: 3);
+
+		$strict = (new ComplaintPatternFigures())->withRiseFlag(percent: 250)->compute(period: $period, complaints: $rows, dispositions: []);
+		$loose = (new ComplaintPatternFigures())->withRiseFlag(percent: 100)->compute(period: $period, complaints: $rows, dispositions: []);
+		$default = (new ComplaintPatternFigures())->compute(period: $period, complaints: $rows, dispositions: []);
+
+		$this->assertSame(expected: [null, null], actual: $strict['byCategory']['risePercent']);
+		$this->assertSame(expected: [200, null], actual: $loose['byCategory']['risePercent']);
+		$this->assertSame(expected: [200, null], actual: $default['byCategory']['risePercent']);
+	}//end testTheRiseFlagIsTheShareTheCallerNames()
+
+	/**
 	 * An empty parameter is the last full quarter; a named one is read as named.
 	 *
 	 * @return void
@@ -130,6 +149,8 @@ class ComplaintPatternsTest extends TestCase {
 		$this->assertNotContains(needle: 'email', haystack: $answer['byChannel']['labels']);
 		$this->assertContains(needle: 'Email', haystack: $answer['byChannel']['labels']);
 		$this->assertStringContainsString(needle: 'Wachttijd balie (3 complaints, from 1 to 3)', haystack: $answer['findings'][0]['text']);
+		$this->assertSame(expected: '1 category rose by more than 50 percent in the third quarter 2026', actual: $answer['findings'][0]['title']);
+		$this->assertNotSame(expected: '', actual: $answer['findings'][0]['action']);
 		$this->assertStringNotContainsString(needle: 'j.jansen', haystack: json_encode($answer));
 		$this->assertArrayNotHasKey(key: 'employeeAlerts', array: $answer);
 
@@ -137,6 +158,7 @@ class ComplaintPatternsTest extends TestCase {
 		$this->assertStringStartsWith(prefix: '%PDF-1.4', string: $pdf);
 		$this->assertStringEndsWith(suffix: "%%EOF\n", string: $pdf);
 		$this->assertStringContainsString(needle: '(Third quarter 2026) Tj', haystack: $pdf);
+		$this->assertStringContainsString(needle: 'Look at what these complaints have in common', haystack: $pdf);
 	}//end testTheAnswerCarriesNoEmployee()
 
 	/**

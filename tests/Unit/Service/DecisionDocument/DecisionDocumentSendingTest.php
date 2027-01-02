@@ -38,22 +38,23 @@ use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins the order of a send: the status check, the transport, then the save, the term and the clock.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm
- *
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Exception\InvalidTransitionException
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
 class DecisionDocumentSendingTest extends TestCase {
 
 	/**
@@ -119,7 +120,7 @@ class DecisionDocumentSendingTest extends TestCase {
 		$this->remedy = $this->createMock(CaseRemedy::class);
 		$this->timeline = $this->createMock(CaseTimeline::class);
 		$this->lifecycle = $this->createMock(DecisionDocumentLifecycle::class);
-		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'signed', 'caseId' => 'case-9']);
+		$this->repository->method('requireDecision')->willReturn(['currentStatus' => 'signed', 'caseId' => 'case-9']);
 	}//end setUp()
 
 	/**

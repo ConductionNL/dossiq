@@ -49,14 +49,15 @@ values verbatim. The `hoorzitting_overslaan` transition MUST require
 require `OCA\Dossiq\Lifecycle\TermNotExceededGuard` (the generic term guard, `one-term-capability` REQ-TERM-ONE-03).
 
 #### Scenario: All AWB bezwaar transitions are declared
+@e2e exclude covered by tests/Unit/Scenario/ObjectionLifecycleDeclarationScenariosTest.php::testEveryAwbObjectionTransitionIsDeclaredAndTheFirstStateIsReceived (phpunit)
 
-- GIVEN the `bezwaar` schema in `dossiq_register.json`
+- GIVEN the `objectionProceeding` schema in `dossiq_register.json`
 - WHEN its `configuration.x-openregister-lifecycle.transitions` map is inspected
 - THEN it MUST declare `ontvankelijkheidstoets_starten`, `in_behandeling_nemen`,
   `hoorzitting_plannen`, `hoorzitting_afronden`, `advies_uitbrengen`,
   `beslissen`, `afronden`, `niet_ontvankelijk_verklaren`, `intrekken`, and
   `hoorzitting_overslaan`
-- AND `initial` MUST equal `"Ontvangen"`
+- AND `initial` MUST equal `"Received"`
 
 #### Scenario: OR rejects an out-of-sequence bezwaar transition
 

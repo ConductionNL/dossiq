@@ -28,6 +28,8 @@ use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCA\Dossiq\Tests\Support\EntityAnsweringRegister;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RecordingAuditTrailMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,12 +37,12 @@ use Psr\Log\LoggerInterface;
 /**
  * One audit entry and one internal timeline entry when the lower bound reaches the target, once.
  *
- * @covers \OCA\Dossiq\Review\StoppingRuleMet
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  *
  * @spec openspec/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
  */
+#[CoversClass(\OCA\Dossiq\Review\StoppingRuleMet::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 class StoppingRuleMetTest extends TestCase {
 
 	/**

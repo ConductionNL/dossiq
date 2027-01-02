@@ -30,12 +30,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Task\OnboardingSteps
- * @uses \OCA\Dossiq\Service\Task\EngineInboxQuery
- * @uses \OCA\Dossiq\Service\Task\InboxCriteria
- */
+#[CoversClass(\OCA\Dossiq\Service\Task\OnboardingSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineInboxQuery::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\InboxCriteria::class)]
 class OnboardingStepsRowsTest extends TestCase {
 
 	/**

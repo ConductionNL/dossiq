@@ -24,6 +24,7 @@ Dossiq MUST declare `x-openregister-mcp` with `enabled: true` on exactly these 1
 - **AND** no other Dossiq schema SHALL carry an `x-openregister-mcp` block
 
 #### Scenario: Personal-data and control-plane schemas stay off
+@e2e exclude covered by tests/Unit/Mcp/DossiqMcpDialectTest.php::testExactlyTheCuratedSchemasOptIn (phpunit): exactly the curated schemas carry the dialect with exactly their verbs, so no personal-data, control-plane, mandate or audit-log schema is ever exposed
 
 - **WHEN** any schema carrying persoonsgegevens (`brpPerson`, `contactmoment`, `customerContact`, the sociaal-domein set, the zaakportaal set), any tenant/SaaS control-plane schema, any mandate/authorisation schema, or any audit-log schema is inspected
 - **THEN** it SHALL carry no `x-openregister-mcp` block and SHALL emit no MCP tool
@@ -33,6 +34,7 @@ Dossiq MUST declare `x-openregister-mcp` with `enabled: true` on exactly these 1
 Every verb Dossiq declares MUST be `search` or `get`, with `scope: "read"` and `readOnlyHint: true`. Dossiq MUST NOT declare `create`, `update`, or `delete` on any schema. Rationale (design.md §D6): every lawful Dossiq write passes through a service that enforces a state-machine guard, a mandate check, a statutory clock, or an Archiefwet retention rule, and a derived write verb writes straight through `ObjectService`, bypassing all of them.
 
 #### Scenario: No write verb is emitted
+@e2e exclude covered by tests/Unit/Mcp/DossiqMcpDialectTest.php::testEveryDeclaredBlockIsValidAndReadOnly (phpunit): every declared block passes the dialect's shape rules and the read-only posture, so no derived tool is a create, update or delete
 
 - **WHEN** the derived tool list is enumerated for `appId = dossiq`
 - **THEN** no tool id SHALL end in `.create`, `.update`, or `.delete`
@@ -53,6 +55,7 @@ Every verb Dossiq declares MUST be `search` or `get`, with `scope: "read"` and `
 Each `search.filters` entry MUST name a property that exists on that schema, because `McpAnnotationValidator::validateFilters()` rejects the schema at import otherwise. The declared filters SHALL be exactly: `case` → `status`, `caseType`, `assignee`, `priority`, `identifier`, `isFinalStatus`; `caseType` → `identifier`, `catalogus`, `isDraft`; `statusType` → `caseType`, `isFinal`; `statusRecord` → `case`, `statusType`; `decision` → `case`, `decisionType`, `decisionDate`; `resultType` → `caseType`, `archivalAction`; `document` → `documentType`, `status`, `confidentiality`; `caseDocument` → `case`, `document`; `objectionProceeding` → `case`, `status`, `objection`; `deadlineInstance` → `case`, `status`, `deadlineDefinition`. `result` and `complaint` declare `get` only and therefore no filters.
 
 #### Scenario: Import accepts every declared filter
+@e2e exclude covered by tests/Unit/Mcp/DossiqMcpDialectTest.php::testOpenRegistersValidatorAcceptsEveryBlock and ::testTheDeclaredSearchFiltersAreExactlyTheSpecifiedSet (phpunit): OpenRegister's annotation validator accepts every block when it is loadable (the test says when it is not) and the declared search filters are exactly the specified set
 
 - **WHEN** the registers are imported
 - **THEN** `McpAnnotationValidator` SHALL return zero errors for every Dossiq schema
@@ -101,6 +104,7 @@ The Dossiq MCP surface MUST delegate all authorisation to OpenRegister RBAC, inv
 Dossiq MUST add `lib/Mcp/DossiqScannableServices.php` implementing `OCA\OpenRegister\Mcp\IMcpScannableServices`, registered in `lib/AppInfo/Application.php`, whose `getScannableServiceClasses()` returns exactly the service classes that carry at least one `#[McpTool]` method — no more (an over-broad list makes unrelated public methods reflection candidates) and no fewer. Dossiq MUST NOT reintroduce any `IMcpToolProvider` implementation (that is the seam `dossiq-mcp-adoption` closed: a hand-written provider shadows derived twins).
 
 #### Scenario: Scanner discovers exactly the curated tools
+@e2e exclude covered in part by tests/Unit/Mcp/DossiqScannableServicesTest.php::testTheListIsExactlyTheAttributedClasses and ::testEveryToolDeclaresWhatTheScannerAndTheGrantMatrixRead (phpunit): the scannable list is exactly the classes that carry a tool and the tool names equal the curated set; the count of 22 derived tools is not asserted (the dialect test asserts 20 derived tools) and tools/list itself is not run here
 
 - **WHEN** `tools/list` is enumerated for `appId = dossiq` after this change
 - **THEN** it SHALL contain the 22 derived tools from `dossiq-mcp-adoption` plus exactly the curated ids of REQ-MCP-202 and REQ-MCP-204
@@ -142,21 +146,24 @@ Dossiq MUST expose exactly these write tools via `#[McpTool]`, each on the named
 - `dossiq.pauseDeadline` / `dossiq.resumeDeadline` — `DeadlinePauseService`; `scope: "update"`, `reach: "instance"`.
 - `dossiq.scheduleAppointment` — `AppointmentService`; `scope: "create"`, `reach: "external"` (notifies the citizen).
 - `dossiq.cancelAppointment` — `AppointmentService`; `scope: "update"`, `reach: "external"`.
-- `dossiq.draftBeschikking` — `BeschikkingService::compose()`, draft only; `scope: "create"`, `reach: "user"`.
+- `dossiq.draftBeschikking` — `DecisionLifecycleService::compose()`, draft only; `scope: "create"`, `reach: "user"`.
 
 No curated write MUST bypass its owning service to write through `ObjectService`, and no derived (`x-openregister-mcp`) write verb MUST be declared on any Dossiq schema (REQ-MCP-102 stands).
 
 #### Scenario: Agent transition runs the full state machine
+@e2e exclude covered in part by tests/Unit/Service/Mcp/CaseToolsTest.php::testTransitionRunsTheEngineAsTheCaller (the transition goes through the status transition engine as the caller, marked as made through the assistant); the engine's own guard evaluation, statusRecord, automatic actions and termijn recalculation are asserted in its own tests (phpunit)
 
 - **WHEN** an agent invokes `dossiq.transitionCase` for a permitted transition
 - **THEN** guard evaluation, `statusRecord` emission, automatic actions and termijn recalculation SHALL all occur exactly as for the same transition performed in the UI
 
 #### Scenario: Guards can say no
+@e2e exclude covered by tests/Unit/Service/Mcp/CaseToolsTest.php::testTransitionOnACaseTheCallerMayNotChangeIsRefusedBeforeTheEngine and ::testAFailedGuardComesBackAsAnEnvelope (a case the caller may not change is refused, a failed guard comes back as an error envelope naming the guard) (phpunit)
 
 - **WHEN** a non-privileged user's agent invokes any REQ-MCP-204 tool on a case that user may not modify
 - **THEN** the owning service SHALL deny the action and the tool SHALL return an error, not a partial effect
 
 #### Scenario: Task completion goes through the engine
+@e2e exclude covered in part by tests/Unit/Service/Mcp/CaseToolsTest.php::testATaskCompletesThroughTheEngineVerb (a task completes through the engine verb); that no tool creates or edits a task object directly is not asserted here (phpunit)
 
 - **WHEN** an agent completes a task via `dossiq.completeTask`
 - **THEN** the workflow engine SHALL advance the step and materialise `isTerminalStatus`
@@ -172,6 +179,7 @@ Every curated (two-segment) Dossiq tool MUST explicitly declare a `reach` from t
 - **THEN** the invocation SHALL be denied by grant resolution before the Dossiq service is reached
 
 #### Scenario: Declared reach matches the contract
+@e2e exclude covered by tests/Unit/Mcp/DossiqScannableServicesTest.php::testEveryToolDeclaresWhatTheScannerAndTheGrantMatrixRead (phpunit): every curated tool declares the reach the contract names, and scheduleAppointment and cancelAppointment are external
 
 - **WHEN** the tool catalogue is enumerated
 - **THEN** every curated Dossiq tool SHALL carry an explicit valid `reach`, and `dossiq.scheduleAppointment` / `dossiq.cancelAppointment` SHALL resolve to `external`
@@ -194,6 +202,7 @@ Whether an AI write waits for a human (Hermiq `ApprovalService`, EU AI Act Art. 
 - **AND** approved reassignments SHALL execute through `CaseAssignmentService::reassign()` with its normal notifications
 
 #### Scenario: Dossiq declares no approval floor
+@e2e exclude covered in part by tests/Unit/Mcp/DossiqScannableServicesTest.php::testEveryToolDeclaresWhatTheScannerAndTheGrantMatrixRead (phpunit): a write tool never claims readOnlyHint true and declares a scope, and the reads are read-only; that no tool carries an approval declaration and that no grant ships is not asserted here
 
 - **WHEN** the curated tool attributes under `lib/` are inspected
 - **THEN** every write tool SHALL declare `readOnlyHint: false` and a `scope`
@@ -204,6 +213,7 @@ Whether an AI write waits for a human (Hermiq `ApprovalService`, EU AI Act Art. 
 Dossiq MUST NOT expose, curated or derived: beschikking approval, signing, or dispatch (`akkoord`/`onderteken`/`verzend` — mandate via `MandaatCheckService`, parafering route, citizen dispatch; drafting per REQ-MCP-204 is the automation boundary); case creation or deletion (intake paths and the Archiefwet own them — REQ-MCP-102's reasoning stands); freeform or bulk status transitions (`StatusTransitionController::freeform`/`bulkExecute` — guard-bypassing and mass-effect variants); and any tool over tenant, mandate, parafering, or audit administration schemas/services.
 
 #### Scenario: An agent cannot issue a beschikking
+@e2e exclude covered by tests/Unit/Service/Mcp/DecisionDocumentToolsTest.php::testTheToolClassOffersNoApproveSignOrSend (the tool class has no approve, sign or send method) and ::testDraftingOnACaseTheCallerMayNotChangeIsRefused (phpunit)
 
 - **WHEN** an agent is asked to sign and send the beschikking for a case
 - **THEN** no tool SHALL exist for approval, signing, or dispatch — only `dossiq.draftBeschikking` (gated, draft only) — and the agent SHALL answer that signing and sending are human acts on the beschikking detail page

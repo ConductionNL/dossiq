@@ -15,11 +15,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing Content assertions over a shipped JSON file, not behaviour.
- */
+#[CoversNothing]
 class VthCaseTypeSeedContentTest extends TestCase {
 
 	/**
@@ -110,6 +109,23 @@ class VthCaseTypeSeedContentTest extends TestCase {
 	}//end testSloopmeldingCarriesItsSeedConfiguration()
 
 	/**
+	 * Toezichtzaak Bouw.
+	 *
+	 * @return void
+	 */
+	public function testToezichtzaakBouwCarriesItsSeedConfiguration(): void {
+		$seed = $this->seed('Toezichtzaak Bouw');
+
+		self::assertSame(['Gepland', 'Inspectie fase 1', 'Inspectie fase 2', 'Inspectie fase 3', 'Rapport', 'Opvolging', 'Afgehandeld'], $seed['statuses']);
+		$this->assertHolds(['inspecteur', 'contactpersoon', 'opdrachtgever'], $seed['roles']);
+		$this->assertHolds(['constateringsrapport', 'inspectierapport', "foto's"], $seed['documents']);
+		self::assertNotContains('inspectieapport', $seed['documents']);
+		self::assertArrayHasKey('bouwvergunningZaak', $seed['properties']);
+		self::assertSame('json', $seed['properties']['inspectieFases']['propertyType']);
+		self::assertSame(['conform', 'niet_conform', 'deels_conform'], $seed['properties']['laatsteInspectieResultaat']['enumValues']);
+	}//end testToezichtzaakBouwCarriesItsSeedConfiguration()
+
+	/**
 	 * Toezichtzaak Milieu.
 	 *
 	 * @return void
@@ -137,4 +153,29 @@ class VthCaseTypeSeedContentTest extends TestCase {
 		self::assertSame('number', $seed['properties']['verbeurdBedrag']['propertyType']);
 		self::assertSame('date', $seed['properties']['verbeuringsDatum']['propertyType']);
 	}//end testInvorderingszaakCarriesItsSeedConfiguration()
+
+	/**
+	 * Handhavingszaak.
+	 *
+	 * The properties carry the English names they were renamed to; the spec
+	 * still lists the Dutch ones (interventie, dwangsomBedrag,
+	 * dwangsomMaximaal, begunstigingstermijn).
+	 *
+	 * @return void
+	 */
+	public function testHandhavingszaakCarriesItsSeedConfiguration(): void {
+		$seed = $this->seed('Handhavingszaak');
+
+		self::assertSame(['Constatering', 'Vooraankondiging', 'Zienswijze', 'Handhavingsbesluit', 'Begunstigingstermijn', 'Hercontrole', 'Afgehandeld'], $seed['statuses']);
+		$this->assertHolds(['behandelaar', 'overtreder', 'gemachtigde', 'teamleider'], $seed['roles']);
+		$this->assertHolds(['constateringsrapport', 'vooraankondigingsbrief', 'handhavingsbesluit', 'dwangsombeschikking', 'hercontrolerapport'], $seed['documents']);
+		self::assertSame('string', $seed['properties']['overtredingstype']['propertyType']);
+		self::assertSame(['gering', 'aanzienlijk', 'ernstig'], $seed['properties']['ernst']['enumValues']);
+		self::assertSame(['goedwillend', 'onverschillig', 'calculerend', 'crimineel'], $seed['properties']['gedrag']['enumValues']);
+		self::assertSame('string', $seed['properties']['intervention']['propertyType']);
+		self::assertSame('number', $seed['properties']['penaltyPaymentAmount']['propertyType']);
+		self::assertSame('number', $seed['properties']['penaltyPaymentMaximum']['propertyType']);
+		self::assertSame('number', $seed['properties']['compliancePeriod']['propertyType']);
+		self::assertArrayHasKey('bronInspectie', $seed['properties']);
+	}//end testHandhavingszaakCarriesItsSeedConfiguration()
 }//end class

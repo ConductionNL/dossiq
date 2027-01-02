@@ -1,4 +1,4 @@
-/**
+/*!
  * The parties on a case, in their roles, and what their indicators refuse.
  *
  * 🔴 EVERY LINE BELOW IS A READ, AND IT READS OPENREGISTER DIRECTLY. The party
@@ -35,6 +35,7 @@
  *
  * @spec openspec/specs/roles-decisions/spec.md
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { CASE_REGISTER, CASE_SCHEMA } from './caseAccessApi.js'

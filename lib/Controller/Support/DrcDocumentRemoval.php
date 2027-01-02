@@ -131,12 +131,7 @@ final class DrcDocumentRemoval {
 			return $refusal;
 		}
 
-		$response = $this->zgwService->resources()->destroy(
-			new ResourceRoute(request: $this->request, api: self::ZGW_API, resource: self::EIO_RESOURCE, uuid: $uuid),
-			null,
-			null,
-			true
-		);
+		$response = $this->destroyEioObject(uuid: $uuid);
 		if ($response->getStatus() !== Http::STATUS_NO_CONTENT) {
 			return $response;
 		}
@@ -145,6 +140,24 @@ final class DrcDocumentRemoval {
 
 		return $response;
 	}//end destroyEio()
+
+	/**
+	 * Delete the enkelvoudiginformatieobject itself through the shared ZGW service.
+	 *
+	 * @param string $uuid The document uuid.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function destroyEioObject(string $uuid): JSONResponse {
+		return $this->zgwService->resources()->destroy(
+			new ResourceRoute(request: $this->request, api: self::ZGW_API, resource: self::EIO_RESOURCE, uuid: $uuid),
+			null,
+			null,
+			true
+		);
+	}//end destroyEioObject()
 
 	/**
 	 * Remove what a deleted document leaves behind: its gebruiksrechten and its stored files.

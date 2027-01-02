@@ -39,14 +39,16 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for PackageInstaller::install() and installOverLocalChanges().
  *
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageInstaller
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageInstallRun
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageExamples
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstaller::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstallRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageExamples::class)]
 class PackageInstallerWriteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

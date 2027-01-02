@@ -8,7 +8,7 @@
  * validatierapport for its signature, and a manifest — zipped, then stamped
  * with a detached integrity signature over the ZIP content (design D6).
  *
- * Split out of BeschikkingService so that service keeps only the lifecycle
+ * Split out of DecisionLifecycleService so that service keeps only the lifecycle
  * orchestration. Two invariants live here: special-category identifiers are
  * masked before they ever leave the register, and the package is *always*
  * integrity-checkable — when no signing material is configured a SHA-256
@@ -28,7 +28,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use ZipArchive;
 /**
  * Builds the verifiable audit-pakket ZIP for a beschikking.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class AuditPacketBuilder {
 
@@ -75,7 +75,7 @@ class AuditPacketBuilder {
 	 *
 	 * @throws RuntimeException When ZIP support is unavailable.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function build(string $decisionId, array $decision): string {
 		$logs = $this->findStateMachineLogs(decisionId: $decisionId);
@@ -93,7 +93,7 @@ class AuditPacketBuilder {
 		$entries['signature.p7s.txt'] = $signature;
 
 		$this->logger->info(
-			'BeschikkingService: audit-pakket geexporteerd',
+			'DecisionLifecycleService: audit-pakket geexporteerd',
 			['decisionId' => $decisionId, 'reference' => (string)($decision['reference'] ?? '')],
 		);
 
@@ -136,7 +136,7 @@ class AuditPacketBuilder {
 	 *
 	 * @return array<string, mixed> The manifest.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function manifestOf(string $decisionId, array $decision): array {
 		return [
@@ -156,7 +156,7 @@ class AuditPacketBuilder {
 	 *
 	 * @return array<string, string|false> The file contents by name.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function packetEntries(array $decision, array $records): array {
 		return [
@@ -174,7 +174,7 @@ class AuditPacketBuilder {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function findStateMachineLogs(string $decisionId): array {
 		$store = $this->logStore();
@@ -187,7 +187,7 @@ class AuditPacketBuilder {
 			$filters = ['decisionId' => $decisionId];
 			$logs = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
 		} catch (\Throwable $e) {
-			$this->logger->error('BeschikkingService: findStateMachineLogs failed', ['exception' => $e->getMessage()]);
+			$this->logger->error('DecisionLifecycleService: findStateMachineLogs failed', ['exception' => $e->getMessage()]);
 			return [];
 		}
 
@@ -199,7 +199,7 @@ class AuditPacketBuilder {
 	 *
 	 * @return array{0: object, 1: string, 2: string}|null The log store, or null.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function logStore(): ?array {
 		$objectService = $this->settingsService->getObjectService();
@@ -223,7 +223,7 @@ class AuditPacketBuilder {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function logsAsArrays($logs): array {
 		$out = [];
@@ -241,7 +241,7 @@ class AuditPacketBuilder {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function maskDecision(array $decision): array {
 		if (isset($decision['addressee']['bsn']) === true) {
@@ -266,7 +266,7 @@ class AuditPacketBuilder {
 	 *
 	 * @throws RuntimeException When the zip extension is unavailable.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function buildZip(array $entries): string {
 		if (class_exists(ZipArchive::class) === false) {
@@ -291,7 +291,7 @@ class AuditPacketBuilder {
 	 *
 	 * @throws RuntimeException When no temporary file can be created.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function tempFile(): string {
 		$tmp = tempnam(sys_get_temp_dir(), 'audit');
@@ -311,7 +311,7 @@ class AuditPacketBuilder {
 	 *
 	 * @throws RuntimeException When the archive cannot be opened.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function openZip(string $path): ZipArchive {
 		$zip = new ZipArchive();
@@ -331,7 +331,7 @@ class AuditPacketBuilder {
 	 *
 	 * @throws RuntimeException When the file cannot be read.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function readAndRemove(string $path): string {
 		$bytes = file_get_contents($path);
@@ -351,7 +351,7 @@ class AuditPacketBuilder {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function toArray(mixed $value): array {
 		return ($this->objectToArrayOrNull(value: $value) ?? []);

@@ -107,6 +107,7 @@ It is a section rather than a body widget with a layout entry, which the design 
 - **THEN** the Deck integration surface SHALL allow linking or creating a board for ad-hoc case coordination
 
 #### Scenario: Tasks are not mirrored
+@e2e exclude covered by tests/Unit/LeafIntegrationDeclarationsTest.php::testNoCodePathLinksTasksToDeck (phpunit): no lib/ file calls Deck or names a Deck card on a task path
 
 - **WHEN** a `task` record is created or completed by the workflow engine
 - **THEN** no Deck card SHALL be created or changed by Dossiq code

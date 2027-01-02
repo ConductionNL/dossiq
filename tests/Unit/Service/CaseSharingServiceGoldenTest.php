@@ -30,6 +30,7 @@ use OCA\Dossiq\Tests\Support\MakesRecordedCaseShares;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use PHPUnit\Framework\TestCase;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Golden test for CaseSharingService.
@@ -37,9 +38,9 @@ use Throwable;
  * Set GOLDEN_RECORD=1 to rewrite the golden file; a recording run compares
  * nothing, so run once more without it.
  *
- * @covers \OCA\Dossiq\Service\CaseSharingService
- * @covers \OCA\Dossiq\Service\CaseShare\ShareStore
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseSharingService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseShare\ShareStore::class)]
 class CaseSharingServiceGoldenTest extends TestCase {
 	use MakesRecordedCaseShares;
 	use MatchesGoldenFiles;

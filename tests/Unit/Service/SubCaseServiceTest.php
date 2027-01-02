@@ -33,17 +33,18 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for SubCaseService::getParentCase().
  *
- * @covers \OCA\Dossiq\Service\SubCaseService
- *
- * @uses \OCA\Dossiq\Service\SubCase\CaseObjectReader
- * @uses \OCA\Dossiq\Service\SubCase\SubCaseDeriver
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\SubCaseService::class)]
+#[UsesClass(\OCA\Dossiq\Service\SubCase\CaseObjectReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\SubCase\SubCaseDeriver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class SubCaseServiceTest extends TestCase {
 
 	/**

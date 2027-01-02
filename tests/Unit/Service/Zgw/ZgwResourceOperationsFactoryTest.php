@@ -20,23 +20,24 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The factory hands its rules and decidiq records to the operations it builds.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperations
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceParts
- *
  * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceParts::class)]
 class ZgwResourceOperationsFactoryTest extends TestCase {
 
 	/**
@@ -63,7 +64,7 @@ class ZgwResourceOperationsFactoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDecidiqRecordsReachTheOperations(): void {
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->method('readsBeside')->willReturn(true);
 		$with = new ZgwResourceOperationsFactory(
 			pagination: $this->createMock(ZgwPaginationHelper::class),

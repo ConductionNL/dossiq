@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -22,13 +22,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class DecisionDocumentRepositoryByCaseTest extends TestCase {
 
 	/**
@@ -179,7 +180,7 @@ class DecisionDocumentRepositoryByCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function testAnUnknownIdIsNotFound(): void {
 		$this->config = ['register' => 'dossiq', 'beschikking_schema' => 'beschikking'];
@@ -200,6 +201,6 @@ class DecisionDocumentRepositoryByCaseTest extends TestCase {
 		self::assertNull($this->repository()->find(decisionId: '00000000-0000-4000-8000-000000000000'));
 
 		$this->expectExceptionMessage('not_found');
-		$this->repository()->requireBeschikking(decisionId: '00000000-0000-4000-8000-000000000000');
+		$this->repository()->requireDecision(decisionId: '00000000-0000-4000-8000-000000000000');
 	}//end testAnUnknownIdIsNotFound()
 }//end class

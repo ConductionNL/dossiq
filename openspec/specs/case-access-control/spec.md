@@ -296,7 +296,6 @@ answers. A rights row SHALL NOT grant `delete` on a case, whatever it names:
 deleting a case stays with administrators.
 
 #### Scenario: A member of the case's group reads it, and only reads it
-@e2e exclude covered by tests/Unit/Service/Access/CaseTypeRightsEnforcedAccessTest.php::testTheAssignedGroupChangesNothing (phpunit)
 - **GIVEN** a case at `vertrouwelijk` whose `assignedGroup` is a group the user is in
 - **WHEN** the user reads it
 - **THEN** the read SHALL be allowed
@@ -419,6 +418,7 @@ dossiq's per-case read check SHALL let a member of one of the handling teams of 
 - **AND** the acts read lists every act refused, saying to claim the case first
 
 #### Scenario: Someone outside the handling teams reads nothing
+@e2e exclude covered in part by tests/Unit/Service/Access/CaseTeamAccessRulesTest.php::testAGroupOutsideTheHandlingTeamsGetsNoEntry (phpunit): the block dossiq writes onto the case schema holds an entry for each handling team only, so a group that holds just the assignment has none. The 403 itself is OpenRegister's evaluation of that block, asserted there in PermissionHandlerHandlingTeamRuleTest
 - **GIVEN** a user in the case's `assignedGroup` but in none of the case type's handling teams
 - **WHEN** they open the case
 - **THEN** dossiq's reads refuse with 403
@@ -487,6 +487,7 @@ The case page SHALL let its handler grant a user or group access to that case on
 Rows: `13.3` (dossiq matrix).
 
 #### Scenario: A grant is withdrawn
+@e2e exclude covered in part by tests/Unit/Service/Access/ObjectReadGrantsTest.php::testAFormerReaderIsRevokedAndAGroupOrInheritedGrantIsLeftAlone (phpunit): a user who is no longer a reader has their own grant on the record revoked, and group and inherited grants stay. That OpenRegister then refuses jan's next read is not asserted
 - **GIVEN** a case shared with the user jan
 - **WHEN** the handler withdraws the grant
 - **THEN** jan's next read of the case is refused

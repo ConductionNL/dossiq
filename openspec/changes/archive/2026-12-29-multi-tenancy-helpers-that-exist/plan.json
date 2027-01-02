@@ -1,0 +1,26 @@
+{
+  "change": "multi-tenancy-helpers-that-exist",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 10767,
+  "feature_branch": "feature/10767/multi-tenancy-helpers-spec",
+  "created": "2026-12-29",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1 Decide per helper: isUserInTenant and getTenantStatus are removed from the spec; isPlatformAdmin stays.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2 Open this change with the updated REQ-005 scenario, and sync it into openspec/specs/multi-tenancy/spec.md.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3 Link the remaining scenario to its passing test.",
+      "status": "done"
+    }
+  ]
+}

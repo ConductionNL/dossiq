@@ -21,12 +21,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseMeeting;
 
 use OCA\Dossiq\Service\CaseMeeting\ConsentRecipients;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * @covers \OCA\Dossiq\Service\CaseMeeting\ConsentRecipients
  *
  * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseMeeting\ConsentRecipients::class)]
 class ConsentRecipientsTest extends TestCase {
 
 	/**

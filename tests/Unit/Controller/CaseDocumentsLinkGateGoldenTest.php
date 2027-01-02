@@ -39,6 +39,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -46,10 +48,10 @@ use RuntimeException;
 /**
  * The link and unlink endpoints' refusals and answers.
  *
- * @covers \OCA\Dossiq\Controller\CaseDocumentsController
  *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentsController::class)]
 class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	/**
 	 * The case-file service double.
@@ -109,10 +111,9 @@ class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 * @param string $store    The store call it would reach.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutAUserTheCallIsUnauthenticated(string $endpoint, string $store): void {
 		$this->session->method('getUser')->willReturn(null);
 		$this->uploads->expects(self::never())->method('hasCaseUploadAccess');
@@ -127,10 +128,9 @@ class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 * @param string $store    The store call it would reach.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutCaseAccessTheCallIsForbidden(string $endpoint, string $store): void {
 		$user = $this->signIn();
 		$this->uploads->expects(self::once())->method('hasCaseUploadAccess')->with($user, 'c-1')->willReturn(false);
@@ -146,10 +146,9 @@ class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 * @param string $store    The store call it would reach.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnUnreadableDocumentIsRefusedByTheReader(string $endpoint, string $store): void {
 		$user = $this->signIn();
 		$this->uploads->method('hasCaseUploadAccess')->willReturn(true);
@@ -166,10 +165,9 @@ class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 * @param string $store    The store call it reaches.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAStoreFailureIsUnavailable(string $endpoint, string $store): void {
 		$this->allow();
 		$this->files->expects(self::once())->method($store)->with('c-1', 'd-1')->willThrowException(new RuntimeException('register down'));

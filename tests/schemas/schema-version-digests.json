@@ -3,17 +3,9 @@
         "version": "1.0.0",
         "digest": "50df35a4a04866611fbef27917993fca0e2f8d6ffaa9d4e5e12281c65d764ad6"
     },
-    "lib/Settings/dossiq_mock_register.json::adviceRequest": {
-        "version": "1.0.0",
-        "digest": "b6096f3cf38b6fba552c43a8b262cb151fe8acce3a5d52ac6289480cf712301b"
-    },
-    "lib/Settings/dossiq_mock_register.json::adviceResponse": {
-        "version": "1.0.0",
-        "digest": "edd9cdf3cc68af790e7d2927f968b276ef3acaa3e17bdb9b745302958e99daa3"
-    },
-    "lib/Settings/dossiq_mock_register.json::adviesAanvraag": {
+    "lib/Settings/dossiq_mock_register.json::adviceRequestRecord": {
         "version": "1.1.0",
-        "digest": "dd52f95b9b3490db3d3082e4290af235775cc3927e691dafb15756248142fe06"
+        "digest": "1c9d96a630b4dc0e46da5f86a0474bbf94262f4e6518141646af3cd3e60f77c7"
     },
     "lib/Settings/dossiq_mock_register.json::advisoryBody": {
         "version": "1.0.0",
@@ -26,6 +18,10 @@
     "lib/Settings/dossiq_mock_register.json::aiAuditEntry": {
         "version": "1.1.0",
         "digest": "8c76bd3091e4ad1036449d947f087c766d0a26cb5d7f054d377d47585e0a77b1"
+    },
+    "lib/Settings/dossiq_mock_register.json::appeal": {
+        "version": "1.1.0",
+        "digest": "007a199515b0d570e73a0feaccd04ad4d6b9bd35eb92903518a6cf56038e7a2a"
     },
     "lib/Settings/dossiq_mock_register.json::appealDecision": {
         "version": "1.0.0",
@@ -47,10 +43,6 @@
         "version": "1.1.0",
         "digest": "f22029bb8d4130c983f4310f41a86ceb23cd49c7affbfbe218654f517248fbb9"
     },
-    "lib/Settings/dossiq_mock_register.json::beroep": {
-        "version": "1.0.2",
-        "digest": "961d32bffd59a5bd06c30d04582202704f0faca8a56da757e136b9c4652322b9"
-    },
     "lib/Settings/dossiq_mock_register.json::beschikking": {
         "version": "1.2.0",
         "digest": "329e9dff1c44db3345bc05096cc589c1bd935176dadc5cc6e82e174b0949100e"
@@ -62,14 +54,6 @@
     "lib/Settings/dossiq_mock_register.json::bewijsstuk": {
         "version": "1.0.0",
         "digest": "b052b1af93984a51a947a271f9c5b11fd1396848b7184722315988467566f90d"
-    },
-    "lib/Settings/dossiq_mock_register.json::bezwaarDecision": {
-        "version": "1.0.0",
-        "digest": "88a4ccda7c11573f6cf4adf06a2df9e73a65334e148fb419a2d3ed9bc1eb453a"
-    },
-    "lib/Settings/dossiq_mock_register.json::bezwaaradviescommissie": {
-        "version": "1.0.0",
-        "digest": "d192c5258cfac5265db0ba34a5b226609855f6eac2abd56b6873df27df76427d"
     },
     "lib/Settings/dossiq_mock_register.json::brpPerson": {
         "version": "1.2.0",
@@ -119,6 +103,10 @@
         "version": "1.0.0",
         "digest": "4c20d97d462c1534d3483fac40c5907dcf1ea524717600aab3ac4c9d1d822ab4"
     },
+    "lib/Settings/dossiq_mock_register.json::caseTransfer": {
+        "version": "1.1.0",
+        "digest": "7a2c79aec3e8edb3fe94bed5ce614754452d52c7ef755ff6c010c6987a5400ac"
+    },
     "lib/Settings/dossiq_mock_register.json::caseType": {
         "version": "1.2.1",
         "digest": "fca0fc51a2b7b7de2289bb13e1b3adf8bc626a678576e2cf7d7bc0c91ea13390"
@@ -126,14 +114,6 @@
     "lib/Settings/dossiq_mock_register.json::caseTypeGroup": {
         "version": "1.0.0",
         "digest": "49ddfabf57fbab3e8b585b3a269ac997ca3c6e253e17cf5cd95ee7a9a31dbdfa"
-    },
-    "lib/Settings/dossiq_mock_register.json::casetransfer": {
-        "version": "1.0.0",
-        "digest": "ca759a7e473dd6597e3050aa4b4031251a482057749c76e2917f640b35425cdc"
-    },
-    "lib/Settings/dossiq_mock_register.json::checklistItem": {
-        "version": "1.0.0",
-        "digest": "cfcef99e4a6ce4dde7bb7dce981f8ae7c9474598261255b951aa28c980d3c732"
     },
     "lib/Settings/dossiq_mock_register.json::complaint": {
         "version": "1.0.0",
@@ -148,8 +128,8 @@
         "digest": "e0da57872b4a01b81bd64d5addedbe160dc11e4f3239f9632f6902108f9d1db9"
     },
     "lib/Settings/dossiq_mock_register.json::consultation": {
-        "version": "1.0.0",
-        "digest": "c557d3536bbdbfb337d3043d5cb27cb8cdd5b7a61d71e02a67b51993c1527344"
+        "version": "1.0.1",
+        "digest": "e3b378d916a22803ab78570e2bec3081a2a4592a32f302488833adfac023ac27"
     },
     "lib/Settings/dossiq_mock_register.json::contactmoment": {
         "version": "1.9.0",
@@ -211,6 +191,10 @@
         "version": "1.0.0",
         "digest": "dc601376d2400d0effd0ac3c74666a5d2b143a4ddf2cf2abc0a9cdd9764ac9a2"
     },
+    "lib/Settings/dossiq_mock_register.json::enforcementAction": {
+        "version": "1.2.0",
+        "digest": "baa5e3fecf88962ff6ad549f815dea42d233cf25e75d291650954625088a995f"
+    },
     "lib/Settings/dossiq_mock_register.json::gdprClassification": {
         "version": "1.1.0",
         "digest": "1049c7274526504d1c6c2abf66d4e38b9198e018a0c8156e7c8fa35c236458b7"
@@ -218,10 +202,6 @@
     "lib/Settings/dossiq_mock_register.json::gezinsplan": {
         "version": "1.2.0",
         "digest": "b906a20caa5f915d0ca7354791424db4801d803567b316b45ef00acdd78ee597"
-    },
-    "lib/Settings/dossiq_mock_register.json::handhavingsactie": {
-        "version": "1.1.0",
-        "digest": "e1303a83f9427f8d474d4f22a4290046b3ea0e641c013edd197dbb88c1373e98"
     },
     "lib/Settings/dossiq_mock_register.json::hearing": {
         "version": "1.0.0",
@@ -243,29 +223,9 @@
         "version": "1.0.0",
         "digest": "5d2f6f6d3852e160c8f9cee236806007decd36a3ce5b0d1d5e9176ec9a3f73bd"
     },
-    "lib/Settings/dossiq_mock_register.json::inspectieChecklist": {
-        "version": "1.1.0",
-        "digest": "01c345b3465030f94e6fc850163d83d7d3ff100cbcd66ca2c188b26507352e79"
-    },
-    "lib/Settings/dossiq_mock_register.json::inspectieRapport": {
-        "version": "1.1.0",
-        "digest": "adafe392b7fc5042aa2ab297b65ebdde7eb6e99bcaa0d0ebc10b1bcdcbe47d01"
-    },
-    "lib/Settings/dossiq_mock_register.json::inspectionChecklist": {
-        "version": "1.0.0",
-        "digest": "dd17a55cabf688ee94cdde2afa4f740621409681a4df6a16a27028e722d44024"
-    },
-    "lib/Settings/dossiq_mock_register.json::inspectionChecklistRun": {
-        "version": "1.1.0",
-        "digest": "4bf27b7713504dbce72d6a6685b739ed961697f8901d22b25e74e533800f4010"
-    },
     "lib/Settings/dossiq_mock_register.json::inspectionChecklistTemplate": {
         "version": "1.1.0",
         "digest": "f03fa2aeb05ffb13c1b132c05d69ba02dc31f12681647949bfe52f02514fbb1b"
-    },
-    "lib/Settings/dossiq_mock_register.json::inspectionResult": {
-        "version": "1.0.0",
-        "digest": "64425b2c0915554519c825ccde78fb445b8888a40b4f3ae84629cc6eaff971db"
     },
     "lib/Settings/dossiq_mock_register.json::interimReport": {
         "version": "1.0.0",
@@ -354,6 +314,14 @@
     "lib/Settings/dossiq_mock_register.json::objection": {
         "version": "1.0.0",
         "digest": "f1a352f650a6be2789776bf94667f8c5b3f651c2a90dfda17c07d205bf6dd8ef"
+    },
+    "lib/Settings/dossiq_mock_register.json::objectionAdvisoryCommittee": {
+        "version": "1.1.0",
+        "digest": "f76fd4ee8575eea11986eef4e989c20ce994a80123dbd0561dae8711f6000f02"
+    },
+    "lib/Settings/dossiq_mock_register.json::objectionDecision": {
+        "version": "1.1.0",
+        "digest": "edb12e4ab5e262dba5e3c0496c6a5c3cae7b1c02612a544e8e3875b5b49acf45"
     },
     "lib/Settings/dossiq_mock_register.json::objectionProceeding": {
         "version": "1.0.2",
@@ -551,17 +519,9 @@
         "version": "1.0.1",
         "digest": "4086e5a8f0bae9cc89d9aed61a9f73f0efdb8249a3676ab150b56d46a98e2d51"
     },
-    "lib/Settings/dossiq_register.json::adviceRequest": {
-        "version": "1.1.1",
-        "digest": "88b1cd5364d56ac60a131ac95cfebdef7e0d34f5b6664b0494007a33e3df6b19"
-    },
-    "lib/Settings/dossiq_register.json::adviceResponse": {
-        "version": "1.0.2",
-        "digest": "fceeb4881ffc7c08e021f659bf102d53448fabebd33b01bdf103621314198317"
-    },
-    "lib/Settings/dossiq_register.json::adviesAanvraag": {
+    "lib/Settings/dossiq_register.json::adviceRequestRecord": {
         "version": "1.3.0",
-        "digest": "f18e4924fa3daaec5633689ec5d7eb48855e4ed6c45d90704c6bb878e35eb545"
+        "digest": "da03e62d07f16258f3a6458463d59075cdf33fb6897d16b49c9bb9606f491a5c"
     },
     "lib/Settings/dossiq_register.json::advisoryBody": {
         "version": "1.1.2",
@@ -575,6 +535,10 @@
         "version": "1.2.0",
         "digest": "83e64b321b8668783907ce01391f6a7c4ff7c5d90749c507569d027da86eaba8"
     },
+    "lib/Settings/dossiq_register.json::appeal": {
+        "version": "1.1.0",
+        "digest": "007a199515b0d570e73a0feaccd04ad4d6b9bd35eb92903518a6cf56038e7a2a"
+    },
     "lib/Settings/dossiq_register.json::appealDecision": {
         "version": "1.0.0",
         "digest": "0254438aa49ba0beab7fbd50e9eddfb60235960bf622415697fc6c8b52503409"
@@ -586,18 +550,6 @@
     "lib/Settings/dossiq_register.json::bacAdviceRequest": {
         "version": "1.0.3",
         "digest": "84df72b37f1ce5bfc66db77981e756c338f266cf245fd16bd4a62bde32f09b2c"
-    },
-    "lib/Settings/dossiq_register.json::beroep": {
-        "version": "1.0.2",
-        "digest": "961d32bffd59a5bd06c30d04582202704f0faca8a56da757e136b9c4652322b9"
-    },
-    "lib/Settings/dossiq_register.json::bezwaarDecision": {
-        "version": "1.1.0",
-        "digest": "88a4ccda7c11573f6cf4adf06a2df9e73a65334e148fb419a2d3ed9bc1eb453a"
-    },
-    "lib/Settings/dossiq_register.json::bezwaaradviescommissie": {
-        "version": "1.0.0",
-        "digest": "d192c5258cfac5265db0ba34a5b226609855f6eac2abd56b6873df27df76427d"
     },
     "lib/Settings/dossiq_register.json::case": {
         "version": "1.56.1",
@@ -651,17 +603,13 @@
         "version": "1.0.1",
         "digest": "1c0d07c8a70a15c18f63f39340c882735daa4b9c712feb069a16fd92c13c9a2a"
     },
+    "lib/Settings/dossiq_register.json::caseTransfer": {
+        "version": "1.3.0",
+        "digest": "f4b123e39e1a28a043b797f65a672171014a7c7a0ecf6e3f2339ebc304e20e24"
+    },
     "lib/Settings/dossiq_register.json::caseType": {
         "version": "1.48.0",
         "digest": "dbbfd52696a00662451f8e487669d62c5b96851e3e68cff4350fa5cdf5983038"
-    },
-    "lib/Settings/dossiq_register.json::casetransfer": {
-        "version": "1.2.0",
-        "digest": "04f5dced3feb46a84c08827545040a7f1d4427a6bd4fbcb805da9777483eb35f"
-    },
-    "lib/Settings/dossiq_register.json::checklistItem": {
-        "version": "1.1.2",
-        "digest": "3dc914c2be93af5d11b108cd3f0af084120183ba980c6d56eea28c3c5b5f7bfc"
     },
     "lib/Settings/dossiq_register.json::complaint": {
         "version": "1.3.0",
@@ -676,8 +624,8 @@
         "digest": "c23f62cf328dd0e147c8500701ae3b5e31caa2fe522b3ee82c6a19fc3d66f608"
     },
     "lib/Settings/dossiq_register.json::consultation": {
-        "version": "1.0.0",
-        "digest": "c557d3536bbdbfb337d3043d5cb27cb8cdd5b7a61d71e02a67b51993c1527344"
+        "version": "1.0.1",
+        "digest": "e3b378d916a22803ab78570e2bec3081a2a4592a32f302488833adfac023ac27"
     },
     "lib/Settings/dossiq_register.json::customerContact": {
         "version": "1.1.1",
@@ -715,9 +663,9 @@
         "version": "1.2.2",
         "digest": "617848a1dbefcaf2294025a5a0c03eabd1eec2e7739aa7334642fbe1dd632f48"
     },
-    "lib/Settings/dossiq_register.json::handhavingsactie": {
-        "version": "1.1.0",
-        "digest": "e1303a83f9427f8d474d4f22a4290046b3ea0e641c013edd197dbb88c1373e98"
+    "lib/Settings/dossiq_register.json::enforcementAction": {
+        "version": "1.2.0",
+        "digest": "baa5e3fecf88962ff6ad549f815dea42d233cf25e75d291650954625088a995f"
     },
     "lib/Settings/dossiq_register.json::hearing": {
         "version": "1.0.2",
@@ -727,29 +675,9 @@
         "version": "1.3.0",
         "digest": "eb07f4e4dad1d9ac8e47633ff6234e4b866ba71445151a23c8c34c2221e0593e"
     },
-    "lib/Settings/dossiq_register.json::inspectieChecklist": {
-        "version": "1.1.1",
-        "digest": "f9ca9372850dbee6905db12a80e963a20a2d9d4bac68c68ea7765bf3e841c85d"
-    },
-    "lib/Settings/dossiq_register.json::inspectieRapport": {
-        "version": "1.1.0",
-        "digest": "adafe392b7fc5042aa2ab297b65ebdde7eb6e99bcaa0d0ebc10b1bcdcbe47d01"
-    },
-    "lib/Settings/dossiq_register.json::inspectionChecklist": {
-        "version": "1.0.2",
-        "digest": "0a0059309a2c1eda85b02fa5f262068f9878dcac11cb2d75d85b7cdb9130c088"
-    },
-    "lib/Settings/dossiq_register.json::inspectionChecklistRun": {
-        "version": "1.3.0",
-        "digest": "e59229d368c3f0b7f26ea2b8231ceffdca394b7ee0a9fd14012ad35db72628a2"
-    },
     "lib/Settings/dossiq_register.json::inspectionChecklistTemplate": {
         "version": "1.1.0",
         "digest": "20b3e5128838eae562d952ec88f48161e80421c5b8523e8c2cbad9c7b9e9d091"
-    },
-    "lib/Settings/dossiq_register.json::inspectionResult": {
-        "version": "1.0.1",
-        "digest": "7c55424c1ca56616f368aabffa6148672e4d242726865266712ba4a1c44e7b08"
     },
     "lib/Settings/dossiq_register.json::lhsMatrix": {
         "version": "1.0.1",
@@ -774,6 +702,14 @@
     "lib/Settings/dossiq_register.json::objection": {
         "version": "1.0.0",
         "digest": "f1a352f650a6be2789776bf94667f8c5b3f651c2a90dfda17c07d205bf6dd8ef"
+    },
+    "lib/Settings/dossiq_register.json::objectionAdvisoryCommittee": {
+        "version": "1.1.0",
+        "digest": "f76fd4ee8575eea11986eef4e989c20ce994a80123dbd0561dae8711f6000f02"
+    },
+    "lib/Settings/dossiq_register.json::objectionDecision": {
+        "version": "1.2.0",
+        "digest": "edb12e4ab5e262dba5e3c0496c6a5c3cae7b1c02612a544e8e3875b5b49acf45"
     },
     "lib/Settings/dossiq_register.json::objectionProceeding": {
         "version": "1.0.3",
@@ -1042,10 +978,6 @@
     "lib/Settings/register.d/40-kcc-werkplek.json::specialistBeschikbaarheid": {
         "version": "1.0.1",
         "digest": "4944e755bc04240bbcc8cd0606aeebe8de061e07538a597f7b2d85d4955da5a6"
-    },
-    "lib/Settings/register.d/40-mobiel-inspectie-offline.json::checklistResult": {
-        "version": "1.0.1",
-        "digest": "ff3be2dd7a8840aba06cbf57225d0bca40eb4a2f16bddefa7ee745f1d96aa667"
     },
     "lib/Settings/register.d/40-mobiel-inspectie-offline.json::conflictRecord": {
         "version": "1.1.0",
@@ -1403,8 +1335,8 @@
         "version": "1.0.4",
         "digest": "f193d76c94270448535f98824722d2794ca666e5b246731f3df6c54c005e5bef"
     },
-    "lib/Settings/register.d/72-committees-to-decidiq.json::bezwaaradviescommissie": {
-        "version": "1.0.1",
+    "lib/Settings/register.d/72-committees-to-decidiq.json::objectionAdvisoryCommittee": {
+        "version": "1.1.0",
         "digest": "044865727413e7b92dc447f80864e0b5ad05e66308a99ef600f5688136acd907"
     },
     "lib/Settings/register.d/73-decision-outcomes.json::case": {
@@ -1643,9 +1575,9 @@
         "version": "",
         "digest": "6a9121e30829215000d98df0d6957e81afd954d1b420c6c66097524546ab3c71"
     },
-    "lib/Settings/register.d/90-background-service-account.json::adviesAanvraag": {
+    "lib/Settings/register.d/90-background-service-account.json::adviceRequestRecord": {
         "version": "",
-        "digest": "91ae023dc7dbfd67af8d990320315a8418165ed998e5a195634d23725f340282"
+        "digest": "d05ba699467bf77998a175187fd2fb883003cdd7b4a3d4b526182afeab138edf"
     },
     "lib/Settings/register.d/90-background-service-account.json::beschikking": {
         "version": "",
@@ -1811,7 +1743,7 @@
         "version": "1.74.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
-    "lib/Settings/register.d/99-advice-request-kind-and-outcome.json::adviesAanvraag": {
+    "lib/Settings/register.d/99-advice-request-kind-and-outcome.json::adviceRequestRecord": {
         "version": "1.3.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
@@ -1995,8 +1927,8 @@
         "version": "1.1.0",
         "digest": "b604f7f62247328617b6b0702d713591c485ca2adeb507392a23fe37b29eb3b3"
     },
-    "lib/Settings/register.d/99-case-share-federatable.json::casetransfer": {
-        "version": "1.3.0",
+    "lib/Settings/register.d/99-case-share-federatable.json::caseTransfer": {
+        "version": "1.4.0",
         "digest": "b604f7f62247328617b6b0702d713591c485ca2adeb507392a23fe37b29eb3b3"
     },
     "lib/Settings/register.d/99-case-statutory-extension.json::case": {
@@ -2067,12 +1999,20 @@
         "version": "1.49.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-type-milestone-reversal-group.json::caseType": {
+        "version": "1.76.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-case-type-name.json::case": {
         "version": "1.96.0",
         "digest": "b50e0a4a871954465cd5920ccd1d3bfc5277b38c2b48f307d16487e656133751"
     },
     "lib/Settings/register.d/99-case-type-next-step.json::caseType": {
         "version": "1.31.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-type-obligation-cadences.json::caseType": {
+        "version": "1.77.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-case-type-overview-cards.json::caseType": {
@@ -2219,8 +2159,8 @@
         "version": "1.3.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
-    "lib/Settings/register.d/99-enforcement-estimated-cost.json::handhavingsactie": {
-        "version": "1.2.0",
+    "lib/Settings/register.d/99-enforcement-estimated-cost.json::enforcementAction": {
+        "version": "1.3.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-evaluation-calibration-flow.json::evaluation": {
@@ -2243,8 +2183,8 @@
         "version": "1.1.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
-    "lib/Settings/register.d/99-handover-rejected-by.json::casetransfer": {
-        "version": "1.4.0",
+    "lib/Settings/register.d/99-handover-rejected-by.json::caseTransfer": {
+        "version": "1.5.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-intake-obligation-claim.json::case": {
@@ -2262,6 +2202,10 @@
     "lib/Settings/register.d/99-legalising-application.json::resultType": {
         "version": "1.2.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-mail-party.json::mailParty": {
+        "version": "1.0.0",
+        "digest": "a9ad324d3258a14195ed7c332930be39736e2e7edb577a31f0efe960f8d3dfec"
     },
     "lib/Settings/register.d/99-objection-registered-by.json::objection": {
         "version": "1.1.0",

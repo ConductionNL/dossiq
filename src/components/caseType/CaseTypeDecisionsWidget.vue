@@ -11,7 +11,7 @@
 	reports stays selected and is marked unavailable, so a save never changes
 	it behind the administrator's back.
 
-	@spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+	@spec openspec/specs/decision-generation/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
 -->
 <template>
 	<div class="case-type-decisions" data-testid="case-type-decisions">
@@ -136,7 +136,7 @@ export default {
 		 * Read the case type and the engines filinq reports.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+		 * @spec openspec/specs/decision-generation/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
 		 */
 		async read() {
 			const [caseType, engines] = await Promise.all([
@@ -153,7 +153,7 @@ export default {
 		 *
 		 * @param {object} row The row.
 		 * @return {Array<{id: string, label: string}>} The choices.
-		 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+		 * @spec openspec/specs/decision-generation/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
 		 */
 		optionsFor(row) {
 			return engineOptions(this.engines, row.engine).map((option) => ({
@@ -171,7 +171,7 @@ export default {
 		 *
 		 * @param {object} row The row.
 		 * @return {{id: string, label: string}|undefined} The choice.
-		 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+		 * @spec openspec/specs/decision-generation/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
 		 */
 		selectedOption(row) {
 			return this.optionsFor(row).find((option) => option.id === row.engine)
@@ -184,7 +184,7 @@ export default {
 		 * @param {string} key `template` or `engine`.
 		 * @param {string} value The new value.
 		 * @return {void}
-		 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+		 * @spec openspec/specs/decision-generation/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
 		 */
 		edit(row, key, value) {
 			if (key === 'engine' && value === '') {
@@ -198,11 +198,11 @@ export default {
 		 * Write the templates and engines onto the case type.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+		 * @spec openspec/specs/decision-generation/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
 		 */
 		async save() {
-			await this.saveWith(
-				async () => {
+			await this.saveWith({
+				write: async () => {
 					this.caseType = await saveDecisionEngines(
 						this.caseTypeId,
 						this.caseType,
@@ -210,11 +210,11 @@ export default {
 					)
 					this.rows = decisionRowsFrom(this.caseType)
 				},
-				t('dossiq', 'Decisions saved.'),
-				(error) =>
+				saved: t('dossiq', 'Decisions saved.'),
+				refusal: (error) =>
 					refusalSentence(error)
 					|| t('dossiq', 'The decisions could not be saved.'),
-			)
+			})
 		},
 	},
 }

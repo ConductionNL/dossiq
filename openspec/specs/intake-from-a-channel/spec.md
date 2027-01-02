@@ -49,11 +49,13 @@ absence SHALL change nothing else in the app.
 - **AND** it SHALL NOT appear in the review inbox
 
 #### Scenario: An instance without integriq is unaffected
-@e2e tests/e2e/intake-from-a-channel.spec.ts
+@e2e exclude covered by tests/Unit/Listener/IntakeWithoutIntegriqTest.php::testTheListenerNamesNoIntegriqType and ::testAnEventThatIsNotIntegriqsDoesNothingAndLogsNothing (phpunit): the listener's constructor and handler need no integriq class, and an event that is not integriq's reaches no intake and logs no error
 
 - **GIVEN** an instance running dossiq and no integriq
 - **WHEN** the app boots
-- **THEN** no listener SHALL be registered and no error SHALL be logged
+- **THEN** the routed-message listener SHALL be registered by event name, without a `class_exists` guard, because a guard reads false before integriq's autoloader exists
+- **AND** the listener SHALL never be built, because integriq's event is never raised without integriq
+- **AND** the app SHALL boot and no error SHALL be logged
 
 ### Requirement: A correspondent nobody knows still gets a case
 
@@ -240,6 +242,7 @@ The organisation SHALL have one mailbox page listing the messages that belong to
 Rows: `6.5` (dossiq matrix).
 
 #### Scenario: A handler files a message
+@e2e exclude covered in part by tests/Unit/Controller/MailIntakeControllerTest.php::testAMailboxMessageFiledOnACaseLeavesTheMailbox (phpunit): a message waiting in the mailbox filed on a case is recorded with outcome case and that case, so it is no longer a mailbox message; the mailbox page itself is not rendered here
 - **GIVEN** an e-mail in the mailbox that quotes no case
 - **WHEN** a handler files it on case ZAAK-2026-000142
 - **THEN** the message is on that case and gone from the mailbox

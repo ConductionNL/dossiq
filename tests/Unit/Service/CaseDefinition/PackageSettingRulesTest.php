@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
 use OCA\Dossiq\Service\CaseDefinition\PackageSettingRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageSettingRules
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageSettingRules::class)]
 class PackageSettingRulesTest extends TestCase {
 
 	private PackageSettingRules $rules;

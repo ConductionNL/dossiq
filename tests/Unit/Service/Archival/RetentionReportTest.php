@@ -160,6 +160,27 @@ class RetentionReportTest extends TestCase {
 	}//end testTheControllerIsForTheReportingAudience()
 
 	/**
+	 * Opening the Archiving card asks for no year, so the report opens on the current year;
+	 * an unreadable year is treated the same way.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/retention-report/spec.md#requirement-the-archiving-card-opens-the-retention-report
+	 */
+	public function testTheCardOpensTheCurrentYear(): void {
+		$thisYear = (int)(new DateTimeImmutable('today'))->format('Y');
+		foreach (['', '25', 'next'] as $asked) {
+			$report = $this->createMock(RetentionReportInterface::class);
+			$report->expects($this->once())->method('forYear')
+				->with($this->identicalTo(value: $thisYear))
+				->willReturn(['year' => $thisYear]);
+
+			$answer = $this->controller(report: $report, inAudience: true)->index(year: $asked);
+			$this->assertSame(expected: $thisYear, actual: $answer->getData()['year'], message: "year '$asked'");
+		}
+	}//end testTheCardOpensTheCurrentYear()
+
+	/**
 	 * The controller for a signed-in reader.
 	 *
 	 * @param RetentionReportInterface $report     The report.

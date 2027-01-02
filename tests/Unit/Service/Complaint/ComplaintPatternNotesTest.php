@@ -16,11 +16,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Complaint;
 use OCA\Dossiq\Service\Complaint\ComplaintPatternNotes;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Complaint\ComplaintPatternNotes
- * @uses \OCA\Dossiq\Service\Complaint\TargetNote
- */
+#[CoversClass(\OCA\Dossiq\Service\Complaint\ComplaintPatternNotes::class)]
+#[UsesClass(\OCA\Dossiq\Service\Complaint\TargetNote::class)]
 class ComplaintPatternNotesTest extends TestCase {
 
 	private const TARGETS = [

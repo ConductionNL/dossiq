@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Answers the clause a case's decisions print and binds the clock they start.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class CaseRemedy {
 
@@ -112,7 +112,7 @@ class CaseRemedy {
 	 *
 	 * @return string The clause, '' when the case type declares no remedy.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
+	 * @spec openspec/specs/decision-generation/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
 	 */
 	public function clauseFor(string $caseId): string {
 		return $this->declaration->clauseFor(caseType: $this->caseTypeOf(caseId: $caseId));
@@ -125,7 +125,7 @@ class CaseRemedy {
 	 *
 	 * @return int The term in days.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-sending-a-decision-starts-the-remedy-term-req-dec-04
+	 * @spec openspec/specs/decision-generation/spec.md#requirement-sending-a-decision-starts-the-remedy-term-req-dec-04
 	 */
 	public function termDaysFor(string $caseId): int {
 		return $this->declaration->termDaysFor(caseType: $this->caseTypeOf(caseId: $caseId));
@@ -159,7 +159,7 @@ class CaseRemedy {
 	 *
 	 * @return array<string, mixed>|null The bound instance, or null when nothing is declared.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-sending-a-decision-starts-the-remedy-term-req-dec-04
+	 * @spec openspec/specs/decision-generation/spec.md#requirement-sending-a-decision-starts-the-remedy-term-req-dec-04
 	 */
 	public function bindTerm(string $caseId, string $decisionId, ?DateTimeImmutable $sentOn = null): ?array {
 		$days = $this->termDaysFor(caseId: $caseId);
@@ -167,25 +167,37 @@ class CaseRemedy {
 			return null;
 		}
 
-		$bound = $this->terms->bindLeadTime(
-			clock: new LeadTimeClock(
-				caseId: $caseId,
-				kind: TermKind::REMEDY,
-				days: $days,
-				start: ($sentOn ?? new DateTimeImmutable()),
-				// The decision the clock belongs to. A case can carry several, and
-				// a remedy term that named none would answer "still open" without
-				// saying open against what.
-				extra: ['decision' => $decisionId],
-			)
-		);
+		$bound = $this->terms->bindLeadTime(clock: new LeadTimeClock(
+			caseId: $caseId,
+			kind: TermKind::REMEDY,
+			days: $days,
+			start: ($sentOn ?? new DateTimeImmutable()),
+			// The decision the clock belongs to. A case can carry several, and
+			// a remedy term that named none would answer "still open" without
+			// saying open against what.
+			extra: ['decision' => $decisionId],
+		));
+
+		return $this->armed(bound: $bound, days: $days);
+	}//end bindTerm()
+
+	/**
+	 * Arm a bound remedy term on its engine timer, which is what runs the case type's onExpiry.
+	 *
+	 * @param array<string, mixed>|null $bound The bound instance, or null.
+	 * @param int                       $days  The term's length in days.
+	 *
+	 * @return array<string, mixed>|null The armed instance, or the bound one when there is nothing to arm.
+	 *
+	 * @spec openspec/specs/decision-generation/spec.md#requirement-sending-a-decision-starts-the-remedy-term-req-dec-04
+	 */
+	private function armed(?array $bound, int $days): ?array {
 		if ($bound === null || $this->timer === null) {
 			return $bound;
 		}
 
-		// A remedy term runs out on its engine timer, which is what runs the case type's onExpiry.
 		return $this->timer->arm(instance: $bound, days: $days);
-	}//end bindTerm()
+	}//end armed()
 
 	/**
 	 * Write the day a decision went out on its case.

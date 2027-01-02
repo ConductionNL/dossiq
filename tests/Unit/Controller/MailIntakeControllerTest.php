@@ -57,29 +57,30 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Covers the role guard, the log read, the release and the junk correction.
  *
- * @covers \OCA\Dossiq\Controller\MailIntakeController
- * @covers \OCA\Dossiq\Controller\ManualFiling
- * @uses \OCA\Dossiq\Controller\Support\FilingChoices
- * @uses \OCA\Dossiq\Controller\Support\ForwardActs
- * @uses \OCA\Dossiq\Controller\Support\IntakeEntries
- * @uses \OCA\Dossiq\Controller\Support\IntakeFilingActs
- * @uses \OCA\Dossiq\Controller\Support\IntakeLogView
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
- *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @uses \OCA\Dossiq\Controller\Support\IntakeRoleGate
- * @uses \OCA\Dossiq\Service\Email\InboundMessageRow
- * @uses \OCA\Dossiq\Service\Email\MailAddress
- * @uses \OCA\Dossiq\Service\Intake\MessagePreview
- * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[CoversClass(\OCA\Dossiq\Controller\MailIntakeController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ManualFiling::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\FilingChoices::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ForwardActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\IntakeEntries::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\IntakeFilingActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\IntakeLogView::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\IntakeRoleGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessageRow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\MessagePreview::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 final class MailIntakeControllerTest extends TestCase {
 
 	/**
@@ -622,6 +623,27 @@ final class MailIntakeControllerTest extends TestCase {
 			$this->amended
 		);
 	}//end testFileOnCaseAmendsTheEntryExactly()
+
+	/**
+	 * A message waiting in the mailbox, filed on a case, stops being a mailbox message.
+	 *
+	 * @spec openspec/specs/intake-from-a-channel/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAMailboxMessageFiledOnACaseLeavesTheMailbox(): void {
+		$this->log->method('find')->willReturn($this->entry(['outcome' => IntakeLog::OUTCOME_INBOX, 'case' => '']));
+		$this->intake->expects(self::once())->method('fileOnCase')
+			->with(self::anything(), self::anything(), self::anything(), 'ZAAK-2026-000142')
+			->willReturn(IntakeLog::OUTCOME_CASE);
+
+		$response = $this->controller()->fileOnCase('entry-1', 'ZAAK-2026-000142', 'Quotes no case, belongs here.');
+
+		self::assertSame(IntakeLog::OUTCOME_CASE, $response->getData()['outcome']);
+		self::assertSame('ZAAK-2026-000142', $response->getData()['case']);
+		self::assertSame(IntakeLog::OUTCOME_CASE, $this->amended['outcome']);
+		self::assertSame('ZAAK-2026-000142', $this->amended['case']);
+	}//end testAMailboxMessageFiledOnACaseLeavesTheMailbox()
 
 	/**
 	 * The controller over the old collaborators, its helpers built from them.

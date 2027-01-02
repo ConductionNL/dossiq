@@ -37,15 +37,17 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edge cases of the recall controller.
- *
- * @covers \OCA\Dossiq\Controller\RecallController
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\RecallController::class)]
 class RecallControllerEdgesTest extends TestCase {
 
 	/** @var IRequest&MockObject */
@@ -216,10 +218,9 @@ class RecallControllerEdgesTest extends TestCase {
 	 * @param string $rule     The rule.
 	 * @param string $sentence The expected sentence.
 	 *
-	 * @dataProvider refusalSentences
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusalSentences')]
 	public function testRefusalAnswersItsSentence(string $rule, string $sentence): void {
 		$this->signIn();
 		$this->request->method('getParam')->willReturnMap([

@@ -68,7 +68,7 @@
 // along it (case-type-version-chain).
 // @spec openspec/specs/zaaktype-versioning/spec.md
 // Generate document — the CaseDetail header action's template picker.
-// @spec openspec/specs/beschikking-generatie/spec.md
+// @spec openspec/specs/decision-generation/spec.md
 // Remind a colleague about this case on a date (case-reminder-as-task).
 // @spec openspec/specs/task-management/spec.md
 // @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
@@ -485,14 +485,6 @@ const CaseTermsTab = lazyComponent(
 const DataSubjectRequestTab = lazyComponent(
 	() => import('./views/cases/components/DataSubjectRequestTab.vue'),
 	'DataSubjectRequestTab',
-)
-const MailIntakeLogView = lazyComponent(
-	() => import('./views/intake/MailIntakeLogView.vue'),
-	'MailIntakeLogView',
-)
-const ProcessingRegisterView = lazyComponent(
-	() => import('./views/settings/ProcessingRegisterView.vue'),
-	'ProcessingRegisterView',
 )
 const PublicAppointmentPage = lazyComponent(
 	() => import('./views/public/PublicAppointmentPage.vue'),
@@ -928,7 +920,7 @@ const registry = {
 		_note: "CaseTypeDetail: the Partijsoorten section. Lists pipelinq's kinds with the accepted ones first in declared order, moves them up and down, and saves the declaration to pipelinq. Without pipelinq it lists dossiq's own three read only and says nothing can be saved.",
 	},
 
-	// @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+	// @spec openspec/specs/decision-generation/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
 	CaseTypeDecisionsWidget: {
 		// @custom-widget-ratchet exclude the engines on offer are the ones filinq reports at its own endpoint, and decisionDocuments is a map keyed by kind of decision that a declared data card cannot edit per entry
 		kind: 'widget',
@@ -1230,7 +1222,7 @@ const registry = {
 	},
 
 	// --- Generate document, the CaseDetail header action (documents-on-the-case). ---
-	// @spec openspec/specs/beschikking-generatie/spec.md
+	// @spec openspec/specs/decision-generation/spec.md
 	GenerateDocumentDialog: {
 		kind: 'modal',
 		component: GenerateDocumentDialog,
@@ -1578,16 +1570,6 @@ const registry = {
 		kind: 'page',
 		component: CaseTypeFlowView,
 		_note: 'The workflow canvas of one case type, opened from View as flow and Add a task on its Phases and tasks tab (case-type-page-follows-its-boards).',
-	},
-	MailIntakeLogView: {
-		kind: 'page',
-		component: MailIntakeLogView,
-		_note: 'Named by src/manifest.d/37-mail-intake.json. A custom page because the intake-role check lives in MailIntakeController, and an index page would read the generic object endpoint and show every processed message original to anyone the register lets read.',
-	},
-	ProcessingRegisterView: {
-		kind: 'page',
-		component: ProcessingRegisterView,
-		_note: "Named by src/manifest.d/38-processing-register.json. Board DqAdminAdvanced 'Verwerkingen (FG)' on its in-app page (admin-processing-register): three rows over OpenRegister's processing register, dossiq's case types and OpenRegister's subject access export.",
 	},
 	'kpi-target-gauge': {
 		// @custom-widget-ratchet exclude the library gauge reads only an aggregate of one schema and prints the value-to-target RATIO (89% for 80 against 90), while this KPI is computed server-side and must read as itself against its target

@@ -11,8 +11,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
- *
- * @covers \OCA\Dossiq\Service\Workflow\DefaultRoute
  */
 
 declare(strict_types=1);
@@ -21,9 +19,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Workflow;
 
 use OCA\Dossiq\Service\Workflow\DefaultRoute;
 use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[CoversClass(\OCA\Dossiq\Service\Workflow\DefaultRoute::class)]
 class DefaultRouteTest extends TestCase {
 
 	/**

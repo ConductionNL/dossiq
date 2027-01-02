@@ -41,14 +41,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The destroying role, the two clocks and the open window, each a refusal.
  *
- * @covers \OCA\Dossiq\Service\Recycle\CaseDestructionService
- * @uses \OCA\Dossiq\Service\Recycle\CasePurge
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\CaseDestructionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\CasePurge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 class CaseDestructionTest extends TestCase {
 
 	/**

@@ -17,6 +17,7 @@ The system SHALL support configuring the Landelijke Handhavingsstrategie (LHS) 4
 **Standards**: Landelijke Handhavingsstrategie (Omgevingsdienst NL)
 
 #### Scenario: Default LHS matrix on install
+@e2e exclude covered in part by tests/Unit/Settings/LhsMatrixSeedTest.php::testTheShippedMatrixIsTheActiveNationalGrid and ::testACitizenGridRunsFromAWarningToAdministrativeCoercion (phpunit); the shipped seed has a cell per actor type (burger, bedrijf, overheid, recidivist) and intervention names that differ from the table below, so the table itself is not asserted
 
 - **WHEN** the Dossiq app is installed with VTH seed data
 - **THEN** the system SHALL create a default LHS matrix configuration with the national standard:
@@ -35,7 +36,7 @@ The system SHALL support configuring the Landelijke Handhavingsstrategie (LHS) 4
 
 ### Requirement: Enforcement action schema
 
-The system SHALL store enforcement actions as `handhavingsactie` objects in OpenRegister with LHS classification, dwangsom tracking, and status lifecycle.
+The system SHALL store enforcement actions as `enforcementAction` objects in OpenRegister with LHS classification, dwangsom tracking, and status lifecycle.
 
 **Feature tier**: V1
 **Schema.org**: schema:LegalForceStatus (enforcement status)
@@ -44,8 +45,10 @@ The system SHALL store enforcement actions as `handhavingsactie` objects in Open
 
 - **WHEN** a behandelaar classifies a constatering with ernst="aanzienlijk" and gedrag="onverschillig"
 - **THEN** the system SHALL look up the LHS matrix and suggest interventie "Last onder dwangsom"
-- **THEN** the system SHALL create a `handhavingsactie` record with: case (reference), type (from LHS lookup), ernst, gedrag, interventie, status="opgelegd"
+- **THEN** the system SHALL create a `enforcementAction` record with: case (reference), type (from LHS lookup), ernst, gedrag, interventie, status="opgelegd"
 - **THEN** the behandelaar SHALL be able to override the suggestion with documented reasoning stored in the audit trail
+
+@e2e exclude covered in part by tests/Unit/Settings/LhsMatrixSeedTest.php::testAConsiderableViolationByAnIndifferentCompanyGetsAPenaltyPaymentOrder (phpunit: the shipped matrix answers `aanzienlijk` and `onverschillig` with a penalty-payment order for a company or government body, and with one answer per classification). Not asserted: the `enforcementAction` record, its status and the override with reasoning
 
 #### Scenario: Dwangsom tracking
 
@@ -55,6 +58,7 @@ The system SHALL store enforcement actions as `handhavingsactie` objects in Open
 - **THEN** if the overtreding persists, the system SHALL support recording a verbeuring with amount and date, updating status to "verbeurd"
 
 #### Scenario: Enforcement status lifecycle
+@e2e exclude covered in part by tests/Unit/Settings/EnforcementActionLifecycleTest.php (phpunit); the register declares the lifecycle (the final status is named withdrawn, not ingetrokken), and recording each change in the case timeline is OpenRegister's audit trail, not tested here
 
 - **WHEN** a handhavingsactie is created
 - **THEN** the status SHALL follow the lifecycle: opgelegd -> verbeurd -> geeffectueerd | ingetrokken

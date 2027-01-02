@@ -13,6 +13,7 @@ namespace OCA\Dossiq\Tests\Unit\BulkAction;
 
 use OCA\Dossiq\BulkAction\BulkOutcome;
 use OCA\OpenRegister\BulkAction\BulkActionResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -21,10 +22,10 @@ use ReflectionMethod;
  * Each outcome is the one OpenRegister's named constructor builds, and no bulk
  * action builds one statically any more.
  *
- * @covers \OCA\Dossiq\BulkAction\BulkOutcome
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
+#[CoversClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
 final class BulkOutcomeTest extends TestCase {
 
 	/**

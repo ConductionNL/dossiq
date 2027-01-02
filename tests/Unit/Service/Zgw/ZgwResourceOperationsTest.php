@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ResourceWrite;
@@ -43,15 +43,17 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each operation finds the mapping, refuses without one, and hands the right parts to the right helper.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwResourceOperations
- * @uses   \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @uses   \OCA\Dossiq\Service\Zgw\ResourceWrite
- * @uses   \OCA\Dossiq\Service\Zgw\RuleFlags
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\RuleFlags::class)]
 class ZgwResourceOperationsTest extends TestCase {
 
 	private const MAPPING = ['sourceSchema' => 'besluit', 'enabled' => true];
@@ -110,14 +112,14 @@ class ZgwResourceOperationsTest extends TestCase {
 	 *
 	 * @param object|null                $objectService  OpenRegister's object service, or null when absent.
 	 * @param DecidiqDecisionStore|null  $besluitStore   The decidiq decision store.
-	 * @param DecidiqBesluitRecords|null $besluitRecords The decidiq besluit records.
+	 * @param DecidiqDecisionRecords|null $besluitRecords The decidiq besluit records.
 	 *
 	 * @return ZgwResourceOperations
 	 */
 	private function operations(
 		?object $objectService = new \stdClass(),
 		?DecidiqDecisionStore $besluitStore = null,
-		?DecidiqBesluitRecords $besluitRecords = null,
+		?DecidiqDecisionRecords $besluitRecords = null,
 	): ZgwResourceOperations {
 		return new ZgwResourceOperations(
 			zgw: $this->zgw,
@@ -133,10 +135,10 @@ class ZgwResourceOperationsTest extends TestCase {
 	 *
 	 * @param bool $readsBeside Whether they read beside the mapping.
 	 *
-	 * @return DecidiqBesluitRecords&MockObject
+	 * @return DecidiqDecisionRecords&MockObject
 	 */
-	private function records(bool $readsBeside): DecidiqBesluitRecords {
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+	private function records(bool $readsBeside): DecidiqDecisionRecords {
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->method('readsBeside')->with(self::MAPPING)->willReturn($readsBeside);
 		return $records;
 	}//end records()
@@ -287,7 +289,7 @@ class ZgwResourceOperationsTest extends TestCase {
 		$shown = new JSONResponse(['uuid' => 'u-1']);
 		$reader = $this->createMock(ZgwResourceShow::class);
 		$reader->expects($this->once())->method('show')->willReturnCallback(
-			function (ResourceRoute $route, array $mappingConfig, ?DecidiqBesluitRecords $given) use ($records, $shown): JSONResponse {
+			function (ResourceRoute $route, array $mappingConfig, ?DecidiqDecisionRecords $given) use ($records, $shown): JSONResponse {
 				$this->assertSame('u-1', $route->uuid);
 				$this->assertSame(self::MAPPING, $mappingConfig);
 				$this->assertSame($records, $given);
@@ -305,7 +307,7 @@ class ZgwResourceOperationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testShowAnswersAStoreFailure(): void {
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$failure = new RuntimeException('store down');
 		$records->method('readsBeside')->willThrowException($failure);
 		$answer = new JSONResponse(['detail' => 'store'], 500);

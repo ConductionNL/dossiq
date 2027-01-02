@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -41,7 +41,7 @@
  * rather than trusted — renaming the app, or moving the adoption into one that
  * sorts earlier, would flip it, and this spec is what would notice.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 import { expect, test } from '@playwright/test'

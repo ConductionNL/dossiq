@@ -62,11 +62,13 @@ When a case is received (created, or sent from draft) with entries in `intakeObl
 A case type's obligation kind SHALL declare `whenUnmet`: `stay` (the default) keeps the obligation open and blocking, `withdraw` withdraws it with the reason, releasing the case. Answer `refuse` SHALL apply that rule and mark the entry `refused`. A daily job SHALL mark each awaiting entry whose due date has passed `expired` and apply the same rule.
 
 #### Scenario: Nobody signs in time
+@e2e exclude covered by tests/Unit/Service/Obligations/IntakeObligationsTest.php::testALapsedStayKindKeepsTheObligationOpen (phpunit)
 - **GIVEN** the kind declares `whenUnmet: stay`
 - **WHEN** the daily job runs on 23 October 2026 and the entry was due 22 October 2026
 - **THEN** the entry reads `expired` and the obligation stays open, so a handler decides what the case does next
 
 #### Scenario: The second signer refuses
+@e2e exclude covered by tests/Unit/Service/Obligations/IntakeObligationsTest.php::testARefusalFollowsTheKindsRule (phpunit)
 - **GIVEN** the kind declares `whenUnmet: withdraw`
 - **WHEN** Henk chooses to refuse
 - **THEN** the entry reads `refused` and the obligation is withdrawn with the reason

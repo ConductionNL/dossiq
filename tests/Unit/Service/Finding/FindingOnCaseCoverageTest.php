@@ -26,13 +26,15 @@ use OCA\Dossiq\Service\Finding\FindingOnCase;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A finding on a missing case is refused; writes are partial and must store something.
  *
- * @covers \OCA\Dossiq\Service\Finding\FindingOnCase
- * @uses   \OCA\Dossiq\Service\Support\CaseRegisterReads
  */
+#[CoversClass(\OCA\Dossiq\Service\Finding\FindingOnCase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseRegisterReads::class)]
 class FindingOnCaseCoverageTest extends TestCase {
 
 	/**

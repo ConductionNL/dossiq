@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -33,8 +33,7 @@ namespace OCA\Dossiq\Service\Registrar;
 use OCA\Dossiq\Service\External\IntegrationMode;
 use OCA\Dossiq\Service\External\Woz\LogWozAdapter;
 use OCA\Dossiq\Service\External\Woz\WozAdapterInterface;
-use OCA\Dossiq\Service\External\Woz\WozApiAdapter;
-use OCA\Dossiq\Service\External\Woz\WozResponseMapper;
+use OCA\Dossiq\Service\External\Woz\IntegriqWozAdapter;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 
@@ -43,7 +42,7 @@ use Psr\Container\ContainerInterface;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class WozRegistrar {
 	/**
@@ -52,8 +51,9 @@ class WozRegistrar {
 	 * Authoritative property-valuation lookup (brk-woz-register-adapters).
 	 * Selected by `integration.woz.mode` (external-integrations-test-environments
 	 * config-tier model). DEFAULT `log` = dormant (no external call).
-	 * `test`/`live` binds the WozApiAdapter (Kadaster Haal Centraal WOZ Bevragen
-	 * API). Deliberately NOT bound to the public WOZ-waardeloket, which has no
+	 * `test`/`live` binds the IntegriqWozAdapter: integriq's WOZ property source
+	 * talks to WOZ Bevragen, so dossiq holds no WOZ HTTP client
+	 * (openspec/changes/outside-clients-to-integriq). Deliberately NOT bound to the public WOZ-waardeloket, which has no
 	 * programmatic API — see
 	 * openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md Decision 2.
 	 *
@@ -61,7 +61,7 @@ class WozRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		$context->registerService(
@@ -76,12 +76,7 @@ class WozRegistrar {
 					]
 				);
 				if ($mode !== IntegrationMode::LOG) {
-					return new WozApiAdapter(
-						clientService: $c->get('OCP\\Http\\Client\\IClientService'),
-						mode: $modeService,
-						mapper: $c->get(WozResponseMapper::class),
-						logger: $c->get('Psr\\Log\\LoggerInterface'),
-					);
+					return $c->get(IntegriqWozAdapter::class);
 				}
 
 				return $c->get(LogWozAdapter::class);

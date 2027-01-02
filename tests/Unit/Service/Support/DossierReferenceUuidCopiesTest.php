@@ -27,19 +27,21 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\DossierCompiler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both copies read the same uuid from the same reference.
  *
- * @covers \OCA\Dossiq\Service\DossierCompiler
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
  */
+#[CoversClass(\OCA\Dossiq\Service\DossierCompiler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
 class DossierReferenceUuidCopiesTest extends TestCase {
 	/**
 	 * Both copies, crossed with every kind of reference.
@@ -79,10 +81,9 @@ class DossierReferenceUuidCopiesTest extends TestCase {
 	 * @param mixed        $value    The reference.
 	 * @param string       $expected The uuid it reads.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheReferenceGivesTheExpectedUuid(string $class, mixed $value, string $expected): void {
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();
 

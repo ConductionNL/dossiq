@@ -30,15 +30,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\ObjectReadGrants;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
-/**
- * @covers \OCA\Dossiq\Service\Access\ObjectReadGrants
- */
+#[CoversClass(\OCA\Dossiq\Service\Access\ObjectReadGrants::class)]
 class ObjectReadGrantsTest extends TestCase {
 
 	/** @var object The record entity double. */
@@ -214,6 +213,13 @@ class ObjectReadGrantsTest extends TestCase {
 		self::assertSame(['dossiq-coordinators'], $this->ownership->groups);
 	}//end testReadersAreGrantedReadOnlyAndTheOwnerIsSkipped()
 
+	/**
+	 * A user who is no longer a reader loses their own grant; group and inherited grants stay.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-access-control/spec.md#scenario-a-grant-is-withdrawn
+	 */
 	public function testAFormerReaderIsRevokedAndAGroupOrInheritedGrantIsLeftAlone(): void {
 		$this->sharing->grants = [
 			['id' => 'ocinternal:1', 'type' => 'user', 'sharedWith' => 'handler'],

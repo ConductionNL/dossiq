@@ -4,7 +4,7 @@
  * Beschikking repository test
  *
  * Reads and writes beschikkingen in the configured register and schema. A
- * read that fails is logged and reads as absent, which requireBeschikking()
+ * read that fails is logged and reads as absent, which requireDecision()
  * turns into `not_found`; a write without storage or without a configured
  * schema is refused by name.
  *
@@ -32,11 +32,11 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class DecisionDocumentRepositoryRegisterTest extends TestCase {
 
 	/**
@@ -71,7 +71,7 @@ class DecisionDocumentRepositoryRegisterTest extends TestCase {
 		$this->assertSame(['reference' => 'B-1', 'status' => 'concept', 'id' => 'generated-1'], $saved);
 		$this->assertSame(['reference' => 'B-1', 'status' => 'concept', 'id' => 'generated-1'], $register->row(schema: 'beschikking', uuid: 'generated-1'));
 
-		$this->assertSame($saved, $repository->requireBeschikking('generated-1'));
+		$this->assertSame($saved, $repository->requireDecision('generated-1'));
 	}//end testASavedBeschikkingReadsBack()
 
 	/**
@@ -83,7 +83,7 @@ class DecisionDocumentRepositoryRegisterTest extends TestCase {
 		$register = new InMemoryRegister();
 		$register->seed(schema: 'beschikking', uuid: 'dec-1', row: ['reference' => 'B-1']);
 
-		$this->assertSame(['reference' => 'B-1', 'id' => 'dec-1'], $this->repository($register)->requireBeschikking('dec-1'));
+		$this->assertSame(['reference' => 'B-1', 'id' => 'dec-1'], $this->repository($register)->requireDecision('dec-1'));
 	}//end testARowWithoutAnIdGetsTheRequestedOne()
 
 	/**
@@ -105,13 +105,13 @@ class DecisionDocumentRepositoryRegisterTest extends TestCase {
 			}
 		};
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->exactly(2))->method('error')->with('BeschikkingService: find failed', ['exception' => 'gone', 'decisionId' => 'dec-9']);
+		$logger->expects($this->exactly(2))->method('error')->with('DecisionLifecycleService: find failed', ['exception' => 'gone', 'decisionId' => 'dec-9']);
 		$repository = $this->repository($objects, 'beschikking', $logger);
 
 		$this->assertNull($repository->find('dec-9'));
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('not_found');
-		$repository->requireBeschikking('dec-9');
+		$repository->requireDecision('dec-9');
 	}//end testAFailedReadIsNotFound()
 
 	/**

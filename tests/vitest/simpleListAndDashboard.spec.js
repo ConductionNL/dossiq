@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -615,7 +615,6 @@ describe('the landing page', () => {
 		expect(simple.config.viewLinks.map((link) => link.route)).toEqual([
 			'PersonalQueue',
 			{ name: 'Cases', query: { savedView: 'default:my-work' } },
-			'EndOfDay',
 		])
 	})
 
@@ -695,7 +694,7 @@ describe('the landing page', () => {
 		])
 		expect(dashboard.config.showHeader).toBeUndefined()
 		expect(dashboard.slots).toEqual(before.slots)
-		expect(dashboard.config.headerActions.map((action) => action.id)).toContain(
+		expect(dashboard.config.headerActions.map((action) => action.id)).not.toContain(
 			'open-end-of-day',
 		)
 	})

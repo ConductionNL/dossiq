@@ -31,6 +31,8 @@ via `caseType.workflowTemplate` reference.
 
 #### Scenario: Bezwaar caseType is present and correctly configured after installation
 
+@e2e exclude covered in part by tests/Unit/Settings/BezwaarBeroepWorkflowTemplateTest.php::testTheBezwaarCaseTypeIsShippedOnceWithItsTermsAndATemplate (phpunit): the shipped package holds exactly one `bezwaar` case type with `processingDeadline: "P6W"`, extension and suspension allowed, and a published workflow template on its id. That the API lists it for `GET /api/caseTypes?identifier=bezwaar` is OpenRegister's query, not dossiq code
+
 - **GIVEN** the bezwaar-beroep-workflow change is installed
 - **WHEN** an administrator queries `GET /api/caseTypes?identifier=bezwaar`
 - **THEN** the response MUST contain exactly one record with
@@ -178,6 +180,7 @@ the derived effective date.
   MUST be the end date asked for
 
 #### Scenario: Opschorting pauses the deadline counter
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseRegistrationFlowTest.php::testAFortnightPauseMovesTheDeadlineByFourteenDays (phpunit)
 
 - **GIVEN** a bezwaar case with deadline 2026-06-10 and opschorting
   registered from 2026-05-05 to 2026-05-19 (14 days)
@@ -283,6 +286,7 @@ accept a waived hearing as a valid completion of the Hoorzitting step.
 - **THEN** the workflow MUST accept this as a completed hoorzitting and
   the transition to `Advies commissie` (or `Beslissing op bezwaar` if
   no commissie) MUST become available
+@e2e exclude covered by tests/Unit/Service/Session/CaseSessionWaiverMarkTest.php::testAWaiverThenTheGuardOnTheProceedingAllowsTheSkip and tests/Unit/Service/Session/SessionServiceTest.php::testAWaiverIsCarriedOntoTheCasesProceedings (phpunit): a waiver sets `hearingWaived` and `waiverReason` on the case's objection proceeding, and `HoorzittingAfzienGuard` then allows the skip
 
 #### Scenario: Calendar sync failure does not block the hearing record
 
@@ -319,6 +323,8 @@ Nextcloud file referenced by URI, not stored in dossiq tables.
 
 #### Scenario: Committee advice is recorded with all required fields
 
+@e2e exclude covered in part by tests/Unit/Service/Objection/AdvisoryCommitteeServiceTest.php::testASignedAdviceIsRecordedBeforeTheStatusMoves and ::testOnlyTheCommitteeChairSignsTheAdvice (phpunit): the chair's signature is recorded in the audit trail before the request moves to `advice-issued`, and only the chair signs. Spec drift: the advice is an advice request (`bacAdviceRequest`) that is signed and moved, not an `advisoryReport` POST with `adviceType`, `summary` and `grounds`, and no test asserts those fields or the task `Stel beslissing op bezwaar op`
+
 - **GIVEN** a bezwaar case in status `Advies commissie`
 - **WHEN** an `advisoryReport` POST is submitted with `committeeChair`,
   `adviceDate`, `adviceType: "gegrond"`, `summary`, `grounds`,
@@ -328,6 +334,8 @@ Nextcloud file referenced by URI, not stored in dossiq tables.
   `Stel beslissing op bezwaar op (advies: gegrond)` MUST be created
 
 #### Scenario: Deviation from committee advice requires a reason
+
+@e2e exclude covered in part by tests/Unit/Service/Objection/DecisionValidatorTest.php::testPublicationGuards (phpunit): publishing a decision that has an advisory opinion and does not follow it is refused without a deviation rationale, with the message "deviationRationale is required when followsAdvice is false (Awb art. 7:13 lid 7)"; with a rationale, or when the advice is followed, it passes. Spec drift: the stored field is `deviationRationale`, not `deviationReason`, and the guard runs when the decision is published, not on the POST, so the 422 is not asserted
 
 - **GIVEN** an `advisoryReport` with `deviationFromPrimaryDecision: true`
   and `adviceType: "gegrond"`
@@ -364,6 +372,8 @@ automatic action on the Bekendmaking transition.
 
 #### Scenario: Gegrond beslissing requires remedial action
 
+@e2e exclude spec drift, no test can hold: `DecisionValidator` has no `remedialAction` rule and its dispositions are `inadmissible`, `dismissed`, `upheld_maintain`, `upheld_revoke` and `upheld_amend`, not `gegrond`; the nearest rule is that `upheld_amend` needs a `replacementDecision` (covered by tests/Unit/Service/Objection/DecisionValidatorTest.php::testPublicationGuards). `remedialAction` appears only in the register definition. The spec needs a decision: add the rule under the current disposition names, or reword the scenario
+
 - **GIVEN** a bezwaar case in status `Beslissing op bezwaar`
 - **WHEN** an `appealDecision` POST is submitted with
   `dispositionType: "gegrond"` and `remedialAction` omitted
@@ -371,6 +381,8 @@ automatic action on the Bekendmaking transition.
   dispositionType is gegrond or gedeeltelijk_gegrond"
 
 #### Scenario: Beslissing without rechtsmiddelenclausule is rejected
+
+@e2e exclude covered in part by tests/Unit/Service/Objection/DecisionValidatorTest.php::testPublicationGuards (phpunit): a decision whose `appealNotice` lacks its court, its filing method, or the URL or address its method needs is refused with "Rechtsmiddelenclausule onvolledig: <field> ontbreekt". Spec drift: the clause is the `appealNotice` object, not an `appealInformation` field, and its refusal is tested at the validator, not as a 422 on the POST
 
 - **GIVEN** an `appealDecision` POST body
 - **WHEN** the `appealInformation` field is absent or empty
@@ -561,7 +573,6 @@ Bezwaar case type: six weeks (Awb art. 7:10 lid 1), rolled to the next working d
 extension of six weeks.
 
 #### Scenario: A timely objection
-@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testATimelyObjectionIsRegisteredAsTimely (phpunit)
 - **GIVEN** a Woo decision made known on 2026-11-02
 - **WHEN** an objection received on 2026-12-01 is registered
 - **THEN** `isTimely` SHALL be true

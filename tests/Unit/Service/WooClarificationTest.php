@@ -33,23 +33,25 @@ use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-WDS-004 through AanvullingsverzoekService::ask() and recordAnswer(), over a real store.
  *
- * @covers \OCA\Dossiq\Service\AanvullingsverzoekService
- * @uses \OCA\Dossiq\Service\Support\AskedItems
- * @uses \OCA\Dossiq\Service\Support\PortalTaskOfRequest
- *
- * @uses \OCA\Dossiq\Service\AanvullingsverzoekResolutionService
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\RequestWrite
- * @uses \OCA\Dossiq\Service\AanvullingAnswerRun
- * @uses \OCA\Dossiq\Service\ItemArrivalMarker
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\AanvullingsverzoekService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\AskedItems::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\PortalTaskOfRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\AanvullingsverzoekResolutionService::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\RequestWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\AanvullingAnswerRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\ItemArrivalMarker::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class WooClarificationTest extends TestCase {
 
 	/**

@@ -39,20 +39,19 @@ use OCA\Dossiq\Tests\Unit\Service\WorkingCalendarFake;
 use OCA\Dossiq\Tests\Unit\Service\WorkingCalendarServiceFake;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates
- *
- * @uses \OCA\Dossiq\Service\TermTimerService
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Term\TermEndRoll
- * @uses \OCA\Dossiq\Service\Term\ThresholdShares
- * @uses \OCA\Dossiq\Service\Term\TermEndAsk
- * @uses \OCA\Dossiq\Service\Term\CalendarDay
- * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
- * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermTimerService::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermEndRoll::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\ThresholdShares::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermEndAsk::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CalendarDay::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\EngineTimerCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
 class ObjectionTermDatesTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -129,6 +128,24 @@ class ObjectionTermDatesTest extends TestCase {
 		$term = $this->scheduler(['2026-04-27'])->computeTermijn(bekendmaking: '2026-03-16');
 
 		self::assertSame('2026-04-28', $term['endDate']);
+		self::assertSame('2026-04-20', $term['herinnering']);
+	}
+
+	/**
+	 * The Koningsdag term with the roll switched off ends on Koningsdag itself:
+	 * the pair with the test above proves the roll and not the arithmetic.
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#scenario-a-term-without-the-roll-does-not-move
+	 *
+	 * @return void
+	 */
+	public function testTheSameTermWithoutTheRollEndsOnKoningsdag(): void {
+		$term = $this->scheduler(['2026-04-27'])->computeTermijn(
+			bekendmaking: '2026-03-16',
+			definitie: ['rollToWorkingDay' => false]
+		);
+
+		self::assertSame('2026-04-27', $term['endDate']);
 		self::assertSame('2026-04-20', $term['herinnering']);
 	}
 
@@ -211,7 +228,7 @@ class ObjectionTermDatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function testADecisionAnnouncedOnTheSecondOfAprilEndsItsTermOnTheFourteenthOfMay(): void {
 		$term = (new ObjectionTermDates())->computeTermijn(bekendmaking: '2026-04-02');

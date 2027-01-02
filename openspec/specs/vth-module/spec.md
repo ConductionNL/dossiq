@@ -14,6 +14,7 @@ The system MUST support receiving vergunningaanvragen from the Digitaal Stelsel 
 **Feature tier**: V1
 
 #### Scenario: DSO application creates permit case
+@e2e exclude not covered, spec drift: the DSO verzoek is received by Integriq, not by dossiq. tests/Unit/AppInfo/DsoIntakeHasOnePathTest.php::testNoRouteReceivesADsoVerzoek and ::testTheSecondIntakePathIsGone (phpunit) assert that no dossiq route receives one and that the intake service and controller are gone, and tests/Unit/SetupCheck/DsoIntakeCheckTest.php only checks the intake setting. So no dossiq code builds the case from the verzoek.
 
 - **GIVEN** DSO integration is configured via OpenConnector
 - **WHEN** a citizen submits an omgevingsvergunning aanvraag via the Omgevingsloket
@@ -25,6 +26,7 @@ The system MUST support receiving vergunningaanvragen from the Digitaal Stelsel 
 - **AND** the case MUST be automatically assigned to the configured team for this case type
 
 #### Scenario: Multiple activities in single application
+@e2e exclude not covered, spec drift: the DSO verzoek is received by Integriq, not by dossiq. tests/Unit/AppInfo/DsoIntakeHasOnePathTest.php::testNoRouteReceivesADsoVerzoek and ::testTheSecondIntakePathIsGone (phpunit) assert that no dossiq route receives one and that the intake service and controller are gone, and tests/Unit/SetupCheck/DsoIntakeCheckTest.php only checks the intake setting. So no dossiq code registers the activities on a case.
 
 - **GIVEN** a DSO verzoek with 3 activities: "Bouwen", "Kappen", "Uitrit aanleggen"
 - **WHEN** the case is created
@@ -48,6 +50,7 @@ The system MUST support receiving vergunningaanvragen from the Digitaal Stelsel 
 - **AND** the suspension MUST be recorded in the case timeline
 
 #### Scenario: DSO intake validation
+@e2e exclude not covered, spec drift: the DSO verzoek is received by Integriq, not by dossiq. tests/Unit/AppInfo/DsoIntakeHasOnePathTest.php::testNoRouteReceivesADsoVerzoek and ::testTheSecondIntakePathIsGone (phpunit) assert that no dossiq route receives one and that the intake service and controller are gone, and tests/Unit/SetupCheck/DsoIntakeCheckTest.php only checks the intake setting. The log line, the case with incomplete data and the validation task named here appear nowhere in lib, src or tests.
 
 - **GIVEN** a DSO verzoek arrives with invalid or incomplete data
 - **WHEN** the system attempts to create a case
@@ -80,6 +83,7 @@ The system MUST support a structured completeness check for permit applications,
 - **AND** the system MUST allow the behandelaar to confirm ontvankelijkheid and advance the case status
 
 #### Scenario: Deadline suspension during aanvulperiode
+@e2e exclude covered by tests/Unit/Service/DeadlineSuspensionDuringAanvulperiodeScenarioTest.php::testTheDeadlineMovesByTheFifteenDaysTheCaseWasSuspended (phpunit)
 
 - **GIVEN** a case with deadline of 8 weeks from start date 2026-03-01 (deadline: 2026-04-26)
 - **AND** the behandelaar sends an aanvulverzoek on 2026-03-10
@@ -100,7 +104,7 @@ The system MUST support a structured completeness check for permit applications,
 
 ### Requirement: REQ-VTH-03 — Inspection Checklists
 
-The system MUST support configurable inspection checklists per case type or inspection type, stored as `inspectieChecklist` objects in OpenRegister.
+The system MUST support configurable inspection checklists per case type or inspection type, stored as `inspectionChecklistForm` objects in OpenRegister.
 
 **Feature tier**: V1
 
@@ -118,15 +122,17 @@ The system MUST support configurable inspection checklists per case type or insp
 - **AND** the checklist MUST be versioned (v1, v2, ...) so in-progress inspections use their original version
 
 #### Scenario: Complete inspection checklist
+@e2e exclude partly covered by tests/Unit/Service/Inspection/InspectionAnswersTest.php::testTheOutcomeRule (phpunit: a failed item makes the run `non_conform`, a failed and a passed item `partly_conform`, nothing failed `conform`) and tests/vitest/inspectionStore.spec.js (vitest: a follow-up task naming the run is opened when the server counts failed items, and none when nothing failed). Not covered: the rapport's inspector, date and location, the rapport stored as a case document, and the follow-up task's title with the number of deviations.
 
 - **GIVEN** an inspector performing "Bouwtoezicht fase 1" on case "2026-089"
 - **WHEN** the inspector fills in all checklist items and marks 2 items as "nee" (failed)
-- **THEN** the system MUST record an `inspectieRapport`: inspector name, date/time, location, result per item
+- **THEN** the system MUST record an `inspectionReport`: inspector name, date/time, location, result per item
 - **AND** the overall result MUST be automatically determined: "Niet-conform" (2 failed items)
 - **AND** the completed rapport MUST be stored as a document on the case
 - **AND** a summary task MUST be generated: "Opvolging vereist: 2 afwijkingen geconstateerd"
 
 #### Scenario: Photo capture during inspection
+@e2e exclude partly covered by tests/Unit/Service/Inspection/InspectionAnswersTest.php::testRequiredItemsAndThePhotoGateAreChecked (phpunit: a failed item that needs a photo is refused without one and accepted with one, and photos stay on their own answer) and tests/Unit/Service/Inspection/InspectionTemplateMapperGatesTest.php::testEveryPhotoGateSpellingLandsOnAKnownGate (every spelling of the photo requirement maps to a known gate). Not covered: the storage of the photos in Nextcloud Files under the case folder.
 
 - **GIVEN** a checklist item "Waterkering conform bestek" with fotoRequired=true
 - **WHEN** the inspector marks this item as "nee" (failed)
@@ -142,6 +148,7 @@ The system MUST support configurable inspection checklists per case type or insp
 - **AND** the case dashboard MUST show inspection progress: "Inspectie 1/3 voltooid"
 
 #### Scenario: Inspection history
+@e2e exclude partly covered by tests/Unit/Service/Inspection/InspectionRunServiceTest.php::testThreeCompletedInspectionsAreListedWithDateInspectorResultAndFailedCount (phpunit: a case with three completed inspections answers all three, oldest first, each with date, inspector, result, failed item count and its item results). Not covered: the Inspecties panel that shows them and the expanding of a rapport.
 
 - **GIVEN** a case with 3 completed inspection rapporten
 - **WHEN** the behandelaar views the case dashboard
@@ -206,6 +213,7 @@ The system SHALL support creating and managing annual supervision plans.
 **Feature tier**: V2
 
 #### Scenario: Annual inspection planning
+@e2e exclude partly covered by tests/Unit/Service/Inspection/SupervisionPlanProgressTest.php::testThePlanShowsItsProgressPerCategory (phpunit: Scheduled 150, Completed 55, completion 37 and the per-category figures), ::testACancelledInspectionIsNotRemaining and ::testDemandComesFromTheRiskFrequency (a cancelled inspection is not remaining; demand comes from the risk frequency). Not covered: the exact 8 cancelled and 87 still to do of this scenario and the capacity against demand display.
 
 - **GIVEN** a toezichtplan for 2026 with 150 planned inspections across categories:
   - Horeca: 40 inspections
@@ -219,6 +227,7 @@ The system SHALL support creating and managing annual supervision plans.
 - **AND** a progress bar per category MUST indicate completion: Horeca (15/40 = 38%), Bouw (22/60 = 37%), Milieu (18/50 = 36%)
 
 #### Scenario: Risk-based inspection scheduling
+@e2e exclude partly covered by tests/Unit/Service/Inspection/SupervisionPlanProgressTest.php::testTheFrequencyPerRiskProfile (the visits per year of each risk profile) and tests/Unit/Service/Inspection/SupervisionCapacitySuggestionTest.php::testAShortPlanMovesTheFewestLowRiskInspections (a plan that is short of capacity moves the fewest low-risk inspections, longest first). Not covered: this scenario's 1,620 hours and its 12 inspections moved to the first quarter of 2027.
 
 - **GIVEN** objects with risk profiles (high/medium/low) based on previous inspection results
 - **WHEN** generating the toezichtplan
@@ -229,6 +238,7 @@ The system SHALL support creating and managing annual supervision plans.
 - **AND** with 1,620 hours available the suggestion reads: move 12 low-risk inspections to the first quarter of 2027, so every high-risk object stays on six months
 
 #### Scenario: Geographic clustering
+@e2e exclude partly covered by tests/Unit/Service/Inspection/SupervisionPlannedMapTest.php::testTheMonthsPlannedInspectionsArePlacedAndNumbered, ::testTheAddressPointPrefersTheBagLocation (a point without coordinates is not placed) and ::testThePlacedInspectionsAreClusteredForARoute, and tests/Unit/Service/Inspection/SupervisionClusterWordsTest.php (the words of a cluster's streets). Not covered: the three clusters of 8, 6 and 6, the days, inspectors and route length, and the list that heads with a request to complete an address.
 
 - **GIVEN** 20 planned inspections across the municipality
 - **WHEN** the planner views the inspection map
@@ -238,6 +248,7 @@ The system SHALL support creating and managing annual supervision plans.
 - **AND** an object without BAG coordinates MUST NOT be plotted and MUST head the list with a request to complete its address
 
 #### Scenario: Actual vs. planned tracking
+@e2e exclude partly covered by tests/Unit/Service/Inspection/SupervisionPlanProgressTest.php::testTheForecastSaysWhereThePaceEnds (phpunit: after ten months 55 done is 5.5 a month, the plan ends at 66 of 150 and 48 a month is needed) and tests/Unit/Service/Inspection/SupervisionPlanQuarterTest.php (a quarter keeps only its dated inspections). Not covered: the planned 12, completed 4, cancelled 1 and remaining 7 of this scenario's Q4 view.
 
 - **GIVEN** a toezichtplan with 12 planned horeca inspections for Q4 2026
 - **AND** 4 have been completed, 1 has been cancelled
@@ -255,33 +266,37 @@ The system MUST support requesting and tracking internal and external advice on 
 **Feature tier**: V1
 
 #### Scenario: Request internal advice from specialist
+@e2e exclude partly covered by tests/Unit/Service/Advice/AdviceNotifierTest.php::testANewRequestNotifiesTheAdvisor and tests/Unit/Service/Advice/AdviceTaskRowTest.php::testAnOpenTaskIsRequested (phpunit: a new request notifies the advisor, and an open advice task reads as a requested advice). Not covered: the `intern` type, the task text with its documents and questions, and the timeline line.
 
 - **GIVEN** a case "Omgevingsvergunning Bouw" requiring welstandsadvies
 - **WHEN** the behandelaar clicks "Advies aanvragen" and selects the welstandscommissie (internal)
-- **THEN** an `adviesAanvraag` MUST be created: type=intern, adviseur=welstandscommissie, deadline=[configured default]
+- **THEN** an `adviceRequestRecord` MUST be created: type=intern, adviseur=welstandscommissie, deadline=[configured default]
 - **AND** a task MUST be created for the welstandscommissie: "Welstandsadvies uitbrengen voor [case identifier]"
 - **AND** the task MUST include: deadline, relevant case documents, specific questions
 - **AND** the case timeline MUST show: "Advies aangevraagd bij Welstandscommissie"
 
 #### Scenario: External advice via ketenpartner
+@e2e exclude partly covered by tests/Unit/Service/Advice/AdviceTimerTest.php::testAnOpenRequestIsArmedOnTheJobsDays, ::testAnUnusableReminderSettingReadsAsThree and ::testAPastDeadlineIsOverdue (phpunit: an open request is armed with a reminder rung before its deadline, three days by default, and a past deadline is overdue). Not covered: sending the request by email or the ZGW API, and the escalation to the behandelaar and teamleider.
 
 - **GIVEN** a case requiring advice from the brandweer (Veiligheidsregio)
 - **WHEN** the behandelaar requests external advice
 - **THEN** the system MUST support sending the request via email (with case documents attached) or ZGW API
-- **AND** the adviesAanvraag MUST be created with type=extern and a deadline
+- **AND** the adviceRequestRecord MUST be created with type=extern and a deadline
 - **AND** a reminder notification MUST be generated 3 days before the deadline
 - **AND** late advice MUST trigger an escalation notification to the behandelaar and teamleider
 
 #### Scenario: Receive and process advice
+@e2e exclude partly covered by tests/Unit/Service/Advice/AdviceAuthorizationGuardTest.php::testOnlyTheAdvisorMarksAdviceReceived, tests/Unit/Service/Advice/ExternalAdviceCompletionTest.php::testTheAdviceDocumentIsTheCompletionsUpload and tests/Unit/Service/Advice/AdviceNotifierTest.php::testTransitionsNotifyTheRightPerson (phpunit: only the advisor marks it received, the upload is the advice document, and the transition notifies the right person). Not covered: the timeline entry with its document link.
 
-- **GIVEN** an adviesAanvraag is pending for the welstandscommissie
+- **GIVEN** an adviceRequestRecord is pending for the welstandscommissie
 - **WHEN** the adviseur uploads the advies document and marks the request as "Ontvangen"
-- **THEN** the adviesAanvraag status MUST change to "Ontvangen"
+- **THEN** the adviceRequestRecord status MUST change to "Ontvangen"
 - **AND** the advies document MUST be linked to the case
 - **AND** the behandelaar MUST be notified: "Welstandsadvies ontvangen voor [case identifier]"
 - **AND** the case timeline MUST show: "Welstandsadvies ontvangen" with a link to the document
 
 #### Scenario: Advice overview on case dashboard
+@e2e exclude partly covered by tests/Unit/Service/Advice/AdviceRequestFilingTest.php::testTheCasesAdviceRequestsComeNewestFirst (phpunit: the case's advice requests are read, newest first). Not covered: the panel's status badge colours and the days overdue in red.
 
 - **GIVEN** a case with 3 adviesAanvragen: welstandscommissie (ontvangen), brandweer (aangevraagd, deadline in 5 days), milieuadvies (verlopen, 2 days overdue)
 - **WHEN** viewing the case dashboard
@@ -289,6 +304,7 @@ The system MUST support requesting and tracking internal and external advice on 
 - **AND** overdue advice MUST be highlighted in red with days overdue
 
 #### Scenario: Advice deadline tracking
+@e2e exclude partly covered by tests/Unit/Service/Advice/ConsultationTaskListingTest.php::testWaitingReadsTheOpenAdviceTasksOfEveryCase (phpunit: the open advice tasks of every case are read) and tests/Unit/Service/Advice/AdviceTimerTest.php::testAPastDeadlineIsOverdue. Not covered: the "Verlopen adviezen (2)" filter and its rows with case reference, advisor and days overdue.
 
 - **GIVEN** 5 open adviesAanvragen across multiple cases
 - **AND** 2 are overdue
@@ -305,6 +321,7 @@ The system MUST enforce Omgevingswet procedure deadlines per permit type and sup
 **Feature tier**: V1
 
 #### Scenario: Reguliere procedure deadline
+@e2e exclude partly covered by tests/Unit/Service/Term/VthProcedureTermDefinitionsTest.php::testARegularProcedureEndsEightWeeksAfterItsStart (phpunit: a regular procedure started on 2026-03-01 ends on 2026-04-26, counted from the definition the vth package ships). Not covered: the deadline panel display.
 
 - **GIVEN** a case type "Omgevingsvergunning Bouwactiviteit" with procedure "regulier"
 - **AND** the Omgevingswet reguliere beslistermijn is 8 weeks
@@ -313,6 +330,7 @@ The system MUST enforce Omgevingswet procedure deadlines per permit type and sup
 - **AND** the deadline MUST be displayed in the case dashboard's deadline panel
 
 #### Scenario: Uitgebreide procedure deadline
+@e2e exclude partly covered by tests/Unit/Service/Term/VthProcedureTermDefinitionsTest.php::testAnExtendedProcedureEndsTwentySixWeeksAfterItsStart (phpunit: an extended procedure ends 26 weeks after its start, counted from the definition the vth package ships). Not covered: the deadline panel display.
 
 - **GIVEN** a case requiring "uitgebreide procedure" (e.g., milieu-impact)
 - **AND** the Omgevingswet uitgebreide beslistermijn is 26 weeks
@@ -320,6 +338,7 @@ The system MUST enforce Omgevingswet procedure deadlines per permit type and sup
 - **THEN** the case deadline MUST be set to startdatum + 26 weeks
 
 #### Scenario: Extension (verlenging)
+@e2e exclude partly covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testFirstExtensionSucceeds, ::testSecondExtensionBlockedByCeiling, ::testSupervisorOverrideAllowsSecondExtension and ::testExtensionRejectsEmptyMotivering (phpunit: a first extension gives status `verlengd` with the new end date and a count of one, a second one is blocked unless a supervisor overrides, and a reason is required). Not covered: the six weeks of this scenario, the DSO status update and the timeline line.
 
 - **GIVEN** a case with reguliere procedure deadline approaching
 - **AND** the case type allows one extension of 6 weeks
@@ -329,6 +348,7 @@ The system MUST enforce Omgevingswet procedure deadlines per permit type and sup
 - **AND** the case timeline MUST record: "Beslistermijn verlengd met 6 weken. Reden: [reden]"
 
 #### Scenario: Lex silencio positivo (van rechtswege)
+@e2e exclude not covered, spec drift: "rechtswege" and "lex silencio" appear nowhere in lib or tests, so no alert "Vergunning van rechtswege verleend" and no task for the teamleider exists.
 
 - **GIVEN** a case where the deadline has passed without a decision
 - **AND** the case type is subject to lex silencio positivo
@@ -346,6 +366,7 @@ The system MUST provide pre-configured case type templates for common VTH proces
 **Feature tier**: V1
 
 #### Scenario: Omgevingsvergunning template
+@e2e exclude partly covered by tests/Unit/Service/CaseDefinition/VthCaseTypeTemplatesTest.php::testTheOmgevingsvergunningTemplateShipsWhatTheSpecLists (phpunit: the shipped case type has the 8-week deadline and the listed statuses, document types, properties and roles). Not covered: the import itself. The shipped package also has a Bekendmaking status and further parts the scenario does not list.
 
 - **GIVEN** the beheerder wants to set up VTH case types
 - **WHEN** importing the "Omgevingsvergunning Bouwactiviteit" template
@@ -366,6 +387,7 @@ The system MUST provide pre-configured case type templates for common VTH proces
   - Role types: inspecteur, contactpersoon, opdrachtgever
 
 #### Scenario: Handhavingszaak template
+@e2e exclude partly covered by tests/Unit/Service/CaseDefinition/VthCaseTypeTemplatesTest.php::testTheHandhavingszaakTemplateShipsItsStatusesAndDocuments (phpunit: the shipped case type has the seven listed statuses, the four listed document types and the overtredingstype, ernst and gedrag properties). Not covered: the import itself, and the dwangsombedrag and begunstigingstermijn properties, which ship as penaltyPaymentAmount and compliancePeriod.
 
 - **GIVEN** the beheerder imports the "Handhavingszaak" template
 - **THEN** the system MUST create:
@@ -391,6 +413,7 @@ The system MUST support publishing permit decisions in accordance with the Omgev
 - **AND** the bekendmaking data MUST be exportable to the Gemeentelijk Publicatieplatform or DROP (Decentrale Regelgeving en Officiële Publicaties)
 
 #### Scenario: Bezwaartermijn tracking
+@e2e exclude partly covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testWithoutACalendarTheTermIsSixWeeksAndTheReminderOneWeekEarlier and ::testACaseTypesOwnTermLengthReplacesTheSixWeeks (phpunit: the objection term is six weeks unless the case type sets its own, and the reminder comes a week earlier). Not covered, spec drift: the task "Bezwaartermijn verlopen" and the timeline entry "Besluit onherroepelijk geworden" appear nowhere in lib or src.
 
 - **GIVEN** a published besluit with a bezwaartermijn of 6 weeks starting from publicatiedatum
 - **WHEN** the bezwaartermijn expires
@@ -414,6 +437,7 @@ The system SHALL support mobile inspection workflows for inspectors working in t
 **Feature tier**: V2
 
 #### Scenario: Mobile checklist completion
+@e2e exclude not covered: no test renders the checklist at a phone width, checks the touch target size or opens the camera; the layout and the camera are browser behaviour that needs a Playwright test on a mobile viewport.
 
 - **GIVEN** an inspector using a tablet or smartphone in the field
 - **WHEN** opening a planned inspection from the Nextcloud mobile app or web browser
@@ -422,6 +446,7 @@ The system SHALL support mobile inspection workflows for inspectors working in t
 - **AND** photo capture MUST use the device camera directly
 
 #### Scenario: Offline support
+@e2e exclude partly covered by tests/Unit/Service/Inspection/OfflineChecklistResultTest.php::testTheLeafAnswersMoveOntoTheSharedKeys and ::testAnInspectionAndCompletionAlreadyGivenAreKept (phpunit: the answers an offline checklist brings back, with their photos and comment, are moved onto the shared result keys). Not covered: the local saving while offline and the synced, pending and error indicator, which live in the browser.
 
 - **GIVEN** an inspector in an area with poor connectivity
 - **WHEN** the inspector starts filling in a checklist
@@ -430,11 +455,12 @@ The system SHALL support mobile inspection workflows for inspectors working in t
 - **AND** a visual indicator MUST show sync status (synced/pending/error)
 
 #### Scenario: GPS location capture
+@e2e exclude partly covered by tests/Unit/Service/Inspection/OfflineChecklistResultTest.php::testTheLeafAnswersMoveOntoTheSharedKeys (phpunit: the position captured with an answer, `gpsAtAnswer`, is kept on that answer). Not covered, spec drift: the code keeps a position per answer, not one on the `inspectieRapport` at submit, and no test checks a map pin in the rapport detail.
 
 - **GIVEN** an inspector completing a checklist
 - **WHEN** the inspector submits the rapport
 - **THEN** the device GPS coordinates MUST be automatically captured
-- **AND** the coordinates MUST be stored on the inspectieRapport
+- **AND** the coordinates MUST be stored on the inspectionReport
 - **AND** a map pin MUST be visible in the rapport detail view
 
 ---
@@ -446,6 +472,7 @@ The system MUST map DSO verzoek data fields to Dossiq case properties.
 **Feature tier**: V1
 
 #### Scenario: Field mapping configuration
+@e2e exclude not covered, spec drift: the DSO verzoek is received by Integriq, not by dossiq. tests/Unit/AppInfo/DsoIntakeHasOnePathTest.php::testNoRouteReceivesADsoVerzoek and ::testTheSecondIntakePathIsGone (phpunit) assert that no dossiq route receives one and that the intake service and controller are gone, and tests/Unit/SetupCheck/DsoIntakeCheckTest.php only checks the intake setting. There is no DSO field mapping stored in the admin settings.
 
 - **GIVEN** the beheerder configures DSO field mapping
 - **WHEN** setting up mappings:
@@ -457,6 +484,7 @@ The system MUST map DSO verzoek data fields to Dossiq case properties.
 - **AND** new DSO intakes MUST apply these mappings automatically
 
 #### Scenario: Unmapped fields
+@e2e exclude not covered, spec drift: the DSO verzoek is received by Integriq, not by dossiq. tests/Unit/AppInfo/DsoIntakeHasOnePathTest.php::testNoRouteReceivesADsoVerzoek and ::testTheSecondIntakePathIsGone (phpunit) assert that no dossiq route receives one and that the intake service and controller are gone, and tests/Unit/SetupCheck/DsoIntakeCheckTest.php only checks the intake setting. The custom property `dso_raw` and the notice "velden niet gemapped" appear nowhere in lib, src or tests.
 
 - **GIVEN** a DSO verzoek with fields not in the mapping configuration
 - **WHEN** the case is created
@@ -464,6 +492,7 @@ The system MUST map DSO verzoek data fields to Dossiq case properties.
 - **AND** a notification MUST be logged: "DSO intake: [n] velden niet gemapped"
 
 #### Scenario: Mapping validation
+@e2e exclude not covered, spec drift: the DSO verzoek is received by Integriq, not by dossiq. tests/Unit/AppInfo/DsoIntakeHasOnePathTest.php::testNoRouteReceivesADsoVerzoek and ::testTheSecondIntakePathIsGone (phpunit) assert that no dossiq route receives one and that the intake service and controller are gone, and tests/Unit/SetupCheck/DsoIntakeCheckTest.php only checks the intake setting. The task "DSO intake validatie" appears nowhere in lib, src or tests.
 
 - **GIVEN** a DSO verzoek where mapped fields have unexpected formats
 - **WHEN** validation fails (e.g., bouwkosten is not a number)

@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseDocuments;
 
-use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DocumentProjectionServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -65,12 +64,14 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 	 * @param DocumentDefaults $defaults What a new file's record says, and what a write refreshes.
 	 * @param SettingsService $settingsService OpenRegister's file service, for object folders.
 	 * @param LoggerInterface $logger Where a move or a skipped step is reported.
+	 * @param ExecutableDropRefusal $refusal Removes an executable dropped into a case folder.
 	 */
 	public function __construct(
 		private readonly DocumentRecordStore $store,
 		private readonly DocumentDefaults $defaults,
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
+		private readonly ExecutableDropRefusal $refusal,
 	) {
 	}//end __construct()
 
@@ -117,9 +118,11 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 	 *
 	 * @param File $node The file that was created or written.
 	 *
-	 * @return array<string, mixed>|null The record as stored, or null when the file is not a case's document.
+	 * @return array<string, mixed>|null The record as stored, or null when the file is not a case's document
+	 *                                   or was an executable and is removed.
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-005-upload-must-present-a-metadata-dialog-and-require-informatieobjecttype-and-vertrouwelijkheidaanduiding
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -130,20 +133,39 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 			return null;
 		}
 
-		$record = $this->store->findRecord(fileId: $node->getId());
-		if ($record === null) {
-			$record = $this->defaults->forNewFile(node: $node, case: $case);
+		$caseId = $this->defaults->idOf(row: $case);
+		if ($this->refusal->refuses(node: $node, caseId: $caseId) === true) {
+			// An executable never enters the dossier (REQ-ZAK-005c): the file is gone, so no record.
+			// A document rewritten into an executable had one: retire it with the file.
+			$this->retireNode(node: $node);
+			return null;
 		}
 
-		if (isset($record['id']) === true) {
-			$record = $this->defaults->refreshed(record: $record, node: $node);
-		}
-
+		$record       = $this->recordFor(node: $node, case: $case);
 		$record['id'] = $this->store->saveRecord(record: $record);
-		$this->store->ensureJoin(caseId: $this->defaults->idOf(row: $case), recordId: (string)$record['id']);
+		$this->store->ensureJoin(caseId: $caseId, recordId: (string)$record['id']);
 
 		return $record;
 	}//end projectNode()
+
+	/**
+	 * The file's record to save: the stored one refreshed from the file, or a new one with derived defaults.
+	 *
+	 * @param File $node The file in the case's folder.
+	 * @param array<string, mixed> $case The case whose folder holds it.
+	 *
+	 * @return array<string, mixed> The record, not yet saved.
+	 *
+	 * @spec openspec/specs/document-projection/spec.md
+	 */
+	private function recordFor(File $node, array $case): array {
+		$record = $this->store->findRecord(fileId: $node->getId());
+		if ($record === null) {
+			return $this->defaults->forNewFile(node: $node, case: $case);
+		}
+
+		return $this->defaults->refreshed(record: $record, node: $node);
+	}//end recordFor()
 
 	/**
 	 * The file is gone: retire its record and every join to it.
@@ -308,7 +330,7 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 		// The move's file event finds the record by its file; without this it projects a second record.
 		$record = $this->withFileId(record: $move->record, fileId: $previousId);
 		$moved  = $node->move($caseFolder->getPath() . '/' . $move->fileName);
-		$this->logger->info($move->logLine(), ['app' => AppIdentity::APP_ID]);
+		$this->logger->info($move->logLine(), DocumentMove::LOG_CONTEXT);
 		if ($moved->getId() !== $previousId) {
 			$this->saveFileId(record: ($this->store->findRecord(recordId: $move->recordId) ?? $record), fileId: $moved->getId());
 		}
@@ -414,7 +436,7 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 				if ($attempt >= self::FOLDER_LOCK_ATTEMPTS) {
 					$this->logger->warning(
 						'Dossiq: the folder of an object stayed locked',
-						['app' => AppIdentity::APP_ID, 'objectId' => $objectId, 'attempts' => $attempt]
+						[...DocumentMove::LOG_CONTEXT, 'objectId' => $objectId, 'attempts' => $attempt]
 					);
 					throw new RuntimeException(message: 'object_folder_busy', previous: $e);
 				}

@@ -31,17 +31,19 @@ use OCA\Dossiq\Service\Email\SenderBlocklist;
 use OCA\Dossiq\Tests\Support\FakeMailGateway;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Senders an administrator blocked are refused; everyone else passes.
  *
- * @covers \OCA\Dossiq\Service\Email\Filters\BlockedSenderFilter
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterOutcome
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
- * @uses \OCA\Dossiq\Service\Email\SenderBlocklist
- * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\Filters\BlockedSenderFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SenderBlocklist::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
 class BlockedSenderFilterTest extends TestCase {
 
 	/**

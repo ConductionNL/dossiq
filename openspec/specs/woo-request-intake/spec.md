@@ -38,6 +38,7 @@ REQ-WRI-002 MUST stay as they are, so pipelinq's conversion is unaffected.
 leave `deadline` out rather than send an empty value.
 
 #### Scenario: The deadline is computed
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testTheAnswerNamesTheCaseNumberAndTheDeadline (phpunit)
 - **GIVEN** a request written on 2 October 2026 for the seeded Woo type
 - **WHEN** the route answers
 - **THEN** the body MUST carry the case's `identifier` and a `deadline` 28 days after its start
@@ -310,6 +311,7 @@ OpenRegister, the dossiq register, the case type or the term engine is missing, 
 - **THEN** the case SHALL have one running statutory term, resolved from `woo-verzoek`'s definition, whose end date is the case `deadline` the submit answered
 
 #### Scenario: The requester is told when the clock started
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testTheAcknowledgementNamesTheStartAndTheDueDate (phpunit)
 - **GIVEN** a request received through `receiveWooRequest()` with `outcome` `armed`
 - **WHEN** the acknowledgement of receipt is sent to the requester
 - **THEN** its text SHALL name the receipt date 2026-11-27 and the due date 2026-12-28, the same `dueAt` the intake answered
@@ -456,11 +458,13 @@ and name come from the filinq template, not from the data. The `woo-besluit` and
 `woo-inventarislijst` templates themselves are filinq content (filinq's `woo-request-workflow`).
 
 #### Scenario: filinq drafts the besluit
+@e2e exclude covered by tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testTheWooDecisionIsDraftedFromItsCaseTypesTemplateAndFiled and tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testTheInventoryIsDraftedFromItsOwnTemplate and tests/Unit/Service/DecisionDocument/AssessedDecisionTest.php::testFilinqDraftsTheBesluitAndTheInventory (phpunit: the besluit and the inventory are each drafted from their template, filed on the case, and answered drafted)
 - **GIVEN** filinq installed with the organisation's `woo-besluit` template
 - **WHEN** the handler creates the decision on a fully assessed Woo case
 - **THEN** a besluit document and an inventory document SHALL be on the case, and the response SHALL say `drafted`
 
 #### Scenario: The wooDecision has the shape filinq checks
+@e2e exclude covered by tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testTheWooDecisionCarriesTheShapeFilinqChecks (phpunit: the decision data carries reference, subject, receivedAt, decisionDate, decisionKind and three documents with unique inventory numbers, assessments disclose, partially-disclose and withhold, and ground codes on the last two)
 - **GIVEN** a Woo case with one `openbaar`, one `deels_openbaar` and one `niet_openbaar` assessment, the last two with weigeringsgronden
 - **WHEN** dossiq builds the `wooDecision` for the draft request
 - **THEN** it SHALL carry `reference`, `subject`, `receivedAt`, `decisionDate`, `decisionKind` and three `documents` with unique `inventoryNumber`s, assessments `disclose`, `partially-disclose` and `withhold`, and non-empty `groundCodes` on the last two

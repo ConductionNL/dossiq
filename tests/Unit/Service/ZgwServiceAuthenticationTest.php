@@ -40,16 +40,18 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * validateJwtAuth() over the credential resolver.
  *
- * @covers \OCA\Dossiq\Service\ZgwService
- * @uses   \OCA\Dossiq\Service\Zgw\ApiCredentialResolver
- * @uses \OCA\Dossiq\Service\Zgw\CredentialRefusal
- * @uses \OCA\Dossiq\Service\Zgw\ZgwCallerAuth
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ApiCredentialResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\CredentialRefusal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwCallerAuth::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
 class ZgwServiceAuthenticationTest extends TestCase {
 
 	/**

@@ -22,6 +22,7 @@ degrade gracefully per ADR-048: when dossiq is not installed, the handoff resolv
 and pipelinq keeps functioning standalone.
 
 #### Scenario: Resolver discovers dossiq as Case provider
+@e2e exclude partly covered by tests/Unit/Settings/SemanticCaseIntakeTest.php::testCaseImplementsTheSemanticKind (phpunit: the case schema declares `implements` ns#Case). Resolving providers is OpenRegister's SemanticTypeResolver, tested in openregister.
 
 
 - **GIVEN** dossiq is installed and its register configuration is imported
@@ -29,6 +30,7 @@ and pipelinq keeps functioning standalone.
 - **THEN** dossiq's case schema MUST be returned as a provider
 
 #### Scenario: Absent provider degrades gracefully
+@e2e exclude the resolution without a provider is OpenRegister's SemanticTypeResolver (ADR-048) and runs where dossiq is not installed, so no dossiq test can assert it; it is tested in openregister.
 
 
 - **GIVEN** dossiq is not installed
@@ -49,6 +51,7 @@ brief's `provenance` is that `source` field.) Dossiq SHALL NOT expose an app-loc
 endpoint for the handoff (creation flows through OpenRegister).
 
 #### Scenario: Pipelinq request becomes a dossiq case
+@e2e exclude partly covered by tests/Unit/Settings/SemanticCaseIntakeTest.php::testHandoffBindingIsCompleteAndValid (phpunit: every mandatory contract field is bound to an existing case property) and ::testRequesterAndProvenanceAreSemanticReferences (phpunit: requester and handoffSource are semantic references). The handoff that creates the case is OpenRegister's handoff engine and needs pipelinq.
 
 
 - **GIVEN** a pipelinq request with title, summary, requester, channel, and priority
@@ -58,6 +61,7 @@ endpoint for the handoff (creation flows through OpenRegister).
 - **AND** the case MUST carry a provenance reference to the source pipelinq request
 
 #### Scenario: Provenance is navigable both ways
+@e2e exclude partly covered by tests/Unit/Settings/SemanticCaseIntakeTest.php::testRequesterAndProvenanceAreSemanticReferences (phpunit: handoffSource is a semantic reference to the source). Following it needs OpenRegister and pipelinq on a running stack.
 
 
 - **GIVEN** a handoff-created case

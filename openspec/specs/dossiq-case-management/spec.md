@@ -373,23 +373,23 @@ The dashboard view MUST show key performance indicators, status charts, overdue 
 
 #### Scenario 12.1: Dashboard page rendering
 - GIVEN the user navigates to `/apps/dossiq/`
-- WHEN `Dashboard.vue` renders
-- THEN it MUST include components for: `KpiCards` (key metrics), `StatusChart` (status distribution), `MyWorkPreview` (user's assigned items), `OverduePanel` (overdue cases), `ActivityFeed` (recent activity)
+- WHEN the manifest dashboard page (`Dashboard` in `src/manifest.json`) renders
+- THEN it MUST include widgets for: key metrics (KPI tiles), status distribution (chart), the "Mijn werk" widget (`lib/Dashboard/MyOpenWorkWidget.php`, user's assigned items), overdue cases and recent activity
 
 #### Scenario 12.2: KPI cards show aggregate counts
 - GIVEN the dashboard is loading
-- WHEN `KpiCards.vue` fetches data
+- WHEN the KPI widgets of the dashboard page fetch data
 - THEN it MUST display at minimum: total open cases, cases due this week, overdue cases, my tasks count
 
 #### Scenario 12.3: Status chart shows distribution
 - GIVEN cases exist across multiple statuses
-- WHEN `StatusChart.vue` renders
+- WHEN the status chart widget of the dashboard page renders
 - THEN it MUST display a visual chart (bar or pie) showing case count per status
 - AND clicking a status segment SHOULD navigate to the case list filtered by that status
 
 #### Scenario 12.4: Overdue panel highlights urgent items
 - GIVEN 3 cases are past their deadline
-- WHEN `OverduePanel.vue` renders
+- WHEN the overdue widget of the dashboard page renders
 - THEN each overdue case MUST be listed with title, days overdue, and handler
 - AND clicking an item MUST navigate to the case detail
 
@@ -444,7 +444,7 @@ The backend MUST provide ZGW-compatible API endpoints for Dutch government inter
 - **Activity timeline**: `src/views/cases/components/ActivityTimeline.vue` with note addition.
 - **Task management**: `src/views/tasks/TaskList.vue`, `TaskDetail.vue`, `TaskCreateDialog.vue`. Tasks in case detail fetched via `fetchCollection('task', { '_filters[case]': caseId })`.
 - **Navigation**: `src/navigation/MainMenu.vue` with Dashboard, My Work, Cases, Tasks, Documentation, Case Types, Configuration.
-- **Dashboard**: `src/views/Dashboard.vue` with `KpiCards`, `StatusChart`, `MyWorkPreview`, `OverduePanel`, `ActivityFeed`.
+- **Dashboard**: the manifest dashboard page `Dashboard` in `src/manifest.json` and its widgets (KPI tiles, status chart, the "Mijn werk" widget `lib/Dashboard/MyOpenWorkWidget.php`, overdue, activity).
 - **Dashboard widgets**: `lib/Dashboard/CasesOverviewWidget.php`, `OverdueCasesWidget.php`, `MyTasksWidget.php` with corresponding Vue components.
 - **Case type admin**: `src/views/settings/CaseTypeAdmin.vue`, `CaseTypeList.vue`, `CaseTypeDetail.vue`.
 - **ZGW API layer**: 6 ZGW controllers, `ZgwAuthMiddleware`, `ZgwMappingService`, 4 rules services, `ZgwPaginationHelper`, `ZgwDocumentService`.

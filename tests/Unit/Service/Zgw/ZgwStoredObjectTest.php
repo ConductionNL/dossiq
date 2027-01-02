@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\ZgwService;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwStoredObject;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -32,15 +32,16 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * decidiq first, then the mapped schema serialised; the ZGW service's answers when nothing is read.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwStoredObject
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwStoredObject::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 final class ZgwStoredObjectTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -115,7 +116,7 @@ final class ZgwStoredObjectTest extends TestCase {
 			route: $route,
 			mappingConfig: ['sourceRegister' => 'r', 'sourceSchema' => 's'],
 			operation: 'ZGW delete',
-			records: static fn (): ?DecidiqBesluitRecords => null
+			records: static fn (): ?DecidiqDecisionRecords => null
 		);
 	}//end read()
 
@@ -147,16 +148,16 @@ final class ZgwStoredObjectTest extends TestCase {
 	 */
 	public function testDecidiqIsReadFirst(): void {
 		$route   = new ResourceRoute(request: $this->createMock(IRequest::class), api: 'besluiten', resource: 'besluiten', uuid: 'b1');
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->method('find')->willReturn(['id' => 'b1', 'heldBy' => 'decidiq']);
 		$mapping = ['sourceRegister' => 'r', 'sourceSchema' => 's'];
 
-		$holding = static fn (): DecidiqBesluitRecords => $records;
+		$holding = static fn (): DecidiqDecisionRecords => $records;
 		$held    = $this->reader()->read(route: $route, mappingConfig: $mapping, operation: 'ZGW update', records: $holding);
 		self::assertSame(expected: ['id' => 'b1', 'heldBy' => 'decidiq'], actual: $held);
 		self::assertSame(expected: [], actual: $this->reads);
 
-		$failing = static fn (): ?DecidiqBesluitRecords => throw new RuntimeException(message: 'decidiq down');
+		$failing = static fn (): ?DecidiqDecisionRecords => throw new RuntimeException(message: 'decidiq down');
 		$answer  = $this->reader()->read(route: $route, mappingConfig: $mapping, operation: 'ZGW update', records: $failing);
 		self::assertSame(expected: ['marker' => 'ZGW update: decidiq down'], actual: $answer->getData());
 	}//end testDecidiqIsReadFirst()

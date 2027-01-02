@@ -51,7 +51,7 @@ class ConsultationTerms {
 	 *
 	 * @var array<int, string>
 	 */
-	private const ANSWERED = ['advice_uitgebracht', 'closed'];
+	private const ANSWERED = ['advice_given', 'closed'];
 
 	/**
 	 * How many days back the bottleneck report looks.

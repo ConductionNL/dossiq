@@ -14,23 +14,19 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\MoveDecisionStatusOntoCurrentStatus;
-use OCA\Dossiq\Service\Grant\DecisionStatusMoves;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Dossiq\Repair\MoveDecisionStatusOntoCurrentStatus
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
- * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Repair\MoveDecisionStatusOntoCurrentStatus::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\StoredDecisionStatus::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MoveDecisionStatusOntoCurrentStatusTest extends TestCase {
 
 	/**
@@ -58,15 +54,6 @@ class MoveDecisionStatusOntoCurrentStatusTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * The grant decision statuses on a bare core.
-	 *
-	 * @return DecisionStatusMoves The reader.
-	 */
-	private static function statuses(): DecisionStatusMoves {
-		return new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make());
-	}//end statuses()
-
-	/**
 	 * A step with nothing configured, for its pure answers.
 	 *
 	 * @return MoveDecisionStatusOntoCurrentStatus The step.
@@ -76,7 +63,6 @@ class MoveDecisionStatusOntoCurrentStatusTest extends TestCase {
 			settingsService: $this->createMock(SettingsService::class),
 			appConfig: $this->createMock(IAppConfig::class),
 			logger: new NullLogger(),
-			statuses: self::statuses(),
 		);
 	}//end step()
 
@@ -112,7 +98,7 @@ class MoveDecisionStatusOntoCurrentStatusTest extends TestCase {
 			}
 		);
 
-		(new MoveDecisionStatusOntoCurrentStatus(settingsService: $settings, appConfig: $appConfig, logger: ($logger ?? new NullLogger()), statuses: self::statuses()))
+		(new MoveDecisionStatusOntoCurrentStatus(settingsService: $settings, appConfig: $appConfig, logger: ($logger ?? new NullLogger())))
 			->run($output ?? $this->createMock(IOutput::class));
 	}//end runStep()
 

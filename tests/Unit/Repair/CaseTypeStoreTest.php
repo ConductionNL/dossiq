@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\CaseTypeStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Repair\CaseTypeStore
- */
+#[CoversClass(\OCA\Dossiq\Repair\CaseTypeStore::class)]
 class CaseTypeStoreTest extends TestCase {
 
 	/**

@@ -30,8 +30,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\DecisionDocument;
 
 /**
- * The state of one send, built by BeschikkingService::verzend() and read by
- * BeschikkingService and DecisionDocumentSendRecorder only.
+ * The state of one send, built by DecisionLifecycleService::verzend() and read by
+ * DecisionLifecycleService and DecisionDocumentSendRecorder only.
  *
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T09
  */

@@ -15,6 +15,7 @@ SHALL come from the session, never from the caller, and SHALL be `system` withou
 SHALL write the `auditTrail` property of either schema.
 
 #### Scenario: A scheduled hearing is recorded under Awb art. 7:2
+@e2e exclude covered in part by tests/Unit/Service/Audit/RecordEntryTrailTest.php::testRecordWritesOneTaggedRowThroughTheMapper and tests/Unit/Service/Objection/BezwaarAuditWriteOrUndoTest.php::testANewRecordWithItsEntryIsKept (phpunit): a scheduled-hearing entry writes one row with action `dossiq.bezwaar.hearing-scheduled`, tag `awb-art-7:2` and the case as payload on the session's own trail. Not asserted: that ObjectionHearingScheduledListener makes the call with the handler's uid, and that the saved hearingSession gets no auditTrail entry of its own
 - **GIVEN** a bezwaar that moves to "hearing planned", and a signed-in handler
 - **WHEN** `ObjectionHearingScheduledListener` seeds the default hearing
 - **THEN** OpenRegister's trail of the new `hearingSession` SHALL hold one row with action `dossiq.bezwaar.hearing-scheduled`
@@ -64,6 +65,7 @@ the write throws, the act SHALL NOT be reported as done.
   level with the full entry; it SHALL NOT be swallowed silently.
 
 #### Scenario: A hearing whose entry cannot be written is not scheduled
+@e2e exclude covered in part by tests/Unit/Service/Objection/BezwaarAuditWriteOrUndoTest.php::testANewRecordWhoseEntryCannotBeWrittenIsDeletedAndTheActRefused (phpunit): when the audit trail cannot write the entry of a new hearingSession, the record is deleted and the act is refused with EntryNotWrittenException. Not asserted through HearingService::schedule() itself
 - **GIVEN** OpenRegister's audit trail throws on write
 - **WHEN** `HearingService::schedule()` runs
 - **THEN** it SHALL raise an error
@@ -83,6 +85,7 @@ OpenRegister's trail SHALL be kept as written: dossiq SHALL NOT change, append t
 SHALL NOT ship a repair step that copies their entries onto OpenRegister's trail again.
 
 #### Scenario: The old arrays stay as written
+@e2e exclude covered by tests/Unit/Architecture/BezwaarAuditArraysAreNeverCopiedTest.php (phpunit)
 - **GIVEN** a `hearingSession` whose `auditTrail` array holds entries written before the move
 - **WHEN** dossiq is upgraded and its repair steps run
 - **THEN** the session's `auditTrail` array SHALL be byte-for-byte unchanged

@@ -31,12 +31,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Edges of the lawful-purpose retention lookup.
  *
- * @covers \OCA\Dossiq\Service\Recycle\RetentionClocks
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\RetentionClocks::class)]
 class RetentionClocksCoverageTest extends TestCase {
 
 	/**

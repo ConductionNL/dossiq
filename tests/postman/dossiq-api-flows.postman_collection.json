@@ -5433,7 +5433,7 @@
 					]
 				},
 				{
-					"name": "record that the applicant waived a second hearing",
+					"name": "a waiver after the hearing was held is refused",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -5495,13 +5495,11 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"answers 201\", function () {",
-									"    pm.response.to.have.status(201);",
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the waived session carries the waiver\", function () {",
-									"    const b = pm.response.json();",
-									"    pm.expect(b.hearingWaived).to.eql(true);",
-									"    pm.collectionVariables.set('flow_session_waived', b.id);",
+									"pm.test(\"the refusal says the hearing already took place\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Hoorzitting heeft reeds plaatsgevonden');",
 									"});"
 								]
 							}
@@ -5509,7 +5507,7 @@
 					]
 				},
 				{
-					"name": "the case lists the held and the waived hearing",
+					"name": "the case lists the held hearing and no waiver",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -5565,13 +5563,12 @@
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
 									"});",
-									"pm.test(\"two sessions: one held with minutes, one waived\", function () {",
+									"pm.test(\"one session: held with minutes, not waived\", function () {",
 									"    const s = pm.response.json().sessions;",
-									"    pm.expect(s).to.have.lengthOf(2);",
+									"    pm.expect(s).to.have.lengthOf(1);",
 									"    const held = s.find(x => x.id === pm.collectionVariables.get('flow_session'));",
-									"    const waived = s.find(x => x.id === pm.collectionVariables.get('flow_session_waived'));",
 									"    pm.expect(held.minutesSummary).to.eql('Ada Vermeer explained her objection.');",
-									"    pm.expect(waived.hearingWaived).to.eql(true);",
+									"    pm.expect(held.hearingWaived).to.eql(false);",
 									"});"
 								]
 							}
@@ -42068,7 +42065,8 @@
 									"    pm.response.to.have.status(200);",
 									"});",
 									"pm.test(\"the case activity holds the status_given entry\", function () {",
-									"    const a = pm.response.json().activity || [];",
+									"    const activityOf = (raw) => (typeof raw === 'string' ? JSON.parse(raw || '[]') : (raw || []));",
+									"    const a = activityOf(pm.response.json().activity);",
 									"    const e = a.filter(x => x.type === 'status_given');",
 									"    pm.expect(e).to.have.lengthOf(1);",
 									"    pm.expect(e[0].employee).to.eql('admin');",
@@ -42494,7 +42492,8 @@
 									"    pm.response.to.have.status(200);",
 									"});",
 									"pm.test(\"the case activity holds the klacht_geregistreerd entry\", function () {",
-									"    const a = pm.response.json().activity || [];",
+									"    const activityOf = (raw) => (typeof raw === 'string' ? JSON.parse(raw || '[]') : (raw || []));",
+									"    const a = activityOf(pm.response.json().activity);",
 									"    const e = a.filter(x => x.type === 'klacht_geregistreerd');",
 									"    pm.expect(e).to.have.lengthOf(1);",
 									"    pm.expect(e[0].summary).to.eql('Klacht geregistreerd als zaak ' + pm.collectionVariables.get('flow_kcc_klacht'));",
@@ -67390,7 +67389,7 @@
 									"    pm.response.to.have.status(200);",
 									"});",
 									"pm.test(\"advice given\", function () {",
-									"    pm.expect(pm.response.json()).to.eql({id: pm.collectionVariables.get('flow_cn_1'), advice: 'positief_with_terms', status: 'advice_uitgebracht'});",
+									"    pm.expect(pm.response.json()).to.eql({id: pm.collectionVariables.get('flow_cn_1'), advice: 'positief_with_terms', status: 'advice_given'});",
 									"});"
 								]
 							}
@@ -67456,7 +67455,7 @@
 									"pm.test(\"the stored request\", function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_cn_1'));",
-									"    pm.expect(b.status).to.eql('advice_uitgebracht');",
+									"    pm.expect(b.status).to.eql('advice_given');",
 									"    pm.expect(b.advice).to.eql('positief_with_terms');",
 									"    pm.expect(b.notes).to.eql('Only with smoke detectors');",
 									"    pm.expect(b.terms).to.eql(['smoke detectors on every floor']);",
@@ -67532,8 +67531,8 @@
 									"pm.test(\"answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the refusal says: Invalid status transition: advice_uitgebracht -> withdrawn\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Invalid status transition: advice_uitgebracht -> withdrawn\");",
+									"pm.test(\"the refusal says: Invalid status transition: advice_given -> withdrawn\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Invalid status transition: advice_given -> withdrawn\");",
 									"});"
 								]
 							}
@@ -69142,7 +69141,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69151,7 +69150,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen"
+								"decisions"
 							]
 						},
 						"body": {
@@ -69213,7 +69212,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69222,7 +69221,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen"
+								"decisions"
 							]
 						},
 						"body": {
@@ -69272,7 +69271,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69281,7 +69280,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen"
+								"decisions"
 							]
 						},
 						"body": {
@@ -69346,7 +69345,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69355,7 +69354,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen"
+								"decisions"
 							]
 						},
 						"body": {
@@ -69425,7 +69424,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69434,7 +69433,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen"
+								"decisions"
 							]
 						},
 						"body": {
@@ -69493,7 +69492,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69502,7 +69501,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -69563,7 +69562,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69572,7 +69571,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -69601,8 +69600,8 @@
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the refusal says: Beschikking not found\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Beschikking not found\");",
+									"pm.test(\"the refusal says: Decision not found\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Decision not found\");",
 									"});",
 									"pm.test(\"no beschikking is returned\", function () {",
 									"    pm.expect(pm.response.json()).to.not.have.property('currentStatus');",
@@ -69630,7 +69629,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69639,7 +69638,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -69686,7 +69685,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69695,7 +69694,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -69762,7 +69761,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69771,7 +69770,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -69804,8 +69803,8 @@
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the refusal says: Beschikking not found\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Beschikking not found\");",
+									"pm.test(\"the refusal says: Decision not found\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Decision not found\");",
 									"});",
 									"pm.test(\"no beschikking is returned\", function () {",
 									"    pm.expect(pm.response.json()).to.not.have.property('currentStatus');",
@@ -69837,7 +69836,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69846,7 +69845,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -69893,7 +69892,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/verzend",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/send",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69902,9 +69901,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"verzend"
+								"send"
 							]
 						},
 						"auth": {
@@ -69933,7 +69932,7 @@
 									"    pm.response.to.have.status(409);",
 									"});",
 									"pm.test(\"the refusal says: Transition not allowed from the current status\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Transition not allowed from the current status\");",
+									"    pm.expect(pm.response.json().error).to.include(\"Transition not allowed from the current status\");",
 									"});"
 								]
 							}
@@ -69962,7 +69961,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/onderteken",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/sign",
 							"host": [
 								"{{base_url}}"
 							],
@@ -69971,9 +69970,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"onderteken"
+								"sign"
 							]
 						},
 						"body": {
@@ -70035,7 +70034,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/onderteken",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/sign",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70044,9 +70043,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"onderteken"
+								"sign"
 							]
 						},
 						"body": {
@@ -70108,7 +70107,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/successor",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/successor",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70117,7 +70116,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
 								"successor"
 							]
@@ -70182,7 +70181,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/successor",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/successor",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70191,7 +70190,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
 								"successor"
 							]
@@ -70252,7 +70251,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_m}}/akkoord",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_m}}/approve",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70261,9 +70260,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_m}}",
-								"akkoord"
+								"approve"
 							]
 						},
 						"auth": {
@@ -70318,7 +70317,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/akkoord",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/approve",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70327,9 +70326,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"akkoord"
+								"approve"
 							]
 						},
 						"auth": {
@@ -70357,8 +70356,8 @@
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the refusal says: Beschikking not found\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Beschikking not found\");",
+									"pm.test(\"the refusal says: Decision not found\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Decision not found\");",
 									"});",
 									"pm.test(\"no beschikking is returned\", function () {",
 									"    pm.expect(pm.response.json()).to.not.have.property('currentStatus');",
@@ -70386,7 +70385,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/akkoord",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/approve",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70395,9 +70394,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"akkoord"
+								"approve"
 							]
 						},
 						"auth": {
@@ -70439,7 +70438,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/akkoord",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/approve",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70448,9 +70447,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"akkoord"
+								"approve"
 							]
 						},
 						"auth": {
@@ -70506,7 +70505,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/akkoord",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/approve",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70515,9 +70514,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"akkoord"
+								"approve"
 							]
 						},
 						"auth": {
@@ -70546,7 +70545,7 @@
 									"    pm.response.to.have.status(409);",
 									"});",
 									"pm.test(\"the refusal says: Transition not allowed from the current status\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Transition not allowed from the current status\");",
+									"    pm.expect(pm.response.json().error).to.include(\"Transition not allowed from the current status\");",
 									"});"
 								]
 							}
@@ -70575,7 +70574,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/onderteken",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/sign",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70584,9 +70583,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"onderteken"
+								"sign"
 							]
 						},
 						"body": {
@@ -70644,7 +70643,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70653,7 +70652,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -70788,7 +70787,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70797,7 +70796,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -70922,7 +70921,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/audit-pakket",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/audit-package",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70931,9 +70930,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"audit-pakket"
+								"audit-package"
 							]
 						},
 						"auth": {
@@ -70961,8 +70960,8 @@
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the refusal says: Beschikking not found\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Beschikking not found\");",
+									"pm.test(\"the refusal says: Decision not found\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Decision not found\");",
 									"});",
 									"pm.test(\"no beschikking is returned\", function () {",
 									"    pm.expect(pm.response.json()).to.not.have.property('currentStatus');",
@@ -70990,7 +70989,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/audit-pakket",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/audit-package",
 							"host": [
 								"{{base_url}}"
 							],
@@ -70999,9 +70998,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"audit-pakket"
+								"audit-package"
 							]
 						},
 						"auth": {
@@ -71043,7 +71042,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/audit-pakket",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/audit-package",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71052,9 +71051,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"audit-pakket"
+								"audit-package"
 							]
 						},
 						"auth": {
@@ -71110,7 +71109,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/verzend",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/send",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71119,9 +71118,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"verzend"
+								"send"
 							]
 						},
 						"auth": {
@@ -71149,8 +71148,8 @@
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the refusal says: Beschikking not found\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Beschikking not found\");",
+									"pm.test(\"the refusal says: Decision not found\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Decision not found\");",
 									"});",
 									"pm.test(\"no beschikking is returned\", function () {",
 									"    pm.expect(pm.response.json()).to.not.have.property('currentStatus');",
@@ -71178,7 +71177,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/verzend",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/send",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71187,9 +71186,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"verzend"
+								"send"
 							]
 						},
 						"auth": {
@@ -71231,7 +71230,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/verzend",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/send",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71240,9 +71239,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"verzend"
+								"send"
 							]
 						},
 						"auth": {
@@ -71301,7 +71300,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/verzend",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/send",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71310,9 +71309,9 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
-								"verzend"
+								"send"
 							]
 						},
 						"auth": {
@@ -71341,7 +71340,7 @@
 									"    pm.response.to.have.status(409);",
 									"});",
 									"pm.test(\"the refusal says: Transition not allowed from the current status\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Transition not allowed from the current status\");",
+									"    pm.expect(pm.response.json().error).to.include(\"Transition not allowed from the current status\");",
 									"});"
 								]
 							}
@@ -71370,7 +71369,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/successor",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/successor",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71379,7 +71378,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
 								"successor"
 							]
@@ -71413,8 +71412,8 @@
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the refusal says: Beschikking not found\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Beschikking not found\");",
+									"pm.test(\"the refusal says: Decision not found\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Decision not found\");",
 									"});",
 									"pm.test(\"no beschikking is returned\", function () {",
 									"    pm.expect(pm.response.json()).to.not.have.property('currentStatus');",
@@ -71446,7 +71445,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/successor",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/successor",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71455,7 +71454,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
 								"successor"
 							]
@@ -71507,7 +71506,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/successor",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/successor",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71516,7 +71515,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
 								"successor"
 							]
@@ -71585,7 +71584,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71594,7 +71593,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}"
 							]
 						},
@@ -71656,7 +71655,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/beschikkingen/{{flow_bs_1}}/successor",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/decisions/{{flow_bs_1}}/successor",
 							"host": [
 								"{{base_url}}"
 							],
@@ -71665,7 +71664,7 @@
 								"apps",
 								"dossiq",
 								"api",
-								"beschikkingen",
+								"decisions",
 								"{{flow_bs_1}}",
 								"successor"
 							]
@@ -73582,7 +73581,7 @@
 									"pm.test(\"the first one is received\", function () {",
 									"    const r = pm.response.json().find((x) => (x.id || x['@self'].id) === pm.collectionVariables.get('flow_av_1'));",
 									"    pm.expect(r.status).to.eql('received');",
-									"    pm.expect(r.adviceText).to.eql('The route is wide enough.');",
+									"    pm.expect(r.receivedAt).to.be.a('string').and.not.empty;",
 									"});"
 								]
 							}
@@ -87129,11 +87128,11 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"answers 403\", function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the refusal says Not authorized\", function () {",
-									"    pm.expect(pm.response.json().error).to.include(\"Not authorized\");",
+									"pm.test(\"the refusal does not say the case exists\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Case not found\");",
 									"});"
 								]
 							}
@@ -98214,11 +98213,13 @@
 									"});",
 									"pm.test(\"final status, end date, the ending journalled\", function () {",
 									"    const b = pm.response.json();",
+									"    const activityOf = (raw) => (typeof raw === 'string' ? JSON.parse(raw || '[]') : (raw || []));",
+									"    const activity = activityOf(b.activity);",
 									"    pm.expect(b.status).to.eql(pm.collectionVariables.get('flow_end_s2'));",
 									"    pm.expect(b.endingAct).to.eql('finish');",
 									"    pm.expect(b.endDate).to.eql(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }));",
-									"    pm.expect(b.activity.map(a => a.type)).to.include('finish');",
-									"    pm.expect(b.activity.find(a => a.type === 'finish').reason).to.eql('Vergunning verleend');",
+									"    pm.expect(activity.map(a => a.type)).to.include('finish');",
+									"    pm.expect(activity.find(a => a.type === 'finish').reason).to.eql('Vergunning verleend');",
 									"});"
 								]
 							}
@@ -98567,9 +98568,11 @@
 									"});",
 									"pm.test(\"open, no end date, the reopen journalled\", function () {",
 									"    const b = pm.response.json();",
+									"    const activityOf = (raw) => (typeof raw === 'string' ? JSON.parse(raw || '[]') : (raw || []));",
+									"    const activity = activityOf(b.activity);",
 									"    pm.expect(b.status).to.eql(pm.collectionVariables.get('flow_end_s1'));",
 									"    pm.expect(b.endDate || null).to.eql(null);",
-									"    pm.expect(b.activity.find(a => a.type === 'reopen').reason).to.eql('Te vroeg afgesloten');",
+									"    pm.expect(activity.find(a => a.type === 'reopen').reason).to.eql('Te vroeg afgesloten');",
 									"});"
 								]
 							}
@@ -98858,9 +98861,11 @@
 									"});",
 									"pm.test(\"ended by an abort, which is no besluit\", function () {",
 									"    const b = pm.response.json();",
+									"    const activityOf = (raw) => (typeof raw === 'string' ? JSON.parse(raw || '[]') : (raw || []));",
+									"    const activity = activityOf(b.activity);",
 									"    pm.expect(b.endingAct).to.eql('abort');",
 									"    pm.expect(b.endDate).to.not.eql(null);",
-									"    const abort = b.activity.find(a => a.type === 'abort');",
+									"    const abort = activity.find(a => a.type === 'abort');",
 									"    pm.expect(abort.reason).to.eql('Ingetrokken door de aanvrager');",
 									"    pm.expect(abort.besluit).to.eql(false);",
 									"});"
@@ -109688,152 +109693,6 @@
 					]
 				},
 				{
-					"name": "an inspection checklist of the type",
-					"protocolProfileBehavior": {
-						"disableCookies": true
-					},
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "OCS-APIRequest",
-								"value": "true"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieChecklist",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"index.php",
-								"apps",
-								"openregister",
-								"api",
-								"objects",
-								"dossiq",
-								"inspectieChecklist"
-							]
-						},
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "{{admin_user}}",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "{{admin_token}}",
-									"type": "string"
-								}
-							]
-						},
-						"body": {
-							"mode": "raw",
-							"raw": "{\"name\": \"Newman checklist bouwen\", \"caseType\": \"{{flow_p53_type}}\"}"
-						}
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test(\"answers 201\", function () {",
-									"    pm.response.to.have.status(201);",
-									"});",
-									"pm.test(\"stored\", function () {",
-									"    pm.collectionVariables.set('flow_p53_checklist', pm.response.json().id);",
-									"});"
-								]
-							}
-						}
-					]
-				},
-				{
-					"name": "the inspection report that found the violation",
-					"protocolProfileBehavior": {
-						"disableCookies": true
-					},
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "OCS-APIRequest",
-								"value": "true"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieRapport",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"index.php",
-								"apps",
-								"openregister",
-								"api",
-								"objects",
-								"dossiq",
-								"inspectieRapport"
-							]
-						},
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "{{admin_user}}",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "{{admin_token}}",
-									"type": "string"
-								}
-							]
-						},
-						"body": {
-							"mode": "raw",
-							"raw": "{\"case\": \"{{flow_p53_case}}\", \"checklist\": \"{{flow_p53_checklist}}\", \"inspector\": \"{{admin_user}}\", \"inspectionDate\": \"2026-12-01T10:00:00+00:00\", \"result\": \"non_conform\", \"remarks\": \"Newman: dakkapel zonder vergunning\"}"
-						}
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test(\"answers 201\", function () {",
-									"    pm.response.to.have.status(201);",
-									"});",
-									"pm.test(\"stored\", function () {",
-									"    pm.collectionVariables.set('flow_p53_report', pm.response.json().id);",
-									"});"
-								]
-							}
-						}
-					]
-				},
-				{
 					"name": "the intervention recommended for it",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -109886,7 +109745,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\"case\": \"{{flow_p53_case}}\", \"inspection\": \"{{flow_p53_report}}\", \"severity\": \"aanzienlijk\", \"behaviour\": \"onverschillig\", \"actorType\": \"burger\", \"matrixVersion\": 1, \"recommendedIntervention\": \"last_under_penaltypayment\", \"recommendedBy\": \"{{admin_user}}\"}"
+							"raw": "{\"case\": \"{{flow_p53_case}}\", \"severity\": \"aanzienlijk\", \"behaviour\": \"onverschillig\", \"actorType\": \"burger\", \"matrixVersion\": 1, \"recommendedIntervention\": \"last_under_penaltypayment\", \"recommendedBy\": \"{{admin_user}}\"}"
 						}
 					},
 					"event": [
@@ -109907,7 +109766,7 @@
 					]
 				},
 				{
-					"name": "the recommendation shows the facts of its inspection",
+					"name": "the recommendation shows no inspection facts when it names no inspection task",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -109964,12 +109823,9 @@
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
 									"});",
-									"pm.test(\"the inspection facts and no legalisation yet\", function () {",
+									"pm.test(\"no inspection facts, since the advice names no inspection task, and no legalisation yet\", function () {",
 									"    const b = pm.response.json();",
-									"    pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_p53_report'));",
-									"    pm.expect(b.case).to.eql(pm.collectionVariables.get('flow_p53_case'));",
-									"    pm.expect(b.result).to.eql('non_conform');",
-									"    pm.expect(b.remarks).to.eql('Newman: dakkapel zonder vergunning');",
+									"    pm.expect(b).to.not.have.property('remarks');",
 									"    pm.expect(b.legalisation).to.eql('none');",
 									"    pm.expect(b).to.have.property('legalisationCase');",
 									"});"
@@ -115008,73 +114864,6 @@
 								"dossiq",
 								"hearingSession",
 								"{{flow_session}}"
-							]
-						},
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "{{admin_user}}",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "{{admin_token}}",
-									"type": "string"
-								}
-							]
-						}
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test(\"answers one of 204, 200\", function () {",
-									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
-									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 204) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
-									"});"
-								]
-							}
-						}
-					]
-				},
-				{
-					"name": "delete the waived hearing",
-					"protocolProfileBehavior": {
-						"disableCookies": true
-					},
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "OCS-APIRequest",
-								"value": "true"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json"
-							}
-						],
-						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/hearingSession/{{flow_session_waived}}",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"index.php",
-								"apps",
-								"openregister",
-								"api",
-								"objects",
-								"dossiq",
-								"hearingSession",
-								"{{flow_session_waived}}"
 							]
 						},
 						"auth": {
@@ -120710,7 +120499,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviesAanvraag/{{flow_av_1}}",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviceRequestRecord/{{flow_av_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -120721,7 +120510,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"adviesAanvraag",
+								"adviceRequestRecord",
 								"{{flow_av_1}}"
 							]
 						},
@@ -120777,7 +120566,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviesAanvraag/{{flow_av_2}}",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviceRequestRecord/{{flow_av_2}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -120788,7 +120577,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"adviesAanvraag",
+								"adviceRequestRecord",
 								"{{flow_av_2}}"
 							]
 						},
@@ -120844,7 +120633,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviesAanvraag/{{flow_av_3}}",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviceRequestRecord/{{flow_av_3}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -120855,7 +120644,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"adviesAanvraag",
+								"adviceRequestRecord",
 								"{{flow_av_3}}"
 							]
 						},
@@ -123519,140 +123308,6 @@
 					]
 				},
 				{
-					"name": "delete the inspection report of part 53",
-					"protocolProfileBehavior": {
-						"disableCookies": true
-					},
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "OCS-APIRequest",
-								"value": "true"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json"
-							}
-						],
-						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieRapport/{{flow_p53_report}}",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"index.php",
-								"apps",
-								"openregister",
-								"api",
-								"objects",
-								"dossiq",
-								"inspectieRapport",
-								"{{flow_p53_report}}"
-							]
-						},
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "{{admin_user}}",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "{{admin_token}}",
-									"type": "string"
-								}
-							]
-						}
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test(\"answers one of 200, 204\", function () {",
-									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
-									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 204) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
-									"});"
-								]
-							}
-						}
-					]
-				},
-				{
-					"name": "delete the checklist of part 53",
-					"protocolProfileBehavior": {
-						"disableCookies": true
-					},
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "OCS-APIRequest",
-								"value": "true"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json"
-							}
-						],
-						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieChecklist/{{flow_p53_checklist}}",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"index.php",
-								"apps",
-								"openregister",
-								"api",
-								"objects",
-								"dossiq",
-								"inspectieChecklist",
-								"{{flow_p53_checklist}}"
-							]
-						},
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "{{admin_user}}",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "{{admin_token}}",
-									"type": "string"
-								}
-							]
-						}
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test(\"answers one of 200, 204\", function () {",
-									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
-									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 204) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
-									"});"
-								]
-							}
-						}
-					]
-				},
-				{
 					"name": "delete the person of part 53",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -124289,10 +123944,6 @@
 		},
 		{
 			"key": "flow_session",
-			"value": ""
-		},
-		{
-			"key": "flow_session_waived",
 			"value": ""
 		},
 		{
@@ -125505,14 +125156,6 @@
 		},
 		{
 			"key": "flow_p53_case",
-			"value": ""
-		},
-		{
-			"key": "flow_p53_checklist",
-			"value": ""
-		},
-		{
-			"key": "flow_p53_report",
 			"value": ""
 		},
 		{

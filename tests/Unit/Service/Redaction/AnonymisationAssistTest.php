@@ -34,16 +34,16 @@ use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
 use OCA\Dossiq\Service\Assistant\HermiqAssistantException;
 use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Review\DocumentAssessments;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Redaction\AnonymisationAssist
- * @uses \OCA\Dossiq\Service\Redaction\RulesFloorProposal
- *
- * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
- * @uses \OCA\Dossiq\Service\OversightDecision
- */
+#[CoversClass(\OCA\Dossiq\Service\Redaction\AnonymisationAssist::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RulesFloorProposal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
+#[UsesClass(\OCA\Dossiq\Service\OversightDecision::class)]
 class AnonymisationAssistTest extends TestCase {
 	/**
 	 * @var AiService|\PHPUnit\Framework\MockObject\MockObject
@@ -283,6 +283,71 @@ class AnonymisationAssistTest extends TestCase {
 	}//end testRulesFloorInvariantSurvivesAdversarialLlmSpans()
 
 	/**
+	 * The merged proposal's rule spans, in order.
+	 *
+	 * @param array $result The proposal.
+	 *
+	 * @return array The spans whose source is the rules floor.
+	 */
+	private static function ruleSpansOf(array $result): array {
+		return array_values(array_filter($result['spans'], static fn (array $span): bool => $span['source'] === 'rule'));
+	}//end ruleSpansOf()
+
+	/**
+	 * An LLM answer with no spans at all leaves both rule spans in the proposal, unchanged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-llm-anonymisation/spec.md#scenario-the-llm-assisted-layer-returns-no-spans-at-all
+	 */
+	public function testAnEmptyLlmAnswerKeepsBothRuleSpans(): void {
+		$this->aiService->method('detectDeterministicPiiSpans')->willReturn([
+			['start' => 0, 'end' => 9, 'category' => 'bsn', 'text' => '123456782'],
+			['start' => 20, 'end' => 30, 'category' => 'phone', 'text' => '0612345678'],
+		]);
+		$this->hermiqClient->method('isAvailable')->willReturn(true);
+		$this->hermiqClient->method('detectPii')->willReturn(['spans' => [], 'usage' => []]);
+
+		$result = $this->service()->proposeSpans(caseId: 'case-1', documentRef: 'doc-1', text: str_pad('', 60, 'x'), userId: 'alice');
+
+		$rules = self::ruleSpansOf(result: $result);
+		$this->assertSame(
+			expected: [[0, 9, 'bsn'], [20, 30, 'phone']],
+			actual: array_map(static fn (array $span): array => [$span['start'], $span['end'], $span['category']], $rules)
+		);
+		$this->assertCount(expectedCount: 2, haystack: $result['spans']);
+	}//end testAnEmptyLlmAnswerKeepsBothRuleSpans()
+
+	/**
+	 * An LLM span overlapping a rule span is added beside it; the rule span stays at [0,9).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-llm-anonymisation/spec.md#scenario-the-llm-assisted-layer-returns-a-span-overlapping-a-rule-span
+	 */
+	public function testAnOverlappingLlmSpanLeavesTheRuleSpanUnchanged(): void {
+		$this->aiService->method('detectDeterministicPiiSpans')->willReturn([
+			['start' => 0, 'end' => 9, 'category' => 'bsn', 'text' => '123456782'],
+		]);
+		$this->hermiqClient->method('isAvailable')->willReturn(true);
+		$this->hermiqClient->method('detectPii')->willReturn([
+			'spans' => [['start' => 2, 'end' => 14, 'category' => 'person', 'confidence' => 'high']],
+			'usage' => [],
+		]);
+
+		$result = $this->service()->proposeSpans(caseId: 'case-1', documentRef: 'doc-1', text: str_pad('', 60, 'x'), userId: 'alice');
+
+		$rules = self::ruleSpansOf(result: $result);
+		$this->assertCount(expectedCount: 1, haystack: $rules);
+		$this->assertSame(expected: [0, 9, 'bsn'], actual: [$rules[0]['start'], $rules[0]['end'], $rules[0]['category']]);
+		$llm = array_values(array_filter($result['spans'], static fn (array $span): bool => $span['source'] === 'llm'));
+		$this->assertSame(
+			expected: [[2, 14, 'person']],
+			actual: array_map(static fn (array $span): array => [$span['start'], $span['end'], $span['category']], $llm)
+		);
+	}//end testAnOverlappingLlmSpanLeavesTheRuleSpanUnchanged()
+
+	/**
 	 * A malformed LLM span (missing fields, out-of-range offsets) is
 	 * silently dropped, never trusted, and never allowed to affect the rule
 	 * spans.
@@ -456,6 +521,7 @@ class AnonymisationAssistTest extends TestCase {
 
 		$this->assertSame('approved', $result['status']);
 		$this->assertSame('bob', $result['reviewedBy']);
+		$this->assertMatchesRegularExpression(pattern: '/^\d{4}-\d{2}-\d{2}T/', string: (string)($result['reviewedAt'] ?? ''));
 		$this->assertSame([['start' => 0, 'end' => 9, 'category' => 'bsn', 'source' => 'rule']], $result['approvedSpans']);
 	}//end testApproveRecordsTheReviewedSpans()
 
@@ -525,9 +591,8 @@ class AnonymisationAssistTest extends TestCase {
 	 * @param string     $expected The reported user action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider reviewReportProvider
 	 */
+	#[DataProvider('reviewReportProvider')]
 	public function testReviewReportsTheDecisionToOversight(string $decision, ?array $edited, string $expected): void {
 		$spans = [['start' => 0, 'end' => 9, 'category' => 'bsn', 'source' => 'rule']];
 		$this->withPendingProposal(spans: $spans);

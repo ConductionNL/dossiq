@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,7 +20,6 @@ describe('dashboard grid margins', () => {
 		for (const id of [
 			'Dashboard',
 			'MyWorkHome',
-			'EndOfDay',
 			'Doorlooptijd',
 			'ProcessMiningDashboard',
 			'TermijnDashboard',

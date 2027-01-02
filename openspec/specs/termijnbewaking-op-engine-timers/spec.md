@@ -42,6 +42,7 @@ instance's `endDateCurrent` and the engine's re-projected fire moment equal the 
 deadline plus C days.
 
 #### Scenario: Pause and resume keep both clocks equal
+@e2e exclude covered by tests/Unit/Service/TermPauseResumeKeepsBothClocksEqualTest.php::testAnEarlyAnswerPullsTheEndBackAndResumesTheEngine (a 14-day pause answered after 7 days ends on 3 August and the engine resume is called once; no UI) (phpunit)
 
 - **GIVEN** a 56-day term started 1 June, paused for 14 days, resumed after 7
 - **WHEN** both the case data and the engine mapping are computed
@@ -170,6 +171,7 @@ equals N applications of the legacy daily step.
 - **THEN** `currentDag` MUST be 5 and `cumulativeAmount` MUST equal five daily tier-1 tariffs
 
 #### Scenario: The decision settles the exact amount
+@e2e exclude covered in part by tests/Unit/Service/Money/AccruingAmountSettlerTest.php::testADecisionStopsThePenaltyAndLocksItsAmount and ::testSettleStopsTheClockAndLocksTheMaterialisedAmount (phpunit): a running penalty that was never synced is stopped on the decision day and its definitive amount is the amount accrued through that stop day (1000 for a stop ten days after the start), not the amount stored at the last sync; the accrual sum itself is OpenRegister's and is taken from the test double
 
 - **GIVEN** a lopend berekening that no fire has synced for days
 - **WHEN** the beschikking stops it

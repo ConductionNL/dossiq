@@ -1,0 +1,1161 @@
+{
+  "set": "proxyservices",
+  "$comment": "Dossiq's part of the Proxy demo (workspace-demo demos/proxy, boards proxyservices/DqCase and LpEngineer): change CHG-2026-0412, Nextcloud 32 on cloud.zorggroeplinde.nl for Zorggroep Linde, in its Uitvoering step on the evening of its window, handled by Sander Vos with Mirthe de Boer as reserve. Install the case type package first: `occ dossiq:package:install proxy-change`; the case type, statuses and fields are found by lookups. People are the demo's own accounts (sander.vos, mirthe.deboer, daan.vermeer, written out because this set has no cast); every customer and figure is made up. The case carries the board's six steps with their dates, seven tasks of which three are done, four documents and four of the board's activity lines as notes. Three more changes fill the work queue of board LpEngineer: CHG-2026-0409 (Gepland), CHG-2026-0415 (Voorgesteld) and CHG-2026-0407 (Akkoord klant, Mirthe). Documents are records without files; the PDFs are not shipped. Dates are offsets from the install day.",
+  "objects": [
+    {
+      "key": "px-chg-0412",
+      "jsonFields": [
+        "statusHistory"
+      ],
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "proxy-change"
+          }
+        },
+        "status-voorgesteld": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Voorgesteld"
+          }
+        },
+        "status-akkoord": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Akkoord klant"
+          }
+        },
+        "status-acceptatie": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Acceptatie"
+          }
+        },
+        "status-gepland": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gepland"
+          }
+        },
+        "status-uitvoering": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Uitvoering"
+          }
+        },
+        "status-afgerond": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Afgerond"
+          }
+        },
+        "veld-changeNumber": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "changeNumber"
+          }
+        },
+        "veld-changeKind": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "changeKind"
+          }
+        },
+        "veld-risk": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "risk"
+          }
+        },
+        "veld-customer": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "customer"
+          }
+        },
+        "veld-service": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "service"
+          }
+        },
+        "veld-environment": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "environment"
+          }
+        },
+        "veld-windowStart": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "windowStart"
+          }
+        },
+        "veld-windowEnd": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "windowEnd"
+          }
+        },
+        "veld-visibleInPortal": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "visibleInPortal"
+          }
+        },
+        "veld-fallback": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "fallback"
+          }
+        }
+      },
+      "data": {
+        "identifier": "CHG-2026-0412",
+        "title": "Nextcloud 32 op cloud.zorggroeplinde.nl",
+        "description": "Productie van 31.0.6 naar 32.0.1, dezelfde build als op test.zorggroeplinde.nl (CHG-2026-0401, door de klant getest op 8 en 9 december). Apps Talk, Office en Agenda. Verwachte onderbreking 20 minuten, onderhoudspagina aan.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-uitvoering}}",
+        "initiatorType": "company",
+        "initiatorDisplayName": "Stichting Zorggroep Linde",
+        "intakeChannel": "other",
+        "communicationChannel": "email",
+        "confidentiality": "zaakvertrouwelijk",
+        "assignee": "sander.vos",
+        "startDate": "{{date:-10}}",
+        "receivedAt": "{{datetime:-10 10:15}}",
+        "currentStatusEnteredAt": "{{datetime:0 08:52}}",
+        "lastActivityAt": "{{datetime:0 08:52}}",
+        "statusHistory": [
+          {
+            "status": "{{lookup:status-voorgesteld}}",
+            "enteredAt": "{{datetime:-10 10:15}}"
+          },
+          {
+            "status": "{{lookup:status-akkoord}}",
+            "enteredAt": "{{datetime:-7 09:40}}"
+          },
+          {
+            "status": "{{lookup:status-acceptatie}}",
+            "enteredAt": "{{datetime:-4 11:30}}"
+          },
+          {
+            "status": "{{lookup:status-gepland}}",
+            "enteredAt": "{{datetime:-1 16:10}}"
+          },
+          {
+            "status": "{{lookup:status-uitvoering}}",
+            "enteredAt": "{{datetime:0 08:52}}"
+          }
+        ],
+        "tags": [
+          "nextcloud-upgrade"
+        ],
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-changeNumber}}",
+            "name": "changeNumber",
+            "value": "CHG-2026-0412"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-changeKind}}",
+            "name": "changeKind",
+            "value": "standaard"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-risk}}",
+            "name": "risk",
+            "value": "laag"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-customer}}",
+            "name": "customer",
+            "value": "Stichting Zorggroep Linde"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-service}}",
+            "name": "service",
+            "value": "Managed Nextcloud Zeker"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-environment}}",
+            "name": "environment",
+            "value": "cloud.zorggroeplinde.nl"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-windowStart}}",
+            "name": "windowStart",
+            "value": "0 22:00"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-windowEnd}}",
+            "name": "windowEnd",
+            "value": "0 23:30"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-visibleInPortal}}",
+            "name": "visibleInPortal",
+            "value": "true"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-fallback}}",
+            "name": "fallback",
+            "value": "Snapshot van 21.45 uur, binnen 30 minuten terug."
+          }
+        ]
+      }
+    },
+    {
+      "key": "px-chg-0409",
+      "jsonFields": [
+        "statusHistory"
+      ],
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "proxy-change"
+          }
+        },
+        "status-voorgesteld": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Voorgesteld"
+          }
+        },
+        "status-akkoord": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Akkoord klant"
+          }
+        },
+        "status-acceptatie": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Acceptatie"
+          }
+        },
+        "status-gepland": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gepland"
+          }
+        },
+        "status-uitvoering": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Uitvoering"
+          }
+        },
+        "status-afgerond": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Afgerond"
+          }
+        },
+        "veld-changeNumber": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "changeNumber"
+          }
+        },
+        "veld-changeKind": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "changeKind"
+          }
+        },
+        "veld-risk": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "risk"
+          }
+        },
+        "veld-customer": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "customer"
+          }
+        },
+        "veld-service": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "service"
+          }
+        },
+        "veld-environment": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "environment"
+          }
+        },
+        "veld-windowStart": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "windowStart"
+          }
+        },
+        "veld-windowEnd": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "windowEnd"
+          }
+        },
+        "veld-visibleInPortal": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "visibleInPortal"
+          }
+        },
+        "veld-fallback": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "fallback"
+          }
+        }
+      },
+      "data": {
+        "identifier": "CHG-2026-0409",
+        "title": "PHP 8.3 op cloud.dekkerlogistiek.nl",
+        "description": "Wijziging voor de werklijst van de servicedesk.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-gepland}}",
+        "initiatorType": "company",
+        "initiatorDisplayName": "Dekker Logistiek",
+        "intakeChannel": "other",
+        "communicationChannel": "email",
+        "confidentiality": "zaakvertrouwelijk",
+        "assignee": "sander.vos",
+        "startDate": "{{date:-6}}",
+        "receivedAt": "{{datetime:-6 09:20}}",
+        "currentStatusEnteredAt": "{{datetime:-2 10:00}}",
+        "lastActivityAt": "{{datetime:0 08:52}}",
+        "statusHistory": [
+          {
+            "status": "{{lookup:status-voorgesteld}}",
+            "enteredAt": "{{datetime:-6 09:20}}"
+          },
+          {
+            "status": "{{lookup:status-akkoord}}",
+            "enteredAt": "{{datetime:-4 14:05}}"
+          },
+          {
+            "status": "{{lookup:status-gepland}}",
+            "enteredAt": "{{datetime:-2 10:00}}"
+          }
+        ],
+        "tags": [],
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-changeNumber}}",
+            "name": "changeNumber",
+            "value": "CHG-2026-0409"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-changeKind}}",
+            "name": "changeKind",
+            "value": "standaard"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-risk}}",
+            "name": "risk",
+            "value": "laag"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-customer}}",
+            "name": "customer",
+            "value": "Dekker Logistiek"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-service}}",
+            "name": "service",
+            "value": "Managed Nextcloud"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-environment}}",
+            "name": "environment",
+            "value": "cloud.dekkerlogistiek.nl"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-windowStart}}",
+            "name": "windowStart",
+            "value": "1 22:00"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-windowEnd}}",
+            "name": "windowEnd",
+            "value": "1 22:45"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-visibleInPortal}}",
+            "name": "visibleInPortal",
+            "value": "true"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-fallback}}",
+            "name": "fallback",
+            "value": "Snapshot van 21.45 uur."
+          }
+        ]
+      }
+    },
+    {
+      "key": "px-chg-0415",
+      "jsonFields": [
+        "statusHistory"
+      ],
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "proxy-change"
+          }
+        },
+        "status-voorgesteld": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Voorgesteld"
+          }
+        },
+        "status-akkoord": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Akkoord klant"
+          }
+        },
+        "status-acceptatie": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Acceptatie"
+          }
+        },
+        "status-gepland": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gepland"
+          }
+        },
+        "status-uitvoering": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Uitvoering"
+          }
+        },
+        "status-afgerond": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Afgerond"
+          }
+        },
+        "veld-changeNumber": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "changeNumber"
+          }
+        },
+        "veld-changeKind": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "changeKind"
+          }
+        },
+        "veld-risk": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "risk"
+          }
+        },
+        "veld-customer": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "customer"
+          }
+        },
+        "veld-service": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "service"
+          }
+        },
+        "veld-environment": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "environment"
+          }
+        },
+        "veld-windowStart": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "windowStart"
+          }
+        },
+        "veld-windowEnd": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "windowEnd"
+          }
+        },
+        "veld-visibleInPortal": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "visibleInPortal"
+          }
+        },
+        "veld-fallback": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "fallback"
+          }
+        }
+      },
+      "data": {
+        "identifier": "CHG-2026-0415",
+        "title": "Certificaat vernieuwen voor files.vandenberg-advies.nl",
+        "description": "Wijziging voor de werklijst van de servicedesk.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-voorgesteld}}",
+        "initiatorType": "company",
+        "initiatorDisplayName": "Van den Berg Advies",
+        "intakeChannel": "other",
+        "communicationChannel": "email",
+        "confidentiality": "zaakvertrouwelijk",
+        "assignee": "sander.vos",
+        "startDate": "{{date:-1}}",
+        "receivedAt": "{{datetime:-1 15:30}}",
+        "currentStatusEnteredAt": "{{datetime:-1 15:30}}",
+        "lastActivityAt": "{{datetime:0 08:52}}",
+        "statusHistory": [
+          {
+            "status": "{{lookup:status-voorgesteld}}",
+            "enteredAt": "{{datetime:-1 15:30}}"
+          }
+        ],
+        "tags": [],
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-changeNumber}}",
+            "name": "changeNumber",
+            "value": "CHG-2026-0415"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-changeKind}}",
+            "name": "changeKind",
+            "value": "standaard"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-risk}}",
+            "name": "risk",
+            "value": "laag"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-customer}}",
+            "name": "customer",
+            "value": "Van den Berg Advies"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-service}}",
+            "name": "service",
+            "value": "Managed Nextcloud"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-environment}}",
+            "name": "environment",
+            "value": "files.vandenberg-advies.nl"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-windowStart}}",
+            "name": "windowStart",
+            "value": "2 22:00"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-windowEnd}}",
+            "name": "windowEnd",
+            "value": "2 22:30"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-visibleInPortal}}",
+            "name": "visibleInPortal",
+            "value": "true"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-fallback}}",
+            "name": "fallback",
+            "value": "Vorig certificaat blijft geldig tot de wissel."
+          }
+        ]
+      }
+    },
+    {
+      "key": "px-chg-0407",
+      "jsonFields": [
+        "statusHistory"
+      ],
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "proxy-change"
+          }
+        },
+        "status-voorgesteld": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Voorgesteld"
+          }
+        },
+        "status-akkoord": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Akkoord klant"
+          }
+        },
+        "status-acceptatie": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Acceptatie"
+          }
+        },
+        "status-gepland": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gepland"
+          }
+        },
+        "status-uitvoering": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Uitvoering"
+          }
+        },
+        "status-afgerond": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Afgerond"
+          }
+        },
+        "veld-changeNumber": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "changeNumber"
+          }
+        },
+        "veld-changeKind": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "changeKind"
+          }
+        },
+        "veld-risk": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "risk"
+          }
+        },
+        "veld-customer": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "customer"
+          }
+        },
+        "veld-service": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "service"
+          }
+        },
+        "veld-environment": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "environment"
+          }
+        },
+        "veld-windowStart": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "windowStart"
+          }
+        },
+        "veld-windowEnd": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "windowEnd"
+          }
+        },
+        "veld-visibleInPortal": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "visibleInPortal"
+          }
+        },
+        "veld-fallback": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "fallback"
+          }
+        }
+      },
+      "data": {
+        "identifier": "CHG-2026-0407",
+        "title": "Back-upretentie naar 60 dagen bij Stichting Wijkzorg",
+        "description": "Wijziging voor de werklijst van de servicedesk.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-akkoord}}",
+        "initiatorType": "company",
+        "initiatorDisplayName": "Stichting Wijkzorg",
+        "intakeChannel": "other",
+        "communicationChannel": "email",
+        "confidentiality": "zaakvertrouwelijk",
+        "assignee": "mirthe.deboer",
+        "startDate": "{{date:-8}}",
+        "receivedAt": "{{datetime:-8 11:00}}",
+        "currentStatusEnteredAt": "{{datetime:-3 13:45}}",
+        "lastActivityAt": "{{datetime:0 08:52}}",
+        "statusHistory": [
+          {
+            "status": "{{lookup:status-voorgesteld}}",
+            "enteredAt": "{{datetime:-8 11:00}}"
+          },
+          {
+            "status": "{{lookup:status-akkoord}}",
+            "enteredAt": "{{datetime:-3 13:45}}"
+          }
+        ],
+        "tags": [],
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-changeNumber}}",
+            "name": "changeNumber",
+            "value": "CHG-2026-0407"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-changeKind}}",
+            "name": "changeKind",
+            "value": "normaal"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-risk}}",
+            "name": "risk",
+            "value": "midden"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-customer}}",
+            "name": "customer",
+            "value": "Stichting Wijkzorg"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-service}}",
+            "name": "service",
+            "value": "Managed Nextcloud Zeker"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-environment}}",
+            "name": "environment",
+            "value": "cloud.wijkzorg.example"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-windowStart}}",
+            "name": "windowStart",
+            "value": "3 22:00"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-windowEnd}}",
+            "name": "windowEnd",
+            "value": "3 23:00"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-visibleInPortal}}",
+            "name": "visibleInPortal",
+            "value": "true"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-fallback}}",
+            "name": "fallback",
+            "value": "Retentie terug naar 30 dagen."
+          }
+        ]
+      }
+    },
+    {
+      "key": "px-0412-rol-sander",
+      "register": "dossiq",
+      "schema": "role",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "proxy-change"
+          }
+        },
+        "roleType": {
+          "schema": "roleType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Engineer"
+          }
+        }
+      },
+      "data": {
+        "name": "Sander Vos",
+        "roleType": "{{lookup:roleType}}",
+        "case": "{{object:px-chg-0412.id}}",
+        "participant": "sander.vos@proxy.demo.example"
+      }
+    },
+    {
+      "key": "px-0412-rol-mirthe",
+      "register": "dossiq",
+      "schema": "role",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "proxy-change"
+          }
+        },
+        "roleType": {
+          "schema": "roleType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Reserve-engineer"
+          }
+        }
+      },
+      "data": {
+        "name": "Mirthe de Boer",
+        "roleType": "{{lookup:roleType}}",
+        "case": "{{object:px-chg-0412.id}}",
+        "participant": "mirthe.deboer@proxy.demo.example"
+      }
+    },
+    {
+      "key": "px-0412-rol-klant",
+      "register": "dossiq",
+      "schema": "role",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "proxy-change"
+          }
+        },
+        "roleType": {
+          "schema": "roleType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Hoofdcontact klant"
+          }
+        }
+      },
+      "data": {
+        "name": "Fleur Jansen",
+        "roleType": "{{lookup:roleType}}",
+        "case": "{{object:px-chg-0412.id}}",
+        "participant": "fleur.jansen@zorggroeplinde.example",
+        "description": "Functioneel beheerder, Zorggroep Linde."
+      }
+    },
+    {
+      "key": "px-0412-doc-wijzigingsplan",
+      "register": "dossiq",
+      "schema": "informatieobject",
+      "data": {
+        "title": "Wijzigingsplan CHG-2026-0412",
+        "fileName": "Wijzigingsplan CHG-2026-0412.pdf",
+        "informatieobjecttype": "Plan",
+        "vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+        "status": "final",
+        "direction": "outgoing",
+        "creatiedatum": "{{date:-10}}",
+        "taal": "nld"
+      }
+    },
+    {
+      "key": "px-0412-zio-wijzigingsplan",
+      "register": "dossiq",
+      "schema": "zaakinformatieobject",
+      "data": {
+        "case": "{{object:px-chg-0412.id}}",
+        "informatieobject": "{{object:px-0412-doc-wijzigingsplan.id}}",
+        "registrationDate": "{{datetime:-10 10:00}}"
+      }
+    },
+    {
+      "key": "px-0412-doc-runbook",
+      "register": "dossiq",
+      "schema": "informatieobject",
+      "data": {
+        "title": "Runbook Nextcloud 32, versie 3",
+        "fileName": "Runbook Nextcloud 32 v3.md",
+        "informatieobjecttype": "Bijlage",
+        "vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+        "status": "final",
+        "direction": "outgoing",
+        "creatiedatum": "{{date:-7}}",
+        "taal": "nld"
+      }
+    },
+    {
+      "key": "px-0412-zio-runbook",
+      "register": "dossiq",
+      "schema": "zaakinformatieobject",
+      "data": {
+        "case": "{{object:px-chg-0412.id}}",
+        "informatieobject": "{{object:px-0412-doc-runbook.id}}",
+        "registrationDate": "{{datetime:-7 10:00}}"
+      }
+    },
+    {
+      "key": "px-0412-doc-testverslag",
+      "register": "dossiq",
+      "schema": "informatieobject",
+      "data": {
+        "title": "Testverslag acceptatie",
+        "fileName": "Testverslag acceptatie.pdf",
+        "informatieobjecttype": "Verslag",
+        "vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+        "status": "final",
+        "direction": "incoming",
+        "creatiedatum": "{{date:-3}}",
+        "taal": "nld"
+      }
+    },
+    {
+      "key": "px-0412-zio-testverslag",
+      "register": "dossiq",
+      "schema": "zaakinformatieobject",
+      "data": {
+        "case": "{{object:px-chg-0412.id}}",
+        "informatieobject": "{{object:px-0412-doc-testverslag.id}}",
+        "registrationDate": "{{datetime:-3 10:00}}"
+      }
+    },
+    {
+      "key": "px-0412-doc-concepttekst",
+      "register": "dossiq",
+      "schema": "informatieobject",
+      "data": {
+        "title": "Concepttekst voor medewerkers",
+        "fileName": "Concepttekst voor medewerkers.docx",
+        "informatieobjecttype": "Bijlage",
+        "vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+        "status": "final",
+        "direction": "outgoing",
+        "creatiedatum": "{{date:-1}}",
+        "taal": "nld"
+      }
+    },
+    {
+      "key": "px-0412-zio-concepttekst",
+      "register": "dossiq",
+      "schema": "zaakinformatieobject",
+      "data": {
+        "case": "{{object:px-chg-0412.id}}",
+        "informatieobject": "{{object:px-0412-doc-concepttekst.id}}",
+        "registrationDate": "{{datetime:-1 10:00}}"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "key": "px-0412-taak-1",
+      "data": {
+        "title": "Runbook NC-32 doorgelopen, afwijkingen voor deze klant genoteerd",
+        "objectUuid": "{{object:px-chg-0412.id}}",
+        "state": "completed",
+        "assignee": "sander.vos",
+        "priority": "normal",
+        "dueAt": "{{date:0}}",
+        "createdAt": "{{datetime:-2 09:00}}",
+        "completedAt": "{{datetime:-2 10:00}}",
+        "completedBy": "sander.vos"
+      }
+    },
+    {
+      "key": "px-0412-taak-2",
+      "data": {
+        "title": "Statuspagina-bericht klaargezet (22.00, groep B)",
+        "objectUuid": "{{object:px-chg-0412.id}}",
+        "state": "completed",
+        "assignee": "sander.vos",
+        "priority": "normal",
+        "dueAt": "{{date:0}}",
+        "createdAt": "{{datetime:-2 09:00}}",
+        "completedAt": "{{datetime:-1 11:00}}",
+        "completedBy": "sander.vos"
+      }
+    },
+    {
+      "key": "px-0412-taak-3",
+      "data": {
+        "title": "Klant per bericht herinnerd, concepttekst voor medewerkers gedeeld",
+        "objectUuid": "{{object:px-chg-0412.id}}",
+        "state": "completed",
+        "assignee": "sander.vos",
+        "priority": "normal",
+        "dueAt": "{{date:0}}",
+        "createdAt": "{{datetime:-2 09:00}}",
+        "completedAt": "{{datetime:0 08:52}}",
+        "completedBy": "sander.vos"
+      }
+    },
+    {
+      "key": "px-0412-taak-4",
+      "data": {
+        "title": "Snapshot en back-up inplannen om 21.45",
+        "objectUuid": "{{object:px-chg-0412.id}}",
+        "state": "active",
+        "assignee": "sander.vos",
+        "priority": "normal",
+        "dueAt": "{{date:0}}",
+        "createdAt": "{{datetime:-2 09:00}}"
+      }
+    },
+    {
+      "key": "px-0412-taak-5",
+      "data": {
+        "title": "Onderhoudspagina aan, upgrade uitvoeren, apps controleren",
+        "objectUuid": "{{object:px-chg-0412.id}}",
+        "state": "active",
+        "assignee": "sander.vos",
+        "priority": "normal",
+        "dueAt": "{{date:0}}",
+        "createdAt": "{{datetime:-2 09:00}}"
+      }
+    },
+    {
+      "key": "px-0412-taak-6",
+      "data": {
+        "title": "Inloggen via Entra, synchronisatie en Talk testen met testaccount",
+        "objectUuid": "{{object:px-chg-0412.id}}",
+        "state": "active",
+        "assignee": "mirthe.deboer",
+        "priority": "normal",
+        "dueAt": "{{date:0}}",
+        "createdAt": "{{datetime:-2 09:00}}"
+      }
+    },
+    {
+      "key": "px-0412-taak-7",
+      "data": {
+        "title": "Bericht aan klant en statuspagina, zaak naar Afgerond na bevestiging",
+        "objectUuid": "{{object:px-chg-0412.id}}",
+        "state": "active",
+        "assignee": "sander.vos",
+        "priority": "normal",
+        "dueAt": "{{date:0}}",
+        "createdAt": "{{datetime:-2 09:00}}"
+      }
+    }
+  ],
+  "notes": [
+    {
+      "key": "px-0412-notitie-1",
+      "data": {
+        "user": "sander.vos",
+        "objectUuid": "{{object:px-chg-0412.id}}",
+        "message": "stuurde de klant een bericht: vanavond om 22.00 beginnen we.",
+        "createdAt": "{{datetime:0 08:52}}"
+      }
+    },
+    {
+      "key": "px-0412-notitie-2",
+      "data": {
+        "user": "mirthe.deboer",
+        "objectUuid": "{{object:px-chg-0412.id}}",
+        "message": "bevestigde de reserve voor vanavond en las het runbook mee.",
+        "createdAt": "{{datetime:-1 16:40}}"
+      }
+    },
+    {
+      "key": "px-0412-notitie-3",
+      "data": {
+        "user": "sander.vos",
+        "objectUuid": "{{object:px-chg-0412.id}}",
+        "message": "zette CHG-2026-0401 (acceptatie) op Afgerond en vroeg de klant te testen.",
+        "createdAt": "{{datetime:-4 11:30}}"
+      }
+    },
+    {
+      "key": "px-0412-notitie-4",
+      "data": {
+        "user": "sander.vos",
+        "objectUuid": "{{object:px-chg-0412.id}}",
+        "message": "maakte de wijziging aan vanuit de releasekalender en stelde het venster voor.",
+        "createdAt": "{{datetime:-10 10:15}}"
+      }
+    }
+  ]
+}

@@ -50,7 +50,7 @@ use Throwable;
 class ExternalAdviceCompletion {
 
 	/**
-	 * The conclusions an advisor can give, as `adviceResponse.advies` knows them.
+	 * The conclusions an advisor can give, as the advice task knows them.
 	 *
 	 * @var list<string>
 	 */

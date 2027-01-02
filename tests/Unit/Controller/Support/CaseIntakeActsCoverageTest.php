@@ -28,16 +28,17 @@ use OCA\Dossiq\Kernel\Contracts\AdmissibilityJudgementInterface;
 use OCA\Dossiq\Kernel\Contracts\RefusalOutcomeInterface;
 use OCP\AppFramework\Http;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Covers what CaseIntakeActsTest leaves out.
- *
- * @covers \OCA\Dossiq\Controller\Support\CaseIntakeActs
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\CaseIntakeActs::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseIntakeActsCoverageTest extends TestCase {
 
 	/**

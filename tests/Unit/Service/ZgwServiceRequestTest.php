@@ -35,6 +35,8 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Serves `php://input` from a string; every other php:// stream is refused.
@@ -119,13 +121,12 @@ final class ZgwRequestInputStream {
  * parameters when the input is not JSON), a field of it replaced, the uuid
  * taken from the path over the injected one, and the resource's base url.
  *
- * @covers \OCA\Dossiq\Service\ZgwService
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory::class)]
 final class ZgwServiceRequestTest extends TestCase {
 
 	/**

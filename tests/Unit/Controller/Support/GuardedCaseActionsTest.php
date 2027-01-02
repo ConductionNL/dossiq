@@ -29,23 +29,24 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
 use OCA\Dossiq\Controller\Support\CooperationRequestActions;
-use OCA\Dossiq\Kernel\Contracts\BeschikkingGenerationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionGenerationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoDoorsturenNotifierInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoObjectRepositoryInterface;
 use OCA\Dossiq\Kernel\Contracts\SamenwerkverzoekServiceInterface;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for GuardedCaseActions.
- *
- * @covers \OCA\Dossiq\Controller\Support\GuardedCaseActions
- * @covers \OCA\Dossiq\Controller\Support\CooperationRequestActions
- * @uses \OCA\Dossiq\Controller\Support\RequestBodyFields
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\GuardedCaseActions::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\CooperationRequestActions::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
 final class GuardedCaseActionsTest extends TestCase {
 
 	/**
@@ -72,9 +73,9 @@ final class GuardedCaseActionsTest extends TestCase {
 	/**
 	 * The beschikking service.
 	 *
-	 * @var BeschikkingGenerationServiceInterface&MockObject
+	 * @var DecisionGenerationServiceInterface&MockObject
 	 */
-	private BeschikkingGenerationServiceInterface $decisions;
+	private DecisionGenerationServiceInterface $decisions;
 
 	/**
 	 * The doorsturen notifier.
@@ -107,7 +108,7 @@ final class GuardedCaseActionsTest extends TestCase {
 		$this->repository = $this->createMock(DsoObjectRepositoryInterface::class);
 		$this->cases = $this->createMock(DsoCaseServiceInterface::class);
 		$this->samenwerk = $this->createMock(SamenwerkverzoekServiceInterface::class);
-		$this->decisions = $this->createMock(BeschikkingGenerationServiceInterface::class);
+		$this->decisions = $this->createMock(DecisionGenerationServiceInterface::class);
 		$this->notifier = $this->createMock(DsoDoorsturenNotifierInterface::class);
 		$this->writes = new GuardedCaseActions(
 			repository: $this->repository,
@@ -195,7 +196,7 @@ final class GuardedCaseActionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachWriteHandsTheBodysFieldsToItsService(): void {
-		$this->decisions->expects($this->once())->method('generateBeschikking')
+		$this->decisions->expects($this->once())->method('generateDecision')
 			->with('case-1', 'refused', '')->willReturn(['id' => 'b-1']);
 		$this->samenwerk->expects($this->once())->method('initiateSamenwerking')
 			->with('case-1', 'provincie', 'advies nodig', 'gemeente-a')->willReturn(['id' => 'sw-1']);

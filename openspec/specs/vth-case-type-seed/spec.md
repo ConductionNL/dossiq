@@ -43,12 +43,13 @@ The system SHALL provide seed data for supervision case types with inspection-sp
 **ZGW mapping**: ZaakType with StatusType[], RolType[]
 
 #### Scenario: Import Toezichtzaak Bouw case type
+@e2e exclude covered by tests/Unit/Settings/VthCaseTypeSeedContentTest.php::testToezichtzaakBouwCarriesItsSeedConfiguration (phpunit)
 
 - **WHEN** the Dossiq app is installed or upgraded
 - **THEN** the repair step SHALL import a case type "Toezichtzaak Bouw" with:
   - Status types: Gepland, Inspectie fase 1, Inspectie fase 2, Inspectie fase 3, Rapport, Opvolging, Afgehandeld
   - Role types: inspecteur, contactpersoon, opdrachtgever
-  - Document types: constateringsrapport, inspectieRapport, foto's
+  - Document types: constateringsrapport, inspectierapport, foto's
   - Property definitions: bouwvergunningZaak (reference to permit case), inspectieFases (array: fundering/ruwbouw/oplevering), laatsteInspectieResultaat (enum: conform/niet_conform/deels_conform)
 
 #### Scenario: Import Toezichtzaak Milieu case type
@@ -68,6 +69,7 @@ The system SHALL provide seed data for enforcement case types with LHS-specific 
 **ZGW mapping**: ZaakType with StatusType[], EigenschapType[]
 
 #### Scenario: Import Handhavingszaak case type
+@e2e exclude covered by tests/Unit/Settings/VthCaseTypeSeedContentTest.php::testHandhavingszaakCarriesItsSeedConfiguration (phpunit): interventie, dwangsomBedrag, dwangsomMaximaal and begunstigingstermijn ship under their English names intervention, penaltyPaymentAmount, penaltyPaymentMaximum and compliancePeriod
 
 - **WHEN** the Dossiq app is installed or upgraded
 - **THEN** the repair step SHALL import a case type "Handhavingszaak" with:
@@ -91,13 +93,13 @@ The seed data import SHALL be idempotent -- running the repair step multiple tim
 **Feature tier**: V1
 
 #### Scenario: Re-import does not duplicate
-
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testAnExistingCaseTypeIsAdoptedByIdentifierAndGainsOnlyTheFieldsItLacked, ::testAnAdoptedCaseTypeKeepsEveryFieldItHasEvenAnEmptyOne, ::testASecondInstallOfTheSameVersionWritesNothing and ::testANewerVersionKeepsARowEditedHereAndNamesIt (phpunit): the package installer that replaced the repair step adopts an existing case type instead of writing a second one, fills only the fields it lacks, and keeps a row edited here
 - **WHEN** the repair step runs and the "Omgevingsvergunning Bouwactiviteit" case type already exists
 - **THEN** the system SHALL skip creation of that case type
 - **THEN** the system SHALL NOT modify any user-customized properties on the existing case type
 
 #### Scenario: Upgrade adds new seed case types
-
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testANewerVersionAddsACaseTypeAndLeavesTheInstalledOneAlone and ::testANewerVersionAddsNewRowsAndLeavesExistingOnesAlone (phpunit): a new case type in a newer package version is written once and the rows already there are left alone
 - **WHEN** a Dossiq upgrade adds a new VTH case type template (e.g., "Gebruiksmelding brandveiligheid")
 - **THEN** the repair step SHALL create the new case type without affecting existing ones
 

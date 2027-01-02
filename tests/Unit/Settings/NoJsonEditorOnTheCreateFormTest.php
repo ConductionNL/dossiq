@@ -19,11 +19,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class NoJsonEditorOnTheCreateFormTest extends TestCase {
 
 	/**
@@ -56,9 +56,8 @@ class NoJsonEditorOnTheCreateFormTest extends TestCase {
 	 * @param string $file The case type file.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider caseTypeFiles
 	 */
+	#[DataProvider('caseTypeFiles')]
 	public function testNoDefinitionAsksForJsonOnCreate(string $file): void {
 		$decoded = json_decode((string)file_get_contents($file), true);
 		$this->assertIsArray(actual: $decoded, message: $file.' is not JSON');

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Tests\Unit\Settings\ShippedPackageCaseTypes;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,9 +40,8 @@ use PHPUnit\Framework\TestCase;
  * TermijnDefinitie, and that definition's duration must be the one the case
  * type itself declares. A case type with no processingDeadline (a toezichtzaak
  * has none) is exempt by its own data, not by a list someone maintains.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ShippedDeadlineDefinitionCoverageTest extends TestCase {
 
 	/**

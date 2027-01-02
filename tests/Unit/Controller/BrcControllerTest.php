@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\BrcController;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
@@ -39,6 +39,9 @@ use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -152,27 +155,26 @@ final class BrcStore {
 /**
  * Characterisation tests for the Besluiten API controller.
  *
- * @covers \OCA\Dossiq\Controller\BrcController
- * @covers \OCA\Dossiq\Controller\ZgwController
- * @covers \OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync
- * @covers \OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler
- * @covers \OCA\Dossiq\Service\Zgw\BrcDecisionDeletion
- * @uses \OCA\Dossiq\Service\Zgw\StoreFailureAnswer
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
- * @uses \OCA\Dossiq\Support\NormalisesObjectRows
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses \OCA\Dossiq\Service\Zgw\BioRequest
- * @uses \OCA\Dossiq\Service\Zgw\BrcHelperFactory
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses \OCA\Dossiq\Service\Zgw\ZaakBesluitWrite
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
+#[CoversClass(\OCA\Dossiq\Controller\BrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDecisionDeletion::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\StoreFailureAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BioRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BrcHelperFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\CaseDecisionWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 final class BrcControllerTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -182,9 +184,9 @@ final class BrcControllerTest extends TestCase {
 	/**
 	 * The besluiten decidiq holds, or null when the mapping reads its own schema alone.
 	 *
-	 * @var DecidiqBesluitRecords|null
+	 * @var DecidiqDecisionRecords|null
 	 */
-	private ?DecidiqBesluitRecords $decidiq = null;
+	private ?DecidiqDecisionRecords $decidiq = null;
 
 	/**
 	 * The logger the controller writes to, recording each message.
@@ -358,7 +360,7 @@ final class BrcControllerTest extends TestCase {
 			}
 		);
 		$this->bridgeOf($zgw)->method('objectService')->willReturnCallback(fn (): ?object => $this->store);
-		$this->resourcesOf($zgw)->method('decidiqBesluiten')->willReturnCallback(fn (): ?DecidiqBesluitRecords => $this->decidiq);
+		$this->resourcesOf($zgw)->method('decidiqBesluiten')->willReturnCallback(fn (): ?DecidiqDecisionRecords => $this->decidiq);
 		$this->resourcesOf($zgw)->method('rules')->willReturn($this->rules);
 		$this->logger = $logger;
 		$zgw->method('loadMappingConfig')->willReturnCallback(
@@ -445,10 +447,10 @@ final class BrcControllerTest extends TestCase {
 	/**
 	 * decidiq's besluiten, holding the one besluit of these tests.
 	 *
-	 * @return DecidiqBesluitRecords
+	 * @return DecidiqDecisionRecords
 	 */
-	private function decidiqHoldingTheBesluit(): DecidiqBesluitRecords {
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+	private function decidiqHoldingTheBesluit(): DecidiqDecisionRecords {
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->method('mappingFor')->willReturnCallback(
 			static function (string $uuid, array $mappingConfig): array {
 				if ($uuid !== self::BESLUIT) {
@@ -480,7 +482,7 @@ final class BrcControllerTest extends TestCase {
 		$this->assertSame(expected: [self::BESLUIT, 'decidiq', '77'], actual: $this->store->callsOf(method: 'find')[0]);
 		$this->assertSame(expected: [self::BESLUIT, true, true], actual: $this->store->callsOf(method: 'deleteObject')[0]);
 
-		$failing = $this->createMock(DecidiqBesluitRecords::class);
+		$failing = $this->createMock(DecidiqDecisionRecords::class);
 		$failing->method('mappingFor')->willThrowException(new \RuntimeException('decidiq down'));
 		$this->decidiq = $failing;
 		$this->assertSame(expected: 404, actual: $this->controller()->audittrailIndex(resource: 'besluiten', uuid: 'u-9')->getStatus());

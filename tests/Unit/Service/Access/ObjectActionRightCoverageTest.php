@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * OpenRegister main's evaluator for ObjectActionRight: one PermissionAsk, recording it.
@@ -119,8 +120,8 @@ class ActionRightNamedHandlerDouble {
 /**
  * The action right is OpenRegister's answer, in either handler shape, and no answer is a refusal.
  *
- * @covers \OCA\Dossiq\Service\Access\ObjectActionRight
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\ObjectActionRight::class)]
 class ObjectActionRightCoverageTest extends TestCase {
 
 	/**

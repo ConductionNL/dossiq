@@ -47,23 +47,26 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A store that could not be read is a refusal, not an empty result.
  *
- * @covers \OCA\Dossiq\Service\MandaatCheckService
- * @uses \OCA\Dossiq\Service\Mandate\MandateConditions
- * @uses \OCA\Dossiq\Service\Mandate\MandateRows
- * @covers \OCA\Dossiq\Service\RoleResolverService
- * @covers \OCA\Dossiq\Service\Support\RefusesWhenIndeterminate
- * @covers \OCA\Dossiq\Service\TenantAuthenticationService
- * @uses \OCA\Dossiq\Service\Tenant\MandateMatrix
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Routing\AreaRouting
- * @uses \OCA\Dossiq\Service\Routing\RoleResolutionCache
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Routing\CaseRoleSource
  */
+#[CoversClass(\OCA\Dossiq\Service\MandaatCheckService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\MandateConditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\MandateRows::class)]
+#[CoversClass(\OCA\Dossiq\Service\RoleResolverService::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\RefusesWhenIndeterminate::class)]
+#[CoversClass(\OCA\Dossiq\Service\TenantAuthenticationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\MandateMatrix::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\AreaRouting::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoleResolutionCache::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\CaseRoleSource::class)]
 class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	/**
 	 * A settings service whose object service throws on every search.

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -62,7 +62,7 @@ describe('the Handed on lens', () => {
 
 describe('the transfer record', () => {
 	it('carries the team on the same shape the federated transfer uses', () => {
-		const transfer = schemas().casetransfer
+		const transfer = schemas().caseTransfer
 
 		expect(transfer.properties.handoverScope.enum).toEqual([
 			'organisation',
@@ -73,14 +73,14 @@ describe('the transfer record', () => {
 	})
 
 	it('declares the doorzending, so Awb 2:3 is a fact and not an inference', () => {
-		const doorzending = schemas().casetransfer.properties.doorzending
+		const doorzending = schemas().caseTransfer.properties.doorzending
 
 		expect(doorzending.type).toBe('boolean')
 		expect(doorzending.default).toBe(false)
 	})
 
 	it('records the seats a handover emptied, beside the reason', () => {
-		const emptied = schemas().casetransfer.properties.emptiedSeats
+		const emptied = schemas().caseTransfer.properties.emptiedSeats
 
 		expect(emptied.type).toBe('array')
 		expect(Object.keys(emptied.items.properties)).toEqual([
@@ -98,7 +98,7 @@ describe('the transfer record', () => {
 		// The federated transfer's trail IS the internal one. A separate
 		// `internalAuditTrail` would be two answers to "where has this case
 		// been", and the first time they disagreed nobody would know which.
-		const properties = Object.keys(schemas().casetransfer.properties)
+		const properties = Object.keys(schemas().caseTransfer.properties)
 
 		expect(properties).toContain('custodyAuditTrail')
 		expect(

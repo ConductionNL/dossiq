@@ -35,16 +35,18 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TERM-067: asking the applicant and suspending the term are one act.
  *
- * @covers \OCA\Dossiq\Service\InformationRequestService
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Exception\NoticeNotSentException
- * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\InformationRequestRun
  */
+#[CoversClass(\OCA\Dossiq\Service\InformationRequestService::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\InformationRequestRun::class)]
 class RequestInformationSuspendsTest extends TestCase {
 	use BindsTermFixtures;
 

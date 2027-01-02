@@ -24,15 +24,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 
 use OCA\Dossiq\Service\Cases\ExternalHome;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The application is the test; the sentence names where the work is.
  *
- * @covers \OCA\Dossiq\Service\Cases\ExternalHome
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\ExternalHome::class)]
 class ExternalHomeTest extends TestCase {
 
 	/**
@@ -89,10 +90,9 @@ class ExternalHomeTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $case The stored case.
 	 *
-	 * @dataProvider handledHereProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('handledHereProvider')]
 	public function testWithoutAnApplicationTheCaseIsHandledHere(array $case): void {
 		$home = new ExternalHome();
 

@@ -73,6 +73,7 @@ the next requirement.
 The change SHALL bump both the register `info.version` and the app version in `appinfo/info.xml`, because the OR register repair step only re-imports schema definitions when the version advances.
 
 #### Scenario: Upgrade re-imports searchable flags
+@e2e exclude covered in part by tests/Unit/Settings/CaseSearchDeclarationsTest.php::testTheReImportSourceCarriesAVersionAndKeepsTheCaseSchemasSearchable (phpunit): the register that the repair step re-imports carries a dotted version and keeps `case`, `objectionProceeding`, `appeal` and `aanvullingsverzoek` searchable. Spec drift: four schemas are flagged, not five (see the opt-in requirement above). The upgrade, the version gate of the repair step and the import into OpenRegister are not driven here
 
 - **GIVEN** an instance running the previous dossiq version with the register already imported
 - **WHEN** the app upgrades and the repair step runs
@@ -289,7 +290,7 @@ detail page SHALL link to that page, not to a case.
 #### Scenario: A bezwaar decision opens its own page
 @e2e exclude covered by tests/Unit/Settings/CaseSearchDeclarationsTest.php::testABezwaarDecisionOpensItsOwnPage (phpunit)
 
-- **GIVEN** a `bezwaarDecision` the handler may read
+- **GIVEN** a `objectionDecision` the handler may read
 - **WHEN** the handler searches its title
 - **THEN** the hit SHALL carry the url `/apps/dossiq/bezwaar-decisions/<uuid>`
 
@@ -399,6 +400,7 @@ Paging and sorting keys SHALL still be dropped, because they describe the
 page rather than the result.
 
 #### Scenario: The term reaches the job
+@e2e exclude covered by tests/vitest/selectAllScope.spec.js ('hands the job both the term and the case type, and no paging or sorting key') (vitest)
 
 - **GIVEN** a Cases list narrowed by a search term and a case type
 - **WHEN** the selection is widened to the whole result

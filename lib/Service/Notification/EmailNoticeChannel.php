@@ -75,24 +75,36 @@ final class EmailNoticeChannel {
 		}
 
 		try {
-			$dispatch = $this->email->send(
-				notice: new MailedNotice(
-					template: $notice['template'],
-					instanceId: $notice['instanceId'],
-					recipient: $address,
-					caseRef: (string)($case['id'] ?? ''),
-					subject: $notice['subject'],
-					body: $notice['body'],
-					dedupeKey: $notice['dedupeKey'],
-					case: $case,
-				)
-			);
+			$dispatch = $this->email->send(notice: self::mailed(case: $case, notice: ['recipient' => $address] + $notice));
 		} catch (NoticeNotSentException $e) {
 			return ['sent' => false, 'reasonCode' => $e->getReasonCode(), 'reason' => $e->getMessage()];
 		}
 
 		return $this->emailAnswer(dispatch: $dispatch);
 	}//end deliver()
+
+	/**
+	 * The notice as mailed to its recipient.
+	 *
+	 * @param array<string, mixed> $case   The case row.
+	 * @param array<string, mixed> $notice The notice, its recipient the address it goes to.
+	 *
+	 * @return MailedNotice
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
+	 */
+	private static function mailed(array $case, array $notice): MailedNotice {
+		return new MailedNotice(
+			template: $notice['template'],
+			instanceId: $notice['instanceId'],
+			recipient: $notice['recipient'],
+			caseRef: (string)($case['id'] ?? ''),
+			subject: $notice['subject'],
+			body: $notice['body'],
+			dedupeKey: $notice['dedupeKey'],
+			case: $case,
+		);
+	}//end mailed()
 
 	/**
 	 * The sent answer for an e-mail dispatch.

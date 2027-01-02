@@ -151,7 +151,7 @@ trait MakesBezwaarAuditTrail {
 			'hearing_session_schema' => 'hearingSession',
 			'bezwaar_schema' => 'objectionProceeding',
 			'bac_advice_request_schema' => 'bacAdviceRequest',
-			'bezwaaradviescommissie_schema' => 'bezwaaradviescommissie',
+			'objection_advisory_committee_schema' => 'objectionAdvisoryCommittee',
 			'bac_default_committee' => 'committee-1',
 		];
 

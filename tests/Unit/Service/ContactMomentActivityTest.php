@@ -33,19 +33,22 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for ContactMomentService activity, link and failure paths.
  *
- * @covers \OCA\Dossiq\Service\ContactMomentService
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses   \OCA\Dossiq\Service\Support\CastArray
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\ContactMomentService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ContactMomentActivityTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -252,6 +255,34 @@ class ContactMomentActivityTest extends TestCase {
 	}//end testTheDurationIsStoredInSeconds()
 
 	/**
+	 * A transcript on a call is stored with the contact moment, and an absent one is stored empty.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#scenario-transcript-and-sentiment-storage
+	 */
+	public function testATranscriptIsStoredWithTheContactMoment(): void {
+		$store = $this->store();
+		$this->service(objectService: $store)->createContactMoment(
+			$this->contact(extra: ['transcript' => 'Goedemorgen, ik bel over mijn paspoort.'])
+		);
+		self::assertSame('Goedemorgen, ik bel over mijn paspoort.', $store->saved['transcript']);
+	}//end testATranscriptIsStoredWithTheContactMoment()
+
+	/**
+	 * A call without a transcript is stored with an empty one, not without the field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#scenario-transcript-and-sentiment-storage
+	 */
+	public function testACallWithoutATranscriptStoresAnEmptyOne(): void {
+		$store = $this->store();
+		$this->service(objectService: $store)->createContactMoment($this->contact());
+		self::assertSame('', $store->saved['transcript']);
+	}//end testACallWithoutATranscriptStoresAnEmptyOne()
+
+	/**
 	 * A contact moment the system sends carries automatic: true; one a person records does not.
 	 *
 	 * @return void
@@ -297,9 +328,8 @@ class ContactMomentActivityTest extends TestCase {
 	 * @param string $end   The end time.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider noDuration
 	 */
+	#[DataProvider('noDuration')]
 	public function testNoDurationForAnImpossibleRange(string $start, string $end): void {
 		$store = $this->store();
 		$this->service(objectService: $store)->createContactMoment($this->contact(extra: ['startTime' => $start, 'endTime' => $end]));
@@ -327,9 +357,8 @@ class ContactMomentActivityTest extends TestCase {
 	 * @param string               $message The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedInput
 	 */
+	#[DataProvider('refusedInput')]
 	public function testRefusedInputIsNotSaved(array $data, string $message): void {
 		$store = $this->store();
 		try {

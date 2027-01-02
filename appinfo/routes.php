@@ -111,10 +111,10 @@ $extra = [
     ['name' => 'subsidie#finalizeVaststelling', 'url' => '/api/subsidies/vaststellingen/{determinationId}/vast', 'verb' => 'POST'],
         // The manager imposes a recovery the settlement proposed (grant-cases-from-application-to-settlement 1.2b).
     ['name' => 'grantRecovery#impose', 'url' => '/api/subsidies/terugvorderingen/{recoveryId}/opleggen', 'verb' => 'POST'],
-    ['name' => 'subsidie#signBeschikking', 'url' => '/api/subsidies/beschikkingen/{decisionId}/sign', 'verb' => 'POST'],
-    ['name' => 'subsidie#publishBeschikking', 'url' => '/api/subsidies/beschikkingen/{decisionId}/publish', 'verb' => 'POST'],
+    ['name' => 'subsidie#signDecision', 'url' => '/api/subsidies/decisions/{decisionId}/sign', 'verb' => 'POST'],
+    ['name' => 'subsidie#publishDecision', 'url' => '/api/subsidies/decisions/{decisionId}/publish', 'verb' => 'POST'],
     ['name' => 'subsidie#transition', 'url' => '/api/subsidies/{id}/transition', 'verb' => 'POST'],
-    ['name' => 'subsidie#createBeschikking', 'url' => '/api/subsidies/{id}/beschikking', 'verb' => 'POST'],
+    ['name' => 'subsidie#createDecision', 'url' => '/api/subsidies/{id}/decision', 'verb' => 'POST'],
 
         // ZGW Mapping Management.
     ['name' => 'zgwMapping#index', 'url' => '/api/zgw-mappings', 'verb' => 'GET'],
@@ -468,7 +468,7 @@ $extra = [
     ['name' => 'dashboard#filesSurfaces', 'url' => '/files-surfaces',              'verb' => 'GET'],
 
 
-        // ── Advice Management (adviesAanvraag) ──────────────────────────
+        // ── Advice Management (adviceRequestRecord) ──────────────────────────
         // CRUD is handled by the manifest renderer via OpenRegister. Only
         // workflow operations live on this controller.
     ['name' => 'advice#transitionStatus',  'url' => '/api/advice/{id}/transition', 'verb' => 'POST'],
@@ -790,17 +790,17 @@ $extra = [
     ['name' => 'berichtenbox#send',     'url' => '/api/berichtenbox/send',                 'verb' => 'POST'],
     ['name' => 'berichtenbox#messages', 'url' => '/api/berichtenbox/messages',             'verb' => 'GET'],
 
-        // ── Beschikking (compose -> onderteken -> Berichtenbox -> archief) ──
+        // ── Decision (compose -> sign -> Berichtenbox -> archive) ──
         // Specific verb/suffix routes precede the generic PATCH /{id} wildcard.
-    ['name' => 'beschikking#create',      'url' => '/api/beschikkingen',                       'verb' => 'POST'],
-    ['name' => 'beschikking#show',        'url' => '/api/beschikkingen/{id}',                  'verb' => 'GET'],
-    ['name' => 'beschikking#auditPakket', 'url' => '/api/beschikkingen/{id}/audit-pakket',     'verb' => 'GET'],
-    ['name' => 'beschikking#akkoord',     'url' => '/api/beschikkingen/{id}/akkoord',          'verb' => 'PATCH'],
-    ['name' => 'beschikking#onderteken',  'url' => '/api/beschikkingen/{id}/onderteken',       'verb' => 'PATCH'],
-    ['name' => 'beschikking#verzend',     'url' => '/api/beschikkingen/{id}/verzend',          'verb' => 'PATCH'],
-    ['name' => 'beschikking#successor', 'url' => '/api/beschikkingen/{id}/successor', 'verb' => 'POST'],
+    ['name' => 'decision#create',       'url' => '/api/decisions',                       'verb' => 'POST'],
+    ['name' => 'decision#show',         'url' => '/api/decisions/{id}',                  'verb' => 'GET'],
+    ['name' => 'decision#auditPackage', 'url' => '/api/decisions/{id}/audit-package',    'verb' => 'GET'],
+    ['name' => 'decision#approve',      'url' => '/api/decisions/{id}/approve',          'verb' => 'PATCH'],
+    ['name' => 'decision#sign',         'url' => '/api/decisions/{id}/sign',             'verb' => 'PATCH'],
+    ['name' => 'decision#send',         'url' => '/api/decisions/{id}/send',             'verb' => 'PATCH'],
+    ['name' => 'decision#successor',    'url' => '/api/decisions/{id}/successor',        'verb' => 'POST'],
     ['name' => 'caseDecisionLetterChain#index', 'url' => '/api/cases/{id}/decision-letters', 'verb' => 'GET'],
-    ['name' => 'beschikking#update',      'url' => '/api/beschikkingen/{id}',                  'verb' => 'PATCH'],
+    ['name' => 'decision#update',       'url' => '/api/decisions/{id}',                  'verb' => 'PATCH'],
 
         // ── Consultation (advice requests and responses) ─────────────────
     ['name' => 'consultation#index',               'url' => '/api/consultations/case/{caseId}',                'verb' => 'GET'],
@@ -815,6 +815,9 @@ $extra = [
     ['name' => 'consultation#delete',              'url' => '/api/consultations/{id}',                         'verb' => 'DELETE'],
     ['name' => 'consultation#updateStatus',        'url' => '/api/consultations/{id}/status',                  'verb' => 'POST'],
     ['name' => 'consultation#submitResponse',      'url' => '/api/consultations/{id}/response',                'verb' => 'POST'],
+    ['name' => 'negativeAdvice#acknowledge', 'url' => '/api/consultations/{id}/acknowledge-negative-advice', 'verb' => 'POST'],
+    ['name' => 'negativeAdvice#onCase', 'url' => '/api/cases/{caseId}/negative-advice', 'verb' => 'GET'],
+    ['name' => 'negativeAdvice#acknowledgeOnCase', 'url' => '/api/cases/{caseId}/negative-advice/acknowledge', 'verb' => 'POST'],
     ['name' => 'consultation#requestExtension',    'url' => '/api/consultations/{id}/extension',               'verb' => 'POST'],
     ['name' => 'consultation#approveExtension',    'url' => '/api/consultations/{id}/extension/approve',       'verb' => 'POST'],
     ['name' => 'consultationLink#externalLink',     'url' => '/api/consultations/{id}/external-link',           'verb' => 'POST'],

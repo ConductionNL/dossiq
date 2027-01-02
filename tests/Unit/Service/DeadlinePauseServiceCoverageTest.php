@@ -32,13 +32,15 @@ use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The pre-flight pause check and the rationale a suspension is written with.
  *
- * @covers \OCA\Dossiq\Service\DeadlinePauseService
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class DeadlinePauseServiceCoverageTest extends TestCase {
 
 	/**

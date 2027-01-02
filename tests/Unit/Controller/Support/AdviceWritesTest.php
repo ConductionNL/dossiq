@@ -32,15 +32,15 @@ use InvalidArgumentException;
 use LogicException;
 use OCA\Dossiq\Controller\Support\AdviceWrites;
 use OCA\Dossiq\Kernel\Contracts\AdviceServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unit tests for AdviceWrites.
- *
- * @covers \OCA\Dossiq\Controller\Support\AdviceWrites
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\AdviceWrites::class)]
 final class AdviceWritesTest extends TestCase {
 
 	/**

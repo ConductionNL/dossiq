@@ -140,11 +140,10 @@ class LogWozAdapter implements WozAdapterInterface {
 			dormant: true,
 			extras: [
 				'reason' => 'no-outbound-connector-bound',
-				'note' => 'Set `integration.woz.mode` to `test` or `live` (plus `integration.woz.baseUrl` / '
-					. '`integration.woz.apiKey` — register as a WOZ data holder via '
-					. 'www.kadaster.nl/zakelijk/producten/adressen-en-gebouwen/woz-api-bevragen) to enable real '
-					. 'lookups. Application::register() binds WozApiAdapter automatically once the mode resolves '
-					. 'to a non-log tier.',
+				'note' => 'Set `integration.woz.mode` to `test` or `live` to enable real lookups. They go '
+					. 'through integriq\'s WOZ property source, where the WOZ Bevragen endpoint and key are '
+					. 'configured (register as a WOZ data holder via '
+					. 'www.kadaster.nl/zakelijk/producten/adressen-en-gebouwen/woz-api-bevragen).',
 			],
 		);
 	}//end deferred()

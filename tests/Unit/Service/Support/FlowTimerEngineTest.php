@@ -15,12 +15,13 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\FlowTimerEngine;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The engine wrapper, against a recording engine.
  *
- * @covers \OCA\Dossiq\Service\Support\FlowTimerEngine
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\FlowTimerEngine::class)]
 final class FlowTimerEngineTest extends TestCase {
 
 	/**

@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwResourceList;
@@ -32,16 +32,17 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The window, the store searched, the mapping asked of the ZGW service and the envelope.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwResourceList
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
 final class ZgwResourceListTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -172,7 +173,7 @@ final class ZgwResourceListTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithRecordsBothStoresArePaged(): void {
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->expects(self::once())->method('pageOverBothStores')->willReturnCallback(
 			static function (array $filters, int $offset, int $limit, callable $localSearch): array {
 				$local = $localSearch(['_limit' => $limit, '_offset' => $offset]);
@@ -198,7 +199,7 @@ final class ZgwResourceListTest extends TestCase {
 	 * @return void
 	 */
 	public function testAListedEntityIsMappedFromItsSerialisedForm(): void {
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->method('pageOverBothStores')->willReturn(
 			[
 				'results' => [
@@ -233,7 +234,7 @@ final class ZgwResourceListTest extends TestCase {
 		$response = $this->lister()->answer(
 			route: $this->route(params: []),
 			mappingConfig: ['enabled' => false],
-			records: static function () use (&$asked): ?DecidiqBesluitRecords {
+			records: static function () use (&$asked): ?DecidiqDecisionRecords {
 				$asked++;
 				return null;
 			}
@@ -254,7 +255,7 @@ final class ZgwResourceListTest extends TestCase {
 		$response = $this->lister()->answer(
 			route: $this->route(params: []),
 			mappingConfig: ['sourceRegister' => '5', 'sourceSchema' => '50'],
-			records: static fn (): ?DecidiqBesluitRecords => null
+			records: static fn (): ?DecidiqDecisionRecords => null
 		);
 
 		self::assertSame(expected: 200, actual: $response->getStatus());
@@ -271,7 +272,7 @@ final class ZgwResourceListTest extends TestCase {
 		$response = $this->lister()->answer(
 			route: $this->route(params: []),
 			mappingConfig: [],
-			records: static function (): ?DecidiqBesluitRecords {
+			records: static function (): ?DecidiqDecisionRecords {
 				throw new \RuntimeException('decidiq down');
 			}
 		);

@@ -28,18 +28,20 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The store holds cases and roles as they are stored; the group manager knows
  * a fixed set of groups. A second run reads what the first one patched.
  *
- * @covers \OCA\Dossiq\Service\Team\CaseTeamMigration
- * @uses \OCA\Dossiq\Service\Team\CaseTeamReference
- * @uses \OCA\Dossiq\Service\Team\CaseTeamSort
- * @uses \OCA\Dossiq\Service\Team\CaseTeamStore
- * @uses \OCA\Dossiq\Service\Team\TeamMigrationReport
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Team\CaseTeamMigration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Team\CaseTeamReference::class)]
+#[UsesClass(\OCA\Dossiq\Service\Team\CaseTeamSort::class)]
+#[UsesClass(\OCA\Dossiq\Service\Team\CaseTeamStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Team\TeamMigrationReport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseTeamMigrationTest extends TestCase {
 
 	private const ROLE_BOUND = '11111111-1111-4111-8111-111111111111';

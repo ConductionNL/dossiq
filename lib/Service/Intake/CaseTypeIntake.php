@@ -102,28 +102,29 @@ class CaseTypeIntake {
 
 		$changes = array_merge($changes, $this->partyChange(case: $case, config: $config));
 
-		return array_merge($changes, $this->propertiesChange(case: $case, config: $config, answers: $answers, propertiesOf: $propertiesOf));
+		$intake = $config + ['added' => static fn (): array => $propertiesOf($answers)];
+
+		return array_merge($changes, $this->propertiesChange(case: $case, intake: $intake));
 	}//end changesFor()
 
 	/**
 	 * The case's property entries with those the answers add, when the intake
 	 * writes properties and the answers bring new ones; else [].
 	 *
-	 * @param array<string, mixed>                                              $case         The case as received.
-	 * @param array<string, mixed>                                              $config       The case type's intake (configOf()).
-	 * @param array<string, mixed>                                              $answers      The completed answers.
-	 * @param callable(array<string, mixed>): array<int, array<string, string>> $propertiesOf Property entries for answers.
+	 * @param array<string, mixed> $case   The case as received.
+	 * @param array<string, mixed> $intake The case type's intake (configOf()), with `added`: a callable answering
+	 *                                     the property entries the completed answers bring.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
 	 */
-	private function propertiesChange(array $case, array $config, array $answers, callable $propertiesOf): array {
-		if ($config['properties'] !== true) {
+	private function propertiesChange(array $case, array $intake): array {
+		if ($intake['properties'] !== true) {
 			return [];
 		}
 
-		$entries = $this->newEntries(case: $case, entries: $propertiesOf($answers));
+		$entries = $this->newEntries(case: $case, entries: $intake['added']());
 		if ($entries === []) {
 			return [];
 		}

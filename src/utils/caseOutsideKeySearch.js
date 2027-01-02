@@ -1,4 +1,4 @@
-/**
+/*!
  * Finding a case by the key it has outside, such as its Jira key CON-1845.
  *
  * The case does not hold that key: integriq's synchronization contract does
@@ -33,7 +33,10 @@ const OUTSIDE_KEY = /^[A-Z][A-Z0-9_]*-[1-9][0-9]*$/
  * @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-is-found-by-its-outside-key
  */
 export function outsideKeyOf(term) {
-	const key = String(term ?? '').trim().replace(/^#/, '').toUpperCase()
+	const key = String(term ?? '')
+		.trim()
+		.replace(/^#/, '')
+		.toUpperCase()
 	return OUTSIDE_KEY.test(key) ? key : ''
 }
 
@@ -47,18 +50,12 @@ export function outsideKeyOf(term) {
  *
  * @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-is-found-by-its-outside-key
  */
-export async function caseOutsideKeySearch(term, roots = globalThis.OC?.appswebroots ?? {}) {
+export async function caseOutsideKeySearch(term, roots) {
 	const key = outsideKeyOf(term)
-	if (key === '' || Object.hasOwn(roots || {}, 'integriq') === false) {
+	if (key === '' || hasIntegriq(roots) === false) {
 		return null
 	}
-	let uuids
-	try {
-		const { data } = await axios.get(generateUrl('/apps/integriq/api/contracts/by-key/{key}', { key }))
-		uuids = Array.isArray(data?.results) ? data.results.filter((id) => typeof id === 'string' && id !== '') : []
-	} catch {
-		return null
-	}
+	const uuids = await casesLinkedTo(key)
 	if (uuids.length === 0) {
 		return null
 	}
@@ -67,4 +64,38 @@ export async function caseOutsideKeySearch(term, roots = globalThis.OC?.appswebr
 		filters: { _ids: uuids.join(',') },
 		note: t('dossiq', 'Cases linked to {key}', { key }),
 	}
+}
+
+/**
+ * The uuids of the cases the contracts holding an outside key link, kept to
+ * the cases the reader may read; empty when the read fails.
+ *
+ * @param {string} key The outside key.
+ * @return {Promise<Array<string>>} The case uuids.
+ *
+ * @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-is-found-by-its-outside-key
+ */
+async function casesLinkedTo(key) {
+	try {
+		const { data } = await axios.get(
+			generateUrl('/apps/integriq/api/contracts/by-key/{key}', { key }),
+		)
+		return Array.isArray(data?.results)
+			? data.results.filter((id) => typeof id === 'string' && id !== '')
+			: []
+	} catch {
+		return []
+	}
+}
+
+/**
+ * Whether integriq is installed: `OC.appswebroots` is keyed by installed app id.
+ *
+ * @param {object} [roots] The app web roots; defaults to `OC.appswebroots`.
+ * @return {boolean} True when integriq is installed.
+ *
+ * @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-is-found-by-its-outside-key
+ */
+function hasIntegriq(roots = globalThis.OC?.appswebroots ?? {}) {
+	return Object.hasOwn(roots || {}, 'integriq')
 }

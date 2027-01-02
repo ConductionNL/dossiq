@@ -80,6 +80,21 @@ final class AdviceRequestFiling {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function file(array $advice): array {
+		if ($this->taskStore?->writesTasks() === true) {
+			return $this->fileOnTask(advice: $advice);
+		}
+
+		return $this->fileOnRow(advice: $advice);
+	}//end file()
+
+	/**
+	 * File an advice request as a row, with its task beside it when `advice_store` says so.
+	 *
+	 * @param array<string, mixed> $advice The request: `payload`, `data`, `register`, `objectService`.
+	 *
+	 * @return array<string, mixed> The saved request.
+	 */
+	private function fileOnRow(array $advice): array {
 		$savedRecord     = $this->savedAdvice(advice: $advice);
 		$advice['saved'] = $savedRecord;
 
@@ -97,12 +112,74 @@ final class AdviceRequestFiling {
 		);
 
 		return $savedRecord;
-	}//end file()
+	}//end fileOnRow()
+
+	/**
+	 * File an advice request as its task alone, with no row beside it.
+	 *
+	 * The decidesk Decision is raised first, on the id the request is filed under, so a
+	 * decidesk that does not answer leaves nothing behind. A task the engine does not
+	 * accept fails the request: the task is the only record, not a mirror that may lag.
+	 *
+	 * @param array<string, mixed> $advice The request: `payload`, `data`, `register`.
+	 *
+	 * @return array<string, mixed> The request as filed, with its `id` and its `task`.
+	 *
+	 * @throws RuntimeException When decidesk does not answer, or the engine does not accept the task.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function fileOnTask(array $advice): array {
+		$requestId = $this->newRequestId();
+		$this->raiseDecisionOn(requestId: $requestId, advice: $advice);
+
+		$taskId = $this->taskStore->fileAdviceRequest(request: $advice['payload'], rowId: $requestId);
+		if ($taskId === '') {
+			throw new RuntimeException('The advice request could not be saved as a task');
+		}
+
+		return array_merge($advice['payload'], ['id' => $requestId, 'task' => $taskId]);
+	}//end fileOnTask()
+
+	/**
+	 * Raise the decidesk Decision for a request that has no row yet, failing closed.
+	 *
+	 * @param string               $requestId The id the request will be filed under.
+	 * @param array<string, mixed> $advice    The request: `payload`, `data`, `register`.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When decidesk does not answer.
+	 */
+	private function raiseDecisionOn(string $requestId, array $advice): void {
+		try {
+			$this->delegation->raiseAdviceDecision(subjectSchema: 'adviesAanvraag', subjectId: $requestId, payload: $this->decisionPayload(advice: $advice));
+		} catch (RuntimeException $e) {
+			$this->logger->error(
+				'Dossiq: requestAdvice: decidesk advice Decision raise failed, failing closed: ' . $e->getMessage(),
+				['app' => AppIdentity::APP_ID]
+			);
+			throw new RuntimeException('Decision service unavailable: ' . $e->getMessage(), 0, $e);
+		}
+	}//end raiseDecisionOn()
+
+	/**
+	 * A fresh id for a request that has no row to take one from.
+	 *
+	 * @return string A random version 4 UUID.
+	 */
+	private function newRequestId(): string {
+		$bytes    = random_bytes(16);
+		$bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+		$bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+
+		return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
+	}//end newRequestId()
 
 	/**
 	 * The case's advice requests from the task store, or null when the schema store answers.
 	 *
-	 * Only tasks that stand for an `adviesAanvraag` row (their id is that row,
+	 * Only tasks that stand for an `adviceRequestRecord` row (their id is that row,
 	 * not the task) are advice on the case; a consultation's or an objection
 	 * referral's task on the same object is not. Null under `schema`, and when
 	 * the engine cannot be asked, so the caller reads the rows (dual-run).
@@ -221,7 +298,7 @@ final class AdviceRequestFiling {
 
 		try {
 			$decisionRef = $this->delegation->raiseAdviceDecision(
-				subjectSchema: 'adviesAanvraag',
+				subjectSchema: 'adviceRequestRecord',
 				subjectId: $subjectId,
 				payload: $this->decisionPayload(advice: $advice),
 			);
@@ -347,9 +424,9 @@ final class AdviceRequestFiling {
 	 * @return string The schema id or slug.
 	 */
 	private function adviceSchema(): string {
-		$schema = (string)$this->settingsService->getConfigValue('advies_aanvraag_schema');
+		$schema = (string)$this->settingsService->getConfigValue('advice_request_record_schema');
 		if ($schema === '') {
-			return 'adviesAanvraag';
+			return 'adviceRequestRecord';
 		}
 
 		return $schema;

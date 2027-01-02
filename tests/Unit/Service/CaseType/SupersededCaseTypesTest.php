@@ -25,11 +25,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\SupersededCaseTypes;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseType\SupersededCaseTypes
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\SupersededCaseTypes::class)]
 class SupersededCaseTypesTest extends TestCase {
 	/**
 	 * A superseded version leads to the end of its chain; a current one to itself.

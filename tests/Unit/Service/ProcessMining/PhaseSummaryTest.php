@@ -22,14 +22,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\ProcessMining;
 
 use OCA\Dossiq\Service\ProcessMining\PhaseSummary;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The matrix and the stuck list the process analysis page leads with.
  *
- * @covers \OCA\Dossiq\Service\ProcessMining\PhaseSummary
- *
  * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T01
  */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\PhaseSummary::class)]
 class PhaseSummaryTest extends TestCase {
 
 	/**

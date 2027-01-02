@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\AppointmentService;
+use OCA\Dossiq\Tests\Unit\Service\AppointmentBackend\AppointmentProviderDouble;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\OwningCaseResolver;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
@@ -37,15 +38,19 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The backend chosen by config, the record stored in OpenRegister, and the status changes.
  *
- * @covers \OCA\Dossiq\Service\AppointmentService
- * @uses   \OCA\Dossiq\Service\AppointmentBackend\JccBackend
- * @uses   \OCA\Dossiq\Service\AppointmentBackend\QmaticBackend
- * @uses   \OCA\Dossiq\Service\AppointmentBackend\RestAppointmentBackend
  */
+#[CoversClass(\OCA\Dossiq\Service\AppointmentService::class)]
+#[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\IntegriqAppointmentSeam::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\JccBackend::class)]
+#[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\QmaticBackend::class)]
+#[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\RestAppointmentBackend::class)]
 class AppointmentServiceTest extends TestCase {
 
 	/**
@@ -132,8 +137,7 @@ class AppointmentServiceTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(fn (string $key) => ($config[$key] ?? ''));
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(($objects === null ? ['dossiq'] : ['dossiq', 'openregister']));
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($objects);
+		$apps->method('isInstalled')->willReturn(true);
 
 		$response = $this->createMock(IResponse::class);
 		$response->method('getBody')->willReturn(is_string($body) ? $body : '');
@@ -155,10 +159,15 @@ class AppointmentServiceTest extends TestCase {
 		$clients = $this->createMock(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 
+		$provider = new AppointmentProviderDouble(clientService: $clients, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			fn (string $class): object|null => (str_ends_with($class, 'Appointment\\RestAppointmentProvider') ? $provider : $objects)
+		);
+
 		return new AppointmentService(
 			$settings,
 			$apps,
-			$clients,
 			$container,
 			($logger ?? $this->createMock(LoggerInterface::class)),
 			($owning ?? $this->createMock(OwningCaseResolver::class))
@@ -333,7 +342,7 @@ class AppointmentServiceTest extends TestCase {
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new \Exception('boom'));
-		$service = new AppointmentService($this->createMock(SettingsService::class), $apps, $this->createMock(IClientService::class), $container, $logger, $this->createMock(OwningCaseResolver::class));
+		$service = new AppointmentService($this->createMock(SettingsService::class), $apps, $container, $logger, $this->createMock(OwningCaseResolver::class));
 
 		$this->assertSame([], $service->getAppointmentsForCase('c'));
 	}//end testABrokenContainerCountsAsAbsent()

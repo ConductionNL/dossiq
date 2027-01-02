@@ -5,7 +5,7 @@ status-note: >-
   in-app field-inspection nav page (/inspecties, manifest fragment
   70-mobiel-inspectie.json) is RETIRED — external field inspectors now use the
   shared Portaliq portal as the `inspector` audience of
-  PortalContributionProvider (inspectieRapport / inspectionChecklistRun scoped
+  PortalContributionProvider (inspectionReport / inspectionChecklistRun scoped
   by the additive assignedInspectorRef). The offline `field-inspection` OR
   integration leaf registration, the inspection schemas and the employee-side
   case-detail inspection panels remain.
@@ -38,7 +38,7 @@ its pass-through, but neither proves a download.
 - **WHEN** they tap "Dag synchroniseren" (Synchronize day)
 - **THEN** the system SHALL download:
   - All case records (FieldInspection) scheduled for today, including case number, address, priority, and assigned checklist IDs
-  - All referenced inspectieChecklist templates (including items, question text, types, required flags)
+  - All referenced inspectionChecklistForm templates (including items, question text, types, required flags)
   - Historical case documents (previous inspection reports, decisions, permits) for each case
   - Map tiles (PDOK BRT background, cadaster overlays) for zoom levels 10-18 covering all case addresses to a 10km radius
 - **AND** display a progress indicator showing "32 MB of 48 MB downloaded"

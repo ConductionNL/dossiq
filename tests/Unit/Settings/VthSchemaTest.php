@@ -22,13 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests verifying the VTH workflow configuration schema.
- *
- * @covers \OCA\Dossiq\Service\SettingsService
  */
+#[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
 class VthSchemaTest extends TestCase {
 
 	/**
@@ -59,10 +59,8 @@ class VthSchemaTest extends TestCase {
 		$schemas = $this->registerData['components']['schemas'];
 
 		$vthSchemas = [
-			'inspectieChecklist',
-			'inspectieRapport',
-			'handhavingsactie',
-			'adviesAanvraag',
+			'enforcementAction',
+			'adviceRequestRecord',
 		];
 
 		foreach ($vthSchemas as $schemaName) {

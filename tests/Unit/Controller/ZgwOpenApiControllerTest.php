@@ -36,14 +36,14 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for ZgwOpenApiController.
- *
- * @covers \OCA\Dossiq\Controller\ZgwOpenApiController
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZgwOpenApiController::class)]
 class ZgwOpenApiControllerTest extends TestCase {
 
 	/**

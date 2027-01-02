@@ -168,7 +168,7 @@
 						"widget": "textarea"
 					},
 					"requester": {
-						"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
+						"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
 						"label": "Requester"
 					},
 					"confidentiality": {
@@ -223,11 +223,6 @@
 								"savedView": "default:my-work"
 							}
 						}
-					},
-					{
-						"label": "Close the day",
-						"icon": "ClipboardCheckOutline",
-						"route": "EndOfDay"
 					}
 				],
 				"showWidgetActions": false
@@ -1447,7 +1442,7 @@
 					{
 						"id": "side-advice-requested",
 						"type": "banner",
-						"_note": "DqCase Advies gevraagd: the notice at the top of the side column while advice is still asked on this case. It shows while an open advice request (adviesAanvraag, status requested) points at this case, and names the first one, the soonest due. Needs nextcloud-vue notice-scoped-to-the-record (the @objectId token in a banner source); on an older release the token stays unresolved, the query finds nothing and the notice stays hidden.",
+						"_note": "DqCase Advies gevraagd: the notice at the top of the side column while advice is still asked on this case. It shows while an open advice request (adviceRequestRecord, status requested) points at this case, and names the first one, the soonest due. Needs nextcloud-vue notice-scoped-to-the-record (the @objectId token in a banner source); on an older release the token stays unresolved, the query finds nothing and the notice stays hidden.",
 						"content": {
 							"variant": "warning",
 							"lead": "Advice requested",
@@ -1455,7 +1450,7 @@
 							"visibleWhen": {
 								"source": {
 									"register": "dossiq",
-									"schema": "adviesAanvraag",
+									"schema": "adviceRequestRecord",
 									"filter": {
 										"case": "@objectId",
 										"status": "requested"
@@ -1717,7 +1712,7 @@
 							"footnote": "Who may not see the access reads here only: you may not see who has access to this case."
 						}
 					},
-					{"id": "side-enforcement", "type": "record-list", "title": "Enforcement on the case", "visibleWhen": {"field": "@context.caseType.category", "op": "in", "value": ["Toezicht en handhaving"]}, "_note": "DqEnforcement Handhaving op de zaak: the enforcement actions of this case with their state. Forfeiting, executing and withdrawing are the handhavingsactie lifecycle's transitions.", "content": {"register": "dossiq", "schema": "handhavingsactie", "filter": {"case": "@objectId"}, "presentation": "rows", "title": "{type}", "valueLabels": {"type": {"warning": "Warning", "last_under_penaltypayment": "Penalty order", "bestuursdwang": "Administrative enforcement"}}, "meta": ["EUR {penaltyPaymentAmount} per violation · maximum EUR {penaltyPaymentMaximum} · {compliancePeriod} days to comply", "{effectuationDate|date}"], "pill": {"field": "status", "labels": {"opgelegd": "Imposed", "verbeurd": "Forfeited", "geeffectueerd": "Enforcement executed", "withdrawn": "Withdrawn"}, "colorMap": {"opgelegd": "warning", "verbeurd": "error", "geeffectueerd": "success"}}, "rowActionsInline": true, "rowActions": [{"label": "Record forfeiture", "endpoint": "/apps/openregister/api/objects/{id}/transition?action=forfeit", "visibleWhen": {"field": "status", "value": "opgelegd"}}, {"label": "Execute the enforcement", "endpoint": "/apps/openregister/api/objects/{id}/transition?action=execute", "visibleWhen": {"field": "status", "value": "verbeurd"}}, {"label": "Withdraw the order", "endpoint": "/apps/openregister/api/objects/{id}/transition?action=withdraw", "visibleWhen": {"field": "status", "op": "in", "value": ["opgelegd", "verbeurd"]}}], "emptyText": "No enforcement on this case yet"}},
+					{"id": "side-enforcement", "type": "record-list", "title": "Enforcement on the case", "visibleWhen": {"field": "@context.caseType.category", "op": "in", "value": ["Toezicht en handhaving"]}, "_note": "DqEnforcement Handhaving op de zaak: the enforcement actions of this case with their state. Forfeiting, executing and withdrawing are the handhavingsactie lifecycle's transitions.", "content": {"register": "dossiq", "schema": "enforcementAction", "filter": {"case": "@objectId"}, "presentation": "rows", "title": "{type}", "valueLabels": {"type": {"warning": "Warning", "last_under_penaltypayment": "Penalty order", "bestuursdwang": "Administrative enforcement"}}, "meta": ["EUR {penaltyPaymentAmount} per violation · maximum EUR {penaltyPaymentMaximum} · {compliancePeriod} days to comply", "{effectuationDate|date}"], "pill": {"field": "status", "labels": {"opgelegd": "Imposed", "verbeurd": "Forfeited", "geeffectueerd": "Enforcement executed", "withdrawn": "Withdrawn"}, "colorMap": {"opgelegd": "warning", "verbeurd": "error", "geeffectueerd": "success"}}, "rowActionsInline": true, "rowActions": [{"label": "Record forfeiture", "endpoint": "/apps/openregister/api/objects/{id}/transition?action=forfeit", "visibleWhen": {"field": "status", "value": "opgelegd"}}, {"label": "Execute the enforcement", "endpoint": "/apps/openregister/api/objects/{id}/transition?action=execute", "visibleWhen": {"field": "status", "value": "verbeurd"}}, {"label": "Withdraw the order", "endpoint": "/apps/openregister/api/objects/{id}/transition?action=withdraw", "visibleWhen": {"field": "status", "op": "in", "value": ["opgelegd", "verbeurd"]}}], "emptyText": "No enforcement on this case yet"}},
 					{
 						"id": "side-objection-appeal",
 						"type": "record-list",
@@ -1732,7 +1727,7 @@
 						"_note": "DqBezwaar Beroep: an appeal lodged against the decision on this objection, read from beroep. Lodging one is the existing remedy-lodge action in the Case group.",
 						"content": {
 							"register": "dossiq",
-							"schema": "beroep",
+							"schema": "appeal",
 							"filter": {
 								"case": "@objectId"
 							},
@@ -2546,6 +2541,9 @@
 				},
 				"headerActions": {
 					"case-claim": {
+						"group": "Case"
+					},
+					"case-negative-advice-acknowledge": {
 						"group": "Case"
 					},
 					"case-release": {
@@ -3383,6 +3381,7 @@
 							"sections": [
 								{ "widgetId": "case-archived" },
 								{ "widgetId": "case-claim-banner" },
+								{ "widgetId": "case-negative-advice" },
 								{ "widgetId": "case-status-declaration" },
 								{ "widgetId": "case-attention" }
 							]
@@ -4046,6 +4045,7 @@
 						"content": {
 							"title": "Case details",
 							"columns": 3,
+							"showExtendsFormFields": true,
 							"include": [
 								"identifier",
 								"caseType",
@@ -8383,7 +8383,7 @@
 							"rowAction": {
 								"label": "Start a correction",
 								"variant": "outlined",
-								"endpoint": "/apps/dossiq/api/beschikkingen/{id}/successor?decisionType=amendment",
+								"endpoint": "/apps/dossiq/api/decisions/{id}/successor?decisionType=amendment",
 								"method": "POST",
 								"labels": {
 									"field": "state",
@@ -8658,7 +8658,7 @@
 									"action": {
 										"type": "open-form",
 										"register": "dossiq",
-										"schema": "adviesAanvraag",
+										"schema": "adviceRequestRecord",
 										"includeFields": [
 											"subject",
 											"advisor",
@@ -8747,7 +8747,7 @@
 						}
 				],
 				"headerActions": [
-					{"id": "start-enforcement", "type": "open-modal", "target": "RecordStepsDialog", "label": "Start enforcement", "icon": "Gavel", "group": "Case", "props": {"dialogTitle": "Start enforcement", "schema": "handhavingsactie", "submitLabel": "Start enforcement", "successText": "Enforcement started. The task to assess the view is on the case.", "prefillFrom": {"schema": "lhsRecommendation", "map": {"severity": "severity", "behaviour": "behaviour", "finalIntervention": "type"}}, "task": {"title": "Assess the view after the term", "dueInDaysField": "opinionDays"}, "steps": [{"id": "classification", "title": "LHS classification", "fields": [{"key": "severity", "label": "Severity", "type": "select", "required": true, "options": [{"value": "gering", "label": "Minor"}, {"value": "aanzienlijk", "label": "Considerable"}, {"value": "ernstig", "label": "Serious"}]}, {"key": "behaviour", "label": "Behaviour", "type": "select", "required": true, "options": [{"value": "goedwillend", "label": "Well-meaning"}, {"value": "onverschillig", "label": "Indifferent"}, {"value": "calculerend", "label": "Calculating behaviour"}, {"value": "crimineel", "label": "Criminal behaviour"}]}, {"key": "type", "label": "Intervention", "type": "select", "required": true, "hint": "From the case's LHS advice, when it has one.", "options": [{"value": "warning", "label": "Warning"}, {"value": "last_under_penaltypayment", "label": "Penalty order"}, {"value": "bestuursdwang", "label": "Administrative enforcement"}]}]}, {"id": "details", "title": "Intervention details", "fields": [{"key": "penaltyPaymentAmount", "label": "Penalty per violation", "type": "number", "required": true, "when": {"field": "type", "in": ["last_under_penaltypayment"]}}, {"key": "penaltyPaymentMaximum", "label": "Maximum", "type": "number", "required": true, "when": {"field": "type", "in": ["last_under_penaltypayment"]}}, {"key": "compliancePeriod", "label": "Compliance period (days)", "type": "number", "required": true, "hint": "After it, the task Carry out the reinspection follows.", "when": {"field": "type", "in": ["last_under_penaltypayment"]}}, {"key": "effectuationDate", "label": "Enforcement date", "type": "text", "placeholder": "YYYY-MM-DD", "when": {"field": "type", "in": ["bestuursdwang"]}}, {"key": "estimatedCost", "label": "Estimated cost", "type": "number", "hint": "To recover from the offender", "when": {"field": "type", "in": ["bestuursdwang"]}}]}, {"id": "announcement", "title": "Pre-announcement", "intro": "On finishing, dossiq makes the enforcement action and the task to assess the view.", "fields": [{"key": "opinionDays", "label": "Term for a view (days)", "type": "number", "required": true, "transient": true, "default": 14}]}]}, "visibleWhen": {"all": [{"field": "@self.archived", "op": "empty"}, {"field": "@context.caseType.category", "op": "in", "value": ["Toezicht en handhaving"]}]}},
+					{"id": "start-enforcement", "type": "open-modal", "target": "RecordStepsDialog", "label": "Start enforcement", "icon": "Gavel", "group": "Case", "props": {"dialogTitle": "Start enforcement", "schema": "enforcementAction", "submitLabel": "Start enforcement", "successText": "Enforcement started. The task to assess the view is on the case.", "prefillFrom": {"schema": "lhsRecommendation", "map": {"severity": "severity", "behaviour": "behaviour", "finalIntervention": "type"}}, "task": {"title": "Assess the view after the term", "dueInDaysField": "opinionDays"}, "steps": [{"id": "classification", "title": "LHS classification", "fields": [{"key": "severity", "label": "Severity", "type": "select", "required": true, "options": [{"value": "gering", "label": "Minor"}, {"value": "aanzienlijk", "label": "Considerable"}, {"value": "ernstig", "label": "Serious"}]}, {"key": "behaviour", "label": "Behaviour", "type": "select", "required": true, "options": [{"value": "goedwillend", "label": "Well-meaning"}, {"value": "onverschillig", "label": "Indifferent"}, {"value": "calculerend", "label": "Calculating behaviour"}, {"value": "crimineel", "label": "Criminal behaviour"}]}, {"key": "type", "label": "Intervention", "type": "select", "required": true, "hint": "From the case's LHS advice, when it has one.", "options": [{"value": "warning", "label": "Warning"}, {"value": "last_under_penaltypayment", "label": "Penalty order"}, {"value": "bestuursdwang", "label": "Administrative enforcement"}]}]}, {"id": "details", "title": "Intervention details", "fields": [{"key": "penaltyPaymentAmount", "label": "Penalty per violation", "type": "number", "required": true, "when": {"field": "type", "in": ["last_under_penaltypayment"]}}, {"key": "penaltyPaymentMaximum", "label": "Maximum", "type": "number", "required": true, "when": {"field": "type", "in": ["last_under_penaltypayment"]}}, {"key": "compliancePeriod", "label": "Compliance period (days)", "type": "number", "required": true, "hint": "After it, the task Carry out the reinspection follows.", "when": {"field": "type", "in": ["last_under_penaltypayment"]}}, {"key": "effectuationDate", "label": "Enforcement date", "type": "text", "placeholder": "YYYY-MM-DD", "when": {"field": "type", "in": ["bestuursdwang"]}}, {"key": "estimatedCost", "label": "Estimated cost", "type": "number", "hint": "To recover from the offender", "when": {"field": "type", "in": ["bestuursdwang"]}}]}, {"id": "announcement", "title": "Pre-announcement", "intro": "On finishing, dossiq makes the enforcement action and the task to assess the view.", "fields": [{"key": "opinionDays", "label": "Term for a view (days)", "type": "number", "required": true, "transient": true, "default": 14}]}]}, "visibleWhen": {"all": [{"field": "@self.archived", "op": "empty"}, {"field": "@context.caseType.category", "op": "in", "value": ["Toezicht en handhaving"]}]}},
 					{
 						"id": "plan-case-meeting",
 						"type": "open-form",
@@ -8987,6 +8987,7 @@
 				"headerActions": [
 					"case-lifecycle-menu",
 					"case-claim",
+					"case-negative-advice-acknowledge",
 					"case-release",
 					"case-hand-over",
 					"share-with-organisation",
@@ -9926,20 +9927,6 @@
 							"emptyText": "No open Woo requests"
 						}
 					}
-				],
-				"headerActions": [
-					{
-						"id": "open-end-of-day",
-						"type": "open-page",
-						"label": "Close the day",
-						"icon": "ClipboardCheckOutline",
-						"target": "EndOfDay"
-					}
-				]
-			},
-			"configOrder": {
-				"headerActions": [
-					"open-end-of-day"
 				]
 			}
 		},
@@ -10283,7 +10270,7 @@
 							},
 							"requester": {
 								"description": "",
-								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
+								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
 								"label": "Requester",
 								"order": 3
 							},

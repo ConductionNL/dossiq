@@ -28,15 +28,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the uncovered branches of WorkflowStepAuthorizationResolver::resolveGroupIds().
  *
- * @covers \OCA\Dossiq\Service\WorkflowStepAuthorizationResolver
- *
  * @spec openspec/changes/archive/2026-06-15-migrate-role-routing-to-or-rbac/tasks.md#P-6.1
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\WorkflowStepAuthorizationResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 final class WorkflowStepAuthorizationResolverCoverageTest extends TestCase {
 
 	/**

@@ -23,13 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Disclosure;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Disclosure\DisclosureReceivedAnswers
- * @covers \OCA\Dossiq\Disclosure\DisclosureRequestRefused
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReceivedAnswers::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class DisclosureReceivedAnswersTest extends TestCase {
 
 	use MakesCaseDateNormaliser;

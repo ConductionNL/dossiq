@@ -117,7 +117,7 @@ class BezwaarPackageLinkConfigTest extends TestCase {
 		$this->assertSame('appeals', $role->role);
 		$this->assertSame('bezwaar_schema', $role->targetSchema);
 		$this->assertFalse($role->requiredAtIntake);
-		$this->assertSame(['beroep_schema', 'case', 'sourceObjection'], [$role->recordSchema, $role->recordCaseField, $role->recordTargetField]);
+		$this->assertSame(['appeal_schema', 'case', 'sourceObjection'], [$role->recordSchema, $role->recordCaseField, $role->recordTargetField]);
 		$this->assertNull($role->recordActorField);
 	}
 
@@ -141,7 +141,7 @@ class BezwaarPackageLinkConfigTest extends TestCase {
 	public function testTheMarkerRuleNamesTheBeroepAndTheBezwaar(): void {
 		$rule = self::markerRule();
 
-		$this->assertSame(['beroep_schema', 'sourceObjection', 'bezwaar_schema', 'dwingendStatus'], [$rule->source, $rule->field, $rule->target, $rule->marker]);
+		$this->assertSame(['appeal_schema', 'sourceObjection', 'bezwaar_schema', 'dwingendStatus'], [$rule->source, $rule->field, $rule->target, $rule->marker]);
 	}
 
 	/**
@@ -196,7 +196,7 @@ class BezwaarPackageLinkConfigTest extends TestCase {
 
 		$this->assertSame(['reopen_objection', 'new_primary_decision', 'none'], array_keys($cascades));
 		foreach ($cascades as $name => $cascade) {
-			$this->assertSame('beroep_schema', $cascade['target']);
+			$this->assertSame('appeal_schema', $cascade['target']);
 			$this->assertSame([['set' => ['cascadeAction' => $name]]], $cascade['steps']);
 		}
 	}

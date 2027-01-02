@@ -3,7 +3,7 @@
 /**
  * Dossiq Advice Service.
  *
- * Workflow service for advice requests (adviesAanvraag). CRUD is delegated
+ * Workflow service for advice requests (adviceRequestRecord). CRUD is delegated
  * to the manifest renderer (OpenRegister); this service owns the domain
  * operations that require server-side side-effects:
  *   - transitionStatus()    — status transitions with notification dispatch
@@ -47,7 +47,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Service for advice request (adviesAanvraag) workflow.
+ * Service for advice request (adviceRequestRecord) workflow.
  *
  * Saving a new advice request and raising its decidesk Decision is
  * AdviceRequestFiling's; this class keeps the reads, the transitions, the
@@ -88,7 +88,7 @@ class AdviceService implements AdviceServiceInterface {
 	 * @param IUserSession $userSession The current user session
 	 * @param LoggerInterface $logger The logger
 	 * @param AdviceRequestFiling $filing Saves a new advice request and raises its decidesk Decision (ADR-019)
-	 * @param AdviceRepository $repository OpenRegister access for adviesAanvraag records
+	 * @param AdviceRepository $repository OpenRegister access for adviceRequestRecord records
 	 * @param AdviceAuthorizationGuard $guard Per-object transition IDOR guard (Wilco #6)
 	 * @param AdviceNotifier $notifier Advice notification fan-out
 	 * @param CaseDateNormaliser $dates The one date write path.
@@ -501,7 +501,7 @@ class AdviceService implements AdviceServiceInterface {
 			$type = 'extern';
 		}
 
-		// The adviesAanvraag schema is the one the list, the transitions and
+		// The adviceRequestRecord schema is the one the list, the transitions and
 		// the reminders read (AdviceRepository), so a request is written there.
 		return [
 			'case' => $request['case'],

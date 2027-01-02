@@ -127,18 +127,7 @@ final class TermTimerConfigs {
 	 * @return array<int, array<string, mixed>> The escalation rules.
 	 */
 	private function breachEscalation(string $message): array {
-		return [
-			[
-				'trigger' => 'slaBreached',
-				'offset' => 0,
-				'offsetUnit' => 'calendarDays',
-				'notifyRole' => [],
-				'escalateToRole' => [],
-				'priority' => 'medium',
-				'message' => $message,
-				'openIncident' => false,
-			],
-		];
+		return [(new TermTimerFields())->breachRule(message: $message)];
 	}//end breachEscalation()
 
 	/**

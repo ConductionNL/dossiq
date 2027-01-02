@@ -43,6 +43,7 @@ Provides the end-to-end subsidy grant chain: multi-year beschikkingen with condi
 The system SHALL support grant decisions spanning multiple years with a structured schedule of advance disbursements.
 
 #### Scenario: Voorschot-schema definition and validation
+@e2e exclude covered by tests/Unit/Service/Grant/GrantDecisionServiceTest.php::testDraftRejectsMismatchedVoorschot and ::testDraftAcceptsReconcilingVoorschot, and tests/Unit/Service/Grant/GrantServiceTest.php::testVoorschotReconciliation (phpunit: a schedule whose sum differs from the granted amount is refused, a matching one passes; storing the array on the saved record is not asserted here)
 - GIVEN a beschikking being drafted with looptijd 2026-01-01 to 2028-12-31 and verleend_bedrag €450.000
 - WHEN the behandelaar adds a voorschot-schema of three €120.000 yearly advances plus a €90.000 nabetaling op vaststelling
 - THEN the system MUST validate that the total scheduled disbursements equal the verleend_bedrag and reject the beschikking if the sum does not match
@@ -111,16 +112,19 @@ The system SHALL track conditions attached to a grant decision and link required
 The system SHALL model interim reports as independent case objects with their own lifecycle, assessment workflow, and deadline.
 
 #### Scenario: Automatic tussenrapportage creation
+@e2e exclude covered by tests/Unit/Service/Grant/TussenrapportageServiceTest.php::testPeriodsJaarlijks and ::testPeriodsNoneForMilestoneOrGeen (phpunit: the reporting periods follow the regeling schedule; the job that creates the Tussenrapportage-zaak at the year change is not tested here)
 - GIVEN a beschikking with tussenrapportage-frequentie "jaarlijks per kalenderjaar"
 - WHEN the year change passes (or a milestone date is reached)
 - THEN the system MUST create a Tussenrapportage-zaak with status "verwacht", periode dates from the regeling schedule, link to SubsidieUitvoering, and a bound termijn-counter
 
 #### Scenario: Tussenrapportage submission and assessment
+@e2e exclude covered by tests/Unit/Service/Grant/TussenrapportageAssessmentGoldenTest.php::testAnApprovalIsWritten and tests/Unit/Service/Grant/InterimReportStepsTest.php::testAssessingWritesTheAssessment (phpunit: the approval and the assessor are recorded; the VoorschotReadyEvent and the applicant notification are not asserted)
 - GIVEN a tussenrapportage ingediend by the subsidie-ontvanger
 - WHEN de behandelaar approves it (status "goedgekeurd")
 - THEN the system MUST advance SubsidieUitvoering status, trigger conditional voorschotten (emit `VoorschotReadyEvent`), notify the applicant, and record beoordelaar and date
 
 #### Scenario: Partial approval and corrections
+@e2e exclude covered by tests/Unit/Service/Grant/TussenrapportageAssessmentGoldenTest.php::testAPartialApprovalNeedsACorrectionRequest and ::testAPartialApprovalIsWritten (phpunit: a partial approval needs a correction request and is written; resubmission and its audit trail are not asserted)
 - GIVEN a tussenrapportage with some items approved and some requiring rework
 - WHEN de behandelaar marks status "gedeeltelijk_goedgekeurd" requesting rework
 - THEN the system MUST keep that status, notify the applicant with required corrections, allow resubmission (reverting to "ingediend"), and track resubmissions in the audit trail
@@ -130,17 +134,20 @@ The system SHALL model interim reports as independent case objects with their ow
 The system SHALL finalize the grant with an actual-cost review and automatically create a clawback case when overpayment occurred.
 
 #### Scenario: Settlement calculation
+@e2e exclude covered by tests/Unit/Service/Grant/VaststellingFinalizeTest.php::testAnOverpaymentOpensAClawback (phpunit: finalizing a vaststelling with an overpayment records the determined amount, sets recoveryTrigger and opens a clawback for the difference; the scenario's OverpaymentDetectedEvent is not emitted anywhere in lib/, so that part has no test)
 - GIVEN a beschikking verleend €450.000, three voorschotten of €120.000 paid (€360.000), and a vaststellings-beoordeling of €330.000
 - WHEN the vaststellingsbeschikking is issued
 - THEN the system MUST record werkelijke_kosten_totaal €330.000, calculate overpayment €30.000, set trigger_terugvordering = true, and emit `OverpaymentDetectedEvent`
 
 #### Scenario: Automatic terugvordering case creation
+@e2e exclude covered by tests/Unit/Service/Grant/TerugvorderingPersistenceTest.php::testCreateClawbackCaseStoresADraft and tests/Unit/Service/Grant/TerugvorderingImposeTest.php::testImposingADraftApprovesItAndRestartsItsTerms (phpunit: the clawback is stored as a draft and a manager imposing it moves it on with fresh terms)
 - GIVEN trigger_terugvordering = true after the vaststellingsbeschikking is finalized
 - WHEN the automatic terugvordering workflow executes
 - THEN the system MUST create a Terugvordering-zaak (bedrag €30.000, grondslag AWB 4:57, status "opgelegd", bezwaartermijn 6 weeks, betaaltermijn 4 weeks, linked to SubsidieUitvoering)
 - AND when a manager approves or amends it, the system MUST record the approval and allow it to proceed to "opgelegd"
 
 #### Scenario: Terugvordering inning and rente
+@e2e exclude covered by tests/Unit/Service/Grant/TerugvorderingServiceTest.php::testInvorderingsrenteOneYear and ::testPaymentStatusMachine (phpunit: the statutory interest and the payment status are computed; the reminder and the escalation to a bailiff through OpenConnector are not tested here)
 - GIVEN a terugvordering remains unpaid after bezwaartermijn and betaaltermijn pass
 - WHEN the invorderingstermijn expires
 - THEN the system MUST calculate invorderingsrente per AWB 4:97, record bedrag + rente, send a payment-plus-rente reminder, and escalate to deurwaarder via OpenConnector if still unpaid
@@ -150,6 +157,7 @@ The system SHALL finalize the grant with an actual-cost review and automatically
 The system SHALL expose all awarded and settled grants in a structured, machine-readable feed per Dutch open-data requirements.
 
 #### Scenario: Beschikking publication
+@e2e exclude covered by tests/Unit/Service/Grant/DecisionPublishTest.php::testASignedBeschikkingIsPublished (phpunit)
 - GIVEN a beschikking is onherroepelijk (bezwaartermijn expired without bezwaar, or bezwaar rejected)
 - WHEN the daily register-publication job runs
 - THEN the system MUST include the subsidie with regeling, anonymized ontvanger per AVG, bedrag, looptijd (ISO 8601), doel, dates, and status "verleend"
@@ -160,6 +168,7 @@ The system SHALL expose all awarded and settled grants in a structured, machine-
 - THEN the system MUST update the record from "verleend" to "vastgesteld" with vastgesteld_bedrag, settlement date, and any publicly visible remarks
 
 #### Scenario: Feed format and delivery
+@e2e exclude covered by tests/Unit/Service/Grant/GrantRegisterExporterTest.php::testFeedEntryMapping and ::testPaginatedFeed (phpunit: the feed entries and their paging; delivery over HTTP is not tested here)
 - GIVEN an administrator configures the subsidieregister feed endpoint
 - WHEN `GET /api/subsidies/register/export` is called with optional filters
 - THEN the system MUST return a JSON array matching the VNG subsidieregister schema (`@context`, `@type`, `items[]`, `totalItems`, `dateModified`, pagination)
@@ -189,17 +198,20 @@ The system SHALL manage evidence documents with type-specific validation, retent
 The system SHALL support grants with co-financing and ensure compliance with EU state-aid rules (de-minimis, AGVV, DAEB).
 
 #### Scenario: De-minimis threshold checking
+@e2e exclude covered by tests/Unit/Service/Grant/StaatssteunClassifierTest.php::testDeMinimisCeiling and ::testHeadroom (phpunit)
 - GIVEN an aanvraag above the de-minimis threshold (€300.000 per three years per onderneming) per Verordening 1407/2013
 - WHEN de behandelaar assesses the aanvraag
 - THEN the system MUST require a staatssteun-rechtsgrond field, call `StatesteunClassifier.checkDeMinimis(...)`, flag AGVV/notification if cumulative exceeds the threshold, and display a warning
 
 #### Scenario: AGVV classification and TAM-melding
+@e2e exclude covered by tests/Unit/Service/Grant/StaatssteunClassifierTest.php::testClassificationTree and ::testTamMelding (phpunit)
 - GIVEN a beschikking under AGVV (Verordening 651/2014) with an eligible artikel
 - WHEN the beschikking is published
 - THEN the system MUST call `StatesteunClassifier.classifyAGVV(...)`, generate an AGVV-melding per the TAM register, emit `AgvvMeldingReadyEvent` to OpenConnector, and record the TAM reference
 - AND when the ministry confirms receipt, the system MUST mark the beschikking "EU_reporting_complete"
 
 #### Scenario: Cofinanciering validation
+@e2e exclude covered by tests/Unit/Service/Grant/CofinancieringValidatorTest.php::testReconciliation and ::testValidateResult (phpunit)
 - GIVEN a beschikking with co-financing from multiple parties
 - WHEN the beschikking is created
 - THEN the system MUST validate that the sum of cofinanciering + gemeente subsidie equals 100% (or documented partial funding), each party has identity and bedrag, and EU regulations are compatible
@@ -309,4 +321,4 @@ A decision SHALL be able to carry a payment schedule (date and amount per instal
 - **GIVEN** a decision with instalments on 1 January and 1 July
 - **WHEN** the schedule job runs on 1 January twice
 - **THEN** one payable for the January instalment SHALL be raised
-- @e2e exclude a scheduled job has no browser surface; asserted in PHPUnit
+- @e2e exclude covered by tests/Unit/BackgroundJob/RaiseDuePaymentsTest.php::testAnInstalmentIsRaisedOnceOnItsDate (two runs on 1 January raise one payable for January and leave July open) (phpunit); a scheduled job has no browser surface

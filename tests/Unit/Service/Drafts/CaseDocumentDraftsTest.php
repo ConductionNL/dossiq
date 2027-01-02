@@ -38,16 +38,17 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Drafts\CaseDocumentDrafts
- * @uses   \OCA\Dossiq\Service\Drafts\CaseDraftData
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Drafts\CaseDocumentDrafts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Drafts\CaseDraftData::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseDocumentDraftsTest extends TestCase {
 
 	private const CASE_ID = '66666666-6666-4666-8666-666666666666';
@@ -175,6 +176,33 @@ class CaseDocumentDraftsTest extends TestCase {
 		self::assertSame('draft', $this->filed[0]['metadata']['status']);
 	}//end testTheWooDecisionIsDraftedFromItsCaseTypesTemplateAndFiled()
 
+	/**
+	 * The decision data carries exactly the keys filinq checks, with the day the request came in.
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#scenario-the-woodecision-has-the-shape-filinq-checks
+	 *
+	 * @return void
+	 */
+	public function testTheWooDecisionCarriesTheShapeFilinqChecks(): void {
+		$this->wooCaseType();
+
+		$this->drafts->draft(caseId: self::CASE_ID, purpose: 'decision');
+
+		$decision = ($this->request?->getRequest() ?? [])['data']['wooDecision'];
+		foreach (['reference', 'subject', 'receivedAt', 'decisionDate', 'decisionKind', 'documents'] as $key) {
+			self::assertArrayHasKey($key, $decision, 'the decision lacks ' . $key);
+		}
+
+		self::assertSame('2026-09-01', $decision['receivedAt']);
+		$documents = $decision['documents'];
+		self::assertCount(3, $documents);
+		self::assertCount(3, array_unique(array_column($documents, 'inventoryNumber')), 'inventory numbers are unique');
+		self::assertSame(['disclose', 'partially-disclose', 'withhold'], array_column($documents, 'assessment'));
+		self::assertSame([], $documents[0]['groundCodes']);
+		self::assertNotSame([], $documents[1]['groundCodes']);
+		self::assertNotSame([], $documents[2]['groundCodes']);
+	}//end testTheWooDecisionCarriesTheShapeFilinqChecks()
+
 	public function testFilinqsErrorIsTheReasonAndNothingIsFiled(): void {
 		$this->wooCaseType();
 		$this->filinq = 'error';
@@ -199,7 +227,28 @@ class CaseDocumentDraftsTest extends TestCase {
 
 		self::assertSame('drafted', $this->drafts->draft(caseId: self::CASE_ID, purpose: 'inventory')['status']);
 		self::assertSame('woo-inventarislijst', ($this->request?->getRequest() ?? [])['templateSlug']);
+		self::assertSame(expected: self::CASE_ID, actual: $this->filed[0]['caseId'], message: 'the inventory is filed on the case');
 	}//end testTheInventoryIsDraftedFromItsOwnTemplate()
+
+	/**
+	 * The inventory and the decision both carry the refusal grounds of a partly disclosed document.
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md#scenario-weigeringsgrond-for-partially-disclosed-documents
+	 *
+	 * @return void
+	 */
+	public function testThePartlyDisclosedDocumentsGroundsAreInTheInventoryAndTheDecision(): void {
+		$this->wooCaseType();
+
+		foreach (['inventory', 'decision'] as $purpose) {
+			$this->drafts->draft(caseId: self::CASE_ID, purpose: $purpose);
+			$documents = ($this->request?->getRequest() ?? [])['data']['wooDecision']['documents'];
+			$partly = array_values(array_filter($documents, static fn (array $row): bool => $row['assessment'] === 'partially-disclose'));
+
+			self::assertCount(1, $partly, $purpose . ' lists the partly disclosed document');
+			self::assertSame(['5.1.2e'], $partly[0]['groundCodes'], $purpose . ' names its weigeringsgrond');
+		}
+	}//end testThePartlyDisclosedDocumentsGroundsAreInTheInventoryAndTheDecision()
 
 	/**
 	 * The Woo case type drafts its decision and its inventory; a case type that drafts nothing has none.

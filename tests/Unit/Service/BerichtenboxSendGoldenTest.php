@@ -30,19 +30,20 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every adapter call, store write, timeline entry and log line of sendMessage(), per case.
  *
- * @covers \OCA\Dossiq\Service\BerichtenboxService
- * @covers \OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal
- *
  * @spec openspec/specs/berichtenbox-integration/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\BerichtenboxService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal::class)]
 class BerichtenboxSendGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -85,10 +86,9 @@ class BerichtenboxSendGoldenTest extends TestCase {
 	 * @param array<string, mixed> $result    What the adapter answers.
 	 * @param bool|null            $installed Whether OpenRegister is installed; null when installed but unreachable.
 	 *
-	 * @dataProvider letters
-	 *
 	 * @return void
 	 */
+	#[DataProvider('letters')]
 	public function testSendingMatchesTheRecording(array $letter, array $result, ?bool $installed): void {
 		$answer = $this->service(result: $result, installed: $installed)->sendMessage($letter);
 

@@ -37,6 +37,8 @@ use OCA\Dossiq\Service\Starter\StarterStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -44,6 +46,8 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An in-memory register that speaks OpenRegister's deleteObject signature
@@ -327,42 +331,42 @@ final class PackageTestSchemaEntity {
 /**
  * Unit tests for the package installer, validator rules and writer.
  *
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageInstaller
- * @covers \OCA\Dossiq\Service\CaseDefinition\ShippedPackageRules
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageDirectory
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageCapabilities
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackagePartRules
- * @covers \OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageSchemaReferences
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageSettingRules
- * @covers \OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill
- * @covers \OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageValidator
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageWriter
- * @uses \OCA\Dossiq\Service\CaseDefinition\ComponentRows
- * @uses \OCA\Dossiq\Service\CaseDefinition\RowTarget
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageSeedRules
- * @uses \OCA\Dossiq\Service\CaseDefinition\WritesPackageRows
- * @uses \OCA\Dossiq\Service\CaseDefinition\StampsPackageRows
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageIds
- * @uses \OCA\Dossiq\Service\Starter\ShippedConfigurationService
- * @uses \OCA\Dossiq\Service\Starter\ShippedRowAdopter
- * @uses \OCA\Dossiq\Service\Starter\ShippedFingerprint
- * @uses \OCA\Dossiq\Service\Starter\ShippedSets
- * @uses \OCA\Dossiq\Service\Starter\StarterStore
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageExampleDates
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageExamples
- * @uses \OCA\Dossiq\Service\Starter\ShippedLedgerTargets
- * @uses \OCA\Dossiq\Service\Starter\ShippedRowShape
- * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageInstallRun
- * @uses \OCA\Dossiq\Service\CaseDefinition\RowMatchRun
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageAdminTab
- * @uses \OCA\Dossiq\Service\Starter\InstalledSetVersions
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstaller::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ShippedPackageRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageDirectory::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageCapabilities::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackagePartRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageSchemaReferences::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageSettingRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\ComponentRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\RowTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageSeedRules::class)]
+#[UsesTrait(\OCA\Dossiq\Service\CaseDefinition\WritesPackageRows::class)]
+#[UsesTrait(\OCA\Dossiq\Service\CaseDefinition\StampsPackageRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageIds::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedConfigurationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedRowAdopter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedFingerprint::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedSets::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageExampleDates::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageExamples::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedLedgerTargets::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedRowShape::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstallRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\RowMatchRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageAdminTab::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\InstalledSetVersions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PackageInstallerTest extends TestCase {
 
 	/** The fixture package's case type id. */
@@ -801,6 +805,8 @@ class PackageInstallerTest extends TestCase {
 	 * A second install of the same version writes nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md#scenario-pre-seeded-case-types-are-not-duplicated-on-re-run
 	 */
 	public function testASecondInstallOfTheSameVersionWritesNothing(): void {
 		$this->installer()->install(id: 'fixture-case-type');
@@ -841,6 +847,44 @@ class PackageInstallerTest extends TestCase {
 		$this->assertSame(6, $outcome['skipped']);
 		$this->assertSame('Edited here', $this->register->row('caseType', self::CASE_TYPE)['title'], 'a local edit survives');
 	}//end testANewerVersionAddsNewRowsAndLeavesExistingOnesAlone()
+
+	/**
+	 * Scenario "Upgrade adds new seed case types" (vth-case-type-seed): a newer version that
+	 * ships a second case type writes it, with its status, and leaves the installed case type
+	 * and an edit made to it here alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/vth-case-type-seed/spec.md
+	 */
+	public function testANewerVersionAddsACaseTypeAndLeavesTheInstalledOneAlone(): void {
+		$this->installer()->install(id: 'fixture-case-type');
+		$this->register->rows['caseType'][self::CASE_TYPE]['title'] = 'Edited here';
+		$before = $this->register->row('caseType', self::CASE_TYPE);
+
+		$second = '0f1c0000-0000-4000-8000-000000000002';
+		$root   = $this->variant(
+			static function (string $dir) use ($second): void {
+				self::editJson($dir . '/package.json', static fn (array $m): array => ['version' => '1.1.0'] + $m);
+				self::editJson(
+					$dir . '/case-type.json',
+					static function (array $c) use ($second): array {
+						$c['caseType']      = [$c['caseType'], ['id' => $second, 'title' => 'Gebruiksmelding brandveiligheid', 'identifier' => 'gebruiksmelding-brandveiligheid']];
+						$c['statusTypes'][] = ['id' => '0f1c0000-0000-4000-8000-000000000013', 'name' => 'Ontvangen', 'order' => 1, 'caseType' => $second];
+						return $c;
+					}
+				);
+			}
+		);
+
+		$outcome = $this->installer(root: $root)->install(id: 'fixture-case-type');
+
+		$this->assertSame(PackageInstaller::INSTALLED, $outcome['status'], $outcome['message']);
+		$this->assertSame(2, $outcome['written'], 'only the new case type and its status are written');
+		$this->assertSame('Gebruiksmelding brandveiligheid', $this->register->row('caseType', $second)['title']);
+		$this->assertSame($before, $this->register->row('caseType', self::CASE_TYPE), 'the installed case type is untouched');
+		$this->assertCount(2, $this->register->rows['caseType'], 'no case type is written twice');
+	}//end testANewerVersionAddsACaseTypeAndLeavesTheInstalledOneAlone()
 
 	/**
 	 * Version 1.1.0 of the fixture with a new case type description and a renamed first status.
@@ -935,6 +979,7 @@ class PackageInstallerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md#scenario-pre-seeded-case-types-are-not-duplicated-on-re-run
 	 */
 	public function testANewerVersionKeepsARowEditedHereAndNamesIt(): void {
 		$this->installer()->install(id: 'fixture-case-type');
@@ -980,6 +1025,42 @@ class PackageInstallerTest extends TestCase {
 		$this->assertSame(PackageInstaller::CURRENT, $again['status']);
 		$this->assertSame($writes, $this->register->writes);
 	}//end testTheShippedWooPackageWritesItsFlowOnAnUpgradedInstance()
+
+	/**
+	 * Re-running the shipped VTH seed leaves both enforcement routes as they are.
+	 *
+	 * The first install writes `handhavingstraject` and `spoedig-herstel`,
+	 * published and active. The second install of the same version reports the
+	 * package as already current, writes nothing, and leaves both routes
+	 * published and active, once each.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/vth-workflow-templates/spec.md
+	 */
+	public function testReRunningTheShippedVthSeedLeavesBothEnforcementRoutesAlone(): void {
+		$routes = [
+			'handhavingstraject' => '6f5b5055-b2a5-5008-a177-528e4b2b4a72',
+			'spoedig-herstel'    => '6b1676fb-f5a9-5004-ac81-4e86a7e46cb2',
+		];
+		$root = __DIR__ . '/../../../../lib/Settings/packages';
+
+		$first = $this->installer(root: $root)->install(id: 'vth');
+		$this->assertSame(expected: PackageInstaller::INSTALLED, actual: $first['status'], message: $first['message']);
+		$writes = $this->register->writes;
+		$templates = array_keys($this->register->rows['workflowTemplate'] ?? []);
+
+		$again = $this->installer(root: $root)->install(id: 'vth');
+
+		$this->assertSame(expected: PackageInstaller::CURRENT, actual: $again['status'], message: $again['message']);
+		$this->assertSame(expected: $writes, actual: $this->register->writes);
+		$this->assertSame(expected: $templates, actual: array_keys($this->register->rows['workflowTemplate'] ?? []));
+		foreach ($routes as $name => $uuid) {
+			$route = $this->register->row('workflowTemplate', $uuid);
+			$this->assertSame(expected: 'published', actual: $route['lifecycleStatus'] ?? null, message: $name . ' is published');
+			$this->assertTrue(condition: $route['isActive'] ?? false, message: $name . ' is active');
+		}
+	}//end testReRunningTheShippedVthSeedLeavesBothEnforcementRoutesAlone()
 
 	/**
 	 * A package may carry a family of case types: `caseType` as a list writes
@@ -1472,9 +1553,8 @@ class PackageInstallerTest extends TestCase {
 	 * @param mixed $held How the existing row holds the flag.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider waysAStoreAnswersASetFlag
 	 */
+	#[DataProvider('waysAStoreAnswersASetFlag')]
 	public function testASeedRowIsAdoptedByAFlagWhateverTheExistingRowIsCalled(mixed $held = true): void {
 		$this->register->seed('60', 'made-here', ['key' => 'made.here', 'name' => 'Made here', 'active' => $held]);
 		$root = $this->sharedSeedMatching(
@@ -1568,9 +1648,8 @@ class PackageInstallerTest extends TestCase {
 	 * @param mixed $match The `match` value.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider matchesThatNameNoProperty
 	 */
+	#[DataProvider('matchesThatNameNoProperty')]
 	public function testASeedMatchThatNamesNoPropertyIsInvalid(mixed $match): void {
 		$root = $this->sharedSeedMatching(
 			match: $match,
@@ -1840,10 +1919,9 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider decisionsThatAreNotAnOptIn
-	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[DataProvider('decisionsThatAreNotAnOptIn')]
 	public function testExampleRowsAreSkippedWithoutTheOptIn(?string $decided): void {
 		if ($decided !== null) {
 			$this->appConfigValues[DemoDataService::DECIDED_KEY] = $decided;
@@ -2178,4 +2256,38 @@ class PackageInstallerTest extends TestCase {
 		$this->assertSame(expected: PackageInstaller::REFUSED, actual: $outcome['status']);
 		$this->assertSame(expected: "No package named 'no-such-package' is shipped.", actual: $outcome['message']);
 	}//end testExamplesOfAnUnknownPackageAreRefused()
+
+	/**
+	 * A fresh install of the shipped VTH package lands both enforcement routes active.
+	 *
+	 * `handhavingstraject` and `spoedig-herstel` are both written published and
+	 * active on the `handhavingszaak` case type, neither is deprecated, and the
+	 * case type's own workflow, its default route, is `handhavingstraject`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/vth-workflow-templates/spec.md
+	 */
+	public function testAFreshVthInstallLandsBothEnforcementRoutesActive(): void {
+		$caseType = '9e4fe525-6aac-525c-978e-c3d74bc0213d';
+		$routes = [
+			'handhavingstraject' => '6f5b5055-b2a5-5008-a177-528e4b2b4a72',
+			'spoedig-herstel'    => '6b1676fb-f5a9-5004-ac81-4e86a7e46cb2',
+		];
+
+		$outcome = $this->installer(root: __DIR__ . '/../../../../lib/Settings/packages')->install(id: 'vth');
+
+		$this->assertSame(expected: PackageInstaller::INSTALLED, actual: $outcome['status'], message: $outcome['message']);
+		foreach ($routes as $name => $uuid) {
+			$route = $this->register->row('workflowTemplate', $uuid);
+			$this->assertSame(expected: 'published', actual: $route['lifecycleStatus'] ?? null, message: $name . ' is published');
+			$this->assertTrue(condition: $route['isActive'] ?? false, message: $name . ' is active');
+			$this->assertSame(expected: $caseType, actual: $route['caseType'] ?? null, message: $name . ' is a route of handhavingszaak');
+		}
+
+		$this->assertSame(
+			expected: $routes['handhavingstraject'],
+			actual: $this->register->row('caseType', $caseType)['workflowDefinition'] ?? null
+		);
+	}//end testAFreshVthInstallLandsBothEnforcementRoutesActive()
 }//end class

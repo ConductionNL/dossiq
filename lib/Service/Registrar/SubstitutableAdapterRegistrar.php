@@ -150,26 +150,52 @@ class SubstitutableAdapterRegistrar {
 
 		return (new ConfiguredAdapter())->resolve(
 			container: $container,
-			seam: [
-				'configKey' => self::BERICHTENBOX_CONFIG_KEY,
-				'interface' => BerichtenboxAdapterInterface::class,
-				'mockClass' => IntegriqAdapter::class,
-				'fallbackReason' => $container->get(IL10N::class)->t(
-					'No Berichtenbox adapter is configured, so digital post goes through '
-					. 'integriq. An instance without integriq refuses each send and says so, '
-					. 'rather than simulating one. Set berichtenbox_adapter to mock to go '
-					. 'back to simulating.'
-				),
-				'simulated' => [
-					'class' => MockAdapter::class,
-					'reason' => $container->get(IL10N::class)->t(
-						'berichtenbox_adapter names the mock, so Berichtenbox messages are simulated '
-						. 'and nothing reaches Mijn Overheid. Clear berichtenbox_adapter to send through integriq.'
-					),
-				],
-			],
+			seam: self::berichtenboxSeam(l10n: $container->get(IL10N::class)),
 		);
 	}//end berichtenboxAdapter()
+
+	/**
+	 * The Berichtenbox seam: integriq by default, the mock only when named.
+	 *
+	 * @param IL10N $l10n The translator.
+	 *
+	 * @return array<string, mixed> The seam.
+	 *
+	 * @spec openspec/specs/berichtenbox-integration/spec.md
+	 */
+	private static function berichtenboxSeam(IL10N $l10n): array {
+		return [
+			'configKey' => self::BERICHTENBOX_CONFIG_KEY,
+			'interface' => BerichtenboxAdapterInterface::class,
+			'mockClass' => IntegriqAdapter::class,
+			'fallbackReason' => $l10n->t(
+				'No Berichtenbox adapter is configured, so digital post goes through '
+				. 'integriq. An instance without integriq refuses each send and says so, '
+				. 'rather than simulating one. Set berichtenbox_adapter to mock to go '
+				. 'back to simulating.'
+			),
+			'simulated' => self::berichtenboxSimulated(l10n: $l10n),
+		];
+	}//end berichtenboxSeam()
+
+	/**
+	 * The Berichtenbox mock, which only simulates sending, and what the log says when it is named.
+	 *
+	 * @param IL10N $l10n The translator.
+	 *
+	 * @return array{class: class-string, reason: string} The simulating class and the reason.
+	 *
+	 * @spec openspec/specs/berichtenbox-integration/spec.md
+	 */
+	private static function berichtenboxSimulated(IL10N $l10n): array {
+		return [
+			'class' => MockAdapter::class,
+			'reason' => $l10n->t(
+				'berichtenbox_adapter names the mock, so Berichtenbox messages are simulated '
+				. 'and nothing reaches Mijn Overheid. Clear berichtenbox_adapter to send through integriq.'
+			),
+		];
+	}//end berichtenboxSimulated()
 
 	/**
 	 * The template adapter the admin named, filinq's when it is installed, or the mock.
@@ -182,21 +208,16 @@ class SubstitutableAdapterRegistrar {
 	 */
 	private static function templateAdapter(ContainerInterface $container): TemplateEngineAdapterInterface {
 		$l10n = $container->get(IL10N::class);
+		$seam = [
+			'configKey' => self::TEMPLATE_CONFIG_KEY,
+			'interface' => TemplateEngineAdapterInterface::class,
+			'mockClass' => MockTemplateEngineAdapter::class,
+			'fallbackReason' => $l10n->t('Filinq is not installed, so every beschikking is rendered by a mock. Install filinq to render through it.'),
+			'defaultClass' => self::defaultTemplateAdapter(container: $container),
+			'chosenMockReason' => self::chosenTemplateMockReason(l10n: $l10n),
+		];
 
-		return (new ConfiguredAdapter())->resolve(
-			container: $container,
-			seam: [
-				'configKey' => self::TEMPLATE_CONFIG_KEY,
-				'interface' => TemplateEngineAdapterInterface::class,
-				'mockClass' => MockTemplateEngineAdapter::class,
-				'fallbackReason' => $l10n->t(
-					'Filinq is not installed, so every beschikking is rendered by a mock. '
-					. 'Install filinq to render through it.'
-				),
-				'defaultClass' => self::defaultTemplateAdapter(container: $container),
-				'chosenMockReason' => self::chosenTemplateMockReason(l10n: $l10n),
-			],
-		);
+		return (new ConfiguredAdapter())->resolve(container: $container, seam: $seam);
 	}//end templateAdapter()
 
 	/**
@@ -253,7 +274,7 @@ class SubstitutableAdapterRegistrar {
 	 *
 	 * @return string The adapter class.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public static function defaultTemplateAdapter(ContainerInterface $container): string {
 		return (new TemplateAdapterChoice(appManager: $container->get(IAppManager::class)))->adapterFor(named: '');

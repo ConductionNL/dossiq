@@ -23,23 +23,25 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The create rules of a besluitinformatieobject, each lookup against its own schema.
  *
- * @covers \OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules
- * @covers \OCA\Dossiq\Service\Zgw\ReadsLinkedObjects
- * @uses \OCA\Dossiq\Service\ZgwRulesBase
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\FieldValidator
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Zgw\ReadsLinkedObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
 class BrcDocumentLinkRulesTest extends TestCase {
 	use MakesZrcRuleGroup;
 
@@ -128,7 +130,7 @@ class BrcDocumentLinkRulesTest extends TestCase {
 		$world = $this->world(allowed: ['Notitie']);
 		unset($world[self::BESLUIT . '@schema:decision_schema']);
 
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->method('readsBeside')->willReturn(true);
 		$records->method('find')->willReturnCallback(
 			static function (string $uuid): ?array {
@@ -160,7 +162,7 @@ class BrcDocumentLinkRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testADecidiqRecordWithABlankBesluittypeFallsBackToTheLocalBesluit(): void {
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->method('readsBeside')->willReturn(true);
 		$records->expects($this->once())->method('find')->with(self::BESLUIT)->willReturn(['decisionType' => '']);
 

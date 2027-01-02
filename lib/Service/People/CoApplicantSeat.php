@@ -107,7 +107,7 @@ class CoApplicantSeat {
 			return '';
 		}
 
-		return $this->seatLogged(objects: $objects, register: $register, seat: $seat);
+		return $this->seatLogged(store: ['objects' => $objects, 'register' => $register], seat: $seat);
 	}//end seat()
 
 	/**
@@ -131,17 +131,16 @@ class CoApplicantSeat {
 	/**
 	 * Seat the co-applicant as the system; a failure is logged and seats nobody.
 	 *
-	 * @param object                                                         $objects  The object service.
-	 * @param string                                                         $register The register.
-	 * @param array{case: string, caseType: string, subject: string, name: string} $seat The seat.
+	 * @param array{objects: object, register: string}                            $store The object service and the register.
+	 * @param array{case: string, caseType: string, subject: string, name: string} $seat  The seat.
 	 *
 	 * @return string The role row's id, '' when no seat could be written.
 	 */
-	private function seatLogged(object $objects, string $register, array $seat): string {
+	private function seatLogged(array $store, array $seat): string {
 		try {
 			return (string)$this->runAsSystemIfAvailable(
-				objectService: $objects,
-				operation: fn (): string => $this->seatAsSystem(objects: $objects, register: $register, seat: $seat)
+				objectService: $store['objects'],
+				operation: fn (): string => $this->seatAsSystem(store: $store, seat: $seat)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -181,19 +180,18 @@ class CoApplicantSeat {
 	/**
 	 * The seat's role row id: the existing one, else a new row; '' without a co-applicant role type.
 	 *
-	 * @param object                                                         $objects  The object service.
-	 * @param string                                                         $register The register.
-	 * @param array{case: string, caseType: string, subject: string, name: string} $seat The seat.
+	 * @param array{objects: object, register: string}                            $store The object service and the register.
+	 * @param array{case: string, caseType: string, subject: string, name: string} $seat  The seat.
 	 *
 	 * @return string
 	 */
-	private function seatAsSystem(object $objects, string $register, array $seat): string {
-		$existing = $this->existingSeat(objects: $objects, register: $register, seat: $seat);
+	private function seatAsSystem(array $store, array $seat): string {
+		$existing = $this->existingSeat(store: $store, seat: $seat);
 		if ($existing !== '') {
 			return $existing;
 		}
 
-		$roleType = $this->roleTypeFor(objects: $objects, register: $register, caseTypeId: $seat['caseType']);
+		$roleType = $this->roleTypeFor(objects: $store['objects'], register: $store['register'], caseTypeId: $seat['caseType']);
 		if ($roleType === '') {
 			$this->logger->info(
 				'Dossiq: the case type declares no co-applicant role type, so the named co-applicant is not seated',
@@ -202,22 +200,21 @@ class CoApplicantSeat {
 			return '';
 		}
 
-		return $this->savedSeat(objects: $objects, register: $register, roleType: $roleType, seat: $seat);
+		return $this->savedSeat(store: $store, row: $this->seatRow(roleType: $roleType, seat: $seat));
 	}//end seatAsSystem()
 
 	/**
 	 * The id of the role row already seating this co-applicant on the case, '' when there is none.
 	 *
-	 * @param object                                                         $objects  The object service.
-	 * @param string                                                         $register The register.
-	 * @param array{case: string, caseType: string, subject: string, name: string} $seat The seat.
+	 * @param array{objects: object, register: string}                            $store The object service and the register.
+	 * @param array{case: string, caseType: string, subject: string, name: string} $seat  The seat.
 	 *
 	 * @return string The role row's id.
 	 */
-	private function existingSeat(object $objects, string $register, array $seat): string {
+	private function existingSeat(array $store, array $seat): string {
 		$existing = $this->searchObjectsAsArraysUnscoped(
-			objectService: $objects,
-			register: $register,
+			objectService: $store['objects'],
+			register: $store['register'],
 			schema: (string)$this->settingsService->getConfigValue('role_schema'),
 			filters: ['case' => $seat['case'], 'portalSubject' => $seat['subject'], '_limit' => self::LIMIT]
 		);
@@ -233,21 +230,19 @@ class CoApplicantSeat {
 	/**
 	 * Write a new role row seating the co-applicant in the co-applicant role type.
 	 *
-	 * @param object                                                         $objects  The object service.
-	 * @param string                                                         $register The register.
-	 * @param string                                                         $roleType The co-applicant role type.
-	 * @param array{case: string, caseType: string, subject: string, name: string} $seat The seat.
+	 * @param array{objects: object, register: string} $store The object service and the register.
+	 * @param array<string, string>                    $row   The role row, see seatRow().
 	 *
 	 * @return string The new role row's id, '' when it cannot be read back.
 	 */
-	private function savedSeat(object $objects, string $register, string $roleType, array $seat): string {
+	private function savedSeat(array $store, array $row): string {
 		// Without a bypass the portal's anonymous evaluation scope outranks
 		// runAsSystem(), and the role schema refuses an anonymous create.
 		$saved = $this->objectToArrayOrNull(
-			value: $objects->saveObject(
-				object: $this->seatRow(roleType: $roleType, seat: $seat),
+			value: $store['objects']->saveObject(
+				object: $row,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: (string)$this->settingsService->getConfigValue('role_schema'))
+					target: new ObjectFindTarget(register: $store['register'], schema: (string)$this->settingsService->getConfigValue('role_schema'))
 				),
 				_rbac: false
 			)

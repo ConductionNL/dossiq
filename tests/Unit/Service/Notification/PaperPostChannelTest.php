@@ -29,12 +29,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Notification\PaperPostChannel
- * @covers \OCA\Dossiq\Service\Notification\PaperLetter
- * @uses \OCA\Dossiq\Service\AssigneeResolver
- */
+#[CoversClass(\OCA\Dossiq\Service\Notification\PaperPostChannel::class)]
+#[CoversClass(\OCA\Dossiq\Service\Notification\PaperLetter::class)]
+#[UsesClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
 final class PaperPostChannelTest extends TestCase {
 
 	/**

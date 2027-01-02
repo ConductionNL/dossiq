@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -178,5 +178,21 @@ describe('readListFilters', () => {
 				),
 			}),
 		).toEqual({ query: { status: 'open', _search: 'dakkapel' } })
+	})
+
+	// @spec openspec/specs/case-search-via-or-unified-search/spec.md
+	it('hands the job both the term and the case type, and no paging or sorting key', () => {
+		const selection = buildSelection({
+			scope: SCOPE_RESULT,
+			selectedIds: ['1', '2'],
+			filters: readLocationFilters(
+				'?caseType=bezwaar&_search=dakkapel&_page=3&_limit=25&_order=title&_sort=asc',
+			),
+		})
+
+		expect(selection).toEqual({
+			query: { caseType: 'bezwaar', _search: 'dakkapel' },
+		})
+		expect(Object.keys(selection.query).some((key) => ['_page', '_limit', '_order', '_sort'].includes(key))).toBe(false)
 	})
 })

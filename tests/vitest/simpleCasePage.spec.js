@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -287,7 +287,7 @@ describe('the stage', () => {
 describe('the actions', () => {
 	const ids = original.headerActions.map((action) => action.id)
 
-	it('patches only actions that exist, and leaves none of the 59 unplaced', () => {
+	it('patches only actions that exist, and leaves none of the 60 unplaced', () => {
 		const patched = Object.keys(overlay.configPatch.headerActions)
 		for (const id of patched) {
 			expect(ids, id).toContain(id)
@@ -333,10 +333,11 @@ describe('the actions', () => {
 		// 55: Pay an advance and Record finding joined Case (case-type-declares-its-header-actions 2).
 		// 56: Record minutes joined Case (board DqComplaints 'Verslag vastleggen', complaints-are-a-case-type).
 		// 59: Initial, Initial with a remark and Back to the writer joined Case (board DqNota, nota-paraaf-route-actions).
-		expect(placed).toHaveLength(59)
+		// 60: Take note of a negative advice joined Case (consultation-management, dossiq#10667).
+		expect(placed).toHaveLength(60)
 		expect(count('quick')).toBe(3)
 		expect(count('top')).toBe(1)
-		expect(count('Case')).toBe(44)
+		expect(count('Case')).toBe(45)
 		expect(count('Publication')).toBe(4)
 		expect(count('Dossier')).toBe(5)
 		expect(count('admin')).toBe(2)
@@ -548,7 +549,7 @@ describe('the tabs', () => {
 		})
 		expect(chain.content.rowAction).toMatchObject({
 			endpoint:
-				'/apps/dossiq/api/beschikkingen/{id}/successor?decisionType=amendment',
+				'/apps/dossiq/api/decisions/{id}/successor?decisionType=amendment',
 			method: 'POST',
 			labels: { field: 'state', map: { replaced: '', draft: '' } },
 		})

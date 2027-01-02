@@ -30,12 +30,13 @@ use DateTime;
 use Error;
 use OCA\Dossiq\Service\Task\InboxCriteria;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for InboxCriteria.
  *
- * @covers \OCA\Dossiq\Service\Task\InboxCriteria
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\InboxCriteria::class)]
 final class InboxCriteriaTest extends TestCase {
 
 	/**

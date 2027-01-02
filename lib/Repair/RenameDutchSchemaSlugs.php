@@ -18,6 +18,18 @@
  * ORDERING: this MUST run before `InitializeSettings`, which triggers the
  * dossiq register import. Registered first in info.xml's post-migration block.
  *
+ * CONFIG KEYS ARE A SEPARATE NAME. Seven schemas also had their config key
+ * renamed (`beroep_schema` to `appeal_schema` and the others in
+ * RenameDutchConfigKeyReferences::RENAMED_KEYS). That step points the settings a
+ * package stored before the rename at the new keys, then drops the old ones.
+ * These stored references stay Dutch on purpose, because their config key was
+ * not renamed with the slug: `bezwaar_schema` (slug `objectionProceeding`),
+ * `catalogus_schema` (`zgwCatalogus`) and `kanaal_schema`
+ * (`notificationChannel`). The bezwaar-beroep package's `link_marker_rules`
+ * still target `bezwaar_schema`, which is its current key. Data values named
+ * after a procedure, such as the `beroep` case-type identifier, remedy kind and
+ * deadline category, are not schema references and stay as they are.
+ *
  * `bezwaar` is now IN, as `objectionProceeding`. It was held back because
  * dossiq declares BOTH `bezwaar` and `objection` and an earlier attempt renamed
  * the first onto the second — a DUPLICATE JSON KEY, which is legal, parses, and
@@ -80,13 +92,21 @@ class RenameDutchSchemaSlugs implements IRepairStep {
 	public const SLUG_MAP = [
 		'avgClassificatie' => 'gdprClassification',
 		'bezwaar' => 'objectionProceeding',
+		'bezwaaradviescommissie' => 'objectionAdvisoryCommittee',
+		'bezwaarDecision' => 'objectionDecision',
+		'beroep' => 'appeal',
+		'adviesAanvraag' => 'adviceRequestRecord',
+		'inspectieChecklist' => 'inspectionChecklistForm',
+		'inspectieRapport' => 'inspectionReport',
 		// NOT 'catalog'. opencatalogi owns that slug and slugs are global on a
 		// shared OpenRegister, so this rename would have minted a name another
 		// app answers to. 'zgwCatalogus' is the slug dossiq's own ZGW catalogue
 		// schema ships under, so an instance that still carries 'catalogus'
 		// lands on that one rather than acquiring a second catalogue.
 		'catalogus' => 'zgwCatalogus',
+		'casetransfer' => 'caseTransfer',
 		'dwangsomBerekening' => 'penaltyPaymentCalculation',
+		'handhavingsactie' => 'enforcementAction',
 		'ingebrekestelling' => 'noticeOfDefault',
 		'kanaal' => 'notificationChannel',
 		'termijnDefinitie' => 'deadlineDefinition',

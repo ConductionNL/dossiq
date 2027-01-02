@@ -68,7 +68,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl. Voor een Service Level Agreement (SLA), neem contact op via sales@conduction.nl.
     ]]></description>
-    <version>0.5.0-beta.4</version>
+    <version>0.5.0-beta.12</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Dossiq</namespace>
@@ -617,6 +617,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 Idempotent: a repaired row no longer matches the filter.
             -->
             <step>OCA\Dossiq\Repair\RealignStatutoryVocabulary</step>
+            <!-- An answered advice request is `advice_given` now, not `advice_uitgebracht` (dossiq#10667). -->
+            <step>OCA\Dossiq\Repair\RenameAnsweredConsultationStatus</step>
             <!--
                 Hermiq owns the EU AI Act Art. 14 oversight record now, and
                 dossiq's own oversight page is retired. This replays the
@@ -678,7 +680,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  Supersedes, so a second run arms nothing twice. -->
             <step>OCA\Dossiq\Repair\ArmAdviceTimers</step>
             <!-- advice-onto-task 4.6: writes the advice task of every
-                 adviesAanvraag and consultation row that has none, only while
+                 adviceRequestRecord and consultation row that has none, only while
                  advice_store is task. Keyed on the row, so a second run
                  writes nothing. -->
             <step>OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks</step>
@@ -792,29 +794,14 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <!-- site-business-and-authorisation D2: a portal case filed before
                  portalParty existed gets subject:<portalSubject>, once. -->
             <step>OCA\Dossiq\Repair\BackfillPortalParty</step>
+            <!-- mail-parties-in-register: the parties of mail collected before the
+                 mailParty schema existed are written into the register, once.
+                 Post-migration only: a fresh install has no collected mail. -->
+            <step>OCA\Dossiq\Repair\CarryMailPartiesIntoRegister</step>
             <!-- case-role-binding-grants-read: a role row saved before holderUid
                  existed gets the Nextcloud uid its participant names, once, so
                  the person it binds reads the case. -->
             <step>OCA\Dossiq\Repair\BackfillRoleHolderUid</step>
-            <!-- inspection-checklists-onto-task 4.1: every inspectieChecklist and
-                 inspectionChecklist (with its checklistItem rows) becomes one
-                 inspectionChecklistTemplate carrying legacyRef. Skips what is
-                 folded; never folds a checklist half. Post-migration only: a
-                 fresh install has no older checklists. -->
-            <step>OCA\Dossiq\Repair\FoldInspectionChecklistTemplates</step>
-            <!-- inspection-checklists-onto-task 4.2: every inspectieRapport,
-                 inspectionChecklistRun and inspectionResult becomes one
-                 inspection task (OpenRegister's import path), keyed on
-                 metadata.legacyRef. After the fold, so runs find their
-                 template. Post-migration only: a fresh install has no runs. -->
-            <step>OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks</step>
-            <!-- inspection-checklists-onto-task 4.2b: every fieldInspection whose
-                 checklistTemplateRef names an older checklist is pointed at the
-                 template the fold made from it, so the offline leaf (which now
-                 reads inspectionChecklistTemplate) finds it. After the fold;
-                 skips what already names a template. Post-migration only: a
-                 fresh install has no planned inspections. -->
-            <step>OCA\Dossiq\Repair\RepointFieldInspectionTemplates</step>
             <!--
                 LAST, AND A REPORT RATHER THAN AN ACTION. See the identical
                 entry in the <install> block below for why it cannot adopt.
@@ -956,6 +943,21 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Dossiq\Repair\CarryRenamedSettingKeys</step>
             <step>OCA\Dossiq\Repair\RewriteRenamedLayoutIds</step>
             <!--
+                The BRK and WOZ address and key settings are gone (their lookups
+                go through integriq); the values stored under them are deleted.
+                Post-migration only: a fresh install has none.
+            -->
+            <step>OCA\Dossiq\Repair\RemoveRetiredIntegrationKeys</step>
+            <!--
+                Seven schema config keys were renamed to English with their
+                slugs (RenameDutchSchemaSlugs). Settings a package stored before
+                that, such as the bezwaar-beroep link_marker_rules and
+                link_cascades, are pointed at the new keys, and only then are the
+                old keys removed (dossiq#10994). In BOTH blocks; a fresh install
+                has nothing to rewrite and a second run changes nothing.
+            -->
+            <step>OCA\Dossiq\Repair\RenameDutchConfigKeyReferences</step>
+            <!--
                 The penalty payouts dossiq kept move to the finance app, linked
                 to their case (case-money-is-configuration, REQ-DQM-004). Rows
                 stay readable; a second run raises nothing new.
@@ -1027,6 +1029,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
               BackfillCaseLastActivity          dates the last activity of existing cases; a fresh install has none
               CopyMessageAttachmentsIntoMessageFolders  copies existing message attachments into the message folder; a fresh install has none
               BackfillPortalParty               fills portalParty on existing portal cases; a fresh install has none
+              CarryMailPartiesIntoRegister      writes the parties of collected mail; a fresh install has none
               BackfillRoleHolderUid             fills holderUid on existing role rows; a fresh install has none
               ExportRetiredDecisionTables       exports the decision tables left in the retired schema; a fresh install has none
               MoveDocumentsIntoCaseFolders      moves existing document files into their case folders
@@ -1249,6 +1252,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <!-- The daily advice bottleneck timer (dossiq#5293): a fresh install
                  needs its first timer too. In BOTH blocks. -->
             <step>OCA\Dossiq\Repair\ArmAdviceBottleneckTimer</step>
+            <!-- Stored references to renamed schema config keys (dossiq#10994). In BOTH blocks. -->
+            <step>OCA\Dossiq\Repair\RenameDutchConfigKeyReferences</step>
         </install>
     </repair-steps>
 

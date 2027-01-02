@@ -55,6 +55,7 @@ Dossiq SHALL enable `logReads` on its person-bearing schemas (case, betrokkene/r
 - **AND** dossiq MUST NOT write any log entry itself
 
 #### Scenario: ZGW client access carries client identity
+@e2e exclude covered in part by tests/Unit/Service/Zgw/ApiCredentialResolverTest.php::testAValidJwtResolvesItsConsumerAndBindsItsUserOnce (phpunit): dossiq binds the consumer's user to the request; the performer OpenRegister writes into the processing-log entry is OpenRegister's, not run here
 
 
 - **GIVEN** an external system reads a zaak via the ZRC endpoint with a bearer token

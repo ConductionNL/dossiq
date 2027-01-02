@@ -27,13 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\RetireUnscheduledBackgroundJobs;
 use OCP\BackgroundJob\IJobList;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The parked and removed jobs are taken off the job list, and only they.
- *
- * @covers \OCA\Dossiq\Repair\RetireUnscheduledBackgroundJobs
  */
+#[CoversClass(\OCA\Dossiq\Repair\RetireUnscheduledBackgroundJobs::class)]
 final class RetireUnscheduledBackgroundJobsTest extends TestCase {
 
 	/**

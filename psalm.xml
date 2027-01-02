@@ -158,7 +158,7 @@
                 <file name="lib/Service/Ai/ReportGroupingConsumer.php"/>
                 <file name="lib/Service/AppointmentService.php"/>
                 <file name="lib/Service/Assistant/CaseAssistantService.php"/>
-                <file name="lib/Service/BeschikkingService.php"/>
+                <file name="lib/Service/DecisionLifecycleService.php"/>
                 <file name="lib/Service/CaseAccessPurposeService.php"/>
                 <file name="lib/Service/CaseCollaborationService.php"/>
                 <file name="lib/Service/CaseDocumentGenerationService.php"/>

@@ -26,14 +26,14 @@ use OCA\Dossiq\Portal\CaseResidentThread;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-PORTAL-RT-01: a resident's portal reply is listed on the case's Contact tab.
- *
- * @covers \OCA\Dossiq\Portal\CaseResidentThread
  */
+#[CoversClass(\OCA\Dossiq\Portal\CaseResidentThread::class)]
 class CaseResidentThreadTest extends TestCase {
 
 	/**
