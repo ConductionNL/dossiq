@@ -224,13 +224,12 @@ class FormSubmittedListener implements IEventListener {
 		}
 
 		foreach ($answers as $answer) {
-			$questionId = $this->read(subject: $answer, key: 'questionId');
-			if ($questionId === null || $questionId === '') {
+			$entry = $this->answerEntry(answer: $answer, questions: $questions);
+			if ($entry === null) {
 				continue;
 			}
 
-			$question = $this->questionText(questions: $questions, questionId: $questionId);
-			$value    = $this->read(subject: $answer, key: 'text');
+			[$question, $value] = $entry;
 			if (array_key_exists($question, $rows) === false) {
 				$rows[$question] = $value;
 				continue;
@@ -241,6 +240,26 @@ class FormSubmittedListener implements IEventListener {
 
 		return $rows;
 	}//end keyed()
+
+	/**
+	 * One answer as its question text and value, or null when it names no question.
+	 *
+	 * @param mixed  $answer    One answer of the submission.
+	 * @param object $questions The Forms question mapper.
+	 *
+	 * @return array{0: string, 1: mixed}|null The question text and the answer's text.
+	 */
+	private function answerEntry(mixed $answer, object $questions): ?array {
+		$questionId = $this->read(subject: $answer, key: 'questionId');
+		if ($questionId === null || $questionId === '') {
+			return null;
+		}
+
+		return [
+			$this->questionText(questions: $questions, questionId: $questionId),
+			$this->read(subject: $answer, key: 'text'),
+		];
+	}//end answerEntry()
 
 	/**
 	 * Call a method on the event's payload, when it has one.
