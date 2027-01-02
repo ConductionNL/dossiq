@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwZtcRulesService;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -162,11 +163,14 @@ class ZgwZtcConceptRulesTest extends TestCase {
 				$this->assertSame(
 					$this->refusal(detail: "Het is niet toegestaan om een {$name} met concept=false {$label}.", code: 'non-concept-object'),
 					$rules->checkConceptProtection(
-						resource: $resource,
-						action: $action,
-						body: ['omschrijving' => 'x'],
-						existingObject: ['isDraft' => false],
-						parentCaseTypeDraft: null
+						write: ZgwWriteCheckArguments::check(
+							zgwApi: 'catalogi',
+							resource: $resource,
+							action: $action,
+							body: ['omschrijving' => 'x'],
+							existingObject: ['isDraft' => false],
+							parentCaseTypeDraft: null,
+						),
 					),
 					$resource . ' ' . $action
 				);
@@ -174,10 +178,10 @@ class ZgwZtcConceptRulesTest extends TestCase {
 		}
 
 		foreach (['false', '0', 0] as $stored) {
-			$this->assertNotNull($rules->checkConceptProtection('zaaktypen', 'update', [], ['isDraft' => $stored], null));
+			$this->assertNotNull($rules->checkConceptProtection(write: ZgwWriteCheckArguments::check(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'update', body: [], existingObject: ['isDraft' => $stored], parentCaseTypeDraft: null)));
 		}
 
-		$this->assertNotNull($rules->checkConceptProtection('zaaktypen', 'update', [], ['concept' => false], null));
+		$this->assertNotNull($rules->checkConceptProtection(write: ZgwWriteCheckArguments::check(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'update', body: [], existingObject: ['concept' => false], parentCaseTypeDraft: null)));
 	}//end testAPublishedTypeRefusesChanges()
 
 	/**
@@ -191,7 +195,7 @@ class ZgwZtcConceptRulesTest extends TestCase {
 		$rules = $this->rules();
 
 		foreach ([null, [], ['isDraft' => true], ['isDraft' => 'true'], ['isDraft' => null, 'concept' => true], ['isDraft' => true, 'concept' => false]] as $existing) {
-			$this->assertNull($rules->checkConceptProtection('zaaktypen', 'update', ['a' => 1], $existing, false));
+			$this->assertNull($rules->checkConceptProtection(write: ZgwWriteCheckArguments::check(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'update', body: ['a' => 1], existingObject: $existing, parentCaseTypeDraft: false)));
 		}
 	}//end testAConceptTypeAcceptsChanges()
 
@@ -202,7 +206,7 @@ class ZgwZtcConceptRulesTest extends TestCase {
 	 */
 	public function testAPublishedTypeMayBeGivenAnEndDate(): void {
 		$rules = $this->rules();
-		$patch = static fn (array $body): ?array => $rules->checkConceptProtection('zaaktypen', 'patch', $body, ['isDraft' => false], null);
+		$patch = static fn (array $body): ?array => $rules->checkConceptProtection(write: ZgwWriteCheckArguments::check(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'patch', body: $body, existingObject: ['isDraft' => false], parentCaseTypeDraft: null));
 		$meta  = ['_route' => 'r', 'zgwApi' => 'catalogi', 'resource' => 'zaaktypen', 'uuid' => 'u', 'concept' => false];
 
 		$this->assertNull($patch(['endValidity' => '2027-01-01']));
@@ -211,7 +215,7 @@ class ZgwZtcConceptRulesTest extends TestCase {
 		$this->assertNotNull($patch(['startValidity' => '2026-01-01']));
 		$this->assertNotNull($patch($meta));
 		$this->assertNotNull($patch(['endValidity' => '2027-01-01', 'omschrijving' => 'x']));
-		$this->assertNotNull($rules->checkConceptProtection('zaaktypen', 'update', ['endValidity' => '2027-01-01'], ['isDraft' => false], null));
+		$this->assertNotNull($rules->checkConceptProtection(write: ZgwWriteCheckArguments::check(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'update', body: ['endValidity' => '2027-01-01'], existingObject: ['isDraft' => false], parentCaseTypeDraft: null)));
 
 		// The ZGW spelling the VNG collection sends (ztc-009c/g/k).
 		$this->assertNull(actual: $patch(body: ['eindeGeldigheid' => '2009-12-12']));
@@ -220,11 +224,14 @@ class ZgwZtcConceptRulesTest extends TestCase {
 		$this->assertNotNull(actual: $patch(body: ['eindeGeldigheid' => '2027-01-01', 'omschrijving' => 'x']));
 		$this->assertNotNull(
 			actual: $rules->checkConceptProtection(
-				resource: 'besluittypen',
-				action: 'update',
-				body: ['eindeGeldigheid' => '2027-01-01'],
-				existingObject: ['isDraft' => false],
-				parentCaseTypeDraft: null
+				write: ZgwWriteCheckArguments::check(
+					zgwApi: 'catalogi',
+					resource: 'besluittypen',
+					action: 'update',
+					body: ['eindeGeldigheid' => '2027-01-01'],
+					existingObject: ['isDraft' => false],
+					parentCaseTypeDraft: null,
+				),
 			)
 		);
 	}//end testAPublishedTypeMayBeGivenAnEndDate()
@@ -244,7 +251,7 @@ class ZgwZtcConceptRulesTest extends TestCase {
 
 		foreach (ZgwZtcRulesService::ZAAKTYPE_SUB_RESOURCES as $resource) {
 			foreach (['update', 'patch', 'destroy'] as $action) {
-				$this->assertSame($refusal, $rules->checkConceptProtection($resource, $action, [], ['isDraft' => true], false), $resource . ' ' . $action);
+				$this->assertSame($refusal, $rules->checkConceptProtection(write: ZgwWriteCheckArguments::check(zgwApi: 'catalogi', resource: $resource, action: $action, body: [], existingObject: ['isDraft' => true], parentCaseTypeDraft: false)), $resource . ' ' . $action);
 			}
 
 			$expected = null;
@@ -252,12 +259,12 @@ class ZgwZtcConceptRulesTest extends TestCase {
 				$expected = $refusal;
 			}
 
-			$this->assertSame($expected, $rules->checkConceptProtection($resource, 'create', [], null, false), $resource);
-			$this->assertNull($rules->checkConceptProtection($resource, 'publish', [], null, false), $resource);
-			$this->assertNull($rules->checkConceptProtection($resource, 'update', [], null, true), $resource);
-			$this->assertNull($rules->checkConceptProtection($resource, 'update', [], null, null), $resource);
+			$this->assertSame($expected, $rules->checkConceptProtection(write: ZgwWriteCheckArguments::check(zgwApi: 'catalogi', resource: $resource, action: 'create', body: [], existingObject: null, parentCaseTypeDraft: false)), $resource);
+			$this->assertNull($rules->checkConceptProtection(write: ZgwWriteCheckArguments::check(zgwApi: 'catalogi', resource: $resource, action: 'publish', body: [], existingObject: null, parentCaseTypeDraft: false)), $resource);
+			$this->assertNull($rules->checkConceptProtection(write: ZgwWriteCheckArguments::check(zgwApi: 'catalogi', resource: $resource, action: 'update', body: [], existingObject: null, parentCaseTypeDraft: true)), $resource);
+			$this->assertNull($rules->checkConceptProtection(write: ZgwWriteCheckArguments::check(zgwApi: 'catalogi', resource: $resource, action: 'update', body: [], existingObject: null, parentCaseTypeDraft: null)), $resource);
 		}
 
-		$this->assertNull($rules->checkConceptProtection('catalogussen', 'update', [], ['isDraft' => false], false));
+		$this->assertNull($rules->checkConceptProtection(write: ZgwWriteCheckArguments::check(zgwApi: 'catalogi', resource: 'catalogussen', action: 'update', body: [], existingObject: ['isDraft' => false], parentCaseTypeDraft: false)));
 	}//end testSubResourcesOfAPublishedZaaktype()
 }//end class
