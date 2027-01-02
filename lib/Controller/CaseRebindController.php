@@ -42,6 +42,7 @@ use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseRebindServiceInterface;
+use OCA\Dossiq\Controller\Support\DeniesCaseAccess;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -59,6 +60,7 @@ use Throwable;
  * @spec openspec/specs/zaaktype-versioning/spec.md
  */
 class CaseRebindController extends Controller {
+	use DeniesCaseAccess;
 	use FindsCaseWriter;
 
 	use TranslatesRefusals;
@@ -243,10 +245,7 @@ class CaseRebindController extends Controller {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	private function notYours(): JSONResponse {
-		return new JSONResponse(
-			['message' => 'You cannot change the type of this case.', 'error' => 'case-access-denied'],
-			Http::STATUS_FORBIDDEN,
-		);
+		return $this->caseAccessDenied(message: 'You cannot change the type of this case.');
 	}//end notYours()
 
 	/**

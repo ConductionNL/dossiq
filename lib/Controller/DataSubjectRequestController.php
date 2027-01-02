@@ -41,17 +41,17 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Controller\Support\CaseCaller;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DataSubjectRequestCaseInterface;
+use OCA\Dossiq\Controller\Support\DeniesCaseAccess;
+use OCA\Dossiq\Controller\Support\FindsCaseWriterThroughCaller;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -64,6 +64,8 @@ use Throwable;
  * @spec openspec/specs/avg-processing-surface/spec.md
  */
 class DataSubjectRequestController extends Controller {
+	use DeniesCaseAccess;
+	use FindsCaseWriterThroughCaller;
 
 	use TranslatesRefusals;
 
@@ -193,19 +195,6 @@ class DataSubjectRequestController extends Controller {
 	}//end exportState()
 
 	/**
-	 * The caller, when they may write to this case, and null when they may not.
-	 *
-	 * @param string $caseId The case.
-	 *
-	 * @return IUser|null The caller, or null.
-	 *
-	 * @spec openspec/specs/avg-processing-surface/spec.md
-	 */
-	private function writerOf(string $caseId): ?IUser {
-		return (new CaseCaller(userSession: $this->userSession, accessGuard: $this->accessGuard))->writer(caseId: $caseId);
-	}//end writerOf()
-
-	/**
 	 * The refusal for a caller who may not act on this case.
 	 *
 	 * @return JSONResponse
@@ -213,10 +202,7 @@ class DataSubjectRequestController extends Controller {
 	 * @spec openspec/specs/avg-processing-surface/spec.md
 	 */
 	private function notYours(): JSONResponse {
-		return new JSONResponse(
-			['message' => 'You cannot act on this case.', 'error' => 'case-access-denied'],
-			Http::STATUS_FORBIDDEN,
-		);
+		return $this->caseAccessDenied(message: 'You cannot act on this case.');
 	}//end notYours()
 
 	/**

@@ -40,6 +40,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCustodyChainInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCustodyQueryInterface;
 use OCA\Dossiq\Service\Custody\CustodyNames;
+use OCA\Dossiq\Controller\Support\DeniesCaseAccess;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -54,6 +55,7 @@ use OCP\IUserSession;
  * @spec openspec/specs/case-management/spec.md
  */
 class CaseCustodyController extends Controller {
+	use DeniesCaseAccess;
 
 	/**
 	 * Constructor.
@@ -224,9 +226,6 @@ class CaseCustodyController extends Controller {
 	 * @return JSONResponse The refusal.
 	 */
 	private function notYours(): JSONResponse {
-		return new JSONResponse(
-			['message' => 'You cannot read the custody of this case.', 'error' => 'case-access-denied'],
-			Http::STATUS_FORBIDDEN,
-		);
+		return $this->caseAccessDenied(message: 'You cannot read the custody of this case.');
 	}//end notYours()
 }//end class

@@ -35,17 +35,16 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Controller\Support\CaseCaller;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseSplitExecutorInterface;
+use OCA\Dossiq\Controller\Support\DeniesCaseAccess;
+use OCA\Dossiq\Controller\Support\FindsCaseWriterThroughCaller;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
@@ -55,6 +54,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/case-management/spec.md
  */
 class CaseSplitController extends Controller {
+	use DeniesCaseAccess;
+	use FindsCaseWriterThroughCaller;
 
 	use TranslatesRefusals;
 
@@ -152,25 +153,11 @@ class CaseSplitController extends Controller {
 	}//end divisible()
 
 	/**
-	 * The caller, when they may move this case's material.
-	 *
-	 * @param string $caseId The case uuid.
-	 *
-	 * @return IUser|null The caller, or null.
-	 */
-	private function writerOf(string $caseId): ?IUser {
-		return (new CaseCaller(userSession: $this->userSession, accessGuard: $this->accessGuard))->writer(caseId: $caseId);
-	}//end writerOf()
-
-	/**
 	 * One answer for "this case is not yours".
 	 *
 	 * @return JSONResponse The refusal.
 	 */
 	private function notYours(): JSONResponse {
-		return new JSONResponse(
-			['message' => 'You cannot split this case.', 'error' => 'case-access-denied'],
-			Http::STATUS_FORBIDDEN,
-		);
+		return $this->caseAccessDenied(message: 'You cannot split this case.');
 	}//end notYours()
 }//end class
