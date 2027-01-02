@@ -26,12 +26,12 @@ use Throwable;
 /**
  * Turning a refusal into the response ADR-050 describes.
  *
- * Four controllers answer a refusal: BeschikkingController,
+ * Four controllers answer a refusal: DecisionController,
  * MandaatMatrixController, RoutingController and StatusTransitionController.
  * Each wrote the same three keys and the same log line, and each picked its
  * own HTTP status. That is how a case refused for being in the wrong status
  * and a case refused for a lost optimistic lock both left StatusTransition as
- * 400 "Could not execute transition", and how BeschikkingController's
+ * 400 "Could not execute transition", and how DecisionController's
  * `mapRuntime()` covered both a mandate that does not reach and a register
  * that could not be read with one static "insufficient mandaat" and no rule
  * slug at all.

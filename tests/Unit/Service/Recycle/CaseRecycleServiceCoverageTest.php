@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Recycle;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\Dossiq\Service\Recycle\CaseRecycleService;
 use OCA\Dossiq\Service\Recycle\DeletionWindowReader;
 use OCA\Dossiq\Service\SettingsService;
@@ -99,16 +100,13 @@ class CaseRecycleServiceCoverageTest extends TestCase {
 			/**
 			 * The row.
 			 *
-			 * @param string $identifier     The uuid.
-			 * @param mixed  $register       Unused.
-			 * @param mixed  $schema         Unused.
-			 * @param bool   $includeDeleted Unused.
+			 * @param MagicIdentifierFind $find The lookup; the trash is searched too.
 			 *
 			 * @return mixed The row.
 			 */
-			public function find(string $identifier, mixed $register = null, mixed $schema = null, bool $includeDeleted = false): mixed {
+			public function findObject(MagicIdentifierFind $find): mixed {
 				return $this->row;
-			}//end find()
+			}//end findObject()
 
 			/**
 			 * Records the restore.
