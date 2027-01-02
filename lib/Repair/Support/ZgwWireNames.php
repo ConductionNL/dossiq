@@ -40,76 +40,20 @@ namespace OCA\Dossiq\Repair\Support;
  */
 final class ZgwWireNames {
 	/**
+	 * The renames file, next to this class: old (translated) name => ZGW name, per resource.
+	 *
+	 * @var string
+	 */
+	private const RENAMES_FILE = __DIR__.'/zgw-wire-names.json';
+
+	/**
 	 * Old (translated) name => ZGW name, per resource.
 	 *
-	 * @var array<string, array{property?: array<string, string>, query?: array<string, string>}>
+	 * @return array<string, array{property?: array<string, string>, query?: array<string, string>}> The renames.
 	 */
-	public const RENAMES = [
-		'zaak' => [
-			'property' => [
-				'notes' => 'toelichting',
-				'caseType' => 'zaaktype',
-				'registrationDate' => 'registratiedatum',
-				'endDate' => 'einddatum',
-			],
-			'query' => ['caseType' => 'zaaktype', 'endDate' => 'einddatum'],
-		],
-		'result' => ['property' => ['notes' => 'toelichting']],
-		'zaakeigenschap' => ['property' => ['value' => 'waarde']],
-		'zaakinformatieobject' => ['property' => ['registrationDate' => 'registratiedatum']],
-		'klantcontact' => ['property' => ['subject' => 'onderwerp']],
-		'caseType' => [
-			'property' => [
-				'subject' => 'onderwerp',
-				'startValidity' => 'beginGeldigheid',
-				'endValidity' => 'eindeGeldigheid',
-				'extensionPossible' => 'verlengingMogelijk',
-				'responsible' => 'verantwoordelijke',
-			],
-		],
-		'statustype' => [
-			'property' => ['sequenceNumber' => 'volgnummer', 'caseType' => 'zaaktype'],
-			'query' => ['caseType' => 'zaaktype'],
-		],
-		'resultaattype' => [
-			'property' => ['notes' => 'toelichting', 'caseType' => 'zaaktype'],
-			'query' => ['caseType' => 'zaaktype'],
-		],
-		'roltype' => [
-			'property' => ['caseType' => 'zaaktype'],
-			'query' => ['caseType' => 'zaaktype'],
-		],
-		'eigenschap' => [
-			'property' => ['name' => 'naam', 'notes' => 'toelichting', 'caseType' => 'zaaktype'],
-			'query' => ['caseType' => 'zaaktype'],
-		],
-		'besluittype' => [
-			'property' => ['notes' => 'toelichting', 'startValidity' => 'beginGeldigheid', 'endValidity' => 'eindeGeldigheid'],
-		],
-		'informatieobjecttype' => [
-			'property' => ['notes' => 'toelichting', 'startValidity' => 'beginGeldigheid', 'endValidity' => 'eindeGeldigheid'],
-		],
-		'zaaktypeinformatieobjecttype' => [
-			'property' => ['caseType' => 'zaaktype'],
-			'query' => ['caseType' => 'zaaktype'],
-		],
-		'decision' => [
-			'property' => [
-				'notes' => 'toelichting',
-				'date' => 'datum',
-				'effectiveDate' => 'ingangsdatum',
-				'publicationDate' => 'publicatiedatum',
-			],
-		],
-		'enkelvoudiginformatieobject' => ['property' => ['format' => 'formaat', 'fileName' => 'bestandsnaam']],
-		'gebruiksrechten' => ['property' => ['endDate' => 'einddatum']],
-		'verzending' => ['property' => ['notes' => 'toelichting', 'receiptDate' => 'ontvangstdatum']],
-		'besluitinformatieobject' => [
-			'property' => ['decision' => 'besluit'],
-			'query' => ['decision' => 'besluit'],
-		],
-		'kanaal' => ['query' => ['name' => 'naam']],
-	];
+	public static function renames(): array {
+		return json_decode((string)file_get_contents(self::RENAMES_FILE), true, 512, JSON_THROW_ON_ERROR);
+	}//end renames()
 
 	/**
 	 * A mapping with its ZGW-side names restored; a name already present in its ZGW form is left as it is.
@@ -121,7 +65,7 @@ final class ZgwWireNames {
 	 * @spec openspec/specs/zgw-api-mapping/spec.md#requirement-bidirectional-mapping-must-support-both-inbound-and-outbound-transformations
 	 */
 	public function restore(array $mapping): array {
-		$renames = (self::RENAMES[(string)($mapping['zgwResource'] ?? '')] ?? []);
+		$renames = (self::renames()[(string)($mapping['zgwResource'] ?? '')] ?? []);
 		$property = ($renames['property'] ?? []);
 		$query = ($renames['query'] ?? []);
 
