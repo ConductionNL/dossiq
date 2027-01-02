@@ -66,7 +66,6 @@ class MandateValidationMiddleware extends Middleware {
 	 * @param TenantAuthenticationServiceInterface $authService Auth service.
 	 * @param TenantServiceInterface $tenantService Platform admin check.
 	 * @param TenantAuditLogServiceInterface $auditTrail Writes each decision to the tenant's audit trail.
-	 * @param TenantMandateGate|null $gate The decision, built from the services above when not given.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -75,14 +74,13 @@ class MandateValidationMiddleware extends Middleware {
 		private readonly TenantAuthenticationServiceInterface $authService,
 		private readonly TenantServiceInterface $tenantService,
 		private readonly TenantAuditLogServiceInterface $auditTrail,
-		?TenantMandateGate $gate = null,
 	) {
-		$this->gate = ($gate ?? new TenantMandateGate(
+		$this->gate = new TenantMandateGate(
 			context: $context,
 			authService: $authService,
 			tenantService: $tenantService,
 			auditTrail: $auditTrail
-		));
+		);
 	}//end __construct()
 
 	/**
