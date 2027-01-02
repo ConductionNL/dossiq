@@ -12487,10 +12487,46 @@
 		{
 			"id": "PublicAppointment",
 			"route": "/public/appointments/:id",
-			"type": "custom",
-			"title": "Public appointment",
-			"component": "PublicAppointmentPage",
-			"_note": "Lib gap: anonymous/token-based public pages have no v2 typed primitive — see PublicCase _note for the same architectural reason. Collapse when nc-vue adds public-page support."
+			"type": "detail",
+			"title": "Your appointment",
+			"public": true,
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/dossiq/api/public/appointment/{id}",
+					"recordPath": "appointment"
+				},
+				"_note": "The appointment a public token opens (appointment-booking). The route id is the token: it reads GET /apps/dossiq/api/public/appointment/{token} and Cancel posts to .../{token}/cancel, both anonymous PublicAppointmentController routes that check the token themselves. Cancel shows only while the appointment is scheduled, as the hand-written page did.",
+				"widgets": [
+					{
+						"id": "appointment-facts",
+						"type": "facts",
+						"title": "Your appointment",
+						"content": {
+							"fields": [
+								{"label": "Date and time", "path": "dateTime", "format": "longdatetime"},
+								{"label": "Status", "path": "status", "format": "text", "map": {"scheduled": "Scheduled", "cancelled": "Cancelled", "completed": "Completed", "no_show": "Not appeared"}}
+							]
+						}
+					}
+				],
+				"layout": [
+					{"id": "1", "widgetId": "appointment-facts", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 4, "showTitle": true}
+				],
+				"headerActions": [
+					{
+						"id": "appointment-cancel",
+						"type": "api-call",
+						"label": "Cancel appointment",
+						"url": "/apps/dossiq/api/public/appointment/@objectId/cancel",
+						"method": "POST",
+						"confirm": true,
+						"successMessage": "Your appointment has been cancelled.",
+						"errorMessage": "The appointment was not cancelled.",
+						"visibleWhen": {"field": "status", "op": "eq", "value": "scheduled"}
+					}
+				]
+			}
 		},
 		{
 			"id": "PublicStatus",

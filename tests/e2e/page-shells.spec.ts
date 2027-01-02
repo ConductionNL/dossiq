@@ -124,9 +124,11 @@ test.describe('Public token-addressed page shells', () => {
 		await expectPageShell(page, PublicStatusPage, 'Status unavailable')
 	})
 
-	test('public appointment page renders its unresolvable-token state', async ({
+	// An unresolvable token makes the appointment endpoint answer 404, which the
+	// detail page draws as the shared not-found state.
+	test('public appointment page renders the not-found state for an unresolvable token', async ({
 		page,
 	}) => {
-		await expectPageShell(page, PublicAppointmentPage, 'Appointment not found')
+		await expectPageShell(page, PublicAppointmentPage, 'Not found')
 	})
 })

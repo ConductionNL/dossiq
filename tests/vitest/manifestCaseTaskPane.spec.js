@@ -122,7 +122,8 @@ const CUSTOM_PAGE_COUNT_AFTER = 9
 // (end-of-day-manifest: Close out your day is a dashboard; the personal queue
 // is library config; deleted cases is an endpoint index; the store is a
 // library `type: "store"` page; substitution admin lives in the admin
-// settings; the redaction page of a case is the library `redaction` page type).
+// settings; the redaction page of a case is the library `redaction` page type;
+// the public appointment page is a public detail page).
 const CUSTOM_PAGES_RETIRED_SINCE = [
 	'EndOfDay',
 	'PersonalQueue',
@@ -130,6 +131,7 @@ const CUSTOM_PAGES_RETIRED_SINCE = [
 	'Store',
 	'SubstitutionAdmin',
 	'CaseRedaction',
+	'PublicAppointment',
 ]
 
 /**

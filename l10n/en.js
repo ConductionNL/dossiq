@@ -79,6 +79,7 @@ OC.L10N.register(
         "_{count} place has no position_::_{count} places have no position_": ["{count} place has no position","{count} places have no position"],
         "_{shown} of {total} call_::_{shown} of {total} calls_": ["{shown} of {total} call","{shown} of {total} calls"],
         "_{count} package · {installed} installed_::_{count} packages · {installed} installed_": ["{count} package · {installed} installed","{count} packages · {installed} installed"],
+        "_%n action completed._::_%n actions completed._": ["%n action completed.","%n actions completed."],
         "__nextcloud-vue-l10n__": "1",
         "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": ["%1$s (%n complaint, from %2$s to %n)","%1$s (%n complaints, from %2$s to %n)"],
         "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": ["%n advice request is past the date it was asked for.","%n advice requests are past the date they were asked for."],

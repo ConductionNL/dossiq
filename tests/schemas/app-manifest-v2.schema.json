@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.265.0",
+	"version": "2.281.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -152,6 +152,7 @@
 							"multiple": { "type": "boolean", "default": false, "description": "choice: allow multi-select." },
 							"loadAction": { "type": "string", "minLength": 1, "description": "choice with display cards: the actionId that loads the checked datasets. The cards are checkboxes and the card whose value is `none` is exclusive. While a checked dataset is not loaded, a primary Load button takes Next's place in the footer. It POSTs { dataset: <value> } to /api/setup/action/{loadAction} for every checked set, one after the other; each card shows its own progress and then the result. A failed set keeps its error and Load stays available for a retry. Once every checked set has loaded, Next is back. With loadAction the separate run-action step that loaded the picked dataset is no longer needed; manifests that keep it still work. example-sets: the actionId the step POSTs { set, adopt? } to; defaults to `load-example-set`." },
 							"removeAction": { "type": "string", "minLength": 1, "description": "example-sets: the actionId a loaded set's Remove button POSTs { set } to. Without it the step offers no Remove." },
+							"runAction": { "type": "string", "minLength": 1, "description": "example-sets: the actionId that reports a set's queued run. After a load that answers runs, the step POSTs { set } to it until the run is no longer queued or running, and shows the users of the report that carries them." },
 							"runOptions": { "type": "boolean", "default": false, "description": "example-sets: offer one password for every account the set creates, a daily refresh and admin hardening; the load then POSTs password?, daily and hardening as well. Never sent with the dry run." },
 							"requires": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "App ids this step needs. When any of them is not installed and enabled, the wizard skips the step and the summary shows it as skipped, naming the missing apps. Setup status then counts the step as not applicable, neither met nor unmet, so it never reopens the wizard or gates the app. This holds for a required step too." },
 							"action": { "type": "string", "description": "run-action: actionId POSTed to /api/setup/action/{action}. config-fields: the step posts its values to that action as the request body instead of to /api/setup/config (setup-wizard-recap-and-repeatable)." },
@@ -1856,6 +1857,22 @@
 				}
 			}
 		},
+		"ganttView": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["startField", "endField"],
+			"description": "The Gantt view of this list: every dated row a bar on a day, week or month scale, each dependency an arrow, rows grouped under their parent with a collapsible summary bar. Index pages only, and only offered when `viewModes` also lists `gantt`. Unlike the date axis it may reschedule, but only with `editable: true`: dragging a bar or the arrow keys on a focused bar move both dates by whole days, the move is saved on the row (or through `moveHandler`), and a refused save puts the bar back. Rows with no usable dates are listed as unplanned below the chart.",
+			"properties": {
+				"startField": { "type": "string", "minLength": 1, "description": "Where a row's start date is." },
+				"endField": { "type": "string", "minLength": 1, "description": "Where a row's end date is." },
+				"dependsOnField": { "type": "string", "description": "The field holding the ids of the rows this one waits on: one id, a list of ids or reference objects. Each becomes an arrow; an arrow into a row that starts before the other ends is drawn as late." },
+				"groupField": { "type": "string", "description": "The parent a row belongs to, usually its project. Rows are grouped under it and a group collapses to one bar from its earliest start to its latest end. Omitted, the chart is one flat list." },
+				"labelField": { "type": "string", "description": "The field a bar is named by, on screen and in its accessible name." },
+				"zoom": { "type": "string", "enum": ["day", "week", "month"], "default": "week", "description": "The scale the chart opens on. The reader can change it." },
+				"editable": { "type": "boolean", "default": false, "description": "Whether bars can be moved. A move PATCHes both date fields on the row unless `moveHandler` is named." },
+				"moveHandler": { "type": "string", "minLength": 1, "description": "A function from the app's registry that saves a move. It gets `{ row, startField, endField, start, end, startValue, endValue }` and returns a promise; a rejection puts the bar back and its message is announced." }
+			}
+		},
 		"personalisation": {
 			"type": "object",
 			"additionalProperties": false,
@@ -2867,6 +2884,8 @@
 											"total": { "type": "object", "required": ["path"], "additionalProperties": false, "properties": { "path": { "type": "string", "minLength": 1, "description": "Where the value sits in the whole response." }, "label": { "type": "string" } }, "description": "A value of the whole response shown above the rows (use itemsPath for the rows so the rest of the response stays readable)." },
 											"title": { "type": "string", "description": "A template filled from a row." },
 											"meta": { "type": "string", "description": "A template filled from a row." },
+											"link": { "type": "string", "description": "A URL template filled from a row; the row's title links to it when it fills to a path on this server or an http(s) URL." },
+											"parts": { "type": "object", "required": ["path", "template"], "additionalProperties": false, "properties": { "path": { "type": "string", "minLength": 1, "description": "Where the list sits in a row." }, "template": { "type": "string", "description": "A template filled from each item of the list." } }, "description": "A list in each row, one line per item, shown under the meta line." },
 											"answers": { "type": "array", "items": { "type": "object", "required": ["value", "label"], "additionalProperties": true, "properties": { "value": {}, "label": { "type": "string", "minLength": 1}, "fields": { "type": "array", "items": { "type": "object", "required": ["field"], "additionalProperties": true, "properties": { "field": { "type": "string", "minLength": 1}, "type": { "type": "string", "enum": ["date", "text"] }, "label": { "type": "string" }, "required": { "type": "boolean" } }} }} }},
 											"reason": { "description": "`{ label?, required?, field? }` (required by default, sent as `field`, default `reason`); `false` drops it.", "anyOf": [{ "type": "boolean", "const": false}, { "type": "object", "additionalProperties": false, "properties": { "label": { "type": "string" }, "required": { "type": "boolean" }, "field": { "type": "string", "minLength": 1} }}] },
 											"submit": { "type": "object", "required": ["request"], "additionalProperties": true, "properties": { "label": { "type": "string" }, "request": { "type": "object", "required": ["url"], "additionalProperties": true, "properties": { "method": { "type": "string", "minLength": 1}, "url": { "type": "string", "minLength": 1}, "body": { "type": "object", "additionalProperties": true} }} }},
@@ -3647,7 +3666,7 @@
 						{ "type": "boolean" },
 						{ "type": "object", "properties": { "field": { "type": "string" }, "label": { "type": "string" }, "required": { "type": "boolean" }, "placeholder": { "type": "string" } } }
 					],
-					"description": "type='transition': ask for a reason before moving, sent as the move's `comment` input (or `field`). Inputs the move itself declares (a closing result) are asked as well."
+					"description": "type='transition': ask for a reason before moving, sent as the move's `comment` input (or `field`). Inputs the move itself declares (a closing result) are asked as well. type='api-call' with confirm: true: the confirm dialog asks for a reason (`label`, `required` keeps Confirm disabled while empty) and sends it in the body under `field` (default `reason`), as typed (endpoint-verb-actions)."
 				},
 				"primaryLabel": {
 					"type": "string",
@@ -3926,6 +3945,27 @@
 						{ "type": "string", "minLength": 1 },
 						{ "type": "object", "additionalProperties": false, "properties": { "field": { "type": "string", "minLength": 1 }, "newTab": { "type": "boolean" } } }
 					]
+				},
+				"ribbon": {
+					"type": "boolean",
+					"default": false,
+					"description": "api-call on a detail page's headerActions only: draw the action as a button in one ribbon beside the status pill, and keep it out of the Actions menu."
+				},
+				"bulk": {
+					"type": "string",
+					"enum": ["each", "batch"],
+					"default": "each",
+					"description": "api-call as a bulk action only: 'each' (default) calls once per selected row, in order, with the row's tokens; 'batch' calls once with every selected id in the body under `ids`. Either way one toast reports how many calls succeeded and failed."
+				},
+				"preview": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": ["url"],
+					"properties": {
+						"url": { "type": "string", "minLength": 1, "description": "A GET endpoint (same token grammar as the action's `url`) that answers what the call would do, e.g. `/apps/x/api/items/@objectId/approve?dryRun=1`. The action's body is sent as its query string." },
+						"commitLabel": { "type": "string", "description": "The confirm button's label while a preview shows, through the host translate. Absent: 'Commit'." }
+					},
+					"description": "api-call only: show what the call would do before it runs. The confirm dialog reads `preview.url`, shows the answer, and only its Commit button sends the real call."
 				},
 				"download": {
 					"type": "boolean",
@@ -4539,7 +4579,13 @@
 			"properties": {
 				"dateField": { "type": "string", "minLength": 1, "description": "The date property a row is placed on." },
 				"endDateField": { "type": "string", "minLength": 1, "description": "Optional end date; a row then spans every day from dateField to endDateField." },
-				"titleField": { "type": "string", "minLength": 1, "description": "The property shown on the entry; falls back to title, name or the row key." }
+				"titleField": { "type": "string", "minLength": 1, "description": "The property shown on the entry; falls back to title, name or the row key." },
+				"groupBy": { "type": "string", "minLength": 1, "description": "Optional field whose value folds the entries of one day that share it into one chip with their count." },
+				"view": { "enum": ["month", "week"], "description": "How the entries are drawn: a month grid (default) or a week time grid." },
+				"days": { "enum": [5, 7], "description": "Week view only: Monday to Friday (5, default) or the whole week (7)." },
+				"dayStart": { "type": "integer", "minimum": 0, "maximum": 23, "description": "Week view only: the first hour row (default 8)." },
+				"dayEnd": { "type": "integer", "minimum": 1, "maximum": 24, "description": "Week view only: the hour the grid stops at (default 18)." },
+				"availabilityField": { "type": "string", "minLength": 1, "description": "Week view only: a row whose value here is truthy is drawn as an availability block." }
 			}
 		},
 		"formSmartPaste": {
@@ -4661,6 +4707,22 @@
 					"type": "string",
 					"description": "Optional registry name for a component injected into the page's #actions slot. Sentinels (@resolve:*) are NOT allowed."
 				},
+				"public": {
+					"type": "boolean",
+					"default": false,
+					"description": "The page is opened by an anonymous visitor, usually through a token route such as `/public/status/:token`. The shell draws it without app navigation, sidebar or user chrome; its widgets read `#[PublicPage]` endpoints with the route token as bearer credential, never in another url or a log line."
+				},
+				"chrome": {
+					"type": "string",
+					"enum": ["app", "none"],
+					"default": "app",
+					"description": "`none`: the page owns the whole window, with no app navigation, header or sidebar (a lock screen, a kiosk view). `app` (default): the normal shell."
+				},
+				"guard": {
+					"type": "boolean",
+					"default": false,
+					"description": "The page may hold router navigation: while it holds, the shell keeps the router from leaving the page until the page releases (a lock screen that must be unlocked first)."
+				},
 				"sidebarComponent": {
 					"type": "string",
 					"minLength": 1,
@@ -4695,6 +4757,11 @@
 					"type": "boolean",
 					"default": false,
 					"description": "Index pages only. Lets a person drag the rows into an order of their own, held per user and per list in their Nextcloud preferences and never written onto the records. Refused on any other page type."
+				},
+				"rankField": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Index pages only. The field on each record that holds its rank. The rows are ordered by it while no sort is chosen and no filter hides rows, and a person can drag a row, or use Move up and Move down, to a new place: the moved record's rank is written so it sorts between its new neighbours, and only the records whose rank changed are saved. A refused save puts the rows back. Unlike manualOrder, the order belongs to the records and is the same for everyone. Refused on any other page type."
 				},
 				"tabInAddress": {
 					"type": "boolean",
@@ -4848,6 +4915,7 @@
 							"enum": ["flows", "flowRuns", "tasks", "endpoint", "search", "users", "organisations"],
 							"description": "Name a registered NON-OBJECT entity collection for a type='index' page, instead of register+schema. Deliberately NOT called `source`: that key is already taken on page config and is polymorphic (a URL string in some manifests, an object with `params` in others), so reusing it would give one key two meanings and break six deployed shillinq pages. A flow definition is deliberately not an OpenRegister object, so an index had nothing to bind to and such lists became bespoke type='custom' pages. With a source the index loads the list itself. Takes precedence over register/schema; non-empty `objects` still wins over both. Registered sources live in src/composables/indexSources.js. `tasks` lists the viewer's task inbox from OpenRegister's flow-tasks read (cn-tasks-entity-source). `organisations` lists the OpenRegister organisations the viewer belongs to. On a type='detail' page a source that reads one record (today `organisations`) loads the record whose id is the route's objectId, instead of register+schema, and feeds the header, pills, widgets and @objectId / @object.* tokens like a fetched object (organisations-entity-source)."
 						},
+						"sources": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["schema"], "additionalProperties": false, "properties": { "register": { "type": "string", "minLength": 1, "description": "The source's register; the page's `register` when left out." }, "schema": { "type": "string", "minLength": 1 }, "label": { "type": "string", "description": "The type this source's rows carry (translated); the schema when left out." }, "limit": { "type": "integer", "minimum": 1, "description": "Rows read from this source (50 by default)." } } }, "description": "type='index': several schemas listed as one index. Every source is read at once; the rows are sorted together on `sortKey` / `sortOrder`, each with its type under `_sourceType`, shown in a Type column and narrowed by a type filter. A `quickFilters` tab may carry its own source instead (`schema` with `register`, `typeLabel` and `limit`, or `sources` in this shape): while it is active the page lists that source. A `register` or `schema` of `:<param>` takes that route parameter (a comma-separated value makes one source per entry) and follows it. Maps to CnIndexPage `sources`." },
 						"bulkBandAlways": { "type": "boolean", "default": false, "description": "type='index', board look: draw the bulk band (its actions and hint) before a selection too, its buttons disabled until rows are selected (DqZaken, DqWerkbord). Maps to CnIndexPage `bulkBandAlways`." },
 						"quickFilterPlacement": { "type": "string", "enum": ["", "toolbar", "row", "active"], "default": "", "description": "type='index': where the quick-filter chips sit. `toolbar` keeps them on one row with the Filter button and the view switch beside a side panel, the chips that do not fit behind the overflow chip (DqTeamwachtrij). `row` puts them on a row of their own above the toolbar, wrapping onto more lines. `active` draws no tabs: a chosen tab with an `activeLabel` shows only on the Active line, where it can be removed (DqAanMijToegewezen). Maps to CnIndexPage `quickFilterPlacement`." },
 						"live": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "type='index' (pl4-index-live): object types whose live changes the list follows; it reads itself again shortly after a change." },
@@ -4884,7 +4952,7 @@
 								}
 							}
 						},
-						"sourceConfig": { "type": "object", "additionalProperties": true, "description": "type='index' with `entitySource`: what the named source loads with. `endpoint`: `url` (an app path, required) and `rowsPath` (default `results`) and `rowsFlatten` (the list each entry holds, so one row per child that keeps the entry's plain fields, such as a role's members); its other keys go along as query parameters. `search`: `kinds` (`{ id, label, register, schema, titleField?, subtitleField?, statusField?, href?, limit? }` or `{ id, label, files: true }`), `term` and `termQuery` (default `q`). `users`: `defaultGroup`, `functionField`, `rolesField`. `flows` / `tasks`: `app`, `scope`. Maps to CnIndexPage `sourceConfig`.", "properties": { "url": { "type": "string", "minLength": 1 }, "rowsPath": { "type": "string", "minLength": 1 }, "kinds": { "type": "array", "items": { "type": "object", "required": ["id"], "additionalProperties": true, "properties": { "id": { "type": "string", "minLength": 1 }, "label": { "type": "string" }, "register": { "type": "string" }, "schema": { "type": "string" }, "files": { "type": "boolean" } } } }, "term": { "type": "string" }, "termQuery": { "type": "string", "minLength": 1 }, "defaultGroup": { "type": "string", "minLength": 1 }, "limit": { "type": "integer", "minimum": 1, "description": "A paging source: rows per page (20 by default); the pager moves through the pages." } } },
+						"sourceConfig": { "type": "object", "additionalProperties": true, "description": "type='index' with `entitySource`: what the named source loads with. `endpoint`: `url` (an app path, required) and `rowsPath` (default `results`) and `rowsFlatten` (the list each entry holds, so one row per child that keeps the entry's plain fields, such as a role's members); `childrenPath` (a nested answer: every row listed, and drawn as a tree in the `tree` view mode) with `labelField`; `deleteEndpoint` (a url with `{id}`, draws Delete and the confirm dialog) and `singleton` (a detail page reads the one record, no `:id`); its other keys go along as query parameters. `search`: `kinds` (`{ id, label, register, schema, titleField?, subtitleField?, statusField?, href?, limit? }` or `{ id, label, files: true }`), `term` and `termQuery` (default `q`). `users`: `defaultGroup`, `functionField`, `rolesField`. `flows` / `tasks`: `app`, `scope`. Maps to CnIndexPage `sourceConfig`.", "properties": { "url": { "type": "string", "minLength": 1 }, "rowsPath": { "type": "string", "minLength": 1 }, "childrenPath": { "type": "string", "minLength": 1, "description": "`endpoint` source: the field each row of a nested answer holds its children in. The table lists every row, parents before children; `viewModes` with `tree` draws the nesting, with branches that open and close." }, "labelField": { "type": "string", "minLength": 1, "description": "`endpoint` source with `childrenPath`: the row field the tree shows as each node's label (the row's `name` or `title` by default)." }, "deleteEndpoint": { "type": "string", "minLength": 1, "description": "`endpoint` source: the url a row delete is sent to (DELETE), with `{id}` standing for the row id." }, "singleton": { "type": "boolean", "description": "`endpoint` source on a detail page: read the one record the url returns, on a route without `:id`." }, "kinds": { "type": "array", "items": { "type": "object", "required": ["id"], "additionalProperties": true, "properties": { "id": { "type": "string", "minLength": 1 }, "label": { "type": "string" }, "register": { "type": "string" }, "schema": { "type": "string" }, "files": { "type": "boolean" } } } }, "term": { "type": "string" }, "termQuery": { "type": "string", "minLength": 1 }, "defaultGroup": { "type": "string", "minLength": 1 }, "limit": { "type": "integer", "minimum": 1, "description": "A paging source: rows per page (20 by default); the pager moves through the pages." } } },
 						"app": {
 							"type": "string",
 							"description": "Scopes a named `entitySource` to one app (e.g. entitySource='flows' with app='dossiq' lists that app's flows)."
@@ -4920,6 +4988,26 @@
 						"sidebarTitleField": {
 							"type": "string",
 							"description": "type='wiki': property on each sidebar tree node holding its label. Defaults to `titleField`. Maps to CnWikiPage `sidebarTitleField` prop."
+						},
+						"category": {
+							"type": "string",
+							"description": "type='wiki': book mode: the category whose articles make up the book. Maps to CnWikiPage `category` prop."
+						},
+						"categoryField": {
+							"type": "string",
+							"description": "type='wiki': book mode: property on each article holding its category. Defaults to 'category'. Maps to CnWikiPage `categoryField` prop."
+						},
+						"scopeField": {
+							"type": "string",
+							"description": "type='wiki': property on each article that scopes the sidebar tree; only rows sharing its value with the open article are listed. Maps to CnWikiPage `scopeField` prop."
+						},
+						"orderField": {
+							"type": "string",
+							"description": "type='wiki': book mode: property on each article that orders the sections. Defaults to 'order'. Maps to CnWikiPage `orderField` prop."
+						},
+						"tocLabel": {
+							"type": "string",
+							"description": "type='wiki': book mode: heading of the table of contents. Maps to CnWikiPage `tocLabel` prop."
 						},
 						"sidebarRegister": {
 							"type": "string",
@@ -5041,6 +5129,9 @@
 										"oneOf": [{ "$ref": "#/$defs/expressionCondition" }, { "$ref": "#/$defs/visibleWhen" }],
 										"description": "manifest-form-logic: optional conditional-visibility predicate. LOCAL mode (neither `endpoint` nor `source`) resolves `field` as a dot-path into the live form data — the first dot-segment MUST match a declared `config.fields[].key` (validateManifestV2 post-schema check). `endpoint` / `source` modes keep their existing fail-safe, evaluated-once-at-mount semantics."
 									},
+									"gate": { "type": "boolean", "description": "form-page-field-logic: a consent field (type boolean). While it is visible and not ticked, submit is disabled, with the field's label (or `gateMessage`) as the reason. A gate hidden by its `visibleWhen` holds nothing." },
+									"defaultFrom": { "type": "string", "minLength": 1, "description": "form-page-field-logic: an endpoint (`:param` segments resolve against the route) whose answer is the field's starting value: the body's `value` key when present, else the body. Only fills a field that has no value; a failed request leaves it empty." },
+									"gateMessage": { "type": "string", "minLength": 1, "description": "form-page-field-logic: the reason shown on the held submit button instead of the gate field's label." },
 									"expressionDefault": { "type": "string", "minLength": 1, "description": "sandboxed-code-frame: the field's starting value from an expression over `values`, `user` and `route`, evaluated in the page's sandboxed evaluator frame. A timeout or error leaves the field empty." },
 									"validation": {
 										"$ref": "#/$defs/fieldValidation",
@@ -5549,6 +5640,10 @@
 							"enum": [1, 2],
 							"default": 1,
 							"description": "How many columns the page's built-in Add/Edit form flows its fields into. Pair 2 with formSize 'large', or the two columns are merely two narrow ones. CnFormDialog collapses back to one column below 700px, and a textarea or JSON editor spans both columns regardless. Maps to CnIndexPage / CnDetailPage `formColumns`."
+						},
+						"parentField": {
+							"type": "string",
+							"description": "The row field that names a row's parent row (a dot-path; a resolved reference is read at its `id`). A child row is shown under its parent, indented, and a parent has a toggle that folds its children away. Inside `rowGroups` sections the nesting stays within each section; a parent that is not among the rows leaves its children as top rows. Maps to CnIndexPage / CnDataTable `parentField`. type='wiki': the property on each article holding its parent's id; with it the page reads its tree and article from register + schema itself. Maps to CnWikiPage `parentField` prop."
 						},
 						"rowGroups": {
 							"type": "object",
@@ -6171,6 +6266,7 @@
 									"icon": { "type": "string", "minLength": 1, "description": "Optional MDI icon name, reserved for an icon-bearing switch." },
 									"emptyText": { "type": "string", "minLength": 1, "description": "The sentence shown when the view has nothing to draw." },
 									"visibleWhen": { "$ref": "#/$defs/visibleWhen", "description": "2.200.0 (view-visible-when): offer this view only when the condition holds for the reader, e.g. `{ \"endpoint\": \"/apps/learniq/api/timetable/mentor-classes\", \"field\": \"classes\", \"op\": \"notEmpty\" }` for a Mentor view only a mentor sees. Same shape as a widget's `visibleWhen`; fail-safe: a condition that cannot be read hides the view. A view whose condition does not hold leaves the switch, and when that leaves one view the page draws no switch." },
+									"visibleIf": { "$ref": "#/$defs/visibleIfCondition", "description": "2.276.0 (view-visible-if): offer this view only when the test holds against the manifest runtime, the same test a menu entry takes, e.g. `{ \"user.primaryRole\": { \"in\": [\"team-lead\", \"admin\"] } }`. It needs no request, so the view and its widgets load in the first wave; without runtime data the view is not offered. With `visibleWhen` too, both must hold, and `visibleWhen` is not read when this fails." },
 									"widgets": { "type": "array", "description": "The view's widget definitions, the same shape as the page's `widgets`.", "items": { "type": "object", "additionalProperties": true } },
 									"layout": { "type": "array", "description": "The view's grid layout, the same shape as the page's `layout`.", "items": { "type": "object", "additionalProperties": true } },
 									"gridSideColumn": { "type": "object", "additionalProperties": false, "required": ["width"], "description": "type='dashboard': draw the grid's side column at a fixed width (2.142.0, dashboard-side-column-width). The placements with `track: side` are `width` px wide (the card without its margins) from column `from` (default 8), those with `track: main` share the rest; a placement without a track keeps the twelve shares. Only on the full twelve-column grid and not while editing.", "properties": { "width": { "type": "number", "exclusiveMinimum": 0 }, "from": { "type": "integer", "minimum": 1, "maximum": 11 } } }
@@ -6536,7 +6632,7 @@
 						"bulkBandViews": {
 							"type": "object",
 							"description": "type='index', board look: another shape of the bulk band per view mode (`board`, `cards`, ...). In such a view the band shows only with a selection and without the built-in copy and delete (DqWerkbord: \"1 zaak geselecteerd · Status wijzigen · Annuleren\"). Maps to CnIndexPage `bulkBandViews`.",
-							"propertyNames": { "enum": ["table", "cards", "list", "map", "board", "dateAxis", "calendar"] },
+							"propertyNames": { "enum": ["table", "cards", "list", "map", "board", "dateAxis", "gantt", "calendar"] },
 							"additionalProperties": {
 								"type": "object",
 								"additionalProperties": false,
@@ -6979,8 +7075,8 @@
 						},
 						"mode": {
 							"type": "string",
-							"enum": ["edit", "create", "public"],
-							"description": "Authoring / access mode. type='form': 'edit' loads from `data`, 'create' starts blank, 'public' shows the public-form success banner and skips auth-state requirements. type='detail': 'public' marks the route as unauthenticated (token-scoped reader pages — pair with a route-param token via the @route.<param> sentinel). Maps to CnFormPage / CnDetailPage `mode` prop."
+							"enum": ["edit", "create", "public", "article", "book"],
+							"description": "Authoring / access mode. type='form': 'edit' loads from `data`, 'create' starts blank, 'public' shows the public-form success banner and skips auth-state requirements. type='detail': 'public' marks the route as unauthenticated (token-scoped reader pages — pair with a route-param token via the @route.<param> sentinel). Maps to CnFormPage / CnDetailPage `mode` prop. type='wiki': 'article' (default) or 'book'; book shows every article of `category` in order as one document with a table of contents. Maps to CnWikiPage `mode` prop."
 						},
 						"subscribe": {
 							"type": "boolean",
@@ -7048,6 +7144,11 @@
 					"then": { "properties": { "config": { "properties": { "board": { "$ref": "#/$defs/boardView" } } } } }
 				},
 				{
+					"description": "gantt-widget: config.gantt on an index page is typed by ganttView.",
+					"if": { "properties": { "type": { "const": "index" } }, "required": ["type"] },
+					"then": { "properties": { "config": { "properties": { "gantt": { "$ref": "#/$defs/ganttView" } } } } }
+				},
+				{
 					"description": "index-page-gallery-view: config.gallery on an index page is typed by galleryView.",
 					"if": { "properties": { "type": { "const": "index" } }, "required": ["type"] },
 					"then": { "properties": { "config": { "properties": { "gallery": { "$ref": "#/$defs/galleryView" } } } } }
@@ -7090,6 +7191,7 @@
 							"anyOf": [
 								{ "required": ["splitView"] },
 								{ "required": ["manualOrder"] },
+								{ "required": ["rankField"] },
 								{ "required": ["savedViewTree"] },
 								{ "required": ["board"] },
 								{ "required": ["dateAxis"] }

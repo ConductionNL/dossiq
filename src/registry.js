@@ -486,10 +486,6 @@ const DataSubjectRequestTab = lazyComponent(
 	() => import('./views/cases/components/DataSubjectRequestTab.vue'),
 	'DataSubjectRequestTab',
 )
-const PublicAppointmentPage = lazyComponent(
-	() => import('./views/public/PublicAppointmentPage.vue'),
-	'PublicAppointmentPage',
-)
 const PublicFederatedTransferPage = lazyComponent(
 	() => import('./views/public/PublicFederatedTransferPage.vue'),
 	'PublicFederatedTransferPage',
@@ -1374,10 +1370,6 @@ const registry = {
 	// model was tied to the bespoke share-token controller. The citizen
 	// "track your case" status page (PublicStatusPage) now resolves through
 	// OpenRegister's shares-leaf #[PublicPage] case-token endpoint (ADR-022).
-	PublicAppointmentPage: {
-		kind: 'page',
-		component: PublicAppointmentPage,
-	},
 	PublicStatusPage: {
 		kind: 'page',
 		component: PublicStatusPage,

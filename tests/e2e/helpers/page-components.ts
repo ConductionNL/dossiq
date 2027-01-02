@@ -99,14 +99,6 @@ export const TermijnDashboard = '/termijn-dashboard'
 export const PublicStatusPage = '/public/status/e2e-unresolvable-token'
 
 /**
- * `src/views/public/PublicAppointmentPage.vue` — the citizen appointment page.
- *
- * Same shape as PublicStatusPage: an unresolvable token makes
- * `publicAppointment#view` 404, which is the page's `error` branch.
- */
-export const PublicAppointmentPage = '/public/appointments/e2e-unresolvable-token'
-
-/**
  * `src/views/public/PublicFederatedTransferPage.vue` — the remote-organisation
  * accept/reject surface for a federated case transfer.
  *
@@ -117,3 +109,11 @@ export const PublicAppointmentPage = '/public/appointments/e2e-unresolvable-toke
  */
 export const PublicFederatedTransferPage =
 	'/public/federation/transfer/e2e-unresolvable-token/e2e-transfer'
+
+/**
+ * The public appointment page: a public detail page over the token endpoint.
+ *
+ * An unresolvable token makes `publicAppointment#view` answer 404, which the
+ * detail page shows as the shared not-found state.
+ */
+export const PublicAppointmentPage = '/public/appointments/e2e-unresolvable-token'
