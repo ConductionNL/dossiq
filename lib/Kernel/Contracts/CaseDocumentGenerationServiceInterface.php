@@ -46,7 +46,7 @@ interface CaseDocumentGenerationServiceInterface {
 	 * @return ActionResult Succeeded with the new informatieobject id, or a
 	 *                      named failure having created nothing.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
 	public function generate(string $caseId, string $templateId): ActionResult;

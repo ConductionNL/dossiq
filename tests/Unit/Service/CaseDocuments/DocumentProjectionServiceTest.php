@@ -306,6 +306,48 @@ class DocumentProjectionServiceTest extends TestCase {
 	}//end testAnExecutableDroppedIntoTheCaseFolderIsRemovedAndNotProjected()
 
 	/**
+	 * REQ-ZAK-005c: a case document rewritten into an executable loses its record with the file.
+	 *
+	 * @return void
+	 */
+	public function testADocumentRewrittenIntoAnExecutableLosesItsRecordToo(): void {
+		$this->store->method('findRecord')->willReturn(['id' => 'rec-1', 'status' => 'draft']);
+		$this->store->expects($this->once())->method('deleteJoins')->with(recordId: 'rec-1');
+		$this->store->expects($this->once())->method('deleteRecord')->with(recordId: 'rec-1');
+		$this->store->expects($this->never())->method('saveRecord');
+		$refusal = $this->createMock(ExecutableDropRefusal::class);
+		$refusal->method('refuses')->willReturn(true);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('jan');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$service = $this->serviceOver(store: $this->store, session: $session, refusal: $refusal);
+
+		$rewritten = $this->file(path: self::CASE_DIR . '/report.pdf', content: 'MZ binary');
+		$this->assertNull(actual: $service->projectNode(node: $rewritten));
+	}//end testADocumentRewrittenIntoAnExecutableLosesItsRecordToo()
+
+	/**
+	 * REQ-ZAK-005c: a new executable has no record, so nothing is retired.
+	 *
+	 * @return void
+	 */
+	public function testANewExecutableLeavesNoRecordToRetire(): void {
+		$this->store->method('findRecord')->willReturn(null);
+		$this->store->expects($this->never())->method('deleteJoins');
+		$this->store->expects($this->never())->method('deleteRecord');
+		$refusal = $this->createMock(ExecutableDropRefusal::class);
+		$refusal->method('refuses')->willReturn(true);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('jan');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$service = $this->serviceOver(store: $this->store, session: $session, refusal: $refusal);
+
+		$this->assertNull(actual: $service->projectNode(node: $this->file(path: self::CASE_DIR . '/setup.exe', content: 'MZ')));
+	}//end testANewExecutableLeavesNoRecordToRetire()
+
+	/**
 	 * @return void
 	 */
 	public function testAFileOutsideAnyCaseFolderIsLeftAlone(): void {

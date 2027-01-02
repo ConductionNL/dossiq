@@ -274,7 +274,7 @@ class SubstitutableAdapterRegistrar {
 	 *
 	 * @return string The adapter class.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public static function defaultTemplateAdapter(ContainerInterface $container): string {
 		return (new TemplateAdapterChoice(appManager: $container->get(IAppManager::class)))->adapterFor(named: '');

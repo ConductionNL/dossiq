@@ -155,7 +155,7 @@ class ObjectNamingStore {
 #[UsesClass(\OCA\Dossiq\Service\Grant\StaatssteunClassifier::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\CofinancieringValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\RestAppointmentBackend::class)]
-#[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\ConfiguredSchemaLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
@@ -163,6 +163,7 @@ class ObjectNamingStore {
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Objection\DecisionStatusMoves::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\StoredDecisionStatus::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
 class CreatesIgnoreCallerIdentityTest extends TestCase {
 	use MakesCaseDateNormaliser;

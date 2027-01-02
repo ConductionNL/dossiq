@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * second with a write-rule refusal naming the property and the rule. Both are
  * read by their structured fields, never by their text.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 final class FrozenDecisionRefusal {
 
@@ -58,7 +58,7 @@ final class FrozenDecisionRefusal {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function isFreeze(Throwable $refusal): bool {
 		if ($refusal instanceof HookStoppedException) {
@@ -81,7 +81,7 @@ final class FrozenDecisionRefusal {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	private function breaksWriteOnce(array $violations): bool {
 		foreach ($violations as $violation) {

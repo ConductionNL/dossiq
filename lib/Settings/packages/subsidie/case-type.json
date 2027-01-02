@@ -10,6 +10,31 @@
       "grant-settle"
     ],
     "primaryAction": "grant-settle",
+    "obligationKinds": [
+      {
+        "kind": "interim-report",
+        "title": "Tussenrapportage",
+        "settledBy": "The interim report is received and assessed.",
+        "cadences": {
+          "annually": [
+            {
+              "from": "01-01",
+              "to": "12-31"
+            }
+          ],
+          "halfjaarlijks": [
+            {
+              "from": "01-01",
+              "to": "06-30"
+            },
+            {
+              "from": "07-01",
+              "to": "12-31"
+            }
+          ]
+        }
+      }
+    ],
     "description": "Subsidieaanvraag- en verstrekkingsproces conform Awb titel 4.2 en de gemeentelijke subsidieverordening",
     "purpose": "Behandeling van subsidieaanvragen van ontvangst tot beschikking",
     "trigger": "Subsidieaanvraag van een aanvrager onder een subsidieregeling",

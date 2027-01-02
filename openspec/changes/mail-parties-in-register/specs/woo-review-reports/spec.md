@@ -33,4 +33,4 @@ the system, and a second run SHALL change nothing.
 - **GIVEN** a mail collected onto a case
 - **WHEN** the collector saves its document
 - **THEN** the mail's parties SHALL be written to the register under that document, once each
-- @e2e exclude covered by tests/Unit/Service/CaseDocuments/MailPartyRecordsTest.php::testAMailsPartiesAreStoredOnceEach (phpunit)
+- @e2e exclude covered by tests/Unit/Service/CaseDocuments/MailPartyRecordsTest.php::testAMailsPartiesAreStoredOnceEach and tests/Unit/Service/CaseDocuments/CaseFileCollectorTest.php::testACollectedMailWritesItsPartiesToTheRegister (phpunit)

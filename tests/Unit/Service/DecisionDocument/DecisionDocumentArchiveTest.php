@@ -176,7 +176,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 	/**
 	 * An archived beschikking carries the archive's answer and its TMLO metadata, and logs the move.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-beschikking-is-archived-after-bezwaar-term-expiry
+	 * @spec openspec/specs/decision-generation/spec.md#scenario-a-decision-is-archived-after-the-objection-term-expires
 	 *
 	 * @return void
 	 */

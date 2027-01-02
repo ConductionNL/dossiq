@@ -657,7 +657,7 @@ class BeschikkingServiceTest extends TestCase {
 	/**
 	 * A beschikking composed without its motivering or its addressee comes back marked, and one with both comes back unmarked.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-missing-required-fields-are-marked-and-block-progression
+	 * @spec openspec/specs/decision-generation/spec.md#scenario-missing-required-fields-are-marked-and-block-progression
 	 *
 	 * @return void
 	 */
@@ -867,7 +867,7 @@ class BeschikkingServiceTest extends TestCase {
 	 * The date is the day of composing, not a fixed one, so a template revised
 	 * tomorrow does not change a decision issued today.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-correct-template-version-is-selected-based-on-known-date
+	 * @spec openspec/specs/decision-generation/spec.md#scenario-correct-template-version-is-selected-based-on-known-date
 	 *
 	 * @return void
 	 */
@@ -1201,7 +1201,7 @@ class BeschikkingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-invalid-state-transition-is-rejected
+	 * @spec openspec/specs/decision-generation/spec.md#scenario-invalid-state-transition-is-rejected
 	 */
 	public function testARefusedTransitionNamesTheAllowedNextStates(): void {
 		$decision = $this->composeWmo();

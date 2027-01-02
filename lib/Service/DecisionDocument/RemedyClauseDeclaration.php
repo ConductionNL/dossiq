@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCP\IL10N;
 /**
  * Reads the remedy a case type declares, and writes the clause its decisions print.
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class RemedyClauseDeclaration {
 
@@ -97,7 +97,7 @@ class RemedyClauseDeclaration {
 	 *
 	 * @return bool True when a kind, a term and a body are all named.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
+	 * @spec openspec/specs/decision-generation/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
 	 */
 	public function isDeclared(array $caseType): bool {
 		$declaration = $this->declarationFor(caseType: $caseType);
@@ -116,7 +116,7 @@ class RemedyClauseDeclaration {
 	 *         `caseType` is the case type a lodged remedy opens, '' when none is named;
 	 *         `onExpiry` the acts the term core runs when the remedy term runs out, from the closed list.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
+	 * @spec openspec/specs/decision-generation/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -167,7 +167,7 @@ class RemedyClauseDeclaration {
 	 *
 	 * @return int The term in days.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-sending-a-decision-starts-the-remedy-term-req-dec-04
+	 * @spec openspec/specs/decision-generation/spec.md#requirement-sending-a-decision-starts-the-remedy-term-req-dec-04
 	 */
 	public function termDaysFor(array $caseType): int {
 		$declaration = $this->declarationFor(caseType: $caseType);
@@ -189,7 +189,7 @@ class RemedyClauseDeclaration {
 	 *
 	 * @return string The clause, '' when the case type declares no remedy.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
+	 * @spec openspec/specs/decision-generation/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
 	 */
 	public function clauseFor(array $caseType): string {
 		$declaration = $this->declarationFor(caseType: $caseType);
@@ -217,7 +217,7 @@ class RemedyClauseDeclaration {
 	 *
 	 * @return string The clause, '' when the case type declares no remedy.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
+	 * @spec openspec/specs/decision-generation/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
 	 */
 	public function clauseInEnglishFor(array $caseType): string {
 		$declaration = $this->declarationFor(caseType: $caseType);
@@ -246,7 +246,7 @@ class RemedyClauseDeclaration {
 	 *
 	 * @return array<int, string> The warnings, empty when the declaration is complete.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
+	 * @spec openspec/specs/decision-generation/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
 	 */
 	public function publicationWarnings(array $caseType): array {
 		$declaration = $this->declarationFor(caseType: $caseType);

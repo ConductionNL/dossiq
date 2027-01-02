@@ -41,6 +41,16 @@ class MailPartyRecords {
 	public const SCHEMA_KEY = 'mail_party_schema';
 
 	/**
+	 * Stored parties read per page when checking which of a mail's parties exist.
+	 */
+	private const PAGE_SIZE = 200;
+
+	/**
+	 * Most pages read for one mail, so a store that ignores the offset cannot loop for ever.
+	 */
+	private const MAX_PAGES = 50;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface $settingsService OpenRegister access and the configured register and schema.
@@ -66,22 +76,41 @@ class MailPartyRecords {
 	 * @spec openspec/changes/mail-parties-in-register/specs/woo-review-reports/spec.md#requirement-the-parties-of-collected-mail-are-register-objects-req-wrr-005
 	 */
 	public function record(array $document, array $mail): int {
+		try {
+			return $this->recordOrThrow(document: $document, mail: $mail);
+		} catch (Throwable $e) {
+			return $this->failed(document: $document, error: $e);
+		}
+	}//end record()
+
+	/**
+	 * Store the parties of one mail like record(), but let a failed write surface.
+	 *
+	 * For a caller that must know a write failed, such as the repair step that
+	 * leaves its done key unset so the next run carries what is missing.
+	 *
+	 * @param array{0: string, 1: string} $document The case uuid and the document record uuid of the mail.
+	 * @param array<string, mixed>        $mail     The mail headers: from, to, cc, date, or unreadable.
+	 *
+	 * @return int How many party objects were written; 0 when all were there already or nothing can be written.
+	 *
+	 * @throws Throwable When the search or a save fails.
+	 *
+	 * @spec openspec/changes/mail-parties-in-register/specs/woo-review-reports/spec.md#requirement-the-parties-of-collected-mail-are-register-objects-req-wrr-005
+	 */
+	public function recordOrThrow(array $document, array $mail): int {
 		$rows = self::rowsOf(document: $document, mail: $mail);
 		if ($rows === [] || in_array('', $document, true) === true) {
 			return 0;
 		}
 
-		try {
-			$store = $this->store();
-			if ($store === null) {
-				return 0;
-			}
-
-			return $this->saveMissing(store: $store, rows: $rows);
-		} catch (Throwable $e) {
-			return $this->failed(document: $document, error: $e);
+		$store = $this->store();
+		if ($store === null) {
+			return 0;
 		}
-	}//end record()
+
+		return $this->saveMissing(store: $store, rows: $rows);
+	}//end recordOrThrow()
 
 	/**
 	 * Report a write that failed; nothing was completed.
@@ -127,8 +156,7 @@ class MailPartyRecords {
 	 * @return int How many rows were saved.
 	 */
 	private function saveMissing(array $store, array $rows): int {
-		$filters = ['case' => $rows[0]['case'], 'document' => $rows[0]['document'], '_limit' => 200];
-		$stored = array_map(self::keyOf(...), $this->searchStoreAsArrays(store: $store, filters: $filters));
+		$stored = $this->storedKeys(store: $store, mail: ['case' => $rows[0]['case'], 'document' => $rows[0]['document']]);
 		$target = new ObjectFindTarget(register: $store['register'], schema: $store['schema']);
 		$saved = 0;
 		foreach ($rows as $row) {
@@ -140,6 +168,28 @@ class MailPartyRecords {
 
 		return $saved;
 	}//end saveMissing()
+
+	/**
+	 * The role and address keys of the parties already stored for one mail, read page by page.
+	 *
+	 * @param array{objectService: object, register: string, schema: string} $store Where the parties live.
+	 * @param array{case: string, document: string}                           $mail  The case uuid and the document record uuid.
+	 *
+	 * @return list<string> The keys.
+	 */
+	private function storedKeys(array $store, array $mail): array {
+		$keys = [];
+		for ($page = 0; $page < self::MAX_PAGES; $page++) {
+			$filters = ['case' => $mail['case'], 'document' => $mail['document'], '_limit' => self::PAGE_SIZE, '_offset' => ($page * self::PAGE_SIZE)];
+			$found = $this->searchStoreAsArrays(store: $store, filters: $filters);
+			$keys = array_merge($keys, array_map(self::keyOf(...), $found));
+			if (count($found) < self::PAGE_SIZE) {
+				break;
+			}
+		}
+
+		return $keys;
+	}//end storedKeys()
 
 	/**
 	 * What makes a party unique within one mail: its role and address.

@@ -68,7 +68,7 @@
 // along it (case-type-version-chain).
 // @spec openspec/specs/zaaktype-versioning/spec.md
 // Generate document — the CaseDetail header action's template picker.
-// @spec openspec/specs/beschikking-generatie/spec.md
+// @spec openspec/specs/decision-generation/spec.md
 // Remind a colleague about this case on a date (case-reminder-as-task).
 // @spec openspec/specs/task-management/spec.md
 // @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
@@ -920,7 +920,7 @@ const registry = {
 		_note: "CaseTypeDetail: the Partijsoorten section. Lists pipelinq's kinds with the accepted ones first in declared order, moves them up and down, and saves the declaration to pipelinq. Without pipelinq it lists dossiq's own three read only and says nothing can be saved.",
 	},
 
-	// @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+	// @spec openspec/specs/decision-generation/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
 	CaseTypeDecisionsWidget: {
 		// @custom-widget-ratchet exclude the engines on offer are the ones filinq reports at its own endpoint, and decisionDocuments is a map keyed by kind of decision that a declared data card cannot edit per entry
 		kind: 'widget',
@@ -1222,7 +1222,7 @@ const registry = {
 	},
 
 	// --- Generate document, the CaseDetail header action (documents-on-the-case). ---
-	// @spec openspec/specs/beschikking-generatie/spec.md
+	// @spec openspec/specs/decision-generation/spec.md
 	GenerateDocumentDialog: {
 		kind: 'modal',
 		component: GenerateDocumentDialog,
