@@ -308,6 +308,19 @@ class CrossAppListenerRegistrar {
 	 * @return void
 	 */
 	private function registerIntakeListeners(IRegistrationContext $context): void {
+		$this->registerFormIntake(context: $context);
+		$this->registerRoutedIntake(context: $context);
+		$this->registerReceivedMessageIntake(context: $context);
+	}//end registerIntakeListeners()
+
+	/**
+	 * Open a case from a submitted form.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private function registerFormIntake(IRegistrationContext $context): void {
 		// REQ-LEAF-103 (leaf-integrations): a submission of a form a case type
 		// bound opens a case with the statutory clock already running. `forms`
 		// is optional: the event name is an FQN STRING on the listener, never
@@ -320,7 +333,16 @@ class CrossAppListenerRegistrar {
 			\OCA\Dossiq\Listener\FormSubmittedListener::EVENT,
 			\OCA\Dossiq\Listener\FormSubmittedListener::class
 		);
+	}//end registerFormIntake()
 
+	/**
+	 * Open a case for a message integriq routed to a case schema.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private function registerRoutedIntake(IRegistrationContext $context): void {
 		// REQ: an-intake-message-opens-a-case. Integriq receives on a channel,
 		// matches a routing rule and asks whoever owns the target to open one.
 		// Nothing answered, so every form submission, messaging message and
@@ -333,6 +355,16 @@ class CrossAppListenerRegistrar {
 			\OCA\Dossiq\Listener\IntakeMessageRoutedListener::EVENT,
 			\OCA\Dossiq\Listener\IntakeMessageRoutedListener::class
 		);
+	}//end registerRoutedIntake()
+
+	/**
+	 * Answer integriq's offer of a received message.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private function registerReceivedMessageIntake(IRegistrationContext $context): void {
 		// REQ: inbound-messages-consume-integriq. Integriq offers every received
 		// message to whichever app owns cases, with a result slot the listener
 		// answers linked, created or declined. Nothing listened for it, so
@@ -349,7 +381,7 @@ class CrossAppListenerRegistrar {
 			\OCA\Dossiq\Listener\MessageReceivedListener::EVENT,
 			\OCA\Dossiq\Listener\MessageReceivedListener::class
 		);
-	}//end registerIntakeListeners()
+	}//end registerReceivedMessageIntake()
 
 	/**
 	 * Listen for what a resident did on their own case in the portal.
