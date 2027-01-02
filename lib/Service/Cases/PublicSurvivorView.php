@@ -216,23 +216,30 @@ class PublicSurvivorView {
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-public-status-page-opens-without-a-session-req-cm-84
 	 */
 	public function statusSeenThrough(object $link, string $caseId): ?array {
-		$read = $this->readThrough(link: $link, caseId: $caseId);
-		if ($read === null) {
-			return null;
-		}
-
-		$subject = self::subjectOf(entity: $read['entity'], body: $read['body']);
+		$read    = $this->readThrough(link: $link, caseId: $caseId);
+		$subject = self::subjectOf(entity: ($read['entity'] ?? null), body: ($read['body'] ?? null));
 		if ($subject === null) {
 			return null;
 		}
 
-		$body = $read['body'];
+		return self::statusOf(subject: $subject, body: $read['body']);
+	}//end statusSeenThrough()
+
+	/**
+	 * The status answer from the projected case and the link reader's answer.
+	 *
+	 * @param array<string, mixed> $subject The projected case.
+	 * @param mixed                $body    What the link reader answered.
+	 *
+	 * @return array{object: array<string, mixed>, label: string, timeline: mixed} The answer.
+	 */
+	private static function statusOf(array $subject, mixed $body): array {
 		return [
 			'object'   => $subject,
 			'label'    => (string)($body['link']['label'] ?? ''),
-			'timeline' => $body['timeline'] ?? null,
+			'timeline' => ($body['timeline'] ?? null),
 		];
-	}//end statusSeenThrough()
+	}//end statusOf()
 
 	/**
 	 * OpenRegister's link reader, null when it is absent or cannot read.

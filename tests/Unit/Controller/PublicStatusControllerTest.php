@@ -25,8 +25,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\PublicStatusController;
+use OCA\Dossiq\Controller\Support\PublicCaseTokenReader;
+use OCA\Dossiq\Controller\Support\PublicStatusAnswer;
 use OCA\Dossiq\Kernel\Contracts\CaseMergeServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Service\Cases\PublicSurvivorView;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -43,7 +46,9 @@ use Psr\Log\LoggerInterface;
  */
 #[UsesClass(\OCA\Dossiq\Service\Cases\PublicSurvivorView::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
-#[CoversClass(PublicStatusController::class)]
+#[UsesClass(PublicStatusController::class)]
+#[CoversClass(PublicStatusAnswer::class)]
+#[CoversClass(PublicCaseTokenReader::class)]
 class PublicStatusControllerTest extends TestCase {
 	private const TOKENS = 'OCA\\OpenRegister\\Service\\CaseTokenService';
 	private const LINKS  = 'OCA\\OpenRegister\\Service\\Sharing\\AccessLinkService';
@@ -80,12 +85,16 @@ class PublicStatusControllerTest extends TestCase {
 	 * @return PublicStatusController
 	 */
 	private function controller(): PublicStatusController {
+		$logger = $this->createMock(type: LoggerInterface::class);
+
 		return new PublicStatusController(
 			appName: 'dossiq',
 			request: $this->createMock(type: IRequest::class),
-			mergeService: $this->merges,
-			settingsService: $this->settings,
-			logger: $this->createMock(type: LoggerInterface::class),
+			answers: new PublicStatusAnswer(
+				mergeService: $this->merges,
+				view: new PublicSurvivorView(settingsService: $this->settings, logger: $logger),
+				tokens: new PublicCaseTokenReader(settingsService: $this->settings, logger: $logger),
+			),
 		);
 	}//end controller()
 
@@ -326,4 +335,26 @@ class PublicStatusControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 		$this->assertSame(expected: ['message' => 'Not Found'], actual: $response->getData());
 	}//end testAnUnknownTokenIsNotFound()
+
+	/**
+	 * A link whose case the reader cannot project is the uniform 404, not a fall-through answer.
+	 *
+	 * @return void
+	 */
+	public function testALinkWhoseCaseCannotBeReadIsNotFound(): void {
+		$this->wire(link: $this->link(), tokenBody: null);
+		$this->settings = $this->createMock(type: SettingsServiceInterface::class);
+		$this->settings->method('getConfigValue')->willReturnMap([['register', '', '5'], ['case_schema', '', '12']]);
+		$this->settings->method('getOpenRegisterClass')->willReturnCallback(
+			fn (string $class) => match ($class) {
+				self::LINKS => $this->resolver(resolve: fn (string $anchor) => $this->link()),
+				default => null,
+			}
+		);
+		$this->merges->method('resolveSurvivor')->willReturn('old-1');
+
+		$response = $this->controller()->show(token: 'Anchor123');
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+	}//end testALinkWhoseCaseCannotBeReadIsNotFound()
 }//end class
