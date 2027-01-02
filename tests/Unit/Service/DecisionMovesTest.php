@@ -138,7 +138,7 @@ class DecisionMovesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-invalid-state-transition-is-rejected
+	 * @spec openspec/specs/decision-generation/spec.md#scenario-invalid-state-transition-is-rejected
 	 */
 	public function testARefusedMoveNamesTheAllowedNextStates(): void {
 		$this->status = 'draft';

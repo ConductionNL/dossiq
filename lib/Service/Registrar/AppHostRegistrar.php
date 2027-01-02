@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/decision-generation/spec.md
  */
 class AppHostRegistrar {
 	/**
@@ -88,7 +88,7 @@ class AppHostRegistrar {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Bootstrap::register() is OpenRegister's published AppHost entry point; see the note above.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/decision-generation/spec.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		// ADR-040 load-order prelude. OC_App::getEnabledApps() sort()s the app
