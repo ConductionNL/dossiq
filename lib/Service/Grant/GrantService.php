@@ -102,6 +102,17 @@ class GrantService implements GrantServiceInterface {
 	}//end declaration()
 
 	/**
+	 * The decision term in weeks the subsidie package declares.
+	 *
+	 * @return int The weeks.
+	 *
+	 * @spec openspec/changes/subsidie-onto-configuration/design.md
+	 */
+	private function decisionTermWeeks(): int {
+		return (new PackageDeclarations(package: 'subsidie'))->wholeNumber(key: 'decisionTermWeeks');
+	}//end decisionTermWeeks()
+
+	/**
 	 * Whether a status transition is permitted by the aanvraag state machine.
 	 *
 	 * @param string $from Current status.
@@ -194,7 +205,7 @@ class GrantService implements GrantServiceInterface {
 	 * decision term (REQ-SUB-002).
 	 *
 	 * @param array<string, mixed> $payload The aanvraag properties.
-	 * @param int|null $termWeken The regeling decision term; the package's term when null.
+	 * @param int|string|null $termWeken The regeling decision term; the package's term when null.
 	 *
 	 * @return array<string, mixed> The created aanvraag record.
 	 *
@@ -203,8 +214,7 @@ class GrantService implements GrantServiceInterface {
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-002-awb-termijn-binding-for-each-phase
 	 */
 	#[Override]
-	public function createAanvraag(array $payload, ?int $termWeken = null): array {
-		$termWeken ??= (new PackageDeclarations(package: 'subsidie'))->wholeNumber(key: 'decisionTermWeeks');
+	public function createAanvraag(array $payload, int|string|null $termWeken = null): array {
 		$payload = array_diff_key($payload, CallerIdentity::KEYS);
 		[$objectService, $register, $schema] = $this->resolve(schemaConfigKey: 'subsidie_aanvraag_schema');
 
@@ -219,7 +229,7 @@ class GrantService implements GrantServiceInterface {
 			$payload,
 			[
 				'status' => 'received',
-				'beslistermijn' => $this->computeBeslistermijn(registration: $now, weken: $termWeken)->format('Y-m-d'),
+				'beslistermijn' => $this->computeBeslistermijn(registration: $now, weken: (int)($termWeken ?? $this->decisionTermWeeks()))->format('Y-m-d'),
 			]
 		);
 		// The aanvrager BSN is special-category data and is never persisted raw.

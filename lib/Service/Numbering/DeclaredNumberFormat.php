@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Numbering;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Service\Package\DeclaredCaseTypeValue;
 use OCA\Dossiq\Service\Status\DeclaredTransitionTable;
 use RuntimeException;
 
@@ -70,16 +71,10 @@ final class DeclaredNumberFormat {
 			return $this->format;
 		}
 
-		$file = $this->directory . '/' . basename($this->package) . '/case-type.json';
-		if (is_file($file) === false) {
-			throw new RuntimeException('There is no ' . $this->package . ' package.');
-		}
-
-		$declared = ((array)(json_decode((string)file_get_contents($file), true)['caseType'] ?? []))[$this->key] ?? null;
-		$declared = (array)$declared;
-		$prefix = ($declared['prefix'] ?? null);
-		$width = ($declared['width'] ?? null);
-		if (is_string($prefix) === false || $prefix === '' || is_int($width) === false || $width < 1) {
+		$declared = (array)DeclaredCaseTypeValue::read(directory: $this->directory, package: $this->package, key: $this->key);
+		$prefix = (string)($declared['prefix'] ?? '');
+		$width = (int)($declared['width'] ?? 0);
+		if ($prefix === '' || $width < 1) {
 			throw new RuntimeException('The ' . $this->package . ' package declares no ' . $this->key . ' format.');
 		}
 

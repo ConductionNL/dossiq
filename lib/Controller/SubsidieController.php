@@ -154,10 +154,6 @@ class SubsidieController extends Controller {
 		}
 
 		$term = ($body['termijnWeken'] ?? null);
-		if ($term !== null) {
-			$term = (int)$term;
-		}
-
 		unset($body['termijnWeken']);
 
 		try {

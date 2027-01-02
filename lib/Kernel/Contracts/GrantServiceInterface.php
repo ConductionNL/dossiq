@@ -42,7 +42,7 @@ interface GrantServiceInterface {
 	 * decision term (REQ-SUB-002).
 	 *
 	 * @param array<string, mixed> $payload The aanvraag properties.
-	 * @param int|null $termWeken The regeling decision term; the package's term when null.
+	 * @param int|string|null $termWeken The regeling decision term; the package's term when null.
 	 *
 	 * @return array<string, mixed> The created aanvraag record.
 	 *
@@ -50,7 +50,7 @@ interface GrantServiceInterface {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-002-awb-termijn-binding-for-each-phase
 	 */
-	public function createAanvraag(array $payload, ?int $termWeken = null): array;
+	public function createAanvraag(array $payload, int|string|null $termWeken = null): array;
 
 	/**
 	 * List subsidieaanvragen, optionally filtered.
