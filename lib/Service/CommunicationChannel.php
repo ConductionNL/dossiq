@@ -287,6 +287,22 @@ class CommunicationChannel implements CommunicationChannelInterface {
 	 * @return array<string, string> The URL to slug entries that name a known slug; empty without a config reader.
 	 */
 	private function readMap(): array {
+		$map = [];
+		foreach ($this->decodeStoredMap() as $url => $slug) {
+			if ($this->namesAKnownSlug(url: $url, slug: $slug) === true) {
+				$map[trim($url)] = $slug;
+			}
+		}
+
+		return $map;
+	}//end readMap()
+
+	/**
+	 * The stored map decoded from the app config.
+	 *
+	 * @return array<mixed> The decoded entries; empty without a config reader or when the value is not a JSON object.
+	 */
+	private function decodeStoredMap(): array {
 		if ($this->appConfig === null) {
 			return [];
 		}
@@ -296,15 +312,8 @@ class CommunicationChannel implements CommunicationChannelInterface {
 			return [];
 		}
 
-		$map = [];
-		foreach ($decoded as $url => $slug) {
-			if ($this->namesAKnownSlug(url: $url, slug: $slug) === true) {
-				$map[trim($url)] = $slug;
-			}
-		}
-
-		return $map;
-	}//end readMap()
+		return $decoded;
+	}//end decodeStoredMap()
 
 	/**
 	 * Whether a stored map entry is a text URL pointing at one of the known slugs.
