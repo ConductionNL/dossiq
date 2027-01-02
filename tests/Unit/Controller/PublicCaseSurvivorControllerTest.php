@@ -42,6 +42,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  */
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\PublicSurvivorView::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\PublicCaseTokenReader::class)]
 #[CoversClass(\OCA\Dossiq\Controller\PublicCaseSurvivorController::class)]
 class PublicCaseSurvivorControllerTest extends TestCase {
 
