@@ -13,6 +13,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Kernel\Contracts\IntegrationModeInterface;
 use OCA\Dossiq\Service\Support\SendsHalHeaders;
+use OCP\Http\Client\IClient;
+use OCP\Http\Client\IClientService;
+use OCP\Http\Client\IResponse;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -58,4 +61,41 @@ final class SendsHalHeadersTest extends TestCase {
 		self::assertSame(['Accept' => 'application/hal+json', 'X-Api-Key' => 'k1'], $this->headersWith('k1'));
 		self::assertSame(['Accept' => 'application/hal+json'], $this->headersWith(''));
 	}//end testHeaders()
+
+	/**
+	 * One object is read with a 10 second timeout and the integration's own headers.
+	 *
+	 * @return void
+	 */
+	public function testFetchHalObjectSendsTheIntegrationHeaders(): void {
+		$mode = $this->createMock(IntegrationModeInterface::class);
+		$mode->method('setting')->with('brk', 'apiKey')->willReturn('k2');
+		$response = $this->createMock(IResponse::class);
+		$client = $this->createMock(IClient::class);
+		$client->expects(self::once())
+			->method('get')
+			->with('https://example.test/object/1', ['timeout' => 10, 'headers' => ['Accept' => 'application/hal+json', 'X-Api-Key' => 'k2']])
+			->willReturn($response);
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+		$subject = new class($mode, $clientService) {
+			use SendsHalHeaders {
+				fetchHalObject as public;
+			}
+
+			/**
+			 * Constructor.
+			 *
+			 * @param IntegrationModeInterface $mode          The integration mode.
+			 * @param IClientService           $clientService The HTTP client factory.
+			 */
+			public function __construct(
+				private readonly IntegrationModeInterface $mode,
+				private readonly IClientService $clientService,
+			) {
+			}
+		};
+
+		self::assertSame($response, $subject->fetchHalObject('https://example.test/object/1', 'brk'));
+	}//end testFetchHalObjectSendsTheIntegrationHeaders()
 }//end class
