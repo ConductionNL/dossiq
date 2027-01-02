@@ -155,7 +155,14 @@ class WooClarificationTest extends TestCase {
 		$this->askClarification(caseId: 'woo-1');
 
 		$closed = (new AanvullingsverzoekResolutionService(requests: $this->requests, act: $this->act, logger: new NullLogger()))
-			->recordAnswer(caseId: 'woo-1', received: [], complete: true, userId: 'behandelaar');
+			->recordAnswer(
+				caseId: 'woo-1',
+				answer: [
+					'received' => [],
+					'complete' => true,
+					'userId' => 'behandelaar',
+				],
+			);
 
 		$this->assertSame('answered', $closed['state']);
 	}//end testItClosesOnceAnswered()

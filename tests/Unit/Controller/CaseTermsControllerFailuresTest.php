@@ -264,7 +264,7 @@ class CaseTermsControllerFailuresTest extends TestCase {
 	public function testReceivingRecordsRefusesAndFails(): void {
 		$calls = 0;
 		$this->resolution->expects($this->exactly(3))->method('recordAnswer')
-			->with('case-1', [], true, 'sofie')
+			->with('case-1', ['received' => [], 'complete' => true, 'userId' => 'sofie'])
 			->willReturnCallback(function () use (&$calls) {
 				$calls++;
 				return match ($calls) {

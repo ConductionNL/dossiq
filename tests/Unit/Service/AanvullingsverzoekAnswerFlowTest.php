@@ -65,7 +65,15 @@ class AanvullingsverzoekAnswerFlowTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPartialAnswerWritesTheItemsAndLogsWhatIsOutstanding(): void {
-		$result = $this->service()->recordAnswer(caseId: 'c1', received: ['Bankafschrift'], complete: false, userId: 'u1', when: new DateTimeImmutable('2026-09-10T08:00:00+00:00'));
+		$result = $this->service()->recordAnswer(
+			caseId: 'c1',
+			answer: [
+				'received' => ['Bankafschrift'],
+				'complete' => false,
+				'userId' => 'u1',
+				'when' => new DateTimeImmutable('2026-09-10T08:00:00+00:00'),
+			],
+		);
 
 		self::assertSame(['write', 'log'], array_map(static fn (array $call): string => $call[0], $this->calls));
 		self::assertSame(['missingItems'], array_keys($this->calls[0][1]));
@@ -82,7 +90,15 @@ class AanvullingsverzoekAnswerFlowTest extends TestCase {
 	 */
 	public function testAFullAnswerResumesFirstThenWritesAndClears(): void {
 		$when = new DateTimeImmutable('2026-09-10T08:00:00+00:00');
-		$result = $this->service()->recordAnswer(caseId: 'c1', received: ['Bankafschrift', 'Huurcontract'], complete: true, userId: 'u1', when: $when);
+		$result = $this->service()->recordAnswer(
+			caseId: 'c1',
+			answer: [
+				'received' => ['Bankafschrift', 'Huurcontract'],
+				'complete' => true,
+				'userId' => 'u1',
+				'when' => $when,
+			],
+		);
 
 		self::assertSame(['receive', 'write', 'waiting', 'log'], array_map(static fn (array $call): string => $call[0], $this->calls));
 		self::assertSame(['receive', 'c1', ['Bankafschrift', 'Huurcontract'], $when], $this->calls[0]);
@@ -102,14 +118,28 @@ class AanvullingsverzoekAnswerFlowTest extends TestCase {
 	public function testTheRefusalsCarryTheirSentences(): void {
 		$refusals = [];
 		try {
-			$this->service()->recordAnswer(caseId: 'c1', received: ['Bankafschrift'], complete: true, userId: 'u1');
+			$this->service()->recordAnswer(
+				caseId: 'c1',
+				answer: [
+					'received' => ['Bankafschrift'],
+					'complete' => true,
+					'userId' => 'u1',
+				],
+			);
 		} catch (RefusedException $e) {
 			$refusals[] = [$e->getRule(), $e->getSentence()];
 		}
 
 		$this->open = null;
 		try {
-			$this->service()->recordAnswer(caseId: 'c1', received: [], complete: false, userId: 'u1');
+			$this->service()->recordAnswer(
+				caseId: 'c1',
+				answer: [
+					'received' => [],
+					'complete' => false,
+					'userId' => 'u1',
+				],
+			);
 		} catch (RefusedException $e) {
 			$refusals[] = [$e->getRule(), $e->getSentence()];
 		}

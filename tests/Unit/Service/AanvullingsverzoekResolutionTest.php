@@ -128,9 +128,11 @@ class AanvullingsverzoekResolutionTest extends TestCase {
 
 		$result = $this->service()->recordAnswer(
 			caseId: 'case-1',
-			received: ['Bankafschrift'],
-			complete: false,
-			userId: 'handler1'
+			answer: [
+				'received' => ['Bankafschrift'],
+				'complete' => false,
+				'userId' => 'handler1',
+			],
 		);
 
 		self::assertSame(expected: 'open', actual: $result['state'], message: 'a partial answer does not close it');
@@ -162,9 +164,11 @@ class AanvullingsverzoekResolutionTest extends TestCase {
 
 		$this->service()->recordAnswer(
 			caseId: 'case-1',
-			received: ['Bankafschrift'],
-			complete: false,
-			userId: 'handler1'
+			answer: [
+				'received' => ['Bankafschrift'],
+				'complete' => false,
+				'userId' => 'handler1',
+			],
 		);
 	}//end testAPartialAnswerDoesNotResumeTheClock()
 
@@ -182,9 +186,11 @@ class AanvullingsverzoekResolutionTest extends TestCase {
 		try {
 			$this->service()->recordAnswer(
 				caseId: 'case-1',
-				received: ['Bankafschrift'],
-				complete: true,
-				userId: 'handler1'
+				answer: [
+					'received' => ['Bankafschrift'],
+					'complete' => true,
+					'userId' => 'handler1',
+				],
 			);
 			self::fail(message: 'closing a request with an item outstanding must be refused');
 		} catch (RefusedException $e) {
@@ -216,9 +222,11 @@ class AanvullingsverzoekResolutionTest extends TestCase {
 
 		$result = $this->service()->recordAnswer(
 			caseId: 'case-1',
-			received: ['Bankafschrift', 'Huurcontract'],
-			complete: true,
-			userId: 'handler1'
+			answer: [
+				'received' => ['Bankafschrift', 'Huurcontract'],
+				'complete' => true,
+				'userId' => 'handler1',
+			],
 		);
 
 		self::assertSame(expected: 'answered', actual: $result['state']);
@@ -239,9 +247,11 @@ class AanvullingsverzoekResolutionTest extends TestCase {
 
 		$this->service()->recordAnswer(
 			caseId: 'case-1',
-			received: ['Bankafschrift'],
-			complete: true,
-			userId: 'handler1'
+			answer: [
+				'received' => ['Bankafschrift'],
+				'complete' => true,
+				'userId' => 'handler1',
+			],
 		);
 	}//end testAnswersOnACaseWithNothingOpenAreRefused()
 

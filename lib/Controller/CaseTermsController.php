@@ -284,9 +284,11 @@ class CaseTermsController extends Controller {
 			return new JSONResponse(
 				$this->resolution->recordAnswer(
 					caseId: $caseId,
-					received: (array)($body['items'] ?? []),
-					complete: (($body['complete'] ?? true) === true),
-					userId: $this->currentUserId(),
+					answer: [
+						'received' => (array)($body['items'] ?? []),
+						'complete' => (($body['complete'] ?? true) === true),
+						'userId' => $this->currentUserId(),
+					],
 				)
 			);
 		} catch (RefusedException $e) {
