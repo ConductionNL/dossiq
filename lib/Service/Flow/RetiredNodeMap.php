@@ -72,88 +72,15 @@ class RetiredNodeMap implements RetiredNodeMapInterface {
 	public const ASK_PERSON = 'ask-person';
 
 	/**
-	 * Why the owned-elsewhere steps left, written into every log line.
-	 *
-	 * @var string
-	 */
-	private const OWNED_BY_OPENREGISTER = 'OpenRegister now sends mail and notifications, writes objects and evaluates decision tables itself';
-	private const OWNED_BY_FILINQ = 'Filinq now generates documents for the fleet';
-	private const OWNED_BY_INTEGRIQ = 'Integriq now makes outbound calls, through a source for the URL\'s base';
-
-	/**
-	 * The retired node types.
+	 * The shipped table, next to this class; one entry per retired node type.
 	 *
 	 * `replacement` is the node type the step becomes, or null when nothing
 	 * replaces it. `translation` names the config translation, when the
 	 * replacement reads a different config. `reason` is written into the log.
 	 *
-	 * @var array<string, array{replacement: string|null, reason: string, translation?: string}>
+	 * @var string
 	 */
-	private const ROWS = [
-		'dossiq.action.scheduleReminder' => [
-			'replacement' => null,
-			'reason' => 'the reminder job it queued never existed, so the step never sent a reminder',
-		],
-		'dossiq.action.sendEmail' => [
-			'replacement' => RetiredNodeTranslator::SEND_EMAIL,
-			'reason' => self::OWNED_BY_OPENREGISTER,
-			'translation' => self::EMAIL_ACTION,
-		],
-		'dossiq.sendEmail' => [
-			'replacement' => RetiredNodeTranslator::SEND_EMAIL,
-			'reason' => self::OWNED_BY_OPENREGISTER,
-			'translation' => self::EMAIL_TRANSITION,
-		],
-		'dossiq.action.notifyRole' => [
-			'replacement' => RetiredNodeTranslator::SEND_NOTIFICATION,
-			'reason' => self::OWNED_BY_OPENREGISTER,
-			'translation' => self::NOTIFY_ROLE,
-		],
-		'dossiq.notify' => [
-			'replacement' => RetiredNodeTranslator::SEND_NOTIFICATION,
-			'reason' => self::OWNED_BY_OPENREGISTER,
-			'translation' => self::NOTIFY_TRANSITION,
-		],
-		'dossiq.setField' => [
-			'replacement' => RetiredNodeTranslator::OBJECT_WRITE,
-			'reason' => self::OWNED_BY_OPENREGISTER,
-			'translation' => self::SET_FIELD,
-		],
-		'dossiq.evaluateDecision' => [
-			'replacement' => RetiredNodeTranslator::DECISION_TABLE,
-			'reason' => self::OWNED_BY_OPENREGISTER,
-			'translation' => self::DECISION,
-		],
-		'dossiq.action.createDocument' => [
-			'replacement' => RetiredDocumentSteps::GENERATE_DOCUMENT,
-			'reason' => self::OWNED_BY_FILINQ,
-			'translation' => self::DOCUMENT_CREATE,
-		],
-		'dossiq.action.mergeTemplate' => [
-			'replacement' => RetiredDocumentSteps::GENERATE_DOCUMENT,
-			'reason' => self::OWNED_BY_FILINQ,
-			'translation' => self::DOCUMENT_MERGE,
-		],
-		'dossiq.requestDecision' => [
-			'replacement' => 'decidiq.request-decision',
-			'reason' => 'Decidiq now raises decisions from a flow itself, with the same configuration',
-		],
-		'dossiq.webhook' => [
-			'replacement' => RetiredWebhookSteps::SOURCE_CALL,
-			'reason' => self::OWNED_BY_INTEGRIQ,
-			'translation' => self::WEBHOOK_TRANSITION,
-		],
-		'dossiq.action.callWebhook' => [
-			'replacement' => RetiredWebhookSteps::SOURCE_CALL,
-			'reason' => self::OWNED_BY_INTEGRIQ,
-			'translation' => self::WEBHOOK_ACTION,
-		],
-		'dossiq.askPerson' => [
-			'replacement' => RetiredAskSteps::USER_TASK,
-			'reason' => 'OpenRegister\'s user-task step now asks a person, with typed performers (change ask-person-onto-the-user-task-node)',
-			'translation' => self::ASK_PERSON,
-		],
-	];
+	private const TABLE_FILE = __DIR__.'/retired-nodes.json';
 
 	/**
 	 * The rows this map answers from.
@@ -169,8 +96,17 @@ class RetiredNodeMap implements RetiredNodeMapInterface {
 	 *        or null for the shipped one. Tests pass their own to cover a replacement row.
 	 */
 	public function __construct(?array $rows = null) {
-		$this->rows = ($rows ?? self::ROWS);
+		$this->rows = ($rows ?? self::shippedRows());
 	}//end __construct()
+
+	/**
+	 * The shipped table, read from its JSON file.
+	 *
+	 * @return array<string, array{replacement: string|null, reason: string, translation?: string}> The rows.
+	 */
+	private static function shippedRows(): array {
+		return json_decode((string)file_get_contents(self::TABLE_FILE), true, 512, JSON_THROW_ON_ERROR);
+	}//end shippedRows()
 
 	/**
 	 * The row for a node type, or null when the type is not retired.
