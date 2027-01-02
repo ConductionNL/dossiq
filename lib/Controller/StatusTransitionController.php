@@ -42,6 +42,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
+use OCA\Dossiq\Service\Transitions\StatusMoveRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -165,9 +166,11 @@ class StatusTransitionController extends Controller {
 			// only carries it.
 			$result = $this->moves->guarded->execute(
 				caseId: $caseId,
-				transitionId: $transitionId,
-				comment: $this->optionalString(body: $body, key: 'comment'),
-				resultTypeId: $this->optionalString(body: $body, key: 'resultTypeId'),
+				request: new StatusMoveRequest(
+					target: $transitionId,
+					comment: $this->optionalString(body: $body, key: 'comment'),
+					resultTypeId: $this->optionalString(body: $body, key: 'resultTypeId'),
+				),
 			);
 			return new JSONResponse($result);
 		} catch (GuardFailedException $e) {
@@ -315,9 +318,11 @@ class StatusTransitionController extends Controller {
 		try {
 			$result = $this->moves->freeForm->execute(
 				caseId: $caseId,
-				toStatusId: $toStatusId,
-				comment: $this->optionalString(body: $body, key: 'comment'),
-				resultTypeId: $this->optionalString(body: $body, key: 'resultTypeId'),
+				request: new StatusMoveRequest(
+					target: $toStatusId,
+					comment: $this->optionalString(body: $body, key: 'comment'),
+					resultTypeId: $this->optionalString(body: $body, key: 'resultTypeId'),
+				),
 			);
 			return new JSONResponse($result);
 		} catch (RefusedException $e) {

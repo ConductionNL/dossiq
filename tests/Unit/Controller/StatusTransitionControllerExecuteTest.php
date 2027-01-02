@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
 use OCA\Dossiq\Service\Transitions\FreeFormMove;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
+use OCA\Dossiq\Service\Transitions\StatusMoveRequest;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -165,7 +166,7 @@ class StatusTransitionControllerExecuteTest extends TestCase {
 	 */
 	public function testTheEngineGetsTheTransitionCommentAndResult(): void {
 		$this->engine->expects($this->once())->method('execute')
-			->with('case-1', '12', '34', null, '56')
+			->with('case-1', new StatusMoveRequest(target: '12', comment: '34', resultTypeId: '56'))
 			->willReturn(['status' => 'done']);
 
 		$response = $this->controller(['transitionId' => 12, 'comment' => 34, 'resultTypeId' => 56])->execute('case-1');
@@ -180,7 +181,7 @@ class StatusTransitionControllerExecuteTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAbsentCommentAndResultAreNull(): void {
-		$this->engine->expects($this->once())->method('execute')->with('case-1', 't-1', null, null, null)->willReturn([]);
+		$this->engine->expects($this->once())->method('execute')->with('case-1', new StatusMoveRequest(target: 't-1'))->willReturn([]);
 
 		$this->controller(['transitionId' => 't-1', 'comment' => null])->execute('case-1');
 	}//end testAnAbsentCommentAndResultAreNull()

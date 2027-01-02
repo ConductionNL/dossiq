@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
 use OCA\Dossiq\Service\Transitions\FreeFormMove;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Transitions\GuardRegistry;
+use OCA\Dossiq\Service\Transitions\StatusMoveRequest;
 use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
@@ -146,7 +147,7 @@ final class ComposedCaseMoves {
 	 * @return array<string, mixed>
 	 */
 	public function execute(string $caseId, string $transitionId, ?string $comment, ?string $userId = null, ?string $resultTypeId = null): array {
-		return $this->guardedMove->execute(caseId: $caseId, transitionId: $transitionId, comment: $comment, userId: $userId, resultTypeId: $resultTypeId);
+		return $this->guardedMove->execute(caseId: $caseId, request: new StatusMoveRequest(target: $transitionId, comment: $comment, userId: $userId, resultTypeId: $resultTypeId));
 	}//end execute()
 
 	/**
@@ -172,7 +173,7 @@ final class ComposedCaseMoves {
 	 * @return array<string, mixed>
 	 */
 	public function executeFreeForm(string $caseId, string $toStatusId, ?string $comment, ?string $userId = null): array {
-		return $this->freeForm->execute(caseId: $caseId, toStatusId: $toStatusId, comment: $comment, userId: $userId);
+		return $this->freeForm->execute(caseId: $caseId, request: new StatusMoveRequest(target: $toStatusId, comment: $comment, userId: $userId));
 	}//end executeFreeForm()
 
 	/**

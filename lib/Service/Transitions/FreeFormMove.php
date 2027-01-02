@@ -85,11 +85,8 @@ class FreeFormMove {
 	/**
 	 * Set a case's status by hand, as an administrator.
 	 *
-	 * @param string      $caseId     Case UUID
-	 * @param string      $toStatusId Target statusType UUID
-	 * @param string|null $comment    Optional free-form comment
-	 * @param string|null $userId     Optional explicit user UID; defaults to the session's
-	 * @param string|null $resultTypeId The result a move into a final status closes with, or null
+	 * @param string            $caseId  Case UUID
+	 * @param StatusMoveRequest $request The target statusType UUID, the comment, the explicit user (else the session's) and the closing result
 	 *
 	 * @return array{
 	 *     status: string,
@@ -103,19 +100,20 @@ class FreeFormMove {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
-	public function execute(string $caseId, string $toStatusId, ?string $comment, ?string $userId = null, ?string $resultTypeId = null): array {
-		$userId = $this->actingUser->uid(explicit: $userId);
+	public function execute(string $caseId, StatusMoveRequest $request): array {
+		$toStatusId = $request->target;
+		$userId = $this->actingUser->uid(explicit: $request->userId);
 		$case = $this->caseForAdmin(caseId: $caseId, userId: $userId);
 		$this->assertHandSettable(case: $case, toStatusId: $toStatusId);
 
-		$move = self::moveOf(case: $case, change: ['toStatus' => $toStatusId, 'comment' => $comment, 'actor' => $userId]);
+		$move = self::moveOf(case: $case, change: ['toStatus' => $toStatusId, 'comment' => $request->comment, 'actor' => $userId]);
 
 		// Under the edges lifecycle no save may move the status off the edges,
 		// so the stamped fields are saved with the status unchanged, and the
 		// status moves through OpenRegister's move off the edges. That move runs
 		// no move stamp, so the ending is settled here: closed into a final
 		// status, withdrawn out of one.
-		$settled = $this->ledger->settleEnding(case: $case, caseId: $caseId, toStatus: $toStatusId, resultTypeId: $resultTypeId);
+		$settled = $this->ledger->settleEnding(case: $case, caseId: $caseId, toStatus: $toStatusId, resultTypeId: $request->resultTypeId);
 		$written = $this->declarations->stamp(case: $settled, toStatus: $toStatusId);
 		$this->ledger->save(
 			case: $written,

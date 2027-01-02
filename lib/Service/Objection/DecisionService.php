@@ -58,6 +58,7 @@ use OCA\Dossiq\Kernel\Contracts\DecisionServiceInterface;
 use OCA\Dossiq\Service\BezwaarDecisionDelegationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
+use OCA\Dossiq\Service\Transitions\StatusMoveRequest;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\ReadsObjectionCase;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -547,8 +548,7 @@ class DecisionService implements DecisionServiceInterface {
 		try {
 			$this->transitions->execute(
 				caseId: $caseId,
-				transitionId: self::TRANSITION_ID,
-				comment: 'Applied beslissing op bezwaar ' . $decisionId,
+				request: new StatusMoveRequest(target: self::TRANSITION_ID, comment: 'Applied beslissing op bezwaar ' . $decisionId),
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(

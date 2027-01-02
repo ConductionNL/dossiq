@@ -44,6 +44,7 @@ use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\OutcomeCascadeInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
+use OCA\Dossiq\Service\Transitions\StatusMoveRequest;
 use OCA\Dossiq\Service\Support\ReadsLooseValues;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -329,8 +330,7 @@ class OutcomeCascade implements OutcomeCascadeInterface {
 
 		$this->transitions->execute(
 			caseId: $caseId,
-			transitionId: $step['transition'],
-			comment: 'Cascade from '.$run->targetId,
+			request: new StatusMoveRequest(target: $step['transition'], comment: 'Cascade from '.$run->targetId),
 		);
 	}//end transition()
 

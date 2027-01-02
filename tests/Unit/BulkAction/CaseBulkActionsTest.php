@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Support\CaseAssigneeWriter;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
+use OCA\Dossiq\Service\Transitions\StatusMoveRequest;
 use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -169,7 +170,7 @@ class CaseBulkActionsTest extends TestCase {
 		$engine = $this->createMock(GuardedMove::class);
 		$engine->expects($this->once())
 			->method('execute')
-			->with('case-1', 'to-decided', 'Handled in bulk')
+			->with('case-1', new StatusMoveRequest(target: 'to-decided', comment: 'Handled in bulk'))
 			->willReturn(['statusRecord' => ['id' => 'sr-1']]);
 
 		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n(), panel: $this->panel))->apply(

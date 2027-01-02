@@ -20,6 +20,7 @@ use OCA\Dossiq\BulkAction\TransitionCasesAction;
 use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
+use OCA\Dossiq\Service\Transitions\StatusMoveRequest;
 use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -124,7 +125,7 @@ class TransitionCasesActionTest extends TestCase {
 		$engine = $this->createMock(GuardedMove::class);
 		$engine->expects($this->once())
 			->method('execute')
-			->with('case-9', 'to-decided', null)
+			->with('case-9', new StatusMoveRequest(target: 'to-decided'))
 			->willReturn(['failedActions' => []]);
 
 		$result = $this->applyTo($engine, $this->caseObject(uuid: '', data: ['id' => ' case-9 ']), ['transitionId' => ' to-decided '], true);
