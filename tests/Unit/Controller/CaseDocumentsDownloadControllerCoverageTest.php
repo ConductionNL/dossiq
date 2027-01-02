@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseDocumentsDownloadController;
+use OCA\Dossiq\Http\RangeStreamResponse;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DossierZipExporterInterface;
 use OCA\Dossiq\Kernel\Contracts\InformatieobjectReaderInterface;
@@ -190,4 +191,35 @@ class CaseDocumentsDownloadControllerCoverageTest extends TestCase {
 
 		$this->assertSame(expected: 'application/octet-stream', actual: $response->getHeaders()['Content-Type']);
 	}//end testUnnamedFileDownloadsAsBinary()
+
+	/**
+	 * The ZGW download reads the same document the same way: an unnamed one streams as a generic binary document.
+	 *
+	 * @return void
+	 */
+	public function testUnnamedZgwDocumentStreamsAsBinary(): void {
+		$this->reader->method('loadReadable')->with('io-3')->willReturn([]);
+		$this->reader->expects($this->once())->method('contentFor')->with('io-3', 'document')->willReturn('bytes');
+
+		$response = $this->controller()->downloadZgwDocumenten(uuid: 'io-3');
+
+		$this->assertInstanceOf(expected: RangeStreamResponse::class, actual: $response);
+		$this->assertSame(expected: 'bytes', actual: $response->render());
+		$this->assertSame(expected: 'application/octet-stream', actual: $response->getHeaders()['Content-Type']);
+	}//end testUnnamedZgwDocumentStreamsAsBinary()
+
+	/**
+	 * A ZGW document whose file is gone answers 404, as the plain download does.
+	 *
+	 * @return void
+	 */
+	public function testMissingZgwFileAnswers404(): void {
+		$this->reader->method('loadReadable')->willReturn(['fileName' => 'besluit.pdf']);
+		$this->reader->method('contentFor')->willReturn(null);
+
+		$response = $this->controller()->downloadZgwDocumenten(uuid: 'io-4');
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'File not found'], actual: $response->getData());
+	}//end testMissingZgwFileAnswers404()
 }//end class
