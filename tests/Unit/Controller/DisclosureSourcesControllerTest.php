@@ -253,7 +253,7 @@ class DisclosureSourcesControllerTest extends TestCase {
 
 	public function testTheAddAnswersEachPickAndRefusesWhenNoneWasAdded(): void {
 		$this->params = ['picks' => json_encode([['source' => 'files', 'key' => '11'], ['source' => 'files', 'key' => '13']]), 'terms' => 'Stationsweg'];
-		$this->gatherAdd->expects(self::exactly(2))->method('addPicks')->with(self::anything(), self::anything(), 'Stationsweg', self::anything(), ['Wethouder Ruimte'])->willReturnOnConsecutiveCalls(
+		$this->gatherAdd->expects(self::exactly(2))->method('addPicks')->with(self::anything(), self::callback(static fn (array $plan): bool => $plan['terms'] === 'Stationsweg' && $plan['custodians'] === ['Wethouder Ruimte']))->willReturnOnConsecutiveCalls(
 			[['key' => '11', 'status' => 'added'], ['key' => '13', 'status' => 'refused']],
 			[['key' => '13', 'status' => 'refused']],
 		);
