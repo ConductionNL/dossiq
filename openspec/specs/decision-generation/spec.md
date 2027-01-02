@@ -122,7 +122,7 @@ The system SHALL enforce a formal state-machine with the sequence: `draft` → `
 **Feature tier**: V1
 
 #### Scenario: Invalid state transition is rejected
-@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testARefusedTransitionNamesTheAllowedNextStates and tests/Unit/Controller/BeschikkingControllerTest.php::testARefusedTransitionListsTheAllowedNextStates (phpunit)
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleServiceTest.php::testARefusedTransitionNamesTheAllowedNextStates and tests/Unit/Controller/DecisionControllerTest.php::testARefusedTransitionListsTheAllowedNextStates (phpunit)
 
 - **GIVEN** a decision with status `signed`
 - **WHEN** an attempt is made to jump directly to `archived`
@@ -205,7 +205,7 @@ also told what to do instead.
 **Feature tier**: V1
 
 #### Scenario: A substantive edit is rejected after signing
-@e2e exclude covered by tests/Unit/Controller/BeschikkingControllerTest.php::testAnEditAfterSigningIsRefusedWith409AndTheImmutableSentence and tests/Unit/Service/DecisionLifecycleServiceTest.php::testImmutabilityAfterSigning (phpunit)
+@e2e exclude covered by tests/Unit/Controller/DecisionControllerTest.php::testAnEditAfterSigningIsRefusedWith409AndTheImmutableSentence and tests/Unit/Service/DecisionLifecycleServiceTest.php::testImmutabilityAfterSigning (phpunit)
 
 - **GIVEN** a decision with status `signed`
 - **WHEN** an attempt is made to modify `rationale` or `decision`
@@ -262,7 +262,7 @@ The system SHALL provide an exportable audit-proof package containing all state 
 **Feature tier**: V1
 
 #### Scenario: Audit package is exported with all evidence
-@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/AuditPacketBuilderTest.php::testThePacketCarriesFiveEntriesWithTheReportLogsAndManifest and tests/Unit/Controller/BeschikkingControllerContractTest.php::testAuditPakketExportsThePacketForTheIdInThePath (phpunit): the ZIP holds the decision, the state-machine log, the validation report, a manifest and a SHA-256 signature entry, and the route exports the id from the path; the archived PDF, the mandaat regeling, delivery proofs and a real PKCS#7 signature are not in the packet, and the zip content-type and download headers are not testable because symfony/http-foundation is absent from the unit-test vendor tree
+@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/AuditPacketBuilderTest.php::testThePacketCarriesFiveEntriesWithTheReportLogsAndManifest and tests/Unit/Controller/DecisionControllerContractTest.php::testAuditPackageExportsThePacketForTheIdInThePath (phpunit): the ZIP holds the decision, the state-machine log, the validation report, a manifest and a SHA-256 signature entry, and the route exports the id from the path; the archived PDF, the mandaat regeling, delivery proofs and a real PKCS#7 signature are not in the packet, and the zip content-type and download headers are not testable because symfony/http-foundation is absent from the unit-test vendor tree
 
 - **GIVEN** a request to export an audit-package for a decision
 - **WHEN** the handler calls `GET /api/decisions/{id}/audit-package` (download-endpoint)
@@ -532,7 +532,7 @@ Who may issue a successor is whoever may change the case the decision belongs to
 - **AND** on 1 January the next decision of either SHALL be numbered `B-<new year>-000001`
 
 #### Scenario: No number, no decision
-@e2e exclude covered by tests/Unit/Controller/BeschikkingControllerTest.php::testCreateWithoutANumberIs503 (phpunit)
+@e2e exclude covered by tests/Unit/Controller/DecisionControllerTest.php::testCreateWithoutANumberIs503 (phpunit)
 
 - **GIVEN** the counter cannot be reached
 - **WHEN** a decision is composed
@@ -540,7 +540,7 @@ Who may issue a successor is whoever may change the case the decision belongs to
 - **AND** the response SHALL be HTTP 503, naming the rule `document-number-unavailable`
 
 #### Scenario: Only a case handler may issue a successor
-@e2e exclude covered by tests/Unit/Controller/BeschikkingControllerTest.php::testSuccessorRefusals (phpunit)
+@e2e exclude covered by tests/Unit/Controller/DecisionControllerTest.php::testSuccessorRefusals (phpunit)
 
 - **GIVEN** a user without mutation access on the case of a signed decision
 - **WHEN** they request a correction of it
