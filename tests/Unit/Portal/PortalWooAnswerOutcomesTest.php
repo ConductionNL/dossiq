@@ -270,10 +270,12 @@ class PortalWooAnswerOutcomesTest extends TestCase {
 	public function testTheAnswerIsRecordedAndToldToTheHandler(): void {
 		$this->resolution->expects($this->once())->method('recordAnswer')->with(
 			'case-1',
-			[],
-			false,
-			'portal',
-			$this->callback(fn (DateTimeImmutable $when): bool => $when->format('c') === '2026-10-08T10:00:00+02:00')
+			$this->callback(
+				fn (array $answer): bool => $answer['received'] === []
+					&& $answer['complete'] === false
+					&& $answer['userId'] === 'portal'
+					&& $answer['when']->format('c') === '2026-10-08T10:00:00+02:00'
+			)
 		);
 		$this->requests->expects($this->once())->method('write')->with(
 			['applicantAnswer' => 'Alle speeltuinen', 'applicantAnsweredAt' => '2026-10-08T10:00:00+02:00'],
