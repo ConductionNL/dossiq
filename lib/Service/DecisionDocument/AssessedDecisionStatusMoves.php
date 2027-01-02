@@ -96,15 +96,17 @@ final class AssessedDecisionStatusMoves {
 	 */
 	public function approve(array $case, string $actor, DateTimeImmutable $now): array {
 		return $this->lifecycle->transition(
-			definition: new DecisionDocumentDefinition(kind: self::KIND, block: self::DECISION_KIND),
-			document: [
-				'kind' => self::KIND,
-				'caseId' => (string)($case['id'] ?? ($case['uuid'] ?? '')),
-				'currentStatus' => self::storedStatusOf(case: $case),
-			],
 			to: 'approved',
-			actor: $actor,
-			moment: $now,
+			move: new DecisionDocumentMove(
+				definition: new DecisionDocumentDefinition(kind: self::KIND, block: self::DECISION_KIND),
+				document: [
+					'kind' => self::KIND,
+					'caseId' => (string)($case['id'] ?? ($case['uuid'] ?? '')),
+					'currentStatus' => self::storedStatusOf(case: $case),
+				],
+				actor: $actor,
+				moment: $now,
+			),
 		);
 	}//end approve()
 
