@@ -63,7 +63,7 @@ class PortalClientWriteListenerCoverageTest extends TestCase {
 			}
 		};
 		$acts = $this->createMock(ApplicantPortalActsInterface::class);
-		$acts->expects($this->once())->method('recordWrite')->with('case-1', 'upload', [], '', []);
+		$acts->expects($this->once())->method('recordWrite')->with('case-1', ['act' => 'upload', 'fields' => [], 'occurredAt' => '', 'mandate' => []]);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 

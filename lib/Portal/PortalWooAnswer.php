@@ -169,9 +169,11 @@ class PortalWooAnswer implements PortalWooAnswerInterface {
 
 		$this->acts->recordWrite(
 			caseId: $caseId,
-			act: self::ACT,
-			fields: $this->answeredFields(filed: $filed),
-			occurredAt: $run->moment->format('c')
+			write: [
+				'act'        => self::ACT,
+				'fields'     => $this->answeredFields(filed: $filed),
+				'occurredAt' => $run->moment->format('c'),
+			]
 		);
 
 		return ['status' => 200, 'body' => ['requestId' => $run->requestId, 'state' => 'open', 'attachments' => $filed]];
