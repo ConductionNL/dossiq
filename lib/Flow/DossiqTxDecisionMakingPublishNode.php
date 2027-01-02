@@ -17,34 +17,34 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Flow;
 
 use OCA\Dossiq\Flow\Support\RunsInjectedHandler;
-use OCA\Dossiq\Kernel\Contracts\BesluitvormingPublishHandlerInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionMakingPublishHandlerInterface;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 
 /**
  * Flow node for the live `besluitvormingPublish` transition action.
  *
- * A thin wrapper: BesluitvormingPublishHandler keeps the logic. This is the vocabulary
+ * A thin wrapper: DecisionMakingPublishHandler keeps the logic. This is the vocabulary
  * SideEffectDispatcher actually fires on every status change, which is why it
  * takes the plain `dossiq.besluitvormingPublish` id.
  *
  * @spec openspec/specs/automatic-actions-surface/spec.md
  */
-class DossiqTxBesluitvormingPublishNode extends DossiqTransitionNode {
+class DossiqTxDecisionMakingPublishNode extends DossiqTransitionNode {
 
     use RunsInjectedHandler;
 
     /**
      * Constructor.
      *
-     * @param BesluitvormingPublishHandlerInterface $handler The transition handler this node runs.
+     * @param DecisionMakingPublishHandlerInterface $handler The transition handler this node runs.
      * @param IL10N         $l10n    The localisation service.
      * @param IURLGenerator $urls    The URL generator.
      *
      * @return void
      */
     public function __construct(
-        private readonly BesluitvormingPublishHandlerInterface $handler,
+        private readonly DecisionMakingPublishHandlerInterface $handler,
         IL10N $l10n,
         IURLGenerator $urls,
     ) {

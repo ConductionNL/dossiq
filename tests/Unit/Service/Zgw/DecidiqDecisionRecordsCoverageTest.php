@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Edge-case unit tests for DecidiqBesluitRecords.
+ * Edge-case unit tests for DecidiqDecisionRecords.
  *
  * @category  Tests
  * @package   OCA\Dossiq\Tests\Unit\Service\Zgw
@@ -22,7 +22,7 @@ use JsonSerializable;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -34,18 +34,18 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * Entities, junk rows, a missing OpenRegister and a malformed `@self` filter.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\DecidiqDecisionStore::class)]
-final class DecidiqBesluitRecordsCoverageTest extends TestCase {
+final class DecidiqDecisionRecordsCoverageTest extends TestCase {
 
 	/**
 	 * The records over the given object service.
 	 *
 	 * @param object|null $objects The object service, null when OpenRegister is absent.
 	 *
-	 * @return DecidiqBesluitRecords
+	 * @return DecidiqDecisionRecords
 	 */
-	private function records(?object $objects): DecidiqBesluitRecords {
+	private function records(?object $objects): DecidiqDecisionRecords {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('decidiqDecisionSchemaId')->willReturn('77');
 		$settings->method('getObjectService')->willReturn($objects);
@@ -58,7 +58,7 @@ final class DecidiqBesluitRecordsCoverageTest extends TestCase {
 			userSession: $this->createMock(IUserSession::class)
 		);
 
-		return new DecidiqBesluitRecords(settings: $settings, dates: $dates, store: $store);
+		return new DecidiqDecisionRecords(settings: $settings, dates: $dates, store: $store);
 	}//end records()
 
 	/**

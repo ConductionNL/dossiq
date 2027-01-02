@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
@@ -64,7 +64,7 @@ class ZgwResourceOperationsFactoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDecidiqRecordsReachTheOperations(): void {
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->method('readsBeside')->willReturn(true);
 		$with = new ZgwResourceOperationsFactory(
 			pagination: $this->createMock(ZgwPaginationHelper::class),

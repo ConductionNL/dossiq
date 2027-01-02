@@ -1,7 +1,7 @@
 <?php
 
 /**
- * BesluitMaterialisationService Unit Tests
+ * DecisionMaterialisationService Unit Tests
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\BesluitMaterialisationService;
+use OCA\Dossiq\Service\DecisionMaterialisationService;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -34,8 +34,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * created or updated by uuid, and a failed write is logged and rethrown.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\BesluitMaterialisationService::class)]
-class BesluitMaterialisationServiceTest extends TestCase {
+#[CoversClass(\OCA\Dossiq\Service\DecisionMaterialisationService::class)]
+class DecisionMaterialisationServiceTest extends TestCase {
 
 	/**
 	 * The mocked settings service.
@@ -116,9 +116,9 @@ class BesluitMaterialisationServiceTest extends TestCase {
 	 * @param object|null $objectService The object service.
 	 * @param string      $schema        The configured besluit schema.
 	 *
-	 * @return BesluitMaterialisationService The service.
+	 * @return DecisionMaterialisationService The service.
 	 */
-	private function service(?object $objectService, string $schema = 'besluit'): BesluitMaterialisationService {
+	private function service(?object $objectService, string $schema = 'besluit'): DecisionMaterialisationService {
 		$this->settings->method('getObjectService')->willReturn($objectService);
 		$this->settings->method('getConfigValue')->willReturnMap(
 			[
@@ -127,7 +127,7 @@ class BesluitMaterialisationServiceTest extends TestCase {
 			]
 		);
 
-		return new BesluitMaterialisationService(settingsService: $this->settings, logger: $this->logger);
+		return new DecisionMaterialisationService(settingsService: $this->settings, logger: $this->logger);
 	}//end service()
 
 	/**
@@ -235,7 +235,7 @@ class BesluitMaterialisationServiceTest extends TestCase {
 	public function testAFailedWriteIsLoggedAndRethrown(): void {
 		$cause = new RuntimeException('disk full');
 		$this->logger->expects($this->once())->method('error')->with(
-			'BesluitMaterialisationService: persist failed',
+			'DecisionMaterialisationService: persist failed',
 			['caseId' => 'case-1', 'error' => 'disk full']
 		);
 

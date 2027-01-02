@@ -1,7 +1,7 @@
 <?php
 
 /**
- * BesluitvormingPublishHandler Unit Tests
+ * DecisionMakingPublishHandler Unit Tests
  *
  * The handler used to read `$result['ok']`, a key PublicationService::publish()
  * has never returned, so every completed publication was logged as a failure.
@@ -28,16 +28,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Service\PublicationService;
-use OCA\Dossiq\Service\Transitions\BesluitvormingPublishHandler;
+use OCA\Dossiq\Service\Transitions\DecisionMakingPublishHandler;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
-#[CoversClass(\OCA\Dossiq\Service\Transitions\BesluitvormingPublishHandler::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\DecisionMakingPublishHandler::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
-class BesluitvormingPublishHandlerTest extends TestCase {
+class DecisionMakingPublishHandlerTest extends TestCase {
 	/**
 	 * The publication record publish() actually returns.
 	 *
@@ -68,7 +68,7 @@ class BesluitvormingPublishHandlerTest extends TestCase {
 			->with('case-3', ['channel' => 'website'])
 			->willReturn($this->publicationRecord());
 
-		$handler = new BesluitvormingPublishHandler(
+		$handler = new DecisionMakingPublishHandler(
 			publicationService: $publicationService,
 			logger: new NullLogger(),
 		);
@@ -98,7 +98,7 @@ class BesluitvormingPublishHandlerTest extends TestCase {
 		$publicationService = $this->createMock(PublicationService::class);
 		$publicationService->method('publish')->willReturn($record);
 
-		$handler = new BesluitvormingPublishHandler(
+		$handler = new DecisionMakingPublishHandler(
 			publicationService: $publicationService,
 			logger: new NullLogger(),
 		);
@@ -123,7 +123,7 @@ class BesluitvormingPublishHandlerTest extends TestCase {
 		$publicationService->method('publish')
 			->willThrowException(new RuntimeException('OpenRegister is not available'));
 
-		$handler = new BesluitvormingPublishHandler(
+		$handler = new DecisionMakingPublishHandler(
 			publicationService: $publicationService,
 			logger: new NullLogger(),
 		);
@@ -148,7 +148,7 @@ class BesluitvormingPublishHandlerTest extends TestCase {
 		$publicationService->method('publish')
 			->willThrowException(new InvalidArgumentException('Invalid publication channel: fax'));
 
-		$handler = new BesluitvormingPublishHandler(
+		$handler = new DecisionMakingPublishHandler(
 			publicationService: $publicationService,
 			logger: new NullLogger(),
 		);
@@ -172,7 +172,7 @@ class BesluitvormingPublishHandlerTest extends TestCase {
 		$publicationService = $this->createMock(PublicationService::class);
 		$publicationService->expects(self::never())->method('publish');
 
-		$handler = new BesluitvormingPublishHandler(
+		$handler = new DecisionMakingPublishHandler(
 			publicationService: $publicationService,
 			logger: new NullLogger(),
 		);
