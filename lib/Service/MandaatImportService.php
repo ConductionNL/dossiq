@@ -499,6 +499,7 @@ class MandaatImportService implements MandaatImportServiceInterface {
 	 */
 	private function determineDecision(MandateApproval $run): void {
 		$decision = $run->decision;
+		$run->namedEffectiveFrom = (string)($decision['effectiveFrom'] ?? '');
 		$decision['status'] = 'determined';
 		$decision['effectiveFrom'] = ($decision['effectiveFrom'] ?? $run->now);
 		$run->decision = ($this->saveObjectAsArray(
@@ -526,7 +527,7 @@ class MandaatImportService implements MandaatImportServiceInterface {
 		}
 
 		$prior['status'] = 'lapsed';
-		$prior['expiryDate'] = $run->now;
+		$prior['expiryDate'] = $this->priorExpiryDate(run: $run);
 		$this->saveObjectAsArray(
 			objectService: $run->context['objectService'],
 			register: $run->context['register'],
@@ -534,4 +535,26 @@ class MandaatImportService implements MandaatImportServiceInterface {
 			object: $prior
 		);
 	}//end lapsePriorDecision()
+
+	/**
+	 * The day the prior decision expires: the day before the new decision takes effect,
+	 * or the day of approval when the new decision names no effective date.
+	 *
+	 * @param MandateApproval $run The approval.
+	 *
+	 * @return string The expiry date (Y-m-d).
+	 */
+	private function priorExpiryDate(MandateApproval $run): string {
+		if ($run->namedEffectiveFrom === '') {
+			return $run->now;
+		}
+
+		try {
+			$effective = new DateTimeImmutable($run->namedEffectiveFrom);
+		} catch (\Throwable $e) {
+			return $run->now;
+		}
+
+		return $effective->modify('-1 day')->format('Y-m-d');
+	}//end priorExpiryDate()
 }//end class

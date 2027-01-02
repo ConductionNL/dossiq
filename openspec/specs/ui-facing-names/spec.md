@@ -8,15 +8,16 @@ What the UI calls and names says what it does, and nobody who used the earlier n
 
 ### Requirement: A renamed address keeps its old address
 
-Every URL the UI called under a procedure name SHALL be served at a generic URL. The old URL SHALL stay routed to the
-same behaviour with the same authorization, until the next major release. The payment callback's old URL SHALL stay
-routed permanently.
+Every URL the UI called under a procedure name SHALL be served at a generic URL. The old URL is no longer routed, except
+the payment callback's old URL, which SHALL stay routed permanently to the same behaviour with the same authorization.
 
-#### Scenario: An old address answers as the new one
+#### Scenario: An old address is gone and the new one answers
+@e2e exclude covered by tests/Unit/AppInfo/RenamedRouteAliasesTest.php::testTheOldUrlIsGoneAndTheNewOneAnswers (phpunit, data provider `deadline quarterly` among the renamed routes): the new address routes to the method and the old one is not routed; the payment callback's old address is the one kept alias (`::testBothUrlsAreRouted`)
 
 - **GIVEN** a caller of `GET /api/termijn/reports/kwartaal?periode=2026-Q1`
 - **WHEN** it calls the old address
-- **THEN** it gets the same status and body as `GET /api/deadlines/reports/quarterly?period=2026-Q1`
+- **THEN** the address is not routed
+- **AND** `GET /api/deadlines/reports/quarterly?period=2026-Q1` answers
 
 #### Scenario: A bookmarked page address lands on the renamed page
 
