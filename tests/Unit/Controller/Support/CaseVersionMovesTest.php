@@ -103,7 +103,7 @@ final class CaseVersionMovesTest extends TestCase {
 
 		$this->assertSame(
 			expected: ['moved' => true],
-			actual: $this->moves(move: $move)->move(caseId: 'case-1', target: 'v2', reason: 'new rules', actor: $actor)
+			actual: $this->moves(move: $move)->move(caseId: 'case-1', act: ['target' => 'v2', 'reason' => 'new rules', 'actor' => $actor])
 		);
 	}//end testTheMoveGoesOutAsTheActorsUid()
 

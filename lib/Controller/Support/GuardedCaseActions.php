@@ -164,10 +164,9 @@ class GuardedCaseActions {
 	/**
 	 * Announce that the case goes to another bevoegd gezag, and record it on the case history.
 	 *
-	 * @param array<string, mixed> $case   The case, as read.
-	 * @param string               $caseId The case id.
-	 * @param array<string, mixed> $body   The request body: targetBevoegdGezag and reason.
-	 * @param string               $userId Who forwards it.
+	 * @param array<string, mixed> $case The case, as read.
+	 * @param array<string, mixed> $act  The case id, the request body (targetBevoegdGezag and reason) and who forwards it,
+	 *                                   as `caseId`, `body` and `userId`.
 	 *
 	 * @return void
 	 *
@@ -175,7 +174,8 @@ class GuardedCaseActions {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
 	 */
-	public function forward(array $case, string $caseId, array $body, string $userId): void {
+	public function forward(array $case, array $act): void {
+		['caseId' => $caseId, 'body' => $body, 'userId' => $userId] = $act;
 		$target = (string)($body['targetBevoegdGezag'] ?? '');
 		$reason = (string)($body['reason'] ?? '');
 		$this->doorsturenNotifier->dispatchDoorgestuurd(

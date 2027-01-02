@@ -112,7 +112,7 @@ class CaseHandoverController extends Controller {
 		}
 
 		try {
-			return $this->handToTeam(caseId: $caseId, user: $user, team: $fields[0], reason: $fields[1]);
+			return $this->handToTeam(user: $user, handover: ['caseId' => $caseId, 'team' => $fields[0], 'reason' => $fields[1]]);
 		} catch (RefusedException $e) {
 			return $this->refused(op: 'hand', e: $e);
 		} catch (Throwable $e) {
@@ -141,23 +141,21 @@ class CaseHandoverController extends Controller {
 	/**
 	 * Hand a case to another team.
 	 *
-	 * @param string $caseId The case.
 	 * @param IUser $user The user handing it over.
-	 * @param string $team The receiving team.
-	 * @param string $reason Why the case is moving.
+	 * @param array{caseId: string, team: string, reason: string} $handover The case, the receiving team and why the case is moving.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @throws RefusedException When the handover is refused.
 	 * @throws Throwable When the handover fails.
 	 */
-	private function handToTeam(string $caseId, IUser $user, string $team, string $reason): JSONResponse {
+	private function handToTeam(IUser $user, array $handover): JSONResponse {
 		return new JSONResponse(
 			$this->transfers->handToTeam(
 				handover: [
-					'caseId'      => $caseId,
-					'targetTeam'  => $team,
-					'reason'      => $reason,
+					'caseId'      => $handover['caseId'],
+					'targetTeam'  => $handover['team'],
+					'reason'      => $handover['reason'],
 					'initiatedBy' => $user->getUID(),
 					'doorzending' => ($this->request->getParam('doorzending', false) === true),
 				]

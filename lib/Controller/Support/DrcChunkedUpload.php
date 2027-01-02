@@ -236,7 +236,9 @@ final class DrcChunkedUpload {
 			return $content;
 		}
 
-		[$chunkSize, $uploadedParts] = $this->storeChunkAndCount(uuid: $uuid, sequenceNumber: $sequenceNumber, content: $content, totalParts: $totalParts);
+		[$chunkSize, $uploadedParts] = $this->storeChunkAndCount(
+			chunk: ['uuid' => $uuid, 'sequenceNumber' => $sequenceNumber, 'content' => $content, 'totalParts' => $totalParts]
+		);
 
 		return $this->chunkProgress(
 			progress: $this->progressAfter(
@@ -266,12 +268,7 @@ final class DrcChunkedUpload {
 		$progress = ['sequenceNumber' => $chunk['sequenceNumber'], 'size' => $chunk['size'], 'uploadComplete' => $complete];
 		if ($complete === true) {
 			// All chunks present: merge into the final file.
-			$progress['bestandsomvang'] = $this->mergeUploadedChunks(
-				objectData: $objectData,
-				uuid: $chunk['uuid'],
-				totalParts: $chunk['totalParts'],
-				mappingConfig: $chunk['mappingConfig']
-			);
+			$progress['bestandsomvang'] = $this->mergeUploadedChunks(objectData: $objectData, chunk: $chunk);
 		}
 
 		$progress['uploadedParts'] = $chunk['uploadedParts'];
@@ -282,24 +279,23 @@ final class DrcChunkedUpload {
 	/**
 	 * Store one chunk, then count how many of the document's chunks are in.
 	 *
-	 * @param string $uuid The document UUID.
-	 * @param int $sequenceNumber The volgnummer of the chunk.
-	 * @param string $content The raw chunk content.
-	 * @param int $totalParts The number of parts expected.
+	 * @param array{uuid: string, sequenceNumber: int, content: string, totalParts: int} $chunk The document UUID, the volgnummer
+	 *                                                                                          of the chunk, its raw content and
+	 *                                                                                          the number of parts expected.
 	 *
 	 * @return array{0: int, 1: int} The stored chunk's size and the number of uploaded parts.
 	 */
-	private function storeChunkAndCount(string $uuid, int $sequenceNumber, string $content, int $totalParts): array {
+	private function storeChunkAndCount(array $chunk): array {
 		// Store the chunk.
 		$docService = $this->documents;
 		$chunkSize = $docService->storeChunk(
-			uuid: $uuid,
-			sequenceNumber: $sequenceNumber,
-			content: $content
+			uuid: $chunk['uuid'],
+			sequenceNumber: $chunk['sequenceNumber'],
+			content: $chunk['content']
 		);
 
 		// Check if all chunks have been uploaded.
-		$uploaded = $docService->getUploadedChunks(uuid: $uuid, totalParts: $totalParts);
+		$uploaded = $docService->getUploadedChunks(uuid: $chunk['uuid'], totalParts: $chunk['totalParts']);
 
 		return [$chunkSize, count($uploaded)];
 	}//end storeChunkAndCount()
@@ -335,19 +331,19 @@ final class DrcChunkedUpload {
 	 * Merge a document's uploaded chunks into its file, and close the chunked upload on the object.
 	 *
 	 * @param array $objectData The stored document.
-	 * @param string $uuid The document uuid.
-	 * @param int $totalParts The number of chunks.
-	 * @param array $mappingConfig The EIO mapping.
+	 * @param array{uuid: string, totalParts: int, mappingConfig: array} $chunk The document uuid, the number of
+	 *                                                                         chunks and the EIO mapping; other keys are ignored.
 	 *
 	 * @return int The merged file size.
 	 */
-	private function mergeUploadedChunks(array $objectData, string $uuid, int $totalParts, array $mappingConfig): int {
+	private function mergeUploadedChunks(array $objectData, array $chunk): int {
+		$uuid = $chunk['uuid'];
 		$fileName = $this->documentFileName(objectData: $objectData);
 
 		$mergedSize = $this->documents->mergeChunks(
 			uuid: $uuid,
 			fileName: $fileName,
-			totalParts: $totalParts
+			totalParts: $chunk['totalParts']
 		);
 
 		// Update the object: clear chunk metadata, set file size.
@@ -366,7 +362,7 @@ final class DrcChunkedUpload {
 			$objectData['fileId'] = $mergedFileId;
 		}
 
-		$this->objects->save(objectService: $this->openRegister->objectService(), data: $objectData, mapping: $mappingConfig, uuid: $uuid);
+		$this->objects->save(objectService: $this->openRegister->objectService(), data: $objectData, mapping: $chunk['mappingConfig'], uuid: $uuid);
 
 		return $mergedSize;
 	}//end mergeUploadedChunks()

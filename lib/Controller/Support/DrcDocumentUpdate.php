@@ -235,9 +235,7 @@ final class DrcDocumentUpdate {
 
 		return $this->storeInhoud(
 			objectData: $objectData,
-			objectUuid: $run->objectUuid,
-			inhoud: $inhoud,
-			mappingConfig: $run->mappingConfig
+			content: ['objectUuid' => $run->objectUuid, 'inhoud' => $inhoud, 'mappingConfig' => $run->mappingConfig]
 		);
 	}//end storeUpdatedInhoud()
 
