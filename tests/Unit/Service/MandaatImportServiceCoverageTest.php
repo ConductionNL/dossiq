@@ -78,7 +78,7 @@ class MandaatImportServiceCoverageTest extends TestCase {
 		$repository->method('resolveApprovalContext')->willReturn(
 			['objectService' => $objects, 'register' => 'dossiq', 'bSchema' => 'mandateDecision', 'mSchema' => 'mandate']
 		);
-		$repository->expects($this->never())->method('activateMandatenForBesluit');
+		$repository->expects($this->never())->method('activateMandatesForDecision');
 
 		$this->expectException(exception: RuntimeException::class);
 		$this->expectExceptionMessage(message: 'Besluit not found: dec-9');

@@ -107,7 +107,10 @@ class MandaatRepositoryLookupTest extends TestCase {
 			['mandate' => [['id' => 'm-1', 'status' => 'draft'], ['id' => 'm-2', 'status' => 'draft', 'validFrom' => '2026-01-01'], ['id' => 'm-3', 'validFrom' => '']]]
 		);
 
-		$this->repository()->activateMandatenForBesluit($store, 'dossiq', 'mandate', 'dec-1', '2026-11-12');
+		$this->repository()->activateMandatesForDecision(
+			store: ['objectService' => $store, 'register' => 'dossiq', 'schema' => 'mandate'],
+			activation: ['decisionId' => 'dec-1', 'now' => '2026-11-12']
+		);
 
 		$this->assertSame(
 			[
@@ -123,7 +126,10 @@ class MandaatRepositoryLookupTest extends TestCase {
 	public function testAFailingMandateSearchActivatesNothing(): void {
 		$store = $this->store(['mandate' => new RuntimeException('down')]);
 
-		$this->repository()->activateMandatenForBesluit($store, 'dossiq', 'mandate', 'dec-1', '2026-11-12');
+		$this->repository()->activateMandatesForDecision(
+			store: ['objectService' => $store, 'register' => 'dossiq', 'schema' => 'mandate'],
+			activation: ['decisionId' => 'dec-1', 'now' => '2026-11-12']
+		);
 
 		$this->assertCount(1, $store->calls);
 	}//end testAFailingMandateSearchActivatesNothing()

@@ -97,28 +97,28 @@ class MandaatRepository {
 	/**
 	 * Flip every mandaat of a besluit to active, defaulting a missing validFrom.
 	 *
-	 * @param object $objectService The OpenRegister object service.
-	 * @param string $register The register id.
-	 * @param string $mSchema The mandaat schema id.
-	 * @param string $decisionId The owning MandateringsBesluit id.
-	 * @param string $now The activation date (Y-m-d).
+	 * @param array<string, mixed> $store      The OpenRegister object service (`objectService`), the register id
+	 *                                         (`register`) and the mandaat schema id (`schema`).
+	 * @param array<string, string> $activation The owning MandateringsBesluit id (`decisionId`) and the activation
+	 *                                         date, Y-m-d (`now`).
+	 *
+	 * @phpstan-param array{objectService: object, register: string, schema: string} $store
+	 * @phpstan-param array{decisionId: string, now: string} $activation
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-04-decidesk-import/tasks.md
 	 */
-	public function activateMandatenForBesluit(
-		object $objectService,
-		string $register,
-		string $mSchema,
-		string $decisionId,
-		string $now,
-	): void {
-		$store = ['objectService' => $objectService, 'register' => $register, 'schema' => $mSchema];
-		foreach ($this->mandatenOf(store: $store, decisionId: $decisionId) as $m) {
-			$this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $mSchema, object: $this->activated(mandaat: $m, now: $now));
+	public function activateMandatesForDecision(array $store, array $activation): void {
+		foreach ($this->mandatenOf(store: $store, decisionId: $activation['decisionId']) as $m) {
+			$this->saveObjectAsArray(
+				objectService: $store['objectService'],
+				register: $store['register'],
+				schema: $store['schema'],
+				object: $this->activated(mandaat: $m, now: $activation['now'])
+			);
 		}
-	}//end activateMandatenForBesluit()
+	}//end activateMandatesForDecision()
 
 	/**
 	 * The mandaten a MandateringsBesluit owns; none when they cannot be read.
