@@ -71,6 +71,9 @@ class CarryMailPartiesIntoRegisterTest extends TestCase {
 
 			public bool $asSystem = false;
 
+			/** The document whose parties cannot be saved, or empty. */
+			public string $failOn = '';
+
 			public bool $wroteAsCaller = false;
 
 			/**
@@ -104,6 +107,10 @@ class CarryMailPartiesIntoRegisterTest extends TestCase {
 			public function saveObject(array $object, ObjectSaveOptions $options): array {
 				if ($this->asSystem === false) {
 					$this->wroteAsCaller = true;
+				}
+
+				if ($this->failOn !== '' && ($object['document'] ?? '') === $this->failOn) {
+					throw new \RuntimeException('register unavailable');
 				}
 
 				$this->parties[] = $object;
@@ -190,6 +197,31 @@ class CarryMailPartiesIntoRegisterTest extends TestCase {
 		self::assertFalse($this->objects->wroteAsCaller);
 		self::assertSame(CarryMailPartiesIntoRegister::DONE_VERSION, $this->config[CarryMailPartiesIntoRegister::DONE_KEY]);
 	}//end testTheFirstRunCarriesEachMailAndTheSecondChangesNothing()
+
+	/**
+	 * A mail whose parties cannot be written leaves the key unset, so the next run carries the rest.
+	 *
+	 * @return void
+	 */
+	public function testAFailedWriteLeavesTheKeyUnsetAndTheNextRunCarriesTheRest(): void {
+		$this->objects->failOn = 'doc-1';
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->exactly(2))->method('info')->with($this->logicalOr(
+			$this->stringContains(string: '1 could not be carried'),
+			$this->stringContains(string: 'the parties of 1 mail(s) are now in the register')
+		));
+
+		$this->step()->run(output: $output);
+
+		self::assertArrayNotHasKey(CarryMailPartiesIntoRegister::DONE_KEY, $this->config);
+		self::assertSame(['doc-2'], array_values(array_unique(array_column($this->objects->parties, 'document'))));
+
+		$this->objects->failOn = '';
+		$this->step()->run(output: $output);
+
+		self::assertSame(CarryMailPartiesIntoRegister::DONE_VERSION, $this->config[CarryMailPartiesIntoRegister::DONE_KEY]);
+		self::assertSame(['doc-2', 'doc-1'], array_values(array_unique(array_column($this->objects->parties, 'document'))));
+	}//end testAFailedWriteLeavesTheKeyUnsetAndTheNextRunCarriesTheRest()
 
 	/**
 	 * A run with the key cleared again skips every mail whose parties are already stored.
