@@ -214,7 +214,7 @@ class AutoCloseOnSilenceJob extends TimedJob {
 		$start = $cursor->start();
 		foreach ($this->typesFrom(types: $types, first: $start['type']) as $type) {
 			$offset = $this->offsetFor(start: $start, type: $type);
-			$stoppedAt = $this->sweepType(sweep: $sweep, type: $type, offset: $offset, state: $state);
+			$stoppedAt = $this->sweepType(target: ['sweep' => $sweep, 'type' => $type, 'offset' => $offset], state: $state);
 			if ($stoppedAt >= 0) {
 				$cursor->stopAt(type: $type, offset: $stoppedAt);
 				return false;
@@ -248,16 +248,16 @@ class AutoCloseOnSilenceJob extends TimedJob {
 	 * The offset moves past the cases that stayed open only: a closed case
 	 * leaves the open set, so counting it would skip a case.
 	 *
-	 * @param OpenCaseSweep                                                 $sweep  Where the cases live.
-	 * @param string                                                        $type   The case type.
-	 * @param int                                                           $offset How many of its open cases to skip.
-	 * @param array{warn: int, close: int, seen: int, until: int} $state  The run's tally and time limit.
+	 * @param array{sweep: OpenCaseSweep, type: string, offset: int} $target Where the cases live, the case type and how many of its open
+	 *                                                                      cases to skip.
+	 * @param array{warn: int, close: int, seen: int, until: int}    $state  The run's tally and time limit.
 	 *
 	 * @return int The offset to continue from when the budget ran out, -1 when the type is done.
 	 *
 	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
-	private function sweepType(OpenCaseSweep $sweep, string $type, int $offset, array &$state): int {
+	private function sweepType(array $target, array &$state): int {
+		['sweep' => $sweep, 'type' => $type, 'offset' => $offset] = $target;
 		$today = new DateTimeImmutable('today');
 		while ($this->budgetSpent(state: $state) === false) {
 			$batch = $sweep->openCases(limit: self::BATCH, where: ['caseType' => $type], offset: $offset);
