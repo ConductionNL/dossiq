@@ -173,21 +173,38 @@ class ReusableProcessStepService implements ReusableProcessStepServiceInterface 
 		}
 
 		foreach ($caseTypes as $caseType) {
-			$ids = ($caseType[self::PROPERTY] ?? []);
-			if (is_array($ids) === false) {
-				continue;
-			}
-
-			$title = $this->text->textOf(value: ($caseType['title'] ?? null));
-			foreach (array_unique(array_map('strval', $ids)) as $id) {
-				if (array_key_exists($id, $users) === true) {
-					$users[$id][] = $title;
-				}
-			}
+			$users = $this->withCaseTypeTitle(users: $users, caseType: $caseType);
 		}
 
 		return $users;
 	}//end usersOfSteps()
+
+	/**
+	 * The step users with one case type's title added under every listed step
+	 * it uses, once per step.
+	 *
+	 * @param array<string, array<int, string>> $users    The titles so far, by step id.
+	 * @param array<string, mixed>              $caseType A case type row.
+	 *
+	 * @return array<string, array<int, string>> The titles, by step id.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	private function withCaseTypeTitle(array $users, array $caseType): array {
+		$ids = ($caseType[self::PROPERTY] ?? []);
+		if (is_array($ids) === false) {
+			return $users;
+		}
+
+		$title = $this->text->textOf(value: ($caseType['title'] ?? null));
+		foreach (array_unique(array_map('strval', $ids)) as $id) {
+			if (array_key_exists($id, $users) === true) {
+				$users[$id][] = $title;
+			}
+		}
+
+		return $users;
+	}//end withCaseTypeTitle()
 
 	/**
 	 * Point a case type at a reusable step.
