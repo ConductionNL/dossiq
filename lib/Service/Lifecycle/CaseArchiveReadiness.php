@@ -36,7 +36,7 @@ namespace OCA\Dossiq\Service\Lifecycle;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\Task\EngineTaskInbox;
+use OCA\Dossiq\Kernel\Contracts\EngineTaskInboxInterface;
 use OCP\IUserSession;
 use Throwable;
 
@@ -60,13 +60,13 @@ class CaseArchiveReadiness {
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService The register and the document schemas.
-	 * @param EngineTaskInbox $tasks           The tasks on the case.
+	 * @param EngineTaskInboxInterface $tasks           The tasks on the case.
 	 * @param IUserSession    $userSession     The reader, for the task engine.
 	 * @param CaseEndingActs  $endings         Says whether the case has ended, as the archive act asks.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly EngineTaskInbox $tasks,
+		private readonly EngineTaskInboxInterface $tasks,
 		private readonly IUserSession $userSession,
 		private readonly CaseEndingActs $endings,
 	) {

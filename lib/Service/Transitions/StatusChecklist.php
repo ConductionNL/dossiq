@@ -35,7 +35,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Service\Support\StoredArray;
-use OCA\Dossiq\Service\Task\EngineTaskInbox;
+use OCA\Dossiq\Kernel\Contracts\EngineTaskInboxInterface;
 use OCA\Dossiq\Service\Task\TaskDeclaration;
 use OCA\Dossiq\Service\Task\TaskDeclarationReader;
 use Psr\Log\LoggerInterface;
@@ -73,14 +73,14 @@ class StatusChecklist {
 	 * Constructor.
 	 *
 	 * @param StatusTypeLookup          $statusTypeLookup Resolves the status row.
-	 * @param EngineTaskInbox           $engineTasks      Reads the case's tasks off the engine.
+	 * @param EngineTaskInboxInterface           $engineTasks      Reads the case's tasks off the engine.
 	 * @param LoggerInterface           $logger           Logger.
 	 * @param TaskDeclarationReader|null $declarations    The case type's per-task
 	 *                                                    declaration, when one is wired.
 	 */
 	public function __construct(
 		private readonly StatusTypeLookup $statusTypeLookup,
-		private readonly EngineTaskInbox $engineTasks,
+		private readonly EngineTaskInboxInterface $engineTasks,
 		private readonly LoggerInterface $logger,
 		private readonly ?TaskDeclarationReader $declarations = null,
 	) {

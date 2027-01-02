@@ -45,7 +45,7 @@ use OCA\Dossiq\Service\Queue\UrgencyProfile;
 use OCA\Dossiq\Service\Queue\UrgencyScorer;
 use OCA\Dossiq\Service\Status\StatusDeclaration;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\Task\EngineTaskInbox;
+use OCA\Dossiq\Kernel\Contracts\EngineTaskInboxInterface;
 use Psr\Log\LoggerInterface;
 use Override;
 
@@ -86,7 +86,7 @@ class WorkQueueService implements WorkQueueServiceInterface {
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Settings service (register/schema config + ObjectService).
-	 * @param EngineTaskInbox $engineTasks     The engine's inbox reader.
+	 * @param EngineTaskInboxInterface $engineTasks     The engine's inbox reader.
 	 * @param LoggerInterface $logger Logger.
 	 * @param QueueUrgencySettings $urgencySettings The admin's thresholds and weights.
 	 * @param UrgencyScorer $scorer Scores one item.
@@ -94,7 +94,7 @@ class WorkQueueService implements WorkQueueServiceInterface {
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly EngineTaskInbox $engineTasks,
+		private readonly EngineTaskInboxInterface $engineTasks,
 		private readonly LoggerInterface $logger,
 		private readonly QueueUrgencySettings $urgencySettings,
 		private readonly UrgencyScorer $scorer,

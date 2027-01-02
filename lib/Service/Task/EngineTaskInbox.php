@@ -39,6 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Task;
 
+use OCA\Dossiq\Kernel\Contracts\EngineTaskInboxInterface;
 use OCA\Dossiq\Service\SettingsService;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -48,7 +49,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/add-work-queue/spec.md#requirement-three-surfaces-one-rule
  */
-class EngineTaskInbox {
+class EngineTaskInbox implements EngineTaskInboxInterface {
     /**
      * The task fields read off an inbox row, by name: the array key and the
      * entity getter. `kind` tells an advice task from other work; the

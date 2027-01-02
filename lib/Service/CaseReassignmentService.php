@@ -45,7 +45,7 @@ use OCA\Dossiq\Service\Support\ReadsFinalStatusIds;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\WritesReassignments;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
-use OCA\Dossiq\Service\Task\EngineTaskInbox;
+use OCA\Dossiq\Kernel\Contracts\EngineTaskInboxInterface;
 use OCP\Notification\IManager;
 use Psr\Log\LoggerInterface;
 
@@ -69,7 +69,7 @@ class CaseReassignmentService implements CaseReassignmentServiceInterface {
 	 *
 	 * @param SettingsService $settingsService The settings/config + ObjectService bridge.
 	 * @param BulkJobHandoff $handoff The hand-off to OpenRegister's bulk job.
-	 * @param EngineTaskInbox $engineTasks The engine's task reader.
+	 * @param EngineTaskInboxInterface $engineTasks The engine's task reader.
 	 * @param EngineTaskGateway $engineTask The engine's task verbs.
 	 * @param IManager $notificationManager The Nextcloud notification manager.
 	 * @param LoggerInterface $logger The logger.
@@ -79,7 +79,7 @@ class CaseReassignmentService implements CaseReassignmentServiceInterface {
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly BulkJobHandoff $handoff,
-		private readonly EngineTaskInbox $engineTasks,
+		private readonly EngineTaskInboxInterface $engineTasks,
 		private readonly EngineTaskGateway $engineTask,
 		private readonly IManager $notificationManager,
 		private readonly LoggerInterface $logger,
