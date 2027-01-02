@@ -159,7 +159,7 @@ class PublicStatusControllerTest extends TestCase {
 			 * @return array<string, mixed>
 			 */
 			public function read(object $link, mixed $entity): array {
-				return ['subject' => ['id' => 'case-1'], 'link' => ['label' => 'Your request'], 'timeline' => [['at' => 'x']]];
+				return ['subject' => ['id' => $entity->id], 'link' => ['label' => 'Your request'], 'timeline' => [['at' => 'x']]];
 			}
 		};
 	}//end reader()
@@ -185,8 +185,9 @@ class PublicStatusControllerTest extends TestCase {
 			 * @return mixed
 			 */
 			public function find(mixed ...$args): mixed {
-				LegacyObjectArgs::flatten(args: $args);
-				return new \stdClass();
+				$entity = new \stdClass();
+				$entity->id = LegacyObjectArgs::flatten(args: $args)['id'] ?? null;
+				return $entity;
 			}
 
 			/**
@@ -234,7 +235,7 @@ class PublicStatusControllerTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(
-			expected: ['object' => ['id' => 'case-1'], 'label' => 'Your request', 'timeline' => [['at' => 'x']], 'source' => 'link'],
+			expected: ['object' => ['id' => 'old-1'], 'label' => 'Your request', 'timeline' => [['at' => 'x']], 'source' => 'link'],
 			actual: $response->getData()
 		);
 	}//end testAnAccessLinkAnswersTheCase()
@@ -252,7 +253,7 @@ class PublicStatusControllerTest extends TestCase {
 
 		$this->assertSame(expected: 'link', actual: $data['source']);
 		$this->assertSame(expected: 'old-1', actual: $data['mergedFrom']);
-		$this->assertSame(expected: ['id' => 'case-1'], actual: $data['object']);
+		$this->assertSame(expected: ['id' => 'new-1'], actual: $data['object']);
 	}//end testAMergedAccessLinkAnswersTheSurvivor()
 
 	/**
