@@ -481,7 +481,7 @@ class FilinqRedactionClient {
 	 * @return string|null The effective method, or null when OpenRegister
 	 *                     cannot be asked.
 	 */
-	private function detectionBackend(): ?string {
+	private function detectionBackend(): string|null {
 		try {
 			$service = $this->container->get(self::OR_BACKEND_STATE_SERVICE);
 			$state = $service->getState();
@@ -493,6 +493,17 @@ class FilinqRedactionClient {
 			return null;
 		}
 
+		return $this->effectiveMethodOf(state: $state);
+	}//end detectionBackend()
+
+	/**
+	 * The effective detection method named in a backend state, or null when it names none.
+	 *
+	 * @param mixed $state The state OpenRegister answered, as an object or an array.
+	 *
+	 * @return string|null
+	 */
+	private function effectiveMethodOf(mixed $state): string|null {
 		$method = null;
 		if (is_object($state) === true) {
 			$method = ($state->effectiveMethod ?? null);
@@ -507,5 +518,5 @@ class FilinqRedactionClient {
 		}
 
 		return $method;
-	}//end detectionBackend()
+	}//end effectiveMethodOf()
 }//end class
