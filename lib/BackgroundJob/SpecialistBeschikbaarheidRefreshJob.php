@@ -35,7 +35,6 @@ namespace OCA\Dossiq\BackgroundJob;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
-use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Override;
@@ -51,7 +50,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T16
  */
 class SpecialistBeschikbaarheidRefreshJob extends ServiceAccountTimedJob {
-	use SearchesObjects;
+	use ReadsAsServiceAccount;
 
 	/**
 	 * Multiplier applied to the poll interval before a record is deemed stale.
@@ -102,15 +101,6 @@ class SpecialistBeschikbaarheidRefreshJob extends ServiceAccountTimedJob {
 			$this->ageOut(run: $run, record: $objects->toArray(result: $record));
 		}
 	}//end work()
-
-	/**
-	 * OpenRegister as this job sees it.
-	 *
-	 * @return OpenRegisterObjects
-	 */
-	private function objects(): OpenRegisterObjects {
-		return new OpenRegisterObjects(appManager: $this->appManager, settingsService: $this->settingsService);
-	}//end objects()
 
 	/**
 	 * The run, or null without OpenRegister, its object service, a register or the schema.
@@ -177,20 +167,14 @@ class SpecialistBeschikbaarheidRefreshJob extends ServiceAccountTimedJob {
 	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-specialist-beschikbaarheid-cache-stays-fresh
 	 */
 	private function loadRecords(AvailabilityRun $run): ?array {
-		try {
-			return $this->searchObjectsAsArrays(
-				objectService: $run->objectService,
-				register: $run->register,
-				schema: $run->schema,
-				filters: ['_limit' => 500]
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq: specialist availability refresh could not read records (keeping cache): ' . $e->getMessage(),
-				['app' => AppIdentity::APP_ID],
-			);
-			return null;
-		}
+		return $this->readOrLog(
+			objectService: $run->objectService,
+			register: $run->register,
+			schema: $run->schema,
+			filters: ['_limit' => 500],
+			failure: 'Dossiq: specialist availability refresh could not read records (keeping cache)',
+			level: 'warning',
+		);
 	}//end loadRecords()
 
 	/**
