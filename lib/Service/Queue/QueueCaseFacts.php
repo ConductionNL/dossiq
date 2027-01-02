@@ -488,16 +488,7 @@ class QueueCaseFacts {
 	private function nearestOpenEnd(array $instances): ?string {
 		$nearest = null;
 		foreach ($instances as $instance) {
-			// EVERY OPEN TERM, not only a running one (REQ-OTE-06). A paused
-			// term's end has already moved by the pause and an extended one's
-			// by the extension, so both are the dates a handler is judged on.
-			// Filtered here rather than in the query, because a list of
-			// statuses is not a filter every store reads the same way.
-			if ($this->isOpenTerm(instance: $instance) === false) {
-				continue;
-			}
-
-			$date = (string)($instance['endDateCurrent'] ?? '');
+			$date = $this->openEndDate(instance: $instance);
 			if ($date === '' || ($nearest !== null && $date >= $nearest)) {
 				continue;
 			}
@@ -507,6 +498,29 @@ class QueueCaseFacts {
 
 		return $nearest;
 	}//end nearestOpenEnd()
+
+	/**
+	 * The `endDateCurrent` of an open term instance, or an empty string for a
+	 * closed one or one without an end date.
+	 *
+	 * @param array<string, mixed> $instance The term instance.
+	 *
+	 * @return string The end date, or ''.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-the-urgency-score-reads-every-open-term-req-ote-06
+	 */
+	private function openEndDate(array $instance): string {
+		// EVERY OPEN TERM, not only a running one (REQ-OTE-06). A paused
+		// term's end has already moved by the pause and an extended one's
+		// by the extension, so both are the dates a handler is judged on.
+		// Filtered here rather than in the query, because a list of
+		// statuses is not a filter every store reads the same way.
+		if ($this->isOpenTerm(instance: $instance) === false) {
+			return '';
+		}
+
+		return (string)($instance['endDateCurrent'] ?? '');
+	}//end openEndDate()
 
 	/**
 	 * Whether a term instance is open: running, extended, paused or exceeded.
