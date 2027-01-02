@@ -271,7 +271,19 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 * @return array<string, mixed> The request row.
 	 */
 	private function requestRow(array $ask, array $instance): array {
-		$request = [
+		return $this->askedFields(ask: $ask, instance: $instance) + $this->caseFields(caseId: $ask['caseId']);
+	}//end requestRow()
+
+	/**
+	 * The fields of a request that the ask itself decides.
+	 *
+	 * @param array<string, mixed> $ask      The validated ask.
+	 * @param array<string, mixed> $instance The deadline instance the act suspended.
+	 *
+	 * @return array<string, mixed> The asked fields.
+	 */
+	private function askedFields(array $ask, array $instance): array {
+		return [
 			'case' => $ask['caseId'],
 			'summary' => $this->askedItems->summary(items: $ask['asked']),
 			'party' => trim($ask['party']),
@@ -291,32 +303,31 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			'deadlineInstance' => (string)($instance['id'] ?? ($instance['@self']['id'] ?? '')),
 			'pauseDays' => max(1, $ask['durationDays']),
 		];
+	}//end askedFields()
 
-		// WHOSE PORTAL ACCOUNT MAY READ THIS. Copied from the case, because
-		// the portal scopes a read by one field on the row it reads and cannot
-		// follow `case` to find it (site-resident-portal-design D1). A case
-		// without a portal subject leaves this empty, and the request then
-		// reaches nobody rather than everybody.
-		// THE CASE THE QUESTION IS FOR, BY NAME. Copied from the case for the
-		// same reason: the portal's task line reads "for your application"
-		// off the row and cannot follow `case` to its title (board MyOverview,
-		// the highlighted task's case line). A case without a title leaves
-		// it out rather than writing an empty line.
-		// THE CASE'S NUMBER, for the same reason: a theme page's task line
-		// reads "Parkeervergunning Lindelaan, zaak 2026-0061" (board
-		// ThemeOverview).
-		// THE THEME PAGE IT SHOWS ON, copied from the case for the same
-		// reason (portal-parking-theme-collections).
-		return $request + array_diff(
+	/**
+	 * The fields copied from the case, because the portal scopes a read by one
+	 * field on the row it reads and cannot follow `case` to find them: whose
+	 * portal account may read the request (a case without a portal subject
+	 * leaves it empty, so the request reaches nobody rather than everybody),
+	 * the case's title, its number and the theme page it shows on. A field the
+	 * case does not carry is left out rather than written empty.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return array<string, string> The case fields that are not empty.
+	 */
+	private function caseFields(string $caseId): array {
+		return array_diff(
 			[
-				'portalSubject' => $this->portalSubjectOf(caseId: $ask['caseId']),
-				'caseTitle' => $this->caseFieldOf(caseId: $ask['caseId'], field: 'title'),
-				'caseIdentifier' => $this->caseFieldOf(caseId: $ask['caseId'], field: 'identifier'),
-				'portalTheme' => $this->portalThemeOf(caseId: $ask['caseId']),
+				'portalSubject' => $this->portalSubjectOf(caseId: $caseId),
+				'caseTitle' => $this->caseFieldOf(caseId: $caseId, field: 'title'),
+				'caseIdentifier' => $this->caseFieldOf(caseId: $caseId, field: 'identifier'),
+				'portalTheme' => $this->portalThemeOf(caseId: $caseId),
 			],
 			['']
 		);
-	}//end requestRow()
+	}//end caseFields()
 
 	/**
 	 * The case's type: the identifier its version chain shares when the case
