@@ -186,6 +186,18 @@ class RepairDemoDataSchemaForkTest extends TestCase {
 
 				return array_fill(0, $count, ($this->rowFor)($slug));
 			}
+
+			/**
+			 * The typed listing, answered from the same rows as findAll().
+			 *
+			 * @param \OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions $search The search conditions.
+			 * @param \OCA\OpenRegister\Db\SchemaListing\SchemaPage             $page   The page.
+			 *
+			 * @return array<int, object> The matching rows.
+			 */
+			public function listSchemas(\OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions $search, \OCA\OpenRegister\Db\SchemaListing\SchemaPage $page): array {
+				return $this->findAll(filters: $page->query->filters);
+			}
 		};
 	}
 

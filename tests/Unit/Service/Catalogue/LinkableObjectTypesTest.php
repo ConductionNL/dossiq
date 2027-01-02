@@ -121,9 +121,12 @@ final class LinkableObjectTypesTest extends TestCase {
 			}
 
 			/**
+			 * @param \OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions $search The search conditions.
+			 * @param \OCA\OpenRegister\Db\SchemaListing\SchemaPage             $page   The page.
+			 *
 			 * @return array<int, object> Every schema.
 			 */
-			public function findAll(): array {
+			public function listSchemas(\OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions $search, \OCA\OpenRegister\Db\SchemaListing\SchemaPage $page): array {
 				return $this->schemas;
 			}
 		};

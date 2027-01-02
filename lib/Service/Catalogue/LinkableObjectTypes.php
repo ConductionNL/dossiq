@@ -35,6 +35,9 @@ namespace OCA\Dossiq\Service\Catalogue;
 
 use OCA\Dossiq\Kernel\Contracts\LinkableObjectTypesInterface;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
+use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use RuntimeException;
 use Override;
@@ -98,7 +101,7 @@ class LinkableObjectTypes implements LinkableObjectTypesInterface {
 
 		$own   = $this->ownSchemaIds();
 		$names = [];
-		foreach ($schemas->findAll() as $schema) {
+		foreach ($schemas->listSchemas(search: new SchemaSearchConditions(), page: new SchemaPage(query: new ListQuery(limit: ListQuery::UNBOUNDED), multitenancy: true)) as $schema) {
 			if (isset($own[(string)$schema->getId()]) === true || self::isShipped(schema: $schema) === true) {
 				continue;
 			}

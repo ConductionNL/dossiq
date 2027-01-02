@@ -24,6 +24,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Repair;
 
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
+use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Throwable;
 
 /**
@@ -136,13 +139,18 @@ final class ForkedSchemaRetirement {
 			return 'a register still links it, so it is reachable';
 		}
 
-		$twins = $this->schemaMapper->findAll(
-			filters: [
-				'application' => AppIdentity::APP_ID,
-				'slug' => $slug,
-			],
-			_rbac: false,
-			_multitenancy: false
+		$twins = $this->schemaMapper->listSchemas(
+			search: new SchemaSearchConditions(),
+			page: new SchemaPage(
+				query: new ListQuery(
+					limit: ListQuery::UNBOUNDED,
+					filters: [
+						'application' => AppIdentity::APP_ID,
+						'slug' => $slug,
+					]
+				),
+				multitenancy: false
+			)
 		);
 
 		if (count($twins) === 0) {

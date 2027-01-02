@@ -112,14 +112,13 @@ final class ForkedSchemaRetirementTest extends TestCase {
 			/**
 			 * Record the lookup and answer the twins.
 			 *
-			 * @param array<string, mixed> $filters       The filters.
-			 * @param bool                 $_rbac         RBAC.
-			 * @param bool                 $_multitenancy Multitenancy.
+			 * @param \OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions $search The search conditions.
+			 * @param \OCA\OpenRegister\Db\SchemaListing\SchemaPage             $page   The page.
 			 *
 			 * @return array<int, string>
 			 */
-			public function findAll(array $filters, bool $_rbac=true, bool $_multitenancy=true): array {
-				$this->test->lookups[] = ['filters' => $filters, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
+			public function listSchemas(\OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions $search, \OCA\OpenRegister\Db\SchemaListing\SchemaPage $page): array {
+				$this->test->lookups[] = ['filters' => $page->query->filters, 'multitenancy' => $page->multitenancy];
 				return array_fill(0, $this->twins, 'twin');
 			}
 		};
@@ -170,7 +169,7 @@ final class ForkedSchemaRetirementTest extends TestCase {
 		self::assertSame(14, $retirement->objects);
 		self::assertSame([], $retirement->spared);
 		self::assertSame(
-			['filters' => ['application' => 'dossiq', 'slug' => 'case'], 'rbac' => false, 'multitenancy' => false],
+			['filters' => ['application' => 'dossiq', 'slug' => 'case'], 'multitenancy' => false],
 			$this->lookups[0]
 		);
 	}//end testAnUnlinkedForkWithOneTwinIsRetiredWithItsObjects()
