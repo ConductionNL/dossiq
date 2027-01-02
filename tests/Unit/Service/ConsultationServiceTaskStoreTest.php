@@ -355,6 +355,26 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 	}//end testClosingATaskOnlyConsultationMarksItsTaskProcessed()
 
 	/**
+	 * Under `task`, a close whose processed mark the engine refuses is refused, not answered as closed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testClosingATaskOnlyConsultationTheTaskRefusesIsRefused(): void {
+		$this->repository->method('getConsultation')->willReturn(['id' => 'con-1', 'status' => 'advice_given']);
+		$this->repository->method('findRow')->willReturn(null);
+		$follower = $this->createMock(type: ConsultationTaskFollower::class);
+		$follower->method('follow')->willReturn(false);
+		$this->taskStore->method('consultationFollower')->willReturn($follower);
+
+		$this->expectException(exception: \RuntimeException::class);
+		$this->expectExceptionMessage(message: 'did not record that the advice was processed');
+
+		$this->service()->updateStatus(consultationId: 'con-1', newStatus: 'closed');
+	}//end testClosingATaskOnlyConsultationTheTaskRefusesIsRefused()
+
+	/**
 	 * Under `task`, an extension request that neither a row nor the task records is refused, not answered as done.
 	 *
 	 * @return void

@@ -311,7 +311,13 @@ class ConsultationService implements ConsultationServiceInterface {
 		$this->records->writeRow(consultationId: (string)$consultationId, changes: $updateData);
 
 		// Advice-onto-task 4.3: an answer or a withdrawal follows onto the consultation's task.
-		$this->records->taskStore?->consultationFollower()->follow(rowId: (string)$consultationId, update: $updateData);
+		$followed = $this->records->taskStore?->consultationFollower()->follow(rowId: (string)$consultationId, update: $updateData);
+
+		// A task-only consultation has no row, so a close whose processed mark the engine refused stores nothing:
+		// refuse it, rather than answer `closed` and leave the advice unprocessed on the next read.
+		if ($newStatus === 'closed' && $this->records->taskStore !== null && $this->records->keepsRow(consultationId: (string)$consultationId) === false && $followed !== true) {
+			throw new RuntimeException('The consultation could not be closed: its task did not record that the advice was processed');
+		}
 
 		// Meeting the obligation is what RELEASES the case, and it happens on
 		// the same act that answers the advice request rather than on a sweep
