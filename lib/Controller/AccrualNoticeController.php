@@ -207,10 +207,7 @@ class AccrualNoticeController extends Controller {
 			return new JSONResponse(['message' => 'This case has no decision term to give notice on'], Http::STATUS_NOT_FOUND);
 		}
 
-		$owningCase = (string)($instance['case'] ?? '');
-		if ($owningCase === '' || ($caseId !== '' && $owningCase !== $caseId)
-			|| $this->caseAccess->allowsHandle(caseId: $owningCase, user: $user) === false
-		) {
+		if ($this->isOutsideCase(instance: $instance, caseId: $caseId, user: $user) === true) {
 			return new JSONResponse(['message' => 'Not authorized for this case'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -224,6 +221,26 @@ class AccrualNoticeController extends Controller {
 			Http::STATUS_CONFLICT
 		);
 	}//end refusalFor()
+
+	/**
+	 * Whether the term's case is not the named one, or the caller may not handle it.
+	 *
+	 * @param array<string, mixed> $instance The term instance.
+	 * @param string               $caseId   The case the caller named, or ''.
+	 * @param IUser                $user     The caller.
+	 *
+	 * @return bool True when the notice must be refused as not authorized.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md#requirement-a-handler-registers-a-notice-of-default-on-the-case-req-ing-case-01
+	 */
+	private function isOutsideCase(array $instance, string $caseId, IUser $user): bool {
+		$owningCase = (string)($instance['case'] ?? '');
+		if ($owningCase === '' || ($caseId !== '' && $owningCase !== $caseId)) {
+			return true;
+		}
+
+		return $this->caseAccess->allowsHandle(caseId: $owningCase, user: $user) === false;
+	}//end isOutsideCase()
 
 	/**
 	 * The term instance the notice is given on: the case's statutory term, or the named instance.
