@@ -97,10 +97,8 @@ class TermNotificationService implements TermNotificationServiceInterface {
 	 * but non-blocking on SMTP / berichtenbox-router failure — the job
 	 * runner retries automatically.
 	 *
-	 * @param string $type Template type.
-	 * @param string $termInstanceId Instance id.
-	 * @param string $recipientUserId Recipient user id.
-	 * @param array<string, mixed> $context Extra context.
+	 * @param array{type: string, termijnInstanceId: string, recipientUserId: string, context?: array} $job The dispatch
+	 *        job: template type, instance id, recipient user id and the extra context (default none).
 	 * @param array<string, mixed> $caseType The case type of the term's case, or
 	 *                                       [] when the caller has not resolved one.
 	 *
@@ -110,23 +108,14 @@ class TermNotificationService implements TermNotificationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-08-burger-notifications/tasks.md
 	 */
-	public function queueTermijnNotification(
-		string $type,
-		string $termInstanceId,
-		string $recipientUserId,
-		array $context = [],
-		array $caseType = [],
-	): bool {
+	public function queueTermijnNotification(array $job, array $caseType = []): bool {
 		if ($this->jobList === null) {
 			return false;
 		}
 
-		$this->refuseUnknownTemplate(type: $type);
+		$this->refuseUnknownTemplate(type: $job['type']);
 
-		return $this->queueJob(
-			job: ['type' => $type, 'termijnInstanceId' => $termInstanceId, 'recipientUserId' => $recipientUserId, 'context' => $context],
-			caseType: $caseType
-		);
+		return $this->queueJob(job: ($job + ['context' => []]), caseType: $caseType);
 	}//end queueTermijnNotification()
 
 	/**

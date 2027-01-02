@@ -341,7 +341,7 @@ class TermNotificationServiceTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$notices = new TermNoticeSources(termService: $this->createMock(TermService::class), sender: $this->sender());
 		self::assertFalse(
-			condition: (new TermNotificationService(notices: $notices, logger: $logger))->queueTermijnNotification('ontvangstbevestiging', 'ti-1', 'u')
+			condition: (new TermNotificationService(notices: $notices, logger: $logger))->queueTermijnNotification(['type' => 'ontvangstbevestiging', 'termijnInstanceId' => 'ti-1', 'recipientUserId' => 'u'])
 		);
 
 		$jobs = $this->createMock(\OCP\BackgroundJob\IJobList::class);
@@ -351,11 +351,11 @@ class TermNotificationServiceTest extends TestCase {
 		);
 		$service = new TermNotificationService(notices: $notices, logger: $logger, jobList: $jobs);
 
-		self::assertFalse($service->queueTermijnNotification('ontvangstbevestiging', 'ti-1', 'u', [], ['handling' => ['automaticMessages' => []]]));
-		self::assertTrue($service->queueTermijnNotification('ontvangstbevestiging', 'ti-1', 'u', ['a' => 1]));
+		self::assertFalse($service->queueTermijnNotification(['type' => 'ontvangstbevestiging', 'termijnInstanceId' => 'ti-1', 'recipientUserId' => 'u'], ['handling' => ['automaticMessages' => []]]));
+		self::assertTrue($service->queueTermijnNotification(['type' => 'ontvangstbevestiging', 'termijnInstanceId' => 'ti-1', 'recipientUserId' => 'u', 'context' => ['a' => 1]]));
 
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage('Unknown template: nope');
-		$service->queueTermijnNotification('nope', 'ti-1', 'u');
+		$service->queueTermijnNotification(['type' => 'nope', 'termijnInstanceId' => 'ti-1', 'recipientUserId' => 'u']);
 	}
 }
