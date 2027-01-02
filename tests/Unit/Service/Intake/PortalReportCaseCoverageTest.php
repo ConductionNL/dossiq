@@ -102,15 +102,15 @@ class PortalReportCaseCoverageTest extends TestCase {
 			'no case type' => [$service, 'dossiq', ['id' => 'report-1', 'caseType' => '  ']],
 		];
 		foreach ($reports as $label => [$objects, $register, $report]) {
-			$settings = $this->createMock(originalClassName: SettingsService::class);
+			$settings = $this->createMock(SettingsService::class);
 			$settings->method('getObjectService')->willReturn($objects);
 			$settings->method('getConfigValue')->willReturnCallback(
 				static fn (string $key, string $default = ''): string => (['register' => $register, 'case_schema' => 'case'][$key] ?? $default)
 			);
-			$cases = $this->createMock(originalClassName: SystemCaseStore::class);
+			$cases = $this->createMock(SystemCaseStore::class);
 			$cases->expects($this->never())->method('currentCaseType');
 			$cases->expects($this->never())->method('write');
-			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger = $this->createMock(LoggerInterface::class);
 			$logger->expects($this->never())->method('warning');
 
 			$opener = new PortalReportCase(settingsService: $settings, logger: $logger, cases: $cases);

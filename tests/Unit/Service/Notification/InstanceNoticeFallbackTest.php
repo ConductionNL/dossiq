@@ -259,7 +259,7 @@ class InstanceNoticeFallbackTest extends TestCase {
 	 * @return void
 	 */
 	public function testANoticeThatDidNotGoOutIsLogged(): void {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->logger->expects($this->once())->method('info')->with(
 			'Dossiq message moment: the instance text was not sent',
 			['moment' => 'status-changed', 'reason' => 'no-address']
