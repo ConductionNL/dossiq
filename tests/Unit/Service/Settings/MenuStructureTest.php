@@ -110,7 +110,7 @@ final class MenuStructureTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSettingsEndpointAcceptsTheKey(): void {
-		$this->assertContains(MenuStructure::KEY, ConfigKeys::ALL);
+		$this->assertContains(MenuStructure::KEY, ConfigKeys::all());
 	}//end testTheSettingsEndpointAcceptsTheKey()
 
 	/**

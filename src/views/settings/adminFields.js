@@ -239,7 +239,7 @@ function systemNotificationKinds(t) {
 /**
  * The administrator's own text for each notification dossiq sends
  * (REQ-CRS-13). One field per kind, keyed `notification_text_<subject>` as
- * `ConfigKeys::NOTIFICATION_TEXT_KEYS` lists them; the Notifier reads the key
+ * `ConfigKeys::notificationTextKeys()` lists them; the Notifier reads the key
  * on every notification, so a saved text reaches the next one of that kind.
  * An empty field keeps the shipped, translated wording.
  *

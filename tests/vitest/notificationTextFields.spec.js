@@ -28,22 +28,18 @@ function t(app, text) {
 }
 
 /**
- * The keys ConfigKeys::NOTIFICATION_TEXT_KEYS lists, read from the PHP source.
+ * The keys ConfigKeys::notificationTextKeys() lists, read from its tables file.
  *
  * @return {Array<string>} The keys.
  */
 function phpTextKeys() {
-	const source = fs.readFileSync(
-		path.join(ROOT, 'lib', 'Service', 'Settings', 'ConfigKeys.php'),
-		'utf8',
+	const tables = JSON.parse(
+		fs.readFileSync(
+			path.join(ROOT, 'lib', 'Service', 'Settings', 'config-keys.json'),
+			'utf8',
+		),
 	)
-	const block = source.slice(
-		source.indexOf('public const NOTIFICATION_TEXT_KEYS = ['),
-	)
-	const list = block.slice(0, block.indexOf('];'))
-	return [...list.matchAll(/'(notification_text_[a-z_]+)'/g)].map(
-		(match) => match[1],
-	)
+	return tables.notificationTextKeys
 }
 
 describe('the notification texts section', () => {

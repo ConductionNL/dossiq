@@ -50,7 +50,7 @@ class Notifier implements INotifier, NotifierInterface, CaseNotificationSubjects
 
 	/**
 	 * The appconfig key prefix of an administrator's own notification text
-	 * (REQ-CRS-13; the keys are ConfigKeys::NOTIFICATION_TEXT_KEYS).
+	 * (REQ-CRS-13; the keys are ConfigKeys::notificationTextKeys()).
 	 *
 	 * @var string
 	 */

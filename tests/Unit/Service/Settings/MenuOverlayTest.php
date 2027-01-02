@@ -109,7 +109,7 @@ final class MenuOverlayTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSettingsEndpointAcceptsTheKey(): void {
-		$this->assertContains(MenuOverlay::KEY, ConfigKeys::ALL);
+		$this->assertContains(MenuOverlay::KEY, ConfigKeys::all());
 	}//end testTheSettingsEndpointAcceptsTheKey()
 
 	/**

@@ -219,12 +219,12 @@ final class NotifierCustomTextTest extends TestCase {
 	 */
 	public function testEveryTextKeyIsASettingForAKnownSubject(): void {
 		$subjects = Notifier::knownSubjects();
-		foreach (ConfigKeys::NOTIFICATION_TEXT_KEYS as $key) {
-			$this->assertContains(needle: $key, haystack: ConfigKeys::ALL, message: $key);
+		foreach (ConfigKeys::notificationTextKeys() as $key) {
+			$this->assertContains(needle: $key, haystack: ConfigKeys::all(), message: $key);
 			$this->assertStringStartsWith(prefix: Notifier::TEXT_KEY_PREFIX, string: $key);
 			$subject = substr(string: $key, offset: strlen(string: Notifier::TEXT_KEY_PREFIX));
 			$this->assertContains(needle: $subject, haystack: $subjects, message: $key);
 		}
-		$this->assertCount(expectedCount: count(value: $subjects) - 1, haystack: ConfigKeys::NOTIFICATION_TEXT_KEYS, message: 'every subject but the Dutch advice alias');
+		$this->assertCount(expectedCount: count(value: $subjects) - 1, haystack: ConfigKeys::notificationTextKeys(), message: 'every subject but the Dutch advice alias');
 	}//end testEveryTextKeyIsASettingForAKnownSubject()
 }//end class

@@ -158,7 +158,7 @@
 	"slugNotes": {
 		"zgwCatalogus": "NOT 'catalog': opencatalogi owns that slug, and slugs are global on a shared OpenRegister, so both definitions would resolve to each other.",
 		"caseBerichtenboxMessage": "One Berichtenbox letter and what became of it (mijn-overheid-integration). Not `berichtenboxMessage`: pipelinq owns that slug, and slugs are global.",
-		"status": "`caseTask` is gone. remove-casetask deleted the schema from both descriptors, so a mapping left here would ask SchemaKeyReconciler to resolve a slug the register no longer declares, once per import. The `task_schema` appconfig key survives as an inert row; see {@see ConfigKeys::ALL}.",
+		"status": "`caseTask` is gone. remove-casetask deleted the schema from both descriptors, so a mapping left here would ask SchemaKeyReconciler to resolve a slug the register no longer declares, once per import. The `task_schema` appconfig key survives as an inert row; see {@see ConfigKeys::all()}.",
 		"caseIncident": "One dated event inside a case, with its own owner (splitting-a-case-and-its-incidents REQ-CM-53). A schema with no key here resolves to nothing and every read of it answers an empty list, which reads exactly like a case with no incidents.\n\nQUALIFIED ON PURPOSE. Slugs are global on a shared OpenRegister and hermiq declares the bare `incident` for an AI-agent lifecycle record. Two apps on one word means either definition can answer.",
 		"mailIntakeEntry": "One row per message the mailbox processed (inbound-mail-filters).",
 		"caseCustody": "The dated chain of holdings, and the pull that asks for one. Both are custody-and-handover-of-a-case: the chain answers who held the case in March, which the transfer record cannot, and the takeover is the request the holder answers.",
