@@ -49,6 +49,7 @@ use Throwable;
 class ReassignCasesAction implements StepBulkActionInterface {
 
 	use ReadsCaseObject;
+	use RequiresParameters;
 
 	/**
 	 * The action id every caller names.
@@ -143,13 +144,8 @@ class ReassignCasesAction implements StepBulkActionInterface {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function validateParameters(array $parameters): void {
-		if (trim((string)($parameters['toUser'] ?? '')) === '') {
-			throw new InvalidArgumentException('toUser is required');
-		}
-
-		if (trim((string)($parameters['reason'] ?? '')) === '') {
-			throw new InvalidArgumentException('reason is required');
-		}
+		$this->requireText(parameters: $parameters, name: 'toUser');
+		$this->requireText(parameters: $parameters, name: 'reason');
 	}//end validateParameters()
 
 	/**

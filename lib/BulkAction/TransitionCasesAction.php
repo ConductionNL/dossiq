@@ -51,6 +51,7 @@ use Throwable;
 class TransitionCasesAction implements StepBulkActionInterface {
 
 	use ReadsCaseObject;
+	use RequiresParameters;
 
 	/**
 	 * The action id every caller names.
@@ -146,9 +147,7 @@ class TransitionCasesAction implements StepBulkActionInterface {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function validateParameters(array $parameters): void {
-		if (trim((string)($parameters['transitionId'] ?? '')) === '') {
-			throw new InvalidArgumentException('transitionId is required');
-		}
+		$this->requireText(parameters: $parameters, name: 'transitionId');
 	}//end validateParameters()
 
 	/**
