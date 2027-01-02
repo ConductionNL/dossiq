@@ -126,13 +126,17 @@ class MessageMomentJob extends QueuedJob {
 	 */
 	public function send(mixed $argument): array {
 		$job = $this->jobOf(argument: $argument);
-		$case = null;
-		if ($job !== null) {
-			$case = $this->cases->loadCase(caseId: $job['caseId']);
+		if ($job === null) {
+			return [];
+		}
+
+		$case = $this->cases->loadCase(caseId: $job['caseId']);
+		if ($case === null) {
+			return [];
 		}
 
 		$caseTypeId = (new ReferenceId())->idOf(value: ($case['caseType'] ?? null));
-		if ($job === null || $case === null || $caseTypeId === '') {
+		if ($caseTypeId === '') {
 			return [];
 		}
 
@@ -145,15 +149,27 @@ class MessageMomentJob extends QueuedJob {
 			return $this->sendInstanceText(case: $case, moment: $job['moment'], occurrence: $job['occurrence']);
 		}
 
+		return $this->sendEmails(case: $case, job: ($job + ['templates' => $onMoment]));
+	}//end send()
+
+	/**
+	 * Send the case type's email templates of the moment, each at most once per occurrence.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 * @param array<string, mixed> $job  The job: moment, occurrence and the templates on the moment.
+	 *
+	 * @return array<int, string> The ids of the templates sent.
+	 */
+	private function sendEmails(array $case, array $job): array {
 		$sent = [];
-		foreach ($this->byEmail(templates: $onMoment) as $templateId) {
+		foreach ($this->byEmail(templates: $job['templates']) as $templateId) {
 			if ($this->sendOne(case: $case, templateId: $templateId, once: $job['moment'] . ':' . $templateId . ':' . $job['occurrence']) === true) {
 				$sent[] = $templateId;
 			}
 		}
 
 		return $sent;
-	}//end send()
+	}//end sendEmails()
 
 	/**
 	 * The job's case, moment and occurrence, or null when the case or the moment is missing.
