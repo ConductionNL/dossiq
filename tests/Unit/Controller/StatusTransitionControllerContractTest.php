@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
 use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
 use OCA\Dossiq\Service\Transitions\FreeFormMove;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
+use OCA\Dossiq\Service\Transitions\StatusMoveRequest;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -188,7 +189,7 @@ class StatusTransitionControllerContractTest extends TestCase {
 
 		$this->transitionEngine->expects($this->once())
 			->method('execute')
-			->with('zaak-1', 'afgehandeld', 'ambtshalve gesloten')
+			->with('zaak-1', new StatusMoveRequest(target: 'afgehandeld', comment: 'ambtshalve gesloten'))
 			->willReturn($result);
 
 		$response = $this->controller->freeform(caseId: 'zaak-1');
@@ -208,7 +209,7 @@ class StatusTransitionControllerContractTest extends TestCase {
 
 		$this->transitionEngine->expects($this->once())
 			->method('execute')
-			->with('zaak-1', 'afgehandeld', $this->identicalTo(null))
+			->with('zaak-1', new StatusMoveRequest(target: 'afgehandeld'))
 			->willReturn([]);
 
 		$this->controller->freeform(caseId: 'zaak-1');

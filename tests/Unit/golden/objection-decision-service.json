@@ -1989,8 +1989,12 @@
                 "GuardedMove::execute",
                 {
                     "caseId": " case-1 ",
-                    "transitionId": "beslissing-op-bezwaar",
-                    "comment": "Applied beslissing op bezwaar dec-1"
+                    "request": {
+                        "target": "beslissing-op-bezwaar",
+                        "comment": "Applied beslissing op bezwaar dec-1",
+                        "userId": null,
+                        "resultTypeId": null
+                    }
                 }
             ]
         ],
@@ -2087,8 +2091,12 @@
                 "GuardedMove::execute",
                 {
                     "caseId": " case-1 ",
-                    "transitionId": "beslissing-op-bezwaar",
-                    "comment": "Applied beslissing op bezwaar dec-1"
+                    "request": {
+                        "target": "beslissing-op-bezwaar",
+                        "comment": "Applied beslissing op bezwaar dec-1",
+                        "userId": null,
+                        "resultTypeId": null
+                    }
                 }
             ]
         ],

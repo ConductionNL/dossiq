@@ -86,11 +86,8 @@ class GuardedMove {
 	/**
 	 * Carry out a guarded transition, by the named user or the session's.
 	 *
-	 * @param string      $caseId       Case UUID
-	 * @param string      $transitionId Transition id from the workflow the case runs on
-	 * @param string|null $comment      Optional free-form comment
-	 * @param string|null $userId       Optional explicit user UID; defaults to the session's
-	 * @param string|null $resultTypeId ResultType chosen for a closing transition
+	 * @param string            $caseId  Case UUID
+	 * @param StatusMoveRequest $request The transition id, the comment, the explicit user (else the session's) and the closing result type
 	 *
 	 * @return array<string, mixed> As executeAsked().
 	 *
@@ -98,18 +95,12 @@ class GuardedMove {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
-	public function execute(
-		string $caseId,
-		string $transitionId,
-		?string $comment,
-		?string $userId = null,
-		?string $resultTypeId = null,
-	): array {
-		$actor = $this->actingUser->uid(explicit: $userId);
+	public function execute(string $caseId, StatusMoveRequest $request): array {
+		$actor = $this->actingUser->uid(explicit: $request->userId);
 
 		return $this->executeAsked(
-			ask: new TransitionAsk(caseId: $caseId, transitionId: $transitionId, userId: $actor, resultTypeId: $resultTypeId),
-			comment: $comment,
+			ask: new TransitionAsk(caseId: $caseId, transitionId: $request->target, userId: $actor, resultTypeId: $request->resultTypeId),
+			comment: $request->comment,
 		);
 	}//end execute()
 

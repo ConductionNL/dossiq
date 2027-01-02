@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
 use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
 use OCA\Dossiq\Service\Transitions\FreeFormMove;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
+use OCA\Dossiq\Service\Transitions\StatusMoveRequest;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -124,8 +125,7 @@ class StatusTransitionControllerBodyRegressionTest extends TestCase {
 			->method('execute')
 			->with(
 				$this->equalTo('case-1'),
-				$this->equalTo('submit'),
-				$this->equalTo('looks good'),
+				$this->equalTo(new StatusMoveRequest(target: 'submit', comment: 'looks good')),
 			)
 			->willReturn(['status' => 'ok']);
 

@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\ClosingResultRemover;
 use OCA\Dossiq\Service\Transitions\FreeFormMove;
+use OCA\Dossiq\Service\Transitions\StatusMoveRequest;
 use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -159,7 +160,7 @@ class FreeFormMoveRefusalTest extends TestCase {
 	 */
 	private function refusedClose(FreeFormMove $move): RuntimeException {
 		try {
-			$move->execute(caseId: 'case-1', toStatusId: 'st-closed', comment: null, userId: 'admin', resultTypeId: 'rt-1');
+			$move->execute(caseId: 'case-1', request: new StatusMoveRequest(target: 'st-closed', userId: 'admin', resultTypeId: 'rt-1'));
 		} catch (RuntimeException $e) {
 			return $e;
 		}
