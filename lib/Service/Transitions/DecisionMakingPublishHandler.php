@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Transitions;
 
-use OCA\Dossiq\Kernel\Contracts\BesluitvormingPublishHandlerInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionMakingPublishHandlerInterface;
 use OCA\Dossiq\Service\PublicationService;
 use Psr\Log\LoggerInterface;
 use Override;
@@ -42,7 +42,7 @@ use Override;
  *
  * @spec openspec/specs/besluitvorming-workflow/spec.md
  */
-class BesluitvormingPublishHandler implements ActionHandlerInterface, BesluitvormingPublishHandlerInterface {
+class DecisionMakingPublishHandler implements ActionHandlerInterface, DecisionMakingPublishHandlerInterface {
 	/**
 	 * Constructor.
 	 *
@@ -116,7 +116,7 @@ class BesluitvormingPublishHandler implements ActionHandlerInterface, Besluitvor
 	 */
 	private function failedPublication(\Throwable $error, array $transitionContext): ActionResult {
 		$this->logger->error(
-			'BesluitvormingPublishHandler failed',
+			'DecisionMakingPublishHandler failed',
 			['exception' => $error->getMessage(), 'context' => $transitionContext],
 		);
 		return new ActionResult(succeeded: false, error: 'publication_failed');

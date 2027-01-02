@@ -43,7 +43,7 @@ interface PublicationServiceInterface {
 	 *
 	 * NOTE: As of dossiq-delegate-contract-decision, this method publishes the
 	 * already-recorded ZGW Besluit (fed by the decidesk Decision outcome via
-	 * BesluitMaterialisationService) rather than authoring a new local besluit.
+	 * DecisionMaterialisationService) rather than authoring a new local besluit.
 	 * The publication record is appended to the case's publications[] array;
 	 * cross-app publication to Open Raadsinformatie / GemeenteBlad is handled
 	 * by openconnector wiring (out of scope for the host app build).

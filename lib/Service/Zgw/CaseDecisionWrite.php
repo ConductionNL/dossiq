@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Service\Zgw;
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  */
-final class ZaakBesluitWrite {
+final class CaseDecisionWrite {
 
 	/**
 	 * Constructor.

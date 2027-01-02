@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ResourceWrite;
@@ -264,7 +264,7 @@ final class ZgwResourceWriteTest extends TestCase {
 	public function testAnAcceptedUpdateIsMappedSavedAnnouncedAndAnswered(): void {
 		[$write, $flags] = $this->updateWrite();
 		$asked    = 0;
-		$records  = function () use (&$asked): ?DecidiqBesluitRecords {
+		$records  = function () use (&$asked): ?DecidiqDecisionRecords {
 			$asked++;
 			return null;
 		};
@@ -288,13 +288,13 @@ final class ZgwResourceWriteTest extends TestCase {
 	 */
 	public function testABesluitDecidiqHoldsIsSavedThere(): void {
 		[$write, $flags] = $this->updateWrite();
-		$decidiq = $this->createMock(DecidiqBesluitRecords::class);
+		$decidiq = $this->createMock(DecidiqDecisionRecords::class);
 		$decidiq->method('find')->willReturn(['id' => self::UUID]);
 		$decidiq->expects($this->once())->method('save')->willReturnCallback(
 			static fn (string $uuid, array $besluit): array => $besluit + ['heldBy' => 'decidiq']
 		);
 
-		$response = $this->writer()->update(draft: $write, flags: $flags, records: static fn (): DecidiqBesluitRecords => $decidiq);
+		$response = $this->writer()->update(draft: $write, flags: $flags, records: static fn (): DecidiqDecisionRecords => $decidiq);
 
 		self::assertSame(expected: 'decidiq', actual: $response->getData()['zgw']['heldBy']);
 		self::assertSame(expected: [['validate'], ['notify', 'update', 'https://host/zaken/' . self::UUID]], actual: $this->steps);
@@ -307,7 +307,7 @@ final class ZgwResourceWriteTest extends TestCase {
 	 */
 	public function testARefusedUpdateStoresNothing(): void {
 		[$write, $flags] = $this->updateWrite();
-		$records  = static fn (): ?DecidiqBesluitRecords => throw new RuntimeException(message: 'asked');
+		$records  = static fn (): ?DecidiqDecisionRecords => throw new RuntimeException(message: 'asked');
 		$refusal  = ['valid' => false, 'status' => 400, 'detail' => 'nee'];
 		$response = $this->writer(refusal: $refusal)->update(draft: $write, flags: $flags, records: $records);
 
@@ -323,7 +323,7 @@ final class ZgwResourceWriteTest extends TestCase {
 	 */
 	public function testAFailingUpdateIsLoggedAndABadRequest(): void {
 		[$write, $flags] = $this->updateWrite();
-		$records  = static fn (): ?DecidiqBesluitRecords => throw new RuntimeException(message: 'decidiq down');
+		$records  = static fn (): ?DecidiqDecisionRecords => throw new RuntimeException(message: 'decidiq down');
 		$response = $this->writer()->update(draft: $write, flags: $flags, records: $records);
 
 		self::assertInstanceOf(expected: JSONResponse::class, actual: $response);

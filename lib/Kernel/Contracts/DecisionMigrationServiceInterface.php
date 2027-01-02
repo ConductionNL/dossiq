@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of BesluitMigrationService
+ * Contract of DecisionMigrationService
  *
- * The public surface of BesluitMigrationService that other components call, so they depend
+ * The public surface of DecisionMigrationService that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Kernel\Contracts;
 
 /**
- * Contract of BesluitMigrationService.
+ * Contract of DecisionMigrationService.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface BesluitMigrationServiceInterface {
+interface DecisionMigrationServiceInterface {
 
 	/**
 	 * Migrate, or report what a migration would do.

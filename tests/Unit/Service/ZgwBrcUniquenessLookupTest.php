@@ -28,7 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionRecords;
 use OCA\Dossiq\Service\ZgwBrcRulesService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -65,14 +65,14 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 	 *
 	 * @param array<string, mixed>|null $answer        The search result, or null to throw.
 	 * @param array<string, mixed>      $mappingConfig The mapping config.
-	 * @param DecidiqBesluitRecords|null $besluitRecords decidiq's besluiten, counted beside the store.
+	 * @param DecidiqDecisionRecords|null $besluitRecords decidiq's besluiten, counted beside the store.
 	 *
 	 * @return ZgwBrcRulesService
 	 */
 	private function rules(
 		?array $answer,
 		array $mappingConfig = ['sourceRegister' => '1', 'sourceSchema' => '2'],
-		?DecidiqBesluitRecords $besluitRecords = null
+		?DecidiqDecisionRecords $besluitRecords = null
 	): ZgwBrcRulesService {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturn('schema-x');
@@ -213,7 +213,7 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 	 */
 	public function testAnIdentificatieDecidiqHoldsIsTaken(): void {
 		$asked = [];
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->method('readsBeside')->willReturn(true);
 		$records->method('page')->willReturnCallback(
 			static function (array $filters, int $offset, int $limit) use (&$asked): array {
@@ -236,7 +236,7 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMappingOntoDecidiqIsNotCountedTwice(): void {
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqDecisionRecords::class);
 		$records->method('readsBeside')->willReturn(false);
 		$records->expects(self::never())->method('page');
 

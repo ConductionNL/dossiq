@@ -33,7 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use OCA\Dossiq\Kernel\Contracts\BesluitMaterialisationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionMaterialisationServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
@@ -46,7 +46,7 @@ use Override;
  *
  * @spec openspec/specs/contract-decision-delegation/spec.md
  */
-class BesluitMaterialisationService implements BesluitMaterialisationServiceInterface {
+class DecisionMaterialisationService implements DecisionMaterialisationServiceInterface {
 	/**
 	 * Constructor.
 	 *
@@ -101,7 +101,7 @@ class BesluitMaterialisationService implements BesluitMaterialisationServiceInte
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
-				'BesluitMaterialisationService: persist failed',
+				'DecisionMaterialisationService: persist failed',
 				['caseId' => $caseId, 'error' => $e->getMessage()]
 			);
 			throw new RuntimeException('Besluit persist failed: ' . $e->getMessage(), 0, $e);
