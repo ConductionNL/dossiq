@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Kernel\Contracts;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\Redaction\RedactedUploadAct;
 
 /**
  * Contract of DocumentRedactionService.
@@ -100,11 +101,8 @@ interface DocumentRedactionServiceInterface {
 	/**
 	 * Record a version the officer redacted elsewhere as the redacted copy.
 	 *
-	 * @param string $caseId      The case.
-	 * @param string $documentRef The partly public document.
-	 * @param string $fileName    The uploaded file's name.
-	 * @param string $content     The uploaded bytes.
-	 * @param string $userId      The officer.
+	 * @param string            $caseId The case.
+	 * @param RedactedUploadAct $act    The partly public document, the uploaded file and the officer.
 	 *
 	 * @return array{redactedDocumentRef: string, redaction: array<string, mixed>}
 	 *
@@ -112,5 +110,5 @@ interface DocumentRedactionServiceInterface {
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md#requirement-an-officer-can-upload-a-redacted-version-instead-req-drd-004
 	 */
-	public function upload(string $caseId, string $documentRef, string $fileName, string $content, string $userId): array;
+	public function upload(string $caseId, RedactedUploadAct $act): array;
 }//end interface

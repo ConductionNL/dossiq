@@ -25,6 +25,7 @@ use OCA\Dossiq\Review\DocumentText;
 use OCA\Dossiq\Service\FilinqRedactionClient;
 use OCA\Dossiq\Service\Redaction\DocumentRedactionService;
 use OCA\Dossiq\Service\Redaction\RedactedCopyRecorder;
+use OCA\Dossiq\Service\Redaction\RedactedUploadAct;
 use OCA\Dossiq\Service\Redaction\RedactionOriginal;
 use OCA\Dossiq\Service\Redaction\RedactionEntities;
 use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
@@ -229,7 +230,7 @@ class DocumentRedactionStepsGoldenTest extends TestCase {
 	 */
 	public function testUpload(): void {
 		$this->happy(redaction: ['checkedBy' => 'bob']);
-		$answer = $this->service()->upload('case-1', 'doc-1', 'nota-zwart.pdf', 'bytes', 'cas');
+		$answer = $this->service()->upload('case-1', new RedactedUploadAct('doc-1', 'nota-zwart.pdf', 'bytes', 'cas'));
 
 		$this->assertSame(['findAssessment', 'meta', 'storeUpload', 'saveRedaction'], $this->called());
 		$this->assertSame(['storeUpload', 'case-1', ['title' => 'Nota', 'fileId' => 7], 'nota-zwart.pdf', 'bytes'], $this->calls[2]);
@@ -289,8 +290,8 @@ class DocumentRedactionStepsGoldenTest extends TestCase {
 			'detect' => fn () => $service->detect('case-1', 'doc-1', 'ann'),
 			'check' => fn () => $service->check('case-1', 'doc-1', [['text' => 'x']], 'bob'),
 			'redact' => fn () => $service->redact('case-1', 'doc-1', 'cas'),
-			'upload' => fn () => $service->upload('case-1', 'doc-1', 'n.pdf', 'bytes', 'cas'),
-			'upload-empty' => fn () => $service->upload('case-1', 'doc-1', 'n.pdf', '', 'cas'),
+			'upload' => fn () => $service->upload('case-1', new RedactedUploadAct('doc-1', 'n.pdf', 'bytes', 'cas')),
+			'upload-empty' => fn () => $service->upload('case-1', new RedactedUploadAct('doc-1', 'n.pdf', '', 'cas')),
 		});
 
 		$this->assertSame($expected, $refusal);
