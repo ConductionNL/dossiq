@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\RedactionAssistActs;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\AnonymisationAssistServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ProposalDecision;
 use OCP\AppFramework\Http;
 use OCP\IUser;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -58,7 +59,15 @@ final class RedactionAssistActsCoverageTest extends TestCase {
 		$spans = [['start' => 0, 'end' => 3]];
 		$assist = $this->createMock(AnonymisationAssistServiceInterface::class);
 		$assist->expects($this->once())->method('reviewProposal')
-			->with('c-1', 'd-1', 'edit', 'reviewer', $spans)
+			->with(
+				$this->callback(
+					callback: static fn (ProposalDecision $decision): bool => $decision->caseId === 'c-1'
+						&& $decision->documentRef === 'd-1'
+						&& $decision->decision === 'edit'
+						&& $decision->editedSpans === $spans
+				),
+				'reviewer'
+			)
 			->willReturn(['status' => 'edited']);
 
 		$response = $this->acts(assist: $assist)

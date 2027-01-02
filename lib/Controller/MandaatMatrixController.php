@@ -40,6 +40,7 @@ use OCA\Dossiq\Kernel\Contracts\MandaatImportServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Mandate\CaseMandates;
 use OCA\Dossiq\Service\Mandate\MandateDecisions;
+use OCA\Dossiq\Service\Mandate\MandateEscalation;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -362,10 +363,8 @@ class MandaatMatrixController extends Controller {
 
 		try {
 			$r = ($this->held ?? throw $this->registerAbsent())->escalate(
-				caseId: $caseId,
-				decisionType: $decisionType,
-				initiatorId: $this->currentUserId(),
-				reason: $escalationReason
+				escalation: new MandateEscalation(caseId: $caseId, decisionType: $decisionType, reason: $escalationReason),
+				initiatorId: $this->currentUserId()
 			);
 			return new JSONResponse($r, Http::STATUS_CREATED);
 		} catch (RefusedException $e) {

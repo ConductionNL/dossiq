@@ -31,6 +31,7 @@ use OCA\Dossiq\Controller\Support\CaseChangeGate;
 use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
+use OCA\Dossiq\Kernel\Contracts\ProposalDecision;
 use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -1030,11 +1031,13 @@ class AssessedCaseControllerTest extends TestCase {
 		]);
 
 		$this->anonymisationAssist->method('reviewProposal')->with(
-			'case-uuid-001',
-			'doc-uuid-001',
-			'approve',
-			'j.dejong',
-			null
+			$this->callback(
+				callback: static fn (ProposalDecision $decision): bool => $decision->caseId === 'case-uuid-001'
+					&& $decision->documentRef === 'doc-uuid-001'
+					&& $decision->decision === 'approve'
+					&& $decision->editedSpans === null
+			),
+			'j.dejong'
 		)->willReturn(['status' => 'approved', 'reviewedBy' => 'j.dejong']);
 
 		$response = $this->controller->reviewRedactionProposal('case-uuid-001', 'doc-uuid-001');
@@ -1180,7 +1183,15 @@ class AssessedCaseControllerTest extends TestCase {
 		]);
 
 		$this->anonymisationAssist->expects($this->once())->method('reviewProposal')
-			->with('case-uuid-001', 'doc-uuid-001', 'edit', 'j.dejong', null)
+			->with(
+				$this->callback(
+					callback: static fn (ProposalDecision $decision): bool => $decision->caseId === 'case-uuid-001'
+						&& $decision->documentRef === 'doc-uuid-001'
+						&& $decision->decision === 'edit'
+						&& $decision->editedSpans === null
+				),
+				'j.dejong'
+			)
 			->willThrowException(new \InvalidArgumentException('bad decision'));
 
 		$response = $this->controller->reviewRedactionProposal('case-uuid-001', 'doc-uuid-001');

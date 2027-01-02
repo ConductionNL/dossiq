@@ -48,11 +48,8 @@ interface ExternalInspectionRunInterface {
 	/**
 	 * Give an external inspector a checklist to run on a case.
 	 *
-	 * @param string               $caseId       The case uuid.
-	 * @param string               $templateId   The template uuid, or the uuid of the older checklist it was folded from.
-	 * @param string               $inspectorRef The external inspector's portal subject reference.
-	 * @param array<string, mixed> $payload      The request body (`inspection`, `dueAt`).
-	 * @param string               $actor        The uid assigning the run.
+	 * @param ExternalInspectionAssignment $assignment The case, checklist, inspector and request body.
+	 * @param string                       $actor      The uid assigning the run.
 	 *
 	 * @return array<string, mixed> The open run, in the shape the results endpoint answers.
 	 *
@@ -60,7 +57,7 @@ interface ExternalInspectionRunInterface {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/design.md
 	 */
-	public function assign(string $caseId, string $templateId, string $inspectorRef, array $payload, string $actor): array;
+	public function assign(ExternalInspectionAssignment $assignment, string $actor): array;
 
 	/**
 	 * Complete an external inspection task for the portal subject it is assigned to.

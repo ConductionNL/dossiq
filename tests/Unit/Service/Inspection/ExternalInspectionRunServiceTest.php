@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 
+use OCA\Dossiq\Kernel\Contracts\ExternalInspectionAssignment;
 use OCA\Dossiq\Kernel\Contracts\InspectionRunServiceInterface;
 use OCA\Dossiq\Service\Inspection\ExternalInspectionRunService;
 use OCA\Dossiq\Service\SettingsService;
@@ -87,10 +88,12 @@ final class ExternalInspectionRunServiceTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class)
 		);
 		$run = $service->assign(
-			caseId: 'case-1',
-			templateId: 't-1',
-			inspectorRef: ' sub-42 ',
-			payload: ['inspection' => 'visit-3', 'dueAt' => '2026-12-01', 'assignee' => 'someone-else'],
+			assignment: new ExternalInspectionAssignment(
+				caseId: 'case-1',
+				templateId: 't-1',
+				inspectorRef: ' sub-42 ',
+				payload: ['inspection' => 'visit-3', 'dueAt' => '2026-12-01', 'assignee' => 'someone-else']
+			),
 			actor: 'behandelaar'
 		);
 
@@ -144,7 +147,10 @@ final class ExternalInspectionRunServiceTest extends TestCase {
 
 		foreach (['', '   ', 'two words'] as $ref) {
 			try {
-				$service->assign(caseId: 'case-1', templateId: 't-1', inspectorRef: $ref, payload: [], actor: 'u');
+				$service->assign(
+					assignment: new ExternalInspectionAssignment(caseId: 'case-1', templateId: 't-1', inspectorRef: $ref, payload: []),
+					actor: 'u'
+				);
 				$this->fail(message: 'reference "' . $ref . '" must be refused');
 			} catch (RuntimeException $e) {
 				$this->assertSame(expected: 'inspectorRef is required', actual: $e->getMessage());
@@ -168,7 +174,10 @@ final class ExternalInspectionRunServiceTest extends TestCase {
 
 		$this->expectException(exception: RuntimeException::class);
 		$this->expectExceptionMessage(message: 'The OpenRegister task layer is not available');
-		$service->assign(caseId: 'case-1', templateId: 't-1', inspectorRef: 'sub-42', payload: [], actor: 'u');
+		$service->assign(
+			assignment: new ExternalInspectionAssignment(caseId: 'case-1', templateId: 't-1', inspectorRef: 'sub-42', payload: []),
+			actor: 'u'
+		);
 	}//end testAssigningWithoutTheTaskLayerIsRefused()
 
 	/**

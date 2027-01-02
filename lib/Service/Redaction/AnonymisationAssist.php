@@ -54,6 +54,7 @@ use OCA\Dossiq\Review\DocumentAssessments;
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\AnonymisationAssistServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ProposalDecision;
 use OCA\Dossiq\Service\Ai\AiAuditService;
 use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
 use OCA\Dossiq\Service\AiService;
@@ -256,13 +257,8 @@ class AnonymisationAssist implements AnonymisationAssistServiceInterface {
 	 * that is the redaction panel's, after an officer checked the entities
 	 * filinq will act on.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param string $documentRef The document UUID.
-	 * @param string $decision `'approve'` or `'reject'`.
-	 * @param string $reviewerId The reviewing user id.
-	 * @param array|null $editedSpans Optional reviewer-edited span list (approve only) —
-	 *                                when omitted, the full merged proposal is approved
-	 *                                as-is.
+	 * @param ProposalDecision $decision   The case, document, decision and any edited spans.
+	 * @param string           $reviewerId The reviewing user id.
 	 *
 	 * @return array<string, mixed> The updated proposal record.
 	 *
@@ -272,26 +268,23 @@ class AnonymisationAssist implements AnonymisationAssistServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-2
 	 */
 	#[Override]
-	public function reviewProposal(
-		string $caseId,
-		string $documentRef,
-		string $decision,
-		string $reviewerId,
-		?array $editedSpans = null,
-	): array {
-		$this->assertValidDecision(decision: $decision);
+	public function reviewProposal(ProposalDecision $decision, string $reviewerId): array {
+		$this->assertValidDecision(decision: $decision->decision);
 
 		$review = new ProposalReview();
-		$review->caseId = $caseId;
-		$review->documentRef = $documentRef;
+		$review->caseId = $decision->caseId;
+		$review->documentRef = $decision->documentRef;
 		$review->reviewerId = $reviewerId;
 		$review->proposal = $this->pendingProposal(review: $review);
 
-		if ($decision === 'reject') {
+		if ($decision->decision === 'reject') {
 			return $this->settleReview(review: $review, userAction: $this->reject(review: $review));
 		}
 
-		return $this->settleReview(review: $review, userAction: $this->approve(review: $review, editedSpans: $editedSpans));
+		return $this->settleReview(
+			review: $review,
+			userAction: $this->approve(review: $review, editedSpans: $decision->editedSpans)
+		);
 	}//end reviewProposal()
 
 	/**

@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
+use OCA\Dossiq\Kernel\Contracts\ExternalInspectionAssignment;
 use OCA\Dossiq\Kernel\Contracts\ExternalInspectionRunInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -107,10 +108,12 @@ class ExternalInspectionRunController extends Controller {
 
 		try {
 			$run = $this->runs->assign(
-				caseId: $id,
-				templateId: (string)$params['checklistId'],
-				inspectorRef: (string)$params['inspectorRef'],
-				payload: $params,
+				assignment: new ExternalInspectionAssignment(
+					caseId: $id,
+					templateId: (string)$params['checklistId'],
+					inspectorRef: (string)$params['inspectorRef'],
+					payload: $params
+				),
 				actor: $user->getUID()
 			);
 			return new JSONResponse(data: $run, statusCode: Http::STATUS_CREATED);

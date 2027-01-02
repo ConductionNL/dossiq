@@ -117,8 +117,8 @@ class RecordImportReferencesLookupTest extends TestCase {
 		$import = ['dedupeBy' => 'zaaknummer', 'formerReference' => ['application' => 'Corsa']];
 		$cache = null;
 
-		$this->assertSame('case-1', $references->caseOfSameNumber($this->objectService(), ['id' => 'ct-1'], $import, ['zaaknummer' => ' Z-1 '], $cache));
-		$this->assertSame('', $references->caseOfSameNumber($this->objectService(), ['id' => 'ct-1'], $import, ['zaaknummer' => 'Z-2'], $cache));
+		$this->assertSame('case-1', $references->caseOfSameNumber(['objectService' => $this->objectService(), 'caseType' => ['id' => 'ct-1'], 'import' => $import, 'source' => ['zaaknummer' => ' Z-1 ']], $cache));
+		$this->assertSame('', $references->caseOfSameNumber(['objectService' => $this->objectService(), 'caseType' => ['id' => 'ct-1'], 'import' => $import, 'source' => ['zaaknummer' => 'Z-2']], $cache));
 		$this->assertSame(['Z-1' => 'case-1'], $cache);
 		$this->assertCount(1, $this->listed);
 	}//end testARecordsNumberIsLookedUpOnceAndCached()
@@ -127,8 +127,8 @@ class RecordImportReferencesLookupTest extends TestCase {
 		$this->store->expects($this->never())->method('listAll');
 		$cache = null;
 
-		$this->assertSame('', $this->references()->caseOfSameNumber($this->objectService(), [], ['dedupeBy' => ''], ['zaaknummer' => 'Z-1'], $cache));
-		$this->assertSame('', $this->references()->caseOfSameNumber($this->objectService(), [], ['dedupeBy' => 'zaaknummer'], ['zaaknummer' => ' '], $cache));
+		$this->assertSame('', $this->references()->caseOfSameNumber(['objectService' => $this->objectService(), 'caseType' => [], 'import' => ['dedupeBy' => ''], 'source' => ['zaaknummer' => 'Z-1']], $cache));
+		$this->assertSame('', $this->references()->caseOfSameNumber(['objectService' => $this->objectService(), 'caseType' => [], 'import' => ['dedupeBy' => 'zaaknummer'], 'source' => ['zaaknummer' => ' ']], $cache));
 		$this->assertNull($cache);
 	}//end testWithoutANumberNothingIsLookedUp()
 
