@@ -136,11 +136,8 @@ class InternalHandover {
 	/**
 	 * Hand a case to another team.
 	 *
-	 * @param string $caseId      The case uuid.
-	 * @param string $targetTeam  The receiving team's Nextcloud group id.
-	 * @param string $reason      Why the case is moving.
-	 * @param string $initiatedBy Who handed it on.
-	 * @param bool   $doorzending Whether this is a doorzending under Awb 2:3.
+	 * @param string      $caseId  The case uuid.
+	 * @param HandoverAct $handover The receiving team, the reason, who handed it on and whether it is a doorzending.
 	 *
 	 * @return array<string, mixed> The transfer record, carrying `announcement`.
 	 *
@@ -150,19 +147,18 @@ class InternalHandover {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function initiate(
-		string $caseId,
-		string $targetTeam,
-		string $reason,
-		string $initiatedBy,
-		bool $doorzending,
-	): array {
+	public function initiate(string $caseId, HandoverAct $handover): array {
 		$case = $this->requireCase(caseId: $caseId);
-		$team = $this->teams->require(team: $targetTeam);
+		$team = $this->teams->require(team: $handover->targetTeam);
 
 		$reconciled = $this->seats->plan(case: $case, team: $team);
 		$record = $this->recordHeader(caseId: $caseId, case: $case, team: $team)
-			+ $this->recordAct(reason: $reason, doorzending: $doorzending, initiatedBy: $initiatedBy, emptied: $reconciled['emptied']);
+			+ $this->recordAct(
+				reason: $handover->reason,
+				doorzending: $handover->doorzending,
+				initiatedBy: $handover->initiatedBy,
+				emptied: $reconciled['emptied']
+			);
 
 		return $this->applyHandover(case: $case, record: $record, reconciled: $reconciled);
 	}//end initiate()

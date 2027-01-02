@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\People\CaseSeats;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transfer\CaseSeatReconciler;
 use OCA\Dossiq\Service\Transfer\DoorzendingNotifier;
+use OCA\Dossiq\Service\Transfer\HandoverAct;
 use OCA\Dossiq\Service\Transfer\InternalHandover;
 use OCA\Dossiq\Service\Transfer\TeamDirectory;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -113,10 +114,7 @@ class InternalCaseHandoverTest extends TestCase {
 
 		$record = $handover->initiate(
 			caseId: 'case-1',
-			targetTeam: 'toezicht',
-			reason: 'Dit is handhaving, geen vergunning',
-			initiatedBy: 'jan',
-			doorzending: false,
+			handover: new HandoverAct(targetTeam: 'toezicht', reason: 'Dit is handhaving, geen vergunning', initiatedBy: 'jan', doorzending: false),
 		);
 
 		$case = $this->store->row(schema: 'case', uuid: 'case-1');
@@ -141,7 +139,7 @@ class InternalCaseHandoverTest extends TestCase {
 	public function testTheHandoverJoinsTheOneCustodyTrail(): void {
 		$handover = $this->handover(teams: ['vergunningen' => ['jan'], 'toezicht' => ['sofie']]);
 
-		$record = $handover->initiate(caseId: 'case-1', targetTeam: 'toezicht', reason: 'verkeerde afdeling', initiatedBy: 'jan', doorzending: false);
+		$record = $handover->initiate(caseId: 'case-1', handover: new HandoverAct(targetTeam: 'toezicht', reason: 'verkeerde afdeling', initiatedBy: 'jan', doorzending: false));
 		$settled = $handover->accept(transferId: (string)$record['id'], acceptedBy: 'sofie');
 
 		self::assertSame(
@@ -167,7 +165,7 @@ class InternalCaseHandoverTest extends TestCase {
 		$handover = $this->handover(teams: ['vergunningen' => ['jan']]);
 
 		try {
-			$handover->initiate(caseId: 'case-1', targetTeam: 'afdeling-die-niet-bestaat', reason: 'x', initiatedBy: 'jan', doorzending: false);
+			$handover->initiate(caseId: 'case-1', handover: new HandoverAct(targetTeam: 'afdeling-die-niet-bestaat', reason: 'x', initiatedBy: 'jan', doorzending: false));
 			self::fail('A handover to a team nobody can name must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame(TeamDirectory::UNRESOLVABLE, $e->getRule());
@@ -191,7 +189,7 @@ class InternalCaseHandoverTest extends TestCase {
 	public function testTheWrongTeamSendsItBack(): void {
 		$handover = $this->handover(teams: ['vergunningen' => ['jan'], 'toezicht' => ['sofie']]);
 
-		$record = $handover->initiate(caseId: 'case-1', targetTeam: 'toezicht', reason: 'handhaving', initiatedBy: 'jan', doorzending: false);
+		$record = $handover->initiate(caseId: 'case-1', handover: new HandoverAct(targetTeam: 'toezicht', reason: 'handhaving', initiatedBy: 'jan', doorzending: false));
 		$settled = $handover->refuse(transferId: (string)$record['id'], reason: 'Dit is wel degelijk een vergunning', refusedBy: 'sofie');
 
 		self::assertSame('rejected', $settled['status']);
@@ -225,7 +223,7 @@ class InternalCaseHandoverTest extends TestCase {
 	 */
 	public function testAnUnacceptedHandoverDoesNotVanish(): void {
 		$handover = $this->handover(teams: ['vergunningen' => ['jan'], 'toezicht' => ['sofie']]);
-		$handover->initiate(caseId: 'case-1', targetTeam: 'toezicht', reason: 'handhaving', initiatedBy: 'jan', doorzending: false);
+		$handover->initiate(caseId: 'case-1', handover: new HandoverAct(targetTeam: 'toezicht', reason: 'handhaving', initiatedBy: 'jan', doorzending: false));
 
 		$outstanding = $handover->outstandingFor(team: 'vergunningen');
 
@@ -248,7 +246,7 @@ class InternalCaseHandoverTest extends TestCase {
 	 */
 	public function testASettledHandoverRefusesTheOppositeAnswer(): void {
 		$handover = $this->handover(teams: ['vergunningen' => ['jan'], 'toezicht' => ['sofie']]);
-		$record = $handover->initiate(caseId: 'case-1', targetTeam: 'toezicht', reason: 'handhaving', initiatedBy: 'jan', doorzending: false);
+		$record = $handover->initiate(caseId: 'case-1', handover: new HandoverAct(targetTeam: 'toezicht', reason: 'handhaving', initiatedBy: 'jan', doorzending: false));
 		$handover->accept(transferId: (string)$record['id'], acceptedBy: 'sofie');
 
 		self::assertSame(
@@ -271,7 +269,7 @@ class InternalCaseHandoverTest extends TestCase {
 	public function testAHandoverEmptiesASeatTheReceivingTeamCannotFill(): void {
 		$handover = $this->handover(teams: ['vergunningen' => ['jan'], 'toezicht' => ['sofie']]);
 
-		$record = $handover->initiate(caseId: 'case-1', targetTeam: 'toezicht', reason: 'handhaving', initiatedBy: 'jan', doorzending: false);
+		$record = $handover->initiate(caseId: 'case-1', handover: new HandoverAct(targetTeam: 'toezicht', reason: 'handhaving', initiatedBy: 'jan', doorzending: false));
 
 		self::assertSame(
 			[['seat' => 'handler', 'holder' => 'jan', 'reason' => CaseSeatReconciler::NOT_IN_RECEIVING_TEAM]],
@@ -295,7 +293,7 @@ class InternalCaseHandoverTest extends TestCase {
 	public function testAHandoverKeepsASeatTheReceivingTeamShares(): void {
 		$handover = $this->handover(teams: ['vergunningen' => ['jan'], 'toezicht' => ['jan', 'sofie']]);
 
-		$record = $handover->initiate(caseId: 'case-1', targetTeam: 'toezicht', reason: 'handhaving', initiatedBy: 'jan', doorzending: false);
+		$record = $handover->initiate(caseId: 'case-1', handover: new HandoverAct(targetTeam: 'toezicht', reason: 'handhaving', initiatedBy: 'jan', doorzending: false));
 
 		self::assertSame([], $record['emptiedSeats'], 'Nothing was emptied.');
 		self::assertSame(

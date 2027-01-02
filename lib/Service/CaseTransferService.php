@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Custody\CaseCustodyChain;
 use OCA\Dossiq\Service\Custody\CustodyMove;
 use OCA\Dossiq\Service\Custody\CaseTransferConsentGate;
 use OCA\Dossiq\Service\Transfer\FederatedIdempotency;
+use OCA\Dossiq\Service\Transfer\HandoverAct;
 use OCA\Dossiq\Service\Transfer\InternalHandover;
 use OCA\Dossiq\Service\Transfer\TransferRegisterGateway;
 use OCA\Dossiq\Service\Transfer\TransferShareBroker;
@@ -645,10 +646,12 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	public function handToTeam(array $handover): array {
 		$record = $this->internal->initiate(
 			caseId: $handover['caseId'],
-			targetTeam: $handover['targetTeam'],
-			reason: $handover['reason'],
-			initiatedBy: $handover['initiatedBy'],
-			doorzending: $handover['doorzending'],
+			handover: new HandoverAct(
+				targetTeam: $handover['targetTeam'],
+				reason: $handover['reason'],
+				initiatedBy: $handover['initiatedBy'],
+				doorzending: $handover['doorzending']
+			),
 		);
 
 		$this->openTeamHolding(
