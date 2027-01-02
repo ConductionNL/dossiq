@@ -390,7 +390,7 @@ class CaseMeetingPanel {
 				$name = mb_strtolower(mb_substr($name, 0, 1)).mb_substr($name, 1);
 			}
 
-			$parts[] = self::marked(participant: $participant, name: $name, l10n: $l10n);
+			$parts[] = self::marked(participant: ['name' => $name] + $participant, l10n: $l10n);
 		}
 
 		return implode(' · ', $parts);
@@ -399,13 +399,13 @@ class CaseMeetingPanel {
 	/**
 	 * A participant's name, followed by "(external)" and the organisation when they come from outside.
 	 *
-	 * @param array<string, mixed> $participant The participant.
-	 * @param string               $name        The name as it is to be written.
+	 * @param array<string, mixed> $participant The participant, `name` as it is to be written.
 	 * @param IL10N                $l10n        The translator.
 	 *
 	 * @return string The name, marked when the participant is external.
 	 */
-	private static function marked(array $participant, string $name, IL10N $l10n): string {
+	private static function marked(array $participant, IL10N $l10n): string {
+		$name = (string)$participant['name'];
 		if (($participant['extern'] ?? false) !== true) {
 			return $name;
 		}

@@ -89,15 +89,7 @@ final class CasePortalFacts {
 	 * @return array<int, array<string, mixed>> The shown definitions.
 	 */
 	private function shownDefinitions(array $definitions): array {
-		$shown = [];
-		foreach ($definitions as $definition) {
-			if (is_array($definition) === true
-				&& ($definition[self::FLAG] ?? false) === true
-				&& trim((string)($definition['name'] ?? '')) !== ''
-			) {
-				$shown[] = $definition;
-			}
-		}
+		$shown = array_values(array_filter($definitions, [self::class, 'isShown']));
 
 		usort(
 			$shown,
@@ -106,6 +98,19 @@ final class CasePortalFacts {
 
 		return $shown;
 	}//end shownDefinitions()
+
+	/**
+	 * Whether a definition is flagged for the portal and has a name.
+	 *
+	 * @param mixed $definition One property definition.
+	 *
+	 * @return bool True when the portal shows it.
+	 */
+	private static function isShown(mixed $definition): bool {
+		return is_array($definition) === true
+			&& ($definition[self::FLAG] ?? false) === true
+			&& trim((string)($definition['name'] ?? '')) !== '';
+	}//end isShown()
 
 	/**
 	 * The plain, non-empty values of the case's properties by name.

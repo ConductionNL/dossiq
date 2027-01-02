@@ -117,7 +117,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 
 		$key = 'row|'.$schemaKey.'|'.$id;
 		if (array_key_exists($key, $this->kept) === false) {
-			$row = $this->freshRow(objectService: $objectService, id: $id, options: new ObjectFindOptions(register: $register, schema: $schema));
+			$row = $this->freshRow(id: $id, options: new ObjectFindOptions(register: $register, schema: $schema));
 			if ($row === null) {
 				return [];
 			}
@@ -131,13 +131,17 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	/**
 	 * Read one object as the reader and turn it into a row, or null when the read failed.
 	 *
-	 * @param object            $objectService The object service.
-	 * @param string            $id            The object id.
-	 * @param ObjectFindOptions $options       The register and schema.
+	 * @param string            $id      The object id.
+	 * @param ObjectFindOptions $options The register and schema.
 	 *
 	 * @return array<string, mixed>|null The row, or null.
 	 */
-	private function freshRow(object $objectService, string $id, ObjectFindOptions $options): ?array {
+	private function freshRow(string $id, ObjectFindOptions $options): ?array {
+		$objectService = $this->settingsService->getObjectService();
+		if ($objectService === null) {
+			return null;
+		}
+
 		try {
 			$found = $this->findAsReader(objectService: $objectService, id: $id, options: $options);
 		} catch (Throwable $e) {

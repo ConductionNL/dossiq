@@ -112,6 +112,28 @@ class TenantMembershipChangedListener implements IEventListener {
 	 * @return string|null The user reference, or null.
 	 */
 	private function userOf(Event $event, string $getter): ?string {
+		$data = $this->membershipData(event: $event, getter: $getter);
+		if ($data === null || array_key_exists('tenantRef', $data) === false) {
+			return null;
+		}
+
+		$user = trim((string)($data['userRef'] ?? ''));
+		if ($user === '') {
+			return null;
+		}
+
+		return $user;
+	}//end userOf()
+
+	/**
+	 * The object data of the entity the getter gives, or null when it gives none.
+	 *
+	 * @param Event  $event  The event.
+	 * @param string $getter The event method that gives the object.
+	 *
+	 * @return array<mixed>|null The object data, or null.
+	 */
+	private function membershipData(Event $event, string $getter): ?array {
 		if (method_exists($event, $getter) === false) {
 			return null;
 		}
@@ -122,10 +144,10 @@ class TenantMembershipChangedListener implements IEventListener {
 		}
 
 		$data = $entity->getObject();
-		if (is_array($data) === false || array_key_exists('tenantRef', $data) === false || trim((string)($data['userRef'] ?? '')) === '') {
+		if (is_array($data) === false) {
 			return null;
 		}
 
-		return trim((string)$data['userRef']);
-	}//end userOf()
+		return $data;
+	}//end membershipData()
 }//end class

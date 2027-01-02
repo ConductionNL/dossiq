@@ -398,22 +398,36 @@ class PhaseTermService implements PhaseTermServiceInterface {
 	private function daysByPhaseId(string $caseId): array {
 		$byPhase = [];
 		foreach ($this->termService->instancesForCase(caseId: $caseId) as $row) {
-			if ((new TermKind())->ofInstance($row) !== TermKind::PHASE) {
-				continue;
+			$days = $this->phaseDays(row: $row);
+			if ($days !== null) {
+				$byPhase[$days[0]] = $days[1];
 			}
-
-			$phaseId = (string)($row['statusType'] ?? '');
-			$start = (string)($row['startDate'] ?? '');
-			$stop = (string)($row['voltooiDatum'] ?? '');
-			if ($phaseId === '' || $start === '' || $stop === '') {
-				continue;
-			}
-
-			$byPhase[$phaseId] = $this->daysBetween(start: $start, stop: $stop);
-		}//end foreach
+		}
 
 		return $byPhase;
 	}//end daysByPhaseId()
+
+	/**
+	 * The phase a term instance covers and the days it took, or null when it is no finished phase term.
+	 *
+	 * @param array<string, mixed> $row One term instance.
+	 *
+	 * @return array{0: string, 1: int}|null The phase's status type id and its days, or null.
+	 */
+	private function phaseDays(array $row): ?array {
+		if ((new TermKind())->ofInstance($row) !== TermKind::PHASE) {
+			return null;
+		}
+
+		$phaseId = (string)($row['statusType'] ?? '');
+		$start = (string)($row['startDate'] ?? '');
+		$stop = (string)($row['voltooiDatum'] ?? '');
+		if ($phaseId === '' || $start === '' || $stop === '') {
+			return null;
+		}
+
+		return [$phaseId, $this->daysBetween(start: $start, stop: $stop)];
+	}//end phaseDays()
 
 	/**
 	 * Whole days between two readable dates.

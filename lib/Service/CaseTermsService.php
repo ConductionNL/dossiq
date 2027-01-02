@@ -593,7 +593,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 			return 0;
 		}
 
-		return $this->shareGone(start: $window[0], end: $window[1], today: $today);
+		return $this->shareGone(window: $window, today: $today);
 	}//end consumedPercent()
 
 	/**
@@ -616,13 +616,13 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	/**
 	 * The share of a term that lies behind the given day, as a percentage.
 	 *
-	 * @param DateTimeImmutable $start The first day of the term.
-	 * @param DateTimeImmutable $end The last day of the term.
-	 * @param DateTimeImmutable $today The day to judge against.
+	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $window The first and last day of the term.
+	 * @param DateTimeImmutable                                  $today  The day to judge against.
 	 *
 	 * @return int 0 to 100; a term with no length counts as fully consumed.
 	 */
-	private function shareGone(DateTimeImmutable $start, DateTimeImmutable $end, DateTimeImmutable $today): int {
+	private function shareGone(array $window, DateTimeImmutable $today): int {
+		[$start, $end] = $window;
 		$span = $this->days->between(from: $start, to: $end);
 		if ($span <= 0) {
 			return 100;

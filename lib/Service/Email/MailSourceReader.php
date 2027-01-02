@@ -55,21 +55,20 @@ final class MailSourceReader {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function read(array $connection, array $message): mixed {
-		['manager' => $manager, 'clientFactory' => $clientFactory, 'account' => $account] = $connection;
-		['mailbox' => $mailbox, 'uid' => $uid] = $message;
+		['manager' => $manager, 'account' => $account] = $connection;
 		$first = ((new ReflectionMethod($manager, 'getSource'))->getParameters()[0] ?? null);
 		if ($first === null || $first->getName() !== 'client') {
-			return $manager->getSource($account, $mailbox, $uid);
+			return $manager->getSource($account, $message['mailbox'], $message['uid']);
 		}
 
-		$factory = $clientFactory();
+		$factory = ($connection['clientFactory'])();
 		if ($factory === null || method_exists($factory, 'getClient') === false) {
 			return '';
 		}
 
 		return self::readThroughClient(
 			connection: ['manager' => $manager, 'client' => $factory->getClient($account)],
-			message: [$account, $mailbox, $uid]
+			message: [$account, $message['mailbox'], $message['uid']]
 		);
 	}//end read()
 

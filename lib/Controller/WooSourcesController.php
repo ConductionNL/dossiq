@@ -246,16 +246,29 @@ class WooSourcesController extends Controller {
 
 		$results = $this->gatherAdd->addPicks(
 			picks: array_values($picks),
-			plan: [
-				'user' => $user,
-				'caseId' => $id,
-				'terms' => trim((string)$this->request->getParam('terms', '')),
-				'custodians' => $this->plans->custodianNames(plan: $plan),
-			]
+			plan: ['user' => $user] + $this->addContext(caseId: $id, plan: $plan)
 		);
 
 		return $this->addAnswer(results: $results);
 	}//end add()
+
+	/**
+	 * The case, search terms and custodians the picks are added under.
+	 *
+	 * @param string       $caseId The case uuid.
+	 * @param array<mixed> $plan   The case's recorded search plan.
+	 *
+	 * @return array{caseId: string, terms: string, custodians: array<mixed>}
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
+	 */
+	private function addContext(string $caseId, array $plan): array {
+		return [
+			'caseId' => $caseId,
+			'terms' => trim((string)$this->request->getParam('terms', '')),
+			'custodians' => $this->plans->custodianNames(plan: $plan),
+		];
+	}//end addContext()
 
 	/**
 	 * The results the handler picked, or null when they picked none.
