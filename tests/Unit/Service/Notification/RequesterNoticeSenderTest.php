@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Service\BerichtenboxService;
 use OCA\Dossiq\Service\CaseFieldWriter;
+use OCA\Dossiq\Service\Notification\RequesterNotice;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesRealTermNoticeSender;
@@ -151,7 +152,10 @@ class RequesterNoticeSenderTest extends TestCase {
 	public function testNoChannelAnswersNotSentWithoutAMessageId(): void {
 		$case = $this->seedCase(fields: []);
 
-		$result = $this->sender()->send($case, 'ontvangstbevestiging', $this->rendered(), 'acknowledgement');
+		$result = $this->sender()->send(
+			$case,
+			new RequesterNotice(template: 'ontvangstbevestiging', rendered: $this->rendered(), moment: 'acknowledgement')
+		);
 
 		self::assertSame('not-sent', $result['status']);
 		self::assertSame('no-channel', $result['reasonCode']);
@@ -175,7 +179,10 @@ class RequesterNoticeSenderTest extends TestCase {
 		$case = $this->seedCase(fields: ['initiatorType' => 'person', 'initiatorSourceId' => '111222333']);
 		$post = $this->post(answer: ['refused' => true, 'code' => 'integriq-missing', 'error' => 'Integriq is not installed. Nothing was sent.']);
 
-		$result = $this->sender(post: $post)->send($case, 'ontvangstbevestiging', $this->rendered(), 'acknowledgement');
+		$result = $this->sender(post: $post)->send(
+			$case,
+			new RequesterNotice(template: 'ontvangstbevestiging', rendered: $this->rendered(), moment: 'acknowledgement')
+		);
 
 		self::assertSame('not-sent', $result['status']);
 		self::assertSame('integriq-missing', $result['reasonCode']);
@@ -192,7 +199,10 @@ class RequesterNoticeSenderTest extends TestCase {
 		$case = $this->seedCase(fields: ['initiatorType' => 'person', 'initiatorSourceId' => '111222333']);
 		$post = $this->post(answer: ['externalMessageId' => 'ip-123', 'status' => 'sent', 'sentAt' => '2026-10-10T09:00:00+02:00']);
 
-		$result = $this->sender(post: $post)->send($case, 'hersteltermijn-request', $this->rendered(), 'stage');
+		$result = $this->sender(post: $post)->send(
+			$case,
+			new RequesterNotice(template: 'hersteltermijn-request', rendered: $this->rendered(), moment: 'stage')
+		);
 
 		self::assertSame('sent', $result['status']);
 		self::assertSame('digital-post', $result['channel']);
@@ -208,7 +218,10 @@ class RequesterNoticeSenderTest extends TestCase {
 		$case = $this->seedCase(fields: ['initiatorType' => 'person', 'initiatorSourceId' => '111222333', 'email' => 'verzoeker@example.nl']);
 		$post = $this->post(answer: ['refused' => true, 'code' => 'digital-post-source-unset', 'error' => 'No integriq digital post source is set.']);
 
-		$result = $this->sender(post: $post)->send($case, 'hersteltermijn-request', $this->rendered(), 'information-request');
+		$result = $this->sender(post: $post)->send(
+			$case,
+			new RequesterNotice(template: 'hersteltermijn-request', rendered: $this->rendered(), moment: 'information-request')
+		);
 
 		self::assertSame('sent', $result['status']);
 		self::assertSame('email', $result['channel']);
@@ -231,7 +244,10 @@ class RequesterNoticeSenderTest extends TestCase {
 		$post = $this->createMock(BerichtenboxService::class);
 		$post->expects(self::never())->method('sendMessage');
 
-		$result = $this->sender(post: $post, portaliq: true)->send($case, 'ontvangstbevestiging', $this->rendered(), 'acknowledgement');
+		$result = $this->sender(post: $post, portaliq: true)->send(
+			$case,
+			new RequesterNotice(template: 'ontvangstbevestiging', rendered: $this->rendered(), moment: 'acknowledgement')
+		);
 
 		self::assertSame('sent', $result['status']);
 		self::assertSame('portal-inbox', $result['channel']);
@@ -253,7 +269,15 @@ class RequesterNoticeSenderTest extends TestCase {
 	public function testACallerMayAskForEmailOnly(): void {
 		$case = $this->seedCase(fields: ['portalSubject' => 'ps-abc', 'email' => 'verzoeker@example.nl']);
 
-		$result = $this->sender(portaliq: true)->send($case, 'ontvangstbevestiging', $this->rendered(), 'acknowledgement', ['channels' => ['email']]);
+		$result = $this->sender(portaliq: true)->send(
+			$case,
+			new RequesterNotice(
+				template: 'ontvangstbevestiging',
+				rendered: $this->rendered(),
+				moment: 'acknowledgement',
+				options: ['channels' => ['email']]
+			)
+		);
 
 		self::assertSame('email', $result['channel']);
 		self::assertCount(1, $this->mailed);
@@ -271,7 +295,15 @@ class RequesterNoticeSenderTest extends TestCase {
 	public function testAnEmailCopyWithoutAnAddressIsRecordedAsNotSent(): void {
 		$case = $this->seedCase(fields: ['portalSubject' => 'ps-abc']);
 
-		$result = $this->sender(portaliq: true)->send($case, 'ontvangstbevestiging', $this->rendered(), 'acknowledgement', ['channels' => ['email']]);
+		$result = $this->sender(portaliq: true)->send(
+			$case,
+			new RequesterNotice(
+				template: 'ontvangstbevestiging',
+				rendered: $this->rendered(),
+				moment: 'acknowledgement',
+				options: ['channels' => ['email']]
+			)
+		);
 
 		self::assertSame('not-sent', $result['status']);
 		self::assertArrayNotHasKey('messageId', $result);
@@ -290,7 +322,10 @@ class RequesterNoticeSenderTest extends TestCase {
 	public function testWithoutPortaliqThePortalInboxIsNotOffered(): void {
 		$case = $this->seedCase(fields: ['portalSubject' => 'ps-abc', 'email' => 'verzoeker@example.nl']);
 
-		$result = $this->sender(portaliq: false)->send($case, 'ontvangstbevestiging', $this->rendered(), 'acknowledgement');
+		$result = $this->sender(portaliq: false)->send(
+			$case,
+			new RequesterNotice(template: 'ontvangstbevestiging', rendered: $this->rendered(), moment: 'acknowledgement')
+		);
 
 		self::assertSame('email', $result['channel']);
 		self::assertSame([], $result['channelsTried']);
@@ -305,7 +340,10 @@ class RequesterNoticeSenderTest extends TestCase {
 	public function testAThrowingMailerIsNotSentWithItsReason(): void {
 		$case = $this->seedCase(fields: ['email' => 'verzoeker@example.nl']);
 
-		$result = $this->sender(mailerThrows: true)->send($case, 'ontvangstbevestiging', $this->rendered(), 'acknowledgement');
+		$result = $this->sender(mailerThrows: true)->send(
+			$case,
+			new RequesterNotice(template: 'ontvangstbevestiging', rendered: $this->rendered(), moment: 'acknowledgement')
+		);
 
 		self::assertSame('not-sent', $result['status']);
 		self::assertSame('mail-failed', $result['reasonCode']);
@@ -323,7 +361,10 @@ class RequesterNoticeSenderTest extends TestCase {
 		$case = ['id' => 'case-1'];
 		$this->seedCase(fields: ['wooRequest' => ['verzoekerEmail' => 'Verzoeker@Example.NL']]);
 
-		$result = $this->sender()->send($case + $this->store->get('case', 'case-1'), 'extension', $this->rendered(), 'extension');
+		$result = $this->sender()->send(
+			$case + $this->store->get('case', 'case-1'),
+			new RequesterNotice(template: 'extension', rendered: $this->rendered(), moment: 'extension')
+		);
 
 		self::assertSame('sent', $result['status']);
 		self::assertSame('email', $result['channel']);
@@ -339,8 +380,22 @@ class RequesterNoticeSenderTest extends TestCase {
 		$case = $this->seedCase(fields: ['email' => 'verzoeker@example.nl']);
 		$sender = $this->sender();
 
-		$first = $sender->send($case, 'status-zoeken', ['subject' => 'Zoeken documenten', 'body' => 'We zoeken de documenten.'], 'stage');
-		$second = $sender->send($case, 'status-beoordelen', ['subject' => 'Beoordelen', 'body' => 'We beoordelen de documenten.'], 'stage');
+		$first = $sender->send(
+			$case,
+			new RequesterNotice(
+				template: 'status-zoeken',
+				rendered: ['subject' => 'Zoeken documenten', 'body' => 'We zoeken de documenten.'],
+				moment: 'stage'
+			)
+		);
+		$second = $sender->send(
+			$case,
+			new RequesterNotice(
+				template: 'status-beoordelen',
+				rendered: ['subject' => 'Beoordelen', 'body' => 'We beoordelen de documenten.'],
+				moment: 'stage'
+			)
+		);
 
 		$stored = $this->store->get('case', 'case-1')['outboundCommunications'];
 		self::assertCount(2, $stored);
@@ -359,8 +414,19 @@ class RequesterNoticeSenderTest extends TestCase {
 		$case = $this->seedCase(fields: ['initiatorType' => 'person', 'initiatorSourceId' => '111222333', 'email' => 'verzoeker@example.nl']);
 		$post = $this->post(answer: ['refused' => true, 'code' => 'digital-post-source-unset', 'error' => 'No source.']);
 		$sender = $this->sender(post: $post);
-		$sender->send($case, 'ontvangstbevestiging', $this->rendered(), 'acknowledgement', ['recordExtras' => ['recipient' => 'verzoeker@example.nl', 'templateVersion' => '1', 'contentWithheld' => false]]);
-		$this->sender(post: $post, mailerThrows: true)->send($case, 'extension', $this->rendered(), 'extension');
+		$sender->send(
+			$case,
+			new RequesterNotice(
+				template: 'ontvangstbevestiging',
+				rendered: $this->rendered(),
+				moment: 'acknowledgement',
+				options: ['recordExtras' => ['recipient' => 'verzoeker@example.nl', 'templateVersion' => '1', 'contentWithheld' => false]]
+			)
+		);
+		$this->sender(post: $post, mailerThrows: true)->send(
+			$case,
+			new RequesterNotice(template: 'extension', rendered: $this->rendered(), moment: 'extension')
+		);
 
 		$records = $this->store->get('case', 'case-1')['outboundCommunications'];
 		self::assertSame(['sent', 'not-sent'], array_column($records, 'status'));
@@ -387,14 +453,20 @@ class RequesterNoticeSenderTest extends TestCase {
 	public function testABrokenNoticeListStartsAfreshAndACaseWithoutIdRecordsNothing(): void {
 		$case = $this->seedCase(fields: ['outboundCommunications' => 'not a list']);
 
-		$result = $this->sender()->send($case, 'ontvangstbevestiging', $this->rendered(), 'acknowledgement');
+		$result = $this->sender()->send(
+			$case,
+			new RequesterNotice(template: 'ontvangstbevestiging', rendered: $this->rendered(), moment: 'acknowledgement')
+		);
 
 		$stored = $this->store->get('case', 'case-1')['outboundCommunications'];
 		self::assertCount(1, $stored);
 		self::assertSame($result['status'], $stored[0]['status']);
 		self::assertSame('acknowledgement', $stored[0]['moment']);
 
-		$this->sender()->send(['identifier' => 'WOO-2026-8'], 'ontvangstbevestiging', $this->rendered(), 'acknowledgement');
+		$this->sender()->send(
+			['identifier' => 'WOO-2026-8'],
+			new RequesterNotice(template: 'ontvangstbevestiging', rendered: $this->rendered(), moment: 'acknowledgement')
+		);
 		self::assertCount(1, $this->store->get('case', 'case-1')['outboundCommunications']);
 	}//end testABrokenNoticeListStartsAfreshAndACaseWithoutIdRecordsNothing()
 }//end class
