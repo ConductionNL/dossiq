@@ -101,20 +101,17 @@ class ZgwTrailReader {
 	/**
 	 * The answer to one entry of an object's audit trail, or a synthetic one under the asked uuid.
 	 *
-	 * @param IRequest $request   The request object
-	 * @param string   $zgwApi    The ZGW API group
-	 * @param string   $resource  The ZGW resource name
-	 * @param string   $uuid      The object UUID
-	 * @param string   $auditUuid The audit trail entry UUID
+	 * @param IRequest            $request The request object
+	 * @param ZgwAuditEntryTarget $target  The API group, resource, object and audit entry asked for
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
-	public function entryAnswer(IRequest $request, string $zgwApi, string $resource, string $uuid, string $auditUuid): JSONResponse {
-		$audited = $this->audited(request: $request, zgwApi: $zgwApi, resource: $resource, uuid: $uuid);
+	public function entryAnswer(IRequest $request, ZgwAuditEntryTarget $target): JSONResponse {
+		$audited = $this->audited(request: $request, zgwApi: $target->zgwApi, resource: $target->resource, uuid: $target->uuid);
 
-		return new JSONResponse(data: $this->entry(audited: $audited, auditUuid: $auditUuid));
+		return new JSONResponse(data: $this->entry(audited: $audited, auditUuid: $target->auditUuid));
 	}//end entryAnswer()
 
 	/**

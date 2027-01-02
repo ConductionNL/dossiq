@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\NrcController;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\ZgwAuditEntryTarget;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -135,7 +136,7 @@ class NrcControllerReadTest extends TestCase {
 			->with($this->request, 'notificaties', 'abonnement', 'u-1')
 			->willReturn($list);
 		$this->auditOf($this->zgw)->expects($this->once())->method('entryAnswer')
-			->with($this->request, 'notificaties', 'abonnement', 'u-1', 'a-1')
+			->with($this->request, new ZgwAuditEntryTarget('notificaties', 'abonnement', 'u-1', 'a-1'))
 			->willReturn($one);
 
 		$this->assertSame($list, $this->controller->audittrailIndex(resource: 'abonnement', uuid: 'u-1'));

@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Service\Zgw\ZgwAuditEntryTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -98,10 +99,7 @@ trait GuardsZgwRequests {
 	private function audittrailEntry(string $resource, string $uuid, string $auditUuid): JSONResponse {
 		return $this->requireValidJwt() ?? $this->zgwService->auditTrail()->entryAnswer(
 			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
-			$auditUuid
+			new ZgwAuditEntryTarget(zgwApi: self::ZGW_API, resource: $resource, uuid: $uuid, auditUuid: $auditUuid)
 		);
 	}//end audittrailEntry()
 

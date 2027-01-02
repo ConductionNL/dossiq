@@ -26,6 +26,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Controller\DrcFileController;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCA\Dossiq\Service\Zgw\ZgwAuditEntryTarget;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
@@ -292,7 +293,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 			}
 		);
 		$this->auditOf($this->zgw)->expects($this->once())->method('listAnswer')->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', self::UUID)->willReturn($trail);
-		$this->auditOf($this->zgw)->expects($this->once())->method('entryAnswer')->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', self::UUID, 'a-1')->willReturn($trail);
+		$this->auditOf($this->zgw)->expects($this->once())->method('entryAnswer')->with($this->anything(), new ZgwAuditEntryTarget('documenten', 'enkelvoudiginformatieobjecten', self::UUID, 'a-1'))->willReturn($trail);
 
 		$gone = $this->controller()->audittrailIndex(resource: 'enkelvoudiginformatieobjecten', uuid: 'gone');
 		$this->assertSame(Http::STATUS_NOT_FOUND, $gone->getStatus());

@@ -13,6 +13,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\ZgwAuditEntryTarget;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -135,7 +136,7 @@ final class GuardsZgwRequestsTest extends TestCase {
 		$this->auditOf($this->zgwService)->expects($this->once())->method('listAnswer')
 			->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', 'u1')->willReturn($list);
 		$this->auditOf($this->zgwService)->expects($this->once())->method('entryAnswer')
-			->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', 'u1', 'a1')->willReturn($entry);
+			->with($this->anything(), new ZgwAuditEntryTarget('documenten', 'enkelvoudiginformatieobjecten', 'u1', 'a1'))->willReturn($entry);
 		$host = $this->host();
 
 		self::assertSame($list, $host->call('audittrailList', ['resource' => 'enkelvoudiginformatieobjecten', 'uuid' => 'u1']));
