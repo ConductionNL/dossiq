@@ -39,18 +39,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Assistant;
 
-use OCP\App\IAppManager;
-use OCP\Http\Client\IClientService;
-use OCP\IAppConfig;
-use OCP\IURLGenerator;
-use Psr\Log\LoggerInterface;
-
 /**
  * Thin HTTP client for Hermiq's local structured PII-detection API.
  *
  * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-1
  */
 class HermiqAnonymisationClient {
+	use ReachesHermiq;
+
 	/**
 	 * Hermiq's structured, tool-free PII-span-detection endpoint
 	 * (woo-llm-anonymisation, hermiq side).
@@ -58,39 +54,6 @@ class HermiqAnonymisationClient {
 	 * @var string
 	 */
 	private const DETECT_PII_PATH = '/index.php/apps/hermiq/api/assistant/detect-pii';
-
-	/**
-	 * Constructor.
-	 *
-	 * @param IClientService $clientService HTTP client factory.
-	 * @param IURLGenerator $urlGenerator Resolves this Nextcloud instance's own base URL.
-	 * @param IAppConfig $appConfig App config (service-account credentials — SAME
-	 *                              `hermiq_service_uid`/`hermiq_service_app_password`
-	 *                              pair `HermiqAssistantClient` uses).
-	 * @param IAppManager $appManager Resolves whether Hermiq is installed+enabled.
-	 * @param LoggerInterface $logger Structured logger.
-	 */
-	public function __construct(
-		private readonly IClientService $clientService,
-		private readonly IURLGenerator $urlGenerator,
-		private readonly IAppConfig $appConfig,
-		private readonly IAppManager $appManager,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * Whether Hermiq is installed and enabled — the gate
-	 * `AnonymisationAssist` checks before attempting an LLM-assisted
-	 * proposal; absent means "fall back to rules-only", never an error.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-1
-	 */
-	public function isAvailable(): bool {
-		return $this->appManager->isEnabledForUser('hermiq');
-	}//end isAvailable()
 
 	/**
 	 * Run one structured PII-span detection call against Hermiq.
@@ -108,16 +71,13 @@ class HermiqAnonymisationClient {
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-1
 	 */
 	public function detectPii(string $text, array $context): array {
-		$call = new HermiqServiceCall(logger: $this->logger, caller: 'HermiqAnonymisationClient');
-		$call->requireAvailable(available: $this->isAvailable());
-		$credentials = $call->credentialsFrom(appConfig: $this->appConfig);
-		$call->requireCredentials(credentials: $credentials);
+		[$call, $response] = $this->postToHermiq(
+			caller: 'HermiqAnonymisationClient',
+			path: self::DETECT_PII_PATH,
+			payload: ['text' => $text, 'context' => $context],
+		);
 
-		$url = rtrim($this->urlGenerator->getBaseUrl(), '/') . self::DETECT_PII_PATH;
-		$payload = ['text' => $text, 'context' => $context];
-		$post = new HermiqPost(url: $url, options: $call->postOptions(credentials: $credentials, json: $payload));
-
-		return $this->decodeResponse(call: $call, response: $call->send(clients: $this->clientService, post: $post));
+		return $this->decodeResponse(call: $call, response: $response);
 	}//end detectPii()
 
 	/**
