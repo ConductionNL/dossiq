@@ -102,23 +102,52 @@ class CaseTypeListColumnsController extends Controller {
 			return false;
 		}
 
-		$known = CaseTypeListColumns::SHARED_COLUMNS;
+		$known = array_merge(
+			CaseTypeListColumns::SHARED_COLUMNS,
+			$this->definedFieldNames(blueprint: $blueprint),
+			$this->indexedColumnKeys(caseType: $caseType)
+		);
+
+		return in_array($name, $known, true) === false;
+	}//end isUnknownField()
+
+	/**
+	 * The names of the fields the case type's blueprint defines.
+	 *
+	 * @param array<string, mixed> $blueprint The case type's blueprint.
+	 *
+	 * @return array<int, string> The field names.
+	 */
+	private function definedFieldNames(array $blueprint): array {
+		$names = [];
 		foreach ((array)($blueprint['propertyDefinitions'] ?? []) as $field) {
 			if (is_array($field) === true && is_string($field['name'] ?? null) === true) {
-				$known[] = $field['name'];
+				$names[] = $field['name'];
 			}
 		}
 
+		return $names;
+	}//end definedFieldNames()
+
+	/**
+	 * The keys of the columns the case type's own list index declares.
+	 *
+	 * @param array<string, mixed> $caseType The case type.
+	 *
+	 * @return array<int, string> The column keys.
+	 */
+	private function indexedColumnKeys(array $caseType): array {
+		$keys = [];
 		foreach ((array)($caseType['x-index']['columns'] ?? []) as $column) {
 			if (is_array($column) === true) {
 				$column = ($column['key'] ?? null);
 			}
 
 			if (is_string($column) === true) {
-				$known[] = $column;
+				$keys[] = $column;
 			}
 		}
 
-		return in_array($name, $known, true) === false;
-	}//end isUnknownField()
+		return $keys;
+	}//end indexedColumnKeys()
 }//end class
