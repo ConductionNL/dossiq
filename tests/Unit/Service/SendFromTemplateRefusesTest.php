@@ -182,7 +182,11 @@ class SendFromTemplateRefusesTest extends TestCase {
 
 		$from = strpos($source, 'public function sendFromTemplate(');
 		$this->assertNotFalse($from);
-		$body = substr($source, $from, (strpos($source, '}//end sendFromTemplate()', $from) - $from));
+		$sendEnd = strpos($source, '}//end sendFromTemplate()', $from);
+		$send = substr($source, $from, ($sendEnd - $from));
+		$refuseFrom = strpos($source, 'private function refuseUnresolved(');
+		$this->assertNotFalse($refuseFrom);
+		$body = substr($source, $refuseFrom, (strpos($source, '}//end refuseUnresolved()', $refuseFrom) - $refuseFrom));
 
 		// 🔴 BOTH HALVES, IN THIS ORDER. Asking and not refusing is the state
 		// this path was already in: `findUnresolvedVariables()` existed and the
@@ -209,8 +213,8 @@ class SendFromTemplateRefusesTest extends TestCase {
 			'the question must be asked before the refusal'
 		);
 		$this->assertLessThan(
-			strpos($body, '$this->sendEmail('),
-			strpos($body, 'Email not sent: the template names'),
+			strpos($send, '$this->sendEmail('),
+			strpos($send, '$this->refuseUnresolved('),
 			'and the refusal must come before the send, or the mail is already gone'
 		);
 	}//end testTheSendPathAsksBeforeSending()
