@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\BerichtenboxAdapter\BerichtenboxAdapterInterface;
+use OCA\Dossiq\Service\BerichtenboxAdapter\DigitalPostLetter;
 use OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal;
 use OCA\Dossiq\Service\BerichtenboxService;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
@@ -279,7 +280,12 @@ class BerichtenboxServiceRefusalTest extends TestCase {
 	 */
 	public function testTheCategoryAndTheCaseReachTheAdapter(): void {
 		$this->adapter->expects($this->once())->method('sendMessage')
-			->with('123456782', 'Besluit', 'De tekst', 'BESLUIT', ['attachment' => null, 'category' => 'besluit', 'caseRef' => 'case-1'])
+			->with(
+				$this->callback(
+					static fn (DigitalPostLetter $letter): bool => [$letter->recipient, $letter->subject, $letter->body, $letter->typeCode, $letter->attachment, $letter->category, $letter->caseRef]
+						=== ['123456782', 'Besluit', 'De tekst', 'BESLUIT', null, 'besluit', 'case-1']
+				)
+			)
 			->willReturn(['messageId' => 'dp-1', 'status' => 'sent']);
 
 		$this->service()->sendMessage(

@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\BerichtenboxAdapter;
 
 /**
- * The letter one send carries, built and read by IntegriqAdapter only.
+ * The letter one send carries: built by the sender, read by the adapters.
  *
  * @spec openspec/specs/berichtenbox-integration/spec.md
  */
@@ -60,6 +60,13 @@ final class DigitalPostLetter {
 	 * @var string|null
 	 */
 	public ?string $attachment = null;
+
+	/**
+	 * The Bericht type code.
+	 *
+	 * @var string
+	 */
+	public string $typeCode = '';
 
 	/**
 	 * What the letter is; integriq decides on it.
@@ -99,4 +106,25 @@ final class DigitalPostLetter {
 		$this->recipient = $recipient;
 		$this->subject = $subject;
 	}//end __construct()
+
+	/**
+	 * A letter from its parts.
+	 *
+	 * @param array<string, string|null> $parts The letter's parts: `bsn`, `subject`, `body` and `typeCode`, and optionally `attachment`
+	 *        (content, base64), `category` (what the letter is, `case-update` by default) and `caseRef` (the case, so a case opt-out can match).
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/berichtenbox-integration/spec.md
+	 */
+	public static function fromParts(array $parts): self {
+		$letter = new self(recipient: $parts['bsn'], subject: $parts['subject']);
+		$letter->body = $parts['body'];
+		$letter->typeCode = $parts['typeCode'];
+		$letter->attachment = ($parts['attachment'] ?? null);
+		$letter->category = ($parts['category'] ?? 'case-update');
+		$letter->caseRef = ($parts['caseRef'] ?? '');
+
+		return $letter;
+	}//end fromParts()
 }//end class

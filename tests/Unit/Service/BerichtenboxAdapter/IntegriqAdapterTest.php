@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\BerichtenboxAdapter;
 
 use OCA\Dossiq\Service\BerichtenboxAdapter\IntegriqAdapter;
+use OCA\Dossiq\Service\BerichtenboxAdapter\DigitalPostLetter;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
@@ -142,7 +143,7 @@ class IntegriqAdapterTest extends TestCase {
 			}
 		);
 
-		$result = $this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT');
+		$result = $this->adapter()->sendMessage(DigitalPostLetter::fromParts(['bsn' => '123456782', 'subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT']));
 
 		$this->assertSame('dp-4711', $result['messageId']);
 		$this->assertSame('sent', $result['status']);
@@ -167,7 +168,7 @@ class IntegriqAdapterTest extends TestCase {
 			}
 		);
 
-		$result = $this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT', ['attachment' => 'UEZE', 'category' => 'besluit', 'caseRef' => 'case-7']);
+		$result = $this->adapter()->sendMessage(DigitalPostLetter::fromParts(['bsn' => '123456782', 'subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT', 'attachment' => 'UEZE', 'category' => 'besluit', 'caseRef' => 'case-7']));
 
 		$this->assertSame(['messageId', 'status', 'sentAt'], array_keys($result));
 		$this->assertSame('dp-9', $result['messageId']);
@@ -186,7 +187,7 @@ class IntegriqAdapterTest extends TestCase {
 	public function testADispatchThatThrowsIsARefusal(): void {
 		$this->dispatcher->method('dispatchTyped')->willThrowException(new \RuntimeException('listener broke'));
 
-		$result = $this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT');
+		$result = $this->adapter()->sendMessage(DigitalPostLetter::fromParts(['bsn' => '123456782', 'subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT']));
 
 		$this->assertSame(
 			[
@@ -212,7 +213,7 @@ class IntegriqAdapterTest extends TestCase {
 			}
 		);
 
-		$result = $this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT');
+		$result = $this->adapter()->sendMessage(DigitalPostLetter::fromParts(['bsn' => '123456782', 'subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT']));
 
 		// THE ASSERTION THAT MATTERS: no message id at all, and the word the
 		// caller branches on. A refusal carrying an id would be recorded as a
@@ -241,7 +242,7 @@ class IntegriqAdapterTest extends TestCase {
 			}
 		);
 
-		$result = $this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT');
+		$result = $this->adapter()->sendMessage(DigitalPostLetter::fromParts(['bsn' => '123456782', 'subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT']));
 
 		$this->assertArrayNotHasKey('messageId', $result);
 		$this->assertTrue($result['refused']);
@@ -260,7 +261,7 @@ class IntegriqAdapterTest extends TestCase {
 			}
 		);
 
-		$result = $this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT');
+		$result = $this->adapter()->sendMessage(DigitalPostLetter::fromParts(['bsn' => '123456782', 'subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT']));
 
 		$this->assertArrayNotHasKey('messageId', $result);
 		$this->assertSame('no-tracked-message', $result['code']);
@@ -283,7 +284,7 @@ class IntegriqAdapterTest extends TestCase {
 
 		$this->dispatcher->expects($this->never())->method('dispatchTyped');
 
-		$result = $this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT');
+		$result = $this->adapter()->sendMessage(DigitalPostLetter::fromParts(['bsn' => '123456782', 'subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT']));
 
 		$this->assertTrue($result['refused']);
 		$this->assertSame('integriq-missing', $result['code']);
@@ -306,7 +307,7 @@ class IntegriqAdapterTest extends TestCase {
 			static fn (): array => FunctionShadow::with(
 				'interface_exists',
 				$absent,
-				static fn (): array => $adapter->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT')
+				static fn (): array => $adapter->sendMessage(DigitalPostLetter::fromParts(['bsn' => '123456782', 'subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT']))
 			)
 		);
 
@@ -338,7 +339,7 @@ class IntegriqAdapterTest extends TestCase {
 
 		$this->dispatcher->expects($this->never())->method('dispatchTyped');
 
-		$result = $this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT');
+		$result = $this->adapter()->sendMessage(DigitalPostLetter::fromParts(['bsn' => '123456782', 'subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT']));
 
 		$this->assertArrayNotHasKey('messageId', $result);
 		$this->assertTrue($result['refused']);
@@ -372,7 +373,7 @@ class IntegriqAdapterTest extends TestCase {
 			}
 		);
 
-		$result = $this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT');
+		$result = $this->adapter()->sendMessage(DigitalPostLetter::fromParts(['bsn' => '123456782', 'subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT']));
 
 		// A send, NOT the integriq-missing refusal: the app is there, under
 		// the name it used to have.
@@ -394,7 +395,7 @@ class IntegriqAdapterTest extends TestCase {
 			}
 		);
 
-		$result = $this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT', ['category' => 'besluit', 'caseRef' => 'case-1']);
+		$result = $this->adapter()->sendMessage(DigitalPostLetter::fromParts(['bsn' => '123456782', 'subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT', 'category' => 'besluit', 'caseRef' => 'case-1']));
 
 		$this->assertSame('besluit', $this->dispatched->getCategory());
 		$this->assertSame('case-1', $this->dispatched->getCaseRef());
@@ -417,7 +418,7 @@ class IntegriqAdapterTest extends TestCase {
 			}
 		);
 
-		$this->adapter()->sendMessage('123456782', 'Stand', 'De tekst', 'INFO');
+		$this->adapter()->sendMessage(DigitalPostLetter::fromParts(['bsn' => '123456782', 'subject' => 'Stand', 'body' => 'De tekst', 'typeCode' => 'INFO']));
 
 		$this->assertSame('case-update', $this->dispatched->getCategory());
 	}//end testALetterWithoutACategoryIsACaseUpdate()
@@ -437,7 +438,7 @@ class IntegriqAdapterTest extends TestCase {
 			}
 		);
 
-		$result = $this->adapter()->sendMessage('123456782', 'Stand', 'De tekst', 'INFO', ['category' => 'case-update', 'caseRef' => 'case-1']);
+		$result = $this->adapter()->sendMessage(DigitalPostLetter::fromParts(['bsn' => '123456782', 'subject' => 'Stand', 'body' => 'De tekst', 'typeCode' => 'INFO', 'category' => 'case-update', 'caseRef' => 'case-1']));
 
 		$this->assertTrue($result['refused']);
 		$this->assertSame('opted-out', $result['code']);

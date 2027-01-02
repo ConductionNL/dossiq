@@ -113,12 +113,7 @@ class IntegriqAdapter implements BerichtenboxAdapterInterface {
 	/**
 	 * Ask integriq to send one letter to a citizen's digital post.
 	 *
-	 * @param string      $bsn        The recipient's BSN.
-	 * @param string      $subject    The letter's subject.
-	 * @param string      $body       The letter's plain text body.
-	 * @param string      $typeCode   The bericht type code.
-	 * @param array{attachment?: string|null, category?: string, caseRef?: string} $options `attachment`: content, base64;
-	 *        `category`: what the letter is, integriq decides on it, not on the channel; `caseRef`: the case, so a case opt-out can match.
+	 * @param DigitalPostLetter $letter The letter; integriq decides on its category, not the channel, and its case reference lets an opt-out match.
 	 *
 	 * @return array<string, mixed> Either a tracked send, or a refusal with its reason.
 	 *
@@ -126,19 +121,7 @@ class IntegriqAdapter implements BerichtenboxAdapterInterface {
 	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
 	 */
 	#[Override]
-	public function sendMessage(
-		string $bsn,
-		string $subject,
-		string $body,
-		string $typeCode,
-		array $options = [],
-	): array {
-		$letter = new DigitalPostLetter(recipient: $bsn, subject: $subject);
-		$letter->body = $body;
-		$letter->attachment = $options['attachment'] ?? null;
-		$letter->category = $options['category'] ?? 'case-update';
-		$letter->caseRef = $options['caseRef'] ?? '';
-
+	public function sendMessage(DigitalPostLetter $letter): array {
 		return $this->sentThroughSeam(letter: $letter);
 	}//end sendMessage()
 
