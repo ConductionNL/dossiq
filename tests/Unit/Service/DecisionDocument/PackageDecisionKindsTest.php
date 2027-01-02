@@ -32,6 +32,10 @@ use RuntimeException;
 /**
  * The decision kinds the shipped packages declare.
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DeclaredKindMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DeclaredKindReference::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
 #[CoversClass(PackageDecisionKinds::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DeclaredDecisionStatusMoves::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\StoredDecisionStatus::class)]

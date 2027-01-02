@@ -35,6 +35,12 @@ use PHPUnit\Framework\TestCase;
 /**
  * A decision kind given as data moves on the core like a kind with a class of its own.
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PackageDecisionKinds::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DeclaredKindMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DeclaredKindReference::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
 #[CoversClass(DeclaredDecisionStatusMoves::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\StoredDecisionStatus::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]

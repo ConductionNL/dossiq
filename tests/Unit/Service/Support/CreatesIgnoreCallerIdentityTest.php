@@ -131,6 +131,13 @@ class ObjectNamingStore {
  * and the object those fields name is left as it was.
  *
  */
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DeclaredDecisionStatusMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PackageDecisionKinds::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DeclaredKindMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DeclaredKindReference::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
 #[CoversClass(\OCA\Dossiq\Service\AppointmentService::class)]
 #[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Objection\DecisionService::class)]
