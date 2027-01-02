@@ -50,7 +50,7 @@ use Override;
  *
  * @spec openspec/specs/case-email-integration/spec.md
  */
-class CaseMailConnectedListener implements IEventListener {
+class CaseMailConnectedListener extends UpdatedObjectListener {
 
 	/**
 	 * Constructor.
@@ -71,27 +71,31 @@ class CaseMailConnectedListener implements IEventListener {
 	/**
 	 * File the mails this save connected, when the object is a case.
 	 *
-	 * @param Event $event The dispatched event.
+	 * @param ObjectUpdatedEvent $event The update.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	#[Override]
-	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatedEvent) === false) {
-			return;
-		}
+	protected function updated(ObjectUpdatedEvent $event): void {
+		$this->fileAdded(event: $event);
+	}//end updated()
 
-		try {
-			$this->fileAdded(event: $event);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq: filing a connected mail failed; the connection itself is saved',
-				['error' => $e->getMessage()]
-			);
-		}
-	}//end handle()
+	/**
+	 * A filing that failed leaves the connection itself saved.
+	 *
+	 * @param Throwable $error What went wrong.
+	 *
+	 * @return void
+	 */
+	#[Override]
+	protected function failed(Throwable $error): void {
+		$this->logger->warning(
+			'Dossiq: filing a connected mail failed; the connection itself is saved',
+			['error' => $error->getMessage()]
+		);
+	}//end failed()
 
 	/**
 	 * File each mail id the save added to a case.
