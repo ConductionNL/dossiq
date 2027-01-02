@@ -588,24 +588,54 @@ class CaseTermsService implements CaseTermsServiceInterface {
 			return 0;
 		}
 
-		$start = $this->dayOf(value: (string)($term['startDate'] ?? ''));
-		$end = $this->dayOf(value: (string)($term['endDate'] ?? ''));
-		if ($start === null || $end === null) {
+		$window = $this->termWindow(term: $term);
+		if ($window === null) {
 			return 0;
 		}
 
+		return $this->shareGone(start: $window[0], end: $window[1], today: $today);
+	}//end consumedPercent()
+
+	/**
+	 * The first and last day of a term.
+	 *
+	 * @param array<string, mixed> $term One shaped term from `termsForCase()`.
+	 *
+	 * @return array{0: DateTimeImmutable, 1: DateTimeImmutable}|null The two days, or null when either is missing.
+	 */
+	private function termWindow(array $term): ?array {
+		$start = $this->dayOf(value: (string)($term['startDate'] ?? ''));
+		$end = $this->dayOf(value: (string)($term['endDate'] ?? ''));
+		if ($start === null || $end === null) {
+			return null;
+		}
+
+		return [$start, $end];
+	}//end termWindow()
+
+	/**
+	 * The share of a term that lies behind the given day, as a percentage.
+	 *
+	 * @param DateTimeImmutable $start The first day of the term.
+	 * @param DateTimeImmutable $end The last day of the term.
+	 * @param DateTimeImmutable $today The day to judge against.
+	 *
+	 * @return int 0 to 100; a term with no length counts as fully consumed.
+	 */
+	private function shareGone(DateTimeImmutable $start, DateTimeImmutable $end, DateTimeImmutable $today): int {
 		$span = $this->days->between(from: $start, to: $end);
 		if ($span <= 0) {
 			return 100;
 		}
 
-		$gone = $this->days->between(from: $start, to: $today);
 		if ($today < $start) {
 			return 0;
 		}
 
+		$gone = $this->days->between(from: $start, to: $today);
+
 		return max(0, min(100, (int)round(((((float)$gone / (float)$span)) * 100.0))));
-	}//end consumedPercent()
+	}//end shareGone()
 
 	/**
 	 * How many declared phases the case has left behind.
