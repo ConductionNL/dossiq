@@ -149,6 +149,25 @@ class ConfiguredRegistryService implements ConfiguredRegistryServiceInterface {
 			);
 		}
 
+		$data = $this->addressedBy(data: $data, id: $id);
+
+		$saved = $context['objectService']->saveObject(
+			object: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $context['register'], schema: $context['schema']))
+		);
+
+		return $this->toArray(value: $saved, fallback: $data);
+	}//end save()
+
+	/**
+	 * The payload with its identity replaced by the id parameter.
+	 *
+	 * @param array<string,mixed> $data The payload built from the request.
+	 * @param string|null         $id   The object to update, or null to create.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function addressedBy(array $data, ?string $id): array {
 		// 🔴 IDENTITY COMES FROM THE PARAMETER, NEVER FROM THE PAYLOAD.
 		//
 		// `saveObject()` does not take its target as an argument you control:
@@ -174,13 +193,8 @@ class ConfiguredRegistryService implements ConfiguredRegistryServiceInterface {
 			$data['id'] = $id;
 		}
 
-		$saved = $context['objectService']->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $context['register'], schema: $context['schema']))
-		);
-
-		return $this->toArray(value: $saved, fallback: $data);
-	}//end save()
+		return $data;
+	}//end addressedBy()
 
 	/**
 	 * Delete a single object.
