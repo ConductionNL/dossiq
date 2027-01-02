@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakePolicyInterface;
 use OCA\Dossiq\Kernel\Contracts\MoveActionInterface;
 use OCA\Dossiq\Service\Email\InboundMessage;
+use OCA\Dossiq\Service\Email\MailMove;
 use OCP\AppFramework\Http;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -134,10 +135,12 @@ final class ForwardActsCoverageTest extends TestCase {
 		$move = $this->createMock(MoveActionInterface::class);
 		$move->expects($this->once())->method('move')->with(
 			$this->isInstanceOf(InboundMessage::class),
-			'Archief',
-			'done',
-			'intaker',
-			self::RESULTS
+			$this->callback(
+				callback: static fn (MailMove $move): bool => $move->target === 'Archief'
+					&& $move->note === 'done'
+					&& $move->actorId === 'intaker'
+					&& $move->results === self::RESULTS
+			)
 		)->willReturn(['moved' => true, 'entryId' => 'e-3']);
 		$acts = new ForwardActs(
 			entries: $this->entries(log: $log),
