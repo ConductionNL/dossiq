@@ -83,26 +83,30 @@ class BounceAction implements BounceActionInterface {
 	/**
 	 * Send one message on to another address.
 	 *
-	 * @param InboundMessage        $message   The message.
-	 * @param string                $toAddress The body it goes to.
-	 * @param string                $reason    Why, as the handler wrote it.
-	 * @param string                $actorId   The user id of whoever bounced it, or '' for the pipeline.
-	 * @param array<string, string> $results   The four authentication results.
+	 * @param InboundMessage                                                                                      $message The message.
+	 * @param array{toAddress: string, reason: string, actorId?: string, results?: array<string, string>} $forward `toAddress` the body it goes to;
+	 *                                                                                                            `reason` why, as the handler wrote it;
+	 *                                                                                                            `actorId` the user id of whoever bounced it,
+	 *                                                                                                            or '' for the pipeline; `results` the four
+	 *                                                                                                            authentication results.
 	 *
 	 * @return array{sent: bool, entryId: string} What happened, and the log entry.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	public function bounce(InboundMessage $message, string $toAddress, string $reason, string $actorId = '', array $results = []): array {
-		$recipient = $this->usableRecipient(message: $message, toAddress: $toAddress);
+	public function bounce(InboundMessage $message, array $forward): array {
+		$recipient = $this->usableRecipient(message: $message, toAddress: $forward['toAddress']);
 		if ($recipient === '') {
 			return ['sent' => false, 'entryId' => ''];
 		}
 
 		$sent = $this->forward(message: $message, recipient: $recipient);
 
-		$bounce = new Bounce(recipient: $recipient, reason: $reason, actorId: $actorId);
-		$entryId = $this->loggedForward(message: $message, forwarded: ['bounce' => $bounce, 'sent' => $sent, 'results' => $results]);
+		$bounce = new Bounce(recipient: $recipient, reason: $forward['reason'], actorId: ($forward['actorId'] ?? ''));
+		$entryId = $this->loggedForward(
+			message: $message,
+			forwarded: ['bounce' => $bounce, 'sent' => $sent, 'results' => ($forward['results'] ?? [])]
+		);
 
 		return ['sent' => $sent, 'entryId' => $entryId];
 	}//end bounce()
