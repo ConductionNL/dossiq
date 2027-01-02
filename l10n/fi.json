@@ -30,7 +30,6 @@
         "Stap": "Vaihe",
         "Status": "Tila",
         "Subject": "Aihe",
-        "Task": "Tehtävä",
         "The document cannot be deleted.": "Asiakirjaa ei voi poistaa.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Asiakirjaa ei voi poistaa: siihen liittyy ObjectInformatieObjecten-kohteita.",
         "The document is not locked. Lock the document first.": "Asiakirjaa ei ole lukittu. Lukitse asiakirja ensin.",

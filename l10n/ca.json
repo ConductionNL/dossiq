@@ -72,7 +72,6 @@
         "Stap": "Pas",
         "Status": "Estat",
         "Subject": "Assumpte",
-        "Task": "Tasca",
         "The document cannot be deleted.": "El document no es pot suprimir.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "El document no es pot suprimir: hi ha ObjectInformatieObjecten relacionats.",
         "The document is not locked. Lock the document first.": "El document no està bloquejat. Bloquegeu el document primer.",

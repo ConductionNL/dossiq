@@ -30,7 +30,6 @@
         "Stap": "Krok",
         "Status": "Stav",
         "Subject": "Predmet",
-        "Task": "Úloha",
         "The document cannot be deleted.": "Dokument sa nedá odstrániť.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Dokument sa nedá odstrániť: existujú súvisiace ObjectInformatieObjecten.",
         "The document is not locked. Lock the document first.": "Dokument nie je uzamknutý. Najprv uzamknite dokument.",

@@ -30,7 +30,6 @@
         "Stap": "Стъпка",
         "Status": "Статус",
         "Subject": "Тема",
-        "Task": "Задача",
         "The document cannot be deleted.": "Документът не може да бъде изтрит.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Документът не може да бъде изтрит: има свързани ObjectInformatieObjecten.",
         "The document is not locked. Lock the document first.": "Документът не е заключен. Първо заключете документа.",

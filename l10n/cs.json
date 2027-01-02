@@ -30,7 +30,6 @@
         "Stap": "Krok",
         "Status": "Stav",
         "Subject": "Předmět",
-        "Task": "Úkol",
         "The document cannot be deleted.": "Dokument nelze smazat.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Dokument nelze smazat: existují související ObjectInformatieObjecten.",
         "The document is not locked. Lock the document first.": "Dokument není uzamčen. Nejprve dokument uzamkněte.",

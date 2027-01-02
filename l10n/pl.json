@@ -29,7 +29,6 @@
         "Overdue": "Po terminie",
         "Stap": "Krok",
         "Subject": "Temat",
-        "Task": "Zadanie",
         "The document cannot be deleted.": "Nie można usunąć dokumentu.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Nie można usunąć dokumentu: istnieją powiązane ObjectInformatieObjecten.",
         "The document is not locked. Lock the document first.": "Dokument nie jest zablokowany. Najpierw zablokuj dokument.",

@@ -29,7 +29,6 @@
         "Overdue": "Zakašnjelo",
         "Stap": "Korak",
         "Subject": "Predmet",
-        "Task": "Zadatak",
         "The document cannot be deleted.": "Dokument se ne može izbrisati.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Dokument se ne može izbrisati: postoje povezani ObjectInformatieObjecten.",
         "The document is not locked. Lock the document first.": "Dokument nije zaključan. Najprije zaključajte dokument.",
