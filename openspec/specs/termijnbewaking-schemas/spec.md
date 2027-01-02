@@ -43,6 +43,7 @@ The system SHALL seed three `TermijnDefinitie` rows — Omgevingsvergunning-regu
 - **AND** the Woo-verzoek definition SHALL carry `afwijkendDwangsomRegime` describing the €15/day, max €500 regime
 
 #### Scenario: Integration test verifies materialised fields
+@e2e exclude covered by tests/Unit/Settings/TermijnbewakingSchemasDeclaredTest.php::testTheSixSchemasDeclareTheirRequiredProperties and ::testTheThreeDocumentedDefinitionsAreSeededWithTheirDurations (phpunit): the register's six schemas each declare their required properties, and the seed carries the three documented definitions (regular building permit 56 days, Wmo notification 42, Woo request 28). The test reads the shipped register and seed files, not an imported OpenRegister, which no sandbox test here drives. Seen failing with the Woo duration changed to 29.
 
 - **GIVEN** the schemas and seed data are imported
 - **WHEN** the integration test queries each schema and the seed rows
