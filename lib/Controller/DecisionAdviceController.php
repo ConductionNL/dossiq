@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use Closure;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionAdviceServiceInterface;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal;
@@ -26,6 +27,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUser;
 use OCP\IUserSession;
 
 /**
@@ -73,25 +75,20 @@ class DecisionAdviceController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function form(string $caseId): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return $this->error(message: 'Authenticatie vereist', status: Http::STATUS_UNAUTHORIZED);
-		}
+		return $this->asSignedInUser(
+			action: function (IUser $user) use ($caseId): JSONResponse {
+				$caseId = trim($caseId);
+				if ($caseId === '') {
+					return $this->error(message: 'caseId is verplicht', status: Http::STATUS_BAD_REQUEST);
+				}
 
-		$caseId = trim($caseId);
-		if ($caseId === '') {
-			return $this->error(message: 'caseId is verplicht', status: Http::STATUS_BAD_REQUEST);
-		}
+				if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
+					return $this->notAuthorized();
+				}
 
-		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
-			return $this->error(message: 'Not authorized', status: Http::STATUS_FORBIDDEN);
-		}
-
-		try {
-			return new JSONResponse($this->advice->form(caseId: $caseId));
-		} catch (DecisionAdviceRefusal $e) {
-			return $this->error(message: $e->getMessage(), status: $e->getStatus());
-		}
+				return new JSONResponse($this->advice->form(caseId: $caseId));
+			}
+		);
 	}//end form()
 
 	/**
@@ -105,26 +102,21 @@ class DecisionAdviceController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function recommend(): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return $this->error(message: 'Authenticatie vereist', status: Http::STATUS_UNAUTHORIZED);
-		}
+		return $this->asSignedInUser(
+			action: function (IUser $user): JSONResponse {
+				$caseId = trim((string)$this->request->getParam('caseId', ''));
+				$inputs = $this->request->getParam('inputs', []);
+				if ($caseId === '' || is_array($inputs) === false) {
+					return $this->error(message: 'caseId en inputs zijn verplicht', status: Http::STATUS_BAD_REQUEST);
+				}
 
-		$caseId = trim((string)$this->request->getParam('caseId', ''));
-		$inputs = $this->request->getParam('inputs', []);
-		if ($caseId === '' || is_array($inputs) === false) {
-			return $this->error(message: 'caseId en inputs zijn verplicht', status: Http::STATUS_BAD_REQUEST);
-		}
+				if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
+					return $this->notAuthorized();
+				}
 
-		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
-			return $this->error(message: 'Not authorized', status: Http::STATUS_FORBIDDEN);
-		}
-
-		try {
-			return new JSONResponse($this->advice->recommend(caseId: $caseId, inputs: $inputs, userId: $user->getUID()));
-		} catch (DecisionAdviceRefusal $e) {
-			return $this->error(message: $e->getMessage(), status: $e->getStatus());
-		}
+				return new JSONResponse($this->advice->recommend(caseId: $caseId, inputs: $inputs, userId: $user->getUID()));
+			}
+		);
 	}//end recommend()
 
 	/**
@@ -138,34 +130,59 @@ class DecisionAdviceController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function override(): JSONResponse {
+		return $this->asSignedInUser(
+			action: function (IUser $user): JSONResponse {
+				$adviceId = trim((string)$this->request->getParam('adviceId', ''));
+				if ($adviceId === '') {
+					return $this->error(message: 'adviceId is verplicht', status: Http::STATUS_BAD_REQUEST);
+				}
+
+				$stored = $this->advice->find(adviceId: $adviceId);
+				if ($this->caseAccessGuard->allowsHandle(caseId: (string)$stored['case'], user: $user) === false) {
+					return $this->notAuthorized();
+				}
+
+				return new JSONResponse(
+					$this->advice->decide(
+						advice: $stored,
+						outcome: (string)$this->request->getParam('outcome', ''),
+						reason: (string)$this->request->getParam('reason', ''),
+						userId: $user->getUID(),
+					)
+				);
+			}
+		);
+	}//end override()
+
+	/**
+	 * Run an action for the signed-in user: 401 without one, and a refusal of the
+	 * advice service answered with its own message and status.
+	 *
+	 * @param Closure $action Takes the IUser and returns the JSONResponse.
+	 *
+	 * @return JSONResponse The action's response, or the refusal.
+	 */
+	private function asSignedInUser(Closure $action): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return $this->error(message: 'Authenticatie vereist', status: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$adviceId = trim((string)$this->request->getParam('adviceId', ''));
-		if ($adviceId === '') {
-			return $this->error(message: 'adviceId is verplicht', status: Http::STATUS_BAD_REQUEST);
-		}
-
 		try {
-			$stored = $this->advice->find(adviceId: $adviceId);
-			if ($this->caseAccessGuard->allowsHandle(caseId: (string)$stored['case'], user: $user) === false) {
-				return $this->error(message: 'Not authorized', status: Http::STATUS_FORBIDDEN);
-			}
-
-			return new JSONResponse(
-				$this->advice->decide(
-					advice: $stored,
-					outcome: (string)$this->request->getParam('outcome', ''),
-					reason: (string)$this->request->getParam('reason', ''),
-					userId: $user->getUID(),
-				)
-			);
+			return $action($user);
 		} catch (DecisionAdviceRefusal $e) {
 			return $this->error(message: $e->getMessage(), status: $e->getStatus());
-		}//end try
-	}//end override()
+		}
+	}//end asSignedInUser()
+
+	/**
+	 * The 403 answer of a case the user may not read or handle.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private function notAuthorized(): JSONResponse {
+		return $this->error(message: 'Not authorized', status: Http::STATUS_FORBIDDEN);
+	}//end notAuthorized()
 
 	/**
 	 * A refusal with its message.
