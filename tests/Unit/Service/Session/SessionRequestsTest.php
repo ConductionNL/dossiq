@@ -29,7 +29,13 @@ final class SessionRequestsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPlanKeepsEachValueInItsOwnField(): void {
-		$plan = new SessionPlan(caseId: 'case-1', sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: 'pieter', plan: ['invitees' => []]);
+		$plan = new SessionPlan(
+			caseId: 'case-1',
+			sessionKey: 'hearing',
+			scheduledDate: '2026-10-20T10:00:00+00:00',
+			chairpersonId: 'pieter',
+			plan: ['invitees' => []]
+		);
 
 		$this->assertSame(expected: 'case-1', actual: $plan->caseId);
 		$this->assertSame(expected: 'hearing', actual: $plan->sessionKey);
