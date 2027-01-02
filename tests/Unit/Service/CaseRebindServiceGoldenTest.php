@@ -216,7 +216,7 @@ class CaseRebindServiceGoldenTest extends TestCase {
 			$service = $this->service(behaviour: $behaviour, log: $log);
 			try {
 				// rebind takes its named arguments as one request array.
-				$answer = ($method === 'rebind' ? $service->rebind(request: $args) : $service->$method(...$args));
+				$answer = (in_array($method, ['rebind', 'preview'], true) === true ? $service->$method(request: $args) : $service->$method(...$args));
 			} catch (RefusedException $e) {
 				$answer = ['refused' => $e->getRule(), 'sentence' => $e->getSentence(), 'status' => $e->getStatus()];
 			} catch (Throwable $e) {
