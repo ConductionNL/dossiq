@@ -1786,9 +1786,9 @@ paths:
               schema: {}
         '401':
           $ref: '#/components/responses/Problem401'
-  /beschikkingen:
+  /decisions:
     post:
-      operationId: beschikking-create
+      operationId: decision-create
       summary: Compose a new beschikking from zaakdata. [T05]
       description: >-
         Compose a new beschikking from zaakdata. [T05]. Needs a signed-in
@@ -1808,9 +1808,9 @@ paths:
           $ref: '#/components/responses/Problem400'
         '401':
           $ref: '#/components/responses/Problem401'
-  /beschikkingen/{id}:
+  /decisions/{id}:
     get:
-      operationId: beschikking-show
+      operationId: decision-show
       summary: Read a beschikking. [T06]
       description: Read a beschikking. [T06]. Needs a signed-in Nextcloud user.
       tags:
@@ -1836,7 +1836,7 @@ paths:
         '404':
           $ref: '#/components/responses/Problem404'
     patch:
-      operationId: beschikking-update
+      operationId: decision-update
       summary: Field-edit a beschikking (ontwerp only for content fields). [T11]
       description: >-
         Field-edit a beschikking (ontwerp only for content fields). [T11]. Needs
@@ -1861,9 +1861,9 @@ paths:
               schema: {}
         '401':
           $ref: '#/components/responses/Problem401'
-  /beschikkingen/{id}/akkoord:
+  /decisions/{id}/approve:
     patch:
-      operationId: beschikking-akkoord
+      operationId: decision-approve
       summary: Grant mandaat-approval. [T07]
       description: Grant mandaat-approval. [T07]. Needs a signed-in Nextcloud user.
       tags:
@@ -1886,12 +1886,12 @@ paths:
               schema: {}
         '401':
           $ref: '#/components/responses/Problem401'
-  /beschikkingen/{id}/audit-pakket:
+  /decisions/{id}/audit-package:
     get:
-      operationId: beschikking-audit-pakket
-      summary: Export the verifiable audit-pakket ZIP. [T10]
+      operationId: decision-audit-package
+      summary: Export the verifiable audit-package ZIP. [T10]
       description: >-
-        Export the verifiable audit-pakket ZIP. [T10]. Needs a signed-in
+        Export the verifiable audit-package ZIP. [T10]. Needs a signed-in
         Nextcloud user.
       tags:
         - beschikking
@@ -1917,9 +1917,9 @@ paths:
                 format: binary
         '401':
           $ref: '#/components/responses/Problem401'
-  /beschikkingen/{id}/onderteken:
+  /decisions/{id}/sign:
     patch:
-      operationId: beschikking-onderteken
+      operationId: decision-sign
       summary: Sign the beschikking via the TSP. [T08]
       description: >-
         Sign the beschikking via the TSP. [T08]. Needs a signed-in Nextcloud
@@ -1981,9 +1981,9 @@ paths:
           $ref: '#/components/responses/Problem500'
         '503':
           $ref: '#/components/responses/Problem503'
-  /beschikkingen/{id}/successor:
+  /decisions/{id}/successor:
     post:
-      operationId: beschikking-successor
+      operationId: decision-successor
       summary: Issue a successor to the beschikking `{id}`
       description: >-
         Issue a successor to the beschikking `{id}`. Body: `decisionType`
@@ -2022,9 +2022,9 @@ paths:
           $ref: '#/components/responses/Problem404'
         '500':
           $ref: '#/components/responses/Problem500'
-  /beschikkingen/{id}/verzend:
+  /decisions/{id}/send:
     patch:
-      operationId: beschikking-verzend
+      operationId: decision-send
       summary: >-
         Send the beschikking to the requester; refused when no transport took
         it. [T09]
@@ -19088,9 +19088,9 @@ paths:
           $ref: '#/components/responses/Problem400'
         '401':
           $ref: '#/components/responses/Problem401'
-  /subsidies/beschikkingen/{decisionId}/publish:
+  /subsidies/decisions/{decisionId}/publish:
     post:
-      operationId: subsidie-publish-beschikking
+      operationId: subsidie-publish-decision
       summary: Publish a beschikking (legal effect; starts the bezwaartermijn)
       description: >-
         Publish a beschikking (legal effect; starts the bezwaartermijn). Needs a
@@ -19117,9 +19117,9 @@ paths:
           $ref: '#/components/responses/Problem400'
         '401':
           $ref: '#/components/responses/Problem401'
-  /subsidies/beschikkingen/{decisionId}/sign:
+  /subsidies/decisions/{decisionId}/sign:
     post:
-      operationId: subsidie-sign-beschikking
+      operationId: subsidie-sign-decision
       summary: Sign a beschikking (signer derived from the session)
       description: >-
         Sign a beschikking (signer derived from the session). Needs a signed-in
@@ -19330,9 +19330,9 @@ paths:
           $ref: '#/components/responses/Problem400'
         '401':
           $ref: '#/components/responses/Problem401'
-  /subsidies/{id}/beschikking:
+  /subsidies/{id}/decision:
     post:
-      operationId: subsidie-create-beschikking
+      operationId: subsidie-create-decision
       summary: Draft a beschikking for an aanvraag
       description: Draft a beschikking for an aanvraag. Needs a signed-in Nextcloud user.
       tags:
