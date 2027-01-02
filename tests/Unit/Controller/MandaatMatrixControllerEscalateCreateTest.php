@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\MandaatMatrixController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Mandate\CaseMandates;
+use OCA\Dossiq\Service\Mandate\MandateEscalation;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\MandaatGebruikService;
 use OCA\Dossiq\Service\MandaatImportService;
@@ -170,7 +171,10 @@ final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 
 		$this->mandates->expects($this->once())
 			->method('escalate')
-			->with('Z/2026/1', 'wmo-toekenning', 'alice', 'ceiling_exceeded')
+			->with(
+				$this->equalTo(value: new MandateEscalation(caseId: 'Z/2026/1', decisionType: 'wmo-toekenning', reason: 'ceiling_exceeded')),
+				'alice'
+			)
 			->willReturn($created);
 
 		$response = $this->controller->escalateCreate();
@@ -200,7 +204,10 @@ final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 
 		$this->mandates->expects($this->once())
 			->method('escalate')
-			->with('Z/2026/2', 'wmo-toekenning', 'alice', 'non_competent')
+			->with(
+				$this->equalTo(value: new MandateEscalation(caseId: 'Z/2026/2', decisionType: 'wmo-toekenning', reason: 'non_competent')),
+				'alice'
+			)
 			->willReturn(['taskId' => 'task-2', 'act' => 'wmo-toekennen', 'candidateUsers' => ['bob'], 'candidateGroups' => []]);
 
 		$response = $this->controller->escalateCreate();
