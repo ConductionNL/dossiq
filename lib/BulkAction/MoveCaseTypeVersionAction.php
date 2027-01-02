@@ -207,7 +207,7 @@ class MoveCaseTypeVersionAction implements StepBulkActionInterface {
 				return $this->rehearse(caseId: $caseId, target: $target);
 			}
 
-			return $this->commitMove(caseId: $caseId, target: $target, reason: $reason, actor: $step->actor);
+			return $this->commitMove(move: ['caseId' => $caseId, 'target' => $target, 'reason' => $reason], actor: $step->actor);
 		} catch (RefusedException $e) {
 			return $this->outcome()->refused(rule: $e->getSentence());
 		} catch (Throwable $e) {
@@ -218,18 +218,16 @@ class MoveCaseTypeVersionAction implements StepBulkActionInterface {
 	/**
 	 * Move the case to the target version.
 	 *
-	 * @param string     $caseId The case uuid.
-	 * @param string     $target The target case type version.
-	 * @param string     $reason Why the case moves.
-	 * @param IUser|null $actor  Who started the job.
+	 * @param array{caseId: string, target: string, reason: string} $move  The case uuid, the target case type version and why the case moves.
+	 * @param IUser|null                                            $actor Who started the job.
 	 *
 	 * @return BulkActionResult Applied.
 	 */
-	private function commitMove(string $caseId, string $target, string $reason, ?IUser $actor): BulkActionResult {
+	private function commitMove(array $move, ?IUser $actor): BulkActionResult {
 		$this->move->move(
-			caseId: $caseId,
-			targetCaseTypeId: $target,
-			reason: $reason,
+			caseId: $move['caseId'],
+			targetCaseTypeId: $move['target'],
+			reason: $move['reason'],
 			actorUid: $this->uidOf(actor: $actor),
 		);
 
