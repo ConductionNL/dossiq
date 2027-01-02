@@ -319,7 +319,7 @@ final class DemoCaseloadGatewayEdgesTest extends TestCase {
 
 		$this->assertSame(
 			expected: [],
-			actual: $this->gateway->findMany(objectService: self::finder(answer: new RuntimeException('register down')), registerId: '3', schemaId: '11', filters: [])
+			actual: $this->gateway->findMany(objectService: self::finder(answer: new RuntimeException('register down')), lookup: ['registerId' => '3', 'schemaId' => '11', 'filters' => []])
 		);
 	}//end testAFailedLookupIsLoggedAndAnswersNothing()
 
@@ -332,7 +332,7 @@ final class DemoCaseloadGatewayEdgesTest extends TestCase {
 		$list = self::finder(answer: ['a' => ['id' => 1], 'b' => ['id' => 2]]);
 		$this->assertSame(
 			expected: [['id' => 1], ['id' => 2]],
-			actual: $this->gateway->findMany(objectService: $list, registerId: '3', schemaId: '11', filters: ['title' => 'x'], limit: 7)
+			actual: $this->gateway->findMany(objectService: $list, lookup: ['registerId' => '3', 'schemaId' => '11', 'filters' => ['title' => 'x'], 'limit' => 7])
 		);
 		$this->assertSame(
 			expected: [['filters' => ['register' => '3', 'schema' => '11', 'title' => 'x'], 'limit' => 7]],
@@ -340,11 +340,11 @@ final class DemoCaseloadGatewayEdgesTest extends TestCase {
 		);
 
 		$page = self::finder(answer: ['results' => ['k' => ['id' => 3]], 'total' => 1]);
-		$this->assertSame(expected: [['id' => 3]], actual: $this->gateway->findMany(objectService: $page, registerId: '3', schemaId: '11', filters: []));
+		$this->assertSame(expected: [['id' => 3]], actual: $this->gateway->findMany(objectService: $page, lookup: ['registerId' => '3', 'schemaId' => '11', 'filters' => []]));
 		$this->assertSame(expected: 500, actual: $page->calls[0]['limit']);
 
 		$count = self::finder(answer: 4);
-		$this->assertSame(expected: [], actual: $this->gateway->findMany(objectService: $count, registerId: '3', schemaId: '11', filters: []));
+		$this->assertSame(expected: [], actual: $this->gateway->findMany(objectService: $count, lookup: ['registerId' => '3', 'schemaId' => '11', 'filters' => []]));
 	}//end testALookupTakesBothAnswerShapes()
 
 	/**
