@@ -35,6 +35,7 @@ namespace OCA\Dossiq\Service\Mandate;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -406,9 +407,7 @@ class MandateCopyToDecidiq {
 			objectService: $objectService,
 			operation: fn (): ?array => $this->saveObjectAsArray(
 				objectService: $objectService,
-				register: self::TARGET_REGISTER,
-				schema: self::TARGET_SCHEMA,
-				object: $delegation
+				write: new ObjectWrite(register: self::TARGET_REGISTER, schema: self::TARGET_SCHEMA, object: $delegation)
 			)
 		);
 	}//end savedAsSystem()

@@ -110,9 +110,7 @@ trait OpensInTheInitialState {
 	private function createInInitialState(object $objectService, array $write): ?array {
 		return $this->saveObjectAsArray(
 			objectService: $objectService,
-			register: (string)$write['register'],
-			schema: (string)$write['schema'],
-			object: $write['object']
+			write: new ObjectWrite(register: (string)$write['register'], schema: (string)$write['schema'], object: $write['object'])
 		);
 	}//end createInInitialState()
 

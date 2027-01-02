@@ -46,6 +46,7 @@ use OCA\Dossiq\Kernel\Contracts\SociaalDomeinStoreInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\RefusesWhenIndeterminate;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use Override;
@@ -364,7 +365,10 @@ class SociaalDomeinStore implements SociaalDomeinStoreInterface {
 		$uuid = $this->declaredUuid(object: $object);
 
 		try {
-			$saved = $this->saveObjectAsArray(objectService: $objectService, register: self::REGISTER, schema: $schema, object: $object, uuid: $uuid);
+			$saved = $this->saveObjectAsArray(
+				objectService: $objectService,
+				write: new ObjectWrite(register: self::REGISTER, schema: $schema, object: $object, uuid: $uuid)
+			);
 		} catch (Throwable $e) {
 			$this->refuseIndeterminate(
 				rule: 'sociaal-domein-not-written',

@@ -45,6 +45,7 @@ use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -291,13 +292,15 @@ class RemedyLodging implements RemedyLodgingInterface {
 
 		return $this->saveObjectAsArray(
 			objectService: $store['objectService'],
-			register: $store['register'],
-			schema: $store['caseSchema'],
-			object: [
+			write: new ObjectWrite(
+				register: $store['register'],
+				schema: $store['caseSchema'],
+				object: [
 				'title' => trim(ucfirst((string)$remedy['kind']) . ': ' . (string)($decided['title'] ?? $caseId)),
 				'caseType' => (string)$remedy['caseType'],
 				'startDate' => $received->format('Y-m-d'),
-			],
+			]
+			)
 		) ?? [];
 	}//end openRemedyCase()
 

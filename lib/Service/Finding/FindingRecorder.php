@@ -34,6 +34,7 @@ use OCA\Dossiq\Kernel\Contracts\FindingRecorderInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CaseRegisterReads;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\L10N\IFactory;
 use Override;
@@ -135,9 +136,11 @@ class FindingRecorder implements FindingRecorderInterface {
 	private function store(object $objectService, array $finding): array {
 		$stored = $this->saveObjectAsArray(
 			objectService: $objectService,
-			register: AppIdentity::REGISTER_SLUG,
-			schema: self::SCHEMA,
-			object: ($finding + ['recordedAt' => $this->timeFactory->getDateTime()->format(DATE_ATOM)])
+			write: new ObjectWrite(
+				register: AppIdentity::REGISTER_SLUG,
+				schema: self::SCHEMA,
+				object: ($finding + ['recordedAt' => $this->timeFactory->getDateTime()->format(DATE_ATOM)])
+			)
 		);
 		if ($stored === null) {
 			throw new RuntimeException('The register stored no finding.');

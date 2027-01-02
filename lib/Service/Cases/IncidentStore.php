@@ -45,6 +45,7 @@ use OCA\Dossiq\Service\Custody\DossierRegisters;
 use OCA\Dossiq\Service\Custody\StoredInstant;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -529,10 +530,12 @@ class IncidentStore implements IncidentStoreInterface {
 
 		return $this->saveObjectAsArray(
 			objectService: $objectService,
-			register: $register,
-			schema: $this->dossierRegister()->schema(key: 'case_incident_schema'),
-			object: $record,
-			uuid: $uuid,
+			write: new ObjectWrite(
+				register: $register,
+				schema: $this->dossierRegister()->schema(key: 'case_incident_schema'),
+				object: $record,
+				uuid: $uuid
+			)
 		);
 	}//end store()
 

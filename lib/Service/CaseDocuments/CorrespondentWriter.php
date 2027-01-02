@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 use OCA\Dossiq\Service\People\PersonLinkReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Throwable;
 
 /**
@@ -449,9 +450,7 @@ class CorrespondentWriter {
 	private function saveDispatch(array $store, Dispatch $dispatch): void {
 		$this->saveObjectAsArray(
 			objectService: $store['objectService'],
-			register: $store['register'],
-			schema: $store['schema'],
-			object: $dispatch->row(today: date('Y-m-d')),
+			write: new ObjectWrite(register: $store['register'], schema: $store['schema'], object: $dispatch->row(today: date('Y-m-d')))
 		);
 	}//end saveDispatch()
 }//end class

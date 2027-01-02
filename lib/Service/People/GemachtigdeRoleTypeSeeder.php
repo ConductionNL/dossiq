@@ -19,6 +19,7 @@ use OCA\Dossiq\Kernel\Contracts\GemachtigdeRoleTypeSeederInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use RuntimeException;
 use Throwable;
 use Override;
@@ -211,10 +212,7 @@ class GemachtigdeRoleTypeSeeder implements GemachtigdeRoleTypeSeederInterface {
 		$row['genericRole'] = self::GENERIC_ROLE;
 		$this->saveObjectAsArray(
 			objectService: $store->objectService,
-			register: $store->register,
-			schema: $store->schema,
-			object: $row,
-			uuid: $this->uuidOf(row: $adoptable),
+			write: new ObjectWrite(register: $store->register, schema: $store->schema, object: $row, uuid: $this->uuidOf(row: $adoptable))
 		);
 	}//end adopt()
 
@@ -228,13 +226,15 @@ class GemachtigdeRoleTypeSeeder implements GemachtigdeRoleTypeSeederInterface {
 	private function create(RoleTypeStore $store): void {
 		$this->saveObjectAsArray(
 			objectService: $store->objectService,
-			register: $store->register,
-			schema: $store->schema,
-			object: [
+			write: new ObjectWrite(
+				register: $store->register,
+				schema: $store->schema,
+				object: [
 				'name' => self::NAME,
 				'description' => self::DESCRIPTION,
 				'genericRole' => self::GENERIC_ROLE,
-			],
+			]
+			)
 		);
 	}//end create()
 

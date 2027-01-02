@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Permit;
 
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 
 /**
  * The dossiq register as a plate change reads and writes it: every call runs as the system.
@@ -101,9 +102,7 @@ final class PermitRegister {
 			objectService: $this->objectService,
 			operation: fn (): ?array => $this->saveObjectAsArray(
 				objectService: $this->objectService,
-				register: $this->register,
-				schema: $schema,
-				object: $object
+				write: new ObjectWrite(register: $this->register, schema: $schema, object: $object)
 			)
 		);
 	}//end save()

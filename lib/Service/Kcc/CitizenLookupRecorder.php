@@ -21,6 +21,7 @@ use OCA\Dossiq\Kernel\Contracts\DossierRegisterInterface;
 use OCA\Dossiq\Service\Custody\DossierRegisters;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -122,7 +123,10 @@ class CitizenLookupRecorder {
 			$row = $this->row(lookup: $lookup);
 			$this->runAsSystemIfAvailable(
 				objectService: $objectService,
-				operation: fn (): ?array => $this->saveObjectAsArray(objectService: $objectService, register: $register, schema: self::SCHEMA, object: $row)
+				operation: fn (): ?array => $this->saveObjectAsArray(
+					objectService: $objectService,
+					write: new ObjectWrite(register: $register, schema: self::SCHEMA, object: $row)
+				)
 			);
 
 			return true;

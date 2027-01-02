@@ -100,10 +100,7 @@ class PartialSaveGuardTest extends TestCase {
 				$patch['closedAt'] = 'now';
 				return $this->saveObjectAsArray(
 					objectService: $os,
-					register: 'r',
-					schema: 's',
-					object: $patch,
-					uuid: 'u'
+					write: new ObjectWrite(register: 'r', schema: 's', object: $patch, uuid: 'u')
 				);
 			}
 			public function whole($os, array $stored) {

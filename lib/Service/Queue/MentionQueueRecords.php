@@ -38,6 +38,7 @@ namespace OCA\Dossiq\Service\Queue;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -119,9 +120,11 @@ class MentionQueueRecords {
 		try {
 			$saved = $this->saveObjectAsArray(
 				objectService: $this->objects(),
-				register: $this->register(),
-				schema: self::SCHEMA,
-				object: $mention + ['mentionedAt' => (new DateTimeImmutable())->format('Y-m-d\TH:i:sP')]
+				write: new ObjectWrite(
+					register: $this->register(),
+					schema: self::SCHEMA,
+					object: $mention + ['mentionedAt' => (new DateTimeImmutable())->format('Y-m-d\TH:i:sP')]
+				)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: could not record a mention on the queue: ' . $e->getMessage());

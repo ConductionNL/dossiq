@@ -36,6 +36,7 @@ use OCA\Dossiq\Kernel\Contracts\TussenrapportageServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\Dossiq\Service\TermTimerService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IUserSession;
@@ -172,7 +173,10 @@ class TussenrapportageService implements TussenrapportageServiceInterface {
 		);
 
 		try {
-			return ($this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $schema, object: $record) ?? $record);
+			return ($this->saveObjectAsArray(
+				objectService: $objectService,
+				write: new ObjectWrite(register: $register, schema: $schema, object: $record)
+			) ?? $record);
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq subsidie: createExpected tussenrapportage failed: ' . $e->getMessage());
 			throw new OCSBadRequestException('Kon tussenrapportage niet aanmaken');

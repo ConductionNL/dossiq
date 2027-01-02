@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\BackgroundJob;
 
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ContactMomentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SentimentServiceInterface;
@@ -264,9 +265,11 @@ class SentimentAnalysisJob extends ServiceAccountTimedJob {
 
 		$this->saveObjectAsArray(
 			objectService: $run->objectService,
-			register: $run->register,
-			schema: $run->sentimentSchema,
-			object: $this->sentimentRecord(contactId: $contactId, analysis: $analysis),
+			write: new ObjectWrite(
+				register: $run->register,
+				schema: $run->sentimentSchema,
+				object: $this->sentimentRecord(contactId: $contactId, analysis: $analysis)
+			)
 		);
 
 		if ($analysis['escalationRecommended'] === true) {

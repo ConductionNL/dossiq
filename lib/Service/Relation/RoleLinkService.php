@@ -44,6 +44,7 @@ use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\CaseRegisterReads;
 use OCA\Dossiq\Service\Support\NamesTheSessionUser;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\IUserSession;
 use RuntimeException;
 use Override;
@@ -383,9 +384,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	private function saveRecord(RoleLinkScope $scope, array $write): ?array {
 		return $this->saveObjectAsArray(
 			objectService: $scope->location->objectService,
-			register: $scope->location->register,
-			schema: $write['schema'],
-			object: $write['record']
+			write: new ObjectWrite(register: $scope->location->register, schema: $write['schema'], object: $write['record'])
 		);
 	}//end saveRecord()
 

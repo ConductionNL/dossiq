@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReadsLooseValues;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Override;
@@ -256,7 +257,10 @@ class ConnectedSystemCaseWriter implements ConnectedSystemCaseWriterInterface {
 		[$objects, $register, $schema] = $store;
 		$system   = (string)($case['originSystem'] ?? '');
 		$external = (string)($case['originIdentifier'] ?? '');
-		$saved = $this->saveObjectAsArray(objectService: $objects, register: $register, schema: $schema, object: $case);
+		$saved = $this->saveObjectAsArray(
+			objectService: $objects,
+			write: new ObjectWrite(register: $register, schema: $schema, object: $case)
+		);
 		if ($saved === null) {
 			throw new RuntimeException('The case was written but could not be read back.');
 		}

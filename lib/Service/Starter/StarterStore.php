@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Service\Starter;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -243,10 +244,7 @@ class StarterStore {
 
 		return $this->saveObjectAsArray(
 			objectService: $context['service'],
-			register: $context['register'],
-			schema: $context['schema'],
-			object: $payload,
-			uuid: $id,
+			write: new ObjectWrite(register: $context['register'], schema: $context['schema'], object: $payload, uuid: $id)
 		);
 	}//end write()
 

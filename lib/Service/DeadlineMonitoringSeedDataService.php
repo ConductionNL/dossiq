@@ -35,6 +35,7 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\DeadlineMonitoringSeedDataInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Log\LoggerInterface;
 use Override;
 
@@ -207,7 +208,10 @@ class DeadlineMonitoringSeedDataService implements DeadlineMonitoringSeedDataInt
 	 */
 	private function saved(DefinitionSeedRun $run, array $row): bool {
 		try {
-			$this->saveObjectAsArray(objectService: $run->objectService, register: $run->register, schema: $run->schema, object: $row);
+			$this->saveObjectAsArray(
+				objectService: $run->objectService,
+				write: new ObjectWrite(register: $run->register, schema: $run->schema, object: $row)
+			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Dossiq termijnbewaking seed: row failed',

@@ -55,6 +55,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeContributionRegistryInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
@@ -234,7 +235,10 @@ class SeedContributedCaseTypes implements IRepairStep {
 
 		$payload = self::carriedPayload(contributed: $contributed);
 
-		$this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $schema, object: $payload);
+		$this->saveObjectAsArray(
+			objectService: $objectService,
+			write: new ObjectWrite(register: $register, schema: $schema, object: $payload)
+		);
 
 		return 1;
 	}//end addOne()

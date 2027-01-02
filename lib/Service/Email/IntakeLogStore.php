@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Service\Email;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 
 /**
  * Reads and writes the intake log's entries where the configuration stores them.
@@ -137,9 +138,7 @@ class IntakeLogStore {
 	public function saveIn(array $write): ?array {
 		return $this->saveObjectAsArray(
 			objectService: $write['objectService'],
-			register: $write['register'],
-			schema: $write['schema'],
-			object: $write['object']
+			write: new ObjectWrite(register: $write['register'], schema: $write['schema'], object: $write['object'])
 		);
 	}//end saveIn()
 }//end class

@@ -33,6 +33,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\MandaatGebruikServiceInterface;
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Log\LoggerInterface;
 use Override;
 
@@ -103,9 +104,7 @@ class MandaatGebruikService implements MandaatGebruikServiceInterface {
 		try {
 			$saved = $this->saveObjectAsArray(
 				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				object: $row
+				write: new ObjectWrite(register: $register, schema: $schema, object: $row)
 			);
 			return ($saved ?? $row);
 		} catch (\Throwable $e) {

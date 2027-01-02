@@ -33,6 +33,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\MandaatEscalatieServiceInterface;
 use OCA\Dossiq\Service\Support\ConfiguredSchemaWriter;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Override;
@@ -362,7 +363,10 @@ class MandaatEscalatieService implements MandaatEscalatieServiceInterface {
 		$count = 0;
 		foreach ($rows as $row) {
 			try {
-				$this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $schema, object: $row);
+				$this->saveObjectAsArray(
+					objectService: $objectService,
+					write: new ObjectWrite(register: $register, schema: $schema, object: $row)
+				);
 				$count++;
 			} catch (\Throwable $e) {
 				$this->logger->warning('Mandaat reroute failed', ['id' => $row['id'] ?? '', 'error' => $e->getMessage()]);

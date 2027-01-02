@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\BewijsstukServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -235,7 +236,10 @@ class BewijsstukService implements BewijsstukServiceInterface {
 	private function saveRecord(array $store, array $record): array {
 		[$objectService, $register, $schema] = $store;
 		try {
-			return ($this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $schema, object: $record) ?? $record);
+			return ($this->saveObjectAsArray(
+				objectService: $objectService,
+				write: new ObjectWrite(register: $register, schema: $schema, object: $record)
+			) ?? $record);
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq subsidie: bewijsstuk create failed: ' . $e->getMessage());
 			throw new OCSBadRequestException('Kon bewijsstuk niet opslaan');

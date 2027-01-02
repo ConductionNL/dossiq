@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\StoredDecisionTablesInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
@@ -253,10 +254,7 @@ class StoredDecisionTables implements StoredDecisionTablesInterface {
 		try {
 			$this->saveObjectAsArray(
 				objectService: $this->objectService(),
-				register: self::REGISTER,
-				schema: self::SCHEMA,
-				object: $row,
-				uuid: $this->idOf(storedKey: $row['key'])
+				write: new ObjectWrite(register: self::REGISTER, schema: self::SCHEMA, object: $row, uuid: $this->idOf(storedKey: $row['key']))
 			);
 		} catch (Throwable $e) {
 			throw new RuntimeException('OpenRegister refused the decision table "' . $row['key'] . '": ' . $e->getMessage(), 0, $e);

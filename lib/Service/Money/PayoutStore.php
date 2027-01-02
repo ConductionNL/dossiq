@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Service\Money;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use RuntimeException;
 
 /**
@@ -135,9 +136,7 @@ final class PayoutStore {
 		try {
 			$saved = $this->saveObjectAsArray(
 				objectService: $store->objectService,
-				register: $store->register,
-				schema: $store->schema,
-				object: $row
+				write: new ObjectWrite(register: $store->register, schema: $store->schema, object: $row)
 			);
 			return ($saved ?? $row);
 		} catch (\Throwable $e) {

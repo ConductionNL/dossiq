@@ -30,6 +30,7 @@ use OCA\Dossiq\Kernel\Contracts\TriageRulesInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
 use OCA\Dossiq\Review\Support\ReviewStoreSteps;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use Psr\Log\LoggerInterface;
@@ -471,10 +472,12 @@ class TriageRules implements TriageRulesInterface {
 		try {
 			$saved = $this->saveObjectAsArray(
 				objectService: $this->settingsService->getObjectService(),
-				register: $this->settingsService->getConfigValue('register'),
-				schema: $this->settingsService->getConfigValue(self::SCHEMA_KEY),
-				object: $rule,
-				uuid: $uuid,
+				write: new ObjectWrite(
+					register: $this->settingsService->getConfigValue('register'),
+					schema: $this->settingsService->getConfigValue(self::SCHEMA_KEY),
+					object: $rule,
+					uuid: $uuid
+				)
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(

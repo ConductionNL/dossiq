@@ -47,6 +47,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\BesluitMigrationServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
@@ -482,9 +483,11 @@ class BesluitMigrationService implements BesluitMigrationServiceInterface {
 
 		$save = fn (): mixed => $this->saveObjectAsArray(
 			objectService: $objectService,
-			register: (int)$targetRegisterId,
-			schema: (int)$schema,
-			object: $this->project(row: $row, sourceId: $sourceId),
+			write: new ObjectWrite(
+				register: (int)$targetRegisterId,
+				schema: (int)$schema,
+				object: $this->project(row: $row, sourceId: $sourceId)
+			)
 		);
 
 		try {

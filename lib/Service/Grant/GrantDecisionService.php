@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -189,7 +190,10 @@ class GrantDecisionService {
 		[$objectService, $register, $schema] = $store;
 
 		try {
-			return ($this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $schema, object: $record) ?? $record);
+			return ($this->saveObjectAsArray(
+				objectService: $objectService,
+				write: new ObjectWrite(register: $register, schema: $schema, object: $record)
+			) ?? $record);
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq subsidie: createDraft beschikking failed: ' . $e->getMessage());
 			throw new OCSBadRequestException('Kon beschikking niet aanmaken');

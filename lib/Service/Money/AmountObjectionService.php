@@ -37,6 +37,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\AmountObjectionServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\Dossiq\Service\TermService;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -327,9 +328,7 @@ class AmountObjectionService implements AmountObjectionServiceInterface {
 		try {
 			$run->calculation = ($this->saveObjectAsArray(
 				objectService: $run->objectService,
-				register: $run->register,
-				schema: $run->amountSchema,
-				object: $run->calculation
+				write: new ObjectWrite(register: $run->register, schema: $run->amountSchema, object: $run->calculation)
 			) ?? $run->calculation);
 		} catch (\Throwable $e) {
 			throw new RuntimeException('Accruing amount could not be saved: ' . $e->getMessage());
@@ -389,7 +388,10 @@ class AmountObjectionService implements AmountObjectionServiceInterface {
 	 * @return void
 	 */
 	private function savePayout(ObjectionRun $run, array $payout): void {
-		$this->saveObjectAsArray(objectService: $run->objectService, register: $run->register, schema: $run->payoutSchema, object: $payout);
+		$this->saveObjectAsArray(
+			objectService: $run->objectService,
+			write: new ObjectWrite(register: $run->register, schema: $run->payoutSchema, object: $payout)
+		);
 	}//end savePayout()
 
 	/**

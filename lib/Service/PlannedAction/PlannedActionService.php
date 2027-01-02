@@ -40,6 +40,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\PlannedActionServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use Override;
@@ -374,10 +375,7 @@ class PlannedActionService implements PlannedActionServiceInterface {
 		try {
 			return $this->saveObjectAsArray(
 				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				object: $object,
-				uuid: $uuid
+				write: new ObjectWrite(register: $register, schema: $schema, object: $object, uuid: $uuid)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(

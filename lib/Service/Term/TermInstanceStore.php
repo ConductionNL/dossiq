@@ -273,9 +273,7 @@ class TermInstanceStore {
 
 		return $this->saveObjectAsArray(
 			objectService: $store['objectService'],
-			register: $store['register'],
-			schema: $store['schema'],
-			object: $object
+			write: new ObjectWrite(register: $store['register'], schema: $store['schema'], object: $object)
 		);
 	}//end saveAsNobodyOrCaller()
 

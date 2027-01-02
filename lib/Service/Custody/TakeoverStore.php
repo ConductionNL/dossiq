@@ -244,10 +244,7 @@ class TakeoverStore {
 
 		return $this->saveObjectAsArray(
 			objectService: $objectService,
-			register: $register,
-			schema: $this->schema(key: 'case_takeover_schema'),
-			object: $record,
-			uuid: $uuid,
+			write: new ObjectWrite(register: $register, schema: $this->schema(key: 'case_takeover_schema'), object: $record, uuid: $uuid)
 		);
 	}//end store()
 

@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Service\Queue;
 use OCA\Dossiq\Kernel\Contracts\DigestDispatcherInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use RuntimeException;
 use Override;
 
@@ -85,7 +86,10 @@ class DigestDispatcher implements DigestDispatcherInterface {
 			throw new RuntimeException('Dossiq cannot write a digest without a configured register.');
 		}
 
-		$saved = $this->saveObjectAsArray(objectService: $objects, register: $register, schema: self::SCHEMA, object: $this->recordOf(digest: $digest));
+		$saved = $this->saveObjectAsArray(
+			objectService: $objects,
+			write: new ObjectWrite(register: $register, schema: self::SCHEMA, object: $this->recordOf(digest: $digest))
+		);
 
 		if ($saved === null) {
 			throw new RuntimeException('The digest was not written.');

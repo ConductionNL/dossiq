@@ -39,6 +39,7 @@ use OCA\Dossiq\Kernel\Contracts\MandaatImportServiceInterface;
 use OCA\Dossiq\Service\Mandaat\MandaatCsvParser;
 use OCA\Dossiq\Service\Mandaat\MandaatRepository;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use RuntimeException;
 use Override;
 
@@ -504,9 +505,7 @@ class MandaatImportService implements MandaatImportServiceInterface {
 		$decision['effectiveFrom'] = ($decision['effectiveFrom'] ?? $run->now);
 		$run->decision = ($this->saveObjectAsArray(
 			objectService: $run->context['objectService'],
-			register: $run->context['register'],
-			schema: $run->context['bSchema'],
-			object: $decision
+			write: new ObjectWrite(register: $run->context['register'], schema: $run->context['bSchema'], object: $decision)
 		) ?? $decision);
 	}//end determineDecision()
 
@@ -530,9 +529,7 @@ class MandaatImportService implements MandaatImportServiceInterface {
 		$prior['expiryDate'] = $run->now;
 		$this->saveObjectAsArray(
 			objectService: $run->context['objectService'],
-			register: $run->context['register'],
-			schema: $run->context['bSchema'],
-			object: $prior
+			write: new ObjectWrite(register: $run->context['register'], schema: $run->context['bSchema'], object: $prior)
 		);
 	}//end lapsePriorDecision()
 }//end class

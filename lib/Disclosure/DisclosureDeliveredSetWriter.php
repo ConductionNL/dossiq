@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureDeliveredSetWriterInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureRecordedDeliveryInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\ObjectWrite;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Service\Object\ObjectStateRequest;
@@ -180,7 +181,10 @@ class DisclosureDeliveredSetWriter implements DisclosureDeliveredSetWriterInterf
 		$items = self::itemsOf(delivered: $delivered);
 		$set = $this->pendingSet(caseId: $caseId, decisionId: $decisionId, items: $items);
 
-		$stored = $this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $schema, object: $set);
+		$stored = $this->saveObjectAsArray(
+			objectService: $objectService,
+			write: new ObjectWrite(register: $register, schema: $schema, object: $set)
+		);
 		if ($stored === null || $this->idOf(row: $stored) === '') {
 			throw new RuntimeException(self::SET_NOT_WRITTEN);
 		}
