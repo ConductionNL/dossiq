@@ -53,6 +53,15 @@ class StoredArrayCopiesTest extends TestCase {
 	}//end readers()
 
 	/**
+	 * Every reader's name alone, for the tests that bring their own stored values.
+	 *
+	 * @return array<string, array{0: string}> Per reader: its name.
+	 */
+	public static function readerNames(): array {
+		return array_map(static fn (array $reader): array => [$reader[0]], self::readers());
+	}//end readerNames()
+
+	/**
 	 * What a reader answers for a stored value.
 	 *
 	 * @param string $reader The reader.
@@ -142,7 +151,7 @@ class StoredArrayCopiesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('readers')]
+	#[DataProvider('readerNames')]
 	public function testANonArrayAnswersAsAnEmptyArrayDoes(string $reader): void {
 		$empty = $this->read(reader: $reader, stored: []);
 		foreach (['"text"', '42', 'true', 'null', '{not json', '', '   ', null, 7, 1.5, false, new stdClass()] as $stored) {
