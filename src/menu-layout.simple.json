@@ -223,11 +223,6 @@
 								"savedView": "default:my-work"
 							}
 						}
-					},
-					{
-						"label": "Close the day",
-						"icon": "ClipboardCheckOutline",
-						"route": "EndOfDay"
 					}
 				],
 				"showWidgetActions": false
@@ -9932,20 +9927,6 @@
 							"emptyText": "No open Woo requests"
 						}
 					}
-				],
-				"headerActions": [
-					{
-						"id": "open-end-of-day",
-						"type": "open-page",
-						"label": "Close the day",
-						"icon": "ClipboardCheckOutline",
-						"target": "EndOfDay"
-					}
-				]
-			},
-			"configOrder": {
-				"headerActions": [
-					"open-end-of-day"
 				]
 			}
 		},

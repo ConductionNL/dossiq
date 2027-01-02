@@ -143,6 +143,10 @@ vi.mock('vue-router', () => ({
 			afterEach(fn) {
 				router.after.push(fn)
 			},
+			addRoute(route) {
+				router.added.push(route)
+			},
+			added: [],
 		}
 		boot.routers.push(router)
 		return router
@@ -325,6 +329,8 @@ describe('main.js boot', { timeout: 60000 }, () => {
 		).toBe(true)
 		expect(router.guards).toHaveLength(2)
 		expect(router.after.length).toBeGreaterThanOrEqual(1)
+		// The retired end-of-day page keeps its address, which redirects to Humaniq.
+		expect(router.added.map((route) => route.path)).toContain('/end-of-day')
 	})
 
 	it('hands the library the my-team loaders', async () => {
