@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq BesluitMigrationRun.
+ * Dossiq DecisionMigrationRun.
  *
  * One run of moving the local decision rows onto decidiq's decision schema:
  * the object service and target schema it writes through, the rows already
@@ -27,11 +27,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 /**
- * The state of one migration run, built and read by BesluitMigrationService only.
+ * The state of one migration run, built and read by DecisionMigrationService only.
  *
  * @spec openspec/specs/zgw-brc/spec.md
  */
-final class BesluitMigrationRun {
+final class DecisionMigrationRun {
 	/**
 	 * OpenRegister's object service.
 	 *

@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\DecisionConcludedListener;
-use OCA\Dossiq\Service\BesluitMaterialisationService;
+use OCA\Dossiq\Service\DecisionMaterialisationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\EventDispatcher\Event;
@@ -177,7 +177,7 @@ class DecisionConcludedListenerSignersTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($objectService);
 
 		$projected = null;
-		$materialiser = $this->createMock(BesluitMaterialisationService::class);
+		$materialiser = $this->createMock(DecisionMaterialisationService::class);
 		$materialiser->expects($this->once())
 			->method('materialiseFromConcludedEvent')
 			->willReturnCallback(

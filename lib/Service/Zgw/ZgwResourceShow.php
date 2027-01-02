@@ -65,14 +65,14 @@ class ZgwResourceShow {
 	 *
 	 * @param ResourceRoute              $route         The route, with the object id.
 	 * @param array                      $mappingConfig The mapping configuration
-	 * @param DecidiqBesluitRecords|null $records       decidiq's besluiten when this route reads both stores, else null
+	 * @param DecidiqDecisionRecords|null $records       decidiq's besluiten when this route reads both stores, else null
 	 *
 	 * @return JSONResponse The mapped object, or the 404 or store failure answer
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
-	public function show(ResourceRoute $route, array $mappingConfig, ?DecidiqBesluitRecords $records): JSONResponse {
+	public function show(ResourceRoute $route, array $mappingConfig, ?DecidiqDecisionRecords $records): JSONResponse {
 		$object = $this->findShown(route: $route, mappingConfig: $mappingConfig, records: $records);
 		if ($object instanceof JSONResponse) {
 			return $object;
@@ -91,13 +91,13 @@ class ZgwResourceShow {
 	 *
 	 * @param ResourceRoute              $route         The route, with the object id.
 	 * @param array                      $mappingConfig The mapping configuration
-	 * @param DecidiqBesluitRecords|null $records       decidiq's besluiten, or null to read the mapped schema alone
+	 * @param DecidiqDecisionRecords|null $records       decidiq's besluiten, or null to read the mapped schema alone
 	 *
 	 * @return mixed The stored object, or the store failure or 404 answer
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
-	private function findShown(ResourceRoute $route, array $mappingConfig, ?DecidiqBesluitRecords $records): mixed {
+	private function findShown(ResourceRoute $route, array $mappingConfig, ?DecidiqDecisionRecords $records): mixed {
 		try {
 			$object = $records?->find(uuid: $route->uuid);
 			$options = new ObjectFindOptions(register: $mappingConfig['sourceRegister'], schema: $mappingConfig['sourceSchema']);

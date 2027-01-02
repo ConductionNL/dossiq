@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq DecidiqBesluitRecords
+ * Dossiq DecidiqDecisionRecords
  *
  * Finds, lists and corrects the BRC besluiten held in decidiq's register, in
  * the shape the BRC mapping reads, so the BRC can read both stores.
@@ -37,12 +37,12 @@ use RuntimeException;
  *
  * Only decisions of decidiq's ZGW besluit type count: decidiq's register holds
  * every kind of decision, and the BRC serves besluiten. The field projection is
- * the one DecidiqDecisionStore writes and BesluitMigrationService migrates with,
+ * the one DecidiqDecisionStore writes and DecisionMigrationService migrates with,
  * so a besluit reads the same whichever way it reached decidiq.
  *
  * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
  */
-class DecidiqBesluitRecords {
+class DecidiqDecisionRecords {
 
 	/**
 	 * decidiq's register slug.

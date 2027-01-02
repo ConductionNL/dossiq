@@ -44,14 +44,14 @@ class ZgwResourceOperations {
 	 * @param ZgwResourceParts          $parts         The lister, reader, writer and deleter
 	 * @param object|null               $objectService The OpenRegister ObjectService; null when it is not installed
 	 * @param DecidiqDecisionStore|null  $besluitStore   Where a new besluit goes when decidiq carries it (REQ-BRC-022)
-	 * @param DecidiqBesluitRecords|null $besluitRecords The besluiten decidiq holds, read beside the own schema (REQ-BRC-023)
+	 * @param DecidiqDecisionRecords|null $besluitRecords The besluiten decidiq holds, read beside the own schema (REQ-BRC-023)
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgw,
 		private readonly ZgwResourceParts $parts,
 		private readonly ?object $objectService,
 		private readonly ?DecidiqDecisionStore $besluitStore,
-		private readonly ?DecidiqBesluitRecords $besluitRecords = null,
+		private readonly ?DecidiqDecisionRecords $besluitRecords = null,
 	) {
 	}//end __construct()
 
@@ -87,7 +87,7 @@ class ZgwResourceOperations {
 		return $this->parts->lister()->answer(
 			route: $route,
 			mappingConfig: $mappingConfig,
-			records: fn (): ?DecidiqBesluitRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig)
+			records: fn (): ?DecidiqDecisionRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig)
 		);
 	}//end index()
 
@@ -185,7 +185,7 @@ class ZgwResourceOperations {
 			return $draft;
 		}
 
-		$records = fn (): ?DecidiqBesluitRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $draft->mapping);
+		$records = fn (): ?DecidiqDecisionRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $draft->mapping);
 
 		return $this->parts->writer()->update(draft: $draft, flags: $flags, records: $records);
 	}//end update()
@@ -243,11 +243,11 @@ class ZgwResourceOperations {
 	 *
 	 * @param array<string, mixed> $mappingConfig The besluiten mapping.
 	 *
-	 * @return DecidiqBesluitRecords|null The records, or null to read the mapped schema alone
+	 * @return DecidiqDecisionRecords|null The records, or null to read the mapped schema alone
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
-	public function decidiqBesluiten(array $mappingConfig): ?DecidiqBesluitRecords {
+	public function decidiqBesluiten(array $mappingConfig): ?DecidiqDecisionRecords {
 		$records = $this->besluitRecords;
 		if ($records === null || $records->readsBeside(mappingConfig: $mappingConfig) === false) {
 			return null;
@@ -265,11 +265,11 @@ class ZgwResourceOperations {
 	 * @param ResourceRoute $route         The route.
 	 * @param array         $mappingConfig The mapping configuration
 	 *
-	 * @return DecidiqBesluitRecords|null The records, or null to read the mapped schema alone
+	 * @return DecidiqDecisionRecords|null The records, or null to read the mapped schema alone
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
-	private function besluitRecordsFor(ResourceRoute $route, array $mappingConfig): ?DecidiqBesluitRecords {
+	private function besluitRecordsFor(ResourceRoute $route, array $mappingConfig): ?DecidiqDecisionRecords {
 		if ($route->api !== 'besluiten' || $route->resource !== 'besluiten') {
 			return null;
 		}
@@ -312,7 +312,7 @@ class ZgwResourceOperations {
 			return $mappingConfig;
 		}
 
-		$records      = fn (): ?DecidiqBesluitRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig);
+		$records      = fn (): ?DecidiqDecisionRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig);
 		$existingData = $this->parts->storedObject()->read(route: $route, mappingConfig: $mappingConfig, operation: $operation, records: $records);
 		if ($existingData instanceof JSONResponse) {
 			return $existingData;
