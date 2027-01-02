@@ -47,6 +47,27 @@ trait ReadsAsServiceAccount {
 	}//end objects()
 
 	/**
+	 * The configured values of the given settings, by key, or null when one of them is empty.
+	 *
+	 * @param array<int, string> $keys The setting keys, as `getConfigValue()` takes them.
+	 *
+	 * @return array<string, string>|null The values, or null when a setting is not configured.
+	 */
+	private function requiredSettings(array $keys): ?array {
+		$values = [];
+		foreach ($keys as $key) {
+			$value = $this->settingsService->getConfigValue($key);
+			if ($value === '') {
+				return null;
+			}
+
+			$values[$key] = $value;
+		}
+
+		return $values;
+	}//end requiredSettings()
+
+	/**
 	 * One read of a schema; a failed read is logged at the given level and answers null.
 	 *
 	 * @param object               $objectService OpenRegister's object service.

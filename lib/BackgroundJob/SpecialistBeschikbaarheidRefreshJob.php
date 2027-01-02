@@ -117,13 +117,15 @@ class SpecialistBeschikbaarheidRefreshJob extends ServiceAccountTimedJob {
 			return null;
 		}
 
-		$run = new AvailabilityRun();
-		$run->objectService = $objectService;
-		$run->register = $this->settingsService->getConfigValue('register');
-		$run->schema = $this->settingsService->getConfigValue('specialist_beschikbaarheid_schema');
-		if ($run->register === '' || $run->schema === '') {
+		$config = $this->requiredSettings(keys: ['register', 'specialist_beschikbaarheid_schema']);
+		if ($config === null) {
 			return null;
 		}
+
+		$run = new AvailabilityRun();
+		$run->objectService = $objectService;
+		$run->register = $config['register'];
+		$run->schema = $config['specialist_beschikbaarheid_schema'];
 
 		return $this->timed(run: $run);
 	}//end openRun()
