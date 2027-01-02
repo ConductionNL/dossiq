@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use Closure;
 use OCA\Dossiq\Controller\Support\KeepsReadableCaseRows;
 use OCA\Dossiq\Controller\Support\RequiresSignedInUid;
 use OCA\Dossiq\Kernel\AppIdentity;
@@ -233,22 +234,7 @@ class SubsidieController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
 	 */
 	public function publishBeschikking(string $decisionId): JSONResponse {
-		$userId = $this->requireUser();
-		if ($userId === null) {
-			return $this->unauthorized();
-		}
-
-		if ($this->mayHandle(userId: $userId, caseId: $this->caseOfDecision(id: $decisionId)) === false) {
-			return $this->forbidden();
-		}
-
-		try {
-			$decision = $this->decisionService->publish($decisionId);
-		} catch (OCSBadRequestException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		}
-
-		return new JSONResponse($decision);
+		return $this->actOnDecision(decisionId: $decisionId, act: fn (string $id): array => $this->decisionService->publish($id));
 	}//end publishBeschikking()
 
 	/**
@@ -263,22 +249,7 @@ class SubsidieController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
 	 */
 	public function signBeschikking(string $decisionId): JSONResponse {
-		$userId = $this->requireUser();
-		if ($userId === null) {
-			return $this->unauthorized();
-		}
-
-		if ($this->mayHandle(userId: $userId, caseId: $this->caseOfDecision(id: $decisionId)) === false) {
-			return $this->forbidden();
-		}
-
-		try {
-			$decision = $this->decisionService->sign($decisionId);
-		} catch (OCSBadRequestException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		}
-
-		return new JSONResponse($decision);
+		return $this->actOnDecision(decisionId: $decisionId, act: fn (string $id): array => $this->decisionService->sign($id));
 	}//end signBeschikking()
 
 	/**
@@ -482,6 +453,34 @@ class SubsidieController extends Controller {
 			schemaKey: 'subsidie_aanvraag_schema',
 		);
 	}//end caseOfDetermination()
+
+	/**
+	 * Run a grant-decision action for a caller who handles the decision's case:
+	 * 401 without a user, 403 without the case, 400 with the service's message.
+	 *
+	 * @param string  $decisionId The beschikking id.
+	 * @param Closure $act        Takes the decision id and returns the decision.
+	 *
+	 * @return JSONResponse The decision, or the refusal.
+	 */
+	private function actOnDecision(string $decisionId, Closure $act): JSONResponse {
+		$userId = $this->requireUser();
+		if ($userId === null) {
+			return $this->unauthorized();
+		}
+
+		if ($this->mayHandle(userId: $userId, caseId: $this->caseOfDecision(id: $decisionId)) === false) {
+			return $this->forbidden();
+		}
+
+		try {
+			$decision = $act($decisionId);
+		} catch (OCSBadRequestException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
+		return new JSONResponse($decision);
+	}//end actOnDecision()
 
 	/**
 	 * The 403 a caller who may not handle the case gets.
