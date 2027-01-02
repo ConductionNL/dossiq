@@ -57,6 +57,7 @@ use OCA\Dossiq\Service\Custody\DossierRegisters;
 use OCA\Dossiq\Service\Routing\RoutingNote;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\DelegatesToDossierRegister;
+use OCA\Dossiq\Service\Support\RecordsOrRefuses;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -70,6 +71,7 @@ class InternalHandover {
 
 	use SearchesObjects;
 	use DelegatesToDossierRegister;
+	use RecordsOrRefuses;
 
 	/**
 	 * The value `handoverScope` carries for a move inside this organisation.
@@ -662,17 +664,10 @@ class InternalHandover {
 	private function saveTransfer(array $record, ?string $uuid): array {
 		unset($record['@self'], $record['announcement']);
 
-		try {
-			$saved = $this->storeTransferRow(record: $record, uuid: $uuid);
-		} catch (Throwable $e) {
-			throw $this->unrecorded(previous: $e);
-		}
-
-		if ($saved === null) {
-			throw $this->unrecorded(previous: null);
-		}
-
-		return $saved;
+		return $this->recorded(
+			write: fn() => $this->storeTransferRow(record: $record, uuid: $uuid),
+			refusal: fn(?Throwable $previous) => $this->unrecorded(previous: $previous),
+		);
 	}//end saveTransfer()
 
 	/**
