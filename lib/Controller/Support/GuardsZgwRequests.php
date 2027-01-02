@@ -112,26 +112,24 @@ trait GuardsZgwRequests {
 	 * Without an object service or a mapping there is nothing to look in, so
 	 * the request goes ahead.
 	 *
-	 * @param object|null $objectService OpenRegister's object store, null without OpenRegister.
-	 * @param string      $resource      The ZGW resource name.
-	 * @param string      $uuid          The resource UUID.
-	 * @param string      $detail        The detail text of the 404.
+	 * @param object|null                                           $objectService OpenRegister's object store, null without OpenRegister.
+	 * @param array{resource: string, uuid: string, detail: string} $lookup        The resource name, its UUID and the 404's detail text.
 	 *
 	 * @return JSONResponse|null The 404, or null when the resource exists or cannot be checked.
 	 */
-	private function missingResourceRefusal(?object $objectService, string $resource, string $uuid, string $detail): ?JSONResponse {
+	private function missingResourceRefusal(?object $objectService, array $lookup): ?JSONResponse {
 		if ($objectService === null) {
 			return null;
 		}
 
-		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
+		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $lookup['resource']);
 		if ($mappingConfig === null) {
 			return null;
 		}
 
 		try {
 			$objectService->find(
-				$uuid,
+				$lookup['uuid'],
 				new ObjectFindOptions(
 					register: $mappingConfig['sourceRegister'],
 					schema: $mappingConfig['sourceSchema']
@@ -139,7 +137,7 @@ trait GuardsZgwRequests {
 			);
 		} catch (\Throwable $e) {
 			return new JSONResponse(
-				data: ['detail' => $detail],
+				data: ['detail' => $lookup['detail']],
 				statusCode: Http::STATUS_NOT_FOUND
 			);
 		}

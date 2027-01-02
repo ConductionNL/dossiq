@@ -235,20 +235,30 @@ class IntegrationStatusService implements IntegrationStatusServiceInterface {
 		$adapter = $this->templateChoice->adapterFor(named: $named);
 
 		if ($adapter === MockTemplateEngineAdapter::class) {
-			$message = 'Filinq is not installed. A mock adapter answers here and no template reaches Filinq.';
-			if ($named !== '') {
-				$message = 'beschikking_template_adapter names the mock. No template reaches Filinq. Clear it to render through Filinq.';
-			}
-
-			return ['status' => 'simulated', 'message' => $message];
+			return ['status' => 'simulated', 'message' => $this->mockTemplatesMessage(named: $named)];
 		}
 
 		if ($adapter === FilinqTemplateEngineAdapter::class) {
-			return ['status' => 'configured', 'message' => 'Filinq renders the templates.'];
+			$adapter = 'Filinq';
 		}
 
 		return ['status' => 'configured', 'message' => $adapter . ' renders the templates.'];
 	}//end templatesStatus()
+
+	/**
+	 * The words for a mock template adapter: not installed, or named on purpose.
+	 *
+	 * @param string $named The adapter named in the app config, empty when none.
+	 *
+	 * @return string The message.
+	 */
+	private function mockTemplatesMessage(string $named): string {
+		if ($named !== '') {
+			return 'beschikking_template_adapter names the mock. No template reaches Filinq. Clear it to render through Filinq.';
+		}
+
+		return 'Filinq is not installed. A mock adapter answers here and no template reaches Filinq.';
+	}//end mockTemplatesMessage()
 
 	/**
 	 * Report the Document templates card to integriq.

@@ -182,18 +182,15 @@ final class SchemaObjectCallsTest extends TestCase {
 		$service = $this->objectService(failure: null);
 		$calls   = new SchemaObjectCalls(createFailure: 'Could not create', patchFailure: 'Could not update');
 		$patched = $calls->patched(
-			store: [$service, 'dossiq', 'belplan'],
-			id: 'b1',
-			changes: ['priority' => 5],
+			patch: ['store' => [$service, 'dossiq', 'belplan'], 'id' => 'b1', 'changes' => ['priority' => 5]],
 			answer: $this->answer()
 		);
 		$this->assertSame(expected: ['answered' => ['priority' => 5, 'id' => 'b1']], actual: $patched->getData());
 		$this->assertSame(expected: [['patchObject', 'b1', ['priority' => 5]]], actual: $service->calls);
 
-		$failed = $calls->patched(
-			store: [$this->objectService(failure: new OpenRegisterValidationException(message: 'bad')), 'r', 's'],
-			id: 'b1',
-			changes: [],
+		$failing = $this->objectService(failure: new OpenRegisterValidationException(message: 'bad'));
+		$failed  = $calls->patched(
+			patch: ['store' => [$failing, 'r', 's'], 'id' => 'b1', 'changes' => []],
 			answer: $this->answer()
 		);
 		$this->assertSame(expected: 500, actual: $failed->getStatus());
@@ -257,9 +254,7 @@ final class SchemaObjectCallsTest extends TestCase {
 		};
 
 		$response = (new SchemaObjectCalls(createFailure: 'Could not create', patchFailure: 'Could not update'))->patched(
-			store: [$service, 'dossiq', 'belplan'],
-			id: 'made-up',
-			changes: ['priority' => 5],
+			patch: ['store' => [$service, 'dossiq', 'belplan'], 'id' => 'made-up', 'changes' => ['priority' => 5]],
 			answer: $this->answer()
 		);
 

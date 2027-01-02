@@ -94,21 +94,60 @@ class TenantMembershipChangedListener implements IEventListener {
 	private function usersNamedBy(Event $event): array {
 		$users = [];
 		foreach (['getObject', 'getNewObject', 'getOldObject'] as $getter) {
-			if (method_exists($event, $getter) === false) {
-				continue;
-			}
-
-			$entity = $event->$getter();
-			if (is_object($entity) === false || method_exists($entity, 'getObject') === false) {
-				continue;
-			}
-
-			$data = $entity->getObject();
-			if (is_array($data) === true && array_key_exists('tenantRef', $data) === true && trim((string)($data['userRef'] ?? '')) !== '') {
-				$users[] = trim((string)$data['userRef']);
+			$user = $this->userOf(event: $event, getter: $getter);
+			if ($user !== null) {
+				$users[] = $user;
 			}
 		}
 
 		return array_values(array_unique($users));
 	}//end usersNamedBy()
+
+	/**
+	 * The user a tenant membership object of the event names, or null when the getter gives none.
+	 *
+	 * @param Event  $event  The event.
+	 * @param string $getter The event method that gives the object.
+	 *
+	 * @return string|null The user reference, or null.
+	 */
+	private function userOf(Event $event, string $getter): ?string {
+		$data = $this->membershipData(event: $event, getter: $getter);
+		if ($data === null || array_key_exists('tenantRef', $data) === false) {
+			return null;
+		}
+
+		$user = trim((string)($data['userRef'] ?? ''));
+		if ($user === '') {
+			return null;
+		}
+
+		return $user;
+	}//end userOf()
+
+	/**
+	 * The object data of the entity the getter gives, or null when it gives none.
+	 *
+	 * @param Event  $event  The event.
+	 * @param string $getter The event method that gives the object.
+	 *
+	 * @return array<mixed>|null The object data, or null.
+	 */
+	private function membershipData(Event $event, string $getter): ?array {
+		if (method_exists($event, $getter) === false) {
+			return null;
+		}
+
+		$entity = $event->$getter();
+		if (is_object($entity) === false || method_exists($entity, 'getObject') === false) {
+			return null;
+		}
+
+		$data = $entity->getObject();
+		if (is_array($data) === false) {
+			return null;
+		}
+
+		return $data;
+	}//end membershipData()
 }//end class

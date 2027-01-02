@@ -377,21 +377,7 @@ class PhaseTermService implements PhaseTermServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function spentPerPhase(string $caseId, array $finished): array {
-		$byPhase = [];
-		foreach ($this->termService->instancesForCase(caseId: $caseId) as $row) {
-			if ((new TermKind())->ofInstance($row) !== TermKind::PHASE) {
-				continue;
-			}
-
-			$phaseId = (string)($row['statusType'] ?? '');
-			$start = (string)($row['startDate'] ?? '');
-			$stop = (string)($row['voltooiDatum'] ?? '');
-			if ($phaseId === '' || $start === '' || $stop === '') {
-				continue;
-			}
-
-			$byPhase[$phaseId] = $this->daysBetween(start: $start, stop: $stop);
-		}//end foreach
+		$byPhase = $this->daysByPhaseId(caseId: $caseId);
 
 		$spent = [];
 		foreach ($finished as $phase) {
@@ -401,6 +387,47 @@ class PhaseTermService implements PhaseTermServiceInterface {
 
 		return $spent;
 	}//end spentPerPhase()
+
+	/**
+	 * The days each visited phase of a case took, keyed by the phase's status type id.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array<string, int> Days per phase id; a phase without both dates is left out.
+	 */
+	private function daysByPhaseId(string $caseId): array {
+		$byPhase = [];
+		foreach ($this->termService->instancesForCase(caseId: $caseId) as $row) {
+			$days = $this->phaseDays(row: $row);
+			if ($days !== null) {
+				$byPhase[$days[0]] = $days[1];
+			}
+		}
+
+		return $byPhase;
+	}//end daysByPhaseId()
+
+	/**
+	 * The phase a term instance covers and the days it took, or null when it is no finished phase term.
+	 *
+	 * @param array<string, mixed> $row One term instance.
+	 *
+	 * @return array{0: string, 1: int}|null The phase's status type id and its days, or null.
+	 */
+	private function phaseDays(array $row): ?array {
+		if ((new TermKind())->ofInstance($row) !== TermKind::PHASE) {
+			return null;
+		}
+
+		$phaseId = (string)($row['statusType'] ?? '');
+		$start = (string)($row['startDate'] ?? '');
+		$stop = (string)($row['voltooiDatum'] ?? '');
+		if ($phaseId === '' || $start === '' || $stop === '') {
+			return null;
+		}
+
+		return [$phaseId, $this->daysBetween(start: $start, stop: $stop)];
+	}//end phaseDays()
 
 	/**
 	 * Whole days between two readable dates.

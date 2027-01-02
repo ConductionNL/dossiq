@@ -331,17 +331,7 @@ class ChecklistService {
 	 * @spec openspec/specs/inspection-checklists/spec.md
 	 */
 	private function photoViolation(array $item, array $response): ?string {
-		$gate = (string)($item['photoRequired'] ?? self::PHOTO_NEVER);
-		if ($gate === self::PHOTO_NEVER || $gate === '') {
-			return null;
-		}
-
-		if ($gate === self::PHOTO_ON_FAIL && (string)($response['value'] ?? '') !== 'nee') {
-			return null;
-		}
-
-		$photos = ($response['photos'] ?? []);
-		if (is_array($photos) === true && $photos !== []) {
+		if ($this->photoIsRequired(item: $item, response: $response) === false || $this->hasPhotos(response: $response) === true) {
 			return null;
 		}
 
@@ -350,4 +340,34 @@ class ChecklistService {
 			itemId: (string)($response['itemId'] ?? '')
 		);
 	}//end photoViolation()
+
+	/**
+	 * Whether the item's photo rule asks for a photo on this answer.
+	 *
+	 * @param array<string, mixed> $item     The frozen item definition.
+	 * @param array<string, mixed> $response The submitted answer.
+	 *
+	 * @return bool True when the rule is "always", or "on fail" and the answer is a fail.
+	 */
+	private function photoIsRequired(array $item, array $response): bool {
+		$gate = (string)($item['photoRequired'] ?? self::PHOTO_NEVER);
+		if ($gate === self::PHOTO_NEVER || $gate === '') {
+			return false;
+		}
+
+		return ($gate !== self::PHOTO_ON_FAIL || (string)($response['value'] ?? '') === 'nee');
+	}//end photoIsRequired()
+
+	/**
+	 * Whether the answer carries at least one photo.
+	 *
+	 * @param array<string, mixed> $response The submitted answer.
+	 *
+	 * @return bool True when `photos` is a non-empty list.
+	 */
+	private function hasPhotos(array $response): bool {
+		$photos = ($response['photos'] ?? []);
+
+		return (is_array($photos) === true && $photos !== []);
+	}//end hasPhotos()
 }//end class

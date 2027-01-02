@@ -390,16 +390,31 @@ class CaseMeetingPanel {
 				$name = mb_strtolower(mb_substr($name, 0, 1)).mb_substr($name, 1);
 			}
 
-			$organisation = trim((string)($participant['organisation'] ?? ''));
-			if (($participant['extern'] ?? false) === true && $organisation !== '') {
-				$name = $l10n->t('%1$s, %2$s (external)', [$name, $organisation]);
-			} else if (($participant['extern'] ?? false) === true) {
-				$name = $l10n->t('%s (external)', [$name]);
-			}
-
-			$parts[] = $name;
+			$parts[] = self::marked(participant: ['name' => $name] + $participant, l10n: $l10n);
 		}
 
 		return implode(' · ', $parts);
 	}//end participantsLine()
+
+	/**
+	 * A participant's name, followed by "(external)" and the organisation when they come from outside.
+	 *
+	 * @param array<string, mixed> $participant The participant, `name` as it is to be written.
+	 * @param IL10N                $l10n        The translator.
+	 *
+	 * @return string The name, marked when the participant is external.
+	 */
+	private static function marked(array $participant, IL10N $l10n): string {
+		$name = (string)$participant['name'];
+		if (($participant['extern'] ?? false) !== true) {
+			return $name;
+		}
+
+		$organisation = trim((string)($participant['organisation'] ?? ''));
+		if ($organisation === '') {
+			return $l10n->t('%s (external)', [$name]);
+		}
+
+		return $l10n->t('%1$s, %2$s (external)', [$name, $organisation]);
+	}//end marked()
 }//end class

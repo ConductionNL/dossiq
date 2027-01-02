@@ -81,18 +81,27 @@ class CaseTypeRuleSentences implements CaseTypeRuleSentencesInterface {
 			return ['rules' => []];
 		}
 
-		$statuses = $this->statusNames(caseTypeId: $caseTypeId);
-		$rows     = [];
-		foreach ($rules as $rule) {
-			if (is_array($rule) === false) {
-				continue;
-			}
+		return ['rules' => $this->rowsOf(rules: $rules, statuses: $this->statusNames(caseTypeId: $caseTypeId))];
+	}//end rulesFor()
 
-			$rows[] = $this->row(rule: $rule, statuses: $statuses);
+	/**
+	 * One row per stored rule that is an array; anything else in the list is skipped.
+	 *
+	 * @param array<int|string, mixed> $rules    The stored rules.
+	 * @param array<string, string>    $statuses Status names by statusType id.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function rowsOf(array $rules, array $statuses): array {
+		$rows = [];
+		foreach ($rules as $rule) {
+			if (is_array($rule) === true) {
+				$rows[] = $this->row(rule: $rule, statuses: $statuses);
+			}
 		}
 
-		return ['rules' => $rows];
-	}//end rulesFor()
+		return $rows;
+	}//end rowsOf()
 
 	/**
 	 * One rule as a row.

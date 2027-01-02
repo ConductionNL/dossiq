@@ -235,8 +235,8 @@ class DocumentSetNumbererTest extends TestCase {
 	 * @return void
 	 */
 	public function testFilename(): void {
-		self::assertSame('01-first-letter.docx', $this->numberer->filename(sequence: 1, width: 2, title: 'First letter!', source: 'https://x.test/a/b.DOCX?x=1'));
-		self::assertSame('007-document.pdf', $this->numberer->filename(sequence: 7, width: 3, title: '', source: ''));
+		self::assertSame('01-first-letter.docx', $this->numberer->filename(position: ['sequence' => 1, 'width' => 2], document: ['title' => 'First letter!', 'source' => 'https://x.test/a/b.DOCX?x=1']));
+		self::assertSame('007-document.pdf', $this->numberer->filename(position: ['sequence' => 7, 'width' => 3], document: ['title' => '', 'source' => '']));
 	}//end testFilename()
 
 	/**

@@ -61,20 +61,7 @@ final class CasePortalFacts {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-shows-the-resident-the-properties-its-case-type-names-req-portal-036
 	 */
 	public function factsOf(array $properties, array $definitions): array {
-		$shown = [];
-		foreach ($definitions as $definition) {
-			if (is_array($definition) === true
-				&& ($definition[self::FLAG] ?? false) === true
-				&& trim((string)($definition['name'] ?? '')) !== ''
-			) {
-				$shown[] = $definition;
-			}
-		}
-
-		usort(
-			$shown,
-			static fn (array $a, array $b): int => ((int)($a['order'] ?? PHP_INT_MAX) <=> (int)($b['order'] ?? PHP_INT_MAX))
-		);
+		$shown = $this->shownDefinitions(definitions: $definitions);
 
 		$values = $this->valuesByName(properties: $properties);
 		$facts  = [];
@@ -93,6 +80,37 @@ final class CasePortalFacts {
 
 		return $facts;
 	}//end factsOf()
+
+	/**
+	 * The definitions flagged for the portal that have a name, in their declared order.
+	 *
+	 * @param array<int, mixed> $definitions The property definitions.
+	 *
+	 * @return array<int, array<string, mixed>> The shown definitions.
+	 */
+	private function shownDefinitions(array $definitions): array {
+		$shown = array_values(array_filter($definitions, [self::class, 'isShown']));
+
+		usort(
+			$shown,
+			static fn (array $a, array $b): int => ((int)($a['order'] ?? PHP_INT_MAX) <=> (int)($b['order'] ?? PHP_INT_MAX))
+		);
+
+		return $shown;
+	}//end shownDefinitions()
+
+	/**
+	 * Whether a definition is flagged for the portal and has a name.
+	 *
+	 * @param mixed $definition One property definition.
+	 *
+	 * @return bool True when the portal shows it.
+	 */
+	private static function isShown(mixed $definition): bool {
+		return is_array($definition) === true
+			&& ($definition[self::FLAG] ?? false) === true
+			&& trim((string)($definition['name'] ?? '')) !== '';
+	}//end isShown()
 
 	/**
 	 * The plain, non-empty values of the case's properties by name.

@@ -457,9 +457,7 @@ class DrcController extends ZgwController {
 		return $this->requireValidJwt()
 			?? $this->missingResourceRefusal(
 				objectService: $this->openRegister->objectService(),
-				resource: $resource,
-				uuid: $uuid,
-				detail: $this->l10n->t('Not found.')
+				lookup: ['resource' => $resource, 'uuid' => $uuid, 'detail' => $this->l10n->t('Not found.')]
 			)
 			?? $this->zgwService->auditTrail()->listAnswer($this->request, self::ZGW_API, $resource, $uuid);
 	}//end audittrailIndex()

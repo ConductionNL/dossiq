@@ -89,12 +89,10 @@ class DisclosureGatherAdd implements DisclosureGatherAddInterface {
 	/**
 	 * Add every pick to the case, each on its own.
 	 *
-	 * @param string                           $caseId The Woo case uuid.
-	 * @param array<int, array<string, mixed>> $picks  Each `{source, key, location?}`: `key` is the file id,
-	 *                                                 the other case's document uuid, or integriq's handle.
-	 * @param string                           $terms  The search terms the picks were found with.
-	 * @param IUser                            $user   The caller.
-	 * @param array<int, string>               $custodians The recorded plan's custodians; every pick names one.
+	 * @param array<int, array<string, mixed>> $picks Each `{source, key, location?}`: `key` is the file id,
+	 *                                                the other case's document uuid, or integriq's handle.
+	 * @param array{caseId: string, terms: string, user: IUser, custodians: array<int, string>} $plan The Woo case uuid, the search terms the picks
+	 *                                                were found with, the caller and the recorded plan's custodians; every pick names one.
 	 *
 	 * @return array<int, array<string, mixed>> One `{key, source, status, documentId, reason, message}` per pick;
 	 *         `status` is added, excluded (recorded as an exclusion, such as a duplicate) or refused.
@@ -102,7 +100,8 @@ class DisclosureGatherAdd implements DisclosureGatherAddInterface {
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-every-gathered-document-records-where-it-was-found-req-woo-014
 	 */
-	public function addPicks(string $caseId, array $picks, string $terms, IUser $user, array $custodians): array {
+	public function addPicks(array $picks, array $plan): array {
+		['caseId' => $caseId, 'terms' => $terms, 'user' => $user, 'custodians' => $custodians] = $plan;
 		$results = [];
 		foreach ($picks as $pick) {
 			if (is_array($pick) === false) {

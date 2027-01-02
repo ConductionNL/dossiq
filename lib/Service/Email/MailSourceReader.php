@@ -44,11 +44,9 @@ final class MailSourceReader {
 	/**
 	 * Read a message source.
 	 *
-	 * @param object  $manager       The Mail manager.
-	 * @param Closure $clientFactory Resolves Mail's IMAP client factory, or null when it cannot.
-	 * @param object  $account       The Mail account.
-	 * @param string  $mailbox       The folder.
-	 * @param integer $uid           The message uid.
+	 * @param array{manager: object, clientFactory: Closure, account: object} $connection The Mail manager, the resolver of Mail's IMAP client
+	 *                                                                                    factory (null when it cannot) and the Mail account.
+	 * @param array{mailbox: string, uid: int}                                $message    The folder and the message uid.
 	 *
 	 * @return mixed What getSource() answered, or '' when Mail 5's client factory is missing.
 	 *
@@ -56,20 +54,21 @@ final class MailSourceReader {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	public function read(object $manager, Closure $clientFactory, object $account, string $mailbox, int $uid): mixed {
+	public function read(array $connection, array $message): mixed {
+		['manager' => $manager, 'account' => $account] = $connection;
 		$first = ((new ReflectionMethod($manager, 'getSource'))->getParameters()[0] ?? null);
 		if ($first === null || $first->getName() !== 'client') {
-			return $manager->getSource($account, $mailbox, $uid);
+			return $manager->getSource($account, $message['mailbox'], $message['uid']);
 		}
 
-		$factory = $clientFactory();
+		$factory = ($connection['clientFactory'])();
 		if ($factory === null || method_exists($factory, 'getClient') === false) {
 			return '';
 		}
 
 		return self::readThroughClient(
 			connection: ['manager' => $manager, 'client' => $factory->getClient($account)],
-			message: [$account, $mailbox, $uid]
+			message: [$account, $message['mailbox'], $message['uid']]
 		);
 	}//end read()
 

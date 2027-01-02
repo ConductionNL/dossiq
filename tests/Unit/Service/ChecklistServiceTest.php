@@ -288,6 +288,28 @@ class ChecklistServiceTest extends TestCase {
 	}//end testPhotoOnFailGateOnlyBitesOnNee()
 
 	/**
+	 * A photo rule of always asks for a photo whatever the answer, and a non-empty photo list satisfies it.
+	 *
+	 * @return void
+	 */
+	public function testPhotoAlwaysGateAsksForAPhotoOnEveryAnswer(): void {
+		$run = $this->makeRun(
+			[
+				['itemId' => 'fundering', 'value' => 'ja'],
+				['itemId' => 'wapening', 'value' => 'nee'],
+			]
+		);
+		$run['templateSnapshot']['sections'][0]['items'][0]['photoRequired'] = ChecklistService::PHOTO_ALWAYS;
+
+		$bad = $this->service->validateCompletion($run);
+		$this->assertCount(1, $bad, "'ja' still needs a photo under always; the never item needs none");
+		$this->assertStringContainsString('Fundering conform tekening', $bad[0]);
+
+		$run['responses'][0]['photos'] = ['photo-1'];
+		$this->assertSame([], $this->service->validateCompletion($run));
+	}//end testPhotoAlwaysGateAsksForAPhotoOnEveryAnswer()
+
+	/**
 	 * 🔴 REQ-001's scenario: a missing mandatory photo REJECTS the answer and
 	 * leaves the item incomplete, rather than accepting it and failing later.
 	 *
