@@ -54,22 +54,17 @@ class ExecutableContentCheckTest extends TestCase {
 	}//end testTheNameOrTheLeadingBytesDecide()
 
 	/**
-	 * A text file starting with "MZ" or "#!" stays; a blocked extension still goes.
+	 * Only a blocked extension counts by name, whatever the content.
 	 *
 	 * @return void
 	 */
-	public function testATextFileThatStartsLikeABinaryIsKept(): void {
+	public function testOnlyABlockedExtensionIsBlockedByName(): void {
 		$check = new ExecutableContentCheck();
 
-		$this->assertFalse(condition: $check->isExecutable(name: 'notes.txt', leadingBytes: 'MZ-2', mimeType: 'text/plain'));
-		$this->assertFalse(condition: $check->isExecutable(name: 'run.txt', leadingBytes: '#!/b', mimeType: 'TEXT/plain'));
-		$this->assertTrue(
-			condition: $check->isExecutable(name: 'report.pdf', leadingBytes: 'MZ' . "\x90\x00", mimeType: 'application/pdf')
-		);
-		$this->assertTrue(
-			condition: $check->isExecutable(name: 'deploy.sh', leadingBytes: 'echo', mimeType: 'text/x-shellscript')
-		);
-	}//end testATextFileThatStartsLikeABinaryIsKept()
+		$this->assertTrue(condition: $check->hasBlockedExtension(name: 'DEPLOY.SH'));
+		$this->assertFalse(condition: $check->hasBlockedExtension(name: 'notes.txt'));
+		$this->assertFalse(condition: $check->hasBlockedExtension(name: 'README'));
+	}//end testOnlyABlockedExtensionIsBlockedByName()
 
 	/**
 	 * A stored text file is judged by its extension alone.
@@ -81,6 +76,8 @@ class ExecutableContentCheckTest extends TestCase {
 
 		$this->assertFalse(condition: $check->isExecutableFile(file: $this->file(name: 'notes.txt', content: 'MZ-2024 meeting', mimeType: 'text/plain')));
 		$this->assertTrue(condition: $check->isExecutableFile(file: $this->file(name: 'report.pdf', content: 'MZ' . "\x90\x00", mimeType: 'application/pdf')));
+		$this->assertTrue(condition: $check->isExecutableFile(file: $this->file(name: 'deploy.sh', content: 'echo', mimeType: 'text/x-shellscript')));
+		$this->assertFalse(condition: $check->isExecutableFile(file: $this->file(name: 'run.txt', content: '#!/b', mimeType: 'TEXT/plain')));
 	}//end testAStoredTextFileIsJudgedByItsExtensionAlone()
 
 	public function testAnUploadIsReadFromItsTempPath(): void {

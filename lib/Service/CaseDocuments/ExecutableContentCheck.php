@@ -56,22 +56,14 @@ final class ExecutableContentCheck {
 	 *
 	 * @param string $name The file name.
 	 * @param string $leadingBytes The first bytes of its content ('' when unknown).
-	 * @param string|null $mimeType The stored mime type, when known. A `text/*` file is judged by its
-	 *                              extension alone: plain text may start with "MZ" or "#!" and be a document.
 	 *
-	 * @return bool True for a blocked extension or, when the file is not text, a PE/DOS, ELF or shebang header.
+	 * @return bool True for a blocked extension or a PE/DOS, ELF or shebang header.
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-005-upload-must-present-a-metadata-dialog-and-require-informatieobjecttype-and-vertrouwelijkheidaanduiding
 	 */
-	public function isExecutable(string $name, string $leadingBytes, ?string $mimeType = null): bool {
-		$extension = strtolower((string)pathinfo($name, PATHINFO_EXTENSION));
-		if (in_array($extension, self::BLOCKED_EXTENSIONS, true) === true) {
+	public function isExecutable(string $name, string $leadingBytes): bool {
+		if ($this->hasBlockedExtension(name: $name) === true) {
 			return true;
-		}
-
-		// A text file is no binary: only its extension counts.
-		if ($mimeType !== null && str_starts_with(strtolower($mimeType), 'text/') === true) {
-			return false;
 		}
 
 		// MZ (PE/DOS), ELF (\x7fELF) and shell shebang.
@@ -85,6 +77,21 @@ final class ExecutableContentCheck {
 
 		return str_starts_with($leadingBytes, '#!');
 	}//end isExecutable()
+
+	/**
+	 * Whether a file name carries a blocked executable extension.
+	 *
+	 * @param string $name The file name.
+	 *
+	 * @return bool True for a blocked extension.
+	 *
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-005-upload-must-present-a-metadata-dialog-and-require-informatieobjecttype-and-vertrouwelijkheidaanduiding
+	 */
+	public function hasBlockedExtension(string $name): bool {
+		$extension = strtolower((string)pathinfo($name, PATHINFO_EXTENSION));
+
+		return in_array($extension, self::BLOCKED_EXTENSIONS, true);
+	}//end hasBlockedExtension()
 
 	/**
 	 * Whether the uploaded file at a temp path is an executable.
@@ -110,11 +117,12 @@ final class ExecutableContentCheck {
 	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-005-upload-must-present-a-metadata-dialog-and-require-informatieobjecttype-and-vertrouwelijkheidaanduiding
 	 */
 	public function isExecutableFile(File $file): bool {
-		return $this->isExecutable(
-			name: $file->getName(),
-			leadingBytes: self::leadingBytesOfFile(file: $file),
-			mimeType: $file->getMimeType(),
-		);
+		// A text file is no binary: plain text may start with "MZ" or "#!" and be a document, so only its extension counts.
+		if (str_starts_with(strtolower($file->getMimeType()), 'text/') === true) {
+			return $this->hasBlockedExtension(name: $file->getName());
+		}
+
+		return $this->isExecutable(name: $file->getName(), leadingBytes: self::leadingBytesOfFile(file: $file));
 	}//end isExecutableFile()
 
 	/**
