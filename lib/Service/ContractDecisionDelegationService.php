@@ -214,11 +214,13 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationInt
 	 * FAILS CLOSED: when decidesk is unavailable or did not handle the event
 	 * this method throws — it never silently returns null / auto-decides.
 	 *
-	 * @param string $decisionType Decision type slug (ADR-005), e.g. self::DECISION_TYPE_ADVICE.
-	 * @param string $externalReference The ZGW case/subject reference persisted on the decidesk Decision.
-	 * @param array<string,mixed> $subject Subject fields: subjectRegister, subjectSchema, subjectId, subjectLabel.
-	 * @param array<string,mixed> $context Optional decision context (disposition, reasoning, legalBasis, etc.).
-	 * @param string $governanceBody The decidiq governance body whose domain decides the decision, or '' for none.
+	 * @param array{decisionType: string, externalReference: string}                              $refs     The decision
+	 *        type slug (ADR-005, e.g. self::DECISION_TYPE_ADVICE) and the ZGW case/subject reference persisted on the
+	 *        decidesk Decision.
+	 * @param array{subject: array<string,mixed>, context?: array<string,mixed>, governanceBody?: string} $decision The
+	 *        subject fields (subjectRegister, subjectSchema, subjectId, subjectLabel), the optional decision context
+	 *        (disposition, reasoning, legalBasis, etc.) and the decidiq governance body whose domain decides the
+	 *        decision ('' or absent for none).
 	 *
 	 * @return string The decidesk decisionRef (UUID) to persist on the case.
 	 *
@@ -228,17 +230,18 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationInt
 	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-002-delegation-fails-closed-when-decidesk-is-unavailable
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
 	 */
-	public function raiseDecision(
-		string $decisionType,
-		string $externalReference,
-		array $subject,
-		array $context = [],
-		string $governanceBody = '',
-	): string {
+	public function raiseDecision(array $refs, array $decision): string {
+		$context = $decision['context'] ?? [];
 		$actorId = (string)($context['actorId'] ?? '');
 		return $this->dispatchFilled(
-			request: new DelegatedDecisionRequest(decisionType: $decisionType, externalReference: $externalReference),
-			fill: ['subject' => $subject, 'subjectId' => '', 'actorId' => $actorId, 'context' => $context, 'governanceBody' => trim($governanceBody)],
+			request: new DelegatedDecisionRequest(decisionType: $refs['decisionType'], externalReference: $refs['externalReference']),
+			fill: [
+				'subject' => $decision['subject'],
+				'subjectId' => '',
+				'actorId' => $actorId,
+				'context' => $context,
+				'governanceBody' => trim($decision['governanceBody'] ?? ''),
+			],
 		);
 	}//end raiseDecision()
 

@@ -79,20 +79,21 @@ class DecisionRaiserTest extends TestCase {
 	public function testTheDecisionIsRaisedOnTheCase(): void {
 		$delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$delegation->expects($this->once())->method('raiseDecision')->with(
-			ContractDecisionDelegationService::DECISION_TYPE_WOO_DECISION,
-			'case-1',
+			['decisionType' => ContractDecisionDelegationService::DECISION_TYPE_WOO_DECISION, 'externalReference' => 'case-1'],
 			[
-				'subjectRegister' => 'dossiq',
-				'subjectSchema' => 'case',
-				'subjectId' => 'case-1',
-				'subjectLabel' => 'Besluit op het Woo-verzoek "Brug"',
-			],
-			[
-				'actorId' => 'j.dejong',
-				'summary' => ['openbaar' => 2],
-				'weigeringsgronden' => ['5.1.5'],
-				'groundsListVersion' => DisclosureRefusalGrounds::LIST_VERSION,
-				'assessmentCount' => 2,
+				'subject' => [
+					'subjectRegister' => 'dossiq',
+					'subjectSchema' => 'case',
+					'subjectId' => 'case-1',
+					'subjectLabel' => 'Besluit op het Woo-verzoek "Brug"',
+				],
+				'context' => [
+					'actorId' => 'j.dejong',
+					'summary' => ['openbaar' => 2],
+					'weigeringsgronden' => ['5.1.5'],
+					'groundsListVersion' => DisclosureRefusalGrounds::LIST_VERSION,
+					'assessmentCount' => 2,
+				],
 			]
 		)->willReturn('decidiq-decision-1');
 

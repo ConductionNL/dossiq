@@ -82,10 +82,8 @@ class DecisionDelegationGoldenTest extends TestCase {
 	 */
 	public function testAGenericDecisionTakesItsActorFromTheContext(): void {
 		$this->service(answer: ['handled' => true, 'id' => 'd-2'])->raiseDecision(
-			decisionType: 'advice',
-			externalReference: 'ref-9',
-			subject: ['subjectId' => 'a-1'],
-			context: ['actorId' => 'u2'],
+			refs: ['decisionType' => 'advice', 'externalReference' => 'ref-9'],
+			decision: ['subject' => ['subjectId' => 'a-1'], 'context' => ['actorId' => 'u2']],
 		);
 
 		self::assertSame(['procest', '', '', 'a-1', '', 'advice', 'u2', ['title' => '', 'context' => ['actorId' => 'u2']], 'ref-9', 'ref-9'], $this->fieldsOf());
@@ -123,7 +121,7 @@ class DecisionDelegationGoldenTest extends TestCase {
 		foreach ($cases as $label => [$answer, $message, $log]) {
 			$this->logged = [];
 			try {
-				$this->service(answer: $answer)->raiseDecision(decisionType: 'advice', externalReference: 'ref-1', subject: []);
+				$this->service(answer: $answer)->raiseDecision(refs: ['decisionType' => 'advice', 'externalReference' => 'ref-1'], decision: ['subject' => []]);
 				self::fail($label . ' must fail closed');
 			} catch (RuntimeException $e) {
 				self::assertSame($message, $e->getMessage(), $label);

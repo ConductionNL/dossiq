@@ -62,9 +62,8 @@ class RemainingDecisionDelegationTest extends TestCase {
 		$this->expectExceptionMessage('Decision service unavailable');
 
 		$core->raiseDecision(
-			decisionType: ContractDecisionDelegationService::DECISION_TYPE_ADVICE,
-			externalReference: 'case-1',
-			subject: ['subjectSchema' => 'adviesAanvraag', 'subjectId' => 'a-1'],
+			refs: ['decisionType' => ContractDecisionDelegationService::DECISION_TYPE_ADVICE, 'externalReference' => 'case-1'],
+			decision: ['subject' => ['subjectSchema' => 'adviesAanvraag', 'subjectId' => 'a-1']],
 		);
 	}//end testRaiseDecisionFailsClosedWhenEventUnhandled()
 
@@ -88,9 +87,8 @@ class RemainingDecisionDelegationTest extends TestCase {
 		);
 
 		$ref = $core->raiseDecision(
-			decisionType: ContractDecisionDelegationService::DECISION_TYPE_ADVICE,
-			externalReference: 'case-1',
-			subject: ['subjectSchema' => 'adviesAanvraag', 'subjectId' => 'a-1'],
+			refs: ['decisionType' => ContractDecisionDelegationService::DECISION_TYPE_ADVICE, 'externalReference' => 'case-1'],
+			decision: ['subject' => ['subjectSchema' => 'adviesAanvraag', 'subjectId' => 'a-1']],
 		);
 
 		$this->assertSame('decision-uuid-123', $ref);
