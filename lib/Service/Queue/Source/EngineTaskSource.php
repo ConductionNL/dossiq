@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Service\Queue\Source;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Queue\QueueItem;
 use OCA\Dossiq\Service\Queue\QueueSource;
-use OCA\Dossiq\Service\Task\EngineTaskInbox;
+use OCA\Dossiq\Kernel\Contracts\EngineTaskInboxInterface;
 use OCP\IL10N;
 use RuntimeException;
 use Override;
@@ -46,7 +46,7 @@ class EngineTaskSource implements QueueSource {
 	/**
 	 * Constructor.
 	 *
-	 * @param EngineTaskInbox      $inbox       The engine's inbox reader.
+	 * @param EngineTaskInboxInterface      $inbox       The engine's inbox reader.
 	 * @param IL10N                $l10n        Translations.
 	 * @param AdviceTaskStore|null $adviceTasks Says whether advice is read from tasks; null reads it from the schemas.
 	 *
@@ -56,7 +56,7 @@ class EngineTaskSource implements QueueSource {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function __construct(
-		private readonly EngineTaskInbox $inbox,
+		private readonly EngineTaskInboxInterface $inbox,
 		private readonly IL10N $l10n,
 		private readonly ?AdviceTaskStore $adviceTasks = null,
 	) {

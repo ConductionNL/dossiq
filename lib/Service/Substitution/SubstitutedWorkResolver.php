@@ -35,7 +35,7 @@ namespace OCA\Dossiq\Service\Substitution;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReadsFinalStatusIds;
-use OCA\Dossiq\Service\Task\EngineTaskInbox;
+use OCA\Dossiq\Kernel\Contracts\EngineTaskInboxInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 
 /**
@@ -51,13 +51,13 @@ class SubstitutedWorkResolver {
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService The settings/config + ObjectService bridge.
-	 * @param EngineTaskInbox $engineTasks The engine's task reader.
+	 * @param EngineTaskInboxInterface $engineTasks The engine's task reader.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly EngineTaskInbox $engineTasks,
+		private readonly EngineTaskInboxInterface $engineTasks,
 	) {
 	}//end __construct()
 

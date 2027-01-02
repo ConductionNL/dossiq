@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
-use OCA\Dossiq\Service\Task\EngineTaskInbox;
+use OCA\Dossiq\Kernel\Contracts\EngineTaskInboxInterface;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Override;
@@ -49,13 +49,13 @@ class ChecklistGuard implements GuardEvaluatorInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param EngineTaskInbox $engineTasks The engine's task reader.
+	 * @param EngineTaskInboxInterface $engineTasks The engine's task reader.
 	 * @param EngineTaskGateway $engineTask The seam that reads one task.
 	 * @param LoggerInterface $logger Logger
 	 * @param IL10N $l10n Translates the refusals.
 	 */
 	public function __construct(
-		private readonly EngineTaskInbox $engineTasks,
+		private readonly EngineTaskInboxInterface $engineTasks,
 		private readonly EngineTaskGateway $engineTask,
 		private readonly LoggerInterface $logger,
 		private readonly IL10N $l10n,

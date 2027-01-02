@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Service\Queue\Source;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Queue\QueueItem;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Task\EngineTaskInbox;
+use OCA\Dossiq\Kernel\Contracts\EngineTaskInboxInterface;
 use OCP\IL10N;
 use RuntimeException;
 use Override;
@@ -58,7 +58,7 @@ class ConsultationSource extends RegisterBackedSource {
 	 * @param SettingsService      $settings    The register configuration.
 	 * @param IL10N                $l10n        Translations.
 	 * @param AdviceTaskStore|null $adviceTasks Says whether advice is read from tasks; null reads the rows.
-	 * @param EngineTaskInbox|null $inbox       The engine's inbox, read while advice is read from tasks.
+	 * @param EngineTaskInboxInterface|null $inbox       The engine's inbox, read while advice is read from tasks.
 	 *
 	 * @return void
 	 *
@@ -69,7 +69,7 @@ class ConsultationSource extends RegisterBackedSource {
 		SettingsService $settings,
 		private readonly IL10N $l10n,
 		private readonly ?AdviceTaskStore $adviceTasks = null,
-		private readonly ?EngineTaskInbox $inbox = null,
+		private readonly ?EngineTaskInboxInterface $inbox = null,
 	) {
 		parent::__construct(settings: $settings);
 	}//end __construct()
@@ -159,7 +159,7 @@ class ConsultationSource extends RegisterBackedSource {
 	 * does: an empty group would claim nobody asked this person for advice.
 	 *
 	 * @param string          $userId The person.
-	 * @param EngineTaskInbox $inbox  The engine's inbox.
+	 * @param EngineTaskInboxInterface $inbox  The engine's inbox.
 	 *
 	 * @return array<int, QueueItem> The items.
 	 *
@@ -167,7 +167,7 @@ class ConsultationSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
-	private function adviceTaskItems(string $userId, EngineTaskInbox $inbox): array {
+	private function adviceTaskItems(string $userId, EngineTaskInboxInterface $inbox): array {
 		$rows = $inbox->openForAssignee(actor: $userId);
 
 		$failure = trim($inbox->lastError());

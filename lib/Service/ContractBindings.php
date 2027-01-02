@@ -253,6 +253,7 @@ use OCA\Dossiq\Kernel\Contracts\EmployeeAlertAudienceInterface;
 use OCA\Dossiq\Kernel\Contracts\EndOfDayServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\EngineInboxQueryInterface;
 use OCA\Dossiq\Kernel\Contracts\EngineTaskGatewayInterface;
+use OCA\Dossiq\Kernel\Contracts\EngineTaskInboxInterface;
 use OCA\Dossiq\Kernel\Contracts\EvidenceMetadataServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ExtensionNoticeInterface;
 use OCA\Dossiq\Kernel\Contracts\ExternalConsultationLinkServiceInterface;
@@ -763,6 +764,7 @@ use OCA\Dossiq\Service\Sync\ConflictResolutionService;
 use OCA\Dossiq\Service\Task\CaseTaskActions;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
+use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCA\Dossiq\Service\Task\TaskAttachmentService;
 use OCA\Dossiq\Service\Task\TaskEffects;
 use OCA\Dossiq\Service\Team\CaseTeamMigration;
@@ -1102,6 +1104,7 @@ final class ContractBindings {
 		EndOfDayServiceInterface::class => EndOfDayService::class,
 		EngineInboxQueryInterface::class => EngineInboxQuery::class,
 		EngineTaskGatewayInterface::class => EngineTaskGateway::class,
+		EngineTaskInboxInterface::class => EngineTaskInbox::class,
 		EvidenceMetadataServiceInterface::class => EvidenceMetadataService::class,
 		ExtensionNoticeInterface::class => ExtensionNotice::class,
 		ExternalConsultationLinkServiceInterface::class => ExternalConsultationLinkService::class,

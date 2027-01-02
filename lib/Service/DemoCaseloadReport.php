@@ -35,7 +35,7 @@ namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\DemoCaseloadReportInterface;
-use OCA\Dossiq\Service\Task\EngineTaskInbox;
+use OCA\Dossiq\Kernel\Contracts\EngineTaskInboxInterface;
 use OCP\IUserSession;
 use RuntimeException;
 use Override;
@@ -55,14 +55,14 @@ class DemoCaseloadReport implements DemoCaseloadReportInterface {
 	 * `Task::STATES`.
 	 *
 	 * @param DemoCaseloadGateway $gateway OpenRegister access.
-	 * @param EngineTaskInbox $engineTasks The engine's task counter.
+	 * @param EngineTaskInboxInterface $engineTasks The engine's task counter.
 	 * @param IUserSession $userSession The identity the seed command set.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private DemoCaseloadGateway $gateway,
-		private EngineTaskInbox $engineTasks,
+		private EngineTaskInboxInterface $engineTasks,
 		private IUserSession $userSession,
 	) {
 	}//end __construct()

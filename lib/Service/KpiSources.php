@@ -28,7 +28,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Service\Dashboard\ClosedCaseMeasures;
 use OCA\Dossiq\Service\Queue\QueueFigures;
 use OCA\Dossiq\Service\Support\LanguageMapText;
-use OCA\Dossiq\Service\Task\EngineTaskInbox;
+use OCA\Dossiq\Kernel\Contracts\EngineTaskInboxInterface;
 use OCA\Dossiq\Service\Term\DayCount;
 
 /**
@@ -48,13 +48,13 @@ final class KpiSources {
 	/**
 	 * Constructor.
 	 *
-	 * @param EngineTaskInbox $engineTasks  The engine's task counter.
+	 * @param EngineTaskInboxInterface $engineTasks  The engine's task counter.
 	 * @param QueueFigures    $queueFigures Folds the team queue's figures.
 	 * @param LanguageMapText $text         Reads a translatable case type title as text.
 	 * @param DayCount        $days         The one place days between two dates are counted.
 	 */
 	public function __construct(
-		public readonly EngineTaskInbox $engineTasks,
+		public readonly EngineTaskInboxInterface $engineTasks,
 		public readonly QueueFigures $queueFigures,
 		public readonly LanguageMapText $text = new LanguageMapText(),
 		public readonly DayCount $days = new DayCount(),

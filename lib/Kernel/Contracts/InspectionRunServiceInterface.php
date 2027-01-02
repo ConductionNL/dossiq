@@ -55,7 +55,7 @@ interface InspectionRunServiceInterface {
 	 * Every run on a case, newest last.
 	 *
 	 * Read as the acting user with the inbox's all-scope, the same read
-	 * {@see \OCA\Dossiq\Service\Task\EngineTaskInbox::forCase()} makes: the
+	 * {@see \OCA\Dossiq\Kernel\Contracts\EngineTaskInboxInterface::forCase()} makes: the
 	 * caller has passed dossiq's case read check before this runs.
 	 *
 	 * @param string $caseId The case uuid.
