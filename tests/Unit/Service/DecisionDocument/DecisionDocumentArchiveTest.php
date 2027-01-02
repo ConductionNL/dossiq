@@ -124,7 +124,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStatusThatMayNotBeArchivedIsRefusedBeforeIngest(): void {
-		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'draft']);
+		$this->repository->method('requireDecision')->willReturn(['currentStatus' => 'draft']);
 		$this->stateMachine->method('allowsMove')->willReturn(false);
 		$this->adapter->expects($this->never())->method('ingest');
 		$this->repository->expects($this->never())->method('save');
@@ -142,7 +142,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function testAMoveTheCoreRefusesIsRefusedBeforeIngest(): void {
-		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'signed']);
+		$this->repository->method('requireDecision')->willReturn(['currentStatus' => 'signed']);
 		$this->stateMachine->method('allowsMove')->willReturn(true);
 		$this->adapter->expects($this->never())->method('ingest');
 		$this->repository->expects($this->never())->method('save');
@@ -163,7 +163,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function testAConfirmedReceiptArchivesAsASentBeschikking(): void {
-		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'received-confirmation', 'compositeContent' => ['fileId' => '9']]);
+		$this->repository->method('requireDecision')->willReturn(['currentStatus' => 'received-confirmation', 'compositeContent' => ['fileId' => '9']]);
 		$this->stateMachine->method('allowsMove')->willReturn(true);
 		$this->adapter->expects($this->once())->method('ingest')->willReturn(['archiveId' => 'arc-6', 'destructionDate' => '2041-12-08']);
 		$this->repository->method('save')->willReturnArgument(0);
@@ -181,7 +181,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnArchivedBeschikkingCarriesTheArchivesAnswer(): void {
-		$this->repository->method('requireBeschikking')->willReturn(
+		$this->repository->method('requireDecision')->willReturn(
 			[
 				'currentStatus' => 'sent',
 				'reference' => 'B-2026-000123',
@@ -224,7 +224,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 */
 	public function testTheAuditPacketIsBuiltFromTheStoredBeschikking(): void {
 		$stored = ['currentStatus' => 'signed', 'reference' => 'B-1'];
-		$this->repository->method('requireBeschikking')->with('b-1')->willReturn($stored);
+		$this->repository->method('requireDecision')->with('b-1')->willReturn($stored);
 		$this->packet->expects($this->once())->method('build')->with('b-1', $stored)->willReturn('ZIP');
 
 		$this->assertSame(expected: 'ZIP', actual: $this->archive()->auditPacket(decisionId: 'b-1'));

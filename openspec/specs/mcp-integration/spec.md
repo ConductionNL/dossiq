@@ -146,7 +146,7 @@ Dossiq MUST expose exactly these write tools via `#[McpTool]`, each on the named
 - `dossiq.pauseDeadline` / `dossiq.resumeDeadline` — `DeadlinePauseService`; `scope: "update"`, `reach: "instance"`.
 - `dossiq.scheduleAppointment` — `AppointmentService`; `scope: "create"`, `reach: "external"` (notifies the citizen).
 - `dossiq.cancelAppointment` — `AppointmentService`; `scope: "update"`, `reach: "external"`.
-- `dossiq.draftBeschikking` — `BeschikkingService::compose()`, draft only; `scope: "create"`, `reach: "user"`.
+- `dossiq.draftBeschikking` — `DecisionLifecycleService::compose()`, draft only; `scope: "create"`, `reach: "user"`.
 
 No curated write MUST bypass its owning service to write through `ObjectService`, and no derived (`x-openregister-mcp`) write verb MUST be declared on any Dossiq schema (REQ-MCP-102 stands).
 

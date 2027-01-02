@@ -8,7 +8,7 @@
  * validatierapport for its signature, and a manifest — zipped, then stamped
  * with a detached integrity signature over the ZIP content (design D6).
  *
- * Split out of BeschikkingService so that service keeps only the lifecycle
+ * Split out of DecisionLifecycleService so that service keeps only the lifecycle
  * orchestration. Two invariants live here: special-category identifiers are
  * masked before they ever leave the register, and the package is *always*
  * integrity-checkable — when no signing material is configured a SHA-256
@@ -93,7 +93,7 @@ class AuditPacketBuilder {
 		$entries['signature.p7s.txt'] = $signature;
 
 		$this->logger->info(
-			'BeschikkingService: audit-pakket geexporteerd',
+			'DecisionLifecycleService: audit-pakket geexporteerd',
 			['decisionId' => $decisionId, 'reference' => (string)($decision['reference'] ?? '')],
 		);
 
@@ -187,7 +187,7 @@ class AuditPacketBuilder {
 			$filters = ['decisionId' => $decisionId];
 			$logs = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
 		} catch (\Throwable $e) {
-			$this->logger->error('BeschikkingService: findStateMachineLogs failed', ['exception' => $e->getMessage()]);
+			$this->logger->error('DecisionLifecycleService: findStateMachineLogs failed', ['exception' => $e->getMessage()]);
 			return [];
 		}
 

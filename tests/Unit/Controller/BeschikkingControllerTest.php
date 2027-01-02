@@ -30,7 +30,7 @@ use OCA\Dossiq\Tests\Unit\Support\RequestWithBody;
 use OCA\Dossiq\Controller\BeschikkingController;
 use OCA\Dossiq\Exception\InvalidTransitionException;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\BeschikkingService;
+use OCA\Dossiq\Service\DecisionLifecycleService;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -56,9 +56,9 @@ class BeschikkingControllerTest extends TestCase {
 	/**
 	 * The beschikking service mock.
 	 *
-	 * @var BeschikkingService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DecisionLifecycleService|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private BeschikkingService $service;
+	private DecisionLifecycleService $service;
 
 	/**
 	 * The request mock.
@@ -94,7 +94,7 @@ class BeschikkingControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->service = $this->createMock(BeschikkingService::class);
+		$this->service = $this->createMock(DecisionLifecycleService::class);
 		// The shipped OCP IRequest stub omits getContent(); add it explicitly so
 		// the JSON-body path is mockable (the method exists on the real NC IRequest).
 		$this->request = $this->createMock(RequestWithBody::class);

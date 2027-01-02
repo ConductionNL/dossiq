@@ -58,7 +58,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\StoredDecisionStatus::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
-class BeschikkingSignAndDraftTest extends TestCase {
+class DecisionSignAndDraftTest extends TestCase {
 
 	/**
 	 * An in-memory object service that records patches and saves.
