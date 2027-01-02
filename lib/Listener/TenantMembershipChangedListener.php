@@ -94,21 +94,38 @@ class TenantMembershipChangedListener implements IEventListener {
 	private function usersNamedBy(Event $event): array {
 		$users = [];
 		foreach (['getObject', 'getNewObject', 'getOldObject'] as $getter) {
-			if (method_exists($event, $getter) === false) {
-				continue;
-			}
-
-			$entity = $event->$getter();
-			if (is_object($entity) === false || method_exists($entity, 'getObject') === false) {
-				continue;
-			}
-
-			$data = $entity->getObject();
-			if (is_array($data) === true && array_key_exists('tenantRef', $data) === true && trim((string)($data['userRef'] ?? '')) !== '') {
-				$users[] = trim((string)$data['userRef']);
+			$user = $this->userOf(event: $event, getter: $getter);
+			if ($user !== null) {
+				$users[] = $user;
 			}
 		}
 
 		return array_values(array_unique($users));
 	}//end usersNamedBy()
+
+	/**
+	 * The user a tenant membership object of the event names, or null when the getter gives none.
+	 *
+	 * @param Event  $event  The event.
+	 * @param string $getter The event method that gives the object.
+	 *
+	 * @return string|null The user reference, or null.
+	 */
+	private function userOf(Event $event, string $getter): ?string {
+		if (method_exists($event, $getter) === false) {
+			return null;
+		}
+
+		$entity = $event->$getter();
+		if (is_object($entity) === false || method_exists($entity, 'getObject') === false) {
+			return null;
+		}
+
+		$data = $entity->getObject();
+		if (is_array($data) === false || array_key_exists('tenantRef', $data) === false || trim((string)($data['userRef'] ?? '')) === '') {
+			return null;
+		}
+
+		return trim((string)$data['userRef']);
+	}//end userOf()
 }//end class
