@@ -1,0 +1,25 @@
+{
+  "apiToComponent": {
+    "zaken": "zrc",
+    "catalogi": "ztc",
+    "besluiten": "brc",
+    "documenten": "drc",
+    "notificaties": "nrc",
+    "autorisaties": "ac"
+  },
+  "componentScopePrefix": {
+    "zrc": "zaken",
+    "ztc": "catalogi",
+    "brc": "besluiten",
+    "drc": "documenten",
+    "nrc": "notificaties",
+    "ac": "autorisaties"
+  },
+  "methodToScope": {
+    "GET": "lezen",
+    "POST": "aanmaken",
+    "PUT": "bijwerken",
+    "PATCH": "bijwerken",
+    "DELETE": "verwijderen"
+  }
+}
